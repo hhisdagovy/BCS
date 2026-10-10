@@ -2146,3 +2146,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Target body > .bcs-footer because footer-component.js replaces the placeholder instead of mounting inside it. The earlier descendant selector could never match.
 - Verification: Browser-computed border-top is 0px at 390/1427px. The footer link-column rule stays 1px. Captured both rendered boundaries. Whitespace check passes; preview and PR updated.
 - Improvement: Inspect final DOM before styling runtime components and verify the actual computed property, not just source rules.
+
+### 2026-10-10 · Mobile comparison mirrors desktop chat
+- Task: Make Without BCS on mobile reflect the group chat too.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: current owner instruction supersedes the earlier mobile rolling-feed preference. Client need: compare conversations consistently across desktop and mobile without changing tab size.
+- Changed: Show the shared group conversation on mobile with responsive avatars, bubbles, quoted replies and typing pauses. Match the BCS channel's frame dimensions, remove the old rolling-feed markup, enable the chat clock only on its active tab and provide a scrollable static transcript for reduced motion. Desktop dimensions remain fixed under the divider.
+- Verification: Responsive bounds and row spacing at 320/390/554/768px, automatic scrolling, equal frame dimensions, unchanged following-section position across tabs, CTA visibility, pause/resume and reduced motion. Desktop divider and legal guards pass. Updated exact-source private preview and existing PR.
+- Improvement: Keep responsive behavior tied to the latest explicit preference rather than preserving an earlier approved device-specific design indefinitely.

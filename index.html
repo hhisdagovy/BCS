@@ -4154,9 +4154,21 @@
             .hero-anatomy-stage .ac-targets { padding-top:4px;padding-bottom:4px; }
             .hero-anatomy-stage .ac-live { margin-top:8px; }
             .tape-pane.chaos::before { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent); }
-            .tape-pane.chaos .chaos-stage { display:none; }
-            .mobile-comment-feed { display:block;position:absolute;inset:0;container-type:size;overflow-x:clip;overflow-y:clip;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent); }
-            .tape-track.show-clarity .mobile-comment-feed .chaos-interrupt { animation-play-state:paused; }
+            .tape-pane.chaos .chaos-stage { display:block;padding:0;-webkit-mask-image:none;mask-image:none; }
+            .chaos-avalanche { top:16px;width:calc(100% - 32px);height:calc(100% - 88px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:18px; }
+            .av-heading { padding:14px 16px;gap:10px;flex:0 0 auto; }
+            .av-room { gap:10px; }.av-room-icon { width:36px;height:36px;font-size:22px;border-radius:11px; }
+            .av-room strong { font-size:17px; }.av-room small { font-size:10px; }
+            .av-count { font-size:9px;gap:4px; }.av-count b { font-size:19px; }
+            .av-stack { flex:1;min-height:0;height:auto;padding:0 12px; }
+            .av-thread { padding:12px 0; }.av-day { font-size:9px;margin-bottom:16px; }
+            .av-message { gap:8px;margin-top:14px; }.av-avatar { flex-basis:26px;height:26px;font-size:9px; }
+            .av-message-content { max-width:85%; }.av-message-meta { font-size:10px;gap:7px;margin-bottom:5px; }.av-message-meta time { font-size:9px; }
+            .av-bubble { padding:10px 12px; }.av-bubble p { font-size:13px;line-height:1.45; }
+            .av-quote { font-size:10px; }.av-typing { padding:0 16px;font-size:9px;flex:0 0 24px;height:24px; }
+            .av-composer { padding:10px 12px;margin:4px 16px 12px;font-size:11px;flex:0 0 auto; }
+            .av-status { padding:0 16px 14px;font-size:9px;line-height:1.5;flex:0 0 auto; }
+
         }
         @media(max-width:350px) {
             .tape-cta .tape-btn { padding:.7rem .75rem;font-size:.75rem;white-space:nowrap; }
@@ -4169,8 +4181,9 @@
             .av-message-meta { margin-bottom:4px; }
             .av-dots i { animation:none!important;opacity:.7; }
         }
-        @media(max-width:768px) and (prefers-reduced-motion:reduce) {
-            .mobile-comment-feed { display:flex;flex-direction:column;justify-content:center;gap:.55rem;padding:1.1rem;box-sizing:border-box;-webkit-mask-image:none;mask-image:none; }
+        @media(prefers-reduced-motion:reduce) {
+            .av-stack { overflow-y:auto;-webkit-mask-image:none;mask-image:none; }
+            .chaos-avalanche { pointer-events:auto; }
         }
     </style>
 </head>
@@ -4312,48 +4325,7 @@
                     <div class="av-status">One SPY alert. The conversation moves on.</div>
                 </section>
             </div>
-            <section class="mobile-comment-feed" aria-label="Illustrative noisy signal comments">
-                <div class="chaos-interrupt i1">
-                    <div class="interrupt-kicker">New Alert</div>
-                    <div class="interrupt-text">3 signals just dropped. Price already moved.</div>
-                    <div class="interrupt-meta">SPY · TSLA · NVDA · no entry range</div>
-                </div>
-                <div class="chaos-interrupt i2">
-                    <div class="interrupt-kicker">Ping Storm</div>
-                    <div class="interrupt-text">87 unread messages since you opened the chart.</div>
-                    <div class="interrupt-meta">discord-vip-chat · typing...</div>
-                </div>
-                <div class="chaos-interrupt i3">
-                    <div class="interrupt-kicker">Late Fill</div>
-                    <div class="interrupt-text">Contract is up 42%. Still take it?</div>
-                    <div class="interrupt-meta">no stop posted · no targets posted</div>
-                </div>
-                <div class="chaos-interrupt i4">
-                    <div class="interrupt-kicker">Correction</div>
-                    <div class="interrupt-text">Ignore last alert. New ticker coming.</div>
-                    <div class="interrupt-meta">previous message deleted</div>
-                </div>
-                <div class="chaos-interrupt i5">
-                    <div class="interrupt-kicker">New Ping</div>
-                    <div class="interrupt-text">12 VIP mentions while you were reading.</div>
-                    <div class="interrupt-meta">none include an exit plan</div>
-                </div>
-                <div class="chaos-interrupt i6">
-                    <div class="interrupt-kicker">Moved Stop</div>
-                    <div class="interrupt-text">Stop adjusted again. “Trust the process.”</div>
-                    <div class="interrupt-meta">no original invalidation level</div>
-                </div>
-                <div class="chaos-interrupt i7">
-                    <div class="interrupt-kicker">Contract Swap</div>
-                    <div class="interrupt-text">Wrong expiry. Use next week instead.</div>
-                    <div class="interrupt-meta">alert edited 4 minutes later</div>
-                </div>
-                <div class="chaos-interrupt i8">
-                    <div class="interrupt-kicker">FOMO Alert</div>
-                    <div class="interrupt-text">Entry gone. “Still room if you’re quick.”</div>
-                    <div class="interrupt-meta">premium +68% since posted</div>
-                </div>
-            </section>
+
         </div>
 
         <!-- CLARITY PANE -->

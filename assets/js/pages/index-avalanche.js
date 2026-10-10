@@ -25,7 +25,7 @@
  ];
  const arrivals=messages.map((_,i)=>i===0?0:1500+i*1750),resetAt=arrivals.at(-1)+5000,loopAt=resetAt+700;
  let elapsed=0,last=performance.now(),inView=true,resetting=false,depth=0,frame=null;
- function positionThread(){thread.style.transform=`translateY(-${Math.max(0,thread.offsetHeight-stack.clientHeight)}px)`;}
+ function positionThread(){thread.style.transform=reduced.matches?'translateY(0)':`translateY(-${Math.max(0,thread.offsetHeight-stack.clientHeight)}px)`;}
  function addMessage(index){
   const [name,body,kind,quote]=messages[index],[initials,bg,color]=members[name],card=document.createElement('article');
   card.className='av-message';card.dataset.kind=kind;card.dataset.own=String(name==='Alex');card.style.setProperty('--member-bg',bg);card.style.setProperty('--member-color',color);
@@ -36,7 +36,7 @@
   status.textContent=depth>=10?'SPY exit unanswered. New trades keep coming.':'One SPY alert. The conversation moves on.';
  }
  function clear(){
-  thread.querySelectorAll('.av-message').forEach(card=>card.remove());depth=0;resetting=false;stack.classList.remove('av-reset');thread.style.transform='translateY(0)';count.textContent='1';status.textContent='One SPY alert. The conversation moves on.';typing.hidden=true;
+  thread.querySelectorAll('.av-message').forEach(card=>card.remove());depth=0;resetting=false;stack.classList.remove('av-reset');thread.style.transform='translateY(0)';stack.scrollTop=0;count.textContent='1';status.textContent='One SPY alert. The conversation moves on.';typing.hidden=true;
  }
  function renderTime(time){
   if(time<resetAt){
@@ -45,7 +45,7 @@
    if(!typing.hidden)typingName.textContent=messages[depth][0]==='Desk'?'Trade Desk':messages[depth][0];
   }else if(!resetting){resetting=true;stack.classList.add('av-reset');typing.hidden=true;status.textContent='Another alert. The same unanswered question.';}
  }
- function visiblePane(){return !matchMedia('(max-width:768px)').matches&&parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
+ function visiblePane(){return matchMedia('(max-width:768px)').matches?!document.getElementById('tapeTrack').classList.contains('show-clarity'):parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
  function active(){return !reduced.matches&&!document.hidden&&inView&&visiblePane();}
  function tick(now){
   if(active()){elapsed+=Math.min(now-last,100);if(elapsed>=loopAt){elapsed=0;clear();}renderTime(elapsed);}
