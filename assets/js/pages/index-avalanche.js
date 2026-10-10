@@ -47,7 +47,7 @@
    while(depth<messages.length&&time>=arrivals[depth])addMessage(depth,!reduced.matches);
   }else if(!resetting){resetting=true;stack.classList.add('av-reset');typing.hidden=true;status.textContent='The next alert starts it again.';}
  }
- function visiblePane(){return matchMedia('(max-width:768px)').matches ? !document.getElementById('tapeTrack').classList.contains('show-clarity') : parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
+ function visiblePane(){return !matchMedia('(max-width:768px)').matches&&parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
  function active(){return !reduced.matches&&!document.hidden&&inView&&visiblePane();}
  function tick(now){
   if(active()){elapsed+=Math.min(now-last,100);if(elapsed>=loopAt){elapsed=0;clear();}renderTime(elapsed);}

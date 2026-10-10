@@ -2096,3 +2096,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Place the BCS-only CTA inside the shared frame rather than reserving an external hidden row. Compact mobile trade rows, ticker line height, chart to 112px, headline and log reservation. Keep full card data and both tab heights equal. Replace overlapping mobile fade layers with one background ending at the actual journey color; fade only decorative texture. At 320px, tighten CTA buttons to fit one row.
 - Verification: Shared hero and next-section positions on both tabs at 320/390/554px; complete BCS card clears the CTA, no overflow/errors, CTA visibility correct. Desktop geometry, visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
 - Improvement: Measure the CTA's narrow-width wrapping before placing it inside the frame; the first 320px check found overlap and the scoped button sizing fixed it.
+
+### 2026-10-10 · Original rolling mobile feed, desktop avalanche
+- Task: Restore the original rolling comments on mobile and keep the stacked alert story on desktop.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and comparison-divider-clips-stable-scenes. Client need: see a continuously filled noise example suited to the phone while the desktop comparison retains the approved story.
+- Changed: Restore the exact eight original interrupt cards and original 15.2s CSS rolodex in a mobile-only container spanning the shared pane. Hide the avalanche on mobile and disable its elapsed clock there. Pause the rolling lane when With BCS is selected; reduced motion shows four readable comments. Restore the earlier stacked trade-detail sizing and 128px chart rather than further squeezing mobile. Preserve equal tab heights, BCS-only CTA and desktop scene geometry.
+- Verification: Rolling comments visible throughout 320/390/554px panes, movement over time, hidden-pane pause, stationary following section across tab switches, no overflow/errors, reduced motion and desktop seven-beat story. Legal/static, JS syntax and whitespace checks pass. Private preview and existing PR updated.
+- Improvement: Keep generated patch prefixes separate from source lines; check insertion output before applying later hunks.
