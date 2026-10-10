@@ -2125,3 +2125,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Keep the 1060px fixed comparison frame. Add named participants, avatars, chronological bubbles, quoted replies, typing pauses and automatic thread scrolling. Use authored illustrative messages rather than attributing them to a real group. Preserve mobile rolling comments and the actual BCS side. Reduced motion displays a readable five-message summary.
 - Verification: Desktop arrival/scroll/spacing checks at 769/1024/1427/1920px, fixed divider positions, mobile tabs and reduced motion. JavaScript syntax, legal guards and whitespace checks pass. Exact-source private preview and existing PR updated.
 - Improvement: Prefer natural message-sized rows to scaling a whole chat's text. Native viewport-bounded width preserves readability and room for the conversation.
+
+### 2026-10-10 · Real BCS channel comparison
+- Task: Show the real BCS channel experience on the With BCS side.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 8.
+- Applied: recorded milestone truth and responsive comparison invariants. Client need: see exactly how a BCS trade receives clear follow-up alerts through its close.
+- Changed: Recreate the Telegram broadcast format with the actual crest and the archived META $710 Call on 21 Sep 2026. Source entry, premium, contract, target prices, ET timestamps and chart attachments from recorded-trade.json. Reveal four posts in order on desktop and mobile; completed minute candles end at each alert timestamp. Mark the example archived and playback sped up. Keep mobile tab heights and the BCS-only CTA. Reduced motion exposes the full scrollable transcript.
+- Verification: Price/time matches, four-post progression, layout bounds at 320/390/554/769/1427/1920px, equal mobile tab heights, hidden-pane pause, static reduced motion and screenshots. JavaScript syntax, legal guards and whitespace checks pass.
+- Improvement: CSS visibility can be overridden by chart descendants. Hide the retained sizing scaffold with parent opacity too so its legacy chart cannot leak over the new channel.
