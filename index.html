@@ -85,17 +85,9 @@
             pointer-events: none;
             z-index: 3;
         }
-        /* Faint gold hairline marking the boundary with the numbers section. */
+        /* Let the hero fade into the following section without a separator rule. */
         .tape-hero::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(201,176,55,0.22) 50%, transparent);
-            pointer-events: none;
-            z-index: 4;
+            content: none;
         }
 
         .tape-label-layer {
@@ -4060,6 +4052,89 @@
         @media (prefers-reduced-motion: reduce) {
             .signal-journey-frame { height: 395px; transition: none; }
         }
+        /* The approved notification avalanche lives inside the existing comparison pane. */
+        .chaos-message-rain { opacity: .22; }
+        .chaos-avalanche { position:absolute;top:210px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 48px));z-index:2;text-align:left;color:#efecef;pointer-events:none; }
+        .av-meta { display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1.5px;color:#bf9298;text-transform:uppercase; }
+        .av-symbol { font-size:27px;letter-spacing:-.5px;font-weight:700;margin:20px 0 8px; }
+        .av-detail { font-size:14px;line-height:1.5;color:#d3c6cd; }
+        .av-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #49313a;padding-bottom:14px;margin-bottom:22px;gap:20px}
+        .av-heading span{font-size:10px;letter-spacing:1.5px;color:#a3939e;text-transform:uppercase}
+        .av-count{display:flex;align-items:baseline;gap:7px;color:#bba5b0;font-size:10px}
+        .av-count b{font-size:26px;color:#ebbac4;font-weight:500;font-variant-numeric:tabular-nums}
+        .av-message[data-kind="trade"] .av-message-meta{color:#d0b4c3}
+        .av-message[data-kind="question"]{border-color:#a87c8b}
+        .av-stack{position:relative;width:100%;height:340px;perspective:1100px}
+        .av-original{position:absolute;inset:8px 32px auto;min-height:210px;box-sizing:border-box;background:#141019;border:1px solid #8b6873;border-radius:20px;padding:24px;transition:transform .7s ease,opacity .7s ease,border-color .7s ease;box-shadow:0 20px 50px #0006;transform-origin:center 35%}
+        .av-original .av-symbol{margin-top:24px;font-size:29px}
+        .av-original .av-detail{font-size:13px}
+        .av-original .av-gaps{margin-top:22px;display:flex;gap:9px;flex-wrap:wrap}
+        .av-gaps span{font-size:10px;color:#c398a5;border:1px dashed #6b4b58;border-radius:5px;padding:5px 7px}
+        .av-stack[data-depth="1"] .av-original{transform:translateY(-4px) scale(.985)}
+        .av-stack[data-depth="2"] .av-original{transform:translateY(-10px) scale(.97);border-color:#604753}
+        .av-stack[data-depth="3"] .av-original,.av-stack[data-depth="4"] .av-original{transform:translateY(-14px) scale(.95);opacity:.65;border-color:#493642}
+        .av-stack[data-depth="5"] .av-original,.av-stack[data-depth="6"] .av-original,.av-stack[data-depth="7"] .av-original{transform:translateY(-18px) scale(.93);opacity:.45;border-color:#493642}
+        .av-message{position:absolute;inset:0 auto auto 0;width:100%;box-sizing:border-box;min-height:116px;padding:19px 23px;border:1px solid #71525f;border-radius:17px;background:#1c1821;box-shadow:0 13px 26px #0007;transform-origin:50% 20%;transition:transform .65s cubic-bezier(.2,.75,.2,1),opacity .6s ease,filter .6s ease;will-change:transform}
+        .av-message .av-message-meta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:9px;letter-spacing:1.3px;color:#aa8c9b;text-transform:uppercase}
+        .av-message strong{font-size:15px;color:#f0dde5;letter-spacing:-.1px;font-weight:600;line-height:1.35;display:block}
+        .av-message p{font-size:11px;color:#a99aa7;line-height:1.5;margin:8px 0 0}
+        .av-message[data-final="true"]{border-color:#a87c8b;background:#241b25}
+        .av-typing{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#9f8b99;letter-spacing:.3px;min-height:22px}
+        .av-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+        .av-dots i{width:3px;height:3px;border-radius:50%;background:#b191a0;animation:av-dot 1.2s infinite}
+        .av-dots i:nth-child(2){animation-delay:.15s}.av-dots i:nth-child(3){animation-delay:.3s}
+        .av-stack.av-reset .av-original{transform:translateY(10px) scale(.95);opacity:0}
+        .av-stack.av-reset .av-message{translate:0 35px;opacity:0!important;transition:translate .6s ease,opacity .6s ease}
+        @keyframes av-dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+
+        .mobile-comment-feed { display:none; }
+        @media(max-width:768px) {
+            /* Both mobile tabs share a frame; switching does not move the next section. */
+            .tape-track { align-items:stretch; }
+            .tape-hero:has(.tape-track:not(.show-clarity)) .tape-cta { visibility:hidden; }
+            .tape-hero .tape-cta { position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:100%;box-sizing:border-box;padding:8px 12px; }
+            .tape-track:not(.show-clarity) .tape-pane.clarity,
+            .tape-track.show-clarity .tape-pane.chaos { visibility:hidden; }
+            .tape-pane.chaos { align-items:center;min-height:0;background:linear-gradient(to bottom,#14080a 0%,var(--darker-bg) 85%); }
+            .tape-hero::after { background:none; }
+            .hero-anatomy-stage { padding:16px 16px 72px; }
+            .hero-anatomy-stage .anatomy-head { margin-bottom:12px; }
+            .hero-anatomy-stage .alert-card { padding:12px 16px; }
+            .hero-anatomy-stage .alert-verified { margin-bottom:8px; }
+            .hero-anatomy-stage .ac-head { padding-top:3px;padding-bottom:3px;margin-bottom:4px; }
+            .hero-anatomy-stage .ac-grid { margin-bottom:6px;gap:3px 10px; }
+            .hero-anatomy-stage .ac-cell { padding-top:3px;padding-bottom:3px; }
+            .hero-anatomy-stage .ac-context { margin-bottom:6px; }
+            .hero-anatomy-stage .ac-play-chart { height:128px; }
+            .hero-anatomy-stage .ac-targets { padding-top:4px;padding-bottom:4px; }
+            .hero-anatomy-stage .ac-live { margin-top:8px; }
+            .tape-pane.chaos::before { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent); }
+            .tape-pane.chaos .chaos-stage { display:none; }
+            .mobile-comment-feed { display:block;position:absolute;inset:0;container-type:size;overflow-x:clip;overflow-y:clip;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent); }
+            .tape-track.show-clarity .mobile-comment-feed .chaos-interrupt { animation-play-state:paused; }
+            .av-heading { margin-bottom:15px;padding-bottom:12px; }
+            .av-heading span { font-size:9px; }
+            .av-count b { font-size:23px; }
+            .av-stack { height:305px; }
+            .av-original { inset:8px 14px auto;padding:20px;min-height:213px; }
+            .av-original .av-symbol { font-size:27px; }
+            .av-message { padding:17px 18px;min-height:115px; }
+            .av-message strong { font-size:14px; }
+        }
+        @media(max-width:350px) {
+            .tape-cta .tape-btn { padding:.7rem .75rem;font-size:.75rem;white-space:nowrap; }
+            .av-message { padding:15px;min-height:125px; }
+            .av-message strong { font-size:13px; }
+            .av-original { padding:18px; }
+            .av-stack { height:325px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .av-original,.av-message { transition:none!important; }
+            .av-dots i { animation:none!important;opacity:.7; }
+        }
+        @media(max-width:768px) and (prefers-reduced-motion:reduce) {
+            .mobile-comment-feed { display:flex;flex-direction:column;justify-content:center;gap:.55rem;padding:1.1rem;box-sizing:border-box;-webkit-mask-image:none;mask-image:none; }
+        }
     </style>
 </head>
 <body>
@@ -4093,8 +4168,8 @@
 
         <!-- CHAOS PANE -->
         <div class="tape-pane chaos" id="tapePaneChaos">
-            <div class="chaos-stage" aria-hidden="true">
-                <div class="chaos-message-rain">
+            <div class="chaos-stage">
+                <div class="chaos-message-rain" aria-hidden="true">
                     <div class="chaos-message-col col1">
                         <span class="chaos-message">SPY 0DTE NOW</span>
                         <span class="chaos-message">entry moved again</span>
@@ -4189,6 +4264,20 @@
                     </div>
                 </div>
 
+                <section class="chaos-avalanche" aria-label="Illustrative notification avalanche">
+                    <div class="av-heading"><span>Illustrative signal room</span><div class="av-count"><b>1</b> unread</div></div>
+                    <div class="av-stack" data-depth="0">
+                        <article class="av-original">
+                            <div class="av-meta"><span>Original alert</span><span>09:41</span></div>
+                            <div class="av-symbol">SPY · CALL</div>
+                            <div class="av-detail">Entry details coming. Watch the next update.</div>
+                            <div class="av-gaps"><span>Stop not provided</span><span>Exit not provided</span></div>
+                        </article>
+                        <div class="av-typing"><span class="av-status">A new signal arrives.</span><span class="av-typing-indicator" hidden>Someone is typing<span class="av-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                    </div>
+                </section>
+            </div>
+            <section class="mobile-comment-feed" aria-label="Illustrative noisy signal comments">
                 <div class="chaos-interrupt i1">
                     <div class="interrupt-kicker">New Alert</div>
                     <div class="interrupt-text">3 signals just dropped. Price already moved.</div>
@@ -4229,88 +4318,7 @@
                     <div class="interrupt-text">Entry gone. “Still room if you’re quick.”</div>
                     <div class="interrupt-meta">premium +68% since posted</div>
                 </div>
-
-                <div class="chaos-unread-counter">
-                    <span class="uc-label">Unread pings</span>
-                    <span class="uc-count"></span>
-                    <span class="uc-meta">and climbing</span>
-                </div>
-
-                <div class="chaos-typing-storm">
-                    <span class="typing-pill t1">vip-room typing</span>
-                    <span class="typing-pill t2">admin typing</span>
-                    <span class="typing-pill t3">alerts typing</span>
-                    <span class="typing-pill t4">members typing</span>
-                    <span class="typing-pill t5">support typing</span>
-                </div>
-
-                <div class="chaos-stack">
-                    <div class="stack-bubble s1">SPY alert just changed</div>
-                    <div class="stack-bubble s2">Wait, different expiry</div>
-                    <div class="stack-bubble s3">New entry posted above</div>
-                    <div class="stack-bubble s4">Ignore last, market flipped</div>
-                </div>
-
-                <div class="chaos-delete-flashes">
-                    <span class="delete-flash d1">message deleted</span>
-                    <span class="delete-flash d2">alert edited</span>
-                    <span class="delete-flash d3">contract changed</span>
-                </div>
-
-                <div class="chaos-alert-banner">⚠ Alert · Alert · Alert ⚠</div>
-
-                <div class="chaos-card c1">
-                    <span class="cc-stamp">Expired</span>
-                    <div class="cc-headline">🚀🚀 GME 0DTE LOTTO!!</div>
-                    <div class="cc-sub">Hype-first claims. DM for VIP.</div>
-                </div>
-
-                <div class="chaos-card c2">
-                    <span class="cc-stamp">Stopped Out</span>
-                    <div class="cc-headline">URGENT: SHORT SPY NOW</div>
-                    <div class="cc-sub">Crash incoming. Trust me bro.</div>
-                </div>
-
-                <div class="chaos-card c3">
-                    <div class="cc-headline">TSLA looking spicy 👀</div>
-                    <div class="cc-sub">No entry. No stop. Just vibes.</div>
-                </div>
-
-                <div class="chaos-card c4">
-                    <span class="cc-stamp">Late Fill</span>
-                    <div class="cc-headline">🔥 Last chance: JOIN VIP</div>
-                    <div class="cc-sub">Only 3 spots left (every day).</div>
-                </div>
-
-                <div class="chaos-countdown">
-                    <span class="ccd-label">Offer ends in</span>
-                    00:14:32
-                </div>
-
-                <div class="chaos-dm">
-                    <div class="cd-from">📩 CryptoLordVIP · just now</div>
-                    yo bro come 2 my discord 🚀🚀 only $99/mo · wild return claims 💎🙌
-                </div>
-
-                <div class="chaos-loss-stamp">
-                    Stopped Out
-                    <span class="cls-pct">−78%</span>
-                </div>
-
-                <!-- Strobing VIP button -->
-                <div class="chaos-vip-btn">★ VIP · LAST 2 SPOTS ★</div>
-
-                <!-- Brief red strobe overlay -->
-                <div class="chaos-crash-flash"></div>
-
-                <!-- Brief RGB glitch shift -->
-                <div class="chaos-glitch"></div>
-
-                <!-- "N people just joined!" toast -->
-                <div class="chaos-join-toast">
-                    <span class="cjt-dot">●</span> 47 people just joined the VIP discord
-                </div>
-            </div>
+            </section>
         </div>
 
         <!-- CLARITY PANE -->
@@ -4834,6 +4842,7 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js"></script>
+    <script src="assets/js/pages/index-avalanche.js"></script>
     <script src="assets/js/pages/index-journey.js?v=20261008-drawn" defer></script>
 
     <!-- ================================================================

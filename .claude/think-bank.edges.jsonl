@@ -1000,3 +1000,9 @@
 {"from":"illustrated-play-means-real-chart-20260930","to":"real-data-claims-constrain-the-card","rel":"complements"}
 {"from":"svg-index-contact-needs-an-explicit-pivot","to":"client-service-need-first","rel":"supports"}
 {"from":"public-ledger-window-before-filters","to":"review-artifact-matches-requested-page-context","rel":"supports"}
+{"from":"comparison-pane-clocks-follow-visibility","to":"review-artifact-matches-requested-page-context","rel":"supports"}
+{"from":"comparison-divider-clips-stable-scenes","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
+{"from":"mobile-tabs-height-follows-active-content","to":"comparison-divider-clips-stable-scenes","rel":"supports"}
+{"from":"section-fades-affect-background-not-content","to":"mobile-tabs-height-follows-active-content","rel":"supports"}
+{"from":"shared-frame-actions-inside-content-budget","to":"mobile-tabs-height-follows-active-content","rel":"supports"}
+{"from":"approved-comparison-motion-can-differ-by-device","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}

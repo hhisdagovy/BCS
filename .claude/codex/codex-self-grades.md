@@ -2036,3 +2036,76 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Apply recent-50 window before filters; remove reveal-all control and add existing Calendly booking CTA. Preserve historical replay inputs and math. This is presentation, not database access control.
 - Verification: Live desktop/mobile checks and public-window/booking assertions. Legal/static, secrets and whitespace guards. Private exact-source review published; PR left for human merge.
 - Improvement: Compare stable trade identity in filter QA; modeled amounts legitimately change with ticker selection. Avoid broad filesystem searches for unavailable plugin scripts.
+
+### 2026-10-09 · Production-layout notification avalanche
+- Task: Integrate selected multi-trade avalanche into the actual index and show its production appearance.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and review-artifact-matches-requested-page-context. Client need: compare the approved style against the actual homepage before production release. Fresh branch from main; stop at draft PR.
+- Changed: Replace old foreground hype boxes with the approved seven-beat SPY/NVDA/TSLA/AMZN/META stack. Keep background rain, desktop comparison slider, mobile tabs, real BCS chart, CTA and surrounding sections. Remove draft controls from the main page. Scoped inline CSS preserves index first-paint convention. Pause handler cannot move the desktop slider. Loop pauses when its pane is hidden; reduced motion shows the conclusion.
+- Verification: Actual index at 320/390/1222px, full/half desktop split, mobile sides, seven beats, caption/control bounds, no overflow/errors and reduced motion. Inspected both panes. Existing 408 journey checks pass. Legal/static, whitespace and think-bank checks. Private full homepage published; production awaits human merge.
+- Improvement: Browser Home/End must target the focused slider after clicking another control; verify its aria value so screenshots cannot silently capture the footer.
+
+### 2026-10-10 · Remove annotated avalanche chrome
+- Task: Remove the selected top heading/tracking row, bottom summary/disclaimer and Pause button.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-pane-clocks-follow-visibility and review-artifact-matches-requested-page-context. Client need: understand notification overload through the alert stack without redundant narration. Scoped update to existing PR #695.
+- Changed: Delete the annotated DOM, its CSS and animation references. Retain the illustrative room label, unread counter, status line, original alert and seven stacked messages. Preserve reduced-motion summary, hidden-pane clock behavior and real BCS comparison.
+- Verification: Full-page browser checks at 320/390/1222px cover removed elements, all seven beats, bounds, existing BCS card, comparison switching and reduced motion. Legal/static and whitespace checks pass. Private exact-source preview updated; human merges production PR.
+- Improvement: Check server readiness after an overnight handoff before launching browser QA.
+
+### 2026-10-10 · Fixed comparison scene center
+- Task: Keep the avalanche centered when the homepage divider moves.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: review-artifact-matches-requested-page-context. Client need: compare two stable scenes without the divider moving or resizing their content.
+- Changed: Replace split-dependent center and width with the full-pane center and a viewport-bounded 540px width. Existing parent clipping reveals the scene. Mobile layout and animation clock remain unchanged.
+- Verification: Fixed scene bounds at divider values 0/25/50/75/100, changing clip paths, full/half visual review, mobile bounds and seven beats, reduced motion, legal/static and whitespace checks. Updated existing PR and private exact-source preview.
+
+### 2026-10-10 · Mobile comparison height follows active pane
+- Task: Remove the open space beneath mobile avalanche alerts.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: operator-prefers-simplest-root-fix and comparison-divider-clips-stable-scenes. Client need: view the alerts and comparison CTA without scrolling through the inactive pane's empty height.
+- Changed: Mobile flex track aligns panes at the top. Collapse and hide only the inactive pane; the selected pane contributes its own natural height. Remove the chaos minimum-height floor. Keep desktop fixed geometry and full BCS card content.
+- Verification: Both mobile tabs and return switch at 320/390/433px; track matches active pane height, CTA gap below 20px, no overflow or page errors, full BCS content retained. Desktop divider geometry, legal/static and whitespace checks pass. Existing PR and private exact-source review updated.
+
+### 2026-10-10 · Hero blends into How BCS Works
+- Task: Soften the hard boundary between the homepage hero and the journey section.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and mobile-tabs-height-follows-active-content. Client need: follow the comparison into the service explanation without a visual break.
+- Changed: Remove the hero separator pseudo-element. Mobile chaos background now ends at the shared page color; fade its texture over the final 100px. Preserve content opacity, CTA visibility and compact active-pane height.
+- Verification: Mobile tab heights and CTA bounds at 320/390/433px; desktop divider geometry; mobile visual review, legal/static and whitespace checks. Private review and existing PR updated.
+- Improvement: Read exact CSS comment context before a patch; avoid an unnecessary mismatch retry.
+
+### 2026-10-10 · Mobile CTA belongs to With BCS
+- Task: Remove demo and track-record buttons from the mobile Without BCS side.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: mobile-tabs-height-follows-active-content. Client need: see the overload example without an unrelated sales button row, then access demo and track record on the BCS side.
+- Changed: One scoped mobile CSS rule uses the existing selected-pane class to hide the shared CTA only for Without BCS. Desktop clipping and real BCS CTA links stay unchanged.
+- Verification: Switch both ways at 320/390/554px, CTA display follows the tab, no overflow/errors. Desktop CTA remains rendered. Visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
+
+### 2026-10-10 · Equal compact mobile comparison frame
+- Task: Keep both mobile tabs the same size and stop the next section moving on switch.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: comparison-divider-clips-stable-scenes and client-service-need-first. Client need: compare signal experiences without a page-height jump.
+- Changed: Shared flex frame replaces active-pane collapse per updated preference. Center the alert scene; tighten only mobile BCS card padding, row gaps and chart height to 128px. Hidden chaos CTA reserves the same row as the visible clarity CTA. Preserve all trade details, candle chart, targets and status.
+- Verification: Both switch directions at 320/390/554px; stage and hero heights and following-section top stay identical. Full BCS card fits, no overflow/errors, CTA visibility follows the tab. Desktop fixed-scene checks, visual review, legal/static and whitespace checks pass. Existing PR and private preview updated.
+
+### 2026-10-10 · Compact shared frame and single color fade
+- Task: Reduce the shared mobile frame's empty bottom space and correct its color transition.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 7.
+- Applied: section-fades-affect-background-not-content and comparison-divider-clips-stable-scenes. Client need: compare complete signal cards in a stable, compact frame with a continuous handoff into the service explanation.
+- Changed: Place the BCS-only CTA inside the shared frame rather than reserving an external hidden row. Compact mobile trade rows, ticker line height, chart to 112px, headline and log reservation. Keep full card data and both tab heights equal. Replace overlapping mobile fade layers with one background ending at the actual journey color; fade only decorative texture. At 320px, tighten CTA buttons to fit one row.
+- Verification: Shared hero and next-section positions on both tabs at 320/390/554px; complete BCS card clears the CTA, no overflow/errors, CTA visibility correct. Desktop geometry, visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
+- Improvement: Measure the CTA's narrow-width wrapping before placing it inside the frame; the first 320px check found overlap and the scoped button sizing fixed it.
+
+### 2026-10-10 · Original rolling mobile feed, desktop avalanche
+- Task: Restore the original rolling comments on mobile and keep the stacked alert story on desktop.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: client-service-need-first and comparison-divider-clips-stable-scenes. Client need: see a continuously filled noise example suited to the phone while the desktop comparison retains the approved story.
+- Changed: Restore the exact eight original interrupt cards and original 15.2s CSS rolodex in a mobile-only container spanning the shared pane. Hide the avalanche on mobile and disable its elapsed clock there. Pause the rolling lane when With BCS is selected; reduced motion shows four readable comments. Restore the earlier stacked trade-detail sizing and 128px chart rather than further squeezing mobile. Preserve equal tab heights, BCS-only CTA and desktop scene geometry.
+- Verification: Rolling comments visible throughout 320/390/554px panes, movement over time, hidden-pane pause, stationary following section across tab switches, no overflow/errors, reduced motion and desktop seven-beat story. Legal/static, JS syntax and whitespace checks pass. Private preview and existing PR updated.
+- Improvement: Keep generated patch prefixes separate from source lines; check insertion output before applying later hunks.
+
+### 2026-10-10 · Ready approved responsive comparison PR
+- Task: Open the approved homepage comparison for merge review.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: reuse the existing exact-source PR rather than creating a duplicate. Verified open draft #695 contains approved product commit 4c5273d. Update title to final desktop/mobile scope and mark ready. No product edits, merge or production release. No new durable lesson.
