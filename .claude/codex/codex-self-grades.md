@@ -2291,3 +2291,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page presentation change. Client need: a simpler contact page with one continuous dark surface.
 - What I did: Remove Email, Telegram, Response Time and Support Hours cards and their unused CSS. Remove the dotted background and match body/wrapper to --darker-bg. Keep the contact form, hero email link, shared footer support links and submission handler unchanged.
 - Verification: Desktop/mobile browser confirms zero info cards, absent dots, matching body/wrapper/footer colors and existing contact form. Diff check passes. Publish private preview and update PR #697. Existing surface-source lesson covers the task.
+
+### 2026-10-10 · Match FAQ surface to footer
+- Task: Apply the Contact background treatment to the FAQ page.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS change. Client need: read FAQ content on a clean continuous dark page surface.
+- What I did: Remove the wrapper's dotted background and set body/wrapper to the existing footer --darker-bg token. Keep FAQ questions, answers, search and category controls intact.
+- Verification: Desktop/mobile computed body, wrapper and footer colors match; dot layer absent and question items remain. Diff check passes. Publish private review and update PR #697. Existing background-source lesson covers this task.

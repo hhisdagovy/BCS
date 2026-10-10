@@ -89,21 +89,15 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        /* ---- Page background (dot-grid only) ---- */
+        /* ---- Shared dark page surface ---- */
+        body { background: var(--darker-bg); }
         .faq-page-wrap {
+            background: var(--darker-bg);
             position: relative;
             overflow-x: clip;
             min-height: 100vh;
         }
-        .faq-page-wrap::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .faq-page-wrap::before { content: none; }
         .faq-hero,
         .faq-divider,
         .faq-body,
