@@ -520,7 +520,7 @@ footer {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2rem 1.5rem;
     padding: clamp(2.25rem, 4vw, 3rem) 0;
-    border-top: 0;
+    border-top: 1px solid var(--ff-rule);
 }
 
 .bcs-footer .ff-col ul {

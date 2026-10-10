@@ -2217,3 +2217,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Package existing site pages into the private review, remove the production-navigation redirect and resolve internal navigation to the packaged HTML pages. Leave production source navigation unchanged.
 - Verification: Real-browser clicks from the review footer to Track Record, About, SPY, FAQ and Contact remain on the review origin and show both top footer borders at 0px. Publish matching source and artifact. No new lesson beyond existing review completeness guidance.
 - What cost the points: The earlier homepage-only preview was unsuitable for a site-wide footer change. Package the linked pages as soon as review scope expands.
+
+### 2026-10-10 · Restore footer divider
+- Task: Put back the footer line.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick shared CSS adjustment. Client need: restore the intended footer separation after reviewing the line-free version.
+- What I did: Restore the inset line above the footer columns. Keep the extra outer boundary removed and review links navigable. Update private preview and existing PR #697.
+- Verification: Existing footer checks pass 12/12; diff check passes. Single CSS declaration restores the original footer rule. Existing footer lesson covers the distinction; no new node.
