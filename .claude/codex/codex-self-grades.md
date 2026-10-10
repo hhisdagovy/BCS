@@ -2356,3 +2356,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Verification: Replay audit 1,884 assertions, pricing checks 35/35, parity checks 10/10, methodology check, legal/static guard and syntax/diff checks pass. Browser exercises expected cancellation and confirms unrelated transition errors stay visible. Authenticated member journey will be verified in CI using its existing credentials.
 
 - CI follow-up: Methodology audit passes. Authenticated member journey completes but Chromium still reports a skipped cross-document transition before destination listeners attach. Exclude only the exact AbortError/Transition was skipped pageerror from the E2E error accumulator; all other page errors and journey assertions remain required. Await rerun before declaring merge readiness.
+
+### 2026-10-10 · Restore Track Record top floral
+- Task: Restore the missing floral artwork at the top of Track Record.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, client-service-need-first. Route: quick page markup restoration. Client need: consistent branded artwork across public pages without ambient glow.
+- What I did: Restore the original decorative image using retained tr-top-floral styles at the page top, and layer the work area above it. Keep its existing desktop-only breakpoint and all data controls intact. Branch from newly merged main in an isolated worktree.
+- Verification: Browser at 1416px confirms loaded floral visible in the top 222px, and at 390px confirms existing hidden behavior. No horizontal overflow. Legal/static and diff checks pass. Publish private review and open a follow-up PR.
