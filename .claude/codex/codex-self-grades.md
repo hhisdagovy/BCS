@@ -2326,3 +2326,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick footer navigation adjustment. Client need: a simpler footer link list.
 - What I did: Remove only the two shared footer link entries. Keep the policy pages, policy text, checkout and cancellation behavior unchanged.
 - Verification: Footer checks 12/12, syntax and diff checks pass; removed labels absent from the generator. Publish private review and update PR #697. No new durable lesson.
+
+### 2026-10-10 · Remove track record methodology accordion
+- Task: Remove the Methodology and Disclosures accordion.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin. Route: quick page presentation change. Client need: a simpler track record ending without the long collapsible methodology panel.
+- What I did: Remove the details/summary panel and long methodological explanation. Retain a brief modeled-outcome statement and the existing fill/timing/open-position risk disclaimer as plain text. Keep table, filters and replay math unchanged.
+- Verification: Accordion markup/label absent; existing legal/static guard and diff check pass. Publish private review and update PR #697. Existing modeled-disclosure lesson covers the task.
