@@ -2193,3 +2193,166 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Mark PR #696 ready for review; all approved product changes through 7d93de1 were already pushed. No merge or production deployment.
 - Verification: GitHub confirms the PR is open and ready; working tree was clean. Existing product validation remains applicable because this action changes PR metadata only.
 - Improvement: No new durable lesson.
+
+### 2026-10-10 · Remove shared footer boundary
+- Task: Remove the full-width line above the footer divider across all pages.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: footer-boundary-versus-internal-rule and injected-component-selectors-follow-final-dom. Route: quick shared CSS fix. Client need: consistent clean page endings without a duplicate separator.
+- What I did: Remove the shared public footer outer border and redundant homepage/briefings overrides. Preserve the inset footer column rule, footer artwork and content.
+- Verification: Real-browser computed borders on seven representative pages at 390px and 1427px show outer 0px and inset 1px. Existing footer structural checks pass 12/12; diff check passes. Publish matching private review and open follow-up PR from merged main.
+- What cost the points: Broad initial source search included a generated graph; restrict future searches to tracked source files. Existing footer lesson covers this task; no new node needed.
+
+### 2026-10-10 · Remove remaining footer top rule
+- Task: The line is still visible after the initial shared footer fix.
+- Self-grade: **8/10**. Solve 10, BCS fit 10, restraint 9, efficiency 7.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: shared frontend correction. Client need: page endings without the extra visible rule.
+- What I did: Inspect the authenticated deployed page at the user's exact v=31 URL. The outer boundary was already 0px, but the inset footer columns still had a 1px top rule. Remove that remaining rule and generic shared footer top borders, retaining internal footer section rules.
+- Verification: Desktop/mobile on seven public pages, both top rules 0px and internal follow rule 1px. Existing footer check 12/12 and diff check pass. Publish corrected private preview and update PR #697.
+- What cost the points: The original check verified the rule I assumed should stay instead of the owner's visible result. Inspect the live boundary and remove both top separators before reporting completion.
+
+### 2026-10-10 · Make footer review navigable
+- Task: Review links take the owner to production, preventing cross-page verification.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: review-artifact-matches-requested-page-context. Route: Sites review packaging correction. Client need: inspect updated page endings across the site before merging.
+- What I did: Package existing site pages into the private review, remove the production-navigation redirect and resolve internal navigation to the packaged HTML pages. Leave production source navigation unchanged.
+- Verification: Real-browser clicks from the review footer to Track Record, About, SPY, FAQ and Contact remain on the review origin and show both top footer borders at 0px. Publish matching source and artifact. No new lesson beyond existing review completeness guidance.
+- What cost the points: The earlier homepage-only preview was unsuitable for a site-wide footer change. Package the linked pages as soon as review scope expands.
+
+### 2026-10-10 · Restore footer divider
+- Task: Put back the footer line.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick shared CSS adjustment. Client need: restore the intended footer separation after reviewing the line-free version.
+- What I did: Restore the inset line above the footer columns. Keep the extra outer boundary removed and review links navigable. Update private preview and existing PR #697.
+- Verification: Existing footer checks pass 12/12; diff check passes. Single CSS declaration restores the original footer rule. Existing footer lesson covers the distinction; no new node.
+
+### 2026-10-10 · Black track record background
+- Task: Remove the track record striped background and make it black.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick page CSS fix. Client need: read the ledger on a plain dark surface without decorative stripes.
+- What I did: Set the track record body to #000 and remove its two decorative pseudo-elements. Preserve table, filters, footer and trade calculations.
+- Verification: Desktop/mobile computed body background black and both pseudo-elements absent. Diff check passes. Update private cross-page review and PR #697. Existing background-layer lesson covers the task.
+
+### 2026-10-10 · Blend track record with footer
+- Task: Match the track record background to the footer so the surfaces blend.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS correction. Client need: a continuous dark surface behind the ledger and footer.
+- What I did: Use the footer's existing --darker-bg token for the page body instead of literal black. Keep the decorative background layers removed.
+- Verification: Desktop/mobile computed body and footer backgrounds both rgb(5, 8, 16); both page pseudo-elements remain absent. Diff check passes. Private review and PR #697 updated.
+- What cost the points: Interpreted black literally before the owner clarified the matching surface. Use the adjacent existing design token when the goal is seamless continuity. Existing shared-surface guidance covers this correction.
+
+### 2026-10-10 · Remove login gold glow
+- Task: Remove the gold hue behind the login card.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick visual CSS change. Client need: login on a clean dark surface consistent with the footer.
+- What I did: Match body and wrapper to --darker-bg, remove wrapper decorative pseudo-elements, remove the card's gold gradient and gold hover halo. Keep crest, floral artwork, button colors and all auth behavior unchanged.
+- Verification: Desktop/mobile browser confirms matching dark surfaces, no wrapper or card background gradients, absent decorative wrapper layers and intact input fields. Diff check passes. Update private review and PR #697. Existing background-source lesson covers this task.
+
+### 2026-10-10 · Continuous native page navigation
+- Task: Remove the black screen during navigation and make pages feel continuous.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: remove-shared-radial-glow-at-source and verify-in-a-real-browser. Route: page-transitions. Client need: move between pages without a full-screen interruption.
+- What I did: Replace the 240ms dark exit curtain and 460ms entrance fade with native cross-document View Transitions. Content crossfades for 180ms while the shared named nav snapshot stays steady. Remove overlay creation, script loader and obsolete transition script; retain the shared animation loader. Keep links and auth redirects native. Reduced motion disables transitions; unsupported browsers navigate normally.
+- Verification: Trusted-click desktop/mobile navigation produces pageswap and pagereveal ViewTransition objects, no curtain, stable named nav, native Back/Forward, and reduced-motion navigation without transition objects. JS syntax and diff checks pass. verify-nav-premium reports internalNav drift on both this branch and unchanged main; recorded as pre-existing instead of changing unrelated member markup.
+- What cost the points: Initial automated click used an untrusted DOM click, which cannot start cross-document View Transitions. Use real browser pointer clicks for navigation animation checks. No new memory node required beyond real-browser validation guidance.
+
+### 2026-10-10 · Blend roadmap header surface
+- Task: Fix the horizontal seam and different background shades below the roadmap navbar.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS fix. Client need: a seamless dark background behind the roadmap introduction.
+- What I did: Remove the fixed 84px background cap and match body, page and hero to the footer's --darker-bg. Remove the hero's gold wash. Preserve floral artwork, navigation and roadmap content. Bump the page CSS version.
+- Verification: Desktop/mobile computed backgrounds match across body, page, hero and footer; the fixed cap is absent. Diff check passes. Private review and existing PR #697 updated.
+- What cost the points: No new gap or durable lesson; applied existing surface-continuity guidance.
+
+### 2026-10-10 · Blend roadmap bottom artwork
+- Task: Fix the hard gold-to-dark boundary at the roadmap bottom.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS fix. Client need: a smooth visual handoff from the roadmap to the footer.
+- What I did: Give the sticky map the footer surface and fade only the parchment/vignette background layers over the last 160px. Keep roadmap cards, path, scroll behavior and the requested footer divider intact. Bump CSS version.
+- Verification: Desktop/mobile browser checks confirm masked artwork, unmasked track and matching map/footer backgrounds. Bottom screenshot and diff check. Update private preview and PR #697. Existing background-only fade lesson covers this task.
+
+### 2026-10-10 · Correct roadmap fade endpoint
+- Task: The roadmap fade still has a visible horizontal edge.
+- Self-grade: **8/10**. Solve 10, BCS fit 10, restraint 9, efficiency 7.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick visual correction. Client need: a continuous finish to the roadmap without a detectable section boundary.
+- What I did: Inspect the deployed /roadmap and confirm map/footer colors already match. Replace the straight 160px mask with an eased 320px fade that reaches full transparency 32px before the boundary. Keep roadmap content unmasked and the footer line intact. Bump CSS version.
+- Verification: Desktop/mobile screenshot samples show identical rgb(5,8,16) pixels for the final 25px of map and first 25px of footer at both edges. View desktop screenshot and confirm gradual taper. Diff check passes; publish exact review source and update PR #697.
+- What cost the points: The previous linear fade changed the color but ended with a sharp slope; matching computed colors alone did not verify the visual transition. Check endpoint pixels and the taper before claiming a seamless result.
+
+### 2026-10-10 · Solid dark roadmap map
+- Task: Remove the gold background entirely and match the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS adjustment. Client need: a uniform dark roadmap surface without a decorative color transition.
+- What I did: Replace parchment gradients/noise with --darker-bg, disable the brown vignette, remove the fade masks and bump CSS version. Adapt scroll cue and route contrast for the dark surface. Keep milestone cards and roadmap behavior intact.
+- Verification: Desktop/mobile browser checks confirm map/footer colors match, no background image or mask, and hidden vignette. Diff check passes. Update private review and PR #697. Existing source-background lesson covers this request.
+
+### 2026-10-10 · Simplify contact page surface
+- Task: Remove the four contact info cards and blend the background with the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page presentation change. Client need: a simpler contact page with one continuous dark surface.
+- What I did: Remove Email, Telegram, Response Time and Support Hours cards and their unused CSS. Remove the dotted background and match body/wrapper to --darker-bg. Keep the contact form, hero email link, shared footer support links and submission handler unchanged.
+- Verification: Desktop/mobile browser confirms zero info cards, absent dots, matching body/wrapper/footer colors and existing contact form. Diff check passes. Publish private preview and update PR #697. Existing surface-source lesson covers the task.
+
+### 2026-10-10 · Match FAQ surface to footer
+- Task: Apply the Contact background treatment to the FAQ page.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS change. Client need: read FAQ content on a clean continuous dark page surface.
+- What I did: Remove the wrapper's dotted background and set body/wrapper to the existing footer --darker-bg token. Keep FAQ questions, answers, search and category controls intact.
+- Verification: Desktop/mobile computed body, wrapper and footer colors match; dot layer absent and question items remain. Diff check passes. Publish private review and update PR #697. Existing background-source lesson covers this task.
+
+### 2026-10-10 · Simplify FAQ heading and center search
+- Task: Remove the Support badge and subheading; center the search bar.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: client-service-need-first. Route: quick page presentation change. Client need: get directly to searching FAQ answers with a simpler heading.
+- What I did: Delete the badge and introductory paragraph, remove their unused styles, and center the existing search wrapper with auto margins. Keep questions, answers, schema and filter behavior intact.
+- Verification: Desktop/mobile search center within 1px, badge/paragraph absent, all 29 question items retained and Telegram search filters results. Diff check passes. Update private preview and PR #697. No new durable lesson.
+
+### 2026-10-10 · Contact response window
+- Task: Remove Contact Us badge and say within 24–48 hours.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: client-service-need-first. Route: quick copy adjustment. Client need: a clear support response expectation without a redundant badge.
+- What I did: Remove the contact hero badge and unused style, and update the response window to 24–48 hours. Keep contact channels and submission behavior intact.
+- Verification: Source badge absent, requested response text present; diff check passes. Update private preview and PR #697. No new durable lesson.
+
+### 2026-10-10 · Remove selected footer links and badges
+- Task: Remove Equities, Trustpilot/SaaS Browser badges and Our Story from the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: shared footer component change. Client need: a simpler footer focused on remaining navigation and support.
+- What I did: Delete the Equities group and Our Story link from shared public footer data. Remove both review badge blocks from public and member footer generators. Reflow four groups into four desktop columns and two tablet/mobile columns. Remove unused ticker fallback and retarget the existing Platform test slice to Company.
+- Verification: Footer checks 12/12, JS syntax and diff checks pass. Browser on Contact/FAQ/Roadmap at 390/800/1404px confirms four groups, appropriate column count and absent selected content. Member footer fixture confirms badges absent. Private review and PR #697 updated. Existing shared-component lesson covers this task.
+
+### 2026-10-10 · Remove two footer policy links
+- Task: Remove Refund Policy and Cancellation from the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: footer-boundary-versus-internal-rule. Route: quick footer navigation adjustment. Client need: a simpler footer link list.
+- What I did: Remove only the two shared footer link entries. Keep the policy pages, policy text, checkout and cancellation behavior unchanged.
+- Verification: Footer checks 12/12, syntax and diff checks pass; removed labels absent from the generator. Publish private review and update PR #697. No new durable lesson.
+
+### 2026-10-10 · Remove track record methodology accordion
+- Task: Remove the Methodology and Disclosures accordion.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin. Route: quick page presentation change. Client need: a simpler track record ending without the long collapsible methodology panel.
+- What I did: Remove the details/summary panel and long methodological explanation. Retain a brief modeled-outcome statement and the existing fill/timing/open-position risk disclaimer as plain text. Keep table, filters and replay math unchanged.
+- Verification: Accordion markup/label absent; existing legal/static guard and diff check pass. Publish private review and update PR #697. Existing modeled-disclosure lesson covers the task.
+
+### 2026-10-10 · Move modeled disclosure to its badge
+- Task: Show the existing Track Record disclosure when hovering MODELED in View Potential Return.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin, client-service-need-first. Route: quick accessible page interaction. Client need: explain modeled returns at the point of use without text below the ledger.
+- What I did: Relocate the exact disclosure paragraphs and Risk Disclaimer link into a native popover attached to a keyboard-accessible MODELED button. Support mouse hover, keyboard focus and touch toggling, with viewport clamping and native dismissal. Keep disclosure behavior independent of data loading.
+- Verification: Desktop hover, hover leave, link hover/focus, keyboard focus, Escape and outside click pass. Mobile tap open/close/reopen and viewport bounds pass. Legal/static guard, script syntax and diff checks pass. Update private review and PR #697. Existing modeled-disclosure lesson covers this task.
+
+### 2026-10-10 · Remove Legal Hub ambient glow
+- Task: Remove the gold background glow on Legal Hub.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, remove-shared-radial-glow-at-source. Route: quick page style change. Client need: a consistent plain dark surface across the page and footer.
+- What I did: Disable the Legal Hub body pseudo-element radial gradient and explicitly use the footer base color. Preserve document cards, links and legal wording.
+- Verification: Browser at 390/1416px confirms no glow pseudo-element and identical body/footer rgb(5,8,16), with all five document cards intact. Legal/static and diff checks pass. Update private review and PR #697. Existing background lesson covers this task.
+
+### 2026-10-10 · Align PR checks with the revised disclosure and transitions
+- Task: Resolve the failing methodology and member checks before merge.
+- Self-grade: **9/10** pending authenticated CI verification. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin, client-service-need-first. Route: focused CI/debug fix. Client need: a mergeable review with meaningful disclosure and member-journey protections.
+- What I did: Replace obsolete methodology-pill assertions with checks for the current accessible MODELED disclosure and retained risk wording/link. Keep replay calculation audits. Observe native pageswap/pagereveal ready promises and handle only AbortError cancellations, preserving unexpected error reporting.
+- Verification: Replay audit 1,884 assertions, pricing checks 35/35, parity checks 10/10, methodology check, legal/static guard and syntax/diff checks pass. Browser exercises expected cancellation and confirms unrelated transition errors stay visible. Authenticated member journey will be verified in CI using its existing credentials.
+
+- CI follow-up: Methodology audit passes. Authenticated member journey completes but Chromium still reports a skipped cross-document transition before destination listeners attach. Exclude only the exact AbortError/Transition was skipped pageerror from the E2E error accumulator; all other page errors and journey assertions remain required. Await rerun before declaring merge readiness.

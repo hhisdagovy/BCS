@@ -40,15 +40,6 @@
         path: 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z'
     };
 
-    var FALLBACK_TICKERS = [
-        { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
-        { sym: 'META', path: 'pages/signals/meta-signal' },
-        { sym: 'AAPL', path: 'pages/signals/aapl-signal' },
-        { sym: 'TSLA', path: 'pages/signals/tsla-signal' },
-        { sym: 'NVDA', path: 'pages/signals/nvda-signal' },
-        { sym: 'AMZN', path: 'pages/signals/amzn-signal' }
-    ];
-
     var footer = document.createElement('footer');
 
     if (scope === 'member') {
@@ -79,10 +70,6 @@
     }
 
     function buildColumns(base) {
-        var manifest = (typeof window !== 'undefined' && window.BCS_NAV_MANIFEST) ||
-            (typeof getNavManifest === 'function' ? getNavManifest() : null);
-        var tickers = (manifest && manifest.stocks) || FALLBACK_TICKERS;
-
         var groups = [
             {
                 title: 'Platform',
@@ -94,15 +81,8 @@
                 ]
             },
             {
-                title: 'Equities',
-                links: tickers.map(function (s) {
-                    return { label: s.sym, href: s.path };
-                })
-            },
-            {
                 title: 'Company',
                 links: [
-                    { label: 'Our Story',     href: 'about' },
                     { label: 'Due Diligence', href: 'about/due-diligence' },
                     { label: 'FAQ',           href: 'faq' },
                     { label: 'Contact',       href: 'contact' }
@@ -120,9 +100,7 @@
                 links: [
                     { label: 'Risk Disclaimer', href: 'disclaimer' },
                     { label: 'Terms',           href: 'terms' },
-                    { label: 'Privacy',         href: 'privacy' },
-                    { label: 'Refund Policy',   href: 'refund' },
-                    { label: 'Cancellation',    href: 'cancellation' }
+                    { label: 'Privacy',         href: 'privacy' }
                 ]
             }
         ];
@@ -149,13 +127,6 @@
             '</a>';
         }).join('');
 
-        var trust = '<div class="ff-trust">' +
-            '<a class="ff-trust-link" href="https://www.trustpilot.com/review/bluechipsignals.online" target="_blank" rel="noopener">Trustpilot reviews</a>' +
-            '<a class="ff-badge" href="https://saasbrowser.com/en/saas/1222483/blue-chip-signals" target="_blank" rel="noopener" aria-label="Found on SaaS Browser">' +
-                '<img src="https://static-files.saasbrowser.com/saas-browser-badge-16.svg" alt="Blue Chip Signals on SaaS Browser" width="156" height="20" loading="lazy" decoding="async">' +
-            '</a>' +
-        '</div>';
-
         var support = '<div class="ff-support">' +
             '<span class="ff-eyebrow">Support</span>' +
             '<div class="ff-social-row">' +
@@ -170,7 +141,6 @@
             '<span class="ff-eyebrow">Follow</span>' +
             '<div class="ff-social-row">' + links + '</div>' +
             support +
-            trust +
         '</div>';
     }
 
@@ -242,22 +212,6 @@
             '</a>' +
         '</div>';
 
-        var trust = '<div class="footer-trust">' +
-            '<a class="footer-trust-link" href="https://www.trustpilot.com/review/bluechipsignals.online" target="_blank" rel="noopener" aria-label="Trustpilot reviews">' +
-                '<span class="footer-trust-icon footer-trustpilot-icon" aria-hidden="true">' +
-                    '<svg viewBox="0 0 24 24" focusable="false">' +
-                        '<path fill="currentColor" d="M12 2.25l2.938 5.953 6.562.954-4.75 4.63 1.121 6.535L12 17.232l-5.871 3.09 1.121-6.535-4.75-4.63 6.562-.954L12 2.25z"></path>' +
-                    '</svg>' +
-                '</span>' +
-                '<span>Trustpilot</span>' +
-            '</a>' +
-            '<div class="footer-badge">' +
-                '<a href="https://saasbrowser.com/en/saas/1222483/blue-chip-signals" target="_blank" rel="noopener" aria-label="Found on SaaS Browser">' +
-                    '<img src="https://static-files.saasbrowser.com/saas-browser-badge-16.svg" alt="Blue Chip Signals - SaaS Browser" width="156" height="20" loading="lazy" decoding="async">' +
-                '</a>' +
-            '</div>' +
-        '</div>';
-
-        return '<div class="footer-actions">' + social + trust + '</div>';
+        return '<div class="footer-actions">' + social + '</div>';
     }
 })();

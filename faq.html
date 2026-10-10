@@ -89,21 +89,15 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        /* ---- Page background (dot-grid only) ---- */
+        /* ---- Shared dark page surface ---- */
+        body { background: var(--darker-bg); }
         .faq-page-wrap {
+            background: var(--darker-bg);
             position: relative;
             overflow-x: clip;
             min-height: 100vh;
         }
-        .faq-page-wrap::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .faq-page-wrap::before { content: none; }
         .faq-hero,
         .faq-divider,
         .faq-body,
@@ -114,19 +108,6 @@
             padding: 8rem 2rem 3rem;
             max-width: 900px;
             margin: 0 auto;
-        }
-        .faq-hero-label {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.2);
-            border-radius: 50px;
-            padding: 0.3rem 0.9rem;
-            margin-bottom: 1.4rem;
         }
         .faq-hero h1 {
             font-size: clamp(2.2rem, 5vw, 3.6rem);
@@ -141,15 +122,10 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .faq-hero p {
-            color: var(--gray-text);
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin-bottom: 2rem;
-        }
         .faq-search-wrap {
             position: relative;
             max-width: 480px;
+            margin: 2rem auto 0;
         }
         .faq-search-wrap i {
             position: absolute;
@@ -408,9 +384,7 @@
         </div>
     <!-- Hero -->
     <div class="faq-hero reveal">
-        <span class="faq-hero-label">Support</span>
         <h1>Frequently Asked <span>Questions</span></h1>
-        <p>Blue Chip Signals is an informational algorithmic alert service for SPY, META, AAPL, TSLA, NVDA, and AMZN. Find direct answers about alert contents, Telegram delivery, subscriptions, cancellations, and trading risk below.</p>
         <div class="faq-search-wrap">
             <i class="fas fa-search"></i>
             <input type="text" id="faqSearch" placeholder="Search questions..." autocomplete="off">

@@ -55,7 +55,13 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
-  page.on('pageerror', (error) => errors.push(String(error)));
+  page.on('pageerror', (error) => {
+    // Cross-document transitions may be skipped during auth redirects. Chromium
+    // can report the cancellation before the destination listener is installed.
+    // This is a visual-transition cancellation, not a failed member journey.
+    if (error.name === 'AbortError' && error.message === 'Transition was skipped') return;
+    errors.push(String(error));
+  });
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !/Failed to load resource|ERR_ABORTED|Supabase login error|Invalid login credentials/.test(msg.text())) {
       errors.push(msg.text());

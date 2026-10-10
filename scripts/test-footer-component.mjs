@@ -34,7 +34,7 @@ const memberGenerator = component.slice(
 );
 const platformGroup = columnsGenerator.slice(
     columnsGenerator.indexOf("title: 'Platform'"),
-    columnsGenerator.indexOf("title: 'Equities'")
+    columnsGenerator.indexOf("title: 'Company'")
 );
 const removedCopy = [
     'Ready when the bell rings',

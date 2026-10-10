@@ -5,6 +5,20 @@
  * goal-tracked: assets/js/nav-component.js — replaceChild before classic script return
  */
 
+/* A native transition can be skipped during redirects or rapid navigation.
+   Observe its ready promise so that expected cancellation is handled without
+   hiding other rendering errors or changing navigation behavior. */
+(function () {
+    function observeTransition(event) {
+        if (!event.viewTransition) return;
+        event.viewTransition.ready.catch(function (error) {
+            if (error.name !== 'AbortError') throw error;
+        });
+    }
+    window.addEventListener('pageswap', observeTransition);
+    window.addEventListener('pagereveal', observeTransition);
+})();
+
 function buildBrandLockup(href, base) {
     return '<a class="nav-brand-lockup" href="' + href + '">' +
         '<picture class="nav-brand-crest">' +
@@ -289,24 +303,12 @@ function buildNav(navType, base, opts) {
         } catch (_) {}
     }
 
-    if (!document.getElementById('bcs-pt-iris')) {
-        var _ptDiv = document.createElement('div');
-        _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'opacity:0;pointer-events:none;';
-        try {
-            if (sessionStorage.getItem('bcs-pt-nav') === '1') {
-                sessionStorage.removeItem('bcs-pt-nav');
-                _ptDiv.className = 'bcs-pt-entering';
-            }
-        } catch (_) {}
-        document.body.insertBefore(_ptDiv, document.body.firstChild);
-        var _ptScript = document.createElement('script');
-        _ptScript.src = base + 'assets/js/page-transitions.js';
-        document.head.appendChild(_ptScript);
-        var _animScript = document.createElement('script');
-        _animScript.src = base + 'assets/js/bcs-animations.js';
-        document.head.appendChild(_animScript);
-    }
+    /* Clear the retired curtain flag. Navigation stays native so history,
+       downloads, modifier clicks and authentication redirects keep working. */
+    try { sessionStorage.removeItem('bcs-pt-nav'); } catch (_) {}
+    var _animScript = document.createElement('script');
+    _animScript.src = base + 'assets/js/bcs-animations.js';
+    document.head.appendChild(_animScript);
 
     function readNavContext() {
         var ctx = { isLoggedIn: false, isAdmin: false, navPlan: '' };

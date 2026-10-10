@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <style>
+        body { background: var(--darker-bg); }
+
         /* Login Container */
         .login-wrapper {
             flex: 1;
@@ -22,43 +24,18 @@
                the original generous clearance while a short laptop or phone viewport tightens
                instead of pushing the card into a forced scroll. */
             padding: clamp(5.75rem, 3vh + 84px, 8rem) 2rem clamp(1rem, 3vh, 4rem);
-            background: radial-gradient(circle at 50% 50%, rgba(201, 176, 55, 0.08), transparent 50%);
+            background: var(--darker-bg);
             position: relative;
             overflow-x: clip;
             min-height: 100vh;
             min-height: 100dvh;
         }
 
-        .login-wrapper::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .login-wrapper::after {
-            content: '';
-            position: absolute;
-            top: -100px; left: -15%; right: -15%; bottom: -80px;
-            background:
-                linear-gradient(to bottom,
-                    transparent 0%,
-                    transparent 35%,
-                    rgba(5, 8, 16, 0.4) 65%,
-                    rgba(5, 8, 16, 0.85) 88%,
-                    var(--darker-bg) 100%
-                ),
-                radial-gradient(circle at 35% 55%, rgba(201,176,55,0.10), transparent 50%),
-                radial-gradient(circle at 72% 30%, rgba(201,176,55,0.05), transparent 45%);
-            pointer-events: none;
-            z-index: 0;
-        }
+        .login-wrapper::before,
+        .login-wrapper::after { content: none; }
 
         .login-container {
-            background: linear-gradient(150deg, rgba(201,176,55,0.1) 0%, rgba(10,14,22,0.85) 55%);
+            background: rgba(10,14,22,0.85);
             border: 0;
             border-radius: 20px;
             padding: clamp(1.25rem, 3.2vh, 3rem) clamp(1.5rem, 6vw, 3rem);
@@ -103,7 +80,7 @@
         }
 
         .login-container:hover {
-            box-shadow: 0 10px 32px rgba(0,0,0,0.35), 0 0 28px rgba(201,176,55,0.18);
+            box-shadow: 0 10px 32px rgba(0,0,0,0.35);
         }
 
         @keyframes login-shimmer-sweep {
@@ -507,9 +484,6 @@
             text-align: center;
             border-top: none;
             margin-top: -2px;
-            /* Lift above .login-wrapper::after (which extends bottom:-80px and
-               fades to opaque --darker-bg); without this the gradient paints
-               over the footer and it reads as barely visible. */
             position: relative;
             z-index: 1;
         }

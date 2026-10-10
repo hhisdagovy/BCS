@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blue Chip Signals - Contact & Support</title>
-    <meta name="description" content="Contact Blue Chip Signals for membership, billing, account, demo, or technical support questions. The support team typically responds within 24 hours.">
+    <meta name="description" content="Contact Blue Chip Signals for membership, billing, account, demo, or technical support questions. The support team typically responds within 24–48 hours.">
     <link rel="canonical" href="https://bluechipsignals.online/contact">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","url":"https://bluechipsignals.online/contact","name":"Contact Blue Chip Signals","description":"Contact information for Blue Chip Signals membership, billing, account, demo, and technical support.","about":{"@id":"https://bluechipsignals.online/#organization"},"publisher":{"@id":"https://bluechipsignals.online/#organization"},"isPartOf":{"@id":"https://bluechipsignals.online/#website"}}</script>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
@@ -12,23 +12,16 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <style>
-        /* ---- Page background (dot-grid only) ---- */
+        /* ---- Shared dark page surface ---- */
+        body { background: var(--darker-bg); }
         .contact-page-wrap {
+            background: var(--darker-bg);
             position: relative;
             overflow-x: clip;
             min-height: 100vh;
         }
-        .contact-page-wrap::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.09) 1px, transparent 1px);
-            background-size: 32px 32px;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .contact-page-wrap::before { content: none; }
         .contact-hero,
-        .contact-info-row,
         .section-divider,
         .contact-form-section { position: relative; z-index: 1; }
 
@@ -41,19 +34,6 @@
             position: relative;
         }
         .contact-hero-inner { position: relative; z-index: 1; }
-        .contact-hero-label {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--primary-gold);
-            background: rgba(201,176,55,0.08);
-            border: 1px solid rgba(201,176,55,0.2);
-            border-radius: 50px;
-            padding: 0.3rem 0.9rem;
-            margin-bottom: 1.5rem;
-        }
         .contact-hero h1 {
             font-size: clamp(2rem, 5vw, 3.2rem);
             font-weight: 800;
@@ -79,65 +59,6 @@
             font-size: 1rem;
             margin-top: 1rem;
         }
-
-        /* ---- Info cards ---- */
-        /* auto-fit: 4 cards sit in one row on desktop and reflow to 2 then 1
-           without stranding a short last row. */
-        .contact-info-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
-            gap: 1.25rem;
-            max-width: 1060px;
-            margin: 0 auto;
-            padding: 0 2rem 4rem;
-        }
-        .contact-info-card {
-            background: var(--field-bg);
-            border: none;
-            border-radius: 18px;
-            padding: 1.75rem 1.5rem;
-            display: flex;
-            gap: 1rem;
-            align-items: flex-start;
-            position: relative;
-            overflow-x: clip;
-            transition: transform 0.3s;
-        }
-        .contact-info-card:hover {
-            transform: translateY(-2px);
-        }
-        .contact-info-card .info-card-icon,
-        /* min-width:0 — a flex item defaults to min-width:auto and refuses to shrink
-           below the support email's intrinsic width, pushing it past the clipped edge. */
-        .contact-info-card .info-card-text { position: relative; z-index: 1; min-width: 0; }
-        .info-card-icon {
-            width: 40px; height: 40px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(201,176,55,0.18), rgba(201,176,55,0.06));
-            border: 1px solid rgba(201,176,55,0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            color: var(--primary-gold);
-            flex-shrink: 0;
-        }
-        .info-card-text h3 {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--gray-text);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 0.3rem;
-        }
-        .info-card-text p, .info-card-text a {
-            font-size: 0.875rem;
-            color: var(--light-text);
-            font-weight: 500;
-            text-decoration: none;
-            overflow-wrap: anywhere;
-        }
-        .info-card-text a:hover { color: var(--primary-gold); }
 
         /* ---- Divider ---- */
         .section-divider {
@@ -368,10 +289,6 @@
             }
         }
         @media (max-width: 700px) {
-            /* No flex declarations here: .contact-info-row is an auto-fit grid,
-               which already collapses to one column at this width. flex-direction
-               on a grid container, and flex/max-width on grid items, are inert. */
-            .contact-info-row { padding: 0 1.25rem 3rem; }
             .contact-hero { padding: 7.5rem 1.25rem 3rem; }
             .contact-form-section { padding: 3.5rem 1.25rem; }
             .contact-form-wrap { padding: 1.75rem 1.25rem; }
@@ -379,7 +296,7 @@
             .contact-cta { flex-direction: column; margin: 0 1.25rem 4rem; padding: 2rem 1.5rem; }
         }
 
-        /* ---- Footer blend: extend dot pattern into footer, seamless transition ---- */
+        /* ---- Footer spacing ---- */
         .contact-page-wrap footer {
             margin-top: 0;
             border-top: none;
@@ -390,7 +307,6 @@
         }
 
         @media (max-width: 768px) {
-            .contact-info-card,
             .contact-form-wrap,
             .contact-cta {
                 backdrop-filter: blur(10px);
@@ -414,42 +330,9 @@
     <!-- Hero -->
     <div class="contact-hero reveal">
         <div class="contact-hero-inner">
-            <span class="contact-hero-label">Contact Us</span>
             <h1>We'd love to<br>hear from you.</h1>
             <a href="mailto:support@bluechipsignals.online" class="contact-email-display">support@bluechipsignals.online</a>
-            <p class="contact-hero-sub">Tell us what you need and we'll get back to you within 24 hours.</p>
-        </div>
-    </div>
-
-    <!-- Info cards -->
-    <div class="contact-info-row">
-        <div class="contact-info-card reveal">
-            <div class="info-card-icon"><i class="fas fa-envelope"></i></div>
-            <div class="info-card-text">
-                <h3>Email</h3>
-                <a href="mailto:support@bluechipsignals.online">support@bluechipsignals.online</a>
-            </div>
-        </div>
-        <div class="contact-info-card reveal">
-            <div class="info-card-icon"><i class="fab fa-telegram-plane"></i></div>
-            <div class="info-card-text">
-                <h3>Telegram</h3>
-                <a href="https://t.me/bcssupport" target="_blank" rel="noopener">@BCSSupport</a>
-            </div>
-        </div>
-        <div class="contact-info-card reveal">
-            <div class="info-card-icon"><i class="fas fa-clock"></i></div>
-            <div class="info-card-text">
-                <h3>Response Time</h3>
-                <p>Within 24 hours</p>
-            </div>
-        </div>
-        <div class="contact-info-card reveal">
-            <div class="info-card-icon"><i class="fas fa-calendar-check"></i></div>
-            <div class="info-card-text">
-                <h3>Support Hours</h3>
-                <p>Mon–Fri, Market Hours</p>
-            </div>
+            <p class="contact-hero-sub">Tell us what you need and we'll get back to you within 24–48 hours.</p>
         </div>
     </div>
 
@@ -505,7 +388,7 @@
                 </div>
                 <button type="submit" class="submit-btn">Send Message</button>
                 <div id="successMessage" class="success-message">
-                    <i class="fas fa-check-circle"></i> Message sent! We'll get back to you within 24 hours.
+                    <i class="fas fa-check-circle"></i> Message sent! We'll get back to you within 24–48 hours.
                 </div>
                 <div id="errorMessage" class="error-message">
                     <i class="fas fa-exclamation-circle"></i> Oops! There was a problem submitting your form.
@@ -514,7 +397,7 @@
         </div>
     </div>
 
-    <!-- Footer (inside contact-page-wrap so dot pattern extends seamlessly) -->
+    <!-- Shared footer -->
     <div id="footer-placeholder" data-footer-type="back-to-home" data-base=""></div>
     </div>
 

@@ -363,7 +363,7 @@ nav {
 footer {
     padding: 2rem 1rem;
     margin-top: 2rem;
-    border-top: 1px solid rgba(201, 176, 55, 0.1);
+    border-top: 0;
     color: var(--gray-text);
     font-size: 0.9rem;
 }
@@ -407,7 +407,7 @@ footer {
        A margin here exposes the body background as a seam (index.html hit
        exactly that with the old footer). */
     margin-top: 0;
-    border-top: 1px solid rgba(179, 161, 125, 0.16);
+    border-top: 0;
     background: var(--darker-bg);
     color: var(--gray-text);
     font-size: 0.85rem;
@@ -517,7 +517,7 @@ footer {
 
 .bcs-footer .ff-cols {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2rem 1.5rem;
     padding: clamp(2.25rem, 4vw, 3rem) 0;
     border-top: 1px solid var(--ff-rule);
@@ -756,7 +756,7 @@ footer {
 
 @media screen and (max-width: 960px) {
     .bcs-footer .ff-cols {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -1437,31 +1437,28 @@ footer {
     }
 }
 
-#bcs-pt-iris {
-    position: fixed;
-    z-index: 99999;
-    inset: 0;
-    background: #050810;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 240ms ease;
-    will-change: opacity;
+/* Native same-origin page transitions hold the old view until the next
+   document is ready. Keep the shared header separate from the content fade. */
+@view-transition { navigation: auto; }
+
+.nav-premium { view-transition-name: bcs-navigation; }
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: ease-out;
 }
 
-/* Enter: page arrived from an in-site click — start dark, fade out to reveal it.
-   Pure CSS (class added by nav-component.js before first paint) so a slow or failed
-   page-transitions.js can never trap the page under the overlay. */
-#bcs-pt-iris.bcs-pt-entering {
-    animation: bcs-pt-fade-out 460ms ease forwards;
-}
-
-@keyframes bcs-pt-fade-out {
-    from { opacity: 1; }
-    to   { opacity: 0; }
-}
+::view-transition-group(bcs-navigation) { animation-duration: 0s; }
+::view-transition-old(bcs-navigation) { animation: none; opacity: 0; }
+::view-transition-new(bcs-navigation) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
-    #bcs-pt-iris { display: none !important; }
+    @view-transition { navigation: none; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Mobile scroll-perf: the sticky nav repaints every scroll frame, so its
