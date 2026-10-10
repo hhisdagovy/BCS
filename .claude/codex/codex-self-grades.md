@@ -2269,3 +2269,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS fix. Client need: a smooth visual handoff from the roadmap to the footer.
 - What I did: Give the sticky map the footer surface and fade only the parchment/vignette background layers over the last 160px. Keep roadmap cards, path, scroll behavior and the requested footer divider intact. Bump CSS version.
 - Verification: Desktop/mobile browser checks confirm masked artwork, unmasked track and matching map/footer backgrounds. Bottom screenshot and diff check. Update private preview and PR #697. Existing background-only fade lesson covers this task.
+
+### 2026-10-10 · Correct roadmap fade endpoint
+- Task: The roadmap fade still has a visible horizontal edge.
+- Self-grade: **8/10**. Solve 10, BCS fit 10, restraint 9, efficiency 7.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick visual correction. Client need: a continuous finish to the roadmap without a detectable section boundary.
+- What I did: Inspect the deployed /roadmap and confirm map/footer colors already match. Replace the straight 160px mask with an eased 320px fade that reaches full transparency 32px before the boundary. Keep roadmap content unmasked and the footer line intact. Bump CSS version.
+- Verification: Desktop/mobile screenshot samples show identical rgb(5,8,16) pixels for the final 25px of map and first 25px of footer at both edges. View desktop screenshot and confirm gradual taper. Diff check passes; publish exact review source and update PR #697.
+- What cost the points: The previous linear fade changed the color but ended with a sharp slope; matching computed colors alone did not verify the visual transition. Check endpoint pixels and the taper before claiming a seamless result.

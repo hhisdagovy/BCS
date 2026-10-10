@@ -105,11 +105,25 @@ body.roadmap-page::before { content: none; }
     pointer-events: none;
 }
 
-/* Fade the map artwork into the footer surface, keeping cards and route crisp. */
+/* Ease the artwork into the footer color, then hold that exact color for
+   the final 32px so the mask does not end with a visible horizontal edge. */
 .rm-parchment,
 .rm-vignette {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent 100%);
+    --rm-footer-mask: linear-gradient(to bottom,
+        #000 calc(100% - 352px),
+        rgba(0,0,0,0.972) calc(100% - 320px),
+        rgba(0,0,0,0.896) calc(100% - 288px),
+        rgba(0,0,0,0.784) calc(100% - 256px),
+        rgba(0,0,0,0.648) calc(100% - 224px),
+        rgba(0,0,0,0.5) calc(100% - 192px),
+        rgba(0,0,0,0.352) calc(100% - 160px),
+        rgba(0,0,0,0.216) calc(100% - 128px),
+        rgba(0,0,0,0.104) calc(100% - 96px),
+        rgba(0,0,0,0.028) calc(100% - 64px),
+        transparent calc(100% - 32px),
+        transparent 100%);
+    -webkit-mask-image: var(--rm-footer-mask);
+    mask-image: var(--rm-footer-mask);
 }
 
 .rm-scroll-cue {
