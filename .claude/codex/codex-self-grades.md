@@ -2262,3 +2262,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Remove the fixed 84px background cap and match body, page and hero to the footer's --darker-bg. Remove the hero's gold wash. Preserve floral artwork, navigation and roadmap content. Bump the page CSS version.
 - Verification: Desktop/mobile computed backgrounds match across body, page, hero and footer; the fixed cap is absent. Diff check passes. Private review and existing PR #697 updated.
 - What cost the points: No new gap or durable lesson; applied existing surface-continuity guidance.
+
+### 2026-10-10 · Blend roadmap bottom artwork
+- Task: Fix the hard gold-to-dark boundary at the roadmap bottom.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: section-fades-affect-background-not-content. Route: quick page CSS fix. Client need: a smooth visual handoff from the roadmap to the footer.
+- What I did: Give the sticky map the footer surface and fade only the parchment/vignette background layers over the last 160px. Keep roadmap cards, path, scroll behavior and the requested footer divider intact. Bump CSS version.
+- Verification: Desktop/mobile browser checks confirm masked artwork, unmasked track and matching map/footer backgrounds. Bottom screenshot and diff check. Update private preview and PR #697. Existing background-only fade lesson covers this task.
