@@ -2088,3 +2088,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: comparison-divider-clips-stable-scenes and client-service-need-first. Client need: compare signal experiences without a page-height jump.
 - Changed: Shared flex frame replaces active-pane collapse per updated preference. Center the alert scene; tighten only mobile BCS card padding, row gaps and chart height to 128px. Hidden chaos CTA reserves the same row as the visible clarity CTA. Preserve all trade details, candle chart, targets and status.
 - Verification: Both switch directions at 320/390/554px; stage and hero heights and following-section top stay identical. Full BCS card fits, no overflow/errors, CTA visibility follows the tab. Desktop fixed-scene checks, visual review, legal/static and whitespace checks pass. Existing PR and private preview updated.
+
+### 2026-10-10 · Compact shared frame and single color fade
+- Task: Reduce the shared mobile frame's empty bottom space and correct its color transition.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 7.
+- Applied: section-fades-affect-background-not-content and comparison-divider-clips-stable-scenes. Client need: compare complete signal cards in a stable, compact frame with a continuous handoff into the service explanation.
+- Changed: Place the BCS-only CTA inside the shared frame rather than reserving an external hidden row. Compact mobile trade rows, ticker line height, chart to 112px, headline and log reservation. Keep full card data and both tab heights equal. Replace overlapping mobile fade layers with one background ending at the actual journey color; fade only decorative texture. At 320px, tighten CTA buttons to fit one row.
+- Verification: Shared hero and next-section positions on both tabs at 320/390/554px; complete BCS card clears the CTA, no overflow/errors, CTA visibility correct. Desktop geometry, visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
+- Improvement: Measure the CTA's narrow-width wrapping before placing it inside the frame; the first 320px check found overlap and the scoped button sizing fixed it.
