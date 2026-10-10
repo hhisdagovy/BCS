@@ -4062,7 +4062,7 @@
         }
         /* The approved notification avalanche lives inside the existing comparison pane. */
         .chaos-message-rain { opacity: .22; }
-        .chaos-avalanche { position:absolute;top:210px;left:calc(var(--split) * .5);transform:translateX(-50%);width:clamp(290px,calc(var(--split) - 48px),540px);z-index:2;text-align:left;color:#efecef;pointer-events:none; }
+        .chaos-avalanche { position:absolute;top:210px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 48px));z-index:2;text-align:left;color:#efecef;pointer-events:none; }
         .av-meta { display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1.5px;color:#bf9298;text-transform:uppercase; }
         .av-symbol { font-size:27px;letter-spacing:-.5px;font-weight:700;margin:20px 0 8px; }
         .av-detail { font-size:14px;line-height:1.5;color:#d3c6cd; }

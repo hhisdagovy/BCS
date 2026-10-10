@@ -2052,3 +2052,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Delete the annotated DOM, its CSS and animation references. Retain the illustrative room label, unread counter, status line, original alert and seven stacked messages. Preserve reduced-motion summary, hidden-pane clock behavior and real BCS comparison.
 - Verification: Full-page browser checks at 320/390/1222px cover removed elements, all seven beats, bounds, existing BCS card, comparison switching and reduced motion. Legal/static and whitespace checks pass. Private exact-source preview updated; human merges production PR.
 - Improvement: Check server readiness after an overnight handoff before launching browser QA.
+
+### 2026-10-10 · Fixed comparison scene center
+- Task: Keep the avalanche centered when the homepage divider moves.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: review-artifact-matches-requested-page-context. Client need: compare two stable scenes without the divider moving or resizing their content.
+- Changed: Replace split-dependent center and width with the full-pane center and a viewport-bounded 540px width. Existing parent clipping reveals the scene. Mobile layout and animation clock remain unchanged.
+- Verification: Fixed scene bounds at divider values 0/25/50/75/100, changing clip paths, full/half visual review, mobile bounds and seven beats, reduced motion, legal/static and whitespace checks. Updated existing PR and private exact-source preview.
