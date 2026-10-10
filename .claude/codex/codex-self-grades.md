@@ -2074,3 +2074,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Remove the hero separator pseudo-element. Mobile chaos background now ends at the shared page color; fade its texture over the final 100px. Preserve content opacity, CTA visibility and compact active-pane height.
 - Verification: Mobile tab heights and CTA bounds at 320/390/433px; desktop divider geometry; mobile visual review, legal/static and whitespace checks. Private review and existing PR updated.
 - Improvement: Read exact CSS comment context before a patch; avoid an unnecessary mismatch retry.
+
+### 2026-10-10 · Mobile CTA belongs to With BCS
+- Task: Remove demo and track-record buttons from the mobile Without BCS side.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: mobile-tabs-height-follows-active-content. Client need: see the overload example without an unrelated sales button row, then access demo and track record on the BCS side.
+- Changed: One scoped mobile CSS rule uses the existing selected-pane class to hide the shared CTA only for Without BCS. Desktop clipping and real BCS CTA links stay unchanged.
+- Verification: Switch both ways at 320/390/554px, CTA display follows the tab, no overflow/errors. Desktop CTA remains rendered. Visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
