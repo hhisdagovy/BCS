@@ -289,24 +289,12 @@ function buildNav(navType, base, opts) {
         } catch (_) {}
     }
 
-    if (!document.getElementById('bcs-pt-iris')) {
-        var _ptDiv = document.createElement('div');
-        _ptDiv.id = 'bcs-pt-iris';
-        _ptDiv.style.cssText = 'opacity:0;pointer-events:none;';
-        try {
-            if (sessionStorage.getItem('bcs-pt-nav') === '1') {
-                sessionStorage.removeItem('bcs-pt-nav');
-                _ptDiv.className = 'bcs-pt-entering';
-            }
-        } catch (_) {}
-        document.body.insertBefore(_ptDiv, document.body.firstChild);
-        var _ptScript = document.createElement('script');
-        _ptScript.src = base + 'assets/js/page-transitions.js';
-        document.head.appendChild(_ptScript);
-        var _animScript = document.createElement('script');
-        _animScript.src = base + 'assets/js/bcs-animations.js';
-        document.head.appendChild(_animScript);
-    }
+    /* Clear the retired curtain flag. Navigation stays native so history,
+       downloads, modifier clicks and authentication redirects keep working. */
+    try { sessionStorage.removeItem('bcs-pt-nav'); } catch (_) {}
+    var _animScript = document.createElement('script');
+    _animScript.src = base + 'assets/js/bcs-animations.js';
+    document.head.appendChild(_animScript);
 
     function readNavContext() {
         var ctx = { isLoggedIn: false, isAdmin: false, navPlan: '' };

@@ -2246,3 +2246,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick visual CSS change. Client need: login on a clean dark surface consistent with the footer.
 - What I did: Match body and wrapper to --darker-bg, remove wrapper decorative pseudo-elements, remove the card's gold gradient and gold hover halo. Keep crest, floral artwork, button colors and all auth behavior unchanged.
 - Verification: Desktop/mobile browser confirms matching dark surfaces, no wrapper or card background gradients, absent decorative wrapper layers and intact input fields. Diff check passes. Update private review and PR #697. Existing background-source lesson covers this task.
+
+### 2026-10-10 · Continuous native page navigation
+- Task: Remove the black screen during navigation and make pages feel continuous.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: remove-shared-radial-glow-at-source and verify-in-a-real-browser. Route: page-transitions. Client need: move between pages without a full-screen interruption.
+- What I did: Replace the 240ms dark exit curtain and 460ms entrance fade with native cross-document View Transitions. Content crossfades for 180ms while the shared named nav snapshot stays steady. Remove overlay creation, script loader and obsolete transition script; retain the shared animation loader. Keep links and auth redirects native. Reduced motion disables transitions; unsupported browsers navigate normally.
+- Verification: Trusted-click desktop/mobile navigation produces pageswap and pagereveal ViewTransition objects, no curtain, stable named nav, native Back/Forward, and reduced-motion navigation without transition objects. JS syntax and diff checks pass. verify-nav-premium reports internalNav drift on both this branch and unchanged main; recorded as pre-existing instead of changing unrelated member markup.
+- What cost the points: Initial automated click used an untrusted DOM click, which cannot start cross-document View Transitions. Use real browser pointer clicks for navigation animation checks. No new memory node required beyond real-browser validation guidance.
