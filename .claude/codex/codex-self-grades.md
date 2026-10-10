@@ -2340,3 +2340,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: modeled-disclaimer-outside-the-skin, client-service-need-first. Route: quick accessible page interaction. Client need: explain modeled returns at the point of use without text below the ledger.
 - What I did: Relocate the exact disclosure paragraphs and Risk Disclaimer link into a native popover attached to a keyboard-accessible MODELED button. Support mouse hover, keyboard focus and touch toggling, with viewport clamping and native dismissal. Keep disclosure behavior independent of data loading.
 - Verification: Desktop hover, hover leave, link hover/focus, keyboard focus, Escape and outside click pass. Mobile tap open/close/reopen and viewport bounds pass. Legal/static guard, script syntax and diff checks pass. Update private review and PR #697. Existing modeled-disclosure lesson covers this task.
+
+### 2026-10-10 · Remove Legal Hub ambient glow
+- Task: Remove the gold background glow on Legal Hub.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal, remove-shared-radial-glow-at-source. Route: quick page style change. Client need: a consistent plain dark surface across the page and footer.
+- What I did: Disable the Legal Hub body pseudo-element radial gradient and explicitly use the footer base color. Preserve document cards, links and legal wording.
+- Verification: Browser at 390/1416px confirms no glow pseudo-element and identical body/footer rgb(5,8,16), with all five document cards intact. Legal/static and diff checks pass. Update private review and PR #697. Existing background lesson covers this task.
