@@ -2139,3 +2139,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: scope visual changes to the annotated boundary. Remove only the homepage footer's outer top border with an inline scoped rule. The footer's internal link-column divider remains.
 - Verification: Confirmed the outer rule comes from .bcs-footer in global.css; CSS specificity and diff checks pass. Updated the exact-source private preview and existing PR. No new durable lesson.
+
+### 2026-10-10 · Correct footer divider selector
+- Task: The requested audit-to-footer line still appeared after the prior edit.
+- Self-grade: **7/10**. Solve 10, BCS fit 10, restraint 10, efficiency 5. The preceding 10/10 grade was unjustified because it verified source specificity but not the injected DOM.
+- Changed: Target body > .bcs-footer because footer-component.js replaces the placeholder instead of mounting inside it. The earlier descendant selector could never match.
+- Verification: Browser-computed border-top is 0px at 390/1427px. The footer link-column rule stays 1px. Captured both rendered boundaries. Whitespace check passes; preview and PR updated.
+- Improvement: Inspect final DOM before styling runtime components and verify the actual computed property, not just source rules.
