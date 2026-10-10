@@ -1006,3 +1006,7 @@
 {"from":"section-fades-affect-background-not-content","to":"mobile-tabs-height-follows-active-content","rel":"supports"}
 {"from":"shared-frame-actions-inside-content-budget","to":"mobile-tabs-height-follows-active-content","rel":"supports"}
 {"from":"approved-comparison-motion-can-differ-by-device","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
+{"from":"recorded-channel-format-needs-source-truth","to":"comparison-divider-clips-stable-scenes","rel":"supports"}
+{"from":"recorded-channel-format-needs-source-truth","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
+{"from":"injected-component-selectors-follow-final-dom","to":"recorded-channel-format-needs-source-truth","rel":"supports"}
+{"from":"narrative-completion-owns-comparison-handoff","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}

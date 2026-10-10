@@ -1,65 +1,64 @@
-/* Homepage comparison: illustrative notification avalanche, not recorded alerts. */
+/* Homepage comparison: an illustrative group conversation, not recorded alerts. */
 (() => {
  const hero=document.getElementById('tapeHero'),scene=document.querySelector('.chaos-avalanche');
  if(!hero||!scene)return;
- const stack=scene.querySelector('.av-stack'),count=scene.querySelector('.av-count b'),status=scene.querySelector('.av-status'),typing=scene.querySelector('.av-typing-indicator');
+ const stack=scene.querySelector('.av-stack'),thread=scene.querySelector('.av-thread'),count=scene.querySelector('.av-count b'),status=scene.querySelector('.av-status'),typing=scene.querySelector('.av-typing-indicator'),typingName=scene.querySelector('.av-typing-name');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const members={
+  Desk:['TD','#342431','#e3b3c8'],Alex:['AL','#213338','#9bc9cc'],Sam:['SA','#302839','#bfb0de'],Jordan:['JO','#343021','#d3c193'],Riley:['RI','#293224','#b8caa3']
+ };
  const messages=[
-  ['SPY · Contract question','Same strike as the last alert?','The original SPY instructions are still incomplete.','SPY','reply'],
-  ['NVDA · New alert','NVDA CALL. New setup just dropped.','The room jumps to NVDA. No SPY follow-up.','NVDA','trade'],
-  ['TSLA · New alert','TSLA PUT. Watch this one instead.','Another ticker takes over the conversation.','TSLA','trade'],
-  ['AMZN · New alert','AMZN CALL. Who is taking this?','Three new setups. SPY is slipping out of view.','AMZN','trade'],
-  ['SPY · Unanswered question','Anyone have the exit for SPY?','The original trade still has no close update.','SPY','question'],
-  ['META · New alert','META CALL. Moving to the next trade.','A fresh alert lands on top of the SPY question.','META','trade'],
-  ['NVDA · New mention','Back to NVDA. New entry above.','The room moves on. The SPY question is buried.','NVDA','trade']
+  ['Desk','SPY CALL. Entry details coming. Watch the next update.','alert'],
+  ['Alex','Which strike and expiry? Same as the last alert?','reply'],
+  ['Sam','Is there a stop for SPY?','question','SPY CALL · Entry details coming.'],
+  ['Desk','NVDA CALL. New setup just dropped.','alert'],
+  ['Jordan','Already moving. Is it too late to take NVDA?','reply'],
+  ['Riley','Wait, did anyone get the SPY contract?','question'],
+  ['Desk','TSLA PUT. Watching this one now.','alert'],
+  ['Jordan','TSLA or NVDA? Which one are we following?','reply'],
+  ['Desk','AMZN CALL. Who is taking this?','alert'],
+  ['Alex','I am still in SPY. Anyone have the exit?','question','SPY CALL · Entry details coming.'],
+  ['Riley','Taking AMZN. What expiry?','reply'],
+  ['Desk','META CALL. Moving to the next trade.','alert'],
+  ['Sam','Can we get a SPY update first?','question'],
+  ['Desk','Back to NVDA. New entry above.','alert']
  ];
- const arrivals=[3200,5200,6900,8500,10200,12400,14000],counts=[1,8,14,23,31,42,56,67];
- const resetAt=18300,loopAt=19400;
- let elapsed=0,last=performance.now(),inView=true,resetting=false,depth=0,frame=null;
- const cards=[];
- function positionCards(){
-  cards.forEach((card,i)=>{
-   const age=cards.length-1-i,rotation=[-2.1,1.5,-1.2,1.8,-.8,1.2,-1.5][i];
-   const y=60+age*25,x=[-7,9,-4,6,0,8,-6][i],scale=1-age*.018;
-   card.style.zIndex=String(10+i);card.style.transform=`translate(${x}px,${y}px) rotate(${rotation}deg) scale(${scale})`;
-   card.style.opacity=String(Math.max(.48,1-age*.13));
-   card.style.visibility=age>4?'hidden':'visible';
-  });
-  stack.dataset.depth=String(depth);
- }
- function addMessage(index,animate=true){
-  const [label,title,body,ticker,kind]=messages[index],card=document.createElement('article');card.className='av-message';card.dataset.final=String(index===messages.length-1);card.dataset.kind=kind;card.dataset.ticker=ticker;
-  card.innerHTML=`<div class="av-message-meta"><span>${label}</span><span>now</span></div><strong>${title}</strong><p>${body}</p>`;
-  if(animate){card.style.transform='translate(30px,-32px) rotate(4deg) scale(.98)';card.style.opacity='0';}
-  stack.insertBefore(card,stack.querySelector('.av-typing'));cards.push(card);depth=cards.length;
-  // Flush the entrance before moving the intact layers to their settled positions.
-  if(animate)card.getBoundingClientRect();
-  positionCards();count.textContent=String(counts[depth]);
-  status.textContent=['','SPY details are still unclear.','The room switches to NVDA.','TSLA pulls the attention away.','Now everyone is talking about AMZN.','Someone remembers the SPY trade.','META covers the unanswered question.','Another NVDA update. SPY is forgotten.'][depth];
-  typing.hidden=depth===messages.length;
+ const arrivals=messages.map((_,i)=>i===0?0:1500+i*1750),resetAt=arrivals.at(-1)+5000,loopAt=resetAt+700;
+ let elapsed=0,last=performance.now(),inView=true,resetting=false,completed=false,depth=0,frame=null;
+ function positionThread(){thread.style.transform=reduced.matches?'translateY(0)':`translateY(-${Math.max(0,thread.offsetHeight-stack.clientHeight)}px)`;}
+ function addMessage(index){
+  const [name,body,kind,quote]=messages[index],[initials,bg,color]=members[name],card=document.createElement('article');
+  card.className='av-message';card.dataset.kind=kind;card.dataset.own=String(name==='Alex');card.style.setProperty('--member-bg',bg);card.style.setProperty('--member-color',color);
+  const minute=41+Math.floor(index/4),time=`09:${minute}`;
+  // All conversation copy is authored locally; no live messages are injected here.
+  card.innerHTML=`<span class="av-avatar" aria-hidden="true">${initials}</span><div class="av-message-content"><div class="av-message-meta"><b>${name==='Desk'?'Trade Desk':name}</b><time>${time}</time></div><div class="av-bubble">${quote?`<div class="av-quote"><b>Replying to Trade Desk</b>${quote}</div>`:''}<p>${body}</p></div></div>`;
+  thread.append(card);depth=index+1;count.textContent=String(depth);positionThread();
+  status.textContent=depth>=10?'SPY exit unanswered. New trades keep coming.':'One SPY alert. The conversation moves on.';
  }
  function clear(){
-  cards.forEach(card=>card.remove());cards.length=0;depth=0;resetting=false;stack.classList.remove('av-reset');stack.dataset.depth='0';count.textContent='1';status.textContent='A new signal arrives.';typing.hidden=true;
+  thread.querySelectorAll('.av-message').forEach(card=>card.remove());depth=0;resetting=false;completed=false;stack.classList.remove('av-reset');thread.style.transform='translateY(0)';stack.scrollTop=0;count.textContent='1';status.textContent='One SPY alert. The conversation moves on.';typing.hidden=true;
  }
  function renderTime(time){
   if(time<resetAt){
-   typing.hidden=time<1900||depth===messages.length;
-   while(depth<messages.length&&time>=arrivals[depth])addMessage(depth,!reduced.matches);
-  }else if(!resetting){resetting=true;stack.classList.add('av-reset');typing.hidden=true;status.textContent='The next alert starts it again.';}
+   while(depth<messages.length&&time>=arrivals[depth])addMessage(depth);
+   typing.hidden=depth===messages.length||arrivals[depth]-time>1100;
+   if(!typing.hidden)typingName.textContent=messages[depth][0]==='Desk'?'Trade Desk':messages[depth][0];
+  }else if(!completed){completed=true;typing.hidden=true;status.textContent='SPY still has no exit. See the difference with BCS.';hero.dispatchEvent(new Event('bcs:chat-complete'));}
  }
- function visiblePane(){return !matchMedia('(max-width:768px)').matches&&parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
- function active(){return !reduced.matches&&!document.hidden&&inView&&visiblePane();}
+ function visiblePane(){return matchMedia('(max-width:768px)').matches?!document.getElementById('tapeTrack').classList.contains('show-clarity'):parseFloat(getComputedStyle(hero).getPropertyValue('--split'))>=30;}
+ function active(){return !completed&&!reduced.matches&&!document.hidden&&inView&&visiblePane();}
  function tick(now){
   if(active()){elapsed+=Math.min(now-last,100);if(elapsed>=loopAt){elapsed=0;clear();}renderTime(elapsed);}
   last=now;frame=requestAnimationFrame(tick);
  }
- function staticSummary(){clear();messages.forEach((_,i)=>addMessage(i,false));elapsed=15000;}
+ function staticSummary(){clear();[0,1,9,11,13].forEach(addMessage);count.textContent=String(messages.length);positionThread();typing.hidden=true;elapsed=arrivals.at(-1);}
  document.addEventListener('visibilitychange',()=>{last=performance.now();});
  new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;last=performance.now();},{threshold:.05}).observe(hero);
- reduced.addEventListener('change',()=>{if(reduced.matches)staticSummary();else{elapsed=0;clear();}last=performance.now();});
- if(reduced.matches)staticSummary();
+ addEventListener('resize',positionThread);
+ hero.addEventListener('bcs:comparison-without',()=>{elapsed=0;if(reduced.matches)staticSummary();else{clear();renderTime(0);}last=performance.now();});
+ reduced.addEventListener('change',()=>{if(reduced.matches)staticSummary();else{elapsed=0;clear();renderTime(0);}last=performance.now();});
+ clear();if(reduced.matches)staticSummary();else renderTime(0);
  frame=requestAnimationFrame(tick);
- if(['localhost','127.0.0.1'].includes(location.hostname))window.__avalanchePreview={seek(ms){clear();elapsed=Math.max(0,Math.min(loopAt-100,ms));renderTime(elapsed);last=performance.now();},get state(){return {elapsed,depth,resetting,active:active()};}};
- if(!reduced.matches)clear();
+ if(['localhost','127.0.0.1'].includes(location.hostname))window.__avalanchePreview={seek(ms){clear();elapsed=Math.max(0,Math.min(loopAt-100,ms));renderTime(elapsed);last=performance.now();},get state(){return {elapsed,depth,resetting,completed,active:active()};}};
  addEventListener('pagehide',()=>cancelAnimationFrame(frame),{once:true});
 })();

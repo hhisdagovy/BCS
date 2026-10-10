@@ -2109,3 +2109,87 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Task: Open the approved homepage comparison for merge review.
 - Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
 - Applied: reuse the existing exact-source PR rather than creating a duplicate. Verified open draft #695 contains approved product commit 4c5273d. Update title to final desktop/mobile scope and mark ready. No product edits, merge or production release. No new durable lesson.
+
+### 2026-10-10 · Desktop illustration matches outlined footprint
+- Task: Enlarge the full desktop illustrative scene to the owner's white-outline guide.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-divider-clips-stable-scenes and approved-comparison-motion-can-differ-by-device. Client need: read the desktop comparison at the intended prominence without changing the mobile rolling feed.
+- Changed: Scale the entire desktop composition to a maximum 1060px visible width, bounded by the hero viewport with 48px side margins. Move its top to 150px; tune the base stack to 304px so the enlarged composition fits the outlined vertical footprint. Scale depends only on viewport resize, not divider position. No visible outline added. Start a fresh branch from current main because #695 was merged.
+- Verification: Desktop dimensions and all seven footer/card gaps at 769/1024/1427/1920px; divider position and width invariance. Mobile original rolling feed, equal heights, reduced motion and CTA visibility checks pass. Legal/static, JS syntax and whitespace checks pass. Exact-source private preview and follow-up PR prepared.
+- Improvement: Check retained preview server readiness before launching browser QA after a handoff.
+
+### 2026-10-10 · Desktop comparison becomes a group chat
+- Task: Replace the notification pile with an animated conversation without a phone frame. Also retain the prior outline-only pill color swap.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 9.
+- Applied: comparison-divider-clips-stable-scenes and approved-comparison-motion-can-differ-by-device. Client need: see how incomplete trade instructions become unanswered questions while the room moves to new trades.
+- Changed: Keep the 1060px fixed comparison frame. Add named participants, avatars, chronological bubbles, quoted replies, typing pauses and automatic thread scrolling. Use authored illustrative messages rather than attributing them to a real group. Preserve mobile rolling comments and the actual BCS side. Reduced motion displays a readable five-message summary.
+- Verification: Desktop arrival/scroll/spacing checks at 769/1024/1427/1920px, fixed divider positions, mobile tabs and reduced motion. JavaScript syntax, legal guards and whitespace checks pass. Exact-source private preview and existing PR updated.
+- Improvement: Prefer natural message-sized rows to scaling a whole chat's text. Native viewport-bounded width preserves readability and room for the conversation.
+
+### 2026-10-10 · Real BCS channel comparison
+- Task: Show the real BCS channel experience on the With BCS side.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 8.
+- Applied: recorded milestone truth and responsive comparison invariants. Client need: see exactly how a BCS trade receives clear follow-up alerts through its close.
+- Changed: Recreate the Telegram broadcast format with the actual crest and the archived META $710 Call on 21 Sep 2026. Source entry, premium, contract, target prices, ET timestamps and chart attachments from recorded-trade.json. Reveal four posts in order on desktop and mobile; completed minute candles end at each alert timestamp. Mark the example archived and playback sped up. Keep mobile tab heights and the BCS-only CTA. Reduced motion exposes the full scrollable transcript.
+- Verification: Price/time matches, four-post progression, layout bounds at 320/390/554/769/1427/1920px, equal mobile tab heights, hidden-pane pause, static reduced motion and screenshots. JavaScript syntax, legal guards and whitespace checks pass.
+- Improvement: CSS visibility can be overridden by chart descendants. Hide the retained sizing scaffold with parent opacity too so its legacy chart cannot leak over the new channel.
+
+### 2026-10-10 · Remove homepage section-to-footer rule
+- Task: Remove the annotated full-width line below Closed Signal Audit.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: scope visual changes to the annotated boundary. Remove only the homepage footer's outer top border with an inline scoped rule. The footer's internal link-column divider remains.
+- Verification: Confirmed the outer rule comes from .bcs-footer in global.css; CSS specificity and diff checks pass. Updated the exact-source private preview and existing PR. No new durable lesson.
+
+### 2026-10-10 · Correct footer divider selector
+- Task: The requested audit-to-footer line still appeared after the prior edit.
+- Self-grade: **7/10**. Solve 10, BCS fit 10, restraint 10, efficiency 5. The preceding 10/10 grade was unjustified because it verified source specificity but not the injected DOM.
+- Changed: Target body > .bcs-footer because footer-component.js replaces the placeholder instead of mounting inside it. The earlier descendant selector could never match.
+- Verification: Browser-computed border-top is 0px at 390/1427px. The footer link-column rule stays 1px. Captured both rendered boundaries. Whitespace check passes; preview and PR updated.
+- Improvement: Inspect final DOM before styling runtime components and verify the actual computed property, not just source rules.
+
+### 2026-10-10 · Mobile comparison mirrors desktop chat
+- Task: Make Without BCS on mobile reflect the group chat too.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: current owner instruction supersedes the earlier mobile rolling-feed preference. Client need: compare conversations consistently across desktop and mobile without changing tab size.
+- Changed: Show the shared group conversation on mobile with responsive avatars, bubbles, quoted replies and typing pauses. Match the BCS channel's frame dimensions, remove the old rolling-feed markup, enable the chat clock only on its active tab and provide a scrollable static transcript for reduced motion. Desktop dimensions remain fixed under the divider.
+- Verification: Responsive bounds and row spacing at 320/390/554/768px, automatic scrolling, equal frame dimensions, unchanged following-section position across tabs, CTA visibility, pause/resume and reduced motion. Desktop divider and legal guards pass. Updated exact-source private preview and existing PR.
+- Improvement: Keep responsive behavior tied to the latest explicit preference rather than preserving an earlier approved device-specific design indefinitely.
+
+### 2026-10-10 · Conversation-driven comparison handoff
+- Task: Reveal With BCS after the Without BCS conversation finishes, at the previous divider resting position.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-pane-clocks-follow-visibility. Client need: watch the full contrast in order, rather than having the intro sweep hide the conversation before its ending.
+- Changed: Replace the fixed desktop intro sweep and 1.9-second mobile switch with a completion event from the chat clock. Hold the ending, glide desktop to the existing 5% resting split, or activate With BCS on mobile. Restart recorded BCS playback at entry. Selecting Without again on mobile restarts the conversation. Manual desktop input cancels the automatic glide; reduced motion stays manual. Private review now uses exact product timing instead of holding the changed pane indefinitely.
+- Verification: Initial pane stays Without beyond the previous timer, final messages precede handoff, resting split 5%, mobile tab state and layout position, BCS entry reset, replay, manual cancellation and reduced motion. Syntax, legal guards and diff checks pass.
+- Improvement: Narrative completion should own the transition; do not duplicate story duration in an unrelated homepage timeout.
+
+### 2026-10-10 · Mobile chats fill annotated frame, remove hero CTA
+- Task: Extend both mobile chat panels to the white-outline footprint and remove Book a Demo / See Live Track Record from the comparison on all devices.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: comparison-divider-clips-stable-scenes and current chat-on-both-devices preference. Client need: compare the conversations in a fuller mobile viewport without an intermediate CTA before the planned page-end CTA.
+- Changed: Set the shared mobile comparison stage from the small viewport height, leaving the existing nav/toggle clearance and 16px panel insets. Both panels now fill the outlined approximately 784px height at a 942px viewport. Remove the old mobile sizing scaffold from layout and delete the comparison CTA markup on desktop and mobile. No new page-end CTA added yet.
+- Verification: Matching frames and unchanged following-section position across tabs at 320/390/494/768px; no CTA markup on desktop/mobile, no horizontal overflow or browser errors. Check conversation handoff after the layout change. Legal and whitespace checks pass. Preview and PR updated.
+- Improvement: Once a responsive frame has explicit viewport sizing, stop relying on hidden legacy content to determine its height.
+
+### 2026-10-10 · Blend mobile comparison boundaries
+- Task: Remove the hard horizontal seams above and below both mobile chats.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: inspect rendered styles and limit visual changes to the surrounding surfaces. Client need: let the comparison flow into the page without straight background cuts.
+- Changed: Remove the tab strip's gold bottom rule, match its surface and the BCS pane to the hero background, make the chaos tint a contained radial wash, and fade texture layers at both ends. Keep all rounded chat borders and internal Telegram structure. Desktop styling and story timing remain unchanged.
+- Verification: Browser-computed zero tab border, matched surrounding surface colors and intact 1px chat borders; screenshots of both tabs. Diff check passes. Updated exact-source private preview and existing PR. No new durable lesson.
+
+### 2026-10-10 · Compact mobile equity receipt
+- Task: The mobile equity simulator receipt is too large.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 8.
+- Applied: compact native layout instead of scaling interactive controls. Client need: review the simulator without one receipt dominating the screen.
+- Changed: Mobile paper width 380px to 330px, chart 148px to 110px, tighter padding and rule/row spacing, shorter barcode and smaller decorative stamp. Preserve all modeled figures and disclaimers and the existing 46px filter targets. Desktop rules remain unchanged.
+- Verification: At the supplied 506px width, receipt height falls from 883px to 702px, about 20%. Browser screenshot and responsive fit checks; legal/static and whitespace checks pass. Exact-source preview and existing PR updated.
+- Improvement: Measure the original rendered footprint first and reduce decorative space before text or touch targets.
+
+### 2026-10-10 · Open approved homepage PR for review
+- Task: Open a PR for the approved homepage comparison and mobile receipt updates.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: Reuse the existing draft PR rather than duplicate the same branch. Client need: save and review all approved work before production release.
+- Changed: Mark PR #696 ready for review; all approved product changes through 7d93de1 were already pushed. No merge or production deployment.
+- Verification: GitHub confirms the PR is open and ready; working tree was clean. Existing product validation remains applicable because this action changes PR metadata only.
+- Improvement: No new durable lesson.
