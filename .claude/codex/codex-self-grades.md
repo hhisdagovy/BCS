@@ -2239,3 +2239,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Use the footer's existing --darker-bg token for the page body instead of literal black. Keep the decorative background layers removed.
 - Verification: Desktop/mobile computed body and footer backgrounds both rgb(5, 8, 16); both page pseudo-elements remain absent. Diff check passes. Private review and PR #697 updated.
 - What cost the points: Interpreted black literally before the owner clarified the matching surface. Use the adjacent existing design token when the goal is seamless continuity. Existing shared-surface guidance covers this correction.
+
+### 2026-10-10 · Remove login gold glow
+- Task: Remove the gold hue behind the login card.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: audit-page-specific-gradient-layers-after-global-removal. Route: quick visual CSS change. Client need: login on a clean dark surface consistent with the footer.
+- What I did: Match body and wrapper to --darker-bg, remove wrapper decorative pseudo-elements, remove the card's gold gradient and gold hover halo. Keep crest, floral artwork, button colors and all auth behavior unchanged.
+- Verification: Desktop/mobile browser confirms matching dark surfaces, no wrapper or card background gradients, absent decorative wrapper layers and intact input fields. Diff check passes. Update private review and PR #697. Existing background-source lesson covers this task.
