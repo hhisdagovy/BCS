@@ -2170,3 +2170,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Set the shared mobile comparison stage from the small viewport height, leaving the existing nav/toggle clearance and 16px panel insets. Both panels now fill the outlined approximately 784px height at a 942px viewport. Remove the old mobile sizing scaffold from layout and delete the comparison CTA markup on desktop and mobile. No new page-end CTA added yet.
 - Verification: Matching frames and unchanged following-section position across tabs at 320/390/494/768px; no CTA markup on desktop/mobile, no horizontal overflow or browser errors. Check conversation handoff after the layout change. Legal and whitespace checks pass. Preview and PR updated.
 - Improvement: Once a responsive frame has explicit viewport sizing, stop relying on hidden legacy content to determine its height.
+
+### 2026-10-10 · Blend mobile comparison boundaries
+- Task: Remove the hard horizontal seams above and below both mobile chats.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied: inspect rendered styles and limit visual changes to the surrounding surfaces. Client need: let the comparison flow into the page without straight background cuts.
+- Changed: Remove the tab strip's gold bottom rule, match its surface and the BCS pane to the hero background, make the chaos tint a contained radial wash, and fade texture layers at both ends. Keep all rounded chat borders and internal Telegram structure. Desktop styling and story timing remain unchanged.
+- Verification: Browser-computed zero tab border, matched surrounding surface colors and intact 1px chat borders; screenshots of both tabs. Diff check passes. Updated exact-source private preview and existing PR. No new durable lesson.

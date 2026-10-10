@@ -2906,8 +2906,8 @@
                 box-sizing: border-box;
                 padding: 0.65rem 0.75rem 0.55rem;
                 margin: 0;
-                background: #000;
-                border-bottom: 1px solid rgba(201, 176, 55, 0.18);
+                background: var(--darker-bg);
+                border-bottom: 0;
                 position: relative;
             }
             .tmt-btn {
@@ -4140,7 +4140,8 @@
             .tape-pane.clarity .hero-anatomy-stage { display:none; }
             .tape-track:not(.show-clarity) .tape-pane.clarity,
             .tape-track.show-clarity .tape-pane.chaos { visibility:hidden; }
-            .tape-pane.chaos { align-items:center;min-height:0;background:linear-gradient(to bottom,#14080a 0%,var(--darker-bg) 85%); }
+            .tape-pane.chaos { align-items:center;min-height:0;background:radial-gradient(ellipse 80% 36% at 50% 42%,rgba(248,113,113,.08),transparent 100%),var(--darker-bg); }
+            .tape-pane.clarity { background:var(--darker-bg); }
             .tape-hero::after { background:none; }
             .hero-anatomy-stage { padding:16px 16px 72px; }
             .hero-anatomy-stage .anatomy-head { margin-bottom:12px; }
@@ -4153,7 +4154,11 @@
             .hero-anatomy-stage .ac-play-chart { height:128px; }
             .hero-anatomy-stage .ac-targets { padding-top:4px;padding-bottom:4px; }
             .hero-anatomy-stage .ac-live { margin-top:8px; }
-            .tape-pane.chaos::before { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 100px),transparent); }
+            /* Fade only background texture; rounded chat frames remain crisp. */
+            .tape-stage::before,
+            .tape-pane.chaos::before,
+            .tape-pane.chaos::after,
+            .tape-pane.clarity::before { -webkit-mask-image:linear-gradient(to bottom,transparent,#000 80px,#000 calc(100% - 80px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 80px,#000 calc(100% - 80px),transparent); }
             .tape-pane.chaos .chaos-stage { display:block;padding:0;-webkit-mask-image:none;mask-image:none; }
             .chaos-avalanche { top:16px;width:calc(100% - 32px);height:calc(100% - 32px);box-sizing:border-box;display:flex;flex-direction:column;border-radius:18px; }
             .av-heading { padding:14px 16px;gap:10px;flex:0 0 auto; }
