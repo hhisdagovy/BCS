@@ -2081,3 +2081,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: mobile-tabs-height-follows-active-content. Client need: see the overload example without an unrelated sales button row, then access demo and track record on the BCS side.
 - Changed: One scoped mobile CSS rule uses the existing selected-pane class to hide the shared CTA only for Without BCS. Desktop clipping and real BCS CTA links stay unchanged.
 - Verification: Switch both ways at 320/390/554px, CTA display follows the tab, no overflow/errors. Desktop CTA remains rendered. Visual review, legal/static and whitespace checks pass. Existing PR and private exact-source preview updated.
+
+### 2026-10-10 · Equal compact mobile comparison frame
+- Task: Keep both mobile tabs the same size and stop the next section moving on switch.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: comparison-divider-clips-stable-scenes and client-service-need-first. Client need: compare signal experiences without a page-height jump.
+- Changed: Shared flex frame replaces active-pane collapse per updated preference. Center the alert scene; tighten only mobile BCS card padding, row gaps and chart height to 128px. Hidden chaos CTA reserves the same row as the visible clarity CTA. Preserve all trade details, candle chart, targets and status.
+- Verification: Both switch directions at 320/390/554px; stage and hero heights and following-section top stay identical. Full BCS card fits, no overflow/errors, CTA visibility follows the tab. Desktop fixed-scene checks, visual review, legal/static and whitespace checks pass. Existing PR and private preview updated.
