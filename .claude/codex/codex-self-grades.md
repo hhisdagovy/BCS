@@ -2117,3 +2117,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Scale the entire desktop composition to a maximum 1060px visible width, bounded by the hero viewport with 48px side margins. Move its top to 150px; tune the base stack to 304px so the enlarged composition fits the outlined vertical footprint. Scale depends only on viewport resize, not divider position. No visible outline added. Start a fresh branch from current main because #695 was merged.
 - Verification: Desktop dimensions and all seven footer/card gaps at 769/1024/1427/1920px; divider position and width invariance. Mobile original rolling feed, equal heights, reduced motion and CTA visibility checks pass. Legal/static, JS syntax and whitespace checks pass. Exact-source private preview and follow-up PR prepared.
 - Improvement: Check retained preview server readiness before launching browser QA after a handoff.
+
+### 2026-10-10 · Desktop comparison becomes a group chat
+- Task: Replace the notification pile with an animated conversation without a phone frame. Also retain the prior outline-only pill color swap.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 9, efficiency 9.
+- Applied: comparison-divider-clips-stable-scenes and approved-comparison-motion-can-differ-by-device. Client need: see how incomplete trade instructions become unanswered questions while the room moves to new trades.
+- Changed: Keep the 1060px fixed comparison frame. Add named participants, avatars, chronological bubbles, quoted replies, typing pauses and automatic thread scrolling. Use authored illustrative messages rather than attributing them to a real group. Preserve mobile rolling comments and the actual BCS side. Reduced motion displays a readable five-message summary.
+- Verification: Desktop arrival/scroll/spacing checks at 769/1024/1427/1920px, fixed divider positions, mobile tabs and reduced motion. JavaScript syntax, legal guards and whitespace checks pass. Exact-source private preview and existing PR updated.
+- Improvement: Prefer natural message-sized rows to scaling a whole chat's text. Native viewport-bounded width preserves readability and room for the conversation.

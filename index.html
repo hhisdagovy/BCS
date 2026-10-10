@@ -4052,40 +4052,48 @@
         @media (prefers-reduced-motion: reduce) {
             .signal-journey-frame { height: 395px; transition: none; }
         }
-        /* The approved notification avalanche lives inside the existing comparison pane. */
-        .chaos-message-rain { opacity: .22; }
-        .chaos-avalanche { position:absolute;top:150px;left:50%;transform:translateX(-50%) scale(var(--av-scale,1));transform-origin:50% 0;width:540px;z-index:2;text-align:left;color:#efecef;pointer-events:none; }
-        .av-meta { display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:1.5px;color:#bf9298;text-transform:uppercase; }
-        .av-symbol { font-size:27px;letter-spacing:-.5px;font-weight:700;margin:20px 0 8px; }
-        .av-detail { font-size:14px;line-height:1.5;color:#d3c6cd; }
-        .av-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #49313a;padding-bottom:14px;margin-bottom:22px;gap:20px}
-        .av-heading span{font-size:10px;letter-spacing:1.5px;color:#a3939e;text-transform:uppercase}
-        .av-count{display:flex;align-items:baseline;gap:7px;color:#bba5b0;font-size:10px}
-        .av-count b{font-size:26px;color:#ebbac4;font-weight:500;font-variant-numeric:tabular-nums}
-        .av-message[data-kind="trade"] .av-message-meta{color:#d0b4c3}
-        .av-message[data-kind="question"]{border-color:#a87c8b}
-        .av-stack{position:relative;width:100%;height:304px;perspective:1100px}
-        .av-original{position:absolute;inset:8px 32px auto;min-height:210px;box-sizing:border-box;background:#141019;border:1px solid #8b6873;border-radius:20px;padding:24px;transition:transform .7s ease,opacity .7s ease,border-color .7s ease;box-shadow:0 20px 50px #0006;transform-origin:center 35%}
-        .av-original .av-symbol{margin-top:24px;font-size:29px}
-        .av-original .av-detail{font-size:13px}
-        .av-original .av-gaps{margin-top:22px;display:flex;gap:9px;flex-wrap:wrap}
-        .av-gaps span{font-size:10px;color:#c398a5;border:1px dashed #6b4b58;border-radius:5px;padding:5px 7px}
-        .av-stack[data-depth="1"] .av-original{transform:translateY(-4px) scale(.985)}
-        .av-stack[data-depth="2"] .av-original{transform:translateY(-10px) scale(.97);border-color:#604753}
-        .av-stack[data-depth="3"] .av-original,.av-stack[data-depth="4"] .av-original{transform:translateY(-14px) scale(.95);opacity:.65;border-color:#493642}
-        .av-stack[data-depth="5"] .av-original,.av-stack[data-depth="6"] .av-original,.av-stack[data-depth="7"] .av-original{transform:translateY(-18px) scale(.93);opacity:.45;border-color:#493642}
-        .av-message{position:absolute;inset:0 auto auto 0;width:100%;box-sizing:border-box;min-height:116px;padding:19px 23px;border:1px solid #71525f;border-radius:17px;background:#1c1821;box-shadow:0 13px 26px #0007;transform-origin:50% 20%;transition:transform .65s cubic-bezier(.2,.75,.2,1),opacity .6s ease,filter .6s ease;will-change:transform}
-        .av-message .av-message-meta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:9px;letter-spacing:1.3px;color:#aa8c9b;text-transform:uppercase}
-        .av-message strong{font-size:15px;color:#f0dde5;letter-spacing:-.1px;font-weight:600;line-height:1.35;display:block}
-        .av-message p{font-size:11px;color:#a99aa7;line-height:1.5;margin:8px 0 0}
-        .av-message[data-final="true"]{border-color:#a87c8b;background:#241b25}
-        .av-typing{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#9f8b99;letter-spacing:.3px;min-height:22px}
-        .av-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
-        .av-dots i{width:3px;height:3px;border-radius:50%;background:#b191a0;animation:av-dot 1.2s infinite}
-        .av-dots i:nth-child(2){animation-delay:.15s}.av-dots i:nth-child(3){animation-delay:.3s}
-        .av-stack.av-reset .av-original{transform:translateY(10px) scale(.95);opacity:0}
-        .av-stack.av-reset .av-message{translate:0 35px;opacity:0!important;transition:translate .6s ease,opacity .6s ease}
-        @keyframes av-dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+        /* Desktop comparison: a group conversation in the fixed comparison frame. */
+        .chaos-message-rain { opacity: .16; }
+        .chaos-avalanche { position:absolute;top:150px;left:50%;transform:translateX(-50%);width:min(1060px,calc(100% - 96px));z-index:2;text-align:left;color:#efecef;pointer-events:none;border:1px solid #51424b;border-radius:22px;background:#101016;overflow:hidden; }
+        .av-heading { display:flex;align-items:center;justify-content:space-between;padding:24px 30px;border-bottom:1px solid #302831;gap:20px;background:#17131b; }
+        .av-room { display:flex;align-items:center;gap:14px; }
+        .av-room-icon { display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#30232d;color:#dfb6c5;font-size:26px; }
+        .av-room strong { display:block;font-size:20px;font-weight:650;letter-spacing:-.3px; }
+        .av-room small { display:block;color:#ab9aa7;font-size:12px;margin-top:4px; }
+        .av-count { display:flex;align-items:baseline;gap:7px;color:#a997a5;font-size:12px; }
+        .av-count b { font-size:24px;color:#e7bac8;font-weight:500;font-variant-numeric:tabular-nums; }
+        .av-stack { position:relative;height:500px;overflow:hidden;padding:0 30px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px);mask-image:linear-gradient(to bottom,transparent,#000 18px); }
+        .av-thread { padding:20px 0;transition:transform .55s cubic-bezier(.2,.75,.2,1),opacity .45s; }
+        .av-day { display:flex;align-items:center;gap:16px;color:#887c89;font-size:11px;margin-bottom:22px; }
+        .av-day::before,.av-day::after { content:'';height:1px;flex:1;background:#302831; }
+        .av-message { display:flex;align-items:flex-start;gap:12px;margin-top:18px;animation:av-arrive .35s ease both; }
+        .av-avatar { display:grid;place-items:center;flex:0 0 34px;height:34px;margin-top:2px;border-radius:50%;font-size:11px;font-weight:700;background:var(--member-bg);color:var(--member-color); }
+        .av-message-content { max-width:78%;min-width:0; }
+        .av-message-meta { display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:12px;color:var(--member-color); }
+        .av-message-meta time { color:#887b8b;font-size:10px; }
+        .av-bubble { border-radius:0 14px 14px 14px;background:#211c26;padding:12px 16px; }
+        .av-bubble p { margin:0;color:#ded6df;font-size:16px;line-height:1.45; }
+        .av-message[data-kind="alert"] .av-bubble { border-left:2px solid #aa7c8f;background:#28202a; }
+        .av-message[data-kind="alert"] .av-bubble p { font-weight:600;color:#f1dce5; }
+        .av-message[data-own="true"] { flex-direction:row-reverse; }
+        .av-message[data-own="true"] .av-message-meta { justify-content:flex-end; }
+        .av-message[data-own="true"] .av-bubble { border-radius:14px 0 14px 14px;background:#29232e; }
+        .av-quote { border-left:2px solid #a98798;padding:3px 9px;margin-bottom:9px;color:#a997a6;font-size:11px; }
+        .av-quote b { display:block;color:#c7abba;font-size:10px;margin-bottom:2px; }
+        .av-typing { height:28px;display:flex;align-items:center;padding:0 30px;font-size:11px;color:#a898a7; }
+        .av-typing-indicator[hidden] { display:none; }
+        .av-dots { display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle; }
+        .av-dots i { width:3px;height:3px;border-radius:50%;background:#b191a0;animation:av-dot 1.2s infinite; }
+        .av-dots i:nth-child(2) { animation-delay:.15s; }.av-dots i:nth-child(3) { animation-delay:.3s; }
+        .av-composer { display:flex;align-items:center;gap:14px;margin:6px 30px 18px;padding:13px 16px;border:1px solid #382e3d;border-radius:12px;color:#796d80;font-size:13px;background:#1b1720; }
+        .av-composer span:last-child { margin-left:auto;color:#a899a7; }
+        .av-status { padding:0 30px 18px;color:#a999a8;font-size:11px; }
+        .av-stack.av-reset .av-thread { opacity:0; }
+        @keyframes av-arrive { from { opacity:0;translate:0 12px; } to { opacity:1;translate:0 0; } }
+        @keyframes av-dot { 0%,60%,100%{opacity:.3}30%{opacity:1} }
+        @media(prefers-reduced-motion:reduce) {
+            .av-thread { transition:none; }.av-message { animation:none; }
+        }
 
         .mobile-comment-feed { display:none; }
         @media(max-width:768px) {
@@ -4112,24 +4120,16 @@
             .tape-pane.chaos .chaos-stage { display:none; }
             .mobile-comment-feed { display:block;position:absolute;inset:0;container-type:size;overflow-x:clip;overflow-y:clip;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent); }
             .tape-track.show-clarity .mobile-comment-feed .chaos-interrupt { animation-play-state:paused; }
-            .av-heading { margin-bottom:15px;padding-bottom:12px; }
-            .av-heading span { font-size:9px; }
-            .av-count b { font-size:23px; }
-            .av-stack { height:305px; }
-            .av-original { inset:8px 14px auto;padding:20px;min-height:213px; }
-            .av-original .av-symbol { font-size:27px; }
-            .av-message { padding:17px 18px;min-height:115px; }
-            .av-message strong { font-size:14px; }
         }
         @media(max-width:350px) {
             .tape-cta .tape-btn { padding:.7rem .75rem;font-size:.75rem;white-space:nowrap; }
-            .av-message { padding:15px;min-height:125px; }
-            .av-message strong { font-size:13px; }
-            .av-original { padding:18px; }
-            .av-stack { height:325px; }
         }
         @media(prefers-reduced-motion:reduce) {
-            .av-original,.av-message { transition:none!important; }
+            .av-thread { transition:none!important; }
+            .av-message { margin-top:12px;animation:none!important; }
+            .av-bubble { padding:8px 12px; }
+            .av-bubble p { font-size:14px; }
+            .av-message-meta { margin-bottom:4px; }
             .av-dots i { animation:none!important;opacity:.7; }
         }
         @media(max-width:768px) and (prefers-reduced-motion:reduce) {
@@ -4264,17 +4264,15 @@
                     </div>
                 </div>
 
-                <section class="chaos-avalanche" aria-label="Illustrative notification avalanche">
-                    <div class="av-heading"><span>Illustrative signal room</span><div class="av-count"><b>1</b> unread</div></div>
-                    <div class="av-stack" data-depth="0">
-                        <article class="av-original">
-                            <div class="av-meta"><span>Original alert</span><span>09:41</span></div>
-                            <div class="av-symbol">SPY · CALL</div>
-                            <div class="av-detail">Entry details coming. Watch the next update.</div>
-                            <div class="av-gaps"><span>Stop not provided</span><span>Exit not provided</span></div>
-                        </article>
-                        <div class="av-typing"><span class="av-status">A new signal arrives.</span><span class="av-typing-indicator" hidden>Someone is typing<span class="av-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                <section class="chaos-avalanche" aria-label="Illustrative group chat conversation">
+                    <div class="av-heading">
+                        <div class="av-room"><span class="av-room-icon" aria-hidden="true">#</span><div><strong>trade-chat</strong><small>Illustrative signal room</small></div></div>
+                        <div class="av-count"><b>1</b> messages</div>
                     </div>
+                    <div class="av-stack"><div class="av-thread"><div class="av-day">Today · 09:41</div></div></div>
+                    <div class="av-typing"><span class="av-typing-indicator" hidden><span class="av-typing-name"></span> is typing<span class="av-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>
+                    <div class="av-composer" aria-hidden="true"><span>＋</span><span>Message #trade-chat</span><span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l16 8-16 8 3-8-3-8zM7 12h13"/></svg></span></div>
+                    <div class="av-status">One SPY alert. The conversation moves on.</div>
                 </section>
             </div>
             <section class="mobile-comment-feed" aria-label="Illustrative noisy signal comments">
