@@ -407,7 +407,7 @@ footer {
        A margin here exposes the body background as a seam (index.html hit
        exactly that with the old footer). */
     margin-top: 0;
-    border-top: 1px solid rgba(179, 161, 125, 0.16);
+    border-top: 0;
     background: var(--darker-bg);
     color: var(--gray-text);
     font-size: 0.85rem;

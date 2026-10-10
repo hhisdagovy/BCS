@@ -2193,3 +2193,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Mark PR #696 ready for review; all approved product changes through 7d93de1 were already pushed. No merge or production deployment.
 - Verification: GitHub confirms the PR is open and ready; working tree was clean. Existing product validation remains applicable because this action changes PR metadata only.
 - Improvement: No new durable lesson.
+
+### 2026-10-10 · Remove shared footer boundary
+- Task: Remove the full-width line above the footer divider across all pages.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: footer-boundary-versus-internal-rule and injected-component-selectors-follow-final-dom. Route: quick shared CSS fix. Client need: consistent clean page endings without a duplicate separator.
+- What I did: Remove the shared public footer outer border and redundant homepage/briefings overrides. Preserve the inset footer column rule, footer artwork and content.
+- Verification: Real-browser computed borders on seven representative pages at 390px and 1427px show outer 0px and inset 1px. Existing footer structural checks pass 12/12; diff check passes. Publish matching private review and open follow-up PR from merged main.
+- What cost the points: Broad initial source search included a generated graph; restrict future searches to tracked source files. Existing footer lesson covers this task; no new node needed.
