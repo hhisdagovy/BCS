@@ -4053,6 +4053,27 @@
         @media (prefers-reduced-motion: reduce) {
             .signal-journey-frame { height: 395px; transition: none; }
         }
+        /* A shorter mobile printout keeps the simulator readable without dominating the page. */
+        @media(max-width:768px) {
+            .receipt { width:330px;padding:1.15rem 1.1rem 1.25rem;--tooth:10px; }
+            .idx-sim-receipt-col .printer { width:340px; }
+            .receipt .r-brand { font-size:.95rem; }
+            .receipt .r-sub { margin-top:.2rem;letter-spacing:.3em; }
+            .receipt .r-url { margin-top:.25rem; }
+            .receipt .r-rule,.receipt .r-rule.double { margin:.4rem 0; }
+            .receipt .r-line { font-size:.72rem;margin:.25rem 0; }
+            .receipt .r-bar { margin:.1rem 0 .3rem; }
+            .receipt .r-total .l { font-size:.78rem; }.receipt .r-total .v { font-size:.9rem; }
+            .receipt .r-chart-slot .chart-svg-wrap { height:110px;min-height:110px;max-height:110px; }
+            .receipt .r-chart-slot .sim-controls { padding-top:.45rem; }
+            .receipt .r-chart-slot .axis-row { margin-top:.25rem; }
+            .receipt .r-barcode { height:24px;margin:.7rem 0 .3rem; }
+            .receipt .r-fine { font-size:.6rem;line-height:1.5;margin-top:.6rem; }
+            .receipt .r-thanks { margin-top:.45rem; }
+            .receipt .r-stamp { width:70px;height:70px;bottom:5.5rem;left:3px; }
+            .receipt .r-stamp-crest { width:27px;height:27px; }
+        }
+
         /* Desktop comparison: a group conversation in the fixed comparison frame. */
         .chaos-message-rain { opacity: .16; }
         .chaos-avalanche { position:absolute;top:150px;left:50%;transform:translateX(-50%);width:min(1060px,calc(100% - 96px));z-index:2;text-align:left;color:#efecef;pointer-events:none;border:1px solid #51424b;border-radius:22px;background:#101016;overflow:hidden; }

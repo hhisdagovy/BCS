@@ -2177,3 +2177,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied: inspect rendered styles and limit visual changes to the surrounding surfaces. Client need: let the comparison flow into the page without straight background cuts.
 - Changed: Remove the tab strip's gold bottom rule, match its surface and the BCS pane to the hero background, make the chaos tint a contained radial wash, and fade texture layers at both ends. Keep all rounded chat borders and internal Telegram structure. Desktop styling and story timing remain unchanged.
 - Verification: Browser-computed zero tab border, matched surrounding surface colors and intact 1px chat borders; screenshots of both tabs. Diff check passes. Updated exact-source private preview and existing PR. No new durable lesson.
+
+### 2026-10-10 · Compact mobile equity receipt
+- Task: The mobile equity simulator receipt is too large.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 8.
+- Applied: compact native layout instead of scaling interactive controls. Client need: review the simulator without one receipt dominating the screen.
+- Changed: Mobile paper width 380px to 330px, chart 148px to 110px, tighter padding and rule/row spacing, shorter barcode and smaller decorative stamp. Preserve all modeled figures and disclaimers and the existing 46px filter targets. Desktop rules remain unchanged.
+- Verification: At the supplied 506px width, receipt height falls from 883px to 702px, about 20%. Browser screenshot and responsive fit checks; legal/static and whitespace checks pass. Exact-source preview and existing PR updated.
+- Improvement: Measure the original rendered footprint first and reduce decorative space before text or touch targets.
