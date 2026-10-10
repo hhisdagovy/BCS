@@ -2104,3 +2104,8 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Changed: Restore the exact eight original interrupt cards and original 15.2s CSS rolodex in a mobile-only container spanning the shared pane. Hide the avalanche on mobile and disable its elapsed clock there. Pause the rolling lane when With BCS is selected; reduced motion shows four readable comments. Restore the earlier stacked trade-detail sizing and 128px chart rather than further squeezing mobile. Preserve equal tab heights, BCS-only CTA and desktop scene geometry.
 - Verification: Rolling comments visible throughout 320/390/554px panes, movement over time, hidden-pane pause, stationary following section across tab switches, no overflow/errors, reduced motion and desktop seven-beat story. Legal/static, JS syntax and whitespace checks pass. Private preview and existing PR updated.
 - Improvement: Keep generated patch prefixes separate from source lines; check insertion output before applying later hunks.
+
+### 2026-10-10 · Ready approved responsive comparison PR
+- Task: Open the approved homepage comparison for merge review.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied: reuse the existing exact-source PR rather than creating a duplicate. Verified open draft #695 contains approved product commit 4c5273d. Update title to final desktop/mobile scope and mark ready. No product edits, merge or production release. No new durable lesson.
