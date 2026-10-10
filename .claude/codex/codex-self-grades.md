@@ -2284,3 +2284,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page CSS adjustment. Client need: a uniform dark roadmap surface without a decorative color transition.
 - What I did: Replace parchment gradients/noise with --darker-bg, disable the brown vignette, remove the fade masks and bump CSS version. Adapt scroll cue and route contrast for the dark surface. Keep milestone cards and roadmap behavior intact.
 - Verification: Desktop/mobile browser checks confirm map/footer colors match, no background image or mask, and hidden vignette. Diff check passes. Update private review and PR #697. Existing source-background lesson covers this request.
+
+### 2026-10-10 · Simplify contact page surface
+- Task: Remove the four contact info cards and blend the background with the footer.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 10.
+- Applied prior lessons: remove-shared-radial-glow-at-source. Route: quick page presentation change. Client need: a simpler contact page with one continuous dark surface.
+- What I did: Remove Email, Telegram, Response Time and Support Hours cards and their unused CSS. Remove the dotted background and match body/wrapper to --darker-bg. Keep the contact form, hero email link, shared footer support links and submission handler unchanged.
+- Verification: Desktop/mobile browser confirms zero info cards, absent dots, matching body/wrapper/footer colors and existing contact form. Diff check passes. Publish private preview and update PR #697. Existing surface-source lesson covers the task.
