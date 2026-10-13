@@ -162,7 +162,7 @@
            whatever server-side row ceiling is in effect. */
         const ROWS_PER_PAGE = 1000;
         const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
-        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
+        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp, tp1_premium, tp2_premium, tp3_premium, exit_premium';
 
         async function loadClosedSignals() {
             try {

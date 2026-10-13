@@ -286,6 +286,30 @@ function validateBsResult(bs) {
 
 /** Try Black-Scholes contract return from replay trade shape (actual exit). */
 export function contractReturnFromTrade(trade) {
+  /* Actual recorded premiums take precedence over the BS model.
+     When the engine recorded the real exit premium, use it directly
+     instead of modeling. This is additive: rows without premium data
+     fall through to the existing BS logic unchanged. */
+  const entryPremium = Number(trade.premium);
+  const exitPremium = trade.exit_premium != null ? Number(trade.exit_premium) : null;
+  if (entryPremium > 0 && exitPremium != null && exitPremium > 0) {
+    return {
+      ok: true,
+      flag: 'actual-premiums',
+      entryIV: null,
+      entryUnderlying: null,
+      entryUnderlyingSource: null,
+      entryBasis: entryPremium,
+      entryBasisSource: 'recorded-premium',
+      exitPremium: exitPremium,
+      exitBasis: exitPremium,
+      exitBasisSource: 'recorded-exit-premium',
+      contractReturn: (exitPremium - entryPremium) / entryPremium,
+      underlyingReturn: null,
+      tEntry: null,
+      tExit: null,
+    };
+  }
   if (!bsEligible(trade)) return { ok: false, flag: 'dte-out-of-range' };
   return repriceSignal({
     contract_type: trade.contract_type,
@@ -564,6 +588,10 @@ export function normalizeSignals(rows) {
       tp2_price: r.tp2_price != null ? Number(r.tp2_price) : null,
       tp1_at: r.tp1_at || null,
       tp2_at: r.tp2_at || null,
+      tp1_premium: r.tp1_premium != null ? Number(r.tp1_premium) : null,
+      tp2_premium: r.tp2_premium != null ? Number(r.tp2_premium) : null,
+      tp3_premium: r.tp3_premium != null ? Number(r.tp3_premium) : null,
+      exit_premium: r.exit_premium != null ? Number(r.exit_premium) : null,
     });
   }
   return trades;
