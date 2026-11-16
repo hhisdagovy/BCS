@@ -1014,3 +1014,6 @@
 {"from": "domain-swap-scope-to-seo-fields", "to": "client-service-need-first", "rel": "supports"}
 {"from": "raw-fallback-needs-runtime-wrapper", "to": "nav-footer-injection", "rel": "supports"}
 {"from": "raw-fallback-needs-runtime-wrapper", "to": "footer-boundary-versus-internal-rule", "rel": "supports"}
+{"from": "mirror-pages-need-depth-rewrite", "to": "nav-footer-injection", "rel": "supports"}
+{"from": "mirror-pages-need-depth-rewrite", "to": "raw-fallback-needs-runtime-wrapper", "rel": "supports"}
+{"from": "mirror-pages-need-depth-rewrite", "to": "static-generator-repo-root-trailing-slash", "rel": "supports"}
