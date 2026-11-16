@@ -183,6 +183,11 @@ jobs:
           node --test scripts/test-footer-markup-parity.mjs
           node scripts/inject-nav-footer-fallback.mjs --check
 
+      - name: Test trailing-slash mirrors
+        run: |
+          node --test scripts/test-trailing-slash-mirrors.mjs
+          node scripts/build-trailing-slash-mirrors.mjs --check
+
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then

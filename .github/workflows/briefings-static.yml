@@ -43,6 +43,9 @@ jobs:
         run: |
           node scripts/build-briefings.mjs
           node scripts/build-briefings.mjs --check
+          # The archive page changed, so its trailing-slash mirror is stale
+          # until regenerated. The git add below covers briefings/index.html.
+          node scripts/build-trailing-slash-mirrors.mjs
 
       - name: Commit and push if anything changed
         run: |

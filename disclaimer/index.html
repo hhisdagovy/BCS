@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Disclaimer – Blue Chip Signals</title>
+    <meta name="description" content="Review the financial, options-trading, execution, performance, and technology risks associated with using Blue Chip Signals information.">
+    <link rel="canonical" href="https://bcs.ad/disclaimer">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bcs.ad/disclaimer","name":"Blue Chip Signals Risk Disclaimer","description":"Financial, options-trading, execution, performance, and technology risk disclosures for Blue Chip Signals.","about":{"@id":"https://bcs.ad/#organization"},"publisher":{"@id":"https://bcs.ad/#organization"},"isPartOf":{"@id":"https://bcs.ad/#website"}}</script>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="/assets/css/signal-style.css">
+    <style>
+        body { overflow-x: clip; }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 900px; height: 600px;
+            background: radial-gradient(ellipse at center, rgba(201,176,55,0.07) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .legal-layout {
+            display: flex;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 7rem 2rem 5rem;
+            gap: 3rem;
+            align-items: flex-start;
+            position: relative;
+            z-index: 1;
+        }
+
+        .legal-sidebar {
+            z-index: 1;
+            width: 220px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 7rem;
+        }
+
+        .legal-sidebar-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(240,236,224,0.45);
+            text-decoration: none;
+            margin-bottom: 1rem;
+            transition: color 0.2s;
+        }
+
+        .legal-sidebar-back:hover { color: var(--primary-gold); }
+
+        .legal-sidebar-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin-bottom: 0.9rem;
+        }
+
+        .legal-sidebar-heading {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(240,236,224,0.25);
+            padding: 0 0.75rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .legal-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            color: rgba(240,236,224,0.5);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+            margin-bottom: 0.15rem;
+            border: 1px solid transparent;
+        }
+
+        .legal-nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: #f0ece0;
+        }
+
+        .legal-nav-item.active {
+            background: rgba(201,176,55,0.1);
+            border-color: rgba(201,176,55,0.2);
+            color: var(--primary-gold);
+            font-weight: 600;
+        }
+
+        .legal-nav-item i { font-size: 0.72rem; width: 14px; text-align: center; flex-shrink: 0; }
+
+        .legal-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 0;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: lgFadeUp 0.55s ease 0.1s forwards;
+        }
+
+        @keyframes lgFadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .legal-doc-label {
+            display: inline-block;
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            background: rgba(201,176,55,0.08);
+            border: 1px solid rgba(201,176,55,0.2);
+            border-radius: 100px;
+            padding: 0.3em 1em;
+            margin-bottom: 1rem;
+        }
+
+        .legal-doc-title {
+            font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+            font-weight: 800;
+            color: #f0ece0;
+            margin: 0 0 0.5rem;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .legal-doc-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: rgba(240,236,224,0.35);
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .legal-doc-meta span { display: flex; align-items: center; gap: 0.35rem; }
+        .legal-doc-meta i { color: rgba(201,176,55,0.6); font-size: 0.68rem; }
+
+        /* Warning banner */
+        .disclaimer-banner {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            background: rgba(239,68,68,0.06);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            padding: 1.1rem 1.4rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .disclaimer-banner i {
+            color: rgba(239,68,68,0.75);
+            font-size: 1rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .disclaimer-banner p {
+            font-size: 0.84rem;
+            color: rgba(235,235,235,0.65);
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .disclaimer-banner strong {
+            color: rgba(255,255,255,0.85);
+        }
+
+        .legal-doc-card {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 2rem 2.5rem;
+        }
+
+        .lg-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            margin: 2rem 0 0.65rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .lg-section-title:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .lg-body {
+            font-size: 0.9rem;
+            color: rgba(235,235,235,0.72);
+            line-height: 1.85;
+            margin-bottom: 1rem;
+        }
+
+        .lg-body strong { color: rgba(255,255,255,0.88); }
+
+        .lg-body a {
+            color: var(--primary-gold);
+            text-decoration: none;
+        }
+
+        .lg-body a:hover { text-decoration: underline; }
+
+        .lg-body ul {
+            padding-left: 1.4rem;
+            margin: 0.5rem 0 0.75rem;
+        }
+
+        .lg-body ul li {
+            margin-bottom: 0.45rem;
+            color: rgba(214,214,214,0.75);
+        }
+
+        .legal-mobile-tabs {
+            display: none;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .legal-mobile-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(240,236,224,0.5);
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .legal-mobile-tab:hover { color: #f0ece0; border-color: rgba(255,255,255,0.2); }
+
+        .legal-mobile-tab.active {
+            background: rgba(201,176,55,0.12);
+            border-color: rgba(201,176,55,0.3);
+            color: var(--primary-gold);
+        }
+
+        @media (max-width: 768px) {
+            .legal-layout { flex-direction: column; padding-top: 6rem; gap: 0; }
+            .legal-sidebar { display: none; }
+            .legal-mobile-tabs { display: flex; }
+            .legal-doc-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="nav-placeholder" data-nav-type="public" data-base="../"><!--nav-fallback-start--><nav class="nav-premium"><div class="nav-shimmer-shell"><div class="nav-shimmer-ring" aria-hidden="true"></div><div class="nav-shell-inner"><div class="nav-container"><div class="logo"><a class="nav-brand-lockup" href="https://bcs.ad/index"><picture class="nav-brand-crest"><source srcset="https://bcs.ad/assets/images/crest-logo.webp" type="image/webp"><img src="https://bcs.ad/assets/images/Crest logo.png" alt="" width="40" height="40"></picture><span class="nav-brand-divider" aria-hidden="true"></span><span class="nav-brand-wordmark"><span class="nav-brand-line-1">BLUE CHIP</span><span class="nav-brand-rule" aria-hidden="true"></span><span class="nav-brand-line-2"><span class="nav-brand-dash" aria-hidden="true"></span><span>SIGNALS</span><span class="nav-brand-dash" aria-hidden="true"></span></span></span></a></div><button class="hamburger-menu" aria-label="Toggle menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button><ul class="nav-links"><li class="nav-stocks-item magnetic-dropdown"><a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a><ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></li><li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li><li><a href="https://bcs.ad/track-record">TRACK RECORD</a></li><li><a href="https://bcs.ad/briefings">BRIEFINGS</a></li><li><a href="https://bcs.ad/roadmap">ROADMAP</a></li><li class="nav-about-item magnetic-dropdown"><a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a><ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li></ul></li><li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li><li class="nav-auth-gap" aria-hidden="true"></li><li><a href="https://bcs.ad/login" class="nav-auth-chip"><span>Login</span></a></li></ul><div class="nav-sub-panel"><button class="sub-panel-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></div><div class="nav-sub-panel nav-about-sub-panel"><button class="sub-panel-back sub-panel-about-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li></ul></div></div></div></div></nav><!--nav-fallback-end--></div>
+    <script src="/assets/js/nav-component.js"></script>
+
+    <div class="legal-layout">
+
+        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
+        <div class="bcs-top-floral" aria-hidden="true">
+            <img src="/assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="legal-sidebar">
+            <a href="/legal" class="legal-sidebar-back"><i class="fas fa-arrow-left"></i> Legal Hub</a>
+            <div class="legal-sidebar-divider"></div>
+            <div class="legal-sidebar-heading">Documents</div>
+            <a href="/terms" class="legal-nav-item"><i class="fas fa-file-contract"></i> Terms of Service</a>
+            <a href="/privacy" class="legal-nav-item"><i class="fas fa-shield-halved"></i> Privacy Policy</a>
+            <a href="/disclaimer" class="legal-nav-item active"><i class="fas fa-triangle-exclamation"></i> Risk Disclaimer</a>
+            <a href="/refund" class="legal-nav-item"><i class="fas fa-receipt"></i> Refund Policy</a>
+            <a href="/cancellation" class="legal-nav-item"><i class="fas fa-calendar-xmark"></i> Cancellation &amp; Renewal</a>
+        </aside>
+
+        <!-- Content -->
+        <main class="legal-content">
+
+            <!-- Mobile tabs -->
+            <div class="legal-mobile-tabs">
+                <a href="/legal" class="legal-mobile-tab"><i class="fas fa-arrow-left"></i> Hub</a>
+                <a href="/terms" class="legal-mobile-tab"><i class="fas fa-file-contract"></i> Terms</a>
+                <a href="/privacy" class="legal-mobile-tab"><i class="fas fa-shield-halved"></i> Privacy</a>
+                <a href="/disclaimer" class="legal-mobile-tab active"><i class="fas fa-triangle-exclamation"></i> Disclaimer</a>
+                <a href="/refund" class="legal-mobile-tab"><i class="fas fa-receipt"></i> Refunds</a>
+                <a href="/cancellation" class="legal-mobile-tab"><i class="fas fa-calendar-xmark"></i> Renewal</a>
+            </div>
+
+            <span class="legal-doc-label">Legal Document</span>
+            <h1 class="legal-doc-title">Risk Disclaimer</h1>
+            <div class="legal-doc-meta">
+                <span><i class="fas fa-calendar-days"></i> Effective Date: May 18, 2026</span>
+                <span><i class="fas fa-building"></i> Blue Chip Signals LLC</span>
+            </div>
+
+            <!-- Warning banner -->
+            <div class="disclaimer-banner">
+                <i class="fas fa-circle-exclamation"></i>
+                <p><strong>Important:</strong> Trading securities and financial instruments involves substantial risk of loss. The content provided by Blue Chip Signals is for educational and informational purposes only and does not constitute investment advice. Please read this disclaimer carefully before using our Services.</p>
+            </div>
+
+            <div class="legal-doc-card">
+
+                <div class="lg-section-title">No Advisory Relationship</div>
+                <p class="lg-body">All data feeds, strategy notes, alerts, commentary, charts, research briefs, videos, webinars, messages, or conversational outputs (collectively, the "<strong>Content</strong>") are furnished strictly for generalized educational and informational purposes. The Content does not constitute, and shall not be construed as, individualized investment advice, portfolio management, brokerage services, an offer to buy or sell securities, a solicitation for any transaction, legal advice, tax counsel, accounting guidance, or any form of professional fiduciary service.</p>
+
+                <p class="lg-body">Blue Chip Signals LLC is <strong>not registered</strong> with the U.S. Securities and Exchange Commission (SEC), the Financial Industry Regulatory Authority (FINRA), the Commodity Futures Trading Commission (CFTC), or any comparable domestic or foreign regulatory authority as an investment adviser, broker-dealer, commodity trading adviser, or futures commission merchant. No regulator has reviewed, approved, endorsed, sponsored, or validated Blue Chip Signals, our signals, our track record, our Telegram channels, our educational guides, or any other Content.</p>
+
+                <p class="lg-body">Any discussion of historical performance, hypothetical scenarios, illustrative trades, signal examples, closed-signal outcomes, or prospective outcomes is inherently speculative and presented without representation that similar results are probable or attainable. Blue Chip Signals does not assess your suitability, portfolio size, liquidity needs, time horizon, tax position, risk tolerance, trading permissions, or financial circumstances. You remain exclusively responsible for consulting qualified professionals acquainted with your personal circumstances prior to acting on any Content.</p>
+
+                <div class="lg-section-title">Risk Factors &amp; Trading Losses</div>
+                <p class="lg-body">Trading securities, options, futures, ETFs, cryptocurrencies, or any other financial instruments involves <strong>substantial risk, including the possible loss of your entire invested capital</strong>. The following risk factors, among others, may result in severe adverse outcomes:</p>
+                <ul class="lg-body">
+                    <li><strong>Market volatility</strong> -  Prices of financial instruments can move rapidly and unpredictably.</li>
+                    <li><strong>Liquidity risk</strong> -  You may be unable to exit a position at a desired price due to insufficient market volume.</li>
+                    <li><strong>Execution risk</strong> -  Slippage, order delays, or platform outages may cause trades to execute at unfavorable prices.</li>
+                    <li><strong>Leverage risk</strong> -  The use of margin or leveraged instruments can amplify both gains and losses.</li>
+                    <li><strong>Counterparty risk</strong> -  The insolvency or default of a broker, exchange, or counterparty may result in the loss of assets.</li>
+                    <li><strong>Regulatory and legal risk</strong> -  Changes in tax law, regulations, or government policy may adversely affect markets or your specific positions.</li>
+                    <li><strong>Technology risk</strong> -  System failures, data errors, or cybersecurity incidents may cause financial harm.</li>
+                    <li><strong>Macroeconomic risk</strong> -  Geopolitical events, interest rate changes, inflation, or economic recessions may move markets adversely.</li>
+                </ul>
+
+                <div class="lg-section-title">Options-Specific Risks</div>
+                <p class="lg-body">Options trading is highly speculative and may not be suitable for all traders. Options contracts can expire worthless, lose value rapidly, be affected by implied volatility, time decay, liquidity, bid-ask spreads, early assignment or exercise, broker restrictions, margin requirements, trading halts, corporate actions, and exchange rules. Multi-leg or short-option strategies may carry obligations and risks that exceed the premium received. Same-day and short-dated options may experience extreme price movement and may become illiquid or difficult to exit.</p>
+
+                <div class="lg-section-title">Signal Delivery &amp; Execution Risk</div>
+                <p class="lg-body">Trading alerts are educational ideas delivered through third-party systems such as Telegram, email, mobile operating systems, browsers, internet providers, and broker platforms. Alerts may be delayed, missed, duplicated, blocked, or rendered stale by platform outages, notification settings, internet latency, device settings, exchange halts, market volatility, or other circumstances. Your actual entry, exit, fill, size, slippage, commissions, taxes, broker fees, and timing may differ materially from any signal, example, or published result.</p>
+
+                <div class="lg-section-title">Past Performance</div>
+                <p class="lg-body"><strong>Past performance is not indicative of future results.</strong> Any results discussed, referenced, or implied in our Content -  whether hypothetical, back-tested, or based on actual historical trades -  are provided for illustrative purposes only. There is no guarantee that similar results can or will be achieved in the future. Hypothetical performance results have inherent limitations and may not account for commissions, slippage, taxes, or other real-world trading costs.</p>
+
+                <p class="lg-body">Public track-record, dashboard, or marketing statistics may be based on Blue Chip Signals' published alerts and internal classification methodology rather than any individual member's executed brokerage results. Published outcomes may not reflect all market conditions, timing differences, partial fills, inability to enter or exit, user-specific sizing, commissions, taxes, bid-ask spreads, platform outages, or individual execution decisions. Any methodology may be revised, corrected, or supplemented as records are audited or data sources change.</p>
+
+                <div class="lg-section-title">Conflicts &amp; Personal Trading</div>
+                <p class="lg-body">Blue Chip Signals, its founder, members, managers, employees, contractors, affiliates, or related persons may trade, hold, enter, exit, hedge, or otherwise transact in securities, options, ETFs, or other instruments mentioned in the Services before, during, or after publication of Content. Such persons may have interests that differ from yours. You should not interpret any signal or disclosure as a representation that Blue Chip Signals or any related person has entered, will enter, or will refrain from entering a position.</p>
+
+                <div class="lg-section-title">Independent Decision-Making</div>
+                <p class="lg-body">You acknowledge and agree that:</p>
+                <ul class="lg-body">
+                    <li>All trading and investment decisions are made solely by you and at your sole discretion.</li>
+                    <li>You will not rely on the Services as the sole or primary basis for any investment decision.</li>
+                    <li>You will conduct your own independent due diligence before entering any trade or investment.</li>
+                    <li>You will only trade with risk capital -  funds that, if lost in their entirety, would not materially impair your financial obligations, lifestyle, or long-term financial security.</li>
+                    <li>You will verify all prices, contracts, expirations, risk levels, and order details with your own broker before placing any order.</li>
+                </ul>
+
+                <div class="lg-section-title">No Guarantee of Accuracy</div>
+                <p class="lg-body">While Blue Chip Signals endeavors to source data from believed-to-be reliable channels, we make no warranty -  express or implied -  that any Content is accurate, complete, timely, or free from errors. Market data provided through our platform may be delayed, adjusted, or erroneous due to factors outside our control. Real-time data may not always be available, and you should verify any information independently before acting on it.</p>
+
+                <div class="lg-section-title">Limitation of Liability</div>
+                <p class="lg-body">To the fullest extent permitted by applicable law, Blue Chip Signals LLC and its members, managers, employees, and affiliates shall not be liable for any trading losses, investment losses, lost profits, or other financial damages arising from your use of or reliance on the Content. This limitation applies regardless of the theory of liability -  whether in contract, tort, negligence, strict liability, or otherwise -  even if Blue Chip Signals has been advised of the possibility of such damages.</p>
+
+                <div class="lg-section-title">Seek Professional Advice</div>
+                <p class="lg-body" style="margin-bottom:0;">Nothing in our Content should be construed as a substitute for personalized financial, legal, or tax advice. Before making any investment decision, you should consider consulting with a licensed financial adviser, tax professional, or attorney who is familiar with your specific circumstances, financial goals, and risk tolerance. Blue Chip Signals is an educational platform and does not provide individualized guidance of any kind.</p>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="footer-placeholder" data-footer-type="minimal" data-base="../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/roadmap">Roadmap</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
+    <script src="/assets/js/footer-component.js"></script>
+
+</body>
+</html>
