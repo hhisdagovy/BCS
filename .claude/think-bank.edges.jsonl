@@ -1010,3 +1010,5 @@
 {"from":"recorded-channel-format-needs-source-truth","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
 {"from":"injected-component-selectors-follow-final-dom","to":"recorded-channel-format-needs-source-truth","rel":"supports"}
 {"from":"narrative-completion-owns-comparison-handoff","to":"comparison-pane-clocks-follow-visibility","rel":"supports"}
+{"from": "domain-swap-scope-to-seo-fields", "to": "seo-guide-page-strategy", "rel": "supports"}
+{"from": "domain-swap-scope-to-seo-fields", "to": "client-service-need-first", "rel": "supports"}

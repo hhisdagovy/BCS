@@ -14,7 +14,7 @@ from urllib.parse import unquote, urljoin, urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_ORIGIN = "https://bluechipsignals.online"
+SITE_ORIGIN = "https://bcs.ad"
 SITEMAP = ROOT / "sitemap.xml"
 OUTPUT = ROOT / "docs" / "seo-geo-crawl.json"
 PUBLIC_SOURCE_HOSTS = {
