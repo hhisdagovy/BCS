@@ -177,6 +177,12 @@ jobs:
           node --test scripts/test-build-briefings.mjs
           node scripts/build-briefings.mjs --check
 
+      - name: Test nav/footer raw-HTML fallback
+        run: |
+          node --test scripts/test-nav-footer-fallback.mjs
+          node --test scripts/test-footer-markup-parity.mjs
+          node scripts/inject-nav-footer-fallback.mjs --check
+
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then
