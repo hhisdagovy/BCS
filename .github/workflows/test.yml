@@ -172,6 +172,11 @@ jobs:
           node scripts/build-pages-artifact.mjs
           node scripts/build-pages-artifact.mjs --verify-only
 
+      - name: Test briefing static generator
+        run: |
+          node --test scripts/test-build-briefings.mjs
+          node scripts/build-briefings.mjs --check
+
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then

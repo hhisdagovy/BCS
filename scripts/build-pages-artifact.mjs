@@ -165,6 +165,7 @@ async function buildArtifact() {
   await copyTree('assets');
   await copyTree('about');
   await copyTree('pages');
+  await copyTree('briefings');
   await copyTree('crm', (path) => RUNTIME_EXTENSIONS.has(extname(path).toLowerCase()));
   await copyRelative('agents/index.html');
   await copyTree('agents/thought-web');
