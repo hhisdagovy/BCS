@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Briefing Desk - Daily Market Briefings - Blue Chip Signals</title>
+    <meta name="description" content="The Briefing Desk: what the Algo is watching before the bell and after the close. Morning and Post-Market briefings on AAPL, AMZN, META, NVDA, SPY and TSLA. Delivered every trading day.">
+    <link rel="canonical" href="https://bcs.ad/briefings">
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/assets/css/signal-style.css">
+    <style>
+        :root {
+            --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+            --bd-hair: rgba(179, 161, 125, 0.16);
+        }
+
+        /* The Desk is editorial: no ambient gold glow. Also prevents the glow
+           from reading as a half-gold page while the issue list loads. */
+        /* .bd-masthead's 110px margin-top collapses out through main, starting
+           main at y=110. Cancel it for the floral so it hangs from the page
+           edge like every other page. Keep in step with .bd-masthead. */
+        main { background-image: none; position: relative; --bcs-top-floral-offset: -110px; }
+        body.briefings-page { background-image: none; }
+
+        .bd-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 1; }
+
+        /* ── Masthead ── */
+        .bd-masthead { text-align: center; padding: 2.5rem 0 2rem; margin-top: 110px; }
+        .bd-kicker {
+            display: inline-flex; align-items: center; gap: 1rem;
+            font-family: var(--bd-mono); font-size: 0.66rem; letter-spacing: 0.3em;
+            text-transform: uppercase; color: var(--primary-gold); margin-bottom: 1.4rem;
+        }
+        .bd-kicker::before, .bd-kicker::after {
+            content: ""; height: 1px; width: 46px;
+            background: linear-gradient(90deg, transparent, rgba(179,161,125,0.6));
+        }
+        .bd-kicker::after { background: linear-gradient(90deg, rgba(179,161,125,0.6), transparent); }
+        .bd-title {
+            margin: 0; font-family: var(--bd-serif); font-weight: 500;
+            font-size: clamp(3rem, 8vw, 4.6rem); line-height: 0.98; letter-spacing: -0.02em;
+            background: linear-gradient(180deg, #fff 30%, var(--secondary-gold));
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+        }
+        .bd-standfirst {
+            max-width: 36rem; margin: 1.4rem auto 0; font-family: var(--bd-serif);
+            font-style: italic; font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+            color: #cfd3da; line-height: 1.4;
+        }
+        .bd-sub {
+            max-width: 33rem; margin: 0.9rem auto 0; color: var(--gray-text);
+            font-size: 0.88rem; line-height: 1.65;
+        }
+
+        /* ── Edition filter ── */
+        .bd-filter { display: flex; justify-content: center; gap: 0.5rem; margin: 2rem 0 0; flex-wrap: wrap; }
+        .bd-filter-btn {
+            font-family: var(--bd-mono); font-size: 0.72rem; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--gray-text); cursor: pointer;
+            background: transparent; border: 1px solid var(--bd-hair); padding: 0.5rem 1rem;
+            border-radius: 50px; transition: color .2s, border-color .2s, background .2s;
+        }
+        .bd-filter-btn:hover { color: var(--secondary-gold); border-color: rgba(179,161,125,0.4); }
+        .bd-filter-btn.active {
+            color: var(--dark-bg); background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            border-color: transparent; font-weight: 500;
+        }
+
+        /* ── Section front: lead story + secondary column (Forbes-style) ── */
+        .bd-front { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.6rem; padding: 1.2rem 0 0; align-items: start; }
+        .bd-meta-line {
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.16em;
+            text-transform: uppercase; color: #7d828c; margin: 0.9rem 0 0.7rem;
+            display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+        }
+        .bd-edition-tag {
+            font-family: var(--bd-mono); font-size: 0.6rem; letter-spacing: 0.14em;
+            text-transform: uppercase; color: var(--secondary-gold);
+            border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
+        }
+        .bd-card { display: block; text-decoration: none; }
+        .bd-card-art {
+            border-radius: 4px; overflow-x: clip; line-height: 0;
+            border: 1px solid rgba(179,161,125,0.14); transition: border-color .2s;
+        }
+        .bd-card-art svg { width: 100%; height: auto; display: block; }
+        .bd-card:hover .bd-card-art { border-color: rgba(179,161,125,0.42); }
+        .bd-card:hover .bd-card-title { color: var(--secondary-gold); }
+        .bd-lead-title {
+            margin: 0 0 0.7rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: clamp(1.7rem, 3.6vw, 2.4rem); letter-spacing: -0.01em;
+            line-height: 1.12; color: var(--light-text); transition: color .2s;
+        }
+        .bd-card:hover .bd-lead-title { color: var(--secondary-gold); }
+        .bd-lead-dek { margin: 0 0 0.9rem; color: #a3a8b2; font-size: 1rem; line-height: 1.7; }
+        .bd-card-by {
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.08em;
+            color: #7d828c;
+        }
+        .bd-card-by span { color: rgba(226,207,181,0.85); }
+
+        /* Secondary column cards */
+        .bd-side { display: flex; flex-direction: column; gap: 1.8rem; }
+        .bd-side .bd-card-title {
+            margin: 0.7rem 0 0.4rem; font-family: var(--bd-serif); font-weight: 500;
+            font-size: 1.18rem; line-height: 1.25; color: var(--light-text); transition: color .2s;
+        }
+
+        /* ── Archive rows with thumbnails ── */
+        .bd-archive { padding: 3.5rem 0 1rem; }
+        .bd-archive-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid rgba(179,161,125,0.2); padding-bottom: 0.8rem; }
+        .bd-archive-head h2 { font-family: var(--bd-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--secondary-gold); margin: 0; }
+        .bd-archive-count { font-family: var(--bd-mono); font-size: 0.72rem; color: #7d828c; }
+        .bd-row { display: flex; gap: 1.3rem; padding: 1.15rem 0.15rem; border-bottom: 1px solid rgba(179,161,125,0.1); align-items: center; text-decoration: none; transition: padding-left .2s; }
+        .bd-row:hover { padding-left: 0.6rem; }
+        .bd-row:hover .bd-row-title { color: var(--secondary-gold); }
+        .bd-row-thumb {
+            flex: 0 0 108px; width: 108px; border-radius: 3px; overflow-x: clip;
+            line-height: 0; border: 1px solid rgba(179,161,125,0.14);
+        }
+        .bd-row-thumb svg { width: 100%; height: auto; display: block; }
+        .bd-row-mid { flex: 1; min-width: 0; }
+        .bd-row-title { margin: 0; font-family: var(--bd-serif); font-weight: 500; font-size: 1.18rem; color: var(--light-text); line-height: 1.3; transition: color .2s; }
+        .bd-row-edition { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-top: 0.3rem; }
+        .bd-row-read { font-family: var(--bd-mono); font-size: 0.7rem; color: #7d828c; white-space: nowrap; }
+        .bd-archive-more { display: flex; justify-content: center; padding: 1.15rem 0 0; }
+        .bd-more-btn {
+            min-width: 15rem; background: rgba(26,31,46,0.48); color: var(--secondary-gold);
+            border: 1px solid rgba(179,161,125,0.24); border-radius: 8px; cursor: pointer;
+            padding: 0.68rem 1.1rem; font-family: var(--bd-mono); font-size: 0.68rem;
+            letter-spacing: 0.06em; transition: color .2s, border-color .2s, background .2s;
+        }
+        .bd-more-btn:hover { color: #fff; border-color: rgba(179,161,125,0.44); background: rgba(26,31,46,0.72); }
+        .bd-more-btn:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+        .bd-more-btn[hidden] { display: none; }
+
+        /* ── Subscribe (single CTA) ── */
+        .bd-subscribe { text-align: center; padding: 4rem 0 3rem; margin-top: 2rem; border-top: 1px solid rgba(179,161,125,0.18); }
+        .bd-subscribe h2 { margin: 0 0 0.7rem; font-family: var(--bd-serif); font-weight: 500; font-size: clamp(1.6rem, 4vw, 2rem); letter-spacing: -0.01em; color: var(--light-text); }
+        .bd-subscribe p { margin: 0 auto 1.5rem; max-width: 28rem; color: var(--gray-text); font-size: 0.9rem; line-height: 1.6; }
+        .bd-form { max-width: 27rem; margin: 0 auto; display: flex; gap: 0.5rem; }
+        .bd-form input {
+            flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3);
+            border-radius: 10px; padding: 0.85rem 1rem; color: var(--light-text); font-size: 0.92rem;
+            font-family: inherit;
+        }
+        .bd-form input:focus { outline: none; border-color: var(--primary-gold); }
+        .bd-form button {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px;
+            padding: 0 1.5rem; font-size: 0.92rem; cursor: pointer; white-space: nowrap; transition: transform .2s;
+        }
+        .bd-form button:hover { transform: translateY(-1px); }
+        .bd-form button:disabled { opacity: 0.6; cursor: default; transform: none; }
+        .bd-form-note { margin: 1rem auto 0; font-family: var(--bd-mono); font-size: 0.64rem; letter-spacing: 0.04em; color: #5f646d; }
+        .bd-form-msg { margin: 0.9rem auto 0; font-size: 0.82rem; min-height: 1.1rem; }
+        .bd-form-msg.ok { color: var(--secondary-gold); }
+        .bd-form-msg.err { color: var(--danger-red); }
+
+        .bd-state { text-align: center; padding: 3rem 0; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.82rem; letter-spacing: 0.05em; }
+
+        @media (max-width: 860px) {
+            .bd-front { grid-template-columns: 1fr; gap: 2rem; }
+            .bd-masthead { padding: 1.5rem 0 1.5rem; margin-top: 90px; }
+            .bd-kicker::before, .bd-kicker::after { width: 24px; }
+            .bd-row-thumb { flex-basis: 84px; width: 84px; }
+        }
+
+        .briefings-page .bcs-footer .ff-inner { padding-top: 1.25rem; }
+    </style>
+</head>
+    <body class="briefings-page">
+    <div id="nav-placeholder" data-nav-type="public" data-base="../"><!--nav-fallback-start--><nav class="nav-premium"><div class="nav-shimmer-shell"><div class="nav-shimmer-ring" aria-hidden="true"></div><div class="nav-shell-inner"><div class="nav-container"><div class="logo"><a class="nav-brand-lockup" href="https://bcs.ad/index"><picture class="nav-brand-crest"><source srcset="https://bcs.ad/assets/images/crest-logo.webp" type="image/webp"><img src="https://bcs.ad/assets/images/Crest logo.png" alt="" width="40" height="40"></picture><span class="nav-brand-divider" aria-hidden="true"></span><span class="nav-brand-wordmark"><span class="nav-brand-line-1">BLUE CHIP</span><span class="nav-brand-rule" aria-hidden="true"></span><span class="nav-brand-line-2"><span class="nav-brand-dash" aria-hidden="true"></span><span>SIGNALS</span><span class="nav-brand-dash" aria-hidden="true"></span></span></span></a></div><button class="hamburger-menu" aria-label="Toggle menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button><ul class="nav-links"><li class="nav-stocks-item magnetic-dropdown"><a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a><ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></li><li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li><li><a href="https://bcs.ad/track-record">TRACK RECORD</a></li><li><a href="https://bcs.ad/briefings">BRIEFINGS</a></li><li><a href="https://bcs.ad/roadmap">ROADMAP</a></li><li class="nav-about-item magnetic-dropdown"><a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a><ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li></ul></li><li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li><li class="nav-auth-gap" aria-hidden="true"></li><li><a href="https://bcs.ad/login" class="nav-auth-chip"><span>Login</span></a></li></ul><div class="nav-sub-panel"><button class="sub-panel-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></div><div class="nav-sub-panel nav-about-sub-panel"><button class="sub-panel-back sub-panel-about-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li></ul></div></div></div></div></nav><!--nav-fallback-end--></div>
+    <script src="/assets/js/nav-component.js"></script>
+
+    <main>
+        <!-- Wrapped Flower 2 — the footer's vine, mirrored to hang from the top. -->
+        <div class="bcs-top-floral" aria-hidden="true">
+            <img src="/assets/images/ornaments/wrapped-flower-2-h.webp"
+                 alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+        </div>
+
+        <div class="bd-wrap">
+            <!-- ── Masthead ── -->
+            <header class="bd-masthead">
+                <h1 class="bd-title">The Briefing Desk</h1>
+                <div class="bd-filter" id="bd-filter">
+                    <button class="bd-filter-btn active" data-edition="all" aria-pressed="true">All issues</button>
+                    <button class="bd-filter-btn" data-edition="morning" aria-pressed="false">Morning</button>
+                    <button class="bd-filter-btn" data-edition="postmarket" aria-pressed="false">Post-Market</button>
+                </div>
+            </header>
+
+            <!-- ── Lead + Archive (rendered from Supabase) ── -->
+            <!-- GENERATED:BRIEFINGS-LEAD:START -->
+                <div class="bd-front">
+                    <a class="bd-card" href="/briefings/bcs-morning-2026-11-16">
+                        <div class="bd-card-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="TSLA morning briefing artwork"><rect width="1200" height="560" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="560" stroke="#e88a8a" stroke-opacity="0.22" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="504" x2="1200" y2="504" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="478" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="492" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="484" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="495" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="488" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="480" width="3" height="24" fill="#e88a8a" fill-opacity="0.85"/><rect x="216" y="493" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="494" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="486" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="496" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="482" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="490" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="488" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="437" fill="none" stroke="#e88a8a" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">TSLA</text><rect x="48" y="44" width="34" height="3" fill="#e88a8a" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">MORNING EDITION</text><rect x="0.5" y="0.5" width="1199" height="559" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></div>
+                        <div class="bd-meta-line"><span class="bd-edition-tag">Morning Edition</span><span>Monday, November 16, 2026</span><span>&middot; 3 min read</span></div>
+                        <h2 class="bd-lead-title">Nvidia reports Tuesday, Asia sold chips overnight</h2>
+                        <p class="bd-lead-dek">Nasdaq futures down 1.5% as Taiwan&#39;s chip rout hits before Nvidia&#39;s Tuesday report</p>
+                        <div class="bd-card-by">By <span>The BCS Desk</span></div>
+                    </a>
+                    <div class="bd-side">
+                <a class="bd-card" href="/briefings/bcs-postmarket-2026-11-13">
+                    <div class="bd-card-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AMZN post-market briefing artwork"><rect width="1200" height="560" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="560" stroke="#e0a35f" stroke-opacity="0.22" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="504" x2="1200" y2="504" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="496" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="482" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="490" width="3" height="14" fill="#e0a35f" fill-opacity="0.85"/><rect x="138" y="478" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="492" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="484" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="495" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="488" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="480" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="493" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="494" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="486" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="488" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="437" fill="none" stroke="#e0a35f" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">AMZN</text><rect x="48" y="44" width="34" height="3" fill="#e0a35f" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">POST-MARKET EDITION</text><rect x="0.5" y="0.5" width="1199" height="559" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></div>
+                    <h3 class="bd-card-title">Cooler PPI, hotter yields, Nvidia falls again</h3>
+                    <div class="bd-card-by">By <span>The BCS Desk</span> &middot; Post-Market Edition</div>
+                </a>
+                <a class="bd-card" href="/briefings/bcs-morning-2026-11-13">
+                    <div class="bd-card-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AMZN morning briefing artwork"><rect width="1200" height="560" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="560" stroke="#e0a35f" stroke-opacity="0.22" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="560" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="504" x2="1200" y2="504" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="495" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="488" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="480" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="493" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="494" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="486" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="496" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="482" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="490" width="3" height="14" fill="#e0a35f" fill-opacity="0.85"/><rect x="294" y="478" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="492" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="484" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="488" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="437" fill="none" stroke="#e0a35f" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">AMZN</text><rect x="48" y="44" width="34" height="3" fill="#e0a35f" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">MORNING EDITION</text><rect x="0.5" y="0.5" width="1199" height="559" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></div>
+                    <h3 class="bd-card-title">PPI came in cool, yields stayed hot, Nvidia bounced</h3>
+                    <div class="bd-card-by">By <span>The BCS Desk</span> &middot; Morning Edition</div>
+                </a></div>
+                </div><!-- GENERATED:BRIEFINGS-LEAD:END -->
+            <section class="bd-archive">
+                <div class="bd-archive-head">
+                    <h2>The Archive</h2>
+                    <!-- GENERATED:BRIEFINGS-COUNT:START -->Showing 6 of 155 issues<!-- GENERATED:BRIEFINGS-COUNT:END -->
+                </div>
+                <!-- GENERATED:BRIEFINGS-ARCHIVE:START --><a class="bd-row" href="/briefings/bcs-postmarket-2026-11-12">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="META post-market briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#6ea8e8" stroke-opacity="0.22" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="607" width="3" height="12" fill="#6ea8e8" fill-opacity="0.85"/><rect x="164" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="610" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="595" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#6ea8e8" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">META</text><rect x="48" y="44" width="34" height="3" fill="#6ea8e8" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">POST-MARKET EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">Huang is out, Nvidia falls, and the market buys the rest</h3>
+                        <div class="bd-row-edition">Post-Market Edition &middot; Thursday, November 12, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><a class="bd-row" href="/briefings/bcs-morning-2026-11-12">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="META morning briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#6ea8e8" stroke-opacity="0.22" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="595" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="607" width="3" height="12" fill="#6ea8e8" fill-opacity="0.85"/><rect x="320" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="610" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#6ea8e8" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">META</text><rect x="48" y="44" width="34" height="3" fill="#6ea8e8" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">MORNING EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">Nvidia&#39;s board meets, and the AI bounce lasts one day</h3>
+                        <div class="bd-row-edition">Morning Edition &middot; Thursday, November 12, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><a class="bd-row" href="/briefings/bcs-postmarket-2026-11-11">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="NVDA post-market briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#86c98e" stroke-opacity="0.22" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="607" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="610" width="3" height="9" fill="#86c98e" fill-opacity="0.85"/><rect x="190" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="595" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#86c98e" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">NVDA</text><rect x="48" y="44" width="34" height="3" fill="#86c98e" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">POST-MARKET EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">CoreWeave answered, chips bounced, bonds were closed</h3>
+                        <div class="bd-row-edition">Post-Market Edition &middot; Wednesday, November 11, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><a class="bd-row" href="/briefings/bcs-morning-2026-11-11">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="NVDA morning briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#86c98e" stroke-opacity="0.22" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="595" width="3" height="24" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="607" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="610" width="3" height="9" fill="#86c98e" fill-opacity="0.85"/><rect x="346" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#86c98e" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">NVDA</text><rect x="48" y="44" width="34" height="3" fill="#86c98e" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">MORNING EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">Nvidia fell 5%, then futures bounced without bonds</h3>
+                        <div class="bd-row-edition">Morning Edition &middot; Wednesday, November 11, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><a class="bd-row" href="/briefings/bcs-postmarket-2026-11-10">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="TSLA post-market briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#e88a8a" stroke-opacity="0.22" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="607" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="610" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="595" width="3" height="24" fill="#e88a8a" fill-opacity="0.85"/><rect x="216" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#e88a8a" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">TSLA</text><rect x="48" y="44" width="34" height="3" fill="#e88a8a" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">POST-MARKET EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">Hot CPI, a 5% 10-year, and Nvidia down again</h3>
+                        <div class="bd-row-edition">Post-Market Edition &middot; Tuesday, November 10, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><a class="bd-row" href="/briefings/bcs-morning-2026-11-10">
+                    <span class="bd-row-thumb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="TSLA morning briefing artwork"><rect width="1200" height="675" fill="#070a10"/><line x1="100" y1="0" x2="100" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="200" y1="0" x2="200" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="300" y1="0" x2="300" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="400" y1="0" x2="400" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="600" y1="0" x2="600" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="700" y1="0" x2="700" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="800" y1="0" x2="800" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="900" y1="0" x2="900" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1000" y1="0" x2="1000" y2="675" stroke="#b3a17d" stroke-opacity="0.07" stroke-width="1"/><line x1="1100" y1="0" x2="1100" y2="675" stroke="#e88a8a" stroke-opacity="0.22" stroke-width="1"/><line x1="0" y1="619" x2="1200" y2="619" stroke="#b3a17d" stroke-opacity="0.14" stroke-width="1"/><rect x="60" y="608" width="3" height="11" fill="#b3a17d" fill-opacity="0.3"/><rect x="86" y="609" width="3" height="10" fill="#b3a17d" fill-opacity="0.3"/><rect x="112" y="601" width="3" height="18" fill="#b3a17d" fill-opacity="0.3"/><rect x="138" y="611" width="3" height="8" fill="#b3a17d" fill-opacity="0.3"/><rect x="164" y="597" width="3" height="22" fill="#b3a17d" fill-opacity="0.3"/><rect x="190" y="605" width="3" height="14" fill="#b3a17d" fill-opacity="0.3"/><rect x="216" y="593" width="3" height="26" fill="#b3a17d" fill-opacity="0.3"/><rect x="242" y="607" width="3" height="12" fill="#b3a17d" fill-opacity="0.3"/><rect x="268" y="599" width="3" height="20" fill="#b3a17d" fill-opacity="0.3"/><rect x="294" y="610" width="3" height="9" fill="#b3a17d" fill-opacity="0.3"/><rect x="320" y="603" width="3" height="16" fill="#b3a17d" fill-opacity="0.3"/><rect x="346" y="595" width="3" height="24" fill="#e88a8a" fill-opacity="0.85"/><text x="1152" y="603" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" font-size="527" fill="none" stroke="#e88a8a" stroke-opacity="0.30" stroke-width="1.5" letter-spacing="-0.02em">TSLA</text><rect x="48" y="44" width="34" height="3" fill="#e88a8a" fill-opacity="0.9"/><text x="48" y="76" font-family="'IBM Plex Mono', Menlo, monospace" font-size="17" letter-spacing="4" fill="#b3a17d" fill-opacity="0.85">MORNING EDITION</text><rect x="0.5" y="0.5" width="1199" height="674" fill="none" stroke="#b3a17d" stroke-opacity="0.18"/></svg></span>
+                    <span class="bd-row-mid">
+                        <h3 class="bd-row-title">Hot CPI, and Waller&#39;s half-point threat just got real</h3>
+                        <div class="bd-row-edition">Morning Edition &middot; Tuesday, November 10, 2026</div>
+                    </span>
+                    <span class="bd-row-read">3 min</span>
+                </a><!-- GENERATED:BRIEFINGS-ARCHIVE:END -->
+                <div class="bd-archive-more">
+                    <!-- GENERATED:BRIEFINGS-MORE:START --><button class="bd-more-btn" id="bd-more-btn" type="button" aria-controls="bd-archive-mount" aria-label="Show 8 older briefings. 149 remain.">Show 8 older issues · 149 remaining</button><!-- GENERATED:BRIEFINGS-MORE:END -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="footer-placeholder" data-base="../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/roadmap">Roadmap</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
+    <script src="/assets/js/footer-component.js"></script>
+
+    <script type="module">
+        import { getSupabase } from '/src/lib/supabase-browser.js';
+        import {
+            EDITION_LABEL, INITIAL_ARCHIVE_COUNT, ARCHIVE_STEP,
+            frontHtml, archiveRowsHtml, archiveCountText, moreButtonProps
+        } from '/assets/js/bd-archive.mjs';
+
+        const leadMount    = document.getElementById('bd-lead-mount');
+        const archiveMount = document.getElementById('bd-archive-mount');
+        const countEl      = document.getElementById('bd-archive-count');
+        const moreBtn      = document.getElementById('bd-more-btn');
+        let _all = [];
+        let _edition = 'all';
+        let _archiveVisible = INITIAL_ARCHIVE_COUNT;
+
+        function render() {
+            const filtered = _edition === 'all' ? _all : _all.filter(b => b.edition === _edition);
+            leadMount.innerHTML = frontHtml(filtered[0], filtered.slice(1, 3));
+            const rows = filtered.slice(3);
+            if (!rows.length) {
+                archiveMount.innerHTML = '<div class="bd-state">No further briefings in this edition yet.</div>';
+                countEl.textContent = '';
+                moreBtn.hidden = true;
+            } else {
+                const visibleRows = rows.slice(0, _archiveVisible);
+                const remaining = rows.length - visibleRows.length;
+                const props = moreButtonProps(remaining);
+                countEl.textContent = archiveCountText(visibleRows.length, rows.length);
+                archiveMount.innerHTML = archiveRowsHtml(visibleRows);
+                moreBtn.hidden = props.hidden;
+                if (!props.hidden) {
+                    moreBtn.textContent = props.text;
+                    moreBtn.setAttribute('aria-label', props.ariaLabel);
+                }
+            }
+            if (filtered.length === 0 && _edition !== 'all') {
+                leadMount.innerHTML = '<div class="bd-state">No ' + EDITION_LABEL[_edition] + ' briefings published yet.</div>';
+            }
+        }
+
+        document.getElementById('bd-filter').addEventListener('click', e => {
+            const btn = e.target.closest('.bd-filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.bd-filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            _edition = btn.dataset.edition;
+            _archiveVisible = INITIAL_ARCHIVE_COUNT;
+            render();
+        });
+
+        moreBtn.addEventListener('click', () => {
+            _archiveVisible += ARCHIVE_STEP;
+            render();
+        });
+
+        async function loadBriefings() {
+            try {
+                const supabase = await getSupabase();
+                const { data, error } = await supabase
+                    .from('editorial_briefings')
+                    .select('slug, edition, issue_no, title, dek, tickers, read_minutes, published_at')
+                    .eq('status', 'published')
+                    .order('published_at', { ascending: false });
+                if (error) throw error;
+                _all = data || [];
+                if (_all.length === 0) {
+                    leadMount.innerHTML = '<div class="bd-state">The first briefing publishes soon. Subscribe below to get it.</div>';
+                    countEl.textContent = '';
+                    return;
+                }
+                render();
+            } catch (err) {
+                leadMount.innerHTML = '<div class="bd-state">Briefings are loading slowly. Refresh in a moment.</div>';
+            }
+        }
+        loadBriefings();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Auth gate: hide member content until requirePlan() resolves, preventing a flash of protected content (CLAUDE.md auth rule) -->
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <meta name="robots" content="noindex, nofollow">
+    <title>AMZN AWS News Tracker | Blue Chip Signals</title>
+    <meta name="description" content="Track AWS news, cloud growth, product launches, and competitive developments that can affect AMZN trading setups and Amazon share-price volatility.">
+    <link rel="canonical" href="https://bcs.ad/pages/guides/amzn-aws-news">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","url":"https://bcs.ad/pages/guides/amzn-aws-news","headline":"AMZN AWS News Tracker","description":"How AWS news, cloud growth, and product announcements can affect AMZN trading setups.","about":{"@type":"Corporation","name":"Amazon.com, Inc.","tickerSymbol":"NASDAQ:AMZN"},"publisher":{"@id":"https://bcs.ad/#organization"},"citation":["https://aws.amazon.com/about-aws/whats-new/","https://ir.aboutamazon.com/"]}</script>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="/assets/css/signal-style.css">
+    <link rel="stylesheet" href="/assets/css/guide-style.css">
+    <style>
+
+        .aws-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .aws-card {
+            background: linear-gradient(135deg, rgba(179, 161, 125, 0.1), rgba(179, 161, 125, 0.05));
+            border: 1px solid rgba(179, 161, 125, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow-x: clip;
+        }
+
+        .aws-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-gold), var(--secondary-gold));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .aws-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-gold);
+            box-shadow: 0 10px 30px rgba(179, 161, 125, 0.2);
+        }
+
+        .aws-card:hover::before {
+            opacity: 1;
+        }
+
+        .aws-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.75rem;
+        }
+
+        .aws-icon {
+            font-size: 2rem;
+            color: var(--primary-gold);
+            width: 40px;
+            text-align: center;
+        }
+
+        .signal-tag {
+            display: inline-block;
+            background: rgba(179, 161, 125, 0.2);
+            color: var(--primary-gold);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 0.2rem 0.3rem 0.2rem 0;
+            border: 1px solid rgba(179, 161, 125, 0.3);
+        }
+
+        .timeline-container {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-time {
+            min-width: 120px;
+            color: var(--primary-gold);
+            font-weight: 600;
+            padding-right: 1rem;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: rgba(179, 161, 125, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-gold);
+        }
+
+        .alert-box
+        .risk-management-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .risk-item {
+            background: rgba(42, 87, 31, 0.2);
+            border: 1px solid rgba(42, 87, 31, 0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .risk-icon {
+            font-size: 1.5rem;
+            color: var(--success-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .calculator-container {
+            margin: 2rem 0;
+        }
+
+        .calculator-inputs {
+            background: rgba(179, 161, 125, 0.05);
+            border: 1px solid rgba(179, 161, 125, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--primary-gold);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .calculator-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--dark-bg);
+            border: 1px solid rgba(179, 161, 125, 0.3);
+            border-radius: 8px;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .calculator-input:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 2px rgba(179, 161, 125, 0.2);
+        }
+
+        .calculator-button {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: #000;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .calculator-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(179, 161, 125, 0.4);
+        }
+
+        .calculator-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .calculator-results {
+            background: linear-gradient(135deg, rgba(179, 161, 125, 0.1), rgba(179, 161, 125, 0.05));
+            border: 1px solid rgba(179, 161, 125, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .results-header h4 {
+            color: var(--primary-gold);
+            margin: 0 0 1.5rem 0;
+            font-size: 1.3rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-card {
+            background: var(--dark-bg);
+            border: 1px solid rgba(179, 161, 125, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .result-icon {
+            font-size: 2rem;
+            color: var(--primary-gold);
+            min-width: 40px;
+        }
+
+        .result-content h5 {
+            margin: 0 0 0.5rem 0;
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .result-subtitle {
+            font-size: 0.8rem;
+            color: var(--gray-text);
+        }
+
+        .strategy-content {
+            background: rgba(42, 87, 31, 0.2);
+            border: 1px solid rgba(42, 87, 31, 0.4);
+            border-radius: 8px;
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .risk-param {
+            background: rgba(179, 161, 125, 0.1);
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .risk-param span {
+            color: var(--primary-gold);
+            font-weight: 600;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+
+            .aws-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .calculator-inputs {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="nav-placeholder" data-nav-type="public" data-base="../../../"><!--nav-fallback-start--><nav class="nav-premium"><div class="nav-shimmer-shell"><div class="nav-shimmer-ring" aria-hidden="true"></div><div class="nav-shell-inner"><div class="nav-container"><div class="logo"><a class="nav-brand-lockup" href="https://bcs.ad/index"><picture class="nav-brand-crest"><source srcset="https://bcs.ad/assets/images/crest-logo.webp" type="image/webp"><img src="https://bcs.ad/assets/images/Crest logo.png" alt="" width="40" height="40"></picture><span class="nav-brand-divider" aria-hidden="true"></span><span class="nav-brand-wordmark"><span class="nav-brand-line-1">BLUE CHIP</span><span class="nav-brand-rule" aria-hidden="true"></span><span class="nav-brand-line-2"><span class="nav-brand-dash" aria-hidden="true"></span><span>SIGNALS</span><span class="nav-brand-dash" aria-hidden="true"></span></span></span></a></div><button class="hamburger-menu" aria-label="Toggle menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button><ul class="nav-links"><li class="nav-stocks-item magnetic-dropdown"><a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a><ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></li><li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li><li><a href="https://bcs.ad/track-record">TRACK RECORD</a></li><li><a href="https://bcs.ad/briefings">BRIEFINGS</a></li><li><a href="https://bcs.ad/roadmap">ROADMAP</a></li><li class="nav-about-item magnetic-dropdown"><a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a><ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li></ul></li><li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li><li class="nav-auth-gap" aria-hidden="true"></li><li><a href="https://bcs.ad/login" class="nav-auth-chip"><span>Login</span></a></li></ul><div class="nav-sub-panel"><button class="sub-panel-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></div><div class="nav-sub-panel nav-about-sub-panel"><button class="sub-panel-back sub-panel-about-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li></ul></div></div></div></div></nav><!--nav-fallback-end--></div>
+    <script src="/assets/js/nav-component.js"></script>
+
+    <!-- Hero Section -->
+    <section class="guide-hero">
+        <div class="guide-hero-content">
+            <div class="guide-badge">AMZN Trading Guide</div>
+            <h1 class="guide-title">AWS News Tracker</h1>
+            <p class="guide-sources">Primary references: <a href="https://aws.amazon.com/about-aws/whats-new/" target="_blank" rel="noopener">AWS What's New</a> and <a href="https://ir.aboutamazon.com/" target="_blank" rel="noopener">Amazon Investor Relations</a>.</p>
+            <p class="guide-subtitle">AWS outages, mega-customer wins, pricing shifts, and AI announcements move AMZN faster than most headlines. Track and trade them with a structured playbook.</p>
+        </div>
+    </section>
+
+    <!-- Guide Content -->
+    <div class="guide-content">
+        <a href="/pages/signals/amzn-signal" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to AMZN Signals
+        </a>
+
+        <!-- Interactive Calculator Section -->
+        <section class="content-section">
+            <h2>AWS News Impact Calculator</h2>
+            <p>Estimate how different AWS headlines could impact AMZN and generate a position size with risk levels.</p>
+
+            <div class="calculator-container">
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label for="news-type">News Type:</label>
+                        <select id="news-type" class="calculator-input">
+                            <option value="">Select News Type</option>
+                            <option value="outage" data-impact="9" data-direction="negative">Major Outage (multi-region)</option>
+                            <option value="customer-win" data-impact="8" data-direction="positive">Mega Customer Win ($500M+)</option>
+                            <option value="pricing-cut" data-impact="7" data-direction="positive">Price Cut / Savings Plan</option>
+                            <option value="pricing-increase" data-impact="6" data-direction="negative">Price Increase</option>
+                            <option value="ai-launch" data-impact="8" data-direction="positive">AI/GenAI Launch or Upgrade</option>
+                            <option value="gov-contract" data-impact="8" data-direction="positive">Government / Defense Contract</option>
+                            <option value="guidance-cut" data-impact="9" data-direction="negative">AWS Guidance Cut</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="magnitude">Magnitude:</label>
+                        <select id="magnitude" class="calculator-input">
+                            <option value="">Select Magnitude</option>
+                            <option value="5">Minor / Limited impact</option>
+                            <option value="12">Material but contained</option>
+                            <option value="20">Major / Market-moving</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="business-area">Business Area:</label>
+                        <select id="business-area" class="calculator-input">
+                            <option value="">Select Area</option>
+                            <option value="compute" data-weight="1.2">Compute / EC2</option>
+                            <option value="ai" data-weight="1.3">AI / Bedrock / SageMaker</option>
+                            <option value="database" data-weight="1.1">Databases / Redshift</option>
+                            <option value="networking" data-weight="1.0">Networking / CloudFront</option>
+                            <option value="security" data-weight="1.1">Security / IAM / Shield</option>
+                            <option value="storage" data-weight="1.0">Storage / S3</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="market-timing">Market Timing:</label>
+                        <select id="market-timing" class="calculator-input">
+                            <option value="">Select Timing</option>
+                            <option value="premarket" data-volatility="1.3">Pre-Market</option>
+                            <option value="opening" data-volatility="1.5">Market Open (9:30-10:30 ET)</option>
+                            <option value="regular" data-volatility="1.0">Regular Hours</option>
+                            <option value="afterhours" data-volatility="1.25">After Hours</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="portfolio-size">Portfolio Size ($):</label>
+                        <input type="number" id="portfolio-size" class="calculator-input" placeholder="e.g., 50000" min="1000" step="1000">
+                    </div>
+
+                    <button id="calculate-btn" class="calculator-button">
+                        <i class="fas fa-chart-line"></i> Calculate Impact
+                    </button>
+                </div>
+
+                <div id="calculator-results" class="calculator-results" style="display: none;">
+                    <div class="results-header">
+                        <h4><i class="fas fa-chart-bar"></i> Trading Analysis</h4>
+                    </div>
+
+                    <div class="results-grid">
+                        <div class="result-card impact-card">
+                            <div class="result-icon"><i class="fas fa-arrow-trend-up"></i></div>
+                            <div class="result-content">
+                                <h5>Expected AMZN Impact</h5>
+                                <div class="result-value" id="price-impact">+2.5%</div>
+                                <div class="result-subtitle">Estimated price movement</div>
+                            </div>
+                        </div>
+
+                        <div class="result-card confidence-card">
+                            <div class="result-icon"><i class="fas fa-bullseye"></i></div>
+                            <div class="result-content">
+                                <h5>Confidence Level</h5>
+                                <div class="result-value" id="confidence-level">High</div>
+                                <div class="result-subtitle">Based on historical data</div>
+                            </div>
+                        </div>
+
+                        <div class="result-card timing-card">
+                            <div class="result-icon"><i class="fas fa-clock"></i></div>
+                            <div class="result-content">
+                                <h5>Time Window</h5>
+                                <div class="result-value" id="time-window">30-60 min</div>
+                                <div class="result-subtitle">Peak impact period</div>
+                            </div>
+                        </div>
+
+                        <div class="result-card position-card">
+                            <div class="result-icon"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="result-content">
+                                <h5>Recommended Position</h5>
+                                <div class="result-value" id="position-size">$1,000</div>
+                                <div class="result-subtitle">2% of portfolio</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trading-strategy">
+                        <h5><i class="fas fa-chess"></i> Trading Strategy</h5>
+                        <div id="strategy-text" class="strategy-content">
+                            <!-- Dynamic strategy content will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="risk-parameters">
+                        <h5><i class="fas fa-shield-alt"></i> Risk Parameters</h5>
+                        <div class="risk-grid">
+                            <div class="risk-param">
+                                <strong>Stop Loss:</strong> <span id="stop-loss">1.5%</span>
+                            </div>
+                            <div class="risk-param">
+                                <strong>Take Profit:</strong> <span id="take-profit">3.0%</span>
+                            </div>
+                            <div class="risk-param">
+                                <strong>Max Risk:</strong> <span id="max-risk">$300</span>
+                            </div>
+                            <div class="risk-param">
+                                <strong>Risk/Reward:</strong> <span id="risk-reward">1:2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Introduction Section -->
+        <section class="content-section">
+            <h2>Why AWS Headlines Move AMZN</h2>
+            <p>AWS is AMZN's profit engine. Outages hit sentiment fast; mega-customer wins and AI launches often re-rate growth; pricing moves change margin outlook. Treat AWS news as primary catalysts for AMZN.</p>
+
+            <div class="alert-box">
+                <i class="fas fa-exclamation-triangle alert-icon"></i>
+                <strong>Key Insight:</strong> The first 30-90 minutes after a credible AWS headline is the highest-edge window. Act quickly but size responsibly.
+            </div>
+        </section>
+
+        <!-- Key AWS Catalysts Section -->
+        <section class="content-section">
+            <h2>High-Impact AWS Catalysts</h2>
+            <p>Prioritize these AWS signals when deciding to trade AMZN intraday or swing.</p>
+
+            <div class="aws-grid">
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-plug"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Major Outages</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Multi-region or CDN disruptions</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">Status Page</span>
+                        <span class="signal-tag">Third-party monitors</span>
+                        <span class="signal-tag">Customer impact</span>
+                    </div>
+                    <p><strong>Impact:</strong> Negative. Watch cloud peer sympathy moves (GOOGL, MSFT) and risk-off rotations.</p>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-handshake"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Mega-Customer Wins</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">$500M+ TCV or marquee logos</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">Earnings mentions</span>
+                        <span class="signal-tag">Press releases</span>
+                        <span class="signal-tag">Partner PR</span>
+                    </div>
+                    <p><strong>Impact:</strong> Positive. Especially for AI workloads and data platform deals.</p>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-robot"></i></div>
+                        <div>
+                            <h4 class="supplier-title">AI/GenAI Launches</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Bedrock, Trainium, Inferentia updates</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">New SKUs</span>
+                        <span class="signal-tag">Model partnerships</span>
+                        <span class="signal-tag">Pricing shifts</span>
+                    </div>
+                    <p><strong>Impact:</strong> Positive. Re-prices growth vs peers and supports margin story.</p>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-tags"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Pricing Changes</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Cuts, credits, savings plans</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">Blog posts</span>
+                        <span class="signal-tag">Partner notices</span>
+                        <span class="signal-tag">CSP updates</span>
+                    </div>
+                    <p><strong>Impact:</strong> Mixed. Cuts can pressure near-term margins but defend share vs Azure/Google Cloud.</p>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Security & Compliance</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">FedRAMP, DoD, sovereignty</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">Authorizations</span>
+                        <span class="signal-tag">Bids/Awards</span>
+                        <span class="signal-tag">Breach reports</span>
+                    </div>
+                    <p><strong>Impact:</strong> Positive when winning gov cloud; negative if security lapses surface.</p>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-globe"></i></div>
+                        <div>
+                            <h4 class="supplier-title">New Regions & Expansions</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Sovereign & edge builds</p>
+                        </div>
+                    </div>
+                    <div class="signal-types">
+                        <span class="signal-tag">Capex signals</span>
+                        <span class="signal-tag">Local press</span>
+                        <span class="signal-tag">Hyperscaler peering</span>
+                    </div>
+                    <p><strong>Impact:</strong> Positive for TAM; watch capex/margin commentary.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Sources Section -->
+        <section class="content-section">
+            <h2>Intelligence Sources & Reliability</h2>
+            <p>Track AWS headlines using a tiered source approach for speed and signal quality.</p>
+
+            <div class="aws-grid">
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-crown"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Tier 1 - Market Moving</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Fastest, highest-signal</p>
+                        </div>
+                    </div>
+                    <ul>
+                        <li>Bloomberg / Reuters cloud & AI desk</li>
+                        <li>AMZN earnings, 8-K, blog announcements</li>
+                        <li>Government award databases (SAM.gov, DoD)</li>
+                        <li>Status pages + Downdetector spikes</li>
+                    </ul>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-signal"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Tier 2 - Strong Signal</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Good confirmation</p>
+                        </div>
+                    </div>
+                    <ul>
+                        <li>Partner press releases (Snowflake, Datadog, Nvidia)</li>
+                        <li>Channel checks & CSP/VAR notices</li>
+                        <li>LinkedIn hiring spikes for regions/AI roles</li>
+                        <li>Large customer tech blogs (Netflix, Airbnb, Stripe)</li>
+                    </ul>
+                </div>
+
+                <div class="aws-card">
+                    <div class="aws-header">
+                        <div class="aws-icon"><i class="fas fa-wave-square"></i></div>
+                        <div>
+                            <h4 class="supplier-title">Tier 3 - Early Noise</h4>
+                            <p class="supplier-subtitle" style="color: var(--gray-text); margin: 0;">Fast but verify</p>
+                        </div>
+                    </div>
+                    <ul>
+                        <li>Twitter/X outage chatter & SRE posts</li>
+                        <li>Developer forums / GitHub issues</li>
+                        <li>Regional press on data center builds</li>
+                        <li>Reddit r/aws / r/devops threads</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtering Signal Section -->
+        <section class="content-section">
+            <h2>Filter Signal from Noise</h2>
+            <p>Use these rules to decide when to trade AWS headlines.</p>
+
+            <div class="risk-management-grid">
+                <div class="risk-item">
+                    <div class="risk-icon"><i class="fas fa-chart-line"></i></div>
+                    <h4>Magnitude Matters</h4>
+                    <p>Focus on multi-region outages, $500M+ wins, or AI launches.</p>
+                </div>
+                <div class="risk-item">
+                    <div class="risk-icon"><i class="fas fa-check-circle"></i></div>
+                    <h4>Source Quality</h4>
+                    <p>Tier 1 sources get priority. Tier 3 needs confirmation.</p>
+                </div>
+                <div class="risk-item">
+                    <div class="risk-icon"><i class="fas fa-sync"></i></div>
+                    <h4>Cross-Validate</h4>
+                    <p>Two independent confirmations before sizing up.</p>
+                </div>
+                <div class="risk-item">
+                    <div class="risk-icon"><i class="fas fa-clock"></i></div>
+                    <h4>Timing Window</h4>
+                    <p>Act in first 30-90 mins; fade after market digests.</p>
+                </div>
+            </div>
+
+            <div class="alert-box">
+                <i class="fas fa-lightbulb alert-icon" style="color: var(--primary-gold);"></i>
+                <strong>Pro Tip:</strong> Track Azure/Google Cloud reactions. Sympathy moves often confirm (or refute) the initial read on AWS headlines.
+            </div>
+        </section>
+
+        <!-- Trading Timeline Section -->
+        <section class="content-section">
+            <h2>Typical News-to-Market Timeline</h2>
+            <p>How AWS headlines usually flow into AMZN price action:</p>
+
+            <div class="timeline-container">
+                <div class="timeline-item">
+                    <div class="timeline-time">T+0 mins</div>
+                    <div class="timeline-content">
+                        <strong>Headline Breaks</strong><br>
+                        Status page / press release / Tier 1 wire alerts
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">T+10-20 mins</div>
+                    <div class="timeline-content">
+                        <strong>Algos React</strong><br>
+                        Options flow spikes; cloud peers move; liquidity thins
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">T+20-60 mins</div>
+                    <div class="timeline-content">
+                        <strong>Human Analysis</strong><br>
+                        Analysts size materiality; Twitter/X sentiment firms up
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">T+1-3 hours</div>
+                    <div class="timeline-content">
+                        <strong>Management / Partners</strong><br>
+                        Confirmations, clarifications, or rebuttals
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-time">T+1 day</div>
+                    <div class="timeline-content">
+                        <strong>Consensus Forms</strong><br>
+                        Sell-side notes; move either extends or fades
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk Management Section -->
+        <section class="content-section">
+            <h2>Risk Management for AWS Trades</h2>
+            <p>Protect capital while trading fast-moving AWS headlines.</p>
+
+            <ul>
+                <li><strong>Position Size:</strong> 1-2% for single-source headlines; 3-5% when confirmed.</li>
+                <li><strong>Stops:</strong> 1-2% for intraday; trail if move extends on confirmation.</li>
+                <li><strong>Options:</strong> Favor liquid weeklies/next-week calls/puts; avoid illiquid strikes.</li>
+                <li><strong>Macro Check:</strong> Broad risk-off can mute positive AWS news.</li>
+            </ul>
+
+            <div class="alert-box">
+                <i class="fas fa-exclamation-triangle alert-icon"></i>
+                <strong>Warning:</strong> Outage headlines fade quickly once mitigated. Take profits into the first leg; avoid overstaying.
+            </div>
+        </section>
+    </div>
+    <!-- Footer -->
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/roadmap">Roadmap</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
+    <script src="/assets/js/footer-component.js"></script>
+
+    <script type="module">
+        import { requirePlan } from '/assets/js/supabase-auth-check.js';
+        requirePlan('ticker', 'AMZN', '../../login.html', '../../upgrade.html');
+    </script>
+
+    <script>
+        /* Guide page scroll-reveal */
+        (function() {
+            var sections = document.querySelectorAll('.content-section');
+            if (!sections.length) return;
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('gp-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08 });
+            sections.forEach(function(el) {
+                el.classList.add('gp-reveal');
+                observer.observe(el);
+            });
+        })();
+    </script>
+<script src="/assets/js/guide-nav.js"></script>
+</body>
+</html>

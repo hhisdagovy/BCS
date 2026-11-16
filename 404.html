@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page Not Found | Blue Chip Signals</title>
+<meta name="description" content="The page you asked for does not exist.">
+<script>
+(function () {
+  var path = window.location.pathname;
+  if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+    window.location.replace(path.slice(0, -1) + window.location.search + window.location.hash);
+  }
+})();
+</script>
+<style>
+  body { background: #050810; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 4rem 1.5rem; margin: 0; }
+  h1 { font-size: 28px; margin: 0 0 12px; }
+  p { color: #A0A0A0; font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+  a { color: #b3a17d; }
+</style>
+</head>
+<body>
+<h1>Page not found.</h1>
+<p>The page you asked for does not exist. If you followed a link ending in a slash, you were sent to the address without it.</p>
+<p><a href="https://bcs.ad/">Back to the homepage</a></p>
+</body>
+</html>

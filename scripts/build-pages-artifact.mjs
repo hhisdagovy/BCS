@@ -11,6 +11,10 @@ import {
 } from 'node:fs/promises';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  listMirrorSources,
+  mirrorPathFor,
+} from './build-trailing-slash-mirrors.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outputRoot = resolve(repoRoot, '_site');
@@ -158,6 +162,16 @@ async function buildArtifact() {
   for (const entry of rootEntries) {
     if (entry.isFile() && extname(entry.name).toLowerCase() === '.html') {
       await copyRelative(entry.name);
+    }
+  }
+  // Trailing-slash mirrors live in new directories (pricing/, faq/, ...) that
+  // the root .html loop never sees. Copy every generated mirror; fail closed
+  // when one is missing so a stale generator run can never ship a half-built
+  // site. The list is derived by the generator, single source of truth.
+  for (const source of await listMirrorSources()) {
+    const mirror = mirrorPathFor(source);
+    if (!(await copyRelative(mirror))) {
+      throw new Error(`Missing trailing-slash mirror: ${mirror}`);
     }
   }
   for (const path of ROOT_FILES) await copyRelative(path);

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Blue Chip Signals</title>
+    <meta name="description" content="Founding lifetime membership pricing for Blue Chip Signals — limited to 100 members at $1,995 and $4,995 before annual rates apply. SPY, AAPL, NVDA, TSLA, META, and AMZN signal access.">
+    <link rel="canonical" href="https://bcs.ad/pricing">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bcs.ad/pricing","name":"Blue Chip Signals Membership Pricing","description":"Membership options and ticker access for the Blue Chip Signals options alert service.","about":{"@id":"https://bcs.ad/about/due-diligence#service"},"publisher":{"@id":"https://bcs.ad/#organization"},"isPartOf":{"@id":"https://bcs.ad/#website"}}</script>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="/assets/css/signal-style.css">
+    <style>
+        body { overflow-x: clip; }
+
+        /* ================================================================
+           PRICING PAGE — editorial layout, hairline sections
+        ================================================================ */
+        .pr-section {
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 4.5rem 2rem;
+        }
+
+        .pr-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 1.6rem;
+        }
+
+        .pr-headline {
+            font-size: clamp(2.1rem, 4.6vw, 3.15rem);
+            font-weight: 650;
+            color: var(--light-text);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            margin: 0;
+        }
+
+        .pr-headline em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pr-lead {
+            color: var(--gray-text);
+            font-size: 0.98rem;
+            line-height: 1.7;
+        }
+
+        /* ---- Hero: headline left, lead right ---- */
+        .pr-hero {
+            position: relative;
+        }
+
+        .pr-hero .pr-inner {
+            padding-top: 8.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Top floral — same art + treatment as the index hero / footer ornament */
+        .pr-hero-floral {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 0;
+            height: clamp(160px, 24vh, 280px);
+            pointer-events: none;
+            user-select: none;
+            overflow-x: clip;
+            overflow-y: clip;
+        }
+
+        .pr-hero-floral img {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            display: block;
+            width: min(1400px, 160%);
+            height: auto;
+            max-width: none;
+            transform: translate(-50%, -48%) scaleY(-1);
+            opacity: 0.21;
+        }
+
+        @media (max-width: 768px) {
+            .pr-hero-floral { display: none !important; }
+        }
+
+        .pr-hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            gap: 2rem 4rem;
+            align-items: end;
+        }
+
+        .pr-hero-grid .pr-lead {
+            max-width: 420px;
+            padding-bottom: 0.4rem;
+        }
+
+        /* ---- Price row: two columns, vertical hairline ---- */
+        .pr-plans .pr-inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+            gap: 0 3.5rem;
+            padding-top: 3.75rem;
+            padding-bottom: 3.75rem;
+        }
+
+        .pr-plans-vrule {
+            width: 1px;
+            background: rgba(255,255,255,0.08);
+            align-self: stretch;
+        }
+
+        .pr-plan-head {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .pr-plan-name {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .pr-plan-pill {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            border: 1px solid rgba(201,176,55,0.35);
+            border-radius: 999px;
+            padding: 0.18rem 0.6rem;
+            white-space: nowrap;
+        }
+
+        .pr-plan-price {
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-weight: 650;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            color: var(--light-text);
+            line-height: 1;
+        }
+
+        .pr-plan-price span {
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .pr-plan-billed {
+            font-size: 0.86rem;
+            color: var(--gray-text);
+            margin-top: 0.6rem;
+        }
+
+        .pr-plan-after {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.25rem;
+        }
+
+        .pr-plan-after s {
+            text-decoration-thickness: 1px;
+        }
+
+        .pr-plan-pay {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .pr-plan-cta {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.72rem 1rem;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .pr-plan-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .pr-plan-cta--solid {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            color: #080B0F;
+        }
+
+        .pr-plan-cta--outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.22);
+            color: var(--light-text);
+        }
+
+        .pr-plan-stripe {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 0.85rem;
+        }
+
+        .pr-plan-stripe i { margin-right: 0.3rem; }
+
+        @media (max-width: 420px) {
+            .pr-plan-pay { flex-direction: column; }
+        }
+
+        .pr-plan-features {
+            list-style: none;
+            padding: 1.5rem 0 0;
+            margin: 1.75rem 0 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .pr-plan-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            font-size: 0.865rem;
+            color: rgba(255,255,255,0.78);
+            line-height: 1.45;
+        }
+
+        .pr-plan-features li i {
+            color: var(--primary-gold);
+            font-size: 0.72rem;
+            margin-top: 0.22rem;
+            flex-shrink: 0;
+        }
+
+        .pr-plan-features .pr-strong {
+            font-weight: 600;
+            color: var(--light-text);
+        }
+
+        /* ---- Model grid ---- */
+        .pr-model-lead {
+            max-width: 460px;
+            margin-top: 1.1rem;
+        }
+
+        .pr-model-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-top: 2.75rem;
+        }
+
+        .pr-model-cell {
+            position: relative;
+            padding: 1.75rem 1.6rem 1.9rem;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-model-cell:nth-child(3n) { border-right: none; }
+        .pr-model-cell:nth-child(n+4) { border-bottom: none; }
+
+        .pr-model-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.045);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-gold);
+            font-size: 0.95rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .pr-model-cell h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--light-text);
+            margin: 0 0 0.45rem;
+            padding-right: 5.5rem;
+        }
+
+        .pr-model-tag {
+            position: absolute;
+            top: 1.75rem;
+            right: 1.6rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            border: 1px solid rgba(201,176,55,0.3);
+            border-radius: 999px;
+            padding: 0.12rem 0.5rem;
+            white-space: nowrap;
+        }
+
+        .pr-model-cell p {
+            font-size: 0.83rem;
+            color: var(--gray-text);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ---- Comparison table ---- */
+        .pr-compare-table {
+            margin-top: 2.75rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-compare-row {
+            display: grid;
+            grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+            gap: 0 2.5rem;
+            padding: 1.35rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .pr-compare-row--head {
+            padding: 0.9rem 0;
+        }
+
+        .pr-compare-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--light-text);
+        }
+
+        .pr-compare-row--head .pr-compare-col {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .pr-compare-row--head .pr-compare-col--now { color: var(--primary-gold); }
+        .pr-compare-row--head .pr-compare-col--later { color: rgba(255,255,255,0.4); }
+
+        .pr-compare-col {
+            font-size: 0.87rem;
+            line-height: 1.55;
+        }
+
+        .pr-compare-col--now {
+            color: rgba(255,255,255,0.85);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pr-compare-col--later {
+            color: rgba(255,255,255,0.45);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pr-compare-note {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            line-height: 1.65;
+            margin-top: 1.75rem;
+            max-width: 720px;
+        }
+
+        .pr-compare-note strong { color: var(--light-text); }
+
+        .pr-legal {
+            margin-top: 2rem;
+        }
+
+        /* ---- FAQ ---- */
+        .pr-faq-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+            gap: 2rem 4rem;
+            align-items: start;
+        }
+
+        .pr-faq-grid .pr-headline {
+            font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .faq-item:first-child {
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--light-text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: left;
+            padding: 1.2rem 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .faq-question:hover { color: var(--primary-gold); }
+
+        .faq-caret {
+            font-size: 0.75rem;
+            color: var(--gray-text);
+            transition: transform 0.25s;
+            flex-shrink: 0;
+        }
+
+        .faq-item.open .faq-caret { transform: rotate(180deg); }
+
+        .faq-answer {
+            display: none;
+            font-size: 0.88rem;
+            color: var(--gray-text);
+            line-height: 1.7;
+            padding-bottom: 1.25rem;
+        }
+
+        .faq-item.open .faq-answer { display: block; }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 860px) {
+            .pr-inner { padding: 3rem 1.25rem; }
+            .pr-hero .pr-inner { padding-top: 7rem; }
+
+            .pr-hero-grid {
+                grid-template-columns: 1fr;
+                align-items: start;
+            }
+
+            .pr-plans .pr-inner {
+                grid-template-columns: 1fr;
+                gap: 2.75rem 0;
+            }
+
+            .pr-plans-vrule {
+                width: auto;
+                height: 1px;
+                align-self: auto;
+            }
+
+            .pr-model-grid { grid-template-columns: 1fr; }
+            .pr-model-cell { border-right: none; }
+            .pr-model-cell:nth-child(n+4) { border-bottom: 1px solid rgba(255,255,255,0.08); }
+            .pr-model-cell:last-child { border-bottom: none; }
+
+            .pr-compare-row {
+                grid-template-columns: 1fr;
+                gap: 0.45rem 0;
+            }
+
+            .pr-compare-row--head { display: none; }
+
+            .pr-compare-col--now::before {
+                content: 'Founding, now: ';
+                color: var(--primary-gold);
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .pr-compare-col--later::before {
+                content: 'Standard, after: ';
+                color: rgba(255,255,255,0.4);
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .pr-faq-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-content">
+
+        <div id="nav-placeholder" data-nav-type="public" data-base="../"><!--nav-fallback-start--><nav class="nav-premium"><div class="nav-shimmer-shell"><div class="nav-shimmer-ring" aria-hidden="true"></div><div class="nav-shell-inner"><div class="nav-container"><div class="logo"><a class="nav-brand-lockup" href="https://bcs.ad/index"><picture class="nav-brand-crest"><source srcset="https://bcs.ad/assets/images/crest-logo.webp" type="image/webp"><img src="https://bcs.ad/assets/images/Crest logo.png" alt="" width="40" height="40"></picture><span class="nav-brand-divider" aria-hidden="true"></span><span class="nav-brand-wordmark"><span class="nav-brand-line-1">BLUE CHIP</span><span class="nav-brand-rule" aria-hidden="true"></span><span class="nav-brand-line-2"><span class="nav-brand-dash" aria-hidden="true"></span><span>SIGNALS</span><span class="nav-brand-dash" aria-hidden="true"></span></span></span></a></div><button class="hamburger-menu" aria-label="Toggle menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button><ul class="nav-links"><li class="nav-stocks-item magnetic-dropdown"><a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a><ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></li><li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li><li><a href="https://bcs.ad/track-record">TRACK RECORD</a></li><li><a href="https://bcs.ad/briefings">BRIEFINGS</a></li><li><a href="https://bcs.ad/roadmap">ROADMAP</a></li><li class="nav-about-item magnetic-dropdown"><a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a><ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li></ul></li><li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li><li class="nav-auth-gap" aria-hidden="true"></li><li><a href="https://bcs.ad/login" class="nav-auth-chip"><span>Login</span></a></li></ul><div class="nav-sub-panel"><button class="sub-panel-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></div><div class="nav-sub-panel nav-about-sub-panel"><button class="sub-panel-back sub-panel-about-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li></ul></div></div></div></div></nav><!--nav-fallback-end--></div>
+        <script src="/assets/js/nav-component.js"></script>
+
+        <main>
+
+            <!-- Hero -->
+            <section class="pr-hero">
+                <div class="pr-hero-floral" aria-hidden="true">
+                    <img src="/assets/images/ornaments/wrapped-flower-2-h.webp"
+                         alt="" width="1400" height="427" decoding="async" fetchpriority="low">
+                </div>
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Pricing</div>
+                    <div class="pr-hero-grid">
+                        <h1 class="pr-headline">One-time pricing,<br><em>no hidden fees</em></h1>
+                        <p class="pr-lead">
+                            Founding lifetime access to algorithmic signals on SPY, AAPL, NVDA, TSLA, META, and AMZN. 100 memberships. One payment. No renewal at these prices.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Price row -->
+            <section class="pr-section pr-plans">
+                <div class="pr-inner">
+
+                    <!-- Single Channel -->
+                    <div class="pr-plan">
+                        <div class="pr-plan-head">
+                            <span class="pr-plan-name">Single Channel</span>
+                            <span class="pr-plan-pill">Lifetime</span>
+                        </div>
+                        <div class="pr-plan-price">$1,995 <span>one-time</span></div>
+                        <div class="pr-plan-billed">Founding lifetime access, paid once</div>
+                        <div class="pr-plan-after">After the 100 slots fill: <s>$2,995 / yr</s> for new members</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
+                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
+                        <ul class="pr-plan-features">
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">1 signal channel</span> of your choice: SPY, AAPL, TSLA, META, NVDA or AMZN</span></li>
+                            <li><i class="fas fa-check"></i><span>Real-time <span class="pr-strong">entry signal alerts</span></span></li>
+                            <li><i class="fas fa-check"></i><span>Supporting <span class="pr-strong">educational guide</span> for your chosen stock</span></li>
+                            <li><i class="fas fa-check"></i><span>Member <span class="pr-strong">dashboard access</span></span></li>
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">Lifetime access</span> at the founding price, with no annual renewal while this offer is open</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="pr-plans-vrule" aria-hidden="true"></div>
+
+                    <!-- Full Bundle -->
+                    <div class="pr-plan">
+                        <div class="pr-plan-head">
+                            <span class="pr-plan-name">Full Bundle</span>
+                            <span class="pr-plan-pill">Most popular</span>
+                        </div>
+                        <div class="pr-plan-price">$4,995 <span>one-time</span></div>
+                        <div class="pr-plan-billed">Founding lifetime access, paid once</div>
+                        <div class="pr-plan-after">After the 100 slots fill: <s>$9,995 / yr</s> for new members</div>
+                        <div class="pr-plan-pay">
+                            <a href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--solid">
+                                Pay with Stripe
+                            </a>
+                            <a href="https://www.paypal.com/ncp/payment/WQBC88N644RCU" target="_blank" rel="noopener" class="pr-plan-cta pr-plan-cta--outline">
+                                Pay with PayPal
+                            </a>
+                        </div>
+                        <div class="pr-plan-stripe"><i class="fas fa-lock"></i> Secure checkout via Stripe or PayPal</div>
+                        <ul class="pr-plan-features">
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">All 6 signal channels</span>: SPY, AAPL, TSLA, META, NVDA &amp; AMZN</span></li>
+                            <li><i class="fas fa-check"></i><span>Full <span class="pr-strong">member dashboard</span> with Journal, Trade Planner &amp; Portfolio Overview</span></li>
+                            <li><i class="fas fa-check"></i><span>Access to all <span class="pr-strong">13 educational guides</span></span></li>
+                            <li><i class="fas fa-check"></i><span>Member updates included for the <span class="pr-strong">life of the service</span> under founding lifetime access</span></li>
+                            <li><i class="fas fa-check"></i><span><span class="pr-strong">Priority early access</span> to iOS &amp; Android apps at launch (Q2 2027)</span></li>
+                            <li><i class="fas fa-check"></i><span>First access to <span class="pr-strong">AI signal confidence scoring</span> (Q4 2026)</span></li>
+                            <li><i class="fas fa-check"></i><span>Member <span class="pr-strong">community hub</span> &amp; Discord access when launched</span></li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Our model -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Our model</div>
+                    <h2 class="pr-headline">One cohort.<br>Everything inside.</h2>
+                    <p class="pr-lead pr-model-lead">
+                        Dashboard access, guides, and updates ship with membership. No add-ons. No upsells after checkout.
+                    </p>
+
+                    <div class="pr-model-grid">
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-satellite-dish"></i></div>
+                            <h3>Signal channels</h3>
+                            <p>Real-time entry alerts from the Algo, delivered on Telegram. Pick 1 ticker or take all 6.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-gauge-high"></i></div>
+                            <h3>Member dashboard</h3>
+                            <p>Signal history, portfolio overview, and account tools in one place.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-book-open"></i></div>
+                            <h3>Educational guides</h3>
+                            <p>Ticker-specific playbooks that explain the setups behind each channel. All 13 with the Full Bundle.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-list-check"></i></div>
+                            <h3>Journal &amp; Trade Planner <span class="pr-model-tag">Full Bundle</span></h3>
+                            <p>Log every trade, size positions, and review outcomes without leaving the dashboard.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-mobile-screen"></i></div>
+                            <h3>Mobile apps <span class="pr-model-tag">Full Bundle</span></h3>
+                            <p>Priority early access to the iOS and Android apps at launch, planned for Q2 2027.</p>
+                        </div>
+                        <div class="pr-model-cell">
+                            <div class="pr-model-icon"><i class="fas fa-infinity"></i></div>
+                            <h3>Lifetime updates</h3>
+                            <p>Founding members keep access to member updates for the life of the service. No renewal.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-eyebrow">Founding vs. standard</div>
+                    <h2 class="pr-headline">Why now beats later</h2>
+
+                    <div class="pr-compare-table">
+                        <div class="pr-compare-row pr-compare-row--head">
+                            <div class="pr-compare-label"></div>
+                            <div class="pr-compare-col pr-compare-col--now">Founding lifetime, now</div>
+                            <div class="pr-compare-col pr-compare-col--later">Standard annual, after</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Single Channel</div>
+                            <div class="pr-compare-col pr-compare-col--now">$1,995 paid once</div>
+                            <div class="pr-compare-col pr-compare-col--later">$2,995 every year</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Full Bundle</div>
+                            <div class="pr-compare-col pr-compare-col--now">$4,995 paid once</div>
+                            <div class="pr-compare-col pr-compare-col--later">$9,995 every year</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Renewal</div>
+                            <div class="pr-compare-col pr-compare-col--now">None. One payment covers the life of the service.</div>
+                            <div class="pr-compare-col pr-compare-col--later">Renews annually unless canceled.</div>
+                        </div>
+                        <div class="pr-compare-row">
+                            <div class="pr-compare-label">Availability</div>
+                            <div class="pr-compare-col pr-compare-col--now">Limited to 100 founding members total.</div>
+                            <div class="pr-compare-col pr-compare-col--later">Opens once the founding cohort fills.</div>
+                        </div>
+                    </div>
+
+                    <p class="pr-compare-note">
+                        <strong>Not sure which to choose?</strong> The Full Bundle delivers over 3x more value than the single channel. At $4,995 lifetime vs. buying 6 individual founding slots at $1,995 each ($11,970 total), you save <strong>$6,975</strong> before the cohort closes. Once all 100 founding memberships are taken, new members pay annual rates ($2,995 or $9,995 per year).
+                    </p>
+
+                    <div class="bcs-legal-note pr-legal">
+                        Founding lifetime access is limited to 100 members at the current $1,995 and $4,995 prices; when those slots are gone, both plans become annual subscriptions at $2,995/year and $9,995/year. Lifetime access terms are defined in our <a href="/terms">Terms</a>, <a href="/cancellation">Cancellation &amp; Renewal Policy</a>, and <a href="/refund">Refund Policy</a>. Trading signals and educational content are not financial advice and involve substantial risk. Review our <a href="/disclaimer">Risk Disclaimer</a>.
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="pr-section">
+                <div class="pr-inner">
+                    <div class="pr-faq-grid">
+                        <div>
+                            <div class="pr-eyebrow">FAQ</div>
+                            <h2 class="pr-headline">Common questions</h2>
+                        </div>
+                        <div>
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Is this lifetime or annual?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Right now, both plans are <strong>founding lifetime access</strong> at $1,995 (Single Channel) and $4,995 (Full Bundle). We are only accepting 100 lifetime members at these prices. After those slots are filled, new members purchase <strong>annual subscriptions</strong> at the standard rates, $2,995/year for Single Channel and $9,995/year for Full Bundle, which renew automatically unless canceled.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Which signal channel should I choose for the Single plan?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Choose the ticker you trade most actively. SPY is great for broad market traders. TSLA and NVDA suit higher-volatility traders. AAPL, META and AMZN tend to trend more steadily. After purchase, you can contact us to select your channel.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    When do I get access after purchasing?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    Access is created the moment your payment clears. You'll get a welcome email right away with a link to set your password, then log in and join your Telegram channels from the dashboard.
+                                </div>
+                            </div>
+
+                            <div class="faq-item">
+                                <button class="faq-question">
+                                    Is my payment information secure?
+                                    <i class="fas fa-chevron-down faq-caret"></i>
+                                </button>
+                                <div class="faq-answer">
+                                    All payments are processed through Stripe, a PCI DSS Level 1 certified payment processor trusted by millions of businesses worldwide. We never store your card details on our servers.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+    </div><!-- end #page-content -->
+
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base="../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/roadmap">Roadmap</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
+    <script src="/assets/js/footer-component.js"></script>
+
+    <script>
+        document.querySelectorAll('.faq-question').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var item = btn.closest('.faq-item');
+                var isOpen = item.classList.contains('open');
+                document.querySelectorAll('.faq-item.open').forEach(function (i) {
+                    i.classList.remove('open');
+                });
+                if (!isOpen) item.classList.add('open');
+            });
+        });
+    </script>
+</body>
+</html>
