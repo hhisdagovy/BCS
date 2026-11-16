@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alibaba DCF Valuation | Blue Chip Signals</title>
+    <meta name="description" content="Alibaba DCF valuation, Growth Exit 5Y. Fair value, WACC and growth assumptions, and the five year forecast. Change the assumptions and watch fair value move.">
+    <link rel="canonical" href="https://bcs.ad/pages/valuation/baba">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bcs.ad/pages/valuation/baba","name":"Alibaba DCF Valuation","description":"Alibaba discounted cash flow valuation with a five year forecast and adjustable WACC and growth assumptions.","publisher":{"@id":"https://bcs.ad/#organization"},"isPartOf":{"@id":"https://bcs.ad/#website"}}</script>
+    <link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/fontawesome-subset.css">
+    <link rel="stylesheet" href="../../assets/css/signal-style.css">
+    <style>
+        body { overflow-x: clip; }
+
+        .val-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 7.5rem 1.5rem 4rem;
+        }
+
+        .val-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        /* ---- Sidebar: methods + peers ---- */
+        .val-side h2 {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin: 0 0 0.9rem;
+        }
+
+        .val-methods {
+            list-style: none;
+            margin: 0 0 2.5rem;
+            padding: 0;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .val-methods li {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .val-methods a, .val-methods span {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 0.25rem;
+            color: var(--gray-text);
+            font-size: 0.92rem;
+            text-decoration: none;
+        }
+
+        .val-methods li.is-active a {
+            color: var(--primary-gold);
+            font-weight: 600;
+        }
+
+        .val-methods .val-soon {
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+
+        .val-peers { list-style: none; margin: 0; padding: 0; }
+        .val-peers li {
+            padding: 0.7rem 0.25rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .val-peers .val-peer-ticker {
+            color: var(--light-text);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+        .val-peers .val-peer-name {
+            color: var(--gray-text);
+            font-size: 0.85rem;
+        }
+
+        /* ---- Header ---- */
+        .val-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .val-head h1 {
+            font-size: clamp(1.5rem, 3.2vw, 2rem);
+            font-weight: 650;
+            color: var(--primary-gold);
+            letter-spacing: -0.02em;
+            margin: 0 0 0.6rem;
+            line-height: 1.2;
+        }
+
+        .val-method-select {
+            background: var(--field-bg);
+            color: var(--light-text);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 6px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.9rem;
+        }
+
+        .val-asof {
+            color: var(--gray-text);
+            font-size: 0.85rem;
+            margin: 0.75rem 0 0;
+        }
+
+        .val-upside-badge {
+            background: #3fae5a;
+            color: #fff;
+            border-radius: 4px;
+            padding: 0.9rem 1.4rem;
+            text-align: center;
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+        .val-upside-badge.is-negative { background: var(--danger-red); }
+        .val-upside-badge .val-upside-num {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .val-upside-badge .val-upside-label {
+            font-size: 0.78rem;
+            opacity: 0.9;
+        }
+
+        /* ---- Summary ---- */
+        .val-summary {
+            border-top: 1px solid rgba(255,255,255,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 1.75rem;
+        }
+
+        .val-sum-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            align-items: center;
+        }
+        .val-sum-row:last-child { border-bottom: 0; }
+        .val-sum-label { color: var(--light-text); font-size: 0.95rem; }
+        .val-sum-label.is-gold { color: var(--primary-gold); font-weight: 600; }
+        .val-sum-range, .val-sum-selected { text-align: right; font-size: 0.95rem; }
+        .val-sum-range { color: var(--gray-text); }
+        .val-sum-selected { color: var(--primary-gold); font-weight: 600; }
+        .val-sum-head {
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            padding-bottom: 0.4rem;
+        }
+
+        .val-sliders {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+        .val-slider label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            margin-bottom: 0.45rem;
+        }
+        .val-slider input[type="range"] { width: 100%; accent-color: var(--primary-gold); }
+
+        .val-price-boxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+        .val-price-box {
+            background: #c98f4e;
+            color: #fff;
+            border-radius: 4px;
+            padding: 1rem 1.25rem;
+            text-align: center;
+        }
+        .val-price-box .val-price-num { display: block; font-size: 1.25rem; font-weight: 700; }
+        .val-price-box .val-price-label { font-size: 0.8rem; opacity: 0.9; }
+
+        /* ---- Tabs ---- */
+        .val-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 1.25rem;
+            overflow-x: auto;
+        }
+        .val-tabs button {
+            background: none;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            color: var(--gray-text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.7rem 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .val-tabs button.is-active {
+            color: var(--primary-gold);
+            border-bottom-color: var(--primary-gold);
+        }
+
+        .val-panel { display: none; }
+        .val-panel.is-active { display: block; }
+        .val-panel h2 {
+            color: var(--primary-gold);
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0 0 1rem;
+        }
+        .val-panel p { color: var(--gray-text); font-size: 0.9rem; line-height: 1.6; }
+
+        .val-table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+        .val-table-scroll table {
+            width: 100%;
+            min-width: 640px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .val-table-scroll th, .val-table-scroll td {
+            padding: 0.55rem 0.6rem;
+            text-align: right;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            white-space: nowrap;
+        }
+        .val-table-scroll th:first-child, .val-table-scroll td:first-child { text-align: left; }
+        .val-table-scroll thead th { color: var(--gray-text); font-weight: 600; }
+        .val-table-scroll td { color: var(--light-text); }
+        .val-table-scroll tr.row-label td { color: var(--primary-gold); font-weight: 600; }
+        .val-table-scroll tr.row-sub td { color: #7fa8c9; font-size: 0.82rem; }
+
+        .val-dcf-lines {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+        .val-dcf-line {
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 0.9rem 1rem;
+        }
+        .val-dcf-line .val-dcf-num {
+            display: block;
+            color: var(--light-text);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .val-dcf-line .val-dcf-label {
+            color: var(--gray-text);
+            font-size: 0.8rem;
+        }
+
+        .val-method-note, .val-disclaimer {
+            color: var(--gray-text);
+            font-size: 0.85rem;
+            line-height: 1.65;
+        }
+        .val-disclaimer { color: rgba(255,255,255,0.45); }
+        .val-error { color: var(--danger-red); }
+
+        #val-app { opacity: 0; transition: opacity 0.25s ease; }
+        #val-app.is-ready { opacity: 1; }
+
+        @media (max-width: 860px) {
+            .val-wrap { padding-top: 6.5rem; }
+            .val-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+            .val-side { order: 2; }
+            .val-methods { display: flex; overflow-x: auto; border-top: 0; }
+            .val-methods li { border-bottom: 0; border-right: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+            .val-methods a, .val-methods span { padding: 0.6rem 0.8rem; }
+            .val-sliders { grid-template-columns: 1fr; gap: 1rem; }
+            .val-dcf-lines { grid-template-columns: 1fr 1fr; }
+            .val-sum-row { grid-template-columns: 1.2fr 1fr 1fr; gap: 0.5rem; }
+            .val-upside-badge { min-width: 100px; padding: 0.7rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-content">
+
+        <div id="nav-placeholder" data-nav-type="public" data-base="../../"></div>
+        <script src="../../assets/js/nav-component.js"></script>
+
+        <main>
+            <div class="val-wrap" id="val-app">
+                <div class="val-layout">
+
+                    <aside class="val-side">
+                        <h2>Valuation</h2>
+                        <ul class="val-methods">
+                            <li><a href="#">Valuation Summary</a></li>
+                            <li class="is-active"><a href="#">Discounted Cash Flow</a></li>
+                            <li><span>Trading Multiples <span class="val-soon">Soon</span></span></li>
+                            <li><span>Peter Lynch Fair Value <span class="val-soon">Soon</span></span></li>
+                            <li><span>Earnings Power Value <span class="val-soon">Soon</span></span></li>
+                            <li><span>Dividend Discount Model <span class="val-soon">Soon</span></span></li>
+                            <li><span>WACC <span class="val-soon">Soon</span></span></li>
+                        </ul>
+
+                        <h2>Similar Stocks to BABA</h2>
+                        <ul class="val-peers">
+                            <li><span class="val-peer-ticker">PDD</span><br><span class="val-peer-name">Pinduoduo Inc</span></li>
+                            <li><span class="val-peer-ticker">MELI</span><br><span class="val-peer-name">MercadoLibre Inc</span></li>
+                            <li><span class="val-peer-ticker">EBAY</span><br><span class="val-peer-name">eBay Inc</span></li>
+                            <li><span class="val-peer-ticker">W</span><br><span class="val-peer-name">Wayfair Inc</span></li>
+                            <li><span class="val-peer-ticker">ETSY</span><br><span class="val-peer-name">Etsy Inc</span></li>
+                        </ul>
+                        <p class="val-disclaimer">Valuation pages for these names come next. This page is the template.</p>
+                    </aside>
+
+                    <div class="val-main">
+                        <div class="val-head">
+                            <div>
+                                <h1>Alibaba DCF Valuation - Growth Exit 5Y</h1>
+                                <select class="val-method-select" aria-label="Valuation method">
+                                    <option selected>Growth Exit - 5Y</option>
+                                </select>
+                                <p class="val-asof" id="val-asof">Loading valuation data.</p>
+                            </div>
+                            <div class="val-upside-badge" id="val-upside-badge-wrap">
+                                <span class="val-upside-num" id="val-upside-badge">-</span>
+                                <span class="val-upside-label" id="val-upside-badge-label">Upside</span>
+                            </div>
+                        </div>
+
+                        <section class="val-summary" aria-label="Valuation summary">
+                            <div class="val-sum-row val-sum-head">
+                                <span></span><span style="text-align:right">Range</span><span style="text-align:right">Selected</span>
+                            </div>
+                            <div class="val-sum-row">
+                                <span class="val-sum-label">WACC / Discount Rate</span>
+                                <span class="val-sum-range" id="val-wacc-range">-</span>
+                                <span class="val-sum-selected" id="val-wacc-selected">-</span>
+                            </div>
+                            <div class="val-sum-row">
+                                <span class="val-sum-label">Long-term Growth Rate</span>
+                                <span class="val-sum-range" id="val-growth-range">-</span>
+                                <span class="val-sum-selected" id="val-growth-selected">-</span>
+                            </div>
+                            <div class="val-sum-row">
+                                <span class="val-sum-label is-gold">Fair Price</span>
+                                <span class="val-sum-range" id="val-fair-range">-</span>
+                                <span class="val-sum-selected" id="val-fair-selected">-</span>
+                            </div>
+                            <div class="val-sum-row">
+                                <span class="val-sum-label is-gold">Upside</span>
+                                <span class="val-sum-range" id="val-upside-range">-</span>
+                                <span class="val-sum-selected" id="val-upside-selected">-</span>
+                            </div>
+                        </section>
+
+                        <div class="val-sliders">
+                            <div class="val-slider">
+                                <label for="val-wacc-input">WACC / Discount Rate. Move it and fair value updates.</label>
+                                <input type="range" id="val-wacc-input" aria-label="WACC percent">
+                            </div>
+                            <div class="val-slider">
+                                <label for="val-growth-input">Long-term Growth Rate. Move it and fair value updates.</label>
+                                <input type="range" id="val-growth-input" aria-label="Long-term growth percent">
+                            </div>
+                        </div>
+
+                        <div class="val-price-boxes">
+                            <div class="val-price-box">
+                                <span class="val-price-num" id="val-price">-</span>
+                                <span class="val-price-label">Stock Price</span>
+                            </div>
+                            <div class="val-price-box">
+                                <span class="val-price-num" id="val-fair-badge">-</span>
+                                <span class="val-price-label">Fair Price</span>
+                            </div>
+                        </div>
+
+                        <div class="val-tabs" role="tablist">
+                            <button class="is-active" data-val-tab="revenue" role="tab">Revenue &amp; Expenses</button>
+                            <button data-val-tab="capex" role="tab">CAPEX</button>
+                            <button data-val-tab="da" role="tab">D&amp;A</button>
+                            <button data-val-tab="wc" role="tab">Working Capital</button>
+                            <button data-val-tab="terminal" role="tab">Terminal Value</button>
+                        </div>
+
+                        <div class="val-panel is-active" data-val-panel="revenue">
+                            <h2>Alibaba DCF Valuation: Revenue &amp; Expenses Forecast</h2>
+                            <p>(CNY in millions)</p>
+                            <div class="val-table-scroll"><table id="val-forecast-table"></table></div>
+                            <p>The 03-2026 column is the actual fiscal year from Yahoo Finance. The 03-2027 to 03-2031 columns are the reference projections. Net profit is pretax income less the tax provision.</p>
+                        </div>
+
+                        <div class="val-panel" data-val-panel="capex">
+                            <h2>Alibaba DCF Valuation: CAPEX Forecast</h2>
+                            <p>(CNY in millions)</p>
+                            <div class="val-table-scroll"><table id="val-capex-table"></table></div>
+                            <p>Capex is 8.0% of revenue in the model. Actual capex was 12.4% of revenue in FY2026, 8.6% in FY2025, 3.5% in FY2024, and 4.0% in FY2023. The model normalizes the FY2026 AI spending spike.</p>
+                        </div>
+
+                        <div class="val-panel" data-val-panel="da">
+                            <h2>Alibaba DCF Valuation: D&amp;A Forecast</h2>
+                            <p>(CNY in millions)</p>
+                            <div class="val-table-scroll"><table id="val-da-table"></table></div>
+                            <p>D&amp;A is 4.6% of revenue, the FY2026 actual ratio. Actual D&amp;A was 42,459 in FY2025, 44,504 in FY2024, and 46,938 in FY2023.</p>
+                        </div>
+
+                        <div class="val-panel" data-val-panel="wc">
+                            <h2>Alibaba DCF Valuation: Working Capital Forecast</h2>
+                            <p>(CNY in millions, change in operating working capital)</p>
+                            <div class="val-table-scroll"><table id="val-wc-table"></table></div>
+                            <p>Operating working capital is receivables plus inventory less payables. It is negative because Alibaba collects before it pays, so growth in revenue releases a small amount of cash each year.</p>
+                        </div>
+
+                        <div class="val-panel" data-val-panel="terminal">
+                            <h2>Alibaba DCF Valuation: Terminal Value</h2>
+                            <p>(CNY in millions)</p>
+                            <div class="val-table-scroll"><table id="val-terminal-table"></table></div>
+                            <div class="val-dcf-lines">
+                                <div class="val-dcf-line"><span class="val-dcf-num" id="val-pv-fcf">-</span><span class="val-dcf-label">Present value of free cash flow, 2027 to 2031</span></div>
+                                <div class="val-dcf-line"><span class="val-dcf-num" id="val-terminal-value">-</span><span class="val-dcf-label">Terminal value at end of 2031</span></div>
+                                <div class="val-dcf-line"><span class="val-dcf-num" id="val-pv-terminal">-</span><span class="val-dcf-label">Present value of terminal value</span></div>
+                                <div class="val-dcf-line"><span class="val-dcf-num" id="val-equity">-</span><span class="val-dcf-label">Equity value after net debt</span></div>
+                            </div>
+                            <p>Terminal value is the 2031 free cash flow grown by the long-term growth rate, divided by WACC less that growth rate, then discounted to today. Equity value is the present value of free cash flow plus the present value of terminal value, less net debt.</p>
+                        </div>
+
+                        <p class="val-method-note" id="val-method-note"></p>
+                        <p class="val-disclaimer">Estimates only, not investment advice. A valuation is a model, not a prediction. Alibaba reports in CNY. The forecast is a projection, not a promise. Fair value moves when the assumptions move.</p>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+    </div><!-- end #page-content -->
+
+    <div id="footer-placeholder" data-footer-type="standard-social" data-base="../../"></div>
+    <script src="../../assets/js/footer-component.js"></script>
+    <script src="../../assets/js/valuation-dcf.js"></script>
+</body>
+</html>

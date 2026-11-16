@@ -1,0 +1,260 @@
+{
+  "ticker": "BABA",
+  "name": "Alibaba Group Holding Limited",
+  "exchange": "NYSE",
+  "fin_currency": "CNY",
+  "as_of": "2026-11-16",
+  "method": "Growth Exit 5Y",
+  "price_usd": 94.38,
+  "price_note": "Reference price from the valueinvesting.io table. Live price was $92.23 when fundamentals were fetched on 2026-11-16.",
+  "shares_ads": 2487744939,
+  "beta": 0.401,
+  "fx_cny_per_usd": 7.2,
+  "net_debt_cnym": 128466,
+  "sources": {
+    "fundamentals": "Yahoo Finance annual statements, fiscal years ending March 31, fetched 2026-11-16.",
+    "forecast": "valueinvesting.io Alibaba DCF Valuation, Growth Exit 5Y. The 03-2026 base year matches Yahoo FY2026 actuals; 03-2027 to 03-2031 are the reference projections.",
+    "reference_fair_value_usd": 107.82,
+    "reference_range_usd": [
+      76.43,
+      182.34
+    ],
+    "reference_upside_pct": 14.2
+  },
+  "fundamentals": {
+    "2023-03-31": {
+      "revenue": 868687,
+      "cogs": 549695,
+      "sga": 145679,
+      "rnd": 56744,
+      "operating_income": 103065,
+      "pretax_income": 89185,
+      "tax": 15549,
+      "net_income_yahoo": 72783,
+      "ocf": 199752,
+      "capex": 34352,
+      "fcf": 165400,
+      "da": 46938,
+      "cash": 193086,
+      "total_debt": 195569,
+      "net_debt": null,
+      "operating_working_capital": -73259
+    },
+    "2024-03-31": {
+      "revenue": 941168,
+      "cogs": 586323,
+      "sga": 157126,
+      "rnd": 52256,
+      "operating_income": 123871,
+      "pretax_income": 101596,
+      "tax": 22529,
+      "net_income_yahoo": 80009,
+      "ocf": 182593,
+      "capex": 32929,
+      "fcf": 149664,
+      "da": 44504,
+      "cash": 248125,
+      "total_debt": 205614,
+      "net_debt": null,
+      "operating_working_capital": -91521
+    },
+    "2025-03-31": {
+      "revenue": 996347,
+      "cogs": 598285,
+      "sga": 188260,
+      "rnd": 57151,
+      "operating_income": 147076,
+      "pretax_income": 155455,
+      "tax": 35445,
+      "net_income_yahoo": 130109,
+      "ocf": 163509,
+      "capex": 85972,
+      "fcf": 77537,
+      "da": 42459,
+      "cash": 145487,
+      "total_debt": 248110,
+      "net_debt": 85216,
+      "operating_working_capital": -69491
+    },
+    "2026-03-31": {
+      "revenue": 1023670,
+      "cogs": 616136,
+      "sga": 278105,
+      "rnd": 66533,
+      "operating_income": 59665,
+      "pretax_income": 129387,
+      "tax": 30045,
+      "net_income_yahoo": 103592,
+      "ocf": 76213,
+      "capex": 126937,
+      "fcf": -50724,
+      "da": 47118,
+      "cash": 131530,
+      "total_debt": 281722,
+      "net_debt": 128466,
+      "operating_working_capital": -41464
+    }
+  },
+  "assumptions": {
+    "tax_rate": 0.23,
+    "da_pct_of_revenue": 0.046,
+    "capex_pct_of_revenue": 0.08,
+    "owc_pct_of_revenue": -0.0405,
+    "wacc": {
+      "min": 0.086,
+      "default": 0.101,
+      "max": 0.116
+    },
+    "terminal_growth": {
+      "min": 0.03,
+      "default": 0.04,
+      "max": 0.05
+    },
+    "notes": [
+      "D&A is 4.6% of revenue, the FY2026 actual ratio.",
+      "Capex is 8.0% of revenue, normalized from the FY2026 AI-spike of 12.4% and the FY2025 level of 8.6%. The 4-year average is 7.1%.",
+      "Operating working capital is held at -4.05% of revenue, the FY2026 level. It is negative because Alibaba collects before it pays.",
+      "Free cash flow is NOPAT-based: EBIT less 23% tax, plus D&A, less capex, less the change in operating working capital.",
+      "Net debt is Yahoo's FY2026 figure (cash and short-term investments less total debt).",
+      "WACC and terminal growth are the reference table's published ranges and selected values. The page does not recompute WACC from CAPM because the reference does not disclose its beta and risk-premium build.",
+      "Net profit in the forecast is pretax income less the tax provision. Yahoo's Net Income line for FY2026 is 103,592; the model follows the reference table, which is internally consistent."
+    ]
+  },
+  "forecast": [
+    {
+      "year": "03-2026",
+      "revenue": 1023670,
+      "cogs": 616136,
+      "sga": 278105,
+      "rnd": 66533,
+      "net_interest_other": 66491,
+      "tax": 30045,
+      "net_profit": 99342,
+      "base_year": true
+    },
+    {
+      "year": "03-2027",
+      "revenue": 1111422,
+      "cogs": 635505,
+      "sga": 301945,
+      "rnd": 72236,
+      "net_interest_other": 72191,
+      "tax": 39657,
+      "net_profit": 134270
+    },
+    {
+      "year": "03-2028",
+      "revenue": 1133651,
+      "cogs": 615805,
+      "sga": 307984,
+      "rnd": 73681,
+      "net_interest_other": 73635,
+      "tax": 47840,
+      "net_profit": 161976
+    },
+    {
+      "year": "03-2029",
+      "revenue": 1193166,
+      "cogs": 615727,
+      "sga": 324153,
+      "rnd": 77549,
+      "net_interest_other": 77500,
+      "tax": 57740,
+      "net_profit": 195497
+    },
+    {
+      "year": "03-2030",
+      "revenue": 1270988,
+      "cogs": 623092,
+      "sga": 345295,
+      "rnd": 82607,
+      "net_interest_other": 82555,
+      "tax": 68983,
+      "net_profit": 233565
+    },
+    {
+      "year": "03-2031",
+      "revenue": 1343768,
+      "cogs": 625834,
+      "sga": 365067,
+      "rnd": 87338,
+      "net_interest_other": 87282,
+      "tax": 80444,
+      "net_profit": 272368
+    }
+  ],
+  "fcf": [
+    {
+      "year": "03-2027",
+      "ebit": 101736,
+      "nopat": 78337,
+      "da": 51125,
+      "capex": 88914,
+      "change_in_owc": -3554,
+      "fcf": 44102
+    },
+    {
+      "year": "03-2028",
+      "ebit": 136181,
+      "nopat": 104859,
+      "da": 52148,
+      "capex": 90692,
+      "change_in_owc": -900,
+      "fcf": 67216
+    },
+    {
+      "year": "03-2029",
+      "ebit": 175737,
+      "nopat": 135317,
+      "da": 54886,
+      "capex": 95453,
+      "change_in_owc": -2410,
+      "fcf": 97160
+    },
+    {
+      "year": "03-2030",
+      "ebit": 219994,
+      "nopat": 169395,
+      "da": 58465,
+      "capex": 101679,
+      "change_in_owc": -3152,
+      "fcf": 129334
+    },
+    {
+      "year": "03-2031",
+      "ebit": 265529,
+      "nopat": 204457,
+      "da": 61813,
+      "capex": 107501,
+      "change_in_owc": -2948,
+      "fcf": 161717
+    }
+  ],
+  "dcf": {
+    "pv_fcf": 356280,
+    "terminal_value": 2757142,
+    "pv_terminal_value": 1704208,
+    "equity_value_cnym": 1932022,
+    "fair_value_usd": 107.86,
+    "range_usd": [
+      74.29,
+      188.0
+    ],
+    "upside_pct": 14.3,
+    "upside_range_pct": [
+      -21.3,
+      99.2
+    ],
+    "grid_usd": {
+      "wacc_0.086_g_0.03": 123.61,
+      "wacc_0.086_g_0.04": 148.81,
+      "wacc_0.086_g_0.05": 188.0,
+      "wacc_0.101_g_0.03": 93.68,
+      "wacc_0.101_g_0.04": 107.86,
+      "wacc_0.101_g_0.05": 127.61,
+      "wacc_0.116_g_0.03": 74.29,
+      "wacc_0.116_g_0.04": 83.19,
+      "wacc_0.116_g_0.05": 94.79
+    }
+  }
+}
