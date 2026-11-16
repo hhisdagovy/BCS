@@ -36,6 +36,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { composeBriefingHtml, EDITION_LABEL } from '../assets/js/bd-render.mjs';
 import { initialArchiveHtml } from '../assets/js/bd-archive.mjs';
+import { navFallbackHtml, footerFallbackHtml } from './nav-footer-fallback.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BRIEFINGS_DIR = join(repoRoot, 'briefings');
@@ -138,6 +139,14 @@ export function pageHtml(b, articleHtml) {
         publisher: { '@type': 'Organization', name: 'Blue Chip Signals', url: SITE_ORIGIN },
         mainEntityOfPage: canonical
     });
+    /* Nav/footer fallback: the raw-HTML links from the same builders the
+       runtime components use (scripts/nav-footer-fallback.mjs). The
+       components replace the whole placeholder on load, so this is never
+       painted and never duplicates. data-base="../../": briefing pages
+       live two levels deep, and without it the JS nav/footer links
+       resolve against /briefings/ and 404. */
+    const navFallback = navFallbackHtml();
+    const footerFallback = footerFallbackHtml();
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,7 +172,7 @@ export function pageHtml(b, articleHtml) {
     <link rel="stylesheet" href="/assets/css/pages/briefing.css">
 </head>
 <body>
-    <div id="nav-placeholder" data-nav-type="public"></div>
+    <div id="nav-placeholder" data-nav-type="public" data-base="../../">${navFallback}</div>
     <script src="/assets/js/nav-component.js"></script>
 
     <main>
@@ -189,7 +198,7 @@ ${articleHtml}
         </section>
     </main>
 
-    <div id="footer-placeholder"></div>
+    <div id="footer-placeholder" data-base="../../">${footerFallback}</div>
     <script src="/assets/js/footer-component.js"></script>
 
     <script type="module" src="/assets/js/pages/briefing-app.js"></script>
@@ -273,6 +282,9 @@ function assertPageSeo(b, html) {
         [`datePublished":"${b.published_at}"`, 'datePublished'],
         [esc(b.title), 'issue title in body'],
         ['class="bd-art-title"', 'article h1'],
+        ['<!--nav-fallback-start-->', 'nav fallback'],
+        ['<!--footer-fallback-start-->', 'footer fallback'],
+        ['data-base="../../"', 'placeholder base for depth-2 page'],
     ];
     for (const [needle, what] of checks) {
         if (!html.includes(needle)) fail(`generated page ${b.slug} is missing ${what}`);
@@ -321,7 +333,9 @@ async function check() {
         const needs = [
             '<title>', '<meta name="description"',
             `<link rel="canonical" href="${SITE_ORIGIN}/briefings/${slug}">`,
-            '"@type":"Article"', 'datePublished', 'bd-art-title', 'bd-body'
+            '"@type":"Article"', 'datePublished', 'bd-art-title', 'bd-body',
+            '<!--nav-fallback-start-->', '<!--footer-fallback-start-->',
+            'data-base="../../"',
         ];
         for (const n of needs) {
             if (!html.includes(n)) { console.error(`briefings/${slug}/index.html missing: ${n}`); failures++; }
