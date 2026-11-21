@@ -4,7 +4,9 @@ name: Regenerate static briefing pages
 # nothing re-renders until a repo change lands. This workflow pulls the
 # published rows and regenerates the static briefing pages, the pre-rendered
 # archive list, and the sitemap entries, then commits the result to main.
-# The push runs the normal Test -> Pages deploy pipeline.
+# A push made with GITHUB_TOKEN does not trigger other workflows, so the
+# push alone never starts the Test -> Pages deploy pipeline. The dispatch
+# step below triggers deploy.yml explicitly after a real push.
 #
 # Schedule is set just after each publish (morning ~8:45 AM ET, post-market
 # ~4:47 PM ET): 14:30 UTC and 22:30 UTC on weekdays.
@@ -21,6 +23,8 @@ on:
 
 permissions:
   contents: write
+  # Dispatching deploy.yml through the API needs Actions write permission.
+  actions: write
 
 concurrency:
   group: briefings-static
@@ -48,6 +52,7 @@ jobs:
           node scripts/build-trailing-slash-mirrors.mjs
 
       - name: Commit and push if anything changed
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -59,3 +64,13 @@ jobs:
           git commit -m "chore(briefings): regenerate static briefing pages"
           git pull --rebase origin main
           git push origin main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch deploy workflow
+        # workflow_dispatch events created with GITHUB_TOKEN always start a
+        # run, unlike the push above, which triggers nothing. Only runs when
+        # the commit step actually pushed.
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
