@@ -1017,3 +1017,4 @@
 {"from": "mirror-pages-need-depth-rewrite", "to": "nav-footer-injection", "rel": "supports"}
 {"from": "mirror-pages-need-depth-rewrite", "to": "raw-fallback-needs-runtime-wrapper", "rel": "supports"}
 {"from": "mirror-pages-need-depth-rewrite", "to": "static-generator-repo-root-trailing-slash", "rel": "supports"}
+{"from": "briefing-arc-box-travels-in-row-body", "to": "client-service-need-first", "rel": "supports"}
