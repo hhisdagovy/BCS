@@ -118,6 +118,53 @@ function tickerChipHtml(t) {
             return /^market\s+takeaway$/i.test(String(label || '').trim());
         }
 
+        function isArcHeader(label) {
+            return /^the\s+arc$/i.test(String(label || '').trim());
+        }
+
+        /* The Arc box: one line per row in the strict form the publisher emits —
+           "Label: text | grade" (see publish_brief.py build_body). Split on the
+           first colon (labels never contain one) and the last " | " (thesis copy
+           never uses pipes). Lines that do not match are skipped; zero parsed
+           rows returns null and the caller falls back to plain prose. */
+        function parseArcRows(body) {
+            const rows = [];
+            for (const line of String(body || '').split('\n')) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                const colon = trimmed.indexOf(':');
+                if (colon <= 0) continue;
+                const label = trimmed.slice(0, colon).trim();
+                let rest = trimmed.slice(colon + 1).trim();
+                if (!label || !rest) continue;
+                let grade = '';
+                const pipe = rest.lastIndexOf(' | ');
+                if (pipe !== -1) {
+                    grade = rest.slice(pipe + 3).trim();
+                    rest = rest.slice(0, pipe).trim();
+                }
+                if (!rest) continue;
+                rows.push({ label, text: rest, grade });
+            }
+            return rows.length ? rows : null;
+        }
+
+        function renderArcBoxSection(body) {
+            const rows = parseArcRows(body);
+            if (!rows) return renderSegment(body);
+            let html = '<section class="bd-arc-box bd-reveal" aria-label="The arc">\n'
+                + '<div class="bd-arc-kicker">The Arc</div>\n';
+            for (const row of rows) {
+                html += '<div class="bd-arc-row">\n'
+                    + '<div class="bd-arc-label">' + esc(row.label) + '</div>\n'
+                    + '<div class="bd-arc-text">' + formatInline(row.text) + '</div>\n'
+                    + (row.grade ? '<div class="bd-arc-grade">' + esc(row.grade) + '</div>\n' : '')
+                    + '</div>\n';
+            }
+            html += '</section>\n';
+            return html;
+        }
+
         function parseQuotedPassage(text) {
             const trimmed = String(text || '').trim();
             if (!trimmed) return null;
@@ -279,6 +326,10 @@ function tickerChipHtml(t) {
                             if (section.body) html += renderTakeawaySection(section.body);
                             continue;
                         }
+                        if (isArcHeader(section.header)) {
+                            if (section.body) html += renderArcBoxSection(section.body);
+                            continue;
+                        }
                         html += '<h2 class="bd-reveal">' + esc(section.header) + '</h2>\n';
                     }
                     if (section.body) html += renderSegment(section.body);
@@ -315,12 +366,17 @@ function tickerChipHtml(t) {
             for (let i = 0; i < peeled.headers.length && !segments[0]?.header; i++) {
                 const h = peeled.headers[i];
                 if (isTakeawayHeader(h)) continue;
+                if (isArcHeader(h)) continue;
                 html += '<h2 class="bd-reveal">' + esc(h) + '</h2>\n';
             }
             for (const { header, body } of segments) {
                 if (header) {
                     if (isTakeawayHeader(header)) {
                         if (body) html += renderTakeawaySection(body);
+                        continue;
+                    }
+                    if (isArcHeader(header)) {
+                        if (body) html += renderArcBoxSection(body);
                         continue;
                     }
                     html += '<h2 class="bd-reveal">' + esc(header) + '</h2>\n';
@@ -334,12 +390,18 @@ function tickerChipHtml(t) {
                             if (segBody.trim()) html += renderTakeawaySection(segBody);
                             continue;
                         }
+                        if (isArcHeader(inlineHdr[1])) {
+                            segBody = segBody.slice(inlineHdr[0].length);
+                            if (segBody.trim()) html += renderArcBoxSection(segBody);
+                            continue;
+                        }
                         html += '<h3 class="bd-reveal">' + esc(inlineHdr[1]) + '</h3>\n';
                         segBody = segBody.slice(inlineHdr[0].length);
                     }
                     const sub = peelMarkdownHeader(segBody);
                     for (const h of sub.headers) {
                         if (isTakeawayHeader(h)) continue;
+                        if (isArcHeader(h)) continue;
                         html += '<h3 class="bd-reveal">' + esc(h) + '</h3>\n';
                     }
                     if (sub.text) {
@@ -727,4 +789,4 @@ function tickerChipHtml(t) {
             } catch (_) { return []; }
         }
 
-export { EDITION_LABEL, esc, fmtDate, fmtShortDate, formatInline, formatParagraph, splitSentences, groupSentencesIntoParagraphs, isTakeawayHeader, parseQuotedPassage, renderQuoteCard, renderTakeawaySection, renderProse, splitMarkdownSections, peelMarkdownHeader, parseBody, countBiasItems, renderSegment, renderBiasGrid, biasCardHtml, findCitationsStart, inferSourceType, parseSources, renderSourcesFooter, extractMeta, buildIntelBarItems, buildIntelBarHtml, planBriefingChrome, fmtPublishedAt, buildBylineHtml, buildHeroHtml, renderMoreDesk, composeBriefingHtml, fetchRelated, tickerChipHtml };
+export { EDITION_LABEL, esc, fmtDate, fmtShortDate, formatInline, formatParagraph, splitSentences, groupSentencesIntoParagraphs, isTakeawayHeader, isArcHeader, parseArcRows, renderArcBoxSection, parseQuotedPassage, renderQuoteCard, renderTakeawaySection, renderProse, splitMarkdownSections, peelMarkdownHeader, parseBody, countBiasItems, renderSegment, renderBiasGrid, biasCardHtml, findCitationsStart, inferSourceType, parseSources, renderSourcesFooter, extractMeta, buildIntelBarItems, buildIntelBarHtml, planBriefingChrome, fmtPublishedAt, buildBylineHtml, buildHeroHtml, renderMoreDesk, composeBriefingHtml, fetchRelated, tickerChipHtml };
