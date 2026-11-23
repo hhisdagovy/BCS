@@ -350,6 +350,48 @@
             color: rgba(160, 160, 160, 0.78);
         }
 
+        /* ── The Arc box: daily / weekly / monthly thesis spine ── */
+        .bd-arc-box {
+            margin: 2.2rem 0;
+            padding: 1.35rem 1.5rem 1.1rem;
+            background: rgba(10, 14, 22, 0.55);
+            border: 1px solid rgba(179, 161, 125, 0.28);
+            border-radius: 14px;
+        }
+        .bd-arc-kicker {
+            font-family: var(--bd-mono);
+            font-size: 0.63rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(201, 176, 55, 0.72);
+            margin: 0 0 0.9rem;
+        }
+        .bd-arc-row {
+            padding: 0.85rem 0;
+            border-top: 1px solid var(--bd-hair);
+        }
+        .bd-arc-row:first-child { border-top: none; padding-top: 0; }
+        .bd-arc-label {
+            font-family: var(--bd-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--primary-gold);
+            margin-bottom: 0.25rem;
+        }
+        .bd-arc-text {
+            font-family: var(--bd-serif);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.86);
+        }
+        .bd-arc-grade {
+            font-size: 0.78rem;
+            color: rgba(160, 160, 160, 0.78);
+            margin-top: 0.25rem;
+        }
+
         /* ── Scroll reveal (article body) ── */
         @media (prefers-reduced-motion: no-preference) {
             .bd-reveal {
