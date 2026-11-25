@@ -1021,3 +1021,5 @@
 {"from": "sweep-history-published-separately-lazy", "to": "dashboard-section-fold-via-lazy-loader", "relation": "uses"}
 {"from": "sweep-history-published-separately-lazy", "to": "dont-hardcode-derived-data", "relation": "uses"}
 {"from": "shared-row-renderer-header-order-must-match", "to": "dashboard-section-fold-via-lazy-loader", "rel": "constrains"}
+{"from": "header-band-hides-until-payload-field-lands", "to": "sweep-history-published-separately-lazy", "relation": "uses"}
+{"from": "header-band-hides-until-payload-field-lands", "to": "dont-hardcode-derived-data", "relation": "uses"}
