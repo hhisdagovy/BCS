@@ -14,8 +14,16 @@
 .dp-head h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; letter-spacing: -0.035em; font-weight: 650; }
 .dp-sub { color: var(--gray-text); font-size: 13px; }
 .dp-label { color: var(--gray-text); }
-.dp-update { text-align: right; flex-shrink: 0; }
-.dp-update p { font-size: 12px; margin-top: 4px; color: var(--secondary-gold); }
+.dp-update { display: inline-flex; align-items: center; flex-shrink: 0; border: 1px solid rgba(179,161,125,0.35); border-radius: 20px; padding: 5px 12px; }
+.dp-update p { font-size: 11px; font-weight: 600; margin: 0; color: var(--secondary-gold); }
+.dp-trend { margin-bottom: 28px; }
+.dp-trend-chart { position: relative; height: 72px; }
+.dp-trend-chart svg { display: block; width: 100%; height: 100%; }
+.dp-trend-line { fill: none; stroke: var(--primary-gold); stroke-width: 1.5; }
+.dp-trend-fill { fill: rgba(179,161,125,0.10); stroke: none; }
+.dp-trend-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--secondary-gold); }
+.dp-trend-callout { position: absolute; font-size: 11px; font-weight: 700; color: var(--secondary-gold); white-space: nowrap; }
+.dp-trend-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--gray-text); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .dp-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dp-line); border-bottom: 1px solid var(--dp-line); margin-bottom: 28px; padding: 20px 0; }
 .dp-summary > div { padding: 0 24px; border-left: 1px solid var(--dp-line); }
 .dp-summary > div:first-child { padding-left: 0; border-left: 0; }
@@ -86,8 +94,10 @@
   .dp-wrap { padding: 96px 16px 40px; }
   .dp-head { display: block; margin-bottom: 20px; }
   .dp-head h1 { font-size: 24px; }
-  .dp-update { display: flex; align-items: baseline; gap: 8px; text-align: left; margin-top: 16px; }
+  .dp-update { display: inline-flex; margin-top: 16px; }
   .dp-update p { margin: 0; }
+  .dp-trend { margin-bottom: 20px; }
+  .dp-trend-chart { height: 56px; }
   .dp-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; padding: 16px 0; margin-bottom: 20px; }
   .dp-summary > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .dp-summary .dp-label { font-size: 9px; }
