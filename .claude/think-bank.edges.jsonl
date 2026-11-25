@@ -1020,3 +1020,4 @@
 {"from": "briefing-arc-box-travels-in-row-body", "to": "client-service-need-first", "rel": "supports"}
 {"from": "sweep-history-published-separately-lazy", "to": "dashboard-section-fold-via-lazy-loader", "relation": "uses"}
 {"from": "sweep-history-published-separately-lazy", "to": "dont-hardcode-derived-data", "relation": "uses"}
+{"from": "shared-row-renderer-header-order-must-match", "to": "dashboard-section-fold-via-lazy-loader", "rel": "constrains"}
