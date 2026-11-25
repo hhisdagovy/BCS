@@ -109,7 +109,17 @@
 .dp-weekly-table th:first-child { padding-left: 24px; }
 .dp-weekly-table td strong { font-weight: 500; }
 .dp-history-date { display: block; font-size: 11px; color: var(--gray-text); margin-top: 2px; }
+.dp-date-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 24px 14px; }
+.dp-date-label { font-size: 12px; font-weight: 600; color: var(--gray-text); }
+.dp-date-row input[type="date"] { border: 1px solid var(--dp-line); border-radius: 5px; background: var(--dark-bg); color: var(--light-text); padding: 8px 10px; font: inherit; font-size: 12px; height: 36px; color-scheme: dark; }
+.dp-date-row input[type="date"]:disabled { opacity: 0.5; }
+.dp-date-clear { border: 1px solid var(--dp-line); border-radius: 5px; color: var(--secondary-gold); background: transparent; font: inherit; font-size: 12px; padding: 7px 12px; cursor: pointer; }
+.dp-date-count { color: var(--gray-text); font-size: 11px; }
+.dp-date-table { min-width: 640px; }
+.dp-date-table td:nth-child(2) { color: var(--gray-text); }
 @media (max-width: 600px) {
   .dp-weekly-meta { padding: 16px; align-items: start; flex-direction: column; gap: 4px; }
   .dp-weekly-table th:first-child { padding-left: 16px; }
+  .dp-date-row { padding: 0 16px 12px; }
+  .dp-date-row input[type="date"] { font-size: 16px; height: 40px; }
 }

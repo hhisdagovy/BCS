@@ -1018,3 +1018,5 @@
 {"from": "mirror-pages-need-depth-rewrite", "to": "raw-fallback-needs-runtime-wrapper", "rel": "supports"}
 {"from": "mirror-pages-need-depth-rewrite", "to": "static-generator-repo-root-trailing-slash", "rel": "supports"}
 {"from": "briefing-arc-box-travels-in-row-body", "to": "client-service-need-first", "rel": "supports"}
+{"from": "sweep-history-published-separately-lazy", "to": "dashboard-section-fold-via-lazy-loader", "relation": "uses"}
+{"from": "sweep-history-published-separately-lazy", "to": "dont-hardcode-derived-data", "relation": "uses"}

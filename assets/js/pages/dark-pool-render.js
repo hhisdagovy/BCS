@@ -127,22 +127,102 @@ export function asOfLabel(payload) {
 }
 
 // Unknown capitalization stays in All caps; it is never treated as small cap.
+function capMatches(d, cap) {
+  if (!cap || cap === 'all') return true;
+  const bucket = typeof d.bucket === 'string' ? d.bucket.toLowerCase() : '';
+  if (bucket === 'large' || bucket === 'mid' || bucket === 'small') {
+    return bucket === cap;
+  }
+  const mcap = d.market_cap == null ? NaN : Number(d.market_cap);
+  if (!Number.isFinite(mcap) || mcap <= 0) return false;
+  if (cap === 'large') return mcap >= 1e10;
+  if (cap === 'mid') return mcap >= 2e9 && mcap < 1e10;
+  return mcap < 2e9;
+}
+
 export function filterEntries(entries, filters = {}) {
   const query = String(filters.query || '').trim().toUpperCase();
   return entries.filter(function (entry) {
     const d = entry.data || {};
-    const cap = d.market_cap == null ? NaN : Number(d.market_cap);
     if (query && !entry.symbol.toUpperCase().includes(query)) return false;
-    if (filters.cap && filters.cap !== 'all') {
-      if (!Number.isFinite(cap) || cap <= 0) return false;
-      if (filters.cap === 'large' && cap < 1e10) return false;
-      if (filters.cap === 'mid' && (cap < 2e9 || cap >= 1e10)) return false;
-      if (filters.cap === 'small' && cap >= 2e9) return false;
-    }
+    if (!capMatches(d, filters.cap)) return false;
     if (filters.direction === 'gainers' && !(d.change_pct != null && Number(d.change_pct) > 0)) return false;
     if (filters.direction === 'losers' && !(d.change_pct != null && Number(d.change_pct) < 0)) return false;
     return true;
   });
+}
+
+export function capLabel(d) {
+  const bucket = d && typeof d.bucket === 'string' ? d.bucket.toLowerCase() : '';
+  if (bucket === 'large') return 'Large';
+  if (bucket === 'mid') return 'Mid';
+  if (bucket === 'small') return 'Small';
+  return '—';
+}
+
+export function formatDateLabel(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '—';
+  const [year, month, day] = isoDate.split('-');
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Attach a lazily fetched history payload ({symbols: {SYM: [day, ...]}})
+// to entries without mutating the inputs. Returns new entries.
+export function attachHistory(entries, historyPayload) {
+  const bySymbol = (historyPayload && historyPayload.symbols) || {};
+  return entries.map(function (entry) {
+    const history = Array.isArray(bySymbol[entry.symbol]) ? bySymbol[entry.symbol] : [];
+    return { symbol: entry.symbol, data: Object.assign({}, entry.data, { history: history }) };
+  });
+}
+
+// Sorted unique YYYY-MM-DD dates across all attached histories.
+export function historyDates(entries) {
+  const dates = {};
+  entries.forEach(function (entry) {
+    (Array.isArray(entry.data.history) ? entry.data.history : []).forEach(function (h) {
+      if (h && /^\d{4}-\d{2}-\d{2}$/.test(h.date)) dates[h.date] = true;
+    });
+  });
+  return Object.keys(dates).sort();
+}
+
+// One date's activity per symbol, cap filtered, ranked by activity desc.
+// Symbols with no record on that date are left out, never invented.
+export function dateEntries(entries, date, filters = {}) {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  const rows = [];
+  entries.forEach(function (entry) {
+    const d = entry.data || {};
+    if (!capMatches(d, filters.cap)) return;
+    const day = (Array.isArray(d.history) ? d.history : []).find(function (h) {
+      return h && h.date === date;
+    });
+    if (!day || day.dark_shares == null || !Number.isFinite(Number(day.dark_shares))) return;
+    rows.push({
+      symbol: entry.symbol,
+      bucket: typeof d.bucket === 'string' ? d.bucket.toLowerCase() : '',
+      dark_shares: Number(day.dark_shares),
+      dark_pool_activity_pct: day.dark_pool_activity_pct == null
+        ? null : Number(day.dark_pool_activity_pct),
+    });
+  });
+  return rows.sort(function (a, b) {
+    if (a.dark_pool_activity_pct == null && b.dark_pool_activity_pct == null) return a.symbol.localeCompare(b.symbol);
+    if (a.dark_pool_activity_pct == null) return 1;
+    if (b.dark_pool_activity_pct == null) return -1;
+    return b.dark_pool_activity_pct - a.dark_pool_activity_pct || a.symbol.localeCompare(b.symbol);
+  });
+}
+
+export function dateBodyHTML(rows) {
+  return rows.map(function (r) {
+    return '<tr><td class="dp-ticker">' + escapeHTML(r.symbol) + '</td>'
+      + '<td>' + capLabel({ bucket: r.bucket }) + '</td>'
+      + '<td class="dp-num">' + fmtCompact(r.dark_shares) + '</td>'
+      + '<td class="dp-num dp-act"><span>' + fmtSigned(r.dark_pool_activity_pct, 2, '%') + '</span></td></tr>';
+  }).join('');
 }
 
 export function historyEntries(entries) {
