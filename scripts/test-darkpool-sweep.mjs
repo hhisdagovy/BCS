@@ -3,6 +3,7 @@
 // network. Fixtures mirror the live sweep payload shape.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   filterEntries,
   attachHistory,
@@ -165,4 +166,23 @@ test('date labels come from the payload date, never hardcoded', () => {
   assert.equal(formatDateLabel('2026-11-23'), 'Nov 23, 2026');
   assert.equal(formatDateLabel('2026-01-05'), 'Jan 5, 2026');
   assert.equal(formatDateLabel('bogus'), '—');
+});
+
+test('dashboard section headers match the shared row cell order', () => {
+  const sectionSrc = readFileSync(
+    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
+  );
+  const block = sectionSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
+  assert.ok(block, 'section COLUMNS block found');
+  const keys = [...block[1].matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, [
+    'symbol', 'dark_pool_activity_pct', 'price', 'change_pct',
+    'change_abs', 'sparkline', 'dark_shares',
+  ]);
+  const html = rowHTML('SPY', {
+    dark_pool_activity_pct: 2.77, price: 718.78, change_pct: -0.49,
+    change_abs: -3.51, dark_shares: 1000,
+  });
+  assert.ok(html.indexOf('+2.77%') < html.indexOf('$718.78'), 'activity cell precedes price cell');
+  assert.ok(html.indexOf('$718.78') < html.indexOf('-0.49%'), 'price cell precedes day % cell');
 });
