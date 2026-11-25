@@ -22,10 +22,10 @@ const state = {
 
 const COLUMNS = [
   { key: 'symbol', label: 'Ticker' },
+  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
-  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
   { key: 'sparkline', label: 'Trend', sortable: false },
   { key: 'dark_shares', label: 'Dark Volume', numeric: true },
 ];

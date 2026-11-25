@@ -21,6 +21,10 @@ import {
   dateEntries,
   dateBodyHTML,
   formatDateLabel,
+  paginateRows,
+  pageRangeText,
+  pageLabelText,
+  DEFAULT_PAGE_SIZE,
   fmtCompact,
   fmtSigned,
   escapeHTML,
@@ -42,6 +46,9 @@ const state = {
   historyLoading: false,
   historyError: false,
   selectedDate: '',
+  page: 1,
+  pageSize: DEFAULT_PAGE_SIZE,
+  datePage: 1,
 };
 
 const COLUMNS = [
@@ -87,14 +94,33 @@ function renderHead() {
 function renderBody() {
   if (state.status !== 'ok') return;
   const rows = sortEntries(filterEntries(state.entries, state), state.sortKey, state.sortDir);
-  el('dp-body').innerHTML = tableBodyHTML(rows);
-  el('dp-count').textContent = rows.length + ' of ' + state.entries.length + ' symbols';
+  const info = paginateRows(rows, state.page, state.pageSize);
+  state.page = info.page;
+  el('dp-body').innerHTML = tableBodyHTML(info.rows);
+  el('dp-count').textContent = pageRangeText(info);
   el('dp-table-card').hidden = !rows.length;
   el('dp-empty').hidden = !!rows.length;
   el('dp-empty-title').textContent = state.entries.length ? 'No symbols match these filters.' : 'No activity to display.';
   el('dp-empty-copy').textContent = state.entries.length ? 'Try another ticker, market cap, or price direction.' : 'The latest snapshot does not contain any symbols.';
   el('dp-clear').hidden = !state.entries.length;
+  renderPager(info);
   renderHead();
+}
+
+function renderPager(info) {
+  el('dp-pager').hidden = info.total === 0;
+  el('dp-page-label').textContent = pageLabelText(info);
+  el('dp-prev-page').disabled = info.page <= 1;
+  el('dp-next-page').disabled = info.page >= info.totalPages;
+  el('dp-page-size').value = String(state.pageSize);
+}
+
+function renderDatePager(info) {
+  el('dp-date-pager').hidden = info.total === 0;
+  el('dp-date-page-label').textContent = pageLabelText(info);
+  el('dp-date-prev-page').disabled = info.page <= 1;
+  el('dp-date-next-page').disabled = info.page >= info.totalPages;
+  el('dp-date-page-size').value = String(state.pageSize);
 }
 
 function renderRecap() {
@@ -107,13 +133,16 @@ function renderRecap() {
 
 function renderDateView() {
   const rows = dateEntries(state.entries, state.selectedDate, state);
-  el('dp-date-body').innerHTML = dateBodyHTML(rows);
+  const info = paginateRows(rows, state.datePage, state.pageSize);
+  state.datePage = info.page;
+  el('dp-date-body').innerHTML = dateBodyHTML(info.rows);
   el('dp-date-card').hidden = !rows.length;
   el('dp-date-empty').hidden = !!rows.length;
   el('dp-date-count').textContent = rows.length
-    ? rows.length + ' symbols · ' + formatDateLabel(state.selectedDate)
+    ? pageRangeText(info) + ' · ' + formatDateLabel(state.selectedDate)
     : 'No activity recorded for ' + formatDateLabel(state.selectedDate);
   el('dp-date-clear').hidden = false;
+  renderDatePager(info);
 }
 
 function renderWeekly() {
@@ -121,6 +150,7 @@ function renderWeekly() {
     el('dp-weekly-card').hidden = true;
     el('dp-date-card').hidden = true;
     el('dp-date-empty').hidden = true;
+    el('dp-date-pager').hidden = true;
     el('dp-weekly-note').hidden = false;
     el('dp-weekly-note').querySelector('h2').textContent = 'History could not be loaded.';
     el('dp-weekly-note').querySelector('p').textContent = 'The history file could not be loaded. Try the tab again shortly.';
@@ -131,6 +161,7 @@ function renderWeekly() {
     el('dp-weekly-card').hidden = true;
     el('dp-date-card').hidden = true;
     el('dp-date-empty').hidden = true;
+    el('dp-date-pager').hidden = true;
     el('dp-weekly-note').hidden = true;
     el('dp-weekly-count').textContent = 'Loading history';
     return;
@@ -143,6 +174,7 @@ function renderWeekly() {
   } else {
     el('dp-date-card').hidden = true;
     el('dp-date-empty').hidden = true;
+    el('dp-date-pager').hidden = true;
     el('dp-date-clear').hidden = true;
     el('dp-date-count').textContent = '';
     renderRecap();
@@ -178,10 +210,12 @@ async function loadHistory() {
 function wireHistory() {
   el('dp-history-date').addEventListener('change', function () {
     state.selectedDate = this.value;
+    state.datePage = 1;
     renderWeekly();
   });
   el('dp-date-clear').addEventListener('click', function () {
     state.selectedDate = '';
+    state.datePage = 1;
     el('dp-history-date').value = '';
     renderWeekly();
     el('dp-history-date').focus();
@@ -207,6 +241,7 @@ function wireSorting() {
     const key = button.getAttribute('data-sort');
     if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
     else { state.sortKey = key; state.sortDir = key === 'symbol' ? 'asc' : 'desc'; }
+    state.page = 1;
     renderBody();
     el('dp-head-row').querySelector('[data-sort="' + key + '"]').focus({ preventScroll: true });
   });
@@ -241,17 +276,48 @@ function wireFilters() {
   document.querySelectorAll('[data-cap]').forEach(btn => btn.addEventListener('click', function () {
     state.cap = btn.dataset.cap;
     document.querySelectorAll('[data-cap]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    state.page = 1;
     renderBody();
   }));
-  el('dp-search').addEventListener('input', function () { state.query = this.value; renderBody(); });
-  el('dp-direction').addEventListener('change', function () { state.direction = this.value; renderBody(); });
+  el('dp-search').addEventListener('input', function () { state.query = this.value; state.page = 1; renderBody(); });
+  el('dp-direction').addEventListener('change', function () { state.direction = this.value; state.page = 1; renderBody(); });
   el('dp-clear').addEventListener('click', function () {
-    state.query = ''; state.direction = 'all';
+    state.query = ''; state.direction = 'all'; state.page = 1;
     el('dp-search').value = ''; el('dp-direction').value = 'all';
     document.querySelector('[data-cap="all"]').click();
     el('dp-search').focus();
   });
   el('dp-retry').addEventListener('click', loadData);
+}
+
+function wirePagination() {
+  el('dp-prev-page').addEventListener('click', function () {
+    if (state.page <= 1) return;
+    state.page -= 1;
+    renderBody();
+  });
+  el('dp-next-page').addEventListener('click', function () {
+    state.page += 1;
+    renderBody();
+  });
+  el('dp-date-prev-page').addEventListener('click', function () {
+    if (state.datePage <= 1) return;
+    state.datePage -= 1;
+    renderWeekly();
+  });
+  el('dp-date-next-page').addEventListener('click', function () {
+    state.datePage += 1;
+    renderWeekly();
+  });
+  [el('dp-page-size'), el('dp-date-page-size')].forEach(function (select) {
+    select.addEventListener('change', function () {
+      state.pageSize = Number(this.value);
+      state.page = 1;
+      state.datePage = 1;
+      renderBody();
+      renderWeekly();
+    });
+  });
 }
 
 async function loadData() {
@@ -265,6 +331,7 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
+    state.page = 1;
     const label = asOfLabel(payload);
     el('dp-asof').textContent = label
       ? label
@@ -308,6 +375,7 @@ async function init() {
     wireSorting();
     wireTabs();
     wireFilters();
+    wirePagination();
     wireHistory();
     await loadData();
   } catch (err) {

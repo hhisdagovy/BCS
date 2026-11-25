@@ -251,3 +251,35 @@ export function historyBodyHTML(entries) {
       + '<td class="dp-num">' + entry.history.length + '</td></tr>';
   }).join('');
 }
+
+export const PAGE_SIZES = [25, 50, 100];
+export const DEFAULT_PAGE_SIZE = 50;
+
+// Slice one page of already filtered and sorted rows. Page is 1-based and
+// clamps into range, so a stale page after filtering never renders empty.
+export function paginateRows(rows, page, pageSize) {
+  const total = Array.isArray(rows) ? rows.length : 0;
+  const size = PAGE_SIZES.indexOf(pageSize) !== -1 ? pageSize : DEFAULT_PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  const start = total === 0 ? 0 : (current - 1) * size + 1;
+  const end = Math.min(total, current * size);
+  return {
+    rows: total === 0 ? [] : rows.slice(start - 1, end),
+    page: current,
+    totalPages: totalPages,
+    total: total,
+    start: start,
+    end: end,
+  };
+}
+
+export function pageRangeText(info) {
+  const total = info.total.toLocaleString('en-US');
+  if (info.total === 0) return '0 of ' + total + ' symbols';
+  return info.start.toLocaleString('en-US') + '-' + info.end.toLocaleString('en-US') + ' of ' + total + ' symbols';
+}
+
+export function pageLabelText(info) {
+  return 'Page ' + info.page + ' of ' + info.totalPages;
+}
