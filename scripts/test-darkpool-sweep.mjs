@@ -18,6 +18,9 @@ import {
   pageLabelText,
   PAGE_SIZES,
   DEFAULT_PAGE_SIZE,
+  trendBandSVG,
+  hasTopMoverTrend,
+  summaryLeader,
 } from '../assets/js/pages/dark-pool-render.js';
 
 const SWEEP_SYMBOLS = {
@@ -260,4 +263,63 @@ test('dashboard section headers match the shared row cell order', () => {
   });
   assert.ok(html.indexOf('+2.77%') < html.indexOf('$718.78'), 'activity cell precedes price cell');
   assert.ok(html.indexOf('$718.78') < html.indexOf('-0.49%'), 'price cell precedes day % cell');
+});
+
+const TREND = {
+  symbol: 'FORM', activity_pct: 115.52,
+  dark_shares: [800000, 900000, 850000, 869722, 1200000, 1100000],
+};
+
+test('trend band renders the top mover callout and an area chart', () => {
+  const html = trendBandSVG(TREND);
+  assert.match(html, /FORM \+116%/);
+  assert.match(html, /<svg/);
+  assert.match(html, /<polygon/);
+  assert.match(html, /<polyline/);
+  assert.match(html, /dp-trend-dot/);
+  assert.match(html, /dp-trend-callout/);
+});
+
+test('trend band hides when the field is missing or invalid', () => {
+  assert.equal(trendBandSVG(null), '');
+  assert.equal(trendBandSVG(undefined), '');
+  assert.equal(trendBandSVG({}), '');
+  assert.equal(trendBandSVG({ symbol: 'X', activity_pct: 5, dark_shares: [1] }), '');
+  assert.equal(trendBandSVG({ symbol: 'X', activity_pct: null, dark_shares: [1, 2] }), '');
+  assert.equal(hasTopMoverTrend({}), false);
+  assert.equal(hasTopMoverTrend({ top_mover_trend: null }), false);
+  assert.equal(hasTopMoverTrend({ top_mover_trend: TREND }), true);
+  assert.equal(hasTopMoverTrend({ top_mover_trend: { symbol: 'X', activity_pct: 5, dark_shares: [1] } }), false);
+});
+
+test('trend band callout sits on the peak side, never off the edge', () => {
+  const latePeak = trendBandSVG(TREND);
+  assert.match(latePeak, /translate\(-100%, -50%\)/);
+  const earlyPeak = trendBandSVG({ symbol: 'EARLY', activity_pct: 42.4, dark_shares: [5000000, 100000, 200000, 150000] });
+  assert.match(earlyPeak, /EARLY \+42%/);
+  assert.doesNotMatch(earlyPeak, /translate\(-100%, -50%\)/);
+});
+
+test('trend band escapes the symbol, never raw markup', () => {
+  const html = trendBandSVG({ symbol: 'A<B', activity_pct: 5, dark_shares: [1, 2, 3] });
+  assert.match(html, /A&lt;B/);
+  assert.doesNotMatch(html, /A<B/);
+});
+
+test('summary leader is the ticker only, never a percentage', () => {
+  assert.equal(summaryLeader(entries()), 'FORM');
+  assert.doesNotMatch(summaryLeader(entries()), /%/);
+  assert.equal(summaryLeader([]), '—');
+  assert.equal(summaryLeader([{ symbol: 'A', data: {} }]), '—');
+});
+
+test('dark-pool page carries the chart band markup and the new sub copy', () => {
+  const html = readFileSync(
+    new URL('../dark-pool.html', import.meta.url), 'utf8',
+  );
+  for (const id of ['dp-trend', 'dp-trend-chart', 'dp-trend-caption-left', 'dp-trend-caption-right']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing #' + id);
+  }
+  assert.match(html, /Off-exchange volume, ranked\. The tape shows the spike before the story\./);
+  assert.doesNotMatch(html, /Track off-exchange volume across the market\./);
 });

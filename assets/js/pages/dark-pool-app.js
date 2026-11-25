@@ -26,8 +26,9 @@ import {
   pageLabelText,
   DEFAULT_PAGE_SIZE,
   fmtCompact,
-  fmtSigned,
-  escapeHTML,
+  trendBandSVG,
+  hasTopMoverTrend,
+  summaryLeader,
 } from '/assets/js/pages/dark-pool-render.js';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
@@ -227,8 +228,7 @@ function renderSummary() {
   el('dp-total').textContent = entries.length.toLocaleString('en-US');
   const volumes = entries.map(e => e.data.dark_shares).filter(v => v != null && Number.isFinite(Number(v)));
   el('dp-volume').textContent = volumes.length ? fmtCompact(volumes.reduce((sum, v) => sum + Number(v), 0)) : '—';
-  const ranked = sortEntries(entries.filter(e => e.data.dark_pool_activity_pct != null), 'dark_pool_activity_pct', 'desc');
-  el('dp-leader').innerHTML = ranked.length ? escapeHTML(ranked[0].symbol) + '<small>' + fmtSigned(ranked[0].data.dark_pool_activity_pct, 2, '%') + '</small>' : '—';
+  el('dp-leader').textContent = summaryLeader(entries);
   const up = entries.filter(e => e.data.change_pct != null && Number(e.data.change_pct) > 0).length;
   const down = entries.filter(e => e.data.change_pct != null && Number(e.data.change_pct) < 0).length;
   el('dp-breadth').textContent = entries.some(e => e.data.change_pct != null) ? up + ' / ' + down : '—';
@@ -320,8 +320,20 @@ function wirePagination() {
   });
 }
 
+function renderTrend(payload) {
+  const band = el('dp-trend');
+  if (!hasTopMoverTrend(payload)) { band.hidden = true; return; }
+  const trend = payload.top_mover_trend;
+  el('dp-trend-chart').innerHTML = trendBandSVG(trend);
+  el('dp-trend-chart').setAttribute('aria-label', 'Dark shares for ' + trend.symbol + ' over the last ' + trend.dark_shares.length + ' sessions');
+  el('dp-trend-caption-left').textContent = 'Dark shares, ' + trend.dark_shares.length + ' sessions';
+  el('dp-trend-caption-right').textContent = state.entries.length.toLocaleString('en-US') + ' symbols';
+  band.hidden = false;
+}
+
 async function loadData() {
   setStatus('loading');
+  el('dp-trend').hidden = true;
   try {
     const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -340,6 +352,7 @@ async function loadData() {
       ? state.method + ' Estimated from public trade prints. Venue attribution is unavailable.'
       : 'Estimated from public trade prints. Venue attribution is unavailable.';
     renderSummary();
+    renderTrend(payload);
     setStatus('ok');
     if (state.tab === 'weekly') loadHistory();
   } catch (err) {

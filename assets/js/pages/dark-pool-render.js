@@ -69,6 +69,65 @@ export function sparklineSVG(values, w, h) {
   );
 }
 
+export function hasTopMoverTrend(payload) {
+  const t = payload && payload.top_mover_trend;
+  if (!t || typeof t.symbol !== "string" || !t.symbol) return false;
+  if (t.activity_pct === null || t.activity_pct === undefined || !Number.isFinite(Number(t.activity_pct))) return false;
+  if (!Array.isArray(t.dark_shares)) return false;
+  const nums = t.dark_shares.map(Number).filter(function (v) { return Number.isFinite(v); });
+  return nums.length >= 2;
+}
+
+// Full-width header chart band for the top mover's dark-shares series.
+// Returns "" when the trend is missing or invalid, never a placeholder
+// chart. The callout sits on the peak point, offset so it never covers
+// the dot or runs off the top edge. The SVG stretches to the container
+// width, so the callout and dot are HTML positioned by percentage.
+export function trendBandSVG(trend) {
+  if (!hasTopMoverTrend({ top_mover_trend: trend })) return "";
+  const nums = trend.dark_shares.map(Number).filter(function (v) { return Number.isFinite(v); });
+  const w = 640;
+  const h = 72;
+  const min = Math.min.apply(null, nums);
+  const max = Math.max.apply(null, nums);
+  const span = max - min || 1;
+  const step = (w - 4) / (nums.length - 1);
+  const pts = nums
+    .map(function (v, i) {
+      const x = (2 + i * step).toFixed(1);
+      const y = (h - 3 - ((v - min) / span) * (h - 6)).toFixed(1);
+      return x + "," + y;
+    })
+    .join(" ");
+  const area = "2," + h + " " + pts + " " + (w - 2) + "," + h;
+  let peak = 0;
+  nums.forEach(function (v, i) { if (v > nums[peak]) peak = i; });
+  const peakXPct = (((2 + peak * step) / w) * 100).toFixed(1);
+  const peakYPct = ((h - 3 - ((nums[peak] - min) / span) * (h - 6)) / h * 100).toFixed(1);
+  const calloutTopPct = Math.min(Math.max(Number(peakYPct), 10), 88).toFixed(1);
+  const callout = escapeHTML(trend.symbol) + " " + fmtSigned(trend.activity_pct, 0, "%");
+  const before = Number(peakXPct) > 60;
+  const calloutStyle = before
+    ? "left:calc(" + peakXPct + "% - 10px);top:" + calloutTopPct + "%;transform:translate(-100%, -50%)"
+    : "left:calc(" + peakXPct + "% + 10px);top:" + calloutTopPct + "%;transform:translateY(-50%)";
+  return (
+    '<svg class="dp-trend-svg" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+    '<polygon points="' + area + '" class="dp-trend-fill"/>' +
+    '<polyline points="' + pts + '" class="dp-trend-line" vector-effect="non-scaling-stroke"/></svg>' +
+    '<span class="dp-trend-dot" style="left:' + peakXPct + '%;top:' + peakYPct + '%"></span>' +
+    '<span class="dp-trend-callout" style="' + calloutStyle + '">' + callout + "</span>"
+  );
+}
+
+// Highest-activity ticker for the summary row. Ticker only, never a
+// percentage: the chart-band callout already carries it.
+export function summaryLeader(entries) {
+  const ranked = sortEntries(
+    (entries || []).filter(function (e) { return e.data && e.data.dark_pool_activity_pct != null; }),
+    "dark_pool_activity_pct", "desc");
+  return ranked.length ? ranked[0].symbol : "—";
+}
+
 function cellValue(entry, key) {
   if (key === "symbol") return entry.symbol;
   const d = entry.data || {};

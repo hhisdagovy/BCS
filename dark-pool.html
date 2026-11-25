@@ -20,12 +20,17 @@
     <main class="dp-wrap">
         <header class="dp-head">
             <div>
-                <p class="dp-kicker">Market intelligence</p>
+                <p class="dp-kicker">Market Intelligence</p>
                 <h1>Unusual Activity</h1>
-                <p class="dp-sub">Track off-exchange volume across the market.</p>
+                <p class="dp-sub">Off-exchange volume, ranked. The tape shows the spike before the story.</p>
             </div>
-            <div class="dp-update"><span class="dp-label">Latest snapshot</span><p id="dp-asof">Checking data</p></div>
+            <div class="dp-update"><p id="dp-asof">Checking data</p></div>
         </header>
+
+        <section class="dp-trend" id="dp-trend" aria-label="Top mover dark volume trend" hidden>
+            <div class="dp-trend-chart" id="dp-trend-chart" role="img" aria-label="Dark shares trend"></div>
+            <div class="dp-trend-caption"><span id="dp-trend-caption-left">Dark shares, 30 sessions</span><span id="dp-trend-caption-right"></span></div>
+        </section>
 
         <section class="dp-summary" id="dp-summary" aria-label="Snapshot overview" hidden>
             <div><span class="dp-label">Symbols tracked</span><strong id="dp-total">—</strong></div>
