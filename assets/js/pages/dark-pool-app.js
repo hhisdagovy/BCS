@@ -16,6 +16,11 @@ import {
   filterEntries,
   historyEntries,
   historyBodyHTML,
+  attachHistory,
+  historyDates,
+  dateEntries,
+  dateBodyHTML,
+  formatDateLabel,
   fmtCompact,
   fmtSigned,
   escapeHTML,
@@ -33,6 +38,10 @@ const state = {
   cap: 'all',
   direction: 'all',
   query: '',
+  historyLoaded: false,
+  historyLoading: false,
+  historyError: false,
+  selectedDate: '',
 };
 
 const COLUMNS = [
@@ -88,12 +97,95 @@ function renderBody() {
   renderHead();
 }
 
-function renderHistory() {
+function renderRecap() {
   const rows = historyEntries(state.entries);
   el('dp-weekly-body').innerHTML = historyBodyHTML(rows);
   el('dp-weekly-card').hidden = !rows.length;
   el('dp-weekly-note').hidden = !!rows.length;
   el('dp-weekly-count').textContent = rows.length + ' symbols · Ranked by total shares';
+}
+
+function renderDateView() {
+  const rows = dateEntries(state.entries, state.selectedDate, state);
+  el('dp-date-body').innerHTML = dateBodyHTML(rows);
+  el('dp-date-card').hidden = !rows.length;
+  el('dp-date-empty').hidden = !!rows.length;
+  el('dp-date-count').textContent = rows.length
+    ? rows.length + ' symbols · ' + formatDateLabel(state.selectedDate)
+    : 'No activity recorded for ' + formatDateLabel(state.selectedDate);
+  el('dp-date-clear').hidden = false;
+}
+
+function renderWeekly() {
+  if (state.historyError) {
+    el('dp-weekly-card').hidden = true;
+    el('dp-date-card').hidden = true;
+    el('dp-date-empty').hidden = true;
+    el('dp-weekly-note').hidden = false;
+    el('dp-weekly-note').querySelector('h2').textContent = 'History could not be loaded.';
+    el('dp-weekly-note').querySelector('p').textContent = 'The history file could not be loaded. Try the tab again shortly.';
+    el('dp-weekly-count').textContent = 'History unavailable';
+    return;
+  }
+  if (state.historyLoading) {
+    el('dp-weekly-card').hidden = true;
+    el('dp-date-card').hidden = true;
+    el('dp-date-empty').hidden = true;
+    el('dp-weekly-note').hidden = true;
+    el('dp-weekly-count').textContent = 'Loading history';
+    return;
+  }
+  if (!state.historyLoaded) return;
+  if (state.selectedDate) {
+    el('dp-weekly-card').hidden = true;
+    el('dp-weekly-note').hidden = true;
+    renderDateView();
+  } else {
+    el('dp-date-card').hidden = true;
+    el('dp-date-empty').hidden = true;
+    el('dp-date-clear').hidden = true;
+    el('dp-date-count').textContent = '';
+    renderRecap();
+  }
+}
+
+async function loadHistory() {
+  if (state.historyLoaded || state.historyLoading) return;
+  state.historyLoading = true;
+  renderWeekly();
+  try {
+    const res = await fetch(FLASK_BASE + '/api/darkpool/sweep-history', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const payload = await res.json();
+    state.entries = attachHistory(state.entries, payload);
+    const dates = historyDates(state.entries);
+    const input = el('dp-history-date');
+    if (dates.length) {
+      input.min = dates[0];
+      input.max = dates[dates.length - 1];
+    }
+    input.disabled = false;
+    state.historyLoaded = true;
+  } catch (err) {
+    console.error('[DarkPool] history load failed', err);
+    state.historyError = true;
+  } finally {
+    state.historyLoading = false;
+    renderWeekly();
+  }
+}
+
+function wireHistory() {
+  el('dp-history-date').addEventListener('change', function () {
+    state.selectedDate = this.value;
+    renderWeekly();
+  });
+  el('dp-date-clear').addEventListener('click', function () {
+    state.selectedDate = '';
+    el('dp-history-date').value = '';
+    renderWeekly();
+    el('dp-history-date').focus();
+  });
 }
 
 function renderSummary() {
@@ -128,6 +220,7 @@ function selectTab(btn) {
   });
   el('dp-daily-panel').hidden = state.tab !== 'daily';
   el('dp-weekly-panel').hidden = state.tab !== 'weekly';
+  if (state.tab === 'weekly' && state.status === 'ok') loadHistory();
 }
 
 function wireTabs() {
@@ -164,7 +257,7 @@ function wireFilters() {
 async function loadData() {
   setStatus('loading');
   try {
-    const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store' });
+    const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const payload = await res.json();
     const symbols = payload.symbols;
@@ -181,7 +274,7 @@ async function loadData() {
       : 'Estimated from public trade prints. Venue attribution is unavailable.';
     renderSummary();
     setStatus('ok');
-    renderHistory();
+    if (state.tab === 'weekly') loadHistory();
   } catch (err) {
     console.error('[DarkPool] load failed', err);
     el('dp-asof').textContent = 'Snapshot unavailable';
@@ -215,6 +308,7 @@ async function init() {
     wireSorting();
     wireTabs();
     wireFilters();
+    wireHistory();
     await loadData();
   } catch (err) {
     document.documentElement.classList.remove('bcs-auth-pending');

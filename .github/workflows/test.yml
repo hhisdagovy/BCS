@@ -188,6 +188,11 @@ jobs:
           node --test scripts/test-trailing-slash-mirrors.mjs
           node scripts/build-trailing-slash-mirrors.mjs --check
 
+      - name: Test dark pool sweep page
+        run: |
+          node --test scripts/test-darkpool-sweep.mjs
+          python3 scripts/test-build-darkpool-sweep-history.py
+
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then

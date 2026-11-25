@@ -1,0 +1,168 @@
+// Tests for the dark-pool sweep page: bucket filtering, history attach,
+// 5-day recap, and the date picker view. Pure helpers only, no DOM, no
+// network. Fixtures mirror the live sweep payload shape.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  filterEntries,
+  attachHistory,
+  historyEntries,
+  historyDates,
+  dateEntries,
+  dateBodyHTML,
+  formatDateLabel,
+  rowHTML,
+} from '../assets/js/pages/dark-pool-render.js';
+
+const SWEEP_SYMBOLS = {
+  AAPL: { bucket: 'large', price: 354.07, change_pct: 1.43, dark_shares: 17120337, dark_pool_activity_pct: 10.36 },
+  MSFT: { bucket: 'large', price: 496.13, change_pct: 0.74, dark_shares: 7691547, dark_pool_activity_pct: -16.62 },
+  MIDX: { bucket: 'mid', price: 45.0, change_pct: 2.1, dark_shares: 500000, dark_pool_activity_pct: 42.0 },
+  FORM: { bucket: 'small', price: 73.3, change_pct: -10.14, dark_shares: 869722, dark_pool_activity_pct: 115.52 },
+  PAYC: { bucket: 'small', price: 242.86, change_pct: -0.13, dark_shares: 141337, dark_pool_activity_pct: -32.37 },
+  LEGC: { price: 100.0, change_pct: 0.5, market_cap: 15e9, dark_shares: 100000, dark_pool_activity_pct: 5.0 },
+  UNKN: { price: 10.0, change_pct: 0.0, dark_shares: 1000, dark_pool_activity_pct: 1.0 },
+};
+
+function entries() {
+  return Object.keys(SWEEP_SYMBOLS).map((s) => ({ symbol: s, data: SWEEP_SYMBOLS[s] }));
+}
+
+function historyFor(sharesByDate) {
+  return Object.keys(sharesByDate)
+    .sort()
+    .map((date) => ({
+      date,
+      dark_shares: sharesByDate[date],
+      dark_pool_activity_pct: sharesByDate[date] > 1000000 ? 10.0 : -5.0,
+    }));
+}
+
+const HISTORY = {
+  symbols: {
+    AAPL: historyFor({
+      '2026-11-16': 15000000, '2026-11-17': 16000000, '2026-11-18': 14000000,
+      '2026-11-19': 17000000, '2026-11-20': 18000000, '2026-11-23': 17120337,
+    }),
+    MSFT: historyFor({
+      '2026-11-16': 7000000, '2026-11-17': 8000000, '2026-11-18': 6000000,
+      '2026-11-19': 9000000, '2026-11-20': 7500000, '2026-11-23': 7691547,
+    }),
+    FORM: historyFor({
+      '2026-11-18': 800000, '2026-11-19': 900000, '2026-11-20': 850000, '2026-11-23': 869722,
+    }),
+  },
+};
+
+test('cap filter uses the bucket field', () => {
+  const all = entries();
+  assert.deepEqual(
+    filterEntries(all, { cap: 'large' }).map((e) => e.symbol).sort(),
+    ['AAPL', 'LEGC', 'MSFT'],
+  );
+  assert.deepEqual(
+    filterEntries(all, { cap: 'mid' }).map((e) => e.symbol),
+    ['MIDX'],
+  );
+  assert.deepEqual(
+    filterEntries(all, { cap: 'small' }).map((e) => e.symbol).sort(),
+    ['FORM', 'PAYC'],
+  );
+  assert.equal(filterEntries(all, { cap: 'all' }).length, 7);
+});
+
+test('cap filter falls back to market cap when bucket is absent', () => {
+  const legacy = [
+    { symbol: 'BIG', data: { market_cap: 25e9 } },
+    { symbol: 'MED', data: { market_cap: 5e9 } },
+    { symbol: 'SML', data: { market_cap: 1e9 } },
+    { symbol: 'NONE', data: {} },
+  ];
+  assert.deepEqual(filterEntries(legacy, { cap: 'large' }).map((e) => e.symbol), ['BIG']);
+  assert.deepEqual(filterEntries(legacy, { cap: 'mid' }).map((e) => e.symbol), ['MED']);
+  assert.deepEqual(filterEntries(legacy, { cap: 'small' }).map((e) => e.symbol), ['SML']);
+  assert.equal(filterEntries(legacy, { cap: 'all' }).length, 4);
+});
+
+test('unknown capitalization stays in All and never counts as small', () => {
+  const all = entries();
+  assert.ok(!filterEntries(all, { cap: 'small' }).some((e) => e.symbol === 'UNKN'));
+  assert.ok(filterEntries(all, { cap: 'all' }).some((e) => e.symbol === 'UNKN'));
+});
+
+test('attachHistory adds history without mutating the inputs', () => {
+  const all = entries();
+  const attached = attachHistory(all, HISTORY);
+  assert.equal(attached[0].data.history.length, 6);
+  assert.equal(all[0].data.history, undefined);
+  assert.equal(attached.find((e) => e.symbol === 'FORM').data.history.length, 4);
+  assert.deepEqual(attachHistory(all, {}).find((e) => e.symbol === 'AAPL').data.history, []);
+});
+
+test('historyDates returns the sorted unique dates', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  assert.deepEqual(historyDates(attached), [
+    '2026-11-16', '2026-11-17', '2026-11-18',
+    '2026-11-19', '2026-11-20', '2026-11-23',
+  ]);
+});
+
+test('5-day recap keeps the default view and drops short histories', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  const recap = historyEntries(attached);
+  assert.deepEqual(recap.map((r) => r.symbol).sort(), ['AAPL', 'MSFT']);
+  assert.equal(recap.find((r) => r.symbol === 'AAPL').history.length, 5);
+  assert.equal(recap.find((r) => r.symbol === 'AAPL').history[0].date, '2026-11-17');
+});
+
+test('date view ranks the recent date by activity', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  const rows = dateEntries(attached, '2026-11-23', {});
+  assert.deepEqual(rows.map((r) => r.symbol), ['AAPL', 'MSFT', 'FORM']);
+  assert.equal(rows[0].dark_shares, 17120337);
+  assert.equal(rows[0].dark_pool_activity_pct, 10.0);
+});
+
+test('date view works for an older date and leaves out missing symbols', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  const rows = dateEntries(attached, '2026-11-16', {});
+  assert.deepEqual(rows.map((r) => r.symbol), ['AAPL', 'MSFT']);
+});
+
+test('date view respects the cap filter', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  const rows = dateEntries(attached, '2026-11-23', { cap: 'small' });
+  assert.deepEqual(rows.map((r) => r.symbol), ['FORM']);
+});
+
+test('date view is empty for a date with no session', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  assert.deepEqual(dateEntries(attached, '2026-11-22', {}), []);
+  assert.deepEqual(dateEntries(attached, 'not-a-date', {}), []);
+  assert.deepEqual(dateEntries(attached, '', {}), []);
+});
+
+test('date table renders ticker, cap label, shares, and activity', () => {
+  const attached = attachHistory(entries(), HISTORY);
+  const html = dateBodyHTML(dateEntries(attached, '2026-11-23', {}));
+  assert.match(html, /AAPL/);
+  assert.match(html, /Large/);
+  assert.match(html, /Small/);
+  assert.match(html, /17\.1M/);
+  assert.match(html, /\+10\.00%/);
+  const escaped = dateBodyHTML([{ symbol: 'A<B', bucket: 'mid', dark_shares: 1000, dark_pool_activity_pct: 1 }]);
+  assert.match(escaped, /A&lt;B/);
+  assert.doesNotMatch(escaped, /A<B/);
+});
+
+test('rows without a sparkline show the missing marker, never a fake chart', () => {
+  const html = rowHTML('AAPL', SWEEP_SYMBOLS.AAPL);
+  assert.match(html, /dp-missing/);
+  assert.doesNotMatch(html, /<svg/);
+});
+
+test('date labels come from the payload date, never hardcoded', () => {
+  assert.equal(formatDateLabel('2026-11-23'), 'Nov 23, 2026');
+  assert.equal(formatDateLabel('2026-01-05'), 'Jan 5, 2026');
+  assert.equal(formatDateLabel('bogus'), '—');
+});
