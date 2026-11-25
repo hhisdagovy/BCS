@@ -13,6 +13,11 @@ import {
   dateBodyHTML,
   formatDateLabel,
   rowHTML,
+  paginateRows,
+  pageRangeText,
+  pageLabelText,
+  PAGE_SIZES,
+  DEFAULT_PAGE_SIZE,
 } from '../assets/js/pages/dark-pool-render.js';
 
 const SWEEP_SYMBOLS = {
@@ -166,6 +171,76 @@ test('date labels come from the payload date, never hardcoded', () => {
   assert.equal(formatDateLabel('2026-11-23'), 'Nov 23, 2026');
   assert.equal(formatDateLabel('2026-01-05'), 'Jan 5, 2026');
   assert.equal(formatDateLabel('bogus'), '—');
+});
+
+function numberedRows(n) {
+  return Array.from({ length: n }, (_, i) => ({ symbol: 'S' + (i + 1), data: {} }));
+}
+
+test('pagination slices the first page and counts 1,506 rows at the default size', () => {
+  assert.deepEqual(PAGE_SIZES, [25, 50, 100]);
+  assert.equal(DEFAULT_PAGE_SIZE, 50);
+  const info = paginateRows(numberedRows(1506), 1, 50);
+  assert.equal(info.rows.length, 50);
+  assert.equal(info.rows[0].symbol, 'S1');
+  assert.equal(info.rows[49].symbol, 'S50');
+  assert.equal(info.totalPages, 31);
+  assert.equal(info.start, 1);
+  assert.equal(info.end, 50);
+  assert.equal(pageRangeText(info), '1-50 of 1,506 symbols');
+  assert.equal(pageLabelText(info), 'Page 1 of 31');
+});
+
+test('pagination last page is partial and the range text uses thousands separators', () => {
+  const info = paginateRows(numberedRows(1506), 31, 50);
+  assert.equal(info.rows.length, 6);
+  assert.equal(info.rows[0].symbol, 'S1501');
+  assert.equal(info.rows[5].symbol, 'S1506');
+  assert.equal(info.start, 1501);
+  assert.equal(info.end, 1506);
+  assert.equal(pageRangeText(info), '1,501-1,506 of 1,506 symbols');
+  assert.equal(pageLabelText(info), 'Page 31 of 31');
+});
+
+test('pagination page sizes 25 and 100 change the page count', () => {
+  assert.equal(paginateRows(numberedRows(1506), 1, 25).totalPages, 61);
+  assert.equal(paginateRows(numberedRows(1506), 1, 100).totalPages, 16);
+  assert.equal(paginateRows(numberedRows(1506), 1, 100).rows.length, 100);
+});
+
+test('pagination clamps a stale page instead of rendering empty', () => {
+  const rows = numberedRows(503);
+  const clamped = paginateRows(rows, 31, 50);
+  assert.equal(clamped.page, 11);
+  assert.equal(clamped.rows.length, 3);
+  assert.equal(clamped.rows[0].symbol, 'S501');
+  assert.equal(paginateRows(rows, 0, 50).page, 1);
+  assert.equal(paginateRows(rows, -4, 50).page, 1);
+});
+
+test('pagination falls back to the default size for an unknown size', () => {
+  const info = paginateRows(numberedRows(1506), 1, 999);
+  assert.equal(info.totalPages, 31);
+  assert.equal(info.rows.length, 50);
+});
+
+test('pagination on zero rows reports an empty range', () => {
+  const info = paginateRows([], 1, 50);
+  assert.deepEqual(info.rows, []);
+  assert.equal(info.totalPages, 1);
+  assert.equal(info.start, 0);
+  assert.equal(info.end, 0);
+  assert.equal(pageRangeText(info), '0 of 0 symbols');
+  assert.equal(pageLabelText(info), 'Page 1 of 1');
+});
+
+test('filter then page: a cap change lands on page 1 of the filtered set', () => {
+  const all = entries();
+  const large = filterEntries(all, { cap: 'large' });
+  const info = paginateRows(large, 1, 50);
+  assert.equal(info.total, 3);
+  assert.equal(info.totalPages, 1);
+  assert.deepEqual(info.rows.map((e) => e.symbol).sort(), ['AAPL', 'LEGC', 'MSFT']);
 });
 
 test('dashboard section headers match the shared row cell order', () => {

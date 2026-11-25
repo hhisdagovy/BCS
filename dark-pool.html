@@ -71,6 +71,20 @@
                         <tbody id="dp-body"></tbody>
                     </table>
                 </div>
+                <div class="dp-pager" id="dp-pager" hidden>
+                    <label class="dp-page-size">Rows per page
+                        <select id="dp-page-size" aria-label="Rows per page">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <div class="dp-page-controls">
+                        <button type="button" class="dp-page-btn" id="dp-prev-page">Previous</button>
+                        <span class="dp-page-label" id="dp-page-label" role="status">Page 1 of 1</span>
+                        <button type="button" class="dp-page-btn" id="dp-next-page">Next</button>
+                    </div>
+                </div>
                 <div class="dp-table-footer"><span>Daily snapshot · Select a column to sort</span><span>Cap: Large $10B+, Mid $2B-$10B, Small under $2B</span></div>
             </div>
             <div id="dp-weekly-panel" role="tabpanel" aria-labelledby="dp-weekly-tab" hidden>
@@ -86,6 +100,20 @@
                         <thead><tr><th scope="col">Ticker</th><th scope="col">Cap</th><th scope="col" class="dp-num">Off-exchange shares</th><th scope="col" class="dp-num">Activity</th></tr></thead>
                         <tbody id="dp-date-body"></tbody>
                     </table>
+                </div>
+                <div class="dp-pager" id="dp-date-pager" hidden>
+                    <label class="dp-page-size">Rows per page
+                        <select id="dp-date-page-size" aria-label="Rows per page">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <div class="dp-page-controls">
+                        <button type="button" class="dp-page-btn" id="dp-date-prev-page">Previous</button>
+                        <span class="dp-page-label" id="dp-date-page-label" role="status">Page 1 of 1</span>
+                        <button type="button" class="dp-page-btn" id="dp-date-next-page">Next</button>
+                    </div>
                 </div>
                 <div class="dp-note" id="dp-date-empty" role="status" hidden>
                     <strong>No activity recorded for this date.</strong>
