@@ -362,11 +362,10 @@
      * parseable entry and exit prices. */
     function signalOutcome(s) {
         if (!s || !signalIsClosed(s)) return null;
-        var dir = _dirWord(s);
-        var entry = parseFloat(s.price);
         var exit = s.exit_price != null ? parseFloat(s.exit_price) : NaN;
-        if (isNaN(entry) || isNaN(exit) || !entry) return null;
-        var pct = dir === 'put' ? (entry - exit) / entry * 100 : (exit - entry) / entry * 100;
+        if (isNaN(exit)) return null;
+        var pct = directionalPct(s, exit);
+        if (pct == null) return null;
         return {
             pct: pct,
             cls: pct >= 0 ? 'pos' : 'neg',
@@ -424,14 +423,29 @@
         '</div>';
     }
 
-    function buildProgressRow(s, statusMeta) {
+    /* Shared progress flags: which targets hit, whether the stop fired,
+     * whether the trade reached a terminal state. buildProgressRow
+     * (desktop timeline cards) and buildProgressDots (phone dots) read
+     * the same flags, so the two views never disagree. */
+    function progressFlags(s, statusMeta) {
         var statusLower = String(s.status || '').toLowerCase();
         var reason = String(s.exit_reason || '').toLowerCase();
-        var tp1Done = !!s.tp1_at || statusLower.indexOf('tp1') !== -1 || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp1') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1;
-        var tp2Done = !!s.tp2_at || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1;
-        var tp3Done = reason.indexOf('tp3') !== -1 || !!s.tp3_at;
-        var stopDone = statusMeta.dataStatus === 'stopped';
-        var terminalDone = !!s.closed_at || s.exit_price != null || statusMeta.dataStatus === 'closed' || statusMeta.dataStatus === 'stopped' || !!s.exit_reason;
+        return {
+            tp1Done: !!s.tp1_at || statusLower.indexOf('tp1') !== -1 || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp1') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1,
+            tp2Done: !!s.tp2_at || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1,
+            tp3Done: reason.indexOf('tp3') !== -1 || !!s.tp3_at,
+            stopDone: statusMeta.dataStatus === 'stopped',
+            terminalDone: !!s.closed_at || s.exit_price != null || statusMeta.dataStatus === 'closed' || statusMeta.dataStatus === 'stopped' || !!s.exit_reason
+        };
+    }
+
+    function buildProgressRow(s, statusMeta) {
+        var flags = progressFlags(s, statusMeta);
+        var tp1Done = flags.tp1Done;
+        var tp2Done = flags.tp2Done;
+        var tp3Done = flags.tp3Done;
+        var stopDone = flags.stopDone;
+        var terminalDone = flags.terminalDone;
 
         var steps = [{
             label: 'Entry',
@@ -508,6 +522,76 @@
                     '</div>';
                 }).join('') +
             '</div>' +
+        '</div>' + buildProgressDots(s, statusMeta);
+    }
+
+    /* ── Progress dots (phones only, 3A) ───────────────────────────────
+     * The timeline cards above are the desktop view. On phones the same
+     * progress reads as four dots: TP1, TP2, TP3, STOP. A TP dot fills
+     * green when its target hit and stays a hollow outline until then;
+     * the stop dot fills red only when the stop actually fired, so a
+     * TP3 close still shows a hollow red stop. Tapping a dot shows one
+     * detail line under the dots: step, price, time, and the signed
+     * percent vs entry. An unhit dot reads "TP1 · not hit yet" — no
+     * target price is invented for a step that has not happened.
+     * Default selection is the latest reached step, else TP1. */
+    function directionalPct(s, price) {
+        var entry = parseFloat(s.price);
+        var p = parseFloat(price);
+        if (isNaN(entry) || isNaN(p) || !entry) return null;
+        var dir = _dirWord(s);
+        return (dir === 'put' ? (entry - p) : (p - entry)) / entry * 100;
+    }
+
+    function progDotDetail(s, dot) {
+        if (!dot.done) return { base: dot.key + ' · not hit yet', pct: '', pctCls: '' };
+        var parts = formatSignalDateParts(dot.at);
+        var when = parts ? parts.date.replace(/, \d{4}$/, '') + ', ' + parts.time : '';
+        var pct = directionalPct(s, dot.price);
+        return {
+            base: dot.key + ' · ' + fmtMoney(dot.price) + (when ? ' · ' + when : ''),
+            pct: pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%',
+            pctCls: pct == null ? '' : (pct >= 0 ? 'pos' : 'neg')
+        };
+    }
+
+    function progDetailHtml(detail) {
+        var html = escapeHtml(detail.base);
+        if (detail.pct) {
+            html += ' · <span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span>';
+        }
+        return html;
+    }
+
+    function buildProgressDots(s, statusMeta) {
+        var flags = progressFlags(s, statusMeta);
+        var dots = [
+            { key: 'TP1', price: s.tp1_price, at: s.tp1_at, done: flags.tp1Done },
+            { key: 'TP2', price: s.tp2_price, at: s.tp2_at, done: flags.tp2Done },
+            { key: 'TP3', price: s.tp3_price != null ? s.tp3_price : (flags.tp3Done ? s.exit_price : null), at: s.tp3_at || s.closed_at, done: flags.tp3Done },
+            { key: 'STOP', price: flags.stopDone ? s.exit_price : null, at: flags.stopDone ? s.closed_at : null, done: flags.stopDone, stop: true }
+        ];
+        var selected = 0;
+        dots.forEach(function (d, i) { if (d.done) selected = i; });
+        var id = escapeHtml(s.id != null ? String(s.id) : '');
+        return '<div class="sig-progress-dots" data-prog-for="' + id + '">' +
+            '<div class="sig-timeline-label">Progress</div>' +
+            '<div class="sig-progress-dotrow">' +
+                dots.map(function (d, i) {
+                    var detail = progDotDetail(s, d);
+                    var cls = 'sig-prog-dot' + (d.stop ? ' sig-prog-stop' : '') + (d.done ? ' done' : ' pending') + (i === selected ? ' selected' : '');
+                    var aria = detail.base + (detail.pct ? ' ' + detail.pct + ' vs entry' : '');
+                    return '<button type="button" class="' + cls + '" data-prog-dot="' + d.key + '"' +
+                        ' data-prog-detail="' + escapeHtml(detail.base) + '"' +
+                        ' data-prog-pct="' + escapeHtml(detail.pct) + '"' +
+                        ' data-prog-pct-cls="' + detail.pctCls + '"' +
+                        ' aria-label="' + escapeHtml(aria) + '">' +
+                        '<span class="sig-prog-mark"></span>' +
+                        '<span class="sig-prog-label">' + d.key + '</span>' +
+                    '</button>';
+                }).join('') +
+            '</div>' +
+            '<div class="sig-progress-detail" data-prog-detail-line>' + progDetailHtml(progDotDetail(s, dots[selected])) + '</div>' +
         '</div>';
     }
 
@@ -605,9 +689,58 @@
         '</div>';
     }
 
+    /* ── CURRENT price row (open trades, phones) ────────────────────────
+     * The live underlying price in the exit row's slot. Painted from the
+     * same quote tick as the contract value, without re-rendering the
+     * card. Green when the position is in the money in its direction
+     * (CALL: spot above entry; PUT: spot below entry), red otherwise,
+     * with the same faint tint as the exit row. The underlying can read
+     * green while the premium P&L reads red on decay; the row follows
+     * the underlying vs entry, the Contract Value box keeps its own
+     * premium-based color. No quote yet means an em dash, same
+     * unavailable handling as the live Contract Value block. After the
+     * market closes the spot is the last close, so the row just stops
+     * moving. */
+    function _paintCurrentRows() {
+        var rows = document.querySelectorAll('[data-current-for]');
+        if (!rows.length) return;
+        var quotes = window.bcsLiveQuotes || {};
+        Array.prototype.forEach.call(rows, function (row) {
+            var priceEl = row.querySelector('[data-current-price]');
+            var s = _signalById(row.getAttribute('data-current-for'));
+            if (!s || !priceEl) return;
+            var spot = quotes[stockUpper(s.stock)];
+            var entry = Number(s.price);
+            if (spot == null || !isFinite(Number(spot)) || !isFinite(entry) || !entry) {
+                priceEl.textContent = '—';
+                if (row.classList) { row.classList.remove('sig-current-win'); row.classList.remove('sig-current-loss'); }
+                return;
+            }
+            var inMoney = _dirWord(s) === 'put' ? Number(spot) < entry : Number(spot) > entry;
+            priceEl.textContent = fmtMoney(spot);
+            if (row.classList) {
+                row.classList.toggle('sig-current-win', inMoney);
+                row.classList.toggle('sig-current-loss', !inMoney);
+            }
+        });
+    }
+
     function _paintLiveReturns() {
         var blocks = document.querySelectorAll('[data-live-for]');
         if (!blocks.length) return;
+
+        /* Two qty inputs per open card now (header for desktop, row B for
+         * phones). Sync every match up front, so the sync never depends
+         * on the pricing module loading. */
+        var qtyTop = _getQty();
+        Array.prototype.forEach.call(blocks, function (block) {
+            var cardElTop = block.closest ? block.closest('.sig-card') : null;
+            var scope = cardElTop || block;
+            var qtyEls = scope.querySelectorAll ? scope.querySelectorAll('[data-live-qty]') : [];
+            Array.prototype.forEach.call(qtyEls, function (qtyEl) {
+                if (qtyEl && document.activeElement !== qtyEl && String(qtyTop) !== qtyEl.value) qtyEl.value = String(qtyTop);
+            });
+        });
 
         _loadPricing().then(function (pricing) {
             if (!pricing) return;
@@ -621,11 +754,8 @@
                 var totalEl = block.querySelector('[data-live-total]');
                 var noteEl  = block.querySelector('[data-live-note]');
                 var explEl  = block.querySelector('[data-live-explain-text]');
-                /* The qty input lives in the card header now, not inside the
-                 * live block, so sync it from the card. */
-                var cardEl  = block.closest ? block.closest('.sig-card') : null;
-                var qtyEl   = cardEl ? cardEl.querySelector('[data-live-qty]') : block.querySelector('[data-live-qty]');
-                if (qtyEl && document.activeElement !== qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
+                /* Qty sync lives above the pricing load now (two inputs per
+                 * card); nothing to sync here. */
 
                 var s = _signalById(block.getAttribute('data-live-for'));
                 var contract = (s && s.contract) || {};
@@ -747,6 +877,7 @@
         });
 
         document.addEventListener('bcs:quotes', _paintLiveReturns);
+        document.addEventListener('bcs:quotes', _paintCurrentRows);
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -873,9 +1004,42 @@
             '</div>';
         }
 
+        /* CURRENT row, open trades only: the live underlying price in the
+         * exit row's slot, same big-price row. Painted by _paintCurrentRows
+         * from the quote tick, never by a re-render. When the trade closes
+         * the card re-renders with the EXITED row instead; no state
+         * machine, the render already distinguishes open vs closed. */
+        var currentLine = '';
+        if (!isClosed) {
+            currentLine = '<div class="sig-entry-block sig-current-block" data-current-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '">' +
+                '<span class="sig-entry-label">Current</span>' +
+                '<div class="sig-entry-price" data-current-price>—</div>' +
+            '</div>';
+        }
+
+        /* Contracts row B, open trades only: its own full-width row under
+         * the merged dots, above the entry price, label left and a minus /
+         * quantity / plus stepper right. The header input stays for
+         * desktop; phones hide it and show this row instead. Both inputs
+         * share data-live-qty and _paintLiveReturns syncs every match in
+         * the card, so the two never drift apart. */
+        var qtyRow = '';
+        if (!isClosed) {
+            qtyRow = '<div class="sig-qty-row">' +
+                '<span class="sig-qty-row-label">Contracts</span>' +
+                '<span class="sig-qty-stepper">' +
+                    '<button type="button" class="sig-qty-step" data-live-step="-1" aria-label="Fewer contracts">−</button>' +
+                    '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + _getQty() + '" aria-label="Number of contracts">' +
+                    '<button type="button" class="sig-qty-step" data-live-step="1" aria-label="More contracts">+</button>' +
+                '</span>' +
+            '</div>';
+        }
+
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
             buildMergedHead(s, ownIndex, total) +
+
+            qtyRow +
 
             '<div class="sig-featured-split">' +
                 '<div class="sig-timeline-col">' +
@@ -897,6 +1061,7 @@
                         '<span class="sig-entry-label">Entry Price</span>' +
                         '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
                     '</div>' +
+                    currentLine +
                     exitLine +
                     (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                     buildLiveReturnBlock(s) +
@@ -1056,6 +1221,27 @@
                 _updateCarousel(idx);
                 return;
             }
+            /* Progress dots (phones): tapping a dot swaps the detail line
+             * under the dots to that step. No re-render, no carousel move. */
+            var progDot = e.target.closest('[data-prog-dot]');
+            if (progDot) {
+                e.preventDefault();
+                var dotsBlock = progDot.closest('.sig-progress-dots');
+                if (!dotsBlock) return;
+                var allDots = dotsBlock.querySelectorAll('[data-prog-dot]');
+                Array.prototype.forEach.call(allDots, function (d) {
+                    if (d.classList && d.classList.toggle) d.classList.toggle('selected', d === progDot);
+                });
+                var line = dotsBlock.querySelector('[data-prog-detail-line]');
+                if (line) {
+                    line.innerHTML = progDetailHtml({
+                        base: progDot.getAttribute('data-prog-detail') || '',
+                        pct: progDot.getAttribute('data-prog-pct') || '',
+                        pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
+                    });
+                }
+                return;
+            }
             var detailsBtn = e.target.closest('[data-sig-action="details"]');
             if (detailsBtn) {
                 e.preventDefault();
@@ -1165,6 +1351,7 @@
         _wireDetailPanel();
         _wireLiveReturns();
         _paintLiveReturns();
+        _paintCurrentRows();
     }
 
     var _filtersWired = false;
