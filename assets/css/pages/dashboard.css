@@ -4531,7 +4531,7 @@
             margin: 0;
         }
 
-        .sfp-rows { display: flex; flex-direction: column; }
+        .sfp-rows { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 
         .sfp-row {
             display: flex;
@@ -4540,6 +4540,7 @@
             gap: 0.8rem;
             padding: 0.42rem 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            list-style: none;
         }
 
         .sfp-row:last-child { border-bottom: none; }
@@ -4570,124 +4571,112 @@
 
         .sfp-footer-link:hover { color: var(--secondary-gold); }
 
-        /* ─── Sector heat tape (preview strip under Rotation state) ───
-           Diverging ramp with a neutral gray midpoint, same values as the
-           full tape on sector-flow.html. Every row also prints its heat
-           number, so nothing here is encoded by color alone. */
-        .sfp-tape {
-            --sfp-tape-neg-3: #FF6B6B;
-            --sfp-tape-neg-2: #C23A3C;
-            --sfp-tape-neg-1: #7E2126;
-            --sfp-tape-zero:  #232833;
-            --sfp-tape-pos-1: #1E6B41;
-            --sfp-tape-pos-2: #2FA85E;
-            --sfp-tape-pos-3: #4ADE80;
+        /* ─── Sector rotation preview (3A-3B, replaces the heat tape) ───
+           One-line story, dot-plot scale, money-in / money-out groups.
+           The scale gradient runs red (outflow) through a neutral gray
+           midpoint to green (inflow); every dot also appears as a named
+           row with its signed score below, so nothing here is encoded by
+           color alone. */
+        .sfp-rotation {
+            --sfp-scale-neg: #FF6B6B;
+            --sfp-scale-mid: #232833;
+            --sfp-scale-pos: #4ADE80;
             margin-top: 0.9rem;
             padding-top: 0.75rem;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .sfp-tape[hidden] { display: none; }
+        .sfp-rotation[hidden] { display: none; }
 
-        .sfp-tape-head {
+        .sfp-story {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--light-text);
+            margin: 0 0 0.85rem;
+        }
+
+        .sfp-scale { margin-bottom: 0.4rem; }
+
+        /* Dots sit on the gradient bar; the 6px side margin keeps the end
+           dots inside the card instead of hanging half off the bar. */
+        .sfp-scale-track {
+            position: relative;
+            height: 8px;
+            margin: 6px 6px 0;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--sfp-scale-neg), var(--sfp-scale-mid) 50%, var(--sfp-scale-pos));
+        }
+
+        .sfp-dot {
+            position: absolute;
+            top: 50%;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(0, 0, 0, 0.35);
+        }
+
+        .sfp-dot-pos { background: #4ade80; }
+        .sfp-dot-neg { background: #ff6b6b; }
+        .sfp-dot-neutral { background: #8a8f98; }
+
+        .sfp-scale-labels {
             display: flex;
-            align-items: baseline;
             justify-content: space-between;
-            gap: 0.6rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .sfp-tape-title {
-            font-size: 0.62rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+            margin-top: 0.4rem;
+            font-size: 0.66rem;
             color: rgba(255, 255, 255, 0.42);
-        }
-
-        .sfp-tape-meta {
-            font-size: 0.62rem;
-            color: rgba(255, 255, 255, 0.32);
-            white-space: nowrap;
             font-variant-numeric: tabular-nums;
         }
 
-        /* Narrow cards scroll the strip in their own container rather than
-           squeezing the labels to nothing. */
-        .sfp-tape-wrap {
-            overflow-x: auto;
-            overflow-y: clip;
-            -webkit-overflow-scrolling: touch;
+        .sfp-visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
-        /* The renderer sizes the viewBox to the container, so the strip fits
-           without scrolling and its text keeps a fixed pixel size. The floor is
-           a fallback for the case where the card has no measurable width yet. */
-        .sfp-tape-wrap svg {
-            display: block;
-            width: 100%;
-            height: auto;
-            min-width: 260px;
-        }
+        .sfp-group { margin-top: 0.9rem; }
 
-        .sfp-tape-label {
-            font-size: 8.5px;
+        .sfp-group-title {
+            font-size: 0.66rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
-            fill: rgba(255, 255, 255, 0.52);
-        }
-
-        .sfp-tape-value {
-            font-size: 8.5px;
-            font-weight: 700;
-            fill: rgba(255, 255, 255, 0.66);
-        }
-
-        .sfp-tape-value-pos { fill: #4ade80; }
-        .sfp-tape-value-neg { fill: #ff6b6b; }
-
-        .sfp-tape-cell { shape-rendering: crispEdges; }
-        .sfp-tape-neutral { fill: var(--sfp-tape-zero); }
-        .sfp-tape-pos-1 { fill: var(--sfp-tape-pos-1); }
-        .sfp-tape-pos-2 { fill: var(--sfp-tape-pos-2); }
-        .sfp-tape-pos-3 { fill: var(--sfp-tape-pos-3); }
-        .sfp-tape-neg-1 { fill: var(--sfp-tape-neg-1); }
-        .sfp-tape-neg-2 { fill: var(--sfp-tape-neg-2); }
-        .sfp-tape-neg-3 { fill: var(--sfp-tape-neg-3); }
-        .sfp-tape-gap { fill: rgba(255, 255, 255, 0.04); }
-        .sfp-tape-degraded { opacity: 0.55; }
-
-        .sfp-tape-legend {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            margin-top: 0.5rem;
-        }
-
-        .sfp-tape-legend-label {
-            font-size: 0.55rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.28);
+            color: var(--secondary-gold);
+            margin: 0 0 0.25rem;
         }
 
-        .sfp-tape-legend-label:last-child { margin-left: 0.15rem; }
-        .sfp-tape-legend-label:first-child { margin-right: 0.15rem; }
-
-        .sfp-sw {
-            width: 14px;
-            height: 7px;
-            border-radius: 1px;
+        /* Group rows reuse the .sfp-rows/.sfp-row pair; the name reads at
+           full brightness here, the score takes the direction color. */
+        .sfp-group .sfp-label {
+            color: var(--light-text);
+            font-size: 0.8rem;
         }
 
-        .sfp-sw.sfp-tape-neutral { background: var(--sfp-tape-zero); }
-        .sfp-sw.sfp-tape-pos-1 { background: var(--sfp-tape-pos-1); }
-        .sfp-sw.sfp-tape-pos-2 { background: var(--sfp-tape-pos-2); }
-        .sfp-sw.sfp-tape-pos-3 { background: var(--sfp-tape-pos-3); }
-        .sfp-sw.sfp-tape-neg-1 { background: var(--sfp-tape-neg-1); }
-        .sfp-sw.sfp-tape-neg-2 { background: var(--sfp-tape-neg-2); }
-        .sfp-sw.sfp-tape-neg-3 { background: var(--sfp-tape-neg-3); }
+        .sfp-empty {
+            list-style: none;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.45);
+            padding: 0.42rem 0;
+        }
+
+        .sfp-quiet {
+            font-size: 0.76rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.55);
+            margin: 0.9rem 0 0;
+        }
+
+        .sfp-quiet[hidden] { display: none; }
+
+        .sfp-fresh {
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin: 0.85rem 0 0;
+        }
 
 /* Compact daily Unusual Activity preview, alongside the existing mission panels. */
 .dmc-panels { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); align-items: start; }
@@ -4716,7 +4705,7 @@
 .pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
 .pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
 .sector-flow-panel .sfp-body { flex: 0 1 auto; }
-.sector-flow-panel .sfp-tape { margin-top: 0; padding-top: 0; border-top: 0; }
+.sector-flow-panel .sfp-rotation { margin-top: 0; padding-top: 0; border-top: 0; }
 .sector-flow-panel .dmc-panel-footer { margin-top: 0; }
 @media (max-width: 1000px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
