@@ -22,7 +22,10 @@ const state = {
 
 const COLUMNS = [
   { key: 'symbol', label: 'Ticker' },
-  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', numeric: true },
+  // short: the label phones show. 'Unusual Activity' crowded the header
+  // at 390px, so the mobile header swaps to 'Activity' (see renderHead
+  // and the 768px block in dashboard.css). Desktop keeps the full label.
+  { key: 'dark_pool_activity_pct', label: 'Unusual Activity', short: 'Activity', numeric: true },
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
@@ -50,7 +53,10 @@ function renderHead() {
     if (c.sortable === false) cls.push('dp-nosort');
     if (active) cls.push('dp-sorted');
     if (c.numeric) cls.push('dp-num');
-    return '<th class="' + cls.join(' ') + '"' + sortable + '>' + c.label + arrow + '</th>';
+    const label = c.short
+      ? '<span class="dp-th-full">' + c.label + '</span><span class="dp-th-short">' + c.short + '</span>'
+      : c.label;
+    return '<th class="' + cls.join(' ') + '"' + sortable + '>' + label + arrow + '</th>';
   }).join('');
 }
 

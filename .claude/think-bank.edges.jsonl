@@ -1031,3 +1031,4 @@
 {"from": "vm-stub-delegation-fidelity", "to": "moved-control-queries-follow-the-control", "rel": "supports"}
 {"from": "preview-copy-via-base-tarball-plus-delta", "to": "requested-preview-lifetime-outlives-turn", "rel": "supports"}
 {"from": "preview-copy-via-base-tarball-plus-delta", "to": "branch-isolation-posture", "rel": "supports"}
+{"from": "hidden-mobile-header-needs-short-labels-not-no-labels", "to": "mobile-rows-need-shared-explicit-tracks", "rel": "supports"}

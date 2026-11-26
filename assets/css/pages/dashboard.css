@@ -253,6 +253,9 @@
          * the largest |activity| on display, with a hard edge marker at
          * the fill boundary. The fill lives on the row via --dp-fill, set
          * at render time by tableBodyHTML({ fill: true }). */
+        /* Short header labels never show above 768px; desktop keeps the
+         * full labels. The 768px block swaps them in. */
+        .dash-darkpool .dp-th-short { display: none; }
         #dash-darkpool .dp-table { border-collapse: separate; border-spacing: 0 6px; }
         #dash-darkpool .dp-table td { border-bottom: 0; }
         #dash-darkpool .dp-table tr.dp-fill-row { border-radius: 8px; }
@@ -1746,11 +1749,22 @@
                 padding: 0 1rem 1.5rem;
             }
 
-            /* 1C-1: the column-header row goes away on phones. The cramped
-             * Unusual Activity / Price headers were the reason for this
-             * redesign. Sorting stays on desktop; phones keep the default
+            /* 1C-1 labels: the column-header row is back on phones, but
+             * with short labels only. The original row crowded because it
+             * used the long 'Unusual Activity' label; the header swaps to
+             * 'Activity' here, so TICKER / ACTIVITY / PRICE / DAY % fit
+             * at 390px. Sorting stays on desktop; phones keep the default
              * activity-desc ranking. */
-            #dash-darkpool thead { display: none; }
+            #dash-darkpool thead th {
+                font-size: 0.6rem;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: rgba(255,255,255,0.4);
+                padding: 0 0 0.35rem;
+            }
+            #dash-darkpool .dp-th-full { display: none; }
+            #dash-darkpool .dp-th-short { display: inline; }
 
             .ddp-asof {
                 font-size: 0.68rem;
