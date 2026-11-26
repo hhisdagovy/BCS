@@ -3057,6 +3057,12 @@
             background: var(--primary-gold);
         }
 
+        /* Merged mobile card (Option 2, C1): the trade itself is the card
+         * header on phones. Hidden on desktop; the 768px block turns it on. */
+        .sig-merged-head,
+        .sig-merged-dots,
+        .sig-merged-foot { display: none; }
+
         /* ── Single-channel plan restrictions ── */
         .stock-row.row-locked {
             opacity: 0.38;
@@ -3741,9 +3747,18 @@
                 gap: 0.4rem;
             }
 
-            /* Right-hand stat column (Premium, VWAP, Volume) right-aligns so
+            /* Right-hand stat column (MFI, VWAP, Volume) right-aligns so
              * its numbers sit under the entry price's right edge. */
             .sig-stat-grid .sig-stat-cell.sig-stat-right { text-align: right; }
+
+            /* Stat reorder, phones only: Strike / MFI, Premium / VWAP,
+             * Expiry / Volume. DOM order stays put so desktop is unchanged. */
+            .sig-stat-grid .sig-stat-strike { order: 1; }
+            .sig-stat-grid .sig-stat-mfi { order: 2; }
+            .sig-stat-grid .sig-stat-premium { order: 3; }
+            .sig-stat-grid .sig-stat-vwap { order: 4; }
+            .sig-stat-grid .sig-stat-expiry { order: 5; }
+            .sig-stat-grid .sig-stat-volume { order: 6; }
 
             .sig-live-block { padding: 0.75rem 0.8rem; }
             .sig-live-value { font-size: 1.35rem; }
@@ -3762,55 +3777,130 @@
 
             .sig-live-total { font-size: 1.2rem; }
 
-            /* Mobile: activity panel moves above the featured preview (right
-               under the P&L / Win Rate tiles) and compacts to one row with
-               prev/next arrows that drive the featured carousel. */
+            /* Merged mobile card (Option 2, C1): the activity panel is gone
+             * on phones. Its arrows and View All link live inside the card
+             * now (sig-merged-head / sig-merged-foot); the desktop list is
+             * untouched. The old one-row carousel rules are dead once the
+             * panel hides, so they go with it. */
             .sig-activity-panel {
-                max-height: none;
-                order: -1;
-            }
-
-            .sig-activity-carousel {
-                display: flex;
-                align-items: stretch;
-            }
-
-            .sig-activity-arrow {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                flex: 0 0 2.2rem;
-                border: 0;
-                background: transparent;
-                color: rgba(236, 228, 209, 0.65);
-                font-size: 0.78rem;
-                cursor: pointer;
-                transition: color 0.18s, background 0.18s;
-            }
-
-            .sig-activity-prev,
-            .sig-activity-next { border: 0; }
-
-            .sig-activity-arrow:active {
-                color: var(--primary-gold);
-                background: rgba(255,255,255,0.04);
-            }
-
-            .sig-activity-carousel .sig-activity-list {
-                flex: 1 1 auto;
-                min-width: 0;
-            }
-
-            .sig-activity-list .sig-activity-row {
                 display: none;
             }
 
-            .sig-activity-list .sig-activity-row.active {
-                display: grid;
-                background: transparent;
-                border-left-color: transparent;
-                border-bottom: 0;
+            /* The trade itself is the card header: arrows on the edges,
+             * ticker + direction centered and big, status line under it. */
+            .sig-merged-head {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding-bottom: 0.55rem;
+                border-bottom: 1px solid rgba(255,255,255,0.09);
             }
+
+            .sig-merged-arrow {
+                flex: 0 0 2rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 2rem;
+                border: 0;
+                background: transparent;
+                color: rgba(236, 228, 209, 0.65);
+                font-size: 0.85rem;
+                cursor: pointer;
+            }
+
+            .sig-merged-arrow:active {
+                color: var(--primary-gold);
+            }
+
+            .sig-merged-title {
+                flex: 1 1 auto;
+                min-width: 0;
+                text-align: center;
+            }
+
+            .sig-merged-ticker {
+                font-size: 1.05rem;
+                font-weight: 800;
+                color: rgba(255,255,255,0.95);
+            }
+
+            .sig-merged-title .sig-detail-dir {
+                font-size: 0.85rem;
+                font-weight: 900;
+                margin-left: 0.4rem;
+            }
+
+            .sig-merged-status {
+                display: block;
+                margin-top: 0.15rem;
+                font-size: 0.68rem;
+                color: rgba(255,255,255,0.5);
+            }
+
+            .sig-merged-dots {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                padding: 0.6rem 0 0.1rem;
+            }
+
+            .sig-merged-dots .sig-carousel-dot {
+                width: 5px;
+                height: 5px;
+            }
+
+            .sig-merged-dots .sig-carousel-dot.active {
+                width: 16px;
+            }
+
+            /* The merged header carries the ticker now, so the detail head
+             * keeps only the contracts count (open trades) above the price. */
+            .sig-detail-col .sig-detail-title {
+                display: none;
+            }
+
+            /* View All + position count close the merged card. */
+            .sig-merged-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                margin-top: 1rem;
+                padding-top: 0.9rem;
+                border-top: 1px solid rgba(255,255,255,0.09);
+            }
+
+            .sig-merged-link {
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: var(--secondary-gold);
+                text-decoration: none;
+            }
+
+            .sig-merged-count {
+                font-size: 0.68rem;
+                color: rgba(255,255,255,0.5);
+                white-space: nowrap;
+            }
+
+            /* Exit row, C1: price and label take the outcome color and the
+             * row carries the faintest tint. Phones only; desktop keeps the
+             * white exit price it has today. */
+            .sig-exit-block.sig-exit-win,
+            .sig-exit-block.sig-exit-loss {
+                margin: 0 -0.6rem;
+                padding: 0.5rem 0.6rem;
+                border-radius: 8px;
+            }
+
+            .sig-exit-block.sig-exit-win { background: rgba(74,222,128,0.04); }
+            .sig-exit-block.sig-exit-loss { background: rgba(248,113,113,0.04); }
+            .sig-exit-block.sig-exit-win .sig-entry-price,
+            .sig-exit-block.sig-exit-win .sig-entry-label { color: #4ade80; }
+            .sig-exit-block.sig-exit-loss .sig-entry-price,
+            .sig-exit-block.sig-exit-loss .sig-entry-label { color: #f87171; }
 
             .sig-bottom-controls {
                 align-items: stretch;
@@ -3858,24 +3948,6 @@
             .sig-stat-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
-
-            .sig-activity-row {
-                grid-template-columns: 3rem 2.7rem minmax(0, 1fr);
-                align-items: center;
-                gap: 0.35rem;
-                padding: 0.65rem 0.55rem;
-            }
-
-            .sig-activity-ticker { width: 3rem; font-size: 0.68rem; }
-            .sig-activity-dir {
-                font-family: Arial, Helvetica, sans-serif;
-                font-size: 0.64rem;
-                letter-spacing: 0.025em;
-                text-transform: uppercase;
-            }
-            .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; justify-self: end; gap: 0.3rem; white-space: nowrap; }
-            .sig-activity-side .sig-status-badge { width: 100%; display: inline-flex; justify-content: center; text-align: center; font-size: 0.56rem; padding: 0.18rem 0.38rem; }
-            .sig-activity-side .sig-time { font-size: 0.56rem; }
 
             /* Keep the active card in flow so the controls below never get
              * covered while the carousel swaps cards or recalculates height. */
