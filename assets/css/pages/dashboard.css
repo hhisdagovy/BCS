@@ -2697,14 +2697,38 @@
         }
 
         /* ── Featured card split: timeline left, detail right ── */
-        .sig-featured-split {
+        /* One column now: the timeline cards are gone, so the detail
+         * column is the card. DOM order is head, prices, stats, live
+         * value, dots; on phones that reads entry, exit, stats, Progress,
+         * story. On desktop the grid lifts the dots up beside the prices
+         * (column 2, row 2) instead of leaving them at the bottom. */
+        .sig-detail-col {
+            min-width: 0;
             display: grid;
-            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
-            gap: 1.25rem;
+            grid-template-columns: minmax(0, 1fr) auto;
+            row-gap: 0.75rem;
         }
 
-        .sig-timeline-col {
+        .sig-detail-col .sig-detail-head { grid-column: 1 / -1; grid-row: 1; }
+        .sig-detail-col .sig-price-row { grid-column: 1; grid-row: 2; }
+        .sig-detail-col .sig-stat-grid { grid-column: 1 / -1; grid-row: 3; }
+        .sig-detail-col .sig-live-block { grid-column: 1 / -1; grid-row: 4; }
+
+        /* The dots ride in the top-right, next to the entry/exit prices,
+         * with the divider the timeline column used to carry. */
+        .sig-detail-col .sig-progress-dots {
+            grid-column: 2;
+            grid-row: 2;
+            border-left: 1px solid rgba(255,255,255,0.09);
+            padding-left: 1.25rem;
+        }
+
+        /* Entry, CURRENT, and exit stack in the left of the prices row. */
+        .sig-price-col {
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
         }
 
         .sig-timeline-label {
@@ -2714,65 +2738,6 @@
             text-transform: uppercase;
             color: rgba(255,255,255,0.38);
             margin-bottom: 0.6rem;
-        }
-
-        .sig-timeline-card {
-            padding: 0.6rem 0.75rem;
-            margin-bottom: 0.5rem;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.07);
-        }
-
-        .sig-timeline-card-top {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-
-        .sig-timeline-card-label {
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: rgba(255,255,255,0.85);
-            letter-spacing: 0;
-        }
-
-        .sig-timeline-card-value {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.92);
-            white-space: nowrap;
-        }
-
-        .sig-timeline-card-date {
-            margin-top: 0.25rem;
-            font-size: 0.64rem;
-            color: rgba(255,255,255,0.42);
-        }
-
-        /* The latest done milestone reads as the current one; the closed
-         * card is tinted green. Pending milestones stay muted. */
-        .sig-timeline-card.current {
-            border-color: rgba(179, 161, 125, 0.35);
-        }
-
-        .sig-timeline-card.done.closed {
-            background: rgba(74,222,128,0.07);
-            border-color: rgba(74,222,128,0.25);
-        }
-
-        .sig-timeline-card.pending .sig-timeline-card-label {
-            color: rgba(255,255,255,0.36);
-        }
-
-        .sig-detail-col {
-            min-width: 0;
-            padding-left: 1.25rem;
-            border-left: 1px solid rgba(255,255,255,0.09);
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
         }
 
         .sig-detail-head {
@@ -3183,11 +3148,11 @@
         .sig-merged-dots,
         .sig-merged-foot { display: none; }
 
-        /* Contracts row B, progress dots 3A, CURRENT row: phone-only
-         * pieces of the merged mobile card. Hidden on desktop; the
-         * 768px block turns them on. */
+        /* Contracts row B and the CURRENT row: phone-only pieces of the
+         * merged mobile card. Hidden on desktop; the 768px block turns
+         * them on. The progress dots are no longer in this group: they
+         * show on desktop too, top-right next to the prices. */
         .sig-qty-row,
-        .sig-progress-dots,
         .sig-current-block { display: none; }
 
         /* Contracts row B: label left, stepper right. */
@@ -3934,16 +3899,12 @@
                 min-height: 450px;
             }
 
-            .sig-featured-split {
-                grid-template-columns: 1fr;
-                gap: 0.9rem;
-            }
-
-            /* Detail first on phones: price and stats up top, timeline below. */
+            /* One column on phones: the detail column stacks head, prices,
+             * stats, live value, dots, in DOM order. */
             .sig-detail-col {
-                order: -1;
-                padding-left: 0;
-                border-left: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
             }
 
             /* Compact the card so most of the signal data sits in one screen.
@@ -4091,10 +4052,14 @@
             .sig-detail-col .sig-qty-head { display: none; }
             .sig-qty-row { display: flex; }
 
-            /* Progress dots 3A: the timeline cards hide on phones, the
-             * dots show in their place. Desktop keeps the cards. */
-            .sig-timeline { display: none; }
-            .sig-progress-dots { display: block; }
+            /* Progress dots: below the stat grid on phones, in DOM order,
+             * with no desktop divider. Same specificity as the desktop
+             * rule, so the reset wins inside this block. */
+            .sig-detail-col .sig-progress-dots {
+                display: block;
+                border-left: 0;
+                padding-left: 0;
+            }
 
             /* View All + position count close the merged card. */
             .sig-merged-foot {
@@ -4416,14 +4381,6 @@
 
         .sig-command-center .sig-featured-card {
             padding: 0.9rem;
-        }
-
-        .sig-command-center .sig-featured-split {
-            gap: 0.65rem;
-        }
-
-        .sig-command-center .sig-timeline-card {
-            padding: 0.58rem 0.65rem;
         }
 
         .sig-command-center .sig-entry-price {
@@ -4786,4 +4743,9 @@
     .sig-command-center .sig-activity-panel { align-self: stretch; height: auto; }
     .sig-command-center .sig-activity-list { flex: 1 1 auto; }
     .sig-command-center .sig-activity-row { flex: 1 0 auto; }
+    /* Auto-fit spread: 9 rows still fall short of the card, so the
+     * remaining space distributes as even gaps instead of stretching
+     * the rows themselves. */
+    .sig-command-center .sig-activity-list.sig-activity-spread { justify-content: space-evenly; }
+    .sig-command-center .sig-activity-list.sig-activity-spread .sig-activity-row { flex: 0 0 auto; }
 }

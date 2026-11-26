@@ -48,6 +48,11 @@
     var _carouselSignals      = [];     // current filtered set rendered in command center
     var _carouselClickWired   = false;  // ensure click handler is attached only once
 
+    /* ── Activity auto-fit state (desktop) ── */
+    var _activityShown = 5;      // rows rendered in the panel; 5 base, up to 9
+    var _autofitQueued = false;  // an autofit rAF is already scheduled
+    var _autofitBusy   = false;  // an autofit measurement is in progress
+
     /* ── Refresh label state ── */
     var _lastFetchTs       = null;
     var _refreshLabelTimer = null;
@@ -162,10 +167,6 @@
                 timeZone: 'America/New_York'
             })
         };
-    }
-
-    function hasOwn(obj, key) {
-        return Object.prototype.hasOwnProperty.call(obj || {}, key);
     }
 
     function compactSearchText(value) {
@@ -432,9 +433,8 @@
     }
 
     /* Shared progress flags: which targets hit, whether the stop fired,
-     * whether the trade reached a terminal state. buildProgressRow
-     * (desktop timeline cards) and buildProgressDots (phone dots) read
-     * the same flags, so the two views never disagree. */
+     * whether the trade reached a terminal state. buildProgressDots reads
+     * these flags, so the dots never disagree with the story. */
     function progressFlags(s, statusMeta) {
         var statusLower = String(s.status || '').toLowerCase();
         var reason = String(s.exit_reason || '').toLowerCase();
@@ -447,102 +447,16 @@
         };
     }
 
-    function buildProgressRow(s, statusMeta) {
-        var flags = progressFlags(s, statusMeta);
-        var tp1Done = flags.tp1Done;
-        var tp2Done = flags.tp2Done;
-        var tp3Done = flags.tp3Done;
-        var stopDone = flags.stopDone;
-        var terminalDone = flags.terminalDone;
-
-        var steps = [{
-            label: 'Entry',
-            value: fmtMoney(s.price),
-            valueLabel: 'Entry',
-            dateParts: formatSignalDateParts(s.timestamp),
-            cls: 'done entry',
-            done: true
-        }];
-
-        if (hasOwn(s, 'tp1_at') || hasOwn(s, 'tp1_price') || tp1Done) {
-            steps.push({
-                label: 'TP1',
-                value: fmtMoney(s.tp1_price),
-                valueLabel: 'Price',
-                dateParts: tp1Done ? formatSignalDateParts(s.tp1_at) : null,
-                cls: tp1Done ? 'done tp1' : 'pending tp1',
-                done: tp1Done
-            });
-        }
-
-        if (hasOwn(s, 'tp2_at') || hasOwn(s, 'tp2_price') || tp2Done) {
-            steps.push({
-                label: 'TP2',
-                value: fmtMoney(s.tp2_price),
-                valueLabel: 'Price',
-                dateParts: tp2Done ? formatSignalDateParts(s.tp2_at) : null,
-                cls: tp2Done ? 'done tp2' : 'pending tp2',
-                done: tp2Done
-            });
-        }
-
-        if (hasOwn(s, 'tp3_at') || hasOwn(s, 'tp3_price') || tp3Done) {
-            steps.push({
-                label: 'TP3',
-                value: fmtMoney(s.tp3_price != null ? s.tp3_price : (tp3Done ? s.exit_price : null)),
-                valueLabel: 'Price',
-                dateParts: tp3Done ? formatSignalDateParts(s.tp3_at || s.closed_at) : null,
-                cls: tp3Done ? 'done tp3' : 'pending tp3',
-                done: tp3Done
-            });
-        }
-
-        if (hasOwn(s, 'stop_price') || hasOwn(s, 'stop') || stopDone || terminalDone) {
-            var terminalLabel = statusMeta.dataStatus === 'stopped' ? 'Stop' : 'Closed';
-            steps.push({
-                label: terminalDone ? terminalLabel : 'Stop',
-                value: fmtMoney(terminalDone ? s.exit_price : (s.stop_price != null ? s.stop_price : s.stop)),
-                valueLabel: terminalDone ? 'Exit' : 'Stop',
-                dateParts: terminalDone ? formatSignalDateParts(s.closed_at) : null,
-                cls: terminalDone ? 'done ' + (statusMeta.dataStatus === 'stopped' ? 'stop' : 'closed') : 'pending stop',
-                done: terminalDone
-            });
-        }
-
-        var latestDoneIndex = -1;
-        steps.forEach(function (step, index) {
-            if (step.done) latestDoneIndex = index;
-        });
-        if (latestDoneIndex >= 0) {
-            steps[latestDoneIndex].cls += ' current';
-        }
-
-        return '<div class="sig-timeline">' +
-            '<div class="sig-timeline-label">Progress</div>' +
-            '<div class="sig-timeline-cards">' +
-                steps.map(function (step) {
-                    return '<div class="sig-timeline-card ' + step.cls + '">' +
-                        '<div class="sig-timeline-card-top">' +
-                            '<span class="sig-timeline-card-label">' + escapeHtml(step.label) + '</span>' +
-                            (step.value ? '<span class="sig-timeline-card-value">' + escapeHtml(step.value) + '</span>' : '') +
-                        '</div>' +
-                        (step.dateParts ? '<div class="sig-timeline-card-date">' + escapeHtml(step.dateParts.date) + ', ' + escapeHtml(step.dateParts.time) + '</div>' : '') +
-                    '</div>';
-                }).join('') +
-            '</div>' +
-        '</div>' + buildProgressDots(s, statusMeta);
-    }
-
-    /* ── Progress dots (phones only, 3A) ───────────────────────────────
-     * The timeline cards above are the desktop view. On phones the same
-     * progress reads as four dots: TP1, TP2, TP3, STOP. A TP dot fills
-     * green when its target hit and stays a hollow outline until then;
-     * the stop dot fills red only when the stop actually fired, so a
-     * TP3 close still shows a hollow red stop. Tapping a dot shows one
-     * detail line under the dots: step, price, time, and the signed
-     * percent vs entry. An unhit dot reads "TP1 · not hit yet" — no
-     * target price is invented for a step that has not happened.
-     * Default selection is the latest reached step, else TP1. */
+    /* ── Progress dots ────────────────────────────────────────────────
+     * Four dots: TP1, TP2, TP3, STOP. A TP dot fills green when its
+     * target hit and stays a hollow outline until then; the stop dot
+     * fills red only when the stop actually fired, so a TP3 close still
+     * shows a hollow red stop. Tapping a dot shows one detail line under
+     * the dots: step, price, time, and the signed percent vs entry. An
+     * unhit dot reads "TP1 · not hit yet", no target price is invented
+     * for a step that has not happened. Default selection is the latest
+     * reached step, else TP1. On desktop the dots sit top-right next to
+     * the entry/exit prices; on phones they sit below the stat grid. */
     function directionalPct(s, price) {
         var entry = parseFloat(s.price);
         var p = parseFloat(price);
@@ -1223,6 +1137,9 @@
         document.addEventListener('bcs:quotes', _paintLiveReturns);
         document.addEventListener('bcs:quotes', _paintCurrentRows);
         document.addEventListener('bcs:quotes', _paintSparkTails);
+        /* A quote repaint can change the live block's height, so the
+         * panel re-balances on the same tick. */
+        document.addEventListener('bcs:quotes', _scheduleAutofit);
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -1386,16 +1303,18 @@
 
             qtyRow +
 
-            '<div class="sig-featured-split">' +
-                '<div class="sig-timeline-col">' +
-                    buildProgressRow(s, statusMeta) +
-                '</div>' +
-                '<div class="sig-detail-col">' +
-                    '<div class="sig-detail-head">' +
-                        '<div class="sig-detail-title">' +
-                            '<span class="sig-detail-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
-                            '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
-                        '</div>' +
+            /* One column now: the timeline cards are gone, so there is no
+             * tall left column for the right side to fall short of. DOM
+             * order is head, prices, stats, live value, dots; on phones
+             * that reads entry, exit, stats, Progress, story. On desktop
+             * the grid lifts the dots up beside the prices (see the
+             * detail-col grid rules in dashboard.css). */
+            '<div class="sig-detail-col">' +
+                '<div class="sig-detail-head">' +
+                    '<div class="sig-detail-title">' +
+                        '<span class="sig-detail-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
+                        '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
+                    '</div>' +
                         (isClosed ? '' :
                             '<div class="sig-qty-head">' +
                                 '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + _getQty() + '" aria-label="Number of contracts">' +
@@ -1413,9 +1332,9 @@
                         '</div>' +
                         '<div class="sig-spark" data-spark-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-spark-state=""></div>' +
                     '</div>' +
-                    (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
-                    buildLiveReturnBlock(s) +
-                '</div>' +
+                (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
+                buildLiveReturnBlock(s) +
+                buildProgressDots(s, statusMeta) +
             '</div>' +
 
             (storyHtml(story) ? '<div class="sig-story">' +
@@ -1464,13 +1383,12 @@
 
         var activityList = document.getElementById('sig-activity-list');
         if (activityList) {
-            activityList.querySelectorAll('.sig-activity-row').forEach(function (row) {
-                row.classList.toggle('active', parseInt(row.dataset.idx, 10) === index);
-            });
+            _markActivityRow(index);
         }
 
         _syncCommandFeaturedHeight();
         _loadActiveSpark();
+        _scheduleAutofit();
     }
 
     function _syncCommandFeaturedHeight() {
@@ -1637,15 +1555,108 @@
         '</button>';
     }
 
+    /* Base list is the 5 most recent signals. The desktop auto-fit adds
+     * rows from the already-fetched feed when the detail card is taller;
+     * it never renders fewer than 5 (when 5 exist) or more than 9. */
     function _renderActivityList(signals) {
         var list = document.getElementById('sig-activity-list');
         if (!list) return;
-        var recent = (signals || []).slice(0, 9);
-        if (!recent.length) {
+        var all = signals || [];
+        _activityShown = Math.max(0, Math.min(5, all.length));
+        if (list.classList) list.classList.remove('sig-activity-spread');
+        if (!all.length) {
             list.innerHTML = '<p class="sig-activity-empty">No recent signals.</p>';
             return;
         }
-        list.innerHTML = recent.map(buildActivityRow).join('');
+        list.innerHTML = all.slice(0, _activityShown).map(buildActivityRow).join('');
+    }
+
+    /* Marks the row for the selected trade; no-ops when that trade has no
+     * row on screen (the list shows 5 of 9 by default). Shared by the
+     * carousel step and the auto-fit re-render. */
+    function _markActivityRow(index) {
+        var list = document.getElementById('sig-activity-list');
+        if (!list) return;
+        list.querySelectorAll('.sig-activity-row').forEach(function (row) {
+            row.classList.toggle('active', parseInt(row.dataset.idx, 10) === index);
+        });
+    }
+
+    /* ── Activity auto-fit (desktop) ────────────────────────────────────
+     * The panel stretches to the card height by the grid, so its
+     * offsetHeight never reveals its natural height. Park it at
+     * flex-start for one measurement inside the same rAF (nothing paints
+     * in between), read the natural height and the natural row height
+     * while it is parked, then decide in one pass: add rows from the
+     * already-fetched feed until the heights match (cap 9), and spread
+     * the rows evenly when 9 still fall short. One add-rows pass and one
+     * spread decision per run, so it cannot oscillate. Mobile never runs
+     * it: the panel is hidden there. */
+    function _isDesktopViewport() {
+        try {
+            if (window.matchMedia) return window.matchMedia('(min-width: 769px)').matches;
+            if (typeof window.innerWidth === 'number') return window.innerWidth > 768;
+        } catch (_) { /* fall through to the desktop default */ }
+        return true;
+    }
+
+    function _scheduleAutofit() {
+        if (_autofitQueued) return;
+        _autofitQueued = true;
+        var raf = (typeof window !== 'undefined' && window.requestAnimationFrame) || function (fn) { return setTimeout(fn, 0); };
+        raf(function () {
+            _autofitQueued = false;
+            _autofitActivity();
+        });
+    }
+
+    function _setActivitySpread(list, on) {
+        if (!list || !list.classList) return;
+        list.classList.toggle('sig-activity-spread', !!on);
+    }
+
+    function _autofitActivity() {
+        if (!_isDesktopViewport() || _autofitBusy) return;
+        var panel = document.querySelector('.sig-activity-panel');
+        var list = document.getElementById('sig-activity-list');
+        var container = document.getElementById('latest-signals-list');
+        if (!panel || !list || !container) return;
+        var card = container.querySelector('.sig-card.active');
+        if (!card) return;
+        var cardH = card.offsetHeight;
+        if (!cardH) return;
+        _autofitBusy = true;
+        try {
+            var prevAlign = panel.style ? panel.style.alignSelf : undefined;
+            if (panel.style) panel.style.alignSelf = 'flex-start';
+            var naturalH = panel.offsetHeight;
+            var firstRow = list.querySelector('.sig-activity-row');
+            var rowH = firstRow ? firstRow.offsetHeight : 0;
+            if (panel.style) panel.style.alignSelf = prevAlign || '';
+            if (!naturalH || !rowH) return;
+            if (naturalH >= cardH) {
+                _setActivitySpread(list, false);
+                return;
+            }
+            var total = _carouselSignals.length;
+            var add = Math.min(total - _activityShown, Math.ceil((cardH - naturalH) / rowH));
+            if (add > 0) {
+                _activityShown += add;
+                list.innerHTML = _carouselSignals.slice(0, _activityShown).map(buildActivityRow).join('');
+                _markActivityRow(_carouselIndex);
+                naturalH += add * rowH;
+            }
+            _setActivitySpread(list, naturalH < cardH && _activityShown >= total);
+        } finally {
+            _autofitBusy = false;
+        }
+    }
+
+    var _autofitResizeWired = false;
+    function _wireAutofitResize() {
+        if (_autofitResizeWired) return;
+        _autofitResizeWired = true;
+        window.addEventListener('resize', _scheduleAutofit);
     }
 
     function _wireActivityList() {
@@ -1669,7 +1680,10 @@
         panel.dataset.arrowsWired = '1';
         panel.querySelectorAll('.sig-activity-arrow').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                var rows = document.querySelectorAll('#sig-activity-list .sig-activity-row').length;
+                /* Step through the signals, not the rendered rows: the
+                 * panel shows 5 of 9 by default, so the row count would
+                 * strand trades 6 through 9. */
+                var rows = _carouselSignals.length || document.querySelectorAll('#sig-activity-list .sig-activity-row').length;
                 if (!rows) return;
                 var delta = btn.classList.contains('sig-activity-prev') ? -1 : 1;
                 _closeDetailPanel();
@@ -1702,6 +1716,7 @@
         _wireActivityArrows();
         _wireDetailPanel();
         _wireLiveReturns();
+        _wireAutofitResize();
         _paintLiveReturns();
         _paintCurrentRows();
     }
