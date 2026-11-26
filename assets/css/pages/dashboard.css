@@ -237,6 +237,54 @@
             white-space: nowrap;
         }
 
+        .ddp-view-all {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--secondary-gold, #E2CFB5);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .ddp-view-all:hover { text-decoration: underline; }
+
+        /* 1C-1 fill rows (dashboard section only; the full dark-pool page
+         * calls tableBodyHTML without fill and is untouched). Each row is a
+         * rounded card that fills left to right by |activity| relative to
+         * the largest |activity| on display, with a hard edge marker at
+         * the fill boundary. The fill lives on the row via --dp-fill, set
+         * at render time by tableBodyHTML({ fill: true }). */
+        #dash-darkpool .dp-table { border-collapse: separate; border-spacing: 0 6px; }
+        #dash-darkpool .dp-table td { border-bottom: 0; }
+        #dash-darkpool .dp-table tr.dp-fill-row { border-radius: 8px; }
+        #dash-darkpool .dp-table tr.dp-fill-up {
+            background: linear-gradient(90deg,
+                rgba(74,222,128,0.14) 0%,
+                rgba(74,222,128,0.14) max(calc(var(--dp-fill) - 2px), 0%),
+                rgba(74,222,128,0.55) max(calc(var(--dp-fill) - 2px), 0%),
+                rgba(74,222,128,0.55) var(--dp-fill),
+                transparent var(--dp-fill));
+        }
+        #dash-darkpool .dp-table tr.dp-fill-down {
+            background: linear-gradient(90deg,
+                rgba(248,113,113,0.14) 0%,
+                rgba(248,113,113,0.14) max(calc(var(--dp-fill) - 2px), 0%),
+                rgba(248,113,113,0.55) max(calc(var(--dp-fill) - 2px), 0%),
+                rgba(248,113,113,0.55) var(--dp-fill),
+                transparent var(--dp-fill));
+        }
+        #dash-darkpool .dp-table tr.dp-fill-up .dp-act span {
+            background: none;
+            padding: 0;
+            color: #4ade80;
+            font-weight: 800;
+        }
+        #dash-darkpool .dp-table tr.dp-fill-down .dp-act span {
+            background: none;
+            padding: 0;
+            color: #f87171;
+            font-weight: 800;
+        }
+
         /* ─── Mission panels ─── */
         .dmc-panels-outer {
             padding: 0 2rem 1.75rem;
@@ -1698,6 +1746,12 @@
                 padding: 0 1rem 1.5rem;
             }
 
+            /* 1C-1: the column-header row goes away on phones. The cramped
+             * Unusual Activity / Price headers were the reason for this
+             * redesign. Sorting stays on desktop; phones keep the default
+             * activity-desc ranking. */
+            #dash-darkpool thead { display: none; }
+
             .ddp-asof {
                 font-size: 0.68rem;
                 white-space: normal;
@@ -1732,8 +1786,8 @@
             .dash-darkpool .dp-table { min-width: 0; table-layout: fixed; font-size: 0.68rem; }
             .dash-darkpool .dp-table th,
             .dash-darkpool .dp-table td { padding: 0.62rem 0.35rem; }
-            .dash-darkpool .dp-table th:nth-child(n+6),
-            .dash-darkpool .dp-table td:nth-child(n+6) { display: none; }
+            .dash-darkpool .dp-table th:nth-child(n+5),
+            .dash-darkpool .dp-table td:nth-child(n+5) { display: none; }
             .dash-darkpool .dp-table th:nth-child(1) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(2) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(3) { width: 24%; }

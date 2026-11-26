@@ -149,10 +149,10 @@ export function sortEntries(entries, key, dir) {
   });
 }
 
-export function rowHTML(symbol, d) {
+export function rowHTML(symbol, d, rowAttrs) {
   d = d || {};
   return (
-    "<tr>" +
+    "<tr" + (rowAttrs || "") + ">" +
     '<td class="dp-ticker">' + escapeHTML(symbol) + "</td>" +
     '<td class="dp-num dp-act"><span>' + fmtSigned(d.dark_pool_activity_pct, 2, "%") + '</span></td>' +
     '<td class="dp-num">' + fmtPrice(d.price) + "</td>" +
@@ -164,10 +164,38 @@ export function rowHTML(symbol, d) {
   );
 }
 
-export function tableBodyHTML(entries) {
+// Largest |activity| among entries, sign-blind. 0 when nothing is finite.
+export function maxAbsActivity(entries) {
+  let max = 0;
+  (entries || []).forEach(function (e) {
+    const v = e && e.data ? Number(e.data.dark_pool_activity_pct) : NaN;
+    if (Number.isFinite(v)) max = Math.max(max, Math.abs(v));
+  });
+  return max;
+}
+
+// Fill width for one row: |activity| as a percentage of the largest
+// |activity| on display, 0 to 100 with one decimal. Null, missing, or
+// a zero max never fills, never a fake bar.
+export function fillPct(value, maxAbs) {
+  const v = Number(value);
+  const m = Number(maxAbs);
+  if (!Number.isFinite(v) || !Number.isFinite(m) || m <= 0) return 0;
+  return Math.min(100, Math.round((Math.abs(v) / m) * 1000) / 10);
+}
+
+export function tableBodyHTML(entries, opts) {
+  const fill = !!(opts && opts.fill);
+  const maxAbs = fill ? maxAbsActivity(entries) : 0;
   return entries
     .map(function (e) {
-      return rowHTML(e.symbol, e.data);
+      if (!fill) return rowHTML(e.symbol, e.data);
+      const act = e.data ? e.data.dark_pool_activity_pct : null;
+      const pct = fillPct(act, maxAbs);
+      if (pct <= 0) return rowHTML(e.symbol, e.data);
+      const tone = Number(act) > 0 ? "up" : "down";
+      return rowHTML(e.symbol, e.data,
+        ' class="dp-fill-row dp-fill-' + tone + '" style="--dp-fill:' + pct + '%"');
     })
     .join("");
 }
