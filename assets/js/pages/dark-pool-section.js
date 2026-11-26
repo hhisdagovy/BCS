@@ -60,7 +60,7 @@ function renderBody() {
   const universe = sortEntries(state.entries, 'dark_pool_activity_pct', 'desc')
     .slice(0, TOP_N);
   const rows = sortEntries(universe, state.sortKey, state.sortDir);
-  el('ddp-body').innerHTML = tableBodyHTML(rows);
+  el('ddp-body').innerHTML = tableBodyHTML(rows, { fill: true });
   renderHead();
 }
 

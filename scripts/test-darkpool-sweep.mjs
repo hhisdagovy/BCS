@@ -13,6 +13,9 @@ import {
   dateBodyHTML,
   formatDateLabel,
   rowHTML,
+  tableBodyHTML,
+  maxAbsActivity,
+  fillPct,
   paginateRows,
   pageRangeText,
   pageLabelText,
@@ -322,4 +325,85 @@ test('dark-pool page carries the chart band markup and the new sub copy', () => 
   }
   assert.match(html, /Off-exchange volume, ranked\. The tape shows the spike before the story\./);
   assert.doesNotMatch(html, /Track off-exchange volume across the market\./);
+});
+
+// 1C-1 fill rows (dashboard section only): tonight's real top 10, Nov 25.
+const TOP10_1C1 = [
+  ['NVDA', 22.19, 155.38, -5.86], ['CRM', 18.37, 193.26, 4.21],
+  ['SPCX', 9.89, 125.81, -5.65], ['SPY', 2.77, 718.78, -0.49],
+  ['NFLX', -1.90, 58.87, 1.33], ['AVGO', -3.53, 301.08, -3.98],
+  ['JPM', -3.58, 317.10, 0.14], ['QQQ', -5.65, 638.10, -1.99],
+  ['TSM', -7.09, 349.20, -3.96], ['AMD', -9.52, 413.27, -8.86],
+].map(([symbol, activity, price, change]) => ({
+  symbol,
+  data: { dark_pool_activity_pct: activity, price, change_pct: change },
+}));
+
+test('fill width is |activity| relative to the largest on display', () => {
+  assert.equal(maxAbsActivity(TOP10_1C1), 22.19);
+  assert.equal(fillPct(22.19, 22.19), 100);
+  assert.equal(fillPct(18.37, 22.19), 82.8);
+  assert.equal(fillPct(9.89, 22.19), 44.6);
+  assert.equal(fillPct(2.77, 22.19), 12.5);
+  assert.equal(fillPct(-9.52, 22.19), 42.9);
+  assert.equal(fillPct(-1.90, 22.19), 8.6);
+  assert.equal(fillPct(null, 22.19), 0);
+  assert.equal(fillPct(5, 0), 0);
+  assert.equal(fillPct(0, 22.19), 0);
+  assert.equal(maxAbsActivity([]), 0);
+  assert.equal(maxAbsActivity([{ symbol: 'X', data: {} }]), 0);
+  assert.equal(maxAbsActivity([{ symbol: 'N', data: { dark_pool_activity_pct: -32.37 } }]), 32.37);
+});
+
+test('fill rows carry the tone class and the --dp-fill width, max row full', () => {
+  const html = tableBodyHTML(TOP10_1C1, { fill: true });
+  const rows = html.split(/(?=<tr)/).filter(Boolean);
+  assert.equal(rows.length, 10);
+  const rowFor = (sym) => rows.find((r) => r.includes('>' + sym + '<'));
+  assert.match(rowFor('NVDA'), /dp-fill-row dp-fill-up/);
+  assert.match(rowFor('NVDA'), /--dp-fill:100%/);
+  assert.match(rowFor('AMD'), /dp-fill-row dp-fill-down/);
+  assert.match(rowFor('AMD'), /--dp-fill:42\.9%/);
+  assert.match(rowFor('SPY'), /--dp-fill:12\.5%/);
+  assert.match(rowFor('CRM'), /--dp-fill:82\.8%/);
+  assert.match(rowFor('NFLX'), /dp-fill-row dp-fill-down/);
+  assert.match(rowFor('NFLX'), /--dp-fill:8\.6%/);
+});
+
+test('a null activity never fills, and the plain table is untouched', () => {
+  const nullRow = tableBodyHTML(
+    [{ symbol: 'X', data: { dark_pool_activity_pct: null, price: 1 } }], { fill: true });
+  assert.doesNotMatch(nullRow, /dp-fill/);
+  assert.doesNotMatch(nullRow, /--dp-fill/);
+  const plain = tableBodyHTML(TOP10_1C1);
+  assert.doesNotMatch(plain, /dp-fill/);
+  assert.doesNotMatch(plain, /--dp-fill/);
+  assert.equal((plain.match(/<tr/g) || []).length, 10);
+});
+
+test('dashboard section wires the fill in and keeps the shared order', () => {
+  const sectionSrc = readFileSync(
+    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
+  );
+  assert.match(sectionSrc, /tableBodyHTML\(rows, \{ fill: true \}\)/);
+});
+
+test('fill CSS: header gone on phones, edge marker and sign colors present', () => {
+  const css = readFileSync(
+    new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8',
+  );
+  const theadRule = '#dash-darkpool thead { display: none; }';
+  const ruleAt = css.indexOf(theadRule);
+  assert.ok(ruleAt !== -1, 'thead hidden rule present');
+  const mediaAt = css.lastIndexOf('@media', ruleAt);
+  assert.ok(mediaAt !== -1 && css.slice(mediaAt, ruleAt).includes('768px'), 'thead rule sits inside the 768px block');
+  assert.ok(css.includes('rgba(74,222,128,0.14)'), 'up wash present');
+  assert.ok(css.includes('rgba(248,113,113,0.14)'), 'down wash present');
+  assert.ok(css.includes('rgba(74,222,128,0.55)'), 'up edge marker present');
+  assert.ok(css.includes('rgba(248,113,113,0.55)'), 'down edge marker present');
+  assert.ok(css.includes('tr.dp-fill-up .dp-act span'), 'up activity color rule present');
+  assert.ok(css.includes('tr.dp-fill-down .dp-act span'), 'down activity color rule present');
+  assert.ok(css.includes('.dash-darkpool .dp-table th:nth-child(n+5)'), 'Change column hidden on phones');
+  const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+  assert.match(html, /<a class="ddp-view-all" href="dark-pool\.html">View all →<\/a>/);
 });
