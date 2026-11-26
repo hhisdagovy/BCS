@@ -1124,3 +1124,5 @@
 {"from":"remove-shared-radial-glow-at-source","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-11-26","updated":"2026-11-26"}
 {"from":"audit-page-specific-gradient-layers-after-global-removal","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-11-26","updated":"2026-11-26"}
 {"from":"match-dashboard-header-capitalization","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-11-26","updated":"2026-11-26"}
+{"from":"preview-beacon-lives-on-vps","to":"preview-copy-via-base-tarball-plus-delta","rel":"complements"}
+{"from":"preview-beacon-lives-on-vps","to":"lan-member-preview-needs-render-proof","rel":"supports"}
