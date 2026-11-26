@@ -388,15 +388,36 @@ test('dashboard section wires the fill in and keeps the shared order', () => {
   assert.match(sectionSrc, /tableBodyHTML\(rows, \{ fill: true \}\)/);
 });
 
-test('fill CSS: header gone on phones, edge marker and sign colors present', () => {
+test('mobile header labels are the four short strings, in row order', () => {
+  const sectionSrc = readFileSync(
+    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
+  );
+  const block = sectionSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
+  assert.ok(block, 'section COLUMNS block found');
+  // The four columns visible at 390px (columns 5+ hide at 768px) take the
+  // short label when one exists, else the full label.
+  const cols = [...block[1].matchAll(/\{ key: '([^']+)', label: '([^']+)'(?:, short: '([^']+)')?/g)]
+    .map((m) => ({ key: m[1], label: m[2], short: m[3] || null }));
+  const mobile = cols.slice(0, 4).map((c) => c.short || c.label);
+  assert.deepEqual(mobile, ['Ticker', 'Activity', 'Price', 'Day %']);
+  assert.ok(cols[1].label === 'Unusual Activity', 'desktop keeps the full label');
+  assert.match(sectionSrc, /dp-th-full/, 'renderHead emits the full-label span');
+  assert.match(sectionSrc, /dp-th-short/, 'renderHead emits the short-label span');
+});
+
+test('fill CSS: compact header on phones, edge marker and sign colors present', () => {
   const css = readFileSync(
     new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8',
   );
-  const theadRule = '#dash-darkpool thead { display: none; }';
-  const ruleAt = css.indexOf(theadRule);
-  assert.ok(ruleAt !== -1, 'thead hidden rule present');
-  const mediaAt = css.lastIndexOf('@media', ruleAt);
-  assert.ok(mediaAt !== -1 && css.slice(mediaAt, ruleAt).includes('768px'), 'thead rule sits inside the 768px block');
+  // The header is back on phones with short labels; it must NOT be hidden.
+  assert.ok(!css.includes('#dash-darkpool thead { display: none; }'), 'thead no longer hidden on phones');
+  const shortRule = '#dash-darkpool .dp-th-short { display: inline; }';
+  const shortAt = css.indexOf(shortRule);
+  assert.ok(shortAt !== -1, 'short labels shown on phones');
+  const mediaAt = css.lastIndexOf('@media', shortAt);
+  assert.ok(mediaAt !== -1 && css.slice(mediaAt, shortAt).includes('768px'), 'short-label rule sits inside the 768px block');
+  assert.ok(css.includes('.dash-darkpool .dp-th-short { display: none; }'), 'short labels hidden above 768px');
+  assert.ok(css.includes('#dash-darkpool .dp-th-full { display: none; }'), 'full labels hidden on phones');
   assert.ok(css.includes('rgba(74,222,128,0.14)'), 'up wash present');
   assert.ok(css.includes('rgba(248,113,113,0.14)'), 'down wash present');
   assert.ok(css.includes('rgba(74,222,128,0.55)'), 'up edge marker present');
