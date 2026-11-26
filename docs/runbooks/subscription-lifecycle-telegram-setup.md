@@ -22,7 +22,7 @@ kicks them from every Telegram channel automatically.
 
 ### 2. Telegram bot
 - [ ] Create a bot via @BotFather, get the token and the bot username
-- [ ] Add the bot as an **administrator with "Ban users" permission** to all 6 channels
+- [ ] Add the bot as an **administrator with "Ban users" permission** to all 9 live channels (SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL)
 - [ ] Get each channel's numeric chat id (e.g. `-1001234567890`) — forward a channel
       post to @userinfobot or use getChat
 - [ ] (Optional, for join-request auto-approval) set each channel's invite link to

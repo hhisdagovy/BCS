@@ -293,6 +293,10 @@
         .plan-ticker-icon.aapl { background: rgba(179,179,179,0.12); color: #b3b3b3; }
         .plan-ticker-icon.nvda { background: rgba(143,219,47,0.12);  color: #8fdb2f; }
         .plan-ticker-icon.amzn { background: rgba(255,170,51,0.12);  color: #ffaa33; }
+        .plan-ticker-icon.crm  { background: rgba(1,118,211,0.12);   color: #0176d3; }
+        .plan-ticker-icon.spcx { background: rgba(167,139,250,0.12); color: #a78bfa; }
+        .plan-ticker-icon.msft { background: rgba(0,164,239,0.12);   color: #00a4ef; }
+        .plan-ticker-icon.googl { background: rgba(251,188,4,0.12);  color: #fbbc04; }
         .plan-ticker-icon.other { background: rgba(201,176,55,0.12); color: var(--primary-gold); }
 
         .plan-info { flex: 0 0 auto; min-width: 56px; }

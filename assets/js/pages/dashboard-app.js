@@ -1,7 +1,7 @@
 // Live Ticker Bar
     import { FINNHUB_API } from '/assets/js/config.js';
     (function () {
-        const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B'];
+        const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B', 'CRM', 'SPCX'];
 
         async function fetchQuotes() {
             const results = await Promise.all(
@@ -371,7 +371,7 @@
         }
 
         function applyChannelAvailability(signalsMap) {
-            const tickers = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+            const tickers = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
             let activeCount = 0;
             tickers.forEach((t) => {
                 const on = !signalsMap || typeof signalsMap !== 'object' || signalsMap[t] !== false;

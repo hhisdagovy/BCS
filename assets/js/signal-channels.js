@@ -1,5 +1,5 @@
 /**
- * Signal Channels card carousel v2 — live sparklines, tight 6-up grid, single TG handle.
+ * Signal Channels card carousel v2, live sparklines, tight 10-up grid, single TG handle.
  * Sparklines use Twelve Data (Finnhub candle is not on our plan).
  */
 import { TWELVE_DATA_API } from './config.js';
@@ -7,14 +7,18 @@ import { TWELVE_DATA_API } from './config.js';
 (function (global) {
     'use strict';
 
-    var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+    var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
     var ICON_HTML = {
         SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><i class="fas fa-chart-bar"></i></div>',
         TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><i class="fas fa-bolt"></i></div>',
         META: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>',
         AAPL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>',
         NVDA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><i class="fas fa-microchip"></i></div>',
-        AMZN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>'
+        AMZN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>',
+        CRM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);color:#0176d3;"><i class="fab fa-salesforce"></i></div>',
+        SPCX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);color:#a78bfa;"><i class="fas fa-chart-line"></i></div>',
+        MSFT: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);color:#00a4ef;"><i class="fab fa-microsoft"></i></div>',
+        GOOGL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);color:#fbbc04;"><i class="fab fa-google"></i></div>'
     };
     var NAMES = {
         SPY: 'S&P 500 ETF Trust',
@@ -22,7 +26,11 @@ import { TWELVE_DATA_API } from './config.js';
         META: 'Meta Platforms',
         AAPL: 'Apple Inc.',
         NVDA: 'NVIDIA Corporation',
-        AMZN: 'Amazon.com, Inc.'
+        AMZN: 'Amazon.com, Inc.',
+        CRM: 'Salesforce, Inc.',
+        SPCX: 'S&P 500 ETF',
+        MSFT: 'Microsoft Corporation',
+        GOOGL: 'Alphabet Inc.'
     };
 
     var sparkCache = {};
@@ -338,7 +346,15 @@ import { TWELVE_DATA_API } from './config.js';
     function selectChannel(row, panel) {
         if (!row || row.classList.contains('row-locked')) return;
         var guideBtn = panel.querySelector('#sc2-guide-btn');
-        if (guideBtn) guideBtn.dataset.ticker = row.dataset.ticker;
+        if (guideBtn) {
+            guideBtn.dataset.ticker = row.dataset.ticker;
+            /* Guides exist for the original six only, so the button hides on
+               channels with no guides instead of opening nothing. */
+            var hasGuides = typeof global.channelHasGuides === 'function'
+                ? global.channelHasGuides(row.dataset.ticker)
+                : true;
+            guideBtn.style.display = hasGuides ? '' : 'none';
+        }
         if (panel.classList.contains('sc2-grid-mode')) {
             row.classList.toggle('expanded');
             return;

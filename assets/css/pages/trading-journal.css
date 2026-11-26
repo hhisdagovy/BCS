@@ -868,6 +868,10 @@
         .trade-ticker-icon.aapl  { background: rgba(179,179,179,0.12); color: #b3b3b3; }
         .trade-ticker-icon.nvda  { background: rgba(143,219,47,0.12);  color: #8fdb2f; }
         .trade-ticker-icon.amzn  { background: rgba(255,170,51,0.12);  color: #ffaa33; }
+        .trade-ticker-icon.crm   { background: rgba(1,118,211,0.12);   color: #0176d3; }
+        .trade-ticker-icon.spcx  { background: rgba(167,139,250,0.12); color: #a78bfa; }
+        .trade-ticker-icon.msft  { background: rgba(0,164,239,0.12);   color: #00a4ef; }
+        .trade-ticker-icon.googl { background: rgba(251,188,4,0.12);   color: #fbbc04; }
         .trade-ticker-icon.other { background: rgba(179,161,125,0.1);  color: var(--gray-text); }
 
         .trade-info { flex: 1; min-width: 0; }

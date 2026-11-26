@@ -13,7 +13,8 @@
 
         const TICKER_COLORS = {
             SPY: 'spy', TSLA: 'tsla', META: 'meta',
-            AAPL: 'aapl', NVDA: 'nvda', AMZN: 'amzn'
+            AAPL: 'aapl', NVDA: 'nvda', AMZN: 'amzn',
+            CRM: 'crm', SPCX: 'spcx', MSFT: 'msft', GOOGL: 'googl'
         };
 
         document.addEventListener('DOMContentLoaded', function () {

@@ -37,7 +37,11 @@
         META: { bg: 'rgba(91,158,255,0.12)',  color: '#5b9eff' },
         AAPL: { bg: 'rgba(216,216,216,0.14)', color: '#d8d8d8' },
         NVDA: { bg: 'rgba(118,185,0,0.12)',   color: '#76b900' },
-        AMZN: { bg: 'rgba(255,153,0,0.12)',   color: '#ff9900' }
+        AMZN: { bg: 'rgba(255,153,0,0.12)',   color: '#ff9900' },
+        CRM:  { bg: 'rgba(1,118,211,0.12)',   color: '#0176d3' },
+        SPCX: { bg: 'rgba(167,139,250,0.12)', color: '#a78bfa' },
+        MSFT: { bg: 'rgba(0,164,239,0.12)',   color: '#00a4ef' },
+        GOOGL:{ bg: 'rgba(251,188,4,0.12)',   color: '#fbbc04' }
     };
     var DEFAULT_STYLE = { bg: 'rgba(201,176,55,0.1)', color: '#c9b037' };
 
