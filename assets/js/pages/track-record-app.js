@@ -281,7 +281,7 @@
            Computed from the already-loaded closed-signal rows (no extra query).
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
-        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
         function tickerProfitFactor(rows) {
             const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
             const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);

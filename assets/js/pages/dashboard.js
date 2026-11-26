@@ -65,7 +65,6 @@
         window.openGuideModal = function (ticker) {
             var data   = GUIDES[ticker];
             if (!data) return;
-
             // Badge
             var badge = document.getElementById('guideModalBadge');
             badge.textContent        = ticker;
@@ -91,6 +90,12 @@
             // Show
             document.getElementById('guideModal').classList.add('open');
             document.body.style.overflow = 'hidden';
+        };
+
+        /* Guides exist for the original six only. The channel carousel hides
+           its View Guide button on channels with no guides. */
+        window.channelHasGuides = function (ticker) {
+            return !!GUIDES[ticker];
         };
 
         window.closeGuideModal = function () {
@@ -271,7 +276,7 @@
         }
 
         /* ─── Signal Channels: per-ticker week count, win rate, recent signals ─── */
-        var SC_CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+        var SC_CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
 
         function scParseTs(ts) {
             if (!ts) return null;

@@ -513,6 +513,10 @@ export const TICKER_SECTOR_ETF = {
     AMZN: 'XLY',
     TSLA: 'XLY',
     SPY: BROAD_MARKET_KEY,
+    CRM: 'XLK',
+    MSFT: 'XLK',
+    GOOGL: 'XLC',
+    SPCX: BROAD_MARKET_KEY,
 };
 
 export function tickerSectorEtf(ticker) {

@@ -9,7 +9,11 @@ const TICKER_ACCENT = {
     NVDA: '#86c98e',
     SPY:  '#E2CFB5',
     TSLA: '#e88a8a',
-    QQQ:  '#b9a7e8'
+    QQQ:  '#b9a7e8',
+    CRM:  '#5b8fd8',
+    SPCX: '#b39ddb',
+    MSFT: '#8ecae6',
+    GOOGL:'#e8c96a'
 };
 const GOLD = '#b3a17d';
 

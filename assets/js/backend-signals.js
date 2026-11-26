@@ -2,7 +2,7 @@
 (function () {
     const BACKEND_URL = 'https://api.bluechipsignals.online';
 
-    const TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+    const TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
 
     const STOCK_STYLES = {
         SPY:  { bg: 'rgba(179,161,125,0.15)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' },
@@ -11,6 +11,10 @@
         AAPL: { bg: 'rgba(216,216,216,0.14)',  color: '#d8d8d8', top: 'linear-gradient(90deg,#c8c8c8,#e8e8e8)' },
         NVDA: { bg: 'rgba(118,185,0,0.12)',    color: '#76b900', top: 'linear-gradient(90deg,#76b900,#a3e635)' },
         AMZN: { bg: 'rgba(255,153,0,0.12)',    color: '#ff9900', top: 'linear-gradient(90deg,#ff9900,#fbbf24)' },
+        CRM:  { bg: 'rgba(1,118,211,0.12)',    color: '#0176d3', top: 'linear-gradient(90deg,#0176d3,#5b9eff)' },
+        SPCX: { bg: 'rgba(167,139,250,0.12)',  color: '#a78bfa', top: 'linear-gradient(90deg,#a78bfa,#c4b5fd)' },
+        MSFT: { bg: 'rgba(0,164,239,0.12)',    color: '#00a4ef', top: 'linear-gradient(90deg,#00a4ef,#7dd3fc)' },
+        GOOGL:{ bg: 'rgba(251,188,4,0.12)',    color: '#fbbc04', top: 'linear-gradient(90deg,#fbbc04,#fde68a)' },
     };
 
     const STOCK_SEARCH_ALIASES = {
@@ -20,6 +24,10 @@
         AAPL: ['Apple Inc.'],
         NVDA: ['NVIDIA Corporation', 'NVIDIA Corp.'],
         AMZN: ['Amazon.com, Inc.', 'Amazon.com'],
+        CRM:  ['Salesforce, Inc.', 'Salesforce'],
+        SPCX: ['S&P 500 ETF', 'SPCX S&P 500'],
+        MSFT: ['Microsoft Corporation', 'Microsoft Corp.'],
+        GOOGL:['Alphabet Inc.', 'Alphabet'],
     };
 
     /* ── Module-level state ── */

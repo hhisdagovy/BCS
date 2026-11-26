@@ -19,8 +19,12 @@ const TICKERS = [
     { sym: 'ALL', name: 'All supported tickers' },
     { sym: 'AAPL', name: 'Apple Inc.' },
     { sym: 'AMZN', name: 'Amazon.com, Inc.' },
+    { sym: 'CRM', name: 'Salesforce, Inc.' },
+    { sym: 'GOOGL', name: 'Alphabet Inc.' },
     { sym: 'META', name: 'Meta Platforms' },
+    { sym: 'MSFT', name: 'Microsoft Corporation' },
     { sym: 'NVDA', name: 'NVIDIA Corporation' },
+    { sym: 'SPCX', name: 'S&P 500 ETF' },
     { sym: 'SPY', name: 'S&P 500 ETF Trust' },
     { sym: 'TSLA', name: 'Tesla, Inc.' }
 ];

@@ -53,7 +53,7 @@ try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     const panel = page.locator('.sc2-panel');
     await page.locator('#sc2-weather-status').filter({ hasText: '5 live engines' }).waitFor();
-    check(await panel.locator('.sc2-carousel-track > .stock-row').evaluateAll(rows => rows.map(row => row.dataset.ticker)), ['NVDA', 'AAPL', 'SPY', 'META', 'AMZN', 'TSLA']);
+    check(await panel.locator('.sc2-carousel-track > .stock-row').evaluateAll(rows => rows.map(row => row.dataset.ticker)), ['NVDA', 'AAPL', 'SPY', 'META', 'AMZN', 'TSLA', 'CRM', 'SPCX', 'MSFT', 'GOOGL']);
     check(await panel.locator('[data-ticker="NVDA"] .sc2-card-face [data-weather-r]').innerText(), '+5.00R');
     check(await panel.locator('[data-ticker="SPY"] .sc2-card-face [data-weather-r]').innerText(), '0.00R');
     check(await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-streak]').innerText(), '3 losses in a row');
@@ -104,7 +104,7 @@ try {
         await page.setViewportSize({ width, height: 1000 });
         await panel.scrollIntoViewIfNeeded();
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 6);
+        check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 10);
         const bounds = await panel.locator('.sc2-card-face').first().boundingBox();
         check(bounds.width >= 140, true);
         await panel.screenshot({ path: '/tmp/engine-weather-' + width + '.png' });

@@ -1,0 +1,190 @@
+// Live engines site representation (2026-11-26): CRM, SPCX, MSFT, GOOGL went
+// live. Every hardcoded channel list on the track record and dashboard now
+// carries all ten listed tickers (six original + four new). Pricing and the
+// bundle stay at six channels, and the nav stays at six because no signal
+// pages exist for the four yet. The four show with no trades until their
+// first live closes land; nothing here invents or backfills numbers.
+// No network, no browser. Source assertions plus vm/import checks of the
+// pure modules.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { heroAccent } from '../assets/js/bd-hero.mjs';
+import * as sectorFlow from '../assets/js/pages/sector-flow-core.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+const ORIGINAL_SIX = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+const NEW_FOUR = ['CRM', 'SPCX', 'MSFT', 'GOOGL'];
+const ALL_TEN = [...ORIGINAL_SIX, ...NEW_FOUR];
+const NAMES = {
+    CRM: 'Salesforce, Inc.',
+    SPCX: 'S&P 500 ETF',
+    MSFT: 'Microsoft Corporation',
+    GOOGL: 'Alphabet Inc.'
+};
+
+/* Pull a JS array literal of quoted strings out of source by its anchor. */
+function stringList(src, anchor, label) {
+    const at = src.indexOf(anchor);
+    assert.notEqual(at, -1, label + ': anchor not found: ' + anchor);
+    const open = src.indexOf('[', at);
+    const close = src.indexOf(']', open);
+    assert.notEqual(open, -1, label + ': no [ after anchor');
+    assert.notEqual(close, -1, label + ': no ] after anchor');
+    return src.slice(open + 1, close).split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+}
+
+function assertTen(src, anchor, label) {
+    assert.deepEqual(stringList(src, anchor, label), ALL_TEN, label);
+}
+
+test('signal-channels: CHANNELS, icons, and names carry all ten', () => {
+    const src = read('assets/js/signal-channels.js');
+    assertTen(src, 'var CHANNELS =', 'signal-channels CHANNELS');
+    assert.match(src, /tight 10-up grid/, 'carousel comment says 10-up');
+    for (const sym of NEW_FOUR) {
+        assert.match(src, new RegExp(sym + ": '"), 'ICON_HTML has ' + sym);
+        assert.ok(src.includes(sym + ": '" + NAMES[sym] + "'"), 'NAMES has ' + sym);
+    }
+    assert.match(src, /fa-salesforce/, 'CRM icon is the Salesforce mark');
+    assert.match(src, /fa-microsoft/, 'MSFT icon is the Microsoft mark');
+    assert.match(src, /fa-google/, 'GOOGL icon is the Google mark');
+    assert.match(src, /SPCX: '<div class="stock-ticker-icon"[\s\S]{0,400}fa-chart-line/, 'SPCX icon is the chart mark');
+    for (const sym of ORIGINAL_SIX) assert.ok(src.includes(sym + ': '), 'original ' + sym + ' still present');
+});
+
+test('dashboard.js: SC_CHANNELS carries all ten; guides stay six', () => {
+    const src = read('assets/js/pages/dashboard.js');
+    assertTen(src, 'var SC_CHANNELS =', 'dashboard SC_CHANNELS');
+    assert.match(src, /window\.channelHasGuides = function \(ticker\) \{\s*return !!GUIDES\[ticker\];/, 'channelHasGuides helper exposed');
+    for (const sym of NEW_FOUR) assert.doesNotMatch(src, new RegExp('^\\s*' + sym + ': \\{', 'm'), 'no guide content for ' + sym);
+});
+
+test('dashboard.js: channelHasGuides is true for the six, false for the four', () => {
+    const src = read('assets/js/pages/dashboard.js');
+    const sandbox = {
+        window: {},
+        document: { addEventListener() {}, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
+        setInterval() {}, setTimeout() {}, console
+    };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(src, sandbox);
+    assert.equal(typeof sandbox.window.channelHasGuides, 'function', 'helper is defined');
+    for (const sym of ORIGINAL_SIX) assert.equal(sandbox.window.channelHasGuides(sym), true, sym + ' has guides');
+    for (const sym of NEW_FOUR) assert.equal(sandbox.window.channelHasGuides(sym), false, sym + ' has no guides');
+});
+
+test('signal-channels: View Guide button hides on channels without guides', () => {
+    const src = read('assets/js/signal-channels.js');
+    assert.match(src, /global\.channelHasGuides\(row\.dataset\.ticker\)/, 'selectChannel consults channelHasGuides');
+    assert.match(src, /guideBtn\.style\.display = hasGuides \? '' : 'none'/, 'button hides when no guides');
+});
+
+test('dashboard.html: ten channel rows, four new with name and icon', () => {
+    const src = read('dashboard.html');
+    const rows = [...src.matchAll(/class="stock-row" data-ticker="([A-Z]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(rows, ALL_TEN, 'channel rows in order');
+    for (const sym of NEW_FOUR) {
+        assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
+    }
+    assert.match(src, /data-ticker="CRM"[\s\S]{0,400}fa-salesforce/, 'CRM row has Salesforce icon');
+    assert.match(src, /data-ticker="MSFT"[\s\S]{0,400}fa-microsoft/, 'MSFT row has Microsoft icon');
+    assert.match(src, /data-ticker="GOOGL"[\s\S]{0,400}fa-google/, 'GOOGL row has Google icon');
+});
+
+test('dashboard-app.js: ticker bar and filter pills carry the four', () => {
+    const src = read('assets/js/pages/dashboard-app.js');
+    const bar = stringList(src, 'const TICKERS', 'dashboard ticker bar');
+    assert.equal(bar.length, 12, 'ticker bar is 12 (10 listed + AVGO + BRK.B)');
+    for (const sym of NEW_FOUR) assert.ok(bar.includes(sym), 'ticker bar has ' + sym);
+    assertTen(src, 'const tickers =', 'dashboard filter pills');
+});
+
+test('track-record: per-ticker cards carry all ten', () => {
+    assertTen(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER');
+});
+
+test('signal-history: filter and styles carry all ten', () => {
+    const src = read('assets/js/pages/signal-history-app.js');
+    assertTen(src, 'const ALL_TICKERS =', 'history ALL_TICKERS');
+    for (const sym of NEW_FOUR) assert.match(src, new RegExp(sym + ':\\s*\\{ bg:'), 'history STOCK_STYLES has ' + sym);
+});
+
+test('backend-signals: feed list, styles, and search names carry all ten', () => {
+    const src = read('assets/js/backend-signals.js');
+    assertTen(src, 'const TICKERS =', 'backend TICKERS');
+    for (const sym of NEW_FOUR) {
+        assert.match(src, new RegExp(sym + ':\\s*\\{ bg:.*color:.*top:'), 'STOCK_STYLES has ' + sym);
+        assert.match(src, new RegExp(sym + ":\\s*\\['" + NAMES[sym].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "'"), 'search aliases has ' + sym);
+    }
+});
+
+test('signal-chart: per-ticker styles mirror the feed for all ten', () => {
+    const src = read('assets/js/signal-chart.js');
+    for (const sym of NEW_FOUR) assert.match(src, new RegExp(sym + ':\\s*\\{ bg:.*color:'), 'chart STOCK_STYLES has ' + sym);
+});
+
+test('briefing hero: the four get their own accent, unknown stays gold', () => {
+    assert.equal(heroAccent({ tickers: ['CRM'], slug: 'desk' }), '#5b8fd8', 'CRM accent');
+    assert.equal(heroAccent({ tickers: ['SPCX'], slug: 'desk' }), '#b39ddb', 'SPCX accent');
+    assert.equal(heroAccent({ tickers: ['MSFT'], slug: 'desk' }), '#8ecae6', 'MSFT accent');
+    assert.equal(heroAccent({ tickers: ['GOOGL'], slug: 'desk' }), '#e8c96a', 'GOOGL accent');
+    assert.equal(heroAccent({ tickers: ['GME'], slug: 'desk' }), '#b3a17d', 'unknown ticker falls back to gold');
+});
+
+test('sector flow: the four map to their sector ETFs', () => {
+    assert.equal(sectorFlow.tickerSectorEtf('CRM'), 'XLK', 'CRM is tech');
+    assert.equal(sectorFlow.tickerSectorEtf('MSFT'), 'XLK', 'MSFT is tech');
+    assert.equal(sectorFlow.tickerSectorEtf('GOOGL'), 'XLC', 'GOOGL is communication services');
+    assert.equal(sectorFlow.tickerSectorEtf('SPCX'), sectorFlow.BROAD_MARKET_KEY, 'SPCX is the broad-market lane');
+    assert.equal(sectorFlow.tickerSectorEtf('SPY'), sectorFlow.BROAD_MARKET_KEY, 'SPY still broad-market');
+});
+
+test('dashboard-v2: watchlist carries all ten', () => {
+    const src = read('assets/js/pages/dashboard-v2-app.js');
+    const syms = [...src.matchAll(/\{ sym: '([A-Z]+)', name: '([^']+)' \}/g)];
+    assert.deepEqual(syms.map((m) => m[1]), ['ALL', ...['AAPL', 'AMZN', 'CRM', 'GOOGL', 'META', 'MSFT', 'NVDA', 'SPCX', 'SPY', 'TSLA']], 'v2 tickers');
+    for (const sym of NEW_FOUR) assert.ok(syms.some((m) => m[1] === sym && m[2] === NAMES[sym]), 'v2 name for ' + sym);
+    assert.match(read('dashboard-v2.html'), /<small>10 tickers<\/small>/, 'v2 watchlist label says 10 tickers');
+});
+
+test('planner and journal: ticker colors carry the four', () => {
+    for (const rel of ['assets/js/pages/trade-planner-app.js', 'assets/js/pages/trading-journal-app.js']) {
+        const src = read(rel);
+        for (const sym of NEW_FOUR) assert.match(src, new RegExp(sym + ": '" + sym.toLowerCase() + "'"), rel + ' has ' + sym);
+    }
+    for (const [rel, cls] of [['assets/css/pages/trade-planner.css', 'plan-ticker-icon'], ['assets/css/pages/trading-journal.css', 'trade-ticker-icon']]) {
+        const src = read(rel);
+        for (const sym of NEW_FOUR) assert.match(src, new RegExp('\\.' + cls + '\\.' + sym.toLowerCase() + ' '), rel + ' has .' + sym.toLowerCase());
+    }
+});
+
+test('site copy: coverage lists name all ten', () => {
+    assert.match(read('about.html'), /Scheduled alerts expand across SPY, TSLA, NVDA, META, AMZN, AAPL, CRM, SPCX, MSFT, and GOOGL\./, 'about page lists all ten');
+    for (const rel of ['about/due-diligence.html', 'about/due-diligence/index.html']) {
+        assert.match(read(rel), /for SPY, TSLA, META, NVDA, AAPL, AMZN, CRM, SPCX, MSFT, and GOOGL with contract details/, rel + ' JSON-LD lists all ten');
+    }
+    const admin = read('assets/js/pages/admin-app.js');
+    assert.match(admin, /including SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL\./, 'FAQ intro lists all ten');
+    assert.match(admin, /We currently cover SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL/, 'FAQ coverage answer lists all ten');
+    assert.match(read('docs/runbooks/subscription-lifecycle-telegram-setup.md'), /to all 9 live channels \(SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL\)/, 'runbook lists 9 live channels');
+});
+
+test('guards: pricing, bundle, and nav stay at six', () => {
+    for (const rel of ['pricing.html', 'pricing/index.html']) {
+        assert.match(read(rel), /All 6 signal channels<\/span>: SPY, AAPL, TSLA, META, NVDA &amp; AMZN/, rel + ' still says 6 channels');
+    }
+    const admin = read('assets/js/pages/admin-app.js');
+    assert.match(admin, /name: '6 Live Signal Channels',  desc: 'SPY, AAPL, TSLA, META, NVDA & AMZN with entry & exit signals\.'/, 'admin milestone stays 6 Live Signal Channels');
+    const bundleMatch = admin.match(/const channels = plan === 'bundle'\s*\n?\s*\? \[([^\]]+)\]/);
+    assert.ok(bundleMatch, 'bundle entitlement list found');
+    assert.deepEqual(bundleMatch[1].split(',').map((s) => s.trim().replace(/'/g, '')), ORIGINAL_SIX, 'bundle entitlement stays the six');
+    const manifest = JSON.parse(read('assets/data/nav-manifest.json'));
+    assert.deepEqual([...manifest.stocks.map((s) => s.sym)].sort(), [...ORIGINAL_SIX].sort(), 'nav stocks stay six (no signal pages for the four)');
+});
