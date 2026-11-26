@@ -7,6 +7,13 @@
 // column right-aligns on phones, and the closed exit line is a big-price row
 // mirroring the entry row with no outcome tail.
 //
+// Merged mobile card (Option 2, C1): on phones the activity panel is gone
+// and the card carries its own header, the trade itself with prev/next
+// arrows and a dots row, plus a View All footer with the position count.
+// The exit row takes the outcome color with the faintest tint, and the
+// stat grid lays out Strike / MFI, Premium / VWAP, Expiry / Volume.
+// Desktop renders exactly as before: same DOM order, same activity list.
+//
 // Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
 // a stubbed signals feed. The fixture is the live 2026-11-25 payload from
 // GET /api/signals/latest?limit=9, values copied verbatim (ids shortened).
@@ -88,7 +95,14 @@ class El {
     }
     getAttribute(name) { return this.attributes[name] ?? null; }
     addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
-    closest() { return null; }
+    closest(sel) {
+        let el = this;
+        while (el) {
+            if (matchPart(el, sel)) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
     querySelector(sel) { return queryAll(this, sel)[0] || null; }
     querySelectorAll(sel) { return queryAll(this, sel); }
 }
@@ -318,13 +332,14 @@ test('open AAPL card: contracts count sits above the entry price', () => {
 });
 
 test('mobile: right-hand stat column right-aligns under the entry price', () => {
+    // Right column is MFI, VWAP, Volume now (MFI took Premium's old spot).
     for (const ctx of [openCtx, closedCtx]) {
         const html = ctx.track.querySelector('.sig-card.active').innerHTML;
-        for (const label of ['Premium', 'VWAP', 'Volume']) {
-            assert.match(html, new RegExp(`sig-stat-cell sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is a right-column cell`);
+        for (const label of ['MFI', 'VWAP', 'Volume']) {
+            assert.match(html, new RegExp(`sig-stat-cell[^>]*sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is a right-column cell`);
         }
-        for (const label of ['Strike', 'Expiry', 'MFI']) {
-            assert.doesNotMatch(html, new RegExp(`sig-stat-cell sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is not a right-column cell`);
+        for (const label of ['Strike', 'Premium', 'Expiry']) {
+            assert.doesNotMatch(html, new RegExp(`sig-stat-cell[^>]*sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is not a right-column cell`);
         }
     }
     const ruleAt = cssSrc.indexOf('.sig-stat-grid .sig-stat-cell.sig-stat-right { text-align: right; }');
@@ -333,6 +348,28 @@ test('mobile: right-hand stat column right-aligns under the entry price', () => 
     assert.match(cssSrc.slice(mediaAt, ruleAt), /max-width: 768px/, 'right-align fires at phone widths only');
     // Desktop grid stays 3-up.
     assert.match(cssSrc, /\.sig-stat-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+});
+
+test('mobile: stat grid lays out Strike / MFI, Premium / VWAP, Expiry / Volume', () => {
+    // DOM order stays Strike, Premium, Expiry, VWAP, MFI, Volume, so
+    // desktop renders exactly as before; phones reorder by CSS order.
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.deepEqual(allMatches(html, /sig-stat-cell[^>]*>\s*<span>([A-Za-z]+)<\/span>/g),
+        ['Strike', 'Premium', 'Expiry', 'VWAP', 'MFI', 'Volume']);
+    const orderRules = [
+        ['.sig-stat-strike { order: 1; }', 'Strike first'],
+        ['.sig-stat-mfi { order: 2; }', 'MFI second'],
+        ['.sig-stat-premium { order: 3; }', 'Premium third'],
+        ['.sig-stat-vwap { order: 4; }', 'VWAP fourth'],
+        ['.sig-stat-expiry { order: 5; }', 'Expiry fifth'],
+        ['.sig-stat-volume { order: 6; }', 'Volume sixth'],
+    ];
+    for (const [rule, why] of orderRules) {
+        const at = cssSrc.indexOf(rule);
+        assert.ok(at !== -1, `${why}: ${rule}`);
+        const mediaAt = cssSrc.lastIndexOf('@media', at);
+        assert.match(cssSrc.slice(mediaAt, at), /max-width: 768px/, `${why} fires at phone widths only`);
+    }
 });
 
 test('closed AMZN card: story inside the card with one signed green percent', () => {
@@ -433,4 +470,147 @@ test('source: 9 rows, no story strip, no horizontal stepper left', () => {
     assert.match(htmlSrc, /View All Signals &amp; History/);
     assert.match(htmlSrc, /class="signals-section"/);
     assert.match(htmlSrc, /id="sig-activity-list"/);
+});
+
+// --- Merged mobile card (Option 2, C1) ---
+
+function dispatchClick(doc, target) {
+    const track = doc.getElementById('latest-signals-list');
+    const evt = { target, preventDefault() {}, stopPropagation() {} };
+    for (const fn of (track._listeners.click || [])) fn(evt);
+}
+
+function ruleIn768(rule) {
+    const at = cssSrc.indexOf(rule);
+    assert.ok(at !== -1, `rule exists: ${rule}`);
+    const mediaAt = cssSrc.lastIndexOf('@media', at);
+    assert.match(cssSrc.slice(mediaAt, at), /max-width: 768px/, `fires at phone widths only: ${rule}`);
+}
+
+test('merged card: every card carries its own header, arrows, and dots', () => {
+    const cards = openCtx.track.querySelectorAll('.sig-card');
+    assert.equal(cards.length, 9);
+    assert.equal(allMatches(openCtx.track.innerHTML, /data-sig-merged-nav="-1"/g).length, 9, 'one prev arrow per card');
+    assert.equal(allMatches(openCtx.track.innerHTML, /data-sig-merged-nav="1"/g).length, 9, 'one next arrow per card');
+    cards.forEach((card, i) => {
+        const html = card.innerHTML;
+        assert.match(html, /<div class="sig-merged-head">/, `card ${i} has a merged header`);
+        assert.match(html, /<div class="sig-merged-dots">/, `card ${i} has a dots row`);
+        assert.match(html, /<div class="sig-merged-foot">/, `card ${i} has a merged footer`);
+        const dots = card.querySelectorAll('.sig-merged-dots .sig-carousel-dot');
+        assert.equal(dots.length, 9, `card ${i} shows all 9 dots`);
+        const active = dots.filter((d) => d.classList.contains('active'));
+        assert.equal(active.length, 1, `card ${i} has exactly one active dot`);
+        assert.equal(dots.indexOf(active[0]), i, `card ${i} marks its own dot active`);
+    });
+    // The reference trade: AMZN is 4th in the list, so its card reads 4 of 9.
+    const amzn = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]');
+    const amznHtml = amzn.innerHTML;
+    assert.match(amznHtml, /<span class="sig-merged-ticker">AMZN<\/span>/);
+    assert.match(amznHtml, /<span class="sig-detail-dir put">PUT<\/span>/);
+    assert.match(amznHtml, /<span class="sig-merged-status">Closed · \d+[smhd] ago<\/span>/);
+    assert.match(amznHtml, /<span class="sig-merged-count">4 of 9<\/span>/);
+    const aaplHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
+    assert.match(aaplHtml, /<span class="sig-merged-status">Open · \d+[smhd] ago<\/span>/);
+    assert.match(aaplHtml, /<span class="sig-merged-count">1 of 9<\/span>/);
+});
+
+test('merged card: arrows step through the trades, prev wraps around', () => {
+    const activeId = () => openCtx.track.querySelector('.sig-card.active').getAttribute('data-signal-id');
+    assert.equal(activeId(), 'aapl-open');
+    const next = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="1"]');
+    dispatchClick(openCtx.doc, next);
+    assert.equal(activeId(), 'meta-stop-1');
+    const next2 = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="1"]');
+    dispatchClick(openCtx.doc, next2);
+    assert.equal(activeId(), 'meta-stop-2');
+    const prev = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="-1"]');
+    dispatchClick(openCtx.doc, prev);
+    assert.equal(activeId(), 'meta-stop-1');
+    const prev2 = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="-1"]');
+    dispatchClick(openCtx.doc, prev2);
+    assert.equal(activeId(), 'aapl-open');
+    // Prev from the first trade wraps to the last.
+    const wrap = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="-1"]');
+    dispatchClick(openCtx.doc, wrap);
+    assert.equal(activeId(), 'spy-trail');
+    // And next from the last wraps back to the first.
+    const wrap2 = openCtx.track.querySelector('.sig-card.active [data-sig-merged-nav="1"]');
+    dispatchClick(openCtx.doc, wrap2);
+    assert.equal(activeId(), 'aapl-open');
+});
+
+test('merged card: tapping a dot jumps straight to that trade', () => {
+    const activeId = () => openCtx.track.querySelector('.sig-card.active').getAttribute('data-signal-id');
+    assert.equal(activeId(), 'aapl-open');
+    const amznCard = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]');
+    const dot = amznCard.querySelectorAll('.sig-merged-dots .sig-carousel-dot')[3];
+    dispatchClick(openCtx.doc, dot);
+    assert.equal(activeId(), 'amzn-tp3');
+});
+
+test('merged card: order is header, entry, exit, stats, progress, story, footer', () => {
+    const html = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]').innerHTML;
+    const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
+    // DOM order: merged header first, story and footer after the split.
+    // Inside the split the timeline column precedes the detail column in
+    // the DOM; phones flip them visually with order: -1 on the detail
+    // column, so entry, exit, and stats read before Progress there.
+    assert.ok(at('sig-merged-head') < at('sig-featured-split'), 'header first');
+    assert.ok(at('sig-featured-split') < at('sig-story'), 'split before story');
+    assert.ok(at('sig-story') < at('sig-merged-foot'), 'story before footer');
+    const detailAt = html.indexOf('sig-detail-col');
+    assert.ok(at('sig-entry-price') > detailAt, 'entry lives in the detail column');
+    assert.ok(at('sig-entry-price') < at('sig-exit-block'), 'entry before exit');
+    assert.ok(at('sig-exit-block') < at('sig-stat-grid'), 'exit before stats');
+    const orderAt = cssSrc.indexOf('.sig-detail-col {\n                order: -1;');
+    assert.ok(orderAt !== -1, 'detail column orders first on phones');
+    const mediaAt = cssSrc.lastIndexOf('@media', orderAt);
+    assert.match(cssSrc.slice(mediaAt, orderAt), /max-width: 768px/);
+    assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History/);
+    // Open card: no exit row, contracts count still above the entry price.
+    const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
+    assert.doesNotMatch(openHtml, /sig-exit-block/);
+    assert.ok(openHtml.indexOf('data-live-qty') < openHtml.indexOf('sig-entry-price'), 'qty above entry price');
+});
+
+test('merged card: exit row takes the outcome color, C1 faintest tint, phones only', () => {
+    const winHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(winHtml, /sig-exit-block sig-exit-win/);
+    assert.doesNotMatch(winHtml, /sig-exit-loss/);
+    const lossCard = openCtx.track.querySelector('[data-signal-id="meta-stop-1"]');
+    const lossHtml = lossCard.innerHTML;
+    assert.match(lossHtml, /sig-exit-block sig-exit-loss/);
+    assert.doesNotMatch(lossHtml, /sig-exit-win/);
+    ruleIn768('.sig-exit-block.sig-exit-win { background: rgba(74,222,128,0.04); }');
+    ruleIn768('.sig-exit-block.sig-exit-loss { background: rgba(248,113,113,0.04); }');
+    ruleIn768('.sig-exit-block.sig-exit-win .sig-entry-price,');
+    assert.match(cssSrc, /\.sig-exit-block\.sig-exit-win \.sig-entry-price,\s*\n\s*\.sig-exit-block\.sig-exit-win \.sig-entry-label \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-exit-block\.sig-exit-loss \.sig-entry-price,\s*\n\s*\.sig-exit-block\.sig-exit-loss \.sig-entry-label \{ color: #f87171; \}/);
+    // The entry price itself stays white: no color rule on the plain entry block.
+    assert.doesNotMatch(cssSrc, /\.sig-entry-block \{[^}]*color: #4ade80/s);
+    assert.doesNotMatch(cssSrc, /\.sig-entry-block \{[^}]*color: #f87171/s);
+    // The tail stays off the exit line; the story still carries the percent.
+    assert.doesNotMatch(winHtml, /open 23 hours/);
+    assert.match(winHtml, /<span class="sig-story-pct pos">\+5\.31%<\/span>/);
+});
+
+test('merged card: activity panel is gone on phones, desktop list untouched', () => {
+    // Phones: the whole panel hides; the merged header replaces it.
+    // (Exact text, so the base .sig-activity-panel rule cannot match.)
+    const panelAt = cssSrc.indexOf('.sig-activity-panel {\n                display: none;');
+    assert.ok(panelAt !== -1, 'panel hides at phone widths');
+    const mediaAt = cssSrc.lastIndexOf('@media', panelAt);
+    assert.match(cssSrc.slice(mediaAt, panelAt), /max-width: 768px/);
+    // Desktop: the panel is still a flex column with the 9-row list.
+    assert.match(cssSrc, /\.sig-activity-panel \{[^}]*display: flex;[^}]*flex-direction: column;/s);
+    assert.equal(openCtx.list.querySelectorAll('.sig-activity-row').length, 9);
+    // The merged header, dots, and footer hide on desktop and show on phones.
+    assert.match(cssSrc, /\.sig-merged-head,\s*\.sig-merged-dots,\s*\.sig-merged-foot \{ display: none; \}/);
+    ruleIn768('.sig-merged-head {\n                display: flex;');
+    ruleIn768('.sig-merged-dots {\n                display: flex;');
+    ruleIn768('.sig-merged-foot {\n                display: flex;');
+    // The duplicated detail title hides on phones; the contracts count stays.
+    ruleIn768('.sig-detail-col .sig-detail-title {');
+    assert.match(cssSrc, /\.sig-detail-col \.sig-detail-title \{\s*display: none;\s*\}/);
 });

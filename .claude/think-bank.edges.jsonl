@@ -1027,3 +1027,5 @@
 {"from": "reverify-file-text-before-editing", "to": "receipt-sign-colors-from-value", "relation": "related"}
 {"from": "moved-control-queries-follow-the-control", "to": "remove-refs-in-lockstep", "rel": "complements"}
 {"from": "moved-control-queries-follow-the-control", "to": "mobile-rows-need-shared-explicit-tracks", "rel": "complements"}
+{"from": "vm-stub-delegation-fidelity", "to": "mobile-rows-need-shared-explicit-tracks", "rel": "supports"}
+{"from": "vm-stub-delegation-fidelity", "to": "moved-control-queries-follow-the-control", "rel": "supports"}

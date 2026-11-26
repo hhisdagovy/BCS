@@ -414,10 +414,11 @@
 
     /* One cell of the detail stat grid: small label over a strong value.
      * Returns '' when there is nothing to show, so the grid only renders
-     * cells with real data. */
+     * cells with real data. The label class lets the phone grid reorder
+     * cells by CSS order without touching the DOM order desktop renders. */
     function buildStatCell(label, value, extraClass) {
         if (value == null || value === '' || value === '-') return '';
-        return '<div class="sig-stat-cell ' + (extraClass || '') + '">' +
+        return '<div class="sig-stat-cell sig-stat-' + String(label).toLowerCase() + (extraClass ? ' ' + extraClass : '') + '">' +
             '<span>' + escapeHtml(label) + '</span>' +
             '<strong>' + escapeHtml(value) + '</strong>' +
         '</div>';
@@ -781,8 +782,49 @@
     }
 
     /* ── Card builder ── */
-    function buildCard(s) {
+    /* ── Merged mobile card (Option 2, C1) ──
+     * On phones the activity panel is gone, so the card carries its own
+     * header: the trade itself, centered and big, with prev/next arrows on
+     * the edges and a dots row under it showing the position in the list.
+     * Rendered in every card and hidden on desktop by CSS. The arrows and
+     * dots step through the carousel via _updateCarousel, the same call the
+     * activity panel arrows use; nothing about the stepping is rebuilt.
+     * The footer closes the card with the View All link and the position
+     * count ("4 of 9"). index/all come from Array.map; a direct call
+     * without them falls back to the live carousel state. */
+    function buildMergedHead(s, index, total) {
+        var statusMeta = getStatusMeta(s);
+        var statusTime = timeAgo(s.timestamp);
+        var statusLine = statusMeta.label + (statusTime ? ' · ' + statusTime : '');
+        var dir = _dirWord(s);
+        var dots = '';
+        for (var i = 0; i < total; i++) {
+            dots += '<button type="button" class="sig-carousel-dot' + (i === index ? ' active' : '') + '" data-sig-merged-dot="' + i + '" aria-label="Go to signal ' + (i + 1) + ' of ' + total + '"></button>';
+        }
+        return '<div class="sig-merged-head">' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="-1" aria-label="Previous signal"><i class="fas fa-chevron-left"></i></button>' +
+            '<div class="sig-merged-title">' +
+                '<span class="sig-merged-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
+                '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
+                '<span class="sig-merged-status">' + escapeHtml(statusLine) + '</span>' +
+            '</div>' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="1" aria-label="Next signal"><i class="fas fa-chevron-right"></i></button>' +
+        '</div>' +
+        '<div class="sig-merged-dots">' + dots + '</div>';
+    }
+
+    function buildMergedFoot(index, total) {
+        if (!total) return '';
+        return '<div class="sig-merged-foot">' +
+            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <i class="fas fa-arrow-right"></i></a>' +
+            '<span class="sig-merged-count">' + (index + 1) + ' of ' + total + '</span>' +
+        '</div>';
+    }
+
+    function buildCard(s, index, all) {
         var contract = s.contract || {};
+        var total = (all && all.length) || _carouselSignals.length || 0;
+        var ownIndex = (typeof index === 'number' && index >= 0) ? index : _carouselIndex;
         const style    = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037', top: 'linear-gradient(90deg,#c9b037,#e2cfb5)' };
         const strike   = fmtMoney(contract.strike);
         const premium  = fmtMoney(contract.premium);
@@ -802,28 +844,38 @@
                 : 'Derived from the signal’s logged entry data');
         var expiryValue = expInfo.label + (duration && duration !== '-' ? ' · ' + duration : '');
 
+        /* DOM order stays Strike, Premium, Expiry, VWAP, MFI, Volume, so
+         * desktop renders exactly as before. The right-column mark rides
+         * on MFI now, not Premium: on phones the CSS order rules lay the
+         * grid out as Strike / MFI, Premium / VWAP, Expiry / Volume, and
+         * the right column (MFI, VWAP, Volume) right-aligns under the
+         * entry price. The mark is inert above 768px, so desktop is
+         * unaffected by which cells carry it. */
         var statCells = [
             buildStatCell('Strike', strike),
-            buildStatCell('Premium', premium, 'sig-stat-right'),
+            buildStatCell('Premium', premium),
             buildStatCell('Expiry', expiryValue, expInfo.cls ? 'sig-exp-' + expInfo.cls : ''),
             buildStatCell('VWAP', fmtMoney(s.vwap), 'sig-stat-right'),
-            buildStatCell('MFI', fmtNum(s.mfi, 1)),
+            buildStatCell('MFI', fmtNum(s.mfi, 1), 'sig-stat-right'),
             buildStatCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume), 'sig-stat-right')
         ].filter(Boolean).join('');
 
         /* The exit row mirrors the entry row exactly: same label size, same
          * big price size, at every breakpoint, because it reuses the entry
          * classes. The outcome percent and the open-duration tail are gone
-         * from this line; the why-closed story still carries the percent. */
+         * from this line; the why-closed story still carries the percent.
+         * The win/loss class drives the C1 outcome color on phones only. */
         var exitLine = '';
         if (outcome) {
-            exitLine = '<div class="sig-entry-block sig-exit-block">' +
+            exitLine = '<div class="sig-entry-block sig-exit-block sig-exit-' + (outcome.cls === 'pos' ? 'win' : 'loss') + '">' +
                 '<span class="sig-entry-label">Exited</span>' +
                 '<div class="sig-entry-price">' + escapeHtml(outcome.exit) + '</div>' +
             '</div>';
         }
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
+
+            buildMergedHead(s, ownIndex, total) +
 
             '<div class="sig-featured-split">' +
                 '<div class="sig-timeline-col">' +
@@ -856,6 +908,8 @@
                 '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
                 '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
             '</div>' : '') +
+
+            buildMergedFoot(ownIndex, total) +
 
         '</div>';
     }
@@ -982,6 +1036,26 @@
             var card = e.target.closest('.sig-card');
             if (!card) return;
             if (!_carouselSignals.length) return;
+            /* Merged mobile header: arrows step one trade, dots jump to one.
+             * Same _updateCarousel the activity panel arrows call. */
+            var mergedNav = e.target.closest('[data-sig-merged-nav]');
+            if (mergedNav) {
+                e.preventDefault();
+                var n = _carouselSignals.length;
+                var delta = parseInt(mergedNav.getAttribute('data-sig-merged-nav'), 10) || 0;
+                _closeDetailPanel();
+                _updateCarousel((_carouselIndex + delta + n) % n);
+                return;
+            }
+            var mergedDot = e.target.closest('[data-sig-merged-dot]');
+            if (mergedDot) {
+                e.preventDefault();
+                var idx = parseInt(mergedDot.getAttribute('data-sig-merged-dot'), 10);
+                if (isNaN(idx)) return;
+                _closeDetailPanel();
+                _updateCarousel(idx);
+                return;
+            }
             var detailsBtn = e.target.closest('[data-sig-action="details"]');
             if (detailsBtn) {
                 e.preventDefault();
