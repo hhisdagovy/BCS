@@ -193,25 +193,27 @@
                     <hr class="dmc-panel-divider">
                     <div class="sfp-body">
                         <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
-                        <div class="sfp-tape" id="sfp-tape" hidden>
-                            <div class="sfp-tape-head">
-                                <span class="sfp-tape-title">Sector heat tape</span>
-                                <span class="sfp-tape-meta" id="sfp-tape-meta"></span>
+                        <div class="sfp-rotation" id="sfp-rotation" hidden>
+                            <p class="sfp-story" id="sfp-story"></p>
+                            <div class="sfp-scale" id="sfp-scale" role="img" aria-label="Sector heat scale. Each dot is one sector.">
+                                <div class="sfp-scale-track" id="sfp-scale-dots" aria-hidden="true"></div>
+                                <div class="sfp-scale-labels" aria-hidden="true">
+                                    <span class="sfp-scale-label" id="sfp-scale-min"></span>
+                                    <span class="sfp-scale-label">0 quiet</span>
+                                    <span class="sfp-scale-label" id="sfp-scale-max"></span>
+                                </div>
+                                <p class="sfp-visually-hidden" id="sfp-scale-desc">Each dot is one sector, placed by its heat score. Left is outflow, right is inflow.</p>
                             </div>
-                            <div class="sfp-tape-wrap">
-                                <svg id="sfp-tape-svg" role="img" aria-labelledby="sfp-tape-desc"></svg>
+                            <div class="sfp-group" id="sfp-inflow">
+                                <h3 class="sfp-group-title">Money flowing in</h3>
+                                <ul class="sfp-rows" id="sfp-inflow-rows"></ul>
                             </div>
-                            <div class="sfp-tape-legend" aria-hidden="true">
-                                <span class="sfp-tape-legend-label">Outflow</span>
-                                <i class="sfp-sw sfp-tape-neg-3"></i>
-                                <i class="sfp-sw sfp-tape-neg-2"></i>
-                                <i class="sfp-sw sfp-tape-neg-1"></i>
-                                <i class="sfp-sw sfp-tape-neutral"></i>
-                                <i class="sfp-sw sfp-tape-pos-1"></i>
-                                <i class="sfp-sw sfp-tape-pos-2"></i>
-                                <i class="sfp-sw sfp-tape-pos-3"></i>
-                                <span class="sfp-tape-legend-label">Inflow</span>
+                            <div class="sfp-group" id="sfp-outflow">
+                                <h3 class="sfp-group-title">Money flowing out</h3>
+                                <ul class="sfp-rows" id="sfp-outflow-rows"></ul>
                             </div>
+                            <p class="sfp-quiet" id="sfp-quiet" hidden></p>
+                            <p class="sfp-fresh" id="sfp-fresh"></p>
                         </div>
                     </div>
                     <hr class="dmc-panel-divider">

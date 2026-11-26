@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const core = await import(`file://${join(repoRoot, 'assets/js/pages/sector-flow-core.mjs')}`);
@@ -225,14 +226,17 @@ check('dashboard auth gate intact', dashboardHead.includes("document.documentEle
 // The preview card moved into the dmc-panel system; it is the panel class, not
 // the original card-* class, that proves the preview is still on the dashboard.
 check('dashboard has sector rotation preview card', dashboardHtml.includes('sector-flow-panel'));
-check('dashboard preview still renders its three rows',
-    dashboardHtml.includes('id="sfp-inflow"') && dashboardHtml.includes('id="sfp-outflow"') && dashboardHtml.includes('id="sfp-regime"'));
+check('dashboard preview renders story, groups, and quiet line',
+    dashboardHtml.includes('id="sfp-story"')
+    && dashboardHtml.includes('id="sfp-inflow"') && dashboardHtml.includes('id="sfp-outflow"')
+    && dashboardHtml.includes('id="sfp-quiet"') && dashboardHtml.includes('id="sfp-fresh"'));
 check('dashboard preview links to sector-flow', dashboardHtml.includes('href="sector-flow"'));
 
-check('dashboard preview renders the latest heat tape',
-    dashboardHtml.includes('id="sfp-tape-svg"') && dashboardHtml.includes('id="sfp-tape-meta"'));
-check('dashboard tape strip is described in text as well as color',
-    dashboardHtml.includes('id="sfp-tape-desc"') && dashboardHtml.includes('aria-labelledby="sfp-tape-desc"'));
+check('dashboard preview renders the dot scale',
+    dashboardHtml.includes('id="sfp-scale"') && dashboardHtml.includes('id="sfp-scale-dots"')
+    && dashboardHtml.includes('id="sfp-scale-min"') && dashboardHtml.includes('id="sfp-scale-max"'));
+check('dashboard scale is described in text as well as color',
+    dashboardHtml.includes('id="sfp-scale-desc"') && dashboardHtml.includes('role="img"'));
 
 const dashboardApp = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
 check('dashboard preview fails to honest empty state', dashboardApp.includes("fail('Not available yet.')"));
@@ -240,19 +244,182 @@ check('dashboard preview fails to honest empty state', dashboardApp.includes("fa
 // name the module it mirrors thresholds from, it just may not import it.
 check('dashboard preview does not import page modules of another page',
     !/from\s+'[^']*sector-flow-[^']*'/.test(dashboardApp));
-check('dashboard preview builds its own tape', dashboardApp.includes('function buildPreviewTape('));
-check('dashboard preview caps its snapshot query', /TAPE_ROW_CAP\s*=\s*\d+/.test(dashboardApp));
+check('dashboard preview builds its own rotation model', dashboardApp.includes('function buildPreviewRotation('));
+check('dashboard preview renders its own rotation card', dashboardApp.includes('function renderPreviewRotation('));
+check('dashboard preview caps its snapshot query', /PREVIEW_ROW_CAP\s*=\s*\d+/.test(dashboardApp));
+check('dashboard preview no longer builds the tape',
+    !dashboardApp.includes('buildPreviewTape') && !dashboardApp.includes('renderPreviewTape'));
 // Drift guard: the preview restates heatTier() locally because page modules are
 // not shared. If core's thresholds move, this fails until the preview follows.
 const TIER_THRESHOLDS = 'Math.abs(h) >= 60 ? 3 : Math.abs(h) >= 30 ? 2 : Math.abs(h) > 15 ? 1 : 0';
 check('preview heat tiers match the core ramp',
     coreSrc.includes(TIER_THRESHOLDS) && dashboardApp.includes(TIER_THRESHOLDS));
+// Drift guard: the preview restates the dot range locally for the same reason.
+// If core's range moves, this fails until the preview follows.
+check('preview dot range matches the core scale',
+    coreSrc.includes('SECTOR_DOT_MIN = -70') && dashboardApp.includes('SECTOR_DOT_MIN = -70')
+    && coreSrc.includes('SECTOR_DOT_MAX = 70') && dashboardApp.includes('SECTOR_DOT_MAX = 70'));
 
 const dashboardCss = readFileSync(join(repoRoot, 'assets/css/pages/dashboard.css'), 'utf8');
-check('preview tape ramp has a neutral midpoint', dashboardCss.includes('--sfp-tape-zero'));
-check('preview tape scrolls in its own container', dashboardCss.includes('.sfp-tape-wrap'));
-check('preview tape never uses overflow hidden',
-    !/\.sfp-tape[^{]*\{[^}]*overflow[^:]*:\s*hidden/.test(dashboardCss));
+check('preview scale gradient has a neutral midpoint', dashboardCss.includes('--sfp-scale-mid'));
+check('preview scale dots live in their own track', dashboardCss.includes('.sfp-scale-track'));
+check('preview scale never uses overflow hidden',
+    !/\.sfp-scale[^{]*\{[^}]*overflow[^:]*:\s*hidden/.test(dashboardCss));
+check('preview rotation replaces the tape styles',
+    dashboardCss.includes('.sfp-rotation') && !dashboardCss.includes('.sfp-tape'));
+
+/* ── Dashboard preview: readable rotation (3A-3B) ──
+   The Sep 11 session is the reference Hamza approved against: four
+   sectors flowing in, four flowing out, three quiet. Every sentence,
+   position, and group below is computed from these rows. */
+
+const SEP11_CAPTURED = Date.parse('2026-09-11T14:55:00Z'); // 10:55 AM ET
+const sep11Rows = [
+    row('XLC', 57, { sector_name: 'Communication Services' }),
+    row('XLK', 50, { sector_name: 'Technology' }),
+    row('XLE', 45, { sector_name: 'Energy' }),
+    row('XLY', 19, { sector_name: 'Consumer Discretionary' }),
+    row('XLRE', 8, { sector_name: 'Real Estate' }),
+    row('XLI', 8, { sector_name: 'Industrials' }),
+    row('XLB', -7, { sector_name: 'Materials' }),
+    row('XLP', -16, { sector_name: 'Consumer Staples' }),
+    row('XLV', -37, { sector_name: 'Health Care' }),
+    row('XLF', -54, { sector_name: 'Financials' }),
+    row('XLU', -68, { sector_name: 'Utilities' }),
+];
+
+check('story names top two inflow and top two outflow',
+    core.sectorStory(sep11Rows) === 'Money is rotating into communication services and tech, and out of utilities and financials.');
+check('story one-sided inflow names only what exists',
+    core.sectorStory([row('XLK', 40, { sector_name: 'Technology' }), row('XLV', 3, { sector_name: 'Health Care' })])
+    === 'Money is rotating into tech. Nothing is flowing out today.');
+check('story one-sided outflow names only what exists',
+    core.sectorStory([row('XLU', -40, { sector_name: 'Utilities' }), row('XLV', 3, { sector_name: 'Health Care' })])
+    === 'No sectors are pulling money in today. Money is flowing out of utilities.');
+check('story all quiet never fakes a sector',
+    core.sectorStory([row('A', 4), row('B', -3)])
+    === 'Flows are quiet today. No sector is pulling money in or pushing it out.');
+check('story empty data stays quiet',
+    core.sectorStory([]) === 'Flows are quiet today. No sector is pulling money in or pushing it out.');
+
+const sep11Groups = core.groupSectorRows(sep11Rows);
+check('inflow holds only above +15, strongest first',
+    sep11Groups.inflow.map((r) => r.etf).join(',') === 'XLC,XLK,XLE,XLY');
+check('outflow holds only below -15, strongest outflow first',
+    sep11Groups.outflow.map((r) => r.etf).join(',') === 'XLU,XLF,XLV,XLP');
+check('quiet holds only within 15',
+    sep11Groups.quiet.map((r) => r.etf).join(',') === 'XLRE,XLI,XLB');
+const thresholdGroups = core.groupSectorRows([row('A', 15), row('B', -15), row('C', 16), row('D', -16)]);
+check('group thresholds treat +15 and -15 as quiet',
+    thresholdGroups.quiet.length === 2 && thresholdGroups.inflow.length === 1 && thresholdGroups.outflow.length === 1);
+check('grouping empty data is empty',
+    core.groupSectorRows([]).inflow.length === 0
+    && core.groupSectorRows([]).outflow.length === 0
+    && core.groupSectorRows([]).quiet.length === 0);
+
+const sep11Dots = core.sectorDotPositions(sep11Rows);
+const dotByEtf = Object.fromEntries(sep11Dots.map((d) => [d.etf, d]));
+check('dots place +57 near the right end', dotByEtf.XLC.pct === 90.7);
+check('dots place -68 near the left end', dotByEtf.XLU.pct === 1.4);
+check('dots place zero at the middle', core.sectorDotPositions([row('A', 0)])[0].pct === 50);
+check('dots clamp beyond the range',
+    core.sectorDotPositions([row('A', 80), row('B', -90)]).map((d) => d.pct).join(',') === '100,0');
+check('overlapping dots nudge apart instead of stacking',
+    [dotByEtf.XLRE.pct, dotByEtf.XLI.pct].sort((a, b) => a - b).join(',') === '54.7,56.7');
+check('dot tone follows the sign',
+    dotByEtf.XLC.tone === 'pos' && dotByEtf.XLU.tone === 'neg' && dotByEtf.XLB.tone === 'neutral');
+check('dots keep the sector name', dotByEtf.XLC.sector_name === 'Communication Services');
+
+check('session date formats in ET', core.formatEtShortDate(SEP11_CAPTURED) === 'Sep 11');
+check('session date of junk is an em dash', core.formatEtShortDate('not a date') === '—');
+check('fresh capture reads fresh',
+    core.previewFreshnessLine(SEP11_CAPTURED, SEP11_CAPTURED + 2 * 60 * 60 * 1000) === 'Last updated Sep 11.');
+check('stale capture adds the market-hours line',
+    core.previewFreshnessLine(SEP11_CAPTURED, SEP11_CAPTURED + 25 * 60 * 60 * 1000)
+    === 'Last updated Sep 11. Live data publishes during market hours.');
+check('capture exactly a day old still reads fresh',
+    core.previewFreshnessLine(SEP11_CAPTURED, SEP11_CAPTURED + 24 * 60 * 60 * 1000) === 'Last updated Sep 11.');
+check('freshness accepts the ISO timestamp the loader passes',
+    core.previewFreshnessLine('2026-09-11T14:55:00Z', SEP11_CAPTURED + 25 * 60 * 60 * 1000)
+    === 'Last updated Sep 11. Live data publishes during market hours.');
+
+const sep11Model = core.buildPreviewRotation(sep11Rows, SEP11_CAPTURED, SEP11_CAPTURED + 25 * 60 * 60 * 1000);
+check('preview model carries the story', sep11Model.story === core.sectorStory(sep11Rows));
+check('preview model plots every sector', sep11Model.dots.length === 11);
+check('preview model scale extremes come from the rows', sep11Model.scaleMin === -68 && sep11Model.scaleMax === 57);
+check('preview model session date is the capture date', sep11Model.sessionDate === 'Sep 11');
+check('preview model freshness line is stale for Sep 11',
+    sep11Model.freshLine === 'Last updated Sep 11. Live data publishes during market hours.');
+check('preview model of empty data has null extremes',
+    core.buildPreviewRotation([], SEP11_CAPTURED, SEP11_CAPTURED).scaleMin === null
+    && core.buildPreviewRotation([], SEP11_CAPTURED, SEP11_CAPTURED).scaleMax === null);
+
+/* ── Dashboard preview render: the mirror in dashboard-app.js ──
+   The preview restates the core helpers locally, so the suite runs the
+   mirror verbatim in a vm with a stub DOM and the Sep 11 fixture. A
+   literal drift check cannot catch a render bug; this caught the
+   freshness line reading fresh on an ISO timestamp. */
+{
+    const appSrc = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
+    const mirrorStart = appSrc.indexOf('        const PREVIEW_ROW_CAP = 20;');
+    const renderStart = appSrc.indexOf('        function renderPreviewRotation(rows, capturedAt) {', mirrorStart);
+    let depth = 0, renderEnd = -1;
+    for (let i = renderStart; i < appSrc.length; i += 1) {
+        if (appSrc[i] === '{') depth += 1;
+        else if (appSrc[i] === '}') { depth -= 1; if (depth === 0) { renderEnd = i + 1; break; } }
+    }
+    const mirror = appSrc.slice(mirrorStart, renderEnd).split('\n').map((l) => l.replace(/^        /, '')).join('\n');
+    const makeEl = (tag) => {
+        const el = { tagName: tag, children: [], style: {}, attributes: {}, hidden: false, _text: '',
+            appendChild(c) { this.children.push(c); return c; },
+            setAttribute(k, v) { this.attributes[k] = v; } };
+        Object.defineProperty(el, 'textContent', {
+            get() { return this._text; },
+            set(v) { this._text = String(v); this.children = []; },
+        });
+        return el;
+    };
+    const renderIds = {};
+    const renderNow = SEP11_CAPTURED + 25 * 60 * 60 * 1000;
+    class RenderDate extends Date { static now() { return renderNow; } }
+    const renderCtx = vm.createContext({
+        document: {
+            getElementById(id) { if (!renderIds[id]) renderIds[id] = makeEl('div#' + id); return renderIds[id]; },
+            createElement(tag) { return makeEl(tag); },
+        },
+        Date: RenderDate, Intl,
+    });
+    vm.runInContext(mirror + '\nthis.__renderPreviewRotation = renderPreviewRotation;', renderCtx);
+    vm.runInContext('__renderPreviewRotation('
+        + JSON.stringify(sep11Rows.map((r) => ({ ...r, captured_at: '2026-09-11T14:55:00Z' })))
+        + ', "2026-09-11T14:55:00Z");', renderCtx);
+    const renderTxt = (id) => renderIds[id].textContent;
+    check('mirror renders the approved story',
+        renderTxt('sfp-story') === 'Money is rotating into communication services and tech, and out of utilities and financials.');
+    check('mirror plots eleven dots',
+        renderIds['sfp-scale-dots'].children.length === 11);
+    check('mirror places the extreme dots',
+        renderIds['sfp-scale-dots'].children.some((d) => d.style.left === '90.7%')
+        && renderIds['sfp-scale-dots'].children.some((d) => d.style.left === '1.4%'));
+    check('mirror nudges the overlapping dots apart',
+        renderIds['sfp-scale-dots'].children.some((d) => d.style.left === '54.7%')
+        && renderIds['sfp-scale-dots'].children.some((d) => d.style.left === '56.7%'));
+    check('mirror labels the scale from the rows',
+        renderTxt('sfp-scale-min') === '-68 outflow' && renderTxt('sfp-scale-max') === '+57 inflow');
+    check('mirror groups inflow strongest first',
+        renderIds['sfp-inflow-rows'].children.length === 4
+        && renderIds['sfp-inflow-rows'].children[0].children[0].textContent === 'Communication Services'
+        && renderIds['sfp-inflow-rows'].children[0].children[1].textContent === '+57');
+    check('mirror groups outflow strongest first',
+        renderIds['sfp-outflow-rows'].children.length === 4
+        && renderIds['sfp-outflow-rows'].children[0].children[0].textContent === 'Utilities'
+        && renderIds['sfp-outflow-rows'].children[0].children[1].textContent === '-68');
+    check('mirror lists the quiet sectors',
+        renderTxt('sfp-quiet') === 'Quiet today: Real Estate +8, Industrials +8, Materials -7.');
+    check('mirror freshness line reads stale for Sep 11',
+        renderTxt('sfp-fresh') === 'Last updated Sep 11. Live data publishes during market hours.');
+    check('mirror shows the card', renderIds['sfp-rotation'].hidden === false);
+}
 
 const legalGuards = readFileSync(join(repoRoot, 'scripts/legal-guards.mjs'), 'utf8');
 check('legal-guards enforces sector-flow gate', legalGuards.includes("'sector-flow.html'"));

@@ -544,17 +544,17 @@
         async function loadSectorFlowPreview() {
             const stateEl = document.getElementById('sfp-state');
             const updatedEl = document.getElementById('sfp-updated');
-            const tapeEl = document.getElementById('sfp-tape');
-            if (!stateEl || !tapeEl) return;
+            const rotationEl = document.getElementById('sfp-rotation');
+            if (!stateEl || !rotationEl) return;
             const fail = (message) => {
                 stateEl.textContent = message;
                 stateEl.hidden = false;
-                if (tapeEl) tapeEl.hidden = true;
+                if (rotationEl) rotationEl.hidden = true;
             };
             try {
                 const latest = await supabase
                     .from('sector_flow_snapshots')
-                    .select('captured_at,market_date')
+                    .select('captured_at')
                     .eq('timeframe', 'session')
                     .order('captured_at', { ascending: false })
                     .limit(1);
@@ -564,66 +564,56 @@
                     return;
                 }
                 const capturedAt = latest.data[0].captured_at;
-                const marketDate = latest.data[0].market_date;
 
-                // Newest capture first so the row cap trims the far end
-                // of the session, preserving the newest heat-tape column.
-                let snapQuery = supabase
+                // The card reads the newest capture only: one row per sector,
+                // eleven rows at most, so the cap is headroom, not a session.
+                const snap = await supabase
                     .from('sector_flow_snapshots')
                     .select('sector_name,etf,heat_score,captured_at,data_status')
                     .eq('timeframe', 'session')
-                    .order('captured_at', { ascending: false })
-                    .limit(TAPE_ROW_CAP);
-                snapQuery = marketDate
-                    ? snapQuery.eq('market_date', marketDate)
-                    : snapQuery.eq('captured_at', capturedAt);
-                const snap = await snapQuery;
+                    .eq('captured_at', capturedAt)
+                    .limit(PREVIEW_ROW_CAP);
                 if (snap.error) throw snap.error;
-                const sessionRows = (snap.data || []).filter(
+                const rows = (snap.data || []).filter(
                     (r) => r && Number.isFinite(Number(r.heat_score))
                 );
-                const rows = sessionRows.filter((r) => r.captured_at === capturedAt);
                 if (!rows.length) {
                     fail('No rotation snapshot yet. Data publishes during market hours.');
                     return;
                 }
-                const ageMin = Math.floor((Date.now() - new Date(capturedAt).getTime()) / 60000);
-                if (updatedEl) {
-                    updatedEl.textContent =
-                        ageMin < 1 ? 'updated <1m ago'
-                        : ageMin < 60 ? `updated ${ageMin}m ago`
-                        : ageMin < 60 * 24 ? `updated ${Math.floor(ageMin / 60)}h ago`
-                        : `updated ${Math.floor(ageMin / (60 * 24))}d ago`;
-                }
+                // Header carries the session date; the freshness line in the
+                // card body carries the age. Both derive from this capture.
+                if (updatedEl) updatedEl.textContent = formatEtShortDate(capturedAt);
                 stateEl.hidden = true;
-                tapeRows = sessionRows;
-                renderPreviewTape(sessionRows);
+                renderPreviewRotation(rows, capturedAt);
             } catch (error) {
                 console.warn('Sector flow preview:', error?.message || error);
                 fail('Not available yet.');
             }
         }
 
-        /* ── Sector heat tape (dashboard preview) ─────────────────────────
-           A compact read of the most recent session: every sector, every
-           capture, ranked by the newest column. It answers the question the
-           three summary rows cannot — has today's leader led all session, or
-           did it flip in the last hour — without leaving the dashboard.
+        /* ── Sector rotation preview (dashboard card, 3A-3B) ─────────────
+           A readable summary of the newest session capture: a one-line
+           story, a dot-plot scale, money-in / money-out groups, the quiet
+           sectors, and a freshness line. It answers in seconds where money
+           is rotating, without ticker codes or unexplained numbers.
 
            Deliberately self-contained. The full tape on sector-flow.html is
-           drawn by that page's own modules, and page modules are never shared
-           across pages, so the tier thresholds below mirror heatTier() in
-           assets/js/pages/sector-flow-core.mjs. Keep the two in step. */
+           drawn by that page's own modules, and page modules are never
+           shared across pages, so the helpers below mirror
+           buildPreviewRotation() and friends in
+           assets/js/pages/sector-flow-core.mjs. Keep the two in step:
+           same thresholds, same -70 to +70 dot range, same story rules,
+           same freshness rule. Nothing here is hardcoded to a session:
+           every name, score, and date comes from the snapshot rows. */
 
-        // ~11 sectors per capture, so this holds a full session (roughly 90
-        // captures) while staying under the PostgREST row ceiling.
-        const TAPE_ROW_CAP = 990;
-        // Geometry is in SVG user units and the strip is drawn at the card's own
-        // width, so one unit is one pixel and the labels and heat numbers hold a
-        // fixed size instead of shrinking with the card.
-        const TAPE_GEO = { minWidth: 260, maxWidth: 520, labelW: 32, valueW: 34, gutter: 6, rowH: 13, rowGap: 3 };
-        const TAPE_ET_TIME = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit',
+        // One row per sector in a capture, so this is headroom, not a cap
+        // that trims real data.
+        const PREVIEW_ROW_CAP = 20;
+        const SECTOR_DOT_MIN = -70;
+        const SECTOR_DOT_MAX = 70;
+        const SFP_ET_SHORT_DATE = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', month: 'short', day: 'numeric',
         });
 
         function tapeHeatTier(heatScore) {
@@ -633,158 +623,217 @@
             return `${h > 0 ? 'pos' : 'neg'}-${magnitude}`;
         }
 
-        function tapeHeatLabel(heatScore) {
+        /** Session date in ET, e.g. "Sep 11". */
+        function formatEtShortDate(ms) {
+            const t = new Date(ms).getTime();
+            if (!Number.isFinite(t) || !SFP_ET_SHORT_DATE) return '—';
+            return SFP_ET_SHORT_DATE.format(new Date(t));
+        }
+
+        /** Splits rows into inflow (> +15), outflow (< -15), and quiet groups. */
+        function groupSectorRows(rows) {
+            const list = (Array.isArray(rows) ? rows : []).filter(
+                (r) => r && Number.isFinite(Number(r.heat_score)));
+            const desc = (a, b) => Number(b.heat_score) - Number(a.heat_score);
+            return {
+                inflow: list.filter((r) => Number(r.heat_score) > 15).sort(desc),
+                outflow: list.filter((r) => Number(r.heat_score) < -15).sort(desc).reverse(),
+                quiet: list.filter((r) => Math.abs(Number(r.heat_score)) <= 15).sort(desc),
+            };
+        }
+
+        // The story reads like plain English, so it uses the full sector name
+        // lowercased, with one spoken exception: "tech", not "Technology".
+        const STORY_SHORT_NAMES = { Technology: 'tech' };
+
+        function storySectorName(row) {
+            const full = String(row.sector_name || row.etf || '');
+            const short = STORY_SHORT_NAMES[full] || full;
+            return short.toLowerCase();
+        }
+
+        function joinStoryNames(names) {
+            return names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+        }
+
+        /**
+         * One-line rotation story from the top two inflow and top two outflow
+         * sectors. Degenerate sessions get a plain fallback, never a faked sector.
+         */
+        function sectorStory(rows) {
+            const { inflow, outflow } = groupSectorRows(rows);
+            const inNames = inflow.slice(0, 2).map(storySectorName);
+            const outNames = outflow.slice(0, 2).map(storySectorName);
+            if (inNames.length && outNames.length) {
+                return `Money is rotating into ${joinStoryNames(inNames)}, and out of ${joinStoryNames(outNames)}.`;
+            }
+            if (inNames.length) {
+                return `Money is rotating into ${joinStoryNames(inNames)}. Nothing is flowing out today.`;
+            }
+            if (outNames.length) {
+                return `No sectors are pulling money in today. Money is flowing out of ${joinStoryNames(outNames)}.`;
+            }
+            return 'Flows are quiet today. No sector is pulling money in or pushing it out.';
+        }
+
+        /**
+         * One dot per sector, positioned by heat on the fixed -70 to +70 range and
+         * clamped at the ends. Dots that would land on top of each other are nudged
+         * apart by 2 points each, keeping the group centered on its true position.
+         */
+        function sectorDotPositions(rows) {
+            const list = (Array.isArray(rows) ? rows : []).filter(
+                (r) => r && Number.isFinite(Number(r.heat_score)));
+            const dots = list.map((r) => {
+                const heat = Math.round(Number(r.heat_score));
+                const clamped = Math.max(SECTOR_DOT_MIN, Math.min(SECTOR_DOT_MAX, heat));
+                const pct = Math.round(((clamped - SECTOR_DOT_MIN)
+                    / (SECTOR_DOT_MAX - SECTOR_DOT_MIN)) * 1000) / 10;
+                return {
+                    etf: r.etf,
+                    sector_name: r.sector_name || r.etf,
+                    heat,
+                    pct,
+                    tone: tapeHeatTier(heat).split('-')[0],
+                };
+            });
+            const sorted = [...dots].sort((a, b) => a.pct - b.pct);
+            for (let i = 0; i < sorted.length;) {
+                let j = i + 1;
+                while (j < sorted.length && sorted[j].pct - sorted[i].pct < 2) j += 1;
+                const group = sorted.slice(i, j);
+                if (group.length > 1) {
+                    group.forEach((dot, k) => {
+                        dot.pct = Math.round(Math.min(100, Math.max(0,
+                            dot.pct + (k - (group.length - 1) / 2) * 2)) * 10) / 10;
+                    });
+                }
+                i = j;
+            }
+            return dots;
+        }
+
+        /**
+         * Freshness line for the preview card. The date is the capture's ET date,
+         * never a hardcoded session; the stale suffix appears only when the capture
+         * is more than a day old.
+         */
+        function previewFreshnessLine(capturedAtMs, nowMs) {
+            const date = formatEtShortDate(capturedAtMs);
+            // Date.parse, not Number(): the loader passes the Supabase ISO
+            // timestamp straight through, and Number() of that string is NaN.
+            const age = Math.max(0, new Date(nowMs).getTime() - new Date(capturedAtMs).getTime());
+            if (age > 24 * 60 * 60 * 1000) {
+                return `Last updated ${date}. Live data publishes during market hours.`;
+            }
+            return `Last updated ${date}.`;
+        }
+
+        /** Whole preview model: story, dots, groups, scale extremes, freshness. */
+        function buildPreviewRotation(rows, capturedAtMs, nowMs) {
+            const groups = groupSectorRows(rows);
+            const heats = (Array.isArray(rows) ? rows : [])
+                .map((r) => Number(r.heat_score)).filter(Number.isFinite);
+            return {
+                story: sectorStory(rows),
+                dots: sectorDotPositions(rows),
+                inflow: groups.inflow,
+                outflow: groups.outflow,
+                quiet: groups.quiet,
+                scaleMin: heats.length ? Math.min(...heats) : null,
+                scaleMax: heats.length ? Math.max(...heats) : null,
+                sessionDate: formatEtShortDate(capturedAtMs),
+                freshLine: previewFreshnessLine(capturedAtMs, nowMs),
+            };
+        }
+
+        function signedHeatLabel(heatScore) {
             const h = Math.round(Number(heatScore) || 0);
             return h > 0 ? `+${h}` : String(h);
         }
 
-        function tapePressureLabel(heatScore) {
-            const h = Number(heatScore) || 0;
-            if (h > 15) return 'inflow pressure';
-            if (h < -15) return 'outflow pressure';
-            return 'neutral rotation';
-        }
-
-        /** Groups snapshot rows into a sectors-by-capture grid, oldest column first. */
-        function buildPreviewTape(rows) {
-            const columns = new Set();
-            const byEtf = new Map();
-            for (const row of rows) {
-                if (!row || !row.etf || !row.captured_at) continue;
-                const heat = Number(row.heat_score);
-                if (!Number.isFinite(heat)) continue;
-                columns.add(row.captured_at);
-                let entry = byEtf.get(row.etf);
-                if (!entry) {
-                    entry = { etf: row.etf, sector_name: row.sector_name || row.etf, byKey: new Map() };
-                    byEtf.set(row.etf, entry);
-                }
-                entry.byKey.set(row.captured_at, {
-                    heat,
-                    tier: tapeHeatTier(heat),
-                    degraded: Boolean(row.data_status) && row.data_status !== 'ok',
-                });
+        function renderPreviewGroup(listEl, rows, emptyText) {
+            if (!listEl) return;
+            listEl.textContent = '';
+            if (!rows.length) {
+                const empty = document.createElement('li');
+                empty.className = 'sfp-empty';
+                empty.textContent = emptyText;
+                listEl.appendChild(empty);
+                return;
             }
-            const keys = [...columns].sort((a, b) => new Date(a) - new Date(b));
-            const sectors = [...byEtf.values()].map((entry) => {
-                const cells = keys.map((key) => entry.byKey.get(key) || null);
-                const present = cells.filter(Boolean);
-                return {
-                    etf: entry.etf,
-                    sector_name: entry.sector_name,
-                    cells,
-                    filled: present.length,
-                    closeHeat: present.length ? present[present.length - 1].heat : null,
-                };
+            rows.forEach((row) => {
+                const heat = Number(row.heat_score);
+                const item = document.createElement('li');
+                item.className = 'sfp-row';
+                const name = document.createElement('span');
+                name.className = 'sfp-label';
+                name.textContent = row.sector_name || row.etf;
+                const value = document.createElement('span');
+                value.className = `sfp-value ${heat > 0 ? 'sfp-pos' : 'sfp-neg'}`;
+                value.textContent = signedHeatLabel(heat);
+                item.appendChild(name);
+                item.appendChild(value);
+                listEl.appendChild(item);
             });
-            // Ranked by the newest capture, so the tape reads like the live map.
-            sectors.sort((a, b) => {
-                const av = a.closeHeat;
-                const bv = b.closeHeat;
-                if (av == null && bv == null) return a.etf.localeCompare(b.etf);
-                if (av == null) return 1;
-                if (bv == null) return -1;
-                return bv - av;
-            });
-            return { keys, sectors };
         }
 
-        function svgNode(name, attrs) {
-            const el = document.createElementNS('http://www.w3.org/2000/svg', name);
-            for (const [key, value] of Object.entries(attrs || {})) el.setAttribute(key, value);
-            return el;
-        }
-
-        function renderPreviewTape(sessionRows) {
-            const wrap = document.getElementById('sfp-tape');
-            const svg = document.getElementById('sfp-tape-svg');
-            const metaEl = document.getElementById('sfp-tape-meta');
-            if (!wrap || !svg) return;
-            svg.textContent = '';
-
-            const tape = buildPreviewTape(sessionRows);
-            if (!tape.keys.length || !tape.sectors.length) {
+        function renderPreviewRotation(rows, capturedAt) {
+            const wrap = document.getElementById('sfp-rotation');
+            if (!wrap) return;
+            const model = buildPreviewRotation(rows, capturedAt, Date.now());
+            if (!model.dots.length) {
                 wrap.hidden = true;
                 return;
             }
 
-            const geo = TAPE_GEO;
-            const measured = svg.parentElement ? svg.parentElement.clientWidth : 0;
-            const width = Math.round(Math.min(geo.maxWidth, Math.max(geo.minWidth, measured || geo.maxWidth)));
-            const gridLeft = geo.labelW + geo.gutter;
-            const gridWidth = width - gridLeft - geo.valueW - geo.gutter;
-            const cellWidth = gridWidth / tape.keys.length;
-            const height = tape.sectors.length * geo.rowH
-                + Math.max(0, tape.sectors.length - 1) * geo.rowGap;
-            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            const storyEl = document.getElementById('sfp-story');
+            if (storyEl) storyEl.textContent = model.story;
 
-            tape.sectors.forEach((sector, index) => {
-                const y = index * (geo.rowH + geo.rowGap);
-                const row = svgNode('g', { class: 'sfp-tape-row' });
-
-                const label = svgNode('text', {
-                    class: 'sfp-tape-label', x: 0, y: y + geo.rowH / 2 + 3.4,
+            const scaleEl = document.getElementById('sfp-scale');
+            const dotsEl = document.getElementById('sfp-scale-dots');
+            if (scaleEl && dotsEl) {
+                dotsEl.textContent = '';
+                model.dots.forEach((dot) => {
+                    const el = document.createElement('span');
+                    el.className = `sfp-dot sfp-dot-${dot.tone}`;
+                    el.style.left = `${dot.pct}%`;
+                    el.title = `${dot.sector_name}: ${signedHeatLabel(dot.heat)}`;
+                    dotsEl.appendChild(el);
                 });
-                label.textContent = sector.etf;
-                row.appendChild(label);
+                scaleEl.setAttribute('aria-label',
+                    `Sector heat scale, ${signedHeatLabel(model.scaleMin)} outflow to `
+                    + `${signedHeatLabel(model.scaleMax)} inflow. ${model.dots.length} sectors plotted.`);
+            }
+            const minEl = document.getElementById('sfp-scale-min');
+            if (minEl) minEl.textContent = `${signedHeatLabel(model.scaleMin)} outflow`;
+            const maxEl = document.getElementById('sfp-scale-max');
+            if (maxEl) maxEl.textContent = `${signedHeatLabel(model.scaleMax)} inflow`;
 
-                sector.cells.forEach((cell, col) => {
-                    row.appendChild(svgNode('rect', {
-                        class: cell
-                            ? `sfp-tape-cell sfp-tape-${cell.tier}${cell.degraded ? ' sfp-tape-degraded' : ''}`
-                            : 'sfp-tape-cell sfp-tape-gap',
-                        x: (gridLeft + col * cellWidth).toFixed(2),
-                        y,
-                        width: Math.max(cellWidth, 0.6).toFixed(2),
-                        height: geo.rowH,
-                    }));
-                });
+            renderPreviewGroup(
+                document.getElementById('sfp-inflow-rows'), model.inflow,
+                'No sectors flowing in right now.');
+            renderPreviewGroup(
+                document.getElementById('sfp-outflow-rows'), model.outflow,
+                'No sectors flowing out right now.');
 
-                // The heat number is printed on every row, so the tape is never
-                // read by color alone.
-                const value = svgNode('text', {
-                    class: `sfp-tape-value sfp-tape-value-${tapeHeatTier(sector.closeHeat).split('-')[0]}`,
-                    // Inset by 2 units: flush against the viewBox edge, the last
-                    // glyph gets clipped by the SVG bounds.
-                    x: width - 2, y: y + geo.rowH / 2 + 3.4, 'text-anchor': 'end',
-                });
-                value.textContent = sector.closeHeat == null ? '—' : tapeHeatLabel(sector.closeHeat);
-                row.appendChild(value);
+            const quietEl = document.getElementById('sfp-quiet');
+            if (quietEl) {
+                if (!model.quiet.length) {
+                    quietEl.hidden = true;
+                } else {
+                    quietEl.hidden = false;
+                    quietEl.textContent = 'Quiet today: ' + model.quiet.map(
+                        (r) => `${r.sector_name || r.etf} ${signedHeatLabel(r.heat_score)}`
+                    ).join(', ') + '.';
+                }
+            }
 
-                const title = svgNode('title', {});
-                title.textContent = `${sector.etf} ${sector.sector_name}: `
-                    + `${tapeHeatLabel(sector.closeHeat)} on the newest capture, `
-                    + `${tapePressureLabel(sector.closeHeat)}, ${sector.filled} captures.`;
-                row.appendChild(title);
+            const freshEl = document.getElementById('sfp-fresh');
+            if (freshEl) freshEl.textContent = model.freshLine;
 
-                svg.appendChild(row);
-            });
-
-            const first = TAPE_ET_TIME.format(new Date(tape.keys[0]));
-            const last = TAPE_ET_TIME.format(new Date(tape.keys[tape.keys.length - 1]));
-            if (metaEl) metaEl.textContent = `${first} to ${last} ET`;
-            const description = svgNode('desc', { id: 'sfp-tape-desc' });
-            description.textContent = `${tape.sectors.length} sectors across `
-                + `${tape.keys.length} captures, ${first} to ${last} ET. `
-                + 'Rows are ranked by the newest capture.';
-            svg.prepend(description);
             wrap.hidden = false;
         }
-
-        // The strip is drawn at the card's measured width, so a resize or an
-        // orientation change has to redraw it. Debounced, and only when the
-        // width actually moved.
-        let tapeRows = null;
-        let tapeWidth = 0;
-        let tapeResizeTimer = null;
-        window.addEventListener('resize', () => {
-            if (!tapeRows) return;
-            const wrap = document.querySelector('#sfp-tape .sfp-tape-wrap');
-            if (!wrap || wrap.clientWidth === tapeWidth) return;
-            tapeWidth = wrap.clientWidth;
-            clearTimeout(tapeResizeTimer);
-            tapeResizeTimer = setTimeout(() => renderPreviewTape(tapeRows), 180);
-        });
 
         window.logout = async function () {
             await performSupabaseLogout('login.html');

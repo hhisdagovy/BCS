@@ -173,6 +173,149 @@ export function describeSector(row) {
         + `model confidence ${formatConfidence(row.confidence)}`;
 }
 
+/* ── Dashboard preview: readable rotation summary (3A-3B) ───────────────
+   Pure helpers for the dashboard card: one-line story, dot-plot scale,
+   in/out/quiet groups, freshness line. The dashboard preview mirrors them
+   locally (page modules are never shared across pages); keep the two in
+   step. Nothing here is hardcoded to a session: every name and score comes
+   from the snapshot rows. */
+
+export const SECTOR_DOT_MIN = -70;
+export const SECTOR_DOT_MAX = 70;
+
+const ET_SHORT_FMT = typeof Intl !== 'undefined'
+    ? new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', month: 'short', day: 'numeric',
+    })
+    : null;
+
+/** Session date in ET, e.g. "Sep 11". */
+export function formatEtShortDate(ms) {
+    const t = new Date(ms).getTime();
+    if (!Number.isFinite(t) || !ET_SHORT_FMT) return '—';
+    return ET_SHORT_FMT.format(new Date(t));
+}
+
+/** Splits rows into inflow (> +15), outflow (< -15), and quiet groups. */
+export function groupSectorRows(rows) {
+    const list = (Array.isArray(rows) ? rows : []).filter(
+        (r) => r && Number.isFinite(Number(r.heat_score)));
+    const desc = (a, b) => Number(b.heat_score) - Number(a.heat_score);
+    return {
+        inflow: list.filter((r) => Number(r.heat_score) > 15).sort(desc),
+        outflow: list.filter((r) => Number(r.heat_score) < -15).sort(desc).reverse(),
+        quiet: list.filter((r) => Math.abs(Number(r.heat_score)) <= 15).sort(desc),
+    };
+}
+
+// The story reads like plain English, so it uses the full sector name
+// lowercased, with one spoken exception: "tech", not "Technology". The
+// display short names (SECTOR_SHORT_NAMES, e.g. "Comm Services") read wrong
+// in a sentence, so the story never consults them. Which sectors appear,
+// and their order, always come from the rows.
+const STORY_SHORT_NAMES = { Technology: 'tech' };
+
+function storySectorName(row) {
+    const full = String(row.sector_name || row.etf || '');
+    const short = STORY_SHORT_NAMES[full] || full;
+    return short.toLowerCase();
+}
+
+function joinStoryNames(names) {
+    return names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+}
+
+/**
+ * One-line rotation story from the top two inflow and top two outflow
+ * sectors. Degenerate sessions get a plain fallback, never a faked sector.
+ */
+export function sectorStory(rows) {
+    const { inflow, outflow } = groupSectorRows(rows);
+    const inNames = inflow.slice(0, 2).map(storySectorName);
+    const outNames = outflow.slice(0, 2).map(storySectorName);
+    if (inNames.length && outNames.length) {
+        return `Money is rotating into ${joinStoryNames(inNames)}, and out of ${joinStoryNames(outNames)}.`;
+    }
+    if (inNames.length) {
+        return `Money is rotating into ${joinStoryNames(inNames)}. Nothing is flowing out today.`;
+    }
+    if (outNames.length) {
+        return `No sectors are pulling money in today. Money is flowing out of ${joinStoryNames(outNames)}.`;
+    }
+    return 'Flows are quiet today. No sector is pulling money in or pushing it out.';
+}
+
+/**
+ * One dot per sector, positioned by heat on the fixed -70 to +70 range and
+ * clamped at the ends. Dots that would land on top of each other are nudged
+ * apart by 2 points each, keeping the group centered on its true position.
+ */
+export function sectorDotPositions(rows) {
+    const list = (Array.isArray(rows) ? rows : []).filter(
+        (r) => r && Number.isFinite(Number(r.heat_score)));
+    const dots = list.map((r) => {
+        const heat = Math.round(Number(r.heat_score));
+        const clamped = Math.max(SECTOR_DOT_MIN, Math.min(SECTOR_DOT_MAX, heat));
+        const pct = Math.round(((clamped - SECTOR_DOT_MIN)
+            / (SECTOR_DOT_MAX - SECTOR_DOT_MIN)) * 1000) / 10;
+        return {
+            etf: r.etf,
+            sector_name: r.sector_name || r.etf,
+            heat,
+            pct,
+            tone: heatTier(heat).split('-')[0],
+        };
+    });
+    const sorted = [...dots].sort((a, b) => a.pct - b.pct);
+    for (let i = 0; i < sorted.length;) {
+        let j = i + 1;
+        while (j < sorted.length && sorted[j].pct - sorted[i].pct < 2) j += 1;
+        const group = sorted.slice(i, j);
+        if (group.length > 1) {
+            group.forEach((dot, k) => {
+                dot.pct = Math.round(Math.min(100, Math.max(0,
+                    dot.pct + (k - (group.length - 1) / 2) * 2)) * 10) / 10;
+            });
+        }
+        i = j;
+    }
+    return dots;
+}
+
+/**
+ * Freshness line for the preview card. The date is the capture's ET date,
+ * never a hardcoded session; the stale suffix appears only when the capture
+ * is more than a day old.
+ */
+export function previewFreshnessLine(capturedAtMs, nowMs) {
+    const date = formatEtShortDate(capturedAtMs);
+    // Date.parse, not Number(): the dashboard passes the Supabase ISO
+    // timestamp straight through, and Number() of that string is NaN.
+    const age = Math.max(0, new Date(nowMs).getTime() - new Date(capturedAtMs).getTime());
+    if (age > 24 * 60 * 60 * 1000) {
+        return `Last updated ${date}. Live data publishes during market hours.`;
+    }
+    return `Last updated ${date}.`;
+}
+
+/** Whole preview model: story, dots, groups, scale extremes, freshness. */
+export function buildPreviewRotation(rows, capturedAtMs, nowMs) {
+    const groups = groupSectorRows(rows);
+    const heats = (Array.isArray(rows) ? rows : [])
+        .map((r) => Number(r.heat_score)).filter(Number.isFinite);
+    return {
+        story: sectorStory(rows),
+        dots: sectorDotPositions(rows),
+        inflow: groups.inflow,
+        outflow: groups.outflow,
+        quiet: groups.quiet,
+        scaleMin: heats.length ? Math.min(...heats) : null,
+        scaleMax: heats.length ? Math.max(...heats) : null,
+        sessionDate: formatEtShortDate(capturedAtMs),
+        freshLine: previewFreshnessLine(capturedAtMs, nowMs),
+    };
+}
+
 /* ── Map geometry (pure math so it is testable) ──────────────────── */
 
 export const MAP_VIEWBOX = { width: 1120, height: 700 };
