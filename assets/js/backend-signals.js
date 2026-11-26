@@ -579,10 +579,11 @@
 
     /* Shell only — numbers are painted in by _paintLiveReturns so a 60s quote
      * tick never has to re-render the card (which would reset the carousel). */
+    /* The contracts count lives in the card header now (see buildCard), so
+     * this block keeps only the value, the percent, and the Open P&L total. */
     function buildLiveReturnBlock(s) {
         if (signalIsClosed(s)) return '';
         var id = escapeHtml(s.id != null ? String(s.id) : '');
-        var qty = _getQty();
 
         return '<div class="sig-live-block" data-live-for="' + id + '">' +
             '<div class="sig-live-head">' +
@@ -595,17 +596,9 @@
                 '<span class="sig-live-value" data-live-value>—</span>' +
                 '<span class="sig-live-pct" data-live-pct></span>' +
             '</div>' +
-            '<div class="sig-live-foot">' +
-                '<div class="sig-live-qty">' +
-                    '<div class="sig-live-qty-box">' +
-                        '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + qty + '" aria-label="Number of contracts">' +
-                        '<span class="sig-live-qty-unit">contracts</span>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="sig-live-total-wrap">' +
-                    '<span class="sig-live-total-label">Open P&amp;L</span>' +
-                    '<span class="sig-live-total" data-live-total></span>' +
-                '</div>' +
+            '<div class="sig-live-total-wrap">' +
+                '<span class="sig-live-total-label">Open P&amp;L</span>' +
+                '<span class="sig-live-total" data-live-total></span>' +
             '</div>' +
             '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
         '</div>';
@@ -627,7 +620,10 @@
                 var totalEl = block.querySelector('[data-live-total]');
                 var noteEl  = block.querySelector('[data-live-note]');
                 var explEl  = block.querySelector('[data-live-explain-text]');
-                var qtyEl   = block.querySelector('[data-live-qty]');
+                /* The qty input lives in the card header now, not inside the
+                 * live block, so sync it from the card. */
+                var cardEl  = block.closest ? block.closest('.sig-card') : null;
+                var qtyEl   = cardEl ? cardEl.querySelector('[data-live-qty]') : block.querySelector('[data-live-qty]');
                 if (qtyEl && document.activeElement !== qtyEl && String(qty) !== qtyEl.value) qtyEl.value = qty;
 
                 var s = _signalById(block.getAttribute('data-live-for'));
@@ -808,21 +804,24 @@
 
         var statCells = [
             buildStatCell('Strike', strike),
-            buildStatCell('Premium', premium),
+            buildStatCell('Premium', premium, 'sig-stat-right'),
             buildStatCell('Expiry', expiryValue, expInfo.cls ? 'sig-exp-' + expInfo.cls : ''),
-            buildStatCell('VWAP', fmtMoney(s.vwap)),
+            buildStatCell('VWAP', fmtMoney(s.vwap), 'sig-stat-right'),
             buildStatCell('MFI', fmtNum(s.mfi, 1)),
-            buildStatCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume))
+            buildStatCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume), 'sig-stat-right')
         ].filter(Boolean).join('');
 
+        /* The exit row mirrors the entry row exactly: same label size, same
+         * big price size, at every breakpoint, because it reuses the entry
+         * classes. The outcome percent and the open-duration tail are gone
+         * from this line; the why-closed story still carries the percent. */
         var exitLine = '';
         if (outcome) {
-            exitLine = '<div class="sig-exit-line">Exited ' + escapeHtml(outcome.exit) +
-                ' · <span class="sig-outcome ' + outcome.cls + '">' + escapeHtml(outcome.text) + '</span>' +
-                (outcome.duration ? ' · open ' + escapeHtml(outcome.duration) : '') + '</div>';
+            exitLine = '<div class="sig-entry-block sig-exit-block">' +
+                '<span class="sig-entry-label">Exited</span>' +
+                '<div class="sig-entry-price">' + escapeHtml(outcome.exit) + '</div>' +
+            '</div>';
         }
-
-        var journalSignal = escapeHtml(JSON.stringify(s));
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
@@ -836,17 +835,11 @@
                             '<span class="sig-detail-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
                             '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
                         '</div>' +
-                        '<div class="sig-card-actions">' +
-                            '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);" title="Chart" aria-label="Chart">' +
-                                '<i class="fas fa-chart-line" aria-hidden="true"></i>' +
-                            '</button>' +
-                            '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();" title="History" aria-label="History">' +
-                                '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>' +
-                            '</a>' +
-                            '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);" title="Journal" aria-label="Journal">' +
-                                '<i class="fas fa-book-open" aria-hidden="true"></i>' +
-                            '</button>' +
-                        '</div>' +
+                        (isClosed ? '' :
+                            '<div class="sig-qty-head">' +
+                                '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + _getQty() + '" aria-label="Number of contracts">' +
+                                '<span class="sig-live-qty-unit">Contracts</span>' +
+                            '</div>') +
                     '</div>' +
                     '<div class="sig-entry-block">' +
                         '<span class="sig-entry-label">Entry Price</span>' +

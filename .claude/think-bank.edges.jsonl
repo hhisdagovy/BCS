@@ -1025,3 +1025,5 @@
 {"from": "header-band-hides-until-payload-field-lands", "to": "dont-hardcode-derived-data", "relation": "uses"}
 {"from": "reverify-file-text-before-editing", "to": "branch-isolation-posture", "relation": "uses"}
 {"from": "reverify-file-text-before-editing", "to": "receipt-sign-colors-from-value", "relation": "related"}
+{"from": "moved-control-queries-follow-the-control", "to": "remove-refs-in-lockstep", "rel": "complements"}
+{"from": "moved-control-queries-follow-the-control", "to": "mobile-rows-need-shared-explicit-tracks", "rel": "complements"}

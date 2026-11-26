@@ -1738,11 +1738,10 @@
             .dash-darkpool .dp-table th:nth-child(2) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(3) { width: 24%; }
             .dash-darkpool .dp-table th:nth-child(4) { width: 28%; }
-            .sig-live-block { margin-top: 0.7rem; padding: 0.7rem 0.7rem 2.15rem; }
+            .sig-live-block { margin-top: 0.7rem; padding: 0.7rem; }
             .sig-live-tag { display: none; }
             .sig-live-value { font-size: 1.2rem; }
             .sig-live-pct { font-size: 0.675rem; top: -0.25rem; }
-            .sig-live-foot { gap: 0.45rem; margin-top: 0.55rem; padding-top: 0.55rem; }
             .dmc-panels-outer { padding: 0 1rem 1.25rem; }
 
             .dmc-greeting-top {
@@ -2731,6 +2730,17 @@
         .sig-detail-dir.call { color: #4ade80; }
         .sig-detail-dir.put { color: #f87171; }
 
+        /* Contracts count, open states only: small "10 CONTRACTS" top right
+         * of the card, above the big entry price. The input stays editable
+         * and still drives the Open P&L total. */
+        .sig-qty-head {
+            display: flex;
+            align-items: baseline;
+            gap: 0.35rem;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
         .sig-entry-block {
             display: flex;
             flex-direction: column;
@@ -2757,14 +2767,6 @@
             overflow-wrap: normal;
             white-space: nowrap;
         }
-
-        .sig-exit-line {
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.55);
-        }
-
-        .sig-outcome.pos { color: #4ade80; font-weight: 700; }
-        .sig-outcome.neg { color: #f87171; font-weight: 700; }
 
         .sig-stats-row {
             display: flex;
@@ -2853,7 +2855,6 @@
             border: 1px solid rgba(255,255,255,0.07);
             background: rgba(255,255,255,0.028);
             position: relative;
-            padding-bottom: 2.15rem;
         }
 
         .sig-live-head {
@@ -2932,61 +2933,6 @@
         .sig-live-pct.neg,
         .sig-live-total.neg { color: #f87171; }
 
-        .sig-live-foot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-            margin-top: 0.7rem;
-            padding-top: 0.7rem;
-            border-top: 1px solid rgba(255,255,255,0.055);
-            min-height: 2.6rem;
-        }
-
-        /* Bottom-aligned so the stepper buttons sit level with the count itself,
-         * which is the lower row of the stacked count/unit pair. */
-        .sig-live-qty {
-            display: flex;
-            align-items: flex-end;
-            gap: 0.3rem;
-            margin-inline: auto;
-        }
-
-        /* Groups the count with its unit. column-reverse puts the unit above the
-         * count on desktop; the mobile block flips it to a caption underneath. */
-        .sig-live-qty-box {
-            display: flex;
-            flex-direction: column-reverse;
-            align-items: center;
-            gap: 0.25rem;
-            min-width: 0;
-        }
-
-        .sig-live-step {
-            width: 1.45rem;
-            height: 1.45rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            border-radius: 6px;
-            border: 1px solid rgba(255,255,255,0.12);
-            background: rgba(255,255,255,0.04);
-            color: rgba(255,255,255,0.7);
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.82rem;
-            font-weight: 800;
-            line-height: 1;
-            transition: border-color 0.15s ease, color 0.15s ease;
-        }
-
-        .sig-live-step:hover {
-            border-color: rgba(179,161,125,0.45);
-            color: var(--primary-gold);
-        }
-
         .sig-live-qty-input {
             width: 2.9rem;
             padding: 0.22rem 0.3rem;
@@ -3063,72 +3009,9 @@
         }
 
         @media (min-width: 769px) {
-            .sig-live-block { padding-bottom: 0.9rem; }
             .sig-live-tag { display: none; }
-            .sig-live-foot {
-                position: static;
-                min-height: 0;
-                margin-top: 0;
-                padding-top: 0;
-                border-top: 0;
-            }
-            .sig-live-qty {
-                position: absolute;
-                top: 0.92rem;
-                left: 50%;
-                transform: translateX(-50%);
-                margin: 0;
-            }
-            .sig-live-qty-box {
-                flex-direction: column-reverse;
-                gap: 0.25rem;
-            }
-            .sig-live-qty-unit { display: block; }
         }
 
-        /* Icon-only tools sit in the header, left of the outcome badge */
-        .sig-card-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.28rem;
-            flex-shrink: 0;
-            margin: 0;
-        }
-
-        .sig-action-btn {
-            width: 1.85rem;
-            height: 1.85rem;
-            min-width: 1.85rem;
-            min-height: 1.85rem;
-            padding: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(255,255,255,0.045);
-            color: rgba(255,255,255,0.72);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
-        }
-
-        .sig-action-btn:hover {
-            transform: translateY(-1px);
-            background: rgba(255,255,255,0.075);
-            border-color: rgba(255,255,255,0.16);
-            color: rgba(255,255,255,0.9);
-        }
-
-        .sig-action-btn.primary {
-            color: #111827;
-            background: linear-gradient(135deg, #f0dfb5, #c9b037);
-            border-color: rgba(240,223,181,0.8);
-        }
 
 
         .sig-empty {
@@ -3858,41 +3741,12 @@
                 gap: 0.4rem;
             }
 
+            /* Right-hand stat column (Premium, VWAP, Volume) right-aligns so
+             * its numbers sit under the entry price's right edge. */
+            .sig-stat-grid .sig-stat-cell.sig-stat-right { text-align: right; }
+
             .sig-live-block { padding: 0.75rem 0.8rem; }
             .sig-live-value { font-size: 1.35rem; }
-
-            /* At phone widths a single row cannot hold thumb-sized stepper
-             * controls and the total, so the footer stacks: stepper spans the
-             * full width with 44px tap targets, total gets its own labeled row. */
-            .sig-live-foot {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 0.7rem;
-            }
-
-            /* Top-aligned so the buttons sit level with the count box rather than
-             * centering against the count plus its caption. */
-            .sig-live-qty {
-                justify-content: space-between;
-                align-items: flex-start;
-            }
-
-            /* Open P&L reads first, then the stepper it responds to. */
-            .sig-live-total-wrap { order: -1; }
-
-            /* Unit becomes a caption under the count instead of sitting beside it. */
-            .sig-live-qty-box {
-                flex-direction: column;
-                gap: 0.3rem;
-            }
-
-            .sig-live-qty-unit { text-align: center; }
-
-            .sig-live-step {
-                width: 1.8rem;
-                height: 1.8rem;
-                font-size: 0.85rem;
-            }
 
             .sig-live-qty-input {
                 width: 2.9rem;
@@ -4252,23 +4106,6 @@
             font-size: 2.2rem;
         }
 
-        .sig-command-center .sig-card-actions {
-            display: inline-flex;
-            gap: 0.28rem;
-            margin: 0;
-            padding: 0;
-        }
-
-        .sig-command-center .sig-action-btn {
-            flex: 0 0 auto;
-            width: 1.75rem;
-            height: 1.75rem;
-            min-width: 1.75rem;
-            min-height: 1.75rem;
-            padding: 0;
-            font-size: 0.68rem;
-        }
-
         @media (max-width: 768px) {
             .signals-section-header {
                 align-items: center;
@@ -4391,10 +4228,6 @@
                 grid-auto-flow: column;
                 grid-auto-columns: 1fr;
                 width: 100%;
-            }
-
-            .sig-command-center .sig-card-actions {
-                flex-wrap: wrap;
             }
         }
 
