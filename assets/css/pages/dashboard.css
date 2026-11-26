@@ -2121,9 +2121,9 @@
             display: grid;
             grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.88fr);
             gap: 1rem;
-            /* Content-height columns — do not stretch the activity list
-               to a carousel min-height that no longer matches the card. */
-            align-items: start;
+            /* Both cards stretch to the row height so the featured card and
+               the activity panel end at the same height. */
+            align-items: stretch;
         }
 
         .sig-command-featured {
@@ -2157,47 +2157,34 @@
             position: relative;
         }
 
-        .sig-command-center .sig-featured-card .sig-progress-row {
-            margin-top: 0.65rem;
-        }
-
+        /* Equal heights: the featured card sets the row height, the activity
+         * panel stretches to match and its rows spread evenly down it. */
         .sig-command-center .sig-activity-panel {
-            align-self: start;
-            height: fit-content;
+            align-self: stretch;
+            height: auto;
         }
 
-        .sig-command-center .sig-story-strip {
-            margin-top: 0.65rem;
+        /* Story inside the featured card: why opened while open, why closed
+         * once closed. The percent span carries one signed, one-color value. */
+        .sig-story {
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.09);
         }
-
-        /* Story strip under the featured card: why opened while open, why closed once closed */
-        .sig-story-strip {
-            position: relative;
-            margin-top: 0.65rem;
-            padding: 0.75rem 1rem 1.1rem;
-            border-radius: 14px;
-            border: 1px solid rgba(179, 161, 125, 0.14);
-            background: rgba(8, 11, 15, 0.55);
-        }
-        .sig-story-strip[hidden] { display: none !important; }
         .sig-story-label {
             font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
             color: rgba(179, 161, 125, 0.85); font-weight: 700;
-            cursor: pointer; list-style: none;
         }
-        .sig-story-label::-webkit-details-marker { display: none; }
-        .sig-story-label::after { content: '+'; float: right; font-size: 0.9rem; line-height: 0.7; }
-        .sig-story-strip[open] .sig-story-label::after { content: '−'; }
-        .sig-story-content { position: relative; padding: 0.45rem 0 1.1rem; }
         .sig-story-text {
             font-size: 0.78rem; line-height: 1.6;
-            color: rgba(220, 224, 230, 0.92); margin: 0;
+            color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
         }
+        .sig-story-pct.pos { color: #4ade80; font-weight: 700; }
+        .sig-story-pct.neg { color: #f87171; font-weight: 700; }
         .sig-story-fence {
-            position: absolute; right: 0; bottom: 0;
+            margin-top: 0.55rem;
             font-size: 0.5rem; letter-spacing: 0.02em;
             color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
-            pointer-events: none; user-select: none;
         }
 
         .sig-activity-panel {
@@ -2255,7 +2242,8 @@
         .sig-activity-list {
             display: flex;
             flex-direction: column;
-            flex: 0 0 auto;
+            flex: 1 1 auto;
+            justify-content: space-between;
             min-height: 0;
         }
 
@@ -2263,7 +2251,7 @@
             width: 100%;
             min-width: 0;
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-columns: 3.4rem minmax(0, 1fr) auto;
             align-items: center;
             gap: 0.72rem;
             padding: 0.82rem 1rem;
@@ -2286,34 +2274,20 @@
             border-left-color: var(--primary-gold);
         }
 
+        /* Plain white text in a fixed-width column, so CALL and PUT labels
+         * line up in their own column instead of crowding the ticker. */
         .sig-activity-ticker {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            min-width: 3.35rem;
-            max-width: 6.5rem;
-            min-height: 1.75rem;
-            padding: 0.32rem 0.54rem;
-            border-radius: 7px;
+            width: 3.4rem;
+            flex-shrink: 0;
             font-size: 0.78rem;
             font-weight: 900;
             line-height: 1;
+            color: rgba(255,255,255,0.92);
             overflow-x: clip;
             text-overflow: ellipsis;
-        }
-
-        .sig-activity-main {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 0.28rem;
-        }
-
-        .sig-activity-top {
-            display: flex;
-            align-items: center;
-            gap: 0.48rem;
-            min-width: 0;
+            white-space: nowrap;
         }
 
         .sig-activity-dir {
@@ -2327,17 +2301,7 @@
         }
 
         .sig-activity-dir.call { color: #4ade80; }
-        .sig-activity-dir.put { color: #ef4444; }
-
-        .sig-activity-type {
-            min-width: 0;
-            overflow-x: clip;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            color: rgba(255,255,255,0.45);
-            font-size: 0.72rem;
-            font-weight: 650;
-        }
+        .sig-activity-dir.put { color: #f87171; }
 
         .sig-activity-side {
             min-width: 5.4rem;
@@ -2594,35 +2558,6 @@
             background: var(--sig-top, linear-gradient(90deg,#c9b037,#e2cfb5));
         }
 
-        .sig-card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.85rem;
-            margin-bottom: 1rem;
-        }
-
-        .sig-card-left {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            min-width: 0;
-            max-width: 100%;
-            gap: 0.5rem;
-        }
-
-        .sig-ticker-badge {
-            font-size: 0.95rem;
-            font-weight: 800;
-            letter-spacing: 0;
-            line-height: 1;
-            padding: 0.42rem 0.7rem;
-            border-radius: 7px;
-            max-width: 9ch;
-            overflow-x: clip;
-            text-overflow: ellipsis;
-        }
-
         .sig-contract-type {
             font-size: 0.76rem;
             font-weight: 700;
@@ -2638,29 +2573,6 @@
 
         .sig-contract-type.call { color: #4ade80; }
         .sig-contract-type.put  { color: #ef4444; }
-
-        .sig-signal-type {
-            display: none;
-            font-size: 0.74rem;
-            font-weight: 600;
-            color: rgba(255,255,255,0.54);
-            letter-spacing: 0;
-            min-width: 0;
-            max-width: 260px;
-            overflow-x: clip;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .sig-card-right {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            min-width: 0;
-            max-width: 100%;
-        }
 
         .sig-status-badge,
         .sig-tp-badge {
@@ -2710,29 +2622,119 @@
             white-space: nowrap;
         }
 
-        .sig-featured-body {
+        /* ── Featured card split: timeline left, detail right ── */
+        .sig-featured-split {
             display: grid;
-            grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.45fr);
-            gap: 1rem;
-            align-items: stretch;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+            gap: 1.25rem;
         }
 
-        .sig-featured-details {
+        .sig-timeline-col {
             min-width: 0;
+        }
+
+        .sig-timeline-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.38);
+            margin-bottom: 0.6rem;
+        }
+
+        .sig-timeline-card {
+            padding: 0.6rem 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .sig-timeline-card-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .sig-timeline-card-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.85);
+            letter-spacing: 0;
+        }
+
+        .sig-timeline-card-value {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.92);
+            white-space: nowrap;
+        }
+
+        .sig-timeline-card-date {
+            margin-top: 0.25rem;
+            font-size: 0.64rem;
+            color: rgba(255,255,255,0.42);
+        }
+
+        /* The latest done milestone reads as the current one; the closed
+         * card is tinted green. Pending milestones stay muted. */
+        .sig-timeline-card.current {
+            border-color: rgba(179, 161, 125, 0.35);
+        }
+
+        .sig-timeline-card.done.closed {
+            background: rgba(74,222,128,0.07);
+            border-color: rgba(74,222,128,0.25);
+        }
+
+        .sig-timeline-card.pending .sig-timeline-card-label {
+            color: rgba(255,255,255,0.36);
+        }
+
+        .sig-detail-col {
+            min-width: 0;
+            padding-left: 1.25rem;
+            border-left: 1px solid rgba(255,255,255,0.09);
             display: flex;
             flex-direction: column;
             gap: 0.75rem;
         }
 
+        .sig-detail-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .sig-detail-title {
+            display: flex;
+            align-items: baseline;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .sig-detail-ticker {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.95);
+            letter-spacing: 0;
+        }
+
+        .sig-detail-dir {
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+
+        .sig-detail-dir.call { color: #4ade80; }
+        .sig-detail-dir.put { color: #f87171; }
+
         .sig-entry-block {
             display: flex;
             flex-direction: column;
-            justify-content: center;
             min-width: 0;
-            padding: 0.95rem 1rem;
-            border-radius: 10px;
-            background: rgba(255,255,255,0.035);
-            border: 1px solid rgba(255,255,255,0.06);
         }
 
         .sig-entry-label {
@@ -2746,15 +2748,23 @@
         }
 
         .sig-entry-price {
-            font-size: 2.15rem;
-            font-weight: 900;
+            font-size: 2.6rem;
+            font-weight: 300;
             color: var(--light-text);
             letter-spacing: 0;
-            line-height: 1;
+            line-height: 1.05;
             margin-bottom: 0;
             overflow-wrap: normal;
             white-space: nowrap;
         }
+
+        .sig-exit-line {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.55);
+        }
+
+        .sig-outcome.pos { color: #4ade80; font-weight: 700; }
+        .sig-outcome.neg { color: #f87171; font-weight: 700; }
 
         .sig-stats-row {
             display: flex;
@@ -2801,89 +2811,43 @@
             white-space: nowrap;
         }
 
-        .sig-contract-grid {
+        .sig-stat-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            overflow-x: clip;
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 10px;
-            background: rgba(255,255,255,0.025);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem 1rem;
         }
 
-        .sig-contract-cell {
+        .sig-stat-cell {
             min-width: 0;
-            padding: 0.85rem 0.75rem;
-            border-right: 1px solid rgba(255,255,255,0.06);
         }
 
-        .sig-contract-cell:last-child {
-            border-right: none;
-        }
-
-        .sig-contract-cell span {
+        .sig-stat-cell span {
             display: block;
-            margin-bottom: 0.28rem;
-            font-size: 0.64rem;
+            margin-bottom: 0.22rem;
+            font-size: 0.6rem;
             font-weight: 700;
-            letter-spacing: 0;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
             color: rgba(255,255,255,0.35);
         }
 
-        .sig-contract-cell strong {
+        .sig-stat-cell strong {
             display: block;
             min-width: 0;
             font-size: 0.86rem;
             font-weight: 800;
-            color: rgba(255,255,255,0.82);
+            color: rgba(255,255,255,0.86);
             line-height: 1.25;
             overflow-wrap: anywhere;
         }
 
-        .sig-contract-cell.sig-exp-soon strong { color: #f59e0b; }
-        .sig-contract-cell.sig-exp-urgent strong,
-        .sig-contract-cell.sig-exp-expired strong { color: #ef4444; }
-
-        .sig-metric-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.55rem;
-        }
-
-        .sig-metric-cell {
-            min-width: 0;
-            padding: 0.7rem 0.72rem;
-            border-radius: 9px;
-            border: 1px solid rgba(255,255,255,0.065);
-            background: rgba(255,255,255,0.028);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.024);
-        }
-
-        .sig-metric-cell span {
-            display: block;
-            margin-bottom: 0.22rem;
-            color: rgba(255,255,255,0.34);
-            font-size: 0.58rem;
-            font-weight: 850;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            text-transform: uppercase;
-        }
-
-        .sig-metric-cell strong {
-            display: block;
-            min-width: 0;
-            color: rgba(255,255,255,0.86);
-            font-size: 0.74rem;
-            font-weight: 850;
-            line-height: 1.25;
-            overflow-wrap: break-word;
-            word-break: normal;
-        }
+        .sig-stat-cell.sig-exp-soon strong { color: #f59e0b; }
+        .sig-stat-cell.sig-exp-urgent strong,
+        .sig-stat-cell.sig-exp-expired strong { color: #f87171; }
 
         /* ── Live contract value (open positions only) ── */
         .sig-live-block {
-            margin-top: 1rem;
+            margin-top: 0.25rem;
             padding: 0.9rem 0.95rem;
             border-radius: 10px;
             border: 1px solid rgba(255,255,255,0.07);
@@ -2948,7 +2912,7 @@
         .sig-live-value {
             color: var(--light-text);
             font-size: 1.6rem;
-            font-weight: 900;
+            font-weight: 300;
             line-height: 1;
             white-space: nowrap;
         }
@@ -2963,10 +2927,10 @@
         }
 
         .sig-live-pct.pos,
-        .sig-live-total.pos { color: #5bd07a; }
+        .sig-live-total.pos { color: #4ade80; }
 
         .sig-live-pct.neg,
-        .sig-live-total.neg { color: var(--danger-red); }
+        .sig-live-total.neg { color: #f87171; }
 
         .sig-live-foot {
             display: flex;
@@ -3080,7 +3044,7 @@
 
         .sig-live-total {
             font-size: 1.6rem;
-            font-weight: 900;
+            font-weight: 300;
             line-height: 1;
             white-space: nowrap;
         }
@@ -3120,174 +3084,6 @@
                 gap: 0.25rem;
             }
             .sig-live-qty-unit { display: block; }
-        }
-
-        .sig-progress-row {
-            margin-top: 1rem;
-            padding: 0.9rem 0.15rem 0.15rem;
-            border-top: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .sig-progress-label {
-            margin-bottom: 0.72rem;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-        }
-
-        .sig-progress-track {
-            position: relative;
-            display: grid;
-            grid-template-columns: repeat(var(--sig-step-count), minmax(0, 1fr));
-            gap: 0;
-            align-items: start;
-            isolation: isolate;
-        }
-
-        .sig-progress-track::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0.42rem;
-            height: 2px;
-            background: rgba(255,255,255,0.1);
-            z-index: 0;
-        }
-
-        .sig-card.active .sig-progress-track::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0.42rem;
-            height: 2px;
-            background: linear-gradient(90deg,
-                rgba(74,222,128,0.24),
-                rgba(201,176,55,0.5),
-                rgba(74,222,128,0.58),
-                rgba(245,158,11,0.48),
-                rgba(74,222,128,0.24)
-            );
-            background-size: 220% 100%;
-            filter: drop-shadow(0 0 5px rgba(74,222,128,0.24));
-            opacity: 0.64;
-            animation: sigProgressFlow 5.5s linear infinite;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .sig-progress-step {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 0;
-            gap: 0.24rem;
-            text-align: center;
-            z-index: 1;
-        }
-
-        .sig-progress-dot {
-            position: relative;
-            width: 0.86rem;
-            height: 0.86rem;
-            border-radius: 50%;
-            background: #121826;
-            border: 2px solid rgba(255,255,255,0.22);
-            box-shadow: 0 0 0 4px #0b101b;
-            z-index: 1;
-        }
-
-        .sig-progress-step.done .sig-progress-dot {
-            --sig-pulse-color: rgba(74,222,128,0.38);
-            background: #4ade80;
-            border-color: #4ade80;
-            box-shadow: 0 0 0 4px rgba(74,222,128,0.14);
-        }
-
-        .sig-progress-step.tp1.done .sig-progress-dot {
-            --sig-pulse-color: rgba(245,158,11,0.42);
-            background: #f59e0b;
-            border-color: #f59e0b;
-        }
-        .sig-progress-step.tp2.done .sig-progress-dot,
-        .sig-progress-step.tp3.done .sig-progress-dot,
-        .sig-progress-step.closed.done .sig-progress-dot {
-            --sig-pulse-color: rgba(132,204,22,0.4);
-            background: #84cc16;
-            border-color: #84cc16;
-        }
-        .sig-progress-step.stop.done .sig-progress-dot {
-            --sig-pulse-color: rgba(239,68,68,0.42);
-            background: #ef4444;
-            border-color: #ef4444;
-        }
-
-        .sig-progress-step.current .sig-progress-dot::after {
-            content: '';
-            position: absolute;
-            inset: -6px;
-            border-radius: 50%;
-            border: 1px solid var(--sig-pulse-color, rgba(74,222,128,0.38));
-            border-right-color: transparent;
-            border-bottom-color: rgba(255,255,255,0.16);
-            box-shadow: 0 0 10px var(--sig-pulse-color, rgba(74,222,128,0.38));
-            animation: sigProgressHalo 3.2s linear infinite;
-            pointer-events: none;
-        }
-
-        .sig-progress-step-label {
-            max-width: 100%;
-            font-size: 0.68rem;
-            font-weight: 800;
-            color: rgba(255,255,255,0.72);
-            overflow-x: clip;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .sig-progress-step.pending .sig-progress-step-label {
-            color: rgba(255,255,255,0.36);
-        }
-
-        .sig-progress-step-value {
-            max-width: 100%;
-            font-size: 0.62rem;
-            font-weight: 700;
-            color: rgba(255,255,255,0.46);
-            line-height: 1.25;
-            overflow-wrap: anywhere;
-        }
-
-        .sig-progress-step-date,
-        .sig-progress-step-time {
-            max-width: 100%;
-            color: rgba(255,255,255,0.36);
-            font-size: 0.56rem;
-            font-weight: 650;
-            line-height: 1.18;
-            overflow-wrap: anywhere;
-        }
-
-        @keyframes sigProgressFlow {
-            from { background-position: 0% 50%; }
-            to { background-position: 220% 50%; }
-        }
-
-        @keyframes sigProgressHalo {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .sig-card.active .sig-progress-track::after,
-            .sig-progress-step.current .sig-progress-dot::after {
-                animation: none;
-                display: none;
-            }
         }
 
         /* Icon-only tools sit in the header, left of the outcome badge */
@@ -3571,7 +3367,7 @@
         }
 
         /* ── Entry price size increase (B-3) ── */
-        .sig-entry-price { font-size: 2.15rem; }
+        .sig-entry-price { font-size: 2.6rem; }
 
         /* ── Stat label size increase (B-3) ── */
         .sig-stat label { font-size: 0.7rem; }
@@ -4032,61 +3828,34 @@
                 min-height: 450px;
             }
 
-            .sig-card-top {
-                flex-direction: column;
-                align-items: flex-start;
-                margin-bottom: 0.6rem;
-            }
-
-            .sig-card-left {
-                width: 100%;
-            }
-
-            .sig-card-right {
-                width: 100%;
-                justify-content: flex-start;
-            }
-
-            .sig-signal-type {
-                max-width: 100%;
-            }
-
-            .sig-featured-body {
+            .sig-featured-split {
                 grid-template-columns: 1fr;
-                gap: 0.55rem;
+                gap: 0.9rem;
+            }
+
+            /* Detail first on phones: price and stats up top, timeline below. */
+            .sig-detail-col {
+                order: -1;
+                padding-left: 0;
+                border-left: 0;
             }
 
             /* Compact the card so most of the signal data sits in one screen.
                Entry collapses from a tall hero to a slim label-left / price-right bar,
-               metrics pack 3-up, and the stat cells lose their generous padding. */
-            .sig-featured-details { gap: 0.55rem; }
-
+               stats pack 2-up. */
             .sig-entry-block {
                 flex-direction: row;
                 align-items: baseline;
                 justify-content: space-between;
                 gap: 0.8rem;
-                padding: 0.5rem 0.8rem;
             }
 
             .sig-entry-label { margin-bottom: 0; }
             .sig-entry-price { font-size: 1.5rem; }
 
-            .sig-metric-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 0.4rem;
-            }
-
-            .sig-contract-grid {
+            .sig-stat-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .sig-contract-cell {
-                padding: 0.6rem 0.7rem;
-            }
-
-            .sig-metric-cell {
-                padding: 0.55rem 0.62rem;
+                gap: 0.4rem;
             }
 
             .sig-live-block { padding: 0.75rem 0.8rem; }
@@ -4138,19 +3907,6 @@
             }
 
             .sig-live-total { font-size: 1.2rem; }
-
-            .sig-contract-cell:nth-child(2n) {
-                border-right: none;
-            }
-
-            .sig-contract-cell:nth-child(n + 3) {
-                border-top: 1px solid rgba(255,255,255,0.06);
-            }
-
-            .sig-progress-row {
-                margin-top: 0.65rem;
-                padding-top: 0.7rem;
-            }
 
             /* Mobile: activity panel moves above the featured preview (right
                under the P&L / Win Rate tiles) and compacts to one row with
@@ -4244,57 +4000,9 @@
                 font-size: 1.4rem;
             }
 
-            .sig-command-center .sig-entry-block {
-                justify-content: space-between;
-                align-items: center;
-                text-align: left;
-                gap: 0.55rem;
-            }
-
-            .sig-contract-cell {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.35rem;
-                white-space: nowrap;
-            }
-
-            .sig-contract-cell span {
-                display: inline;
-                margin: 0;
-                font-size: 0.66rem;
-            }
-
-            .sig-contract-cell strong {
-                display: inline;
-                font-size: 0.6rem;
-                overflow-wrap: normal;
-            }
-
-            /* Keep contract stats 2-up on phones so the card stays short, not a long single column */
-            .sig-contract-grid {
+            /* Keep stats 2-up on phones so the card stays short, not a long single column */
+            .sig-stat-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .sig-contract-cell:nth-child(2n) {
-                border-right: none;
-            }
-
-            .sig-contract-cell:nth-child(n + 3) {
-                border-top: 1px solid rgba(255,255,255,0.06);
-            }
-
-            .sig-progress-row {
-                overflow-x: auto;
-                padding-bottom: 0.35rem;
-            }
-
-            .sig-progress-track {
-                min-width: 320px;
-            }
-
-            .sig-metric-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
 
             .sig-activity-row {
@@ -4304,35 +4012,22 @@
                 padding: 0.65rem 0.55rem;
             }
 
-            .sig-activity-ticker { width: 3rem; min-width: 0; min-height: 1.5rem; padding: 0.25rem 0.3rem; font-size: 0.68rem; }
-            .sig-activity-top { display: block; overflow-x: clip; }
+            .sig-activity-ticker { width: 3rem; font-size: 0.68rem; }
             .sig-activity-dir {
                 font-family: Arial, Helvetica, sans-serif;
                 font-size: 0.64rem;
                 letter-spacing: 0.025em;
                 text-transform: uppercase;
             }
-            .sig-activity-type { display: none; }
             .sig-activity-side { width: 5.35rem; min-width: 0; display: grid; grid-template-columns: 3.15rem 1.9rem; align-items: center; justify-self: end; gap: 0.3rem; white-space: nowrap; }
             .sig-activity-side .sig-status-badge { width: 100%; display: inline-flex; justify-content: center; text-align: center; font-size: 0.56rem; padding: 0.18rem 0.38rem; }
             .sig-activity-side .sig-time { font-size: 0.56rem; }
 
-            /* Keep the active card in flow so the story strip below never gets
+            /* Keep the active card in flow so the controls below never get
              * covered while the carousel swaps cards or recalculates height. */
             .sig-command-center .sig-featured-card { padding-bottom: 0.9rem; }
             .sig-command-center .sig-featured-card.active { position: relative; }
-            .sig-command-center .sig-card-top { flex-direction: row; align-items: center; gap: 0.4rem; }
-            .sig-command-center .sig-card-left { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; gap: 0.35rem; }
-            .sig-command-center .sig-card-right { width: auto; flex: 0 0 auto; }
-            .sig-command-center .sig-card-top .sig-ticker-badge,
-            .sig-command-center .sig-card-top .sig-direction-badge { flex: 0 0 auto; }
-            .sig-command-center .sig-card-top .sig-signal-type { display: inline; min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,0.52); font-size: 0.64rem; font-weight: 700; }
-            .sig-command-center .sig-card-top .sig-time { position: absolute; right: 0.85rem; bottom: 0.55rem; font-size: 0.6rem; }
 
-            .sig-story-strip { padding: 0.75rem 0.85rem; }
-            .sig-story-strip:not([open]) { margin-top: 0.3rem; }
-            .sig-story-content { padding-bottom: 0; }
-            .sig-story-fence { position: static; display: block; margin-top: 0.45rem; text-align: right; }
 
             .pulse-live-badge { min-width: 0; }
             .pulse-live-dot { display: none; }
@@ -4545,42 +4240,16 @@
             padding: 0.9rem;
         }
 
-        .sig-command-center .sig-card-top {
-            margin-bottom: 0.7rem;
-        }
-
-        .sig-command-center .sig-featured-body {
-            grid-template-columns: minmax(145px, 0.65fr) minmax(0, 1.6fr);
+        .sig-command-center .sig-featured-split {
             gap: 0.65rem;
         }
 
-        .sig-command-center .sig-entry-block,
-        .sig-command-center .sig-contract-cell,
-        .sig-command-center .sig-metric-cell {
+        .sig-command-center .sig-timeline-card {
             padding: 0.58rem 0.65rem;
         }
 
         .sig-command-center .sig-entry-price {
-            font-size: 1.8rem;
-        }
-
-        .sig-command-center .sig-featured-details {
-            gap: 0.5rem;
-        }
-
-        .sig-command-center .sig-progress-row {
-            margin-top: 0.65rem;
-            padding-top: 0.65rem;
-            overflow: visible;
-        }
-
-        .sig-command-center .sig-progress-label {
-            margin-bottom: 0.55rem;
-        }
-
-        .sig-command-center .sig-progress-track {
-            width: 100%;
-            min-width: 0;
+            font-size: 2.2rem;
         }
 
         .sig-command-center .sig-card-actions {
@@ -4629,13 +4298,6 @@
                 width: auto;
             }
 
-            .sig-command-center .sig-featured-body {
-                grid-template-columns: 1fr;
-            }
-
-            .sig-command-center .sig-entry-block {
-                padding: 0.48rem 0.65rem;
-            }
         }
 
         @media (max-width: 520px) {
@@ -4729,36 +4391,6 @@
                 grid-auto-flow: column;
                 grid-auto-columns: 1fr;
                 width: 100%;
-            }
-
-            .sig-command-center .sig-card-top {
-                flex-direction: row;
-                align-items: center;
-            }
-
-            .sig-command-center .sig-card-top .sig-ticker-badge { font-size: 0.78rem; font-weight: 900; }
-            .sig-command-center .sig-card-top .sig-contract-type { font-size: 0.68rem; font-weight: 800; }
-            .sig-command-center .sig-card-top .sig-signal-type { font-size: 0.62rem; font-weight: 650; color: rgba(255,255,255,0.58); }
-            .sig-command-center .sig-card-top .sig-status-badge { font-size: 0.58rem; font-weight: 800; }
-
-            .sig-command-center .sig-card-right {
-                width: auto;
-                justify-content: flex-end;
-            }
-
-            .sig-command-center .sig-progress-row {
-                overflow: visible;
-                padding-bottom: 0;
-            }
-
-            .sig-command-center .sig-progress-track {
-                min-width: 0;
-            }
-
-            .sig-command-center .sig-progress-step-value,
-            .sig-command-center .sig-progress-step-date,
-            .sig-command-center .sig-progress-step-time {
-                font-size: 0.5rem;
             }
 
             .sig-command-center .sig-card-actions {

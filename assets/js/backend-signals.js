@@ -305,9 +305,11 @@
 
         var entry = parseFloat(s.price);
         var exit = s.exit_price != null ? parseFloat(s.exit_price) : NaN;
+        var favorablePct = null;
         if (!isNaN(entry) && !isNaN(exit) && entry) {
             var movePct = (exit - entry) / entry * 100;
             var favorable = dir === 'put' ? movePct < 0 : movePct > 0;
+            favorablePct = dir === 'put' ? -movePct : movePct;
             parts.push('Shares exited at $' + exit.toFixed(2) + ', ' + Math.abs(movePct).toFixed(2) + '% ' +
                 (movePct >= 0 ? 'above' : 'below') + ' the $' + entry.toFixed(2) + ' entry — ' +
                 (favorable ? 'in favor of' : 'against') + ' the ' + dir + ' side.');
@@ -328,7 +330,7 @@
             else { var days = Math.round(mins / 1440); span = days + (days === 1 ? ' day' : ' days'); }
             parts.push('The position was open for ' + span + '.');
         }
-        return { text: parts.join(' ') };
+        return { text: parts.join(' '), pct: favorablePct };
     }
 
     window.BCSSignalStory = {
@@ -337,37 +339,56 @@
         isClosed: signalIsClosed
     };
 
-    /* ── Story strip under the featured carousel card (dashboard only) ── */
-    function _renderStoryStrip(signal) {
-        var strip = document.getElementById('sig-story-strip');
-        if (!strip) return;
-        var labelEl = strip.querySelector('.sig-story-label');
-        var textEl  = strip.querySelector('.sig-story-text');
-        var fenceEl = strip.querySelector('.sig-story-fence');
-        var story = null, label = '', fence = '';
-        if (signal) {
-            if (signalIsClosed(signal)) {
-                story = composeExitStory(signal);
-                label = 'Why this position closed';
-                fence = 'Derived from the Algo’s logged exit data';
-            } else {
-                story = composeEntryStory(signal);
-                label = 'Why this position opened';
-                fence = story && story.ai
-                    ? 'AI-generated context · may contain inaccuracies'
-                    : 'Derived from the signal’s logged entry data';
-            }
+    /* ── Outcome + story helpers for the redesigned detail card ─────────
+     * The story moved inside the card (the strip under the carousel is
+     * gone). The exit story's percent is re-rendered as one signed,
+     * one-color span ("+5.31%" all green, "-2.10%" all red) instead of
+     * the bare "5.31%" the composer produces. */
+
+    /* Human duration between entry and exit ("23 hours"), same math as
+     * the exit story's "open for" sentence. Empty when unusable. */
+    function signalDurationText(s) {
+        var d0 = parseSignalDate(s.timestamp), d1 = parseSignalDate(s.closed_at);
+        if (!d0 || !d1 || d1 <= d0) return '';
+        var mins = Math.round((d1 - d0) / 60000);
+        if (mins < 60) return mins + (mins === 1 ? ' minute' : ' minutes');
+        if (mins < 1440) { var h = Math.round(mins / 60); return h + (h === 1 ? ' hour' : ' hours'); }
+        var days = Math.round(mins / 1440);
+        return days + (days === 1 ? ' day' : ' days');
+    }
+
+    /* Outcome of a closed signal: signed percent in the trade's favor,
+     * the exit price, and how long it was open. Null unless closed with
+     * parseable entry and exit prices. */
+    function signalOutcome(s) {
+        if (!s || !signalIsClosed(s)) return null;
+        var dir = _dirWord(s);
+        var entry = parseFloat(s.price);
+        var exit = s.exit_price != null ? parseFloat(s.exit_price) : NaN;
+        if (isNaN(entry) || isNaN(exit) || !entry) return null;
+        var pct = dir === 'put' ? (entry - exit) / entry * 100 : (exit - entry) / entry * 100;
+        return {
+            pct: pct,
+            cls: pct >= 0 ? 'pos' : 'neg',
+            text: (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%',
+            exit: fmtMoney(exit),
+            duration: signalDurationText(s)
+        };
+    }
+
+    /* Story HTML for the in-card story block. Escapes the composer text,
+     * then swaps the exit story's bare percent for a signed, one-color
+     * span. Entry stories carry no pct, so they pass through unchanged. */
+    function storyHtml(story) {
+        if (!story || !story.text) return '';
+        var html = escapeHtml(story.text);
+        if (story.pct != null && isFinite(story.pct)) {
+            var raw = Math.abs(story.pct).toFixed(2) + '%';
+            var signed = (story.pct >= 0 ? '+' : '-') + raw;
+            var cls = story.pct >= 0 ? 'pos' : 'neg';
+            html = html.replace(raw, '<span class="sig-story-pct ' + cls + '">' + signed + '</span>');
         }
-        if (!story || !story.text) {
-            strip.hidden = true;
-            if (textEl) textEl.textContent = '';
-            return;
-        }
-        if (labelEl) labelEl.textContent = label;
-        if (textEl)  textEl.textContent = story.text;
-        if (fenceEl) fenceEl.textContent = fence;
-        strip.hidden = false;
-        strip.open = !window.matchMedia('(max-width: 520px)').matches;
+        return html;
     }
 
     function signalHasTpHit(s) {
@@ -391,31 +412,15 @@
         return true;
     }
 
-    function buildDetailCell(label, value, extraClass) {
+    /* One cell of the detail stat grid: small label over a strong value.
+     * Returns '' when there is nothing to show, so the grid only renders
+     * cells with real data. */
+    function buildStatCell(label, value, extraClass) {
         if (value == null || value === '' || value === '-') return '';
-        return '<div class="sig-contract-cell ' + (extraClass || '') + '">' +
+        return '<div class="sig-stat-cell ' + (extraClass || '') + '">' +
             '<span>' + escapeHtml(label) + '</span>' +
             '<strong>' + escapeHtml(value) + '</strong>' +
         '</div>';
-    }
-
-    function buildSignalMetricCell(label, value) {
-        if (value == null || value === '' || value === '-') return '';
-        return '<div class="sig-metric-cell">' +
-            '<span>' + escapeHtml(label) + '</span>' +
-            '<strong>' + escapeHtml(value) + '</strong>' +
-        '</div>';
-    }
-
-    function buildSignalMetricGrid(s, contract) {
-        var rows = [
-            buildSignalMetricCell('VWAP', fmtMoney(s.vwap)),
-            buildSignalMetricCell('MFI', fmtNum(s.mfi, 1)),
-            buildSignalMetricCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume))
-        ].filter(Boolean);
-
-        if (!rows.length) return '';
-        return '<div class="sig-metric-grid" aria-label="Signal Metrics">' + rows.join('') + '</div>';
     }
 
     function buildProgressRow(s, statusMeta) {
@@ -489,16 +494,16 @@
             steps[latestDoneIndex].cls += ' current';
         }
 
-        return '<div class="sig-progress-row" style="--sig-step-count:' + steps.length + ';">' +
-            '<div class="sig-progress-label">Progress</div>' +
-            '<div class="sig-progress-track">' +
+        return '<div class="sig-timeline">' +
+            '<div class="sig-timeline-label">Progress</div>' +
+            '<div class="sig-timeline-cards">' +
                 steps.map(function (step) {
-                    return '<div class="sig-progress-step ' + step.cls + '">' +
-                        '<span class="sig-progress-dot"></span>' +
-                        '<span class="sig-progress-step-label">' + escapeHtml(step.label) + '</span>' +
-                        (step.value ? '<span class="sig-progress-step-value">' + escapeHtml(step.valueLabel || 'Price') + ': ' + escapeHtml(step.value) + '</span>' : '') +
-                        (step.dateParts ? '<span class="sig-progress-step-date">' + escapeHtml(step.dateParts.date) + '</span>' : '') +
-                        (step.dateParts ? '<span class="sig-progress-step-time">' + escapeHtml(step.dateParts.time) + '</span>' : '') +
+                    return '<div class="sig-timeline-card ' + step.cls + '">' +
+                        '<div class="sig-timeline-card-top">' +
+                            '<span class="sig-timeline-card-label">' + escapeHtml(step.label) + '</span>' +
+                            (step.value ? '<span class="sig-timeline-card-value">' + escapeHtml(step.value) + '</span>' : '') +
+                        '</div>' +
+                        (step.dateParts ? '<div class="sig-timeline-card-date">' + escapeHtml(step.dateParts.date) + ', ' + escapeHtml(step.dateParts.time) + '</div>' : '') +
                     '</div>';
                 }).join('') +
             '</div>' +
@@ -667,7 +672,7 @@
 
                 if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
-                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct < 0 ? '-' : '') + Math.abs(pct).toFixed(1) + '%';
+                    pctEl.textContent = (isLowerBound ? '≥ ' : '') + (pct < 0 ? '-' : '+') + Math.abs(pct).toFixed(1) + '%';
                     pctEl.className = 'sig-live-pct ' + dir;
                 }
                 if (totalEl) {
@@ -789,53 +794,75 @@
         const expInfo  = formatExpWithUrgency(contract.expiration);
         const duration = formatDuration(contract.expiration);
         const statusMeta = getStatusMeta(s);
+        var dir = _dirWord(s);
+        var isClosed = signalIsClosed(s);
+        var outcome = signalOutcome(s);
+        var story = isClosed ? composeExitStory(s) : composeEntryStory(s);
+        var storyLabel = isClosed ? 'Why this position closed' : 'Why this position opened';
+        var storyFence = isClosed
+            ? 'Derived from the Algo’s logged exit data'
+            : (story && story.ai
+                ? 'AI-generated context · may contain inaccuracies'
+                : 'Derived from the signal’s logged entry data');
+        var expiryValue = expInfo.label + (duration && duration !== '-' ? ' · ' + duration : '');
 
-        var contractDetails = [
-            buildDetailCell('Strike', strike),
-            buildDetailCell('Premium', premium),
-            buildDetailCell('Expiry', expInfo.label, expInfo.cls ? 'sig-exp-' + expInfo.cls : ''),
-            buildDetailCell('Duration', duration)
-        ].join('');
+        var statCells = [
+            buildStatCell('Strike', strike),
+            buildStatCell('Premium', premium),
+            buildStatCell('Expiry', expiryValue, expInfo.cls ? 'sig-exp-' + expInfo.cls : ''),
+            buildStatCell('VWAP', fmtMoney(s.vwap)),
+            buildStatCell('MFI', fmtNum(s.mfi, 1)),
+            buildStatCell('Volume', fmtInt(contract.volume != null ? contract.volume : s.volume))
+        ].filter(Boolean).join('');
+
+        var exitLine = '';
+        if (outcome) {
+            exitLine = '<div class="sig-exit-line">Exited ' + escapeHtml(outcome.exit) +
+                ' · <span class="sig-outcome ' + outcome.cls + '">' + escapeHtml(outcome.text) + '</span>' +
+                (outcome.duration ? ' · open ' + escapeHtml(outcome.duration) : '') + '</div>';
+        }
 
         var journalSignal = escapeHtml(JSON.stringify(s));
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
-            '<div class="sig-card-top">' +
-                '<div class="sig-card-left">' +
-                    '<span class="sig-ticker-badge" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
-                    (s.signal_title ? '<span class="sig-signal-type">' + escapeHtml(s.signal_title) + '</span>' : '') +
+            '<div class="sig-featured-split">' +
+                '<div class="sig-timeline-col">' +
+                    buildProgressRow(s, statusMeta) +
                 '</div>' +
-                '<div class="sig-card-right">' +
-                    '<div class="sig-card-actions">' +
-                        '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);" title="Chart" aria-label="Chart">' +
-                            '<i class="fas fa-chart-line" aria-hidden="true"></i>' +
-                        '</button>' +
-                        '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();" title="History" aria-label="History">' +
-                            '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>' +
-                        '</a>' +
-                        '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);" title="Journal" aria-label="Journal">' +
-                            '<i class="fas fa-book-open" aria-hidden="true"></i>' +
-                        '</button>' +
+                '<div class="sig-detail-col">' +
+                    '<div class="sig-detail-head">' +
+                        '<div class="sig-detail-title">' +
+                            '<span class="sig-detail-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
+                            '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
+                        '</div>' +
+                        '<div class="sig-card-actions">' +
+                            '<button type="button" class="sig-action-btn primary" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.openSignalChart(this);" title="Chart" aria-label="Chart">' +
+                                '<i class="fas fa-chart-line" aria-hidden="true"></i>' +
+                            '</button>' +
+                            '<a class="sig-action-btn" href="signal-history" onclick="event.stopPropagation();" title="History" aria-label="History">' +
+                                '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i>' +
+                            '</a>' +
+                            '<button type="button" class="sig-action-btn" data-signal="' + journalSignal + '" onclick="event.stopPropagation();window.logDashboardSignalToJournal(this);" title="Journal" aria-label="Journal">' +
+                                '<i class="fas fa-book-open" aria-hidden="true"></i>' +
+                            '</button>' +
+                        '</div>' +
                     '</div>' +
+                    '<div class="sig-entry-block">' +
+                        '<span class="sig-entry-label">Entry Price</span>' +
+                        '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                    '</div>' +
+                    exitLine +
+                    (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
+                    buildLiveReturnBlock(s) +
                 '</div>' +
             '</div>' +
 
-            '<div class="sig-featured-body">' +
-                '<div class="sig-entry-block">' +
-                    '<span class="sig-entry-label">Entry Price</span>' +
-                    '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
-                '</div>' +
-
-                '<div class="sig-featured-details">' +
-                    (contractDetails ? '<div class="sig-contract-grid">' + contractDetails + '</div>' : '') +
-                    buildSignalMetricGrid(s, contract) +
-                '</div>' +
-            '</div>' +
-
-            buildLiveReturnBlock(s) +
-
-            buildProgressRow(s, statusMeta) +
+            (storyHtml(story) ? '<div class="sig-story">' +
+                '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
+                '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
+                '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
+            '</div>' : '') +
 
         '</div>';
     }
@@ -879,7 +906,6 @@
             });
         }
 
-        _renderStoryStrip(_carouselSignals[index] || null);
         _syncCommandFeaturedHeight();
     }
 
@@ -983,29 +1009,22 @@
         }
     }
 
+    /* Minimal activity row: ticker in a fixed-width column, direction,
+     * status, relative time. No momentum label, no boxes. */
     function buildActivityRow(s, index) {
         var contract = s.contract || {};
         var typeLower = String(contract.type || '').toLowerCase();
         var isCall = typeLower === 'call';
         var isPut = typeLower === 'put';
-        var style = STOCK_STYLES[s.stock] || { bg: 'rgba(201,176,55,0.1)', color: '#c9b037' };
         var statusMeta = getStatusMeta(s);
         var signalTime = timeAgo(s.timestamp);
         var directionHtml = (isCall || isPut)
-            ? '<span class="sig-activity-dir ' + (isCall ? 'call' : 'put') + '">' +
-                '<i class="fas ' + (isCall ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down') + '"></i>' +
-                (isCall ? 'CALL' : 'PUT') +
-              '</span>'
+            ? '<span class="sig-activity-dir ' + (isCall ? 'call' : 'put') + '">' + (isCall ? 'CALL' : 'PUT') + '</span>'
             : '';
 
         return '<button type="button" class="sig-activity-row" data-idx="' + index + '">' +
-            '<span class="sig-activity-ticker" style="background:' + style.bg + ';color:' + style.color + ';">' + escapeHtml(s.stock || '-') + '</span>' +
-            '<span class="sig-activity-main">' +
-                '<span class="sig-activity-top">' +
-                    directionHtml +
-                    (s.signal_title ? '<span class="sig-activity-type">' + escapeHtml(s.signal_title) + '</span>' : '') +
-                '</span>' +
-            '</span>' +
+            '<span class="sig-activity-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
+            directionHtml +
             '<span class="sig-activity-side">' +
                 '<span class="sig-status-badge ' + statusMeta.cls + '">' + escapeHtml(statusMeta.label) + '</span>' +
                 (signalTime ? '<span class="sig-time">' + escapeHtml(signalTime) + '</span>' : '') +
@@ -1016,7 +1035,7 @@
     function _renderActivityList(signals) {
         var list = document.getElementById('sig-activity-list');
         if (!list) return;
-        var recent = (signals || []).slice(0, 5);
+        var recent = (signals || []).slice(0, 9);
         if (!recent.length) {
             list.innerHTML = '<p class="sig-activity-empty">No recent signals.</p>';
             return;
@@ -1135,7 +1154,6 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
             _renderActivityList([]);
-            _renderStoryStrip(null);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
             return;
@@ -1146,7 +1164,6 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
-            _renderStoryStrip(null);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
             if (badge) badge.textContent = '0';
@@ -1195,7 +1212,6 @@
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
             _renderActivityList([]);
-            _renderStoryStrip(null);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';
             return;

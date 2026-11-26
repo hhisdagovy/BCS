@@ -1,0 +1,353 @@
+// Render check for the member dashboard signal section redesign:
+// detail view as "Timeline as cards" + activity panel as a minimal list,
+// 9 rows, equal-height cards, and the PUT red / CALL green color rules.
+//
+// Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
+// a stubbed signals feed. The fixture is the live 2026-11-25 payload from
+// GET /api/signals/latest?limit=9, values copied verbatim (ids shortened).
+// No network, no browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const jsSrc = fs.readFileSync(path.join(root, 'assets/js/backend-signals.js'), 'utf8');
+const cssSrc = fs.readFileSync(path.join(root, 'assets/css/pages/dashboard.css'), 'utf8');
+const htmlSrc = fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8');
+
+// Live 2026-11-25 rows, newest first. Only the fields the renderers read.
+const SIGNALS = [
+    { id: 'aapl-open', stock: 'AAPL', timestamp: '2026-11-25T19:40:24.488681+00:00', price: 355.5050048828125, status: 'Open', exit_reason: null, exit_price: null, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 348.49125207530915, mfi: 74.02776343967048, closed_at: null, signal_title: 'Call Momentum', context_json: null, contract: { type: 'Call', strike: 352.5, premium: 4.475, expiration: '2026-11-27', volume: 11460 } },
+    { id: 'meta-stop-1', stock: 'META', timestamp: '2026-11-25T15:30:24.85214+00:00', price: 574.219970703125, status: 'Closed', exit_reason: 'Initial Stop Hit', exit_price: 579.635498046875, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 576.8657156219826, mfi: 17.84148495290087, closed_at: '2026-11-25T16:40:24.6075+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 577.5, premium: 7.65, expiration: '2026-11-27', volume: 145 } },
+    { id: 'meta-stop-2', stock: 'META', timestamp: '2026-11-24T17:00:25.329216+00:00', price: 586.8350219726562, status: 'Closed', exit_reason: 'Initial Stop Hit', exit_price: 590.6500244140625, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 590.4401352847203, mfi: 69.38684296096366, closed_at: '2026-11-24T17:20:24.942547+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 590.0, premium: 11.65, expiration: '2026-11-27', volume: 465 } },
+    { id: 'amzn-tp3', stock: 'AMZN', timestamp: '2026-11-24T15:30:25.456699+00:00', price: 253.44590759277344, status: 'Closed', exit_reason: 'TP3 Final Target', exit_price: 239.97999572753906, tp1_at: '2026-11-24T16:40:25.027706+00:00', tp1_price: 251.08999633789062, tp2_at: '2026-11-25T14:40:23.693657+00:00', tp2_price: 239.97999572753906, vwap: 254.08186697153238, mfi: 62.032189396202604, closed_at: '2026-11-25T14:40:26.749945+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 255.0, premium: 3.825, expiration: '2026-11-27', volume: 171 } },
+    { id: 'meta-trail', stock: 'META', timestamp: '2026-11-17T20:10:24.869504+00:00', price: 618.7050170898438, status: 'Closed', exit_reason: 'Trailing Stop Hit', exit_price: 616.1630249023438, tp1_at: '2026-11-18T14:50:24.356924+00:00', tp1_price: 614.5999755859375, tp2_at: '2026-11-18T16:20:24.758093+00:00', tp2_price: 611.4199829101562, vwap: 619.4073562421722, mfi: 43.757658270586646, closed_at: '2026-11-18T17:50:23.873536+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 620.0, premium: 13.925, expiration: '2026-11-20', volume: 880 } },
+    { id: 'tsla-stop', stock: 'TSLA', timestamp: '2026-11-17T16:40:24.309834+00:00', price: 378.3500061035156, status: 'Closed', exit_reason: 'Initial Stop Hit', exit_price: 385.5892028808594, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 379.82611486950924, mfi: 74.12753100443231, closed_at: '2026-11-18T15:00:26.431124+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 380.0, premium: 9.325, expiration: '2026-11-20', volume: 5103 } },
+    { id: 'amzn-stop', stock: 'AMZN', timestamp: '2026-11-17T16:20:24.675761+00:00', price: 255.49000549316406, status: 'Closed', exit_reason: 'Initial Stop Hit', exit_price: 261.6099853515625, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 257.52870153282805, mfi: 51.21765933510119, closed_at: '2026-11-18T14:50:24.478685+00:00', signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 257.5, premium: 5.5, expiration: '2026-11-20', volume: 616 } },
+    { id: 'tsla-force', stock: 'TSLA', timestamp: '2026-11-11T19:30:24.959373+00:00', price: 392.489990234375, status: 'Closed', exit_reason: 'Thursday Force Close', exit_price: 397.31280517578125, tp1_at: '2026-11-12T20:20:22.764+00:00', tp1_price: 396.0350036621094, tp2_at: null, tp2_price: null, vwap: 393.41451614306266, mfi: 6.4582467396393355, closed_at: '2026-11-12T20:30:23.820095+00:00', signal_title: 'Call Reversal', context_json: null, contract: { type: 'Call', strike: 390.0, premium: 6.8, expiration: '2026-11-13', volume: 11441 } },
+    { id: 'spy-trail', stock: 'SPY', timestamp: '2026-11-11T17:40:23.873692+00:00', price: 761.22998046875, status: 'Closed', exit_reason: 'Trailing Stop Hit', exit_price: 760.3200073242188, tp1_at: '2026-11-11T18:25:13.006622+00:00', tp1_price: 761.885009765625, tp2_at: null, tp2_price: null, vwap: 758.8982753510944, mfi: 99.05187484198701, closed_at: '2026-11-11T19:30:25.222506+00:00', signal_title: 'Call Momentum', context_json: null, contract: { type: 'Call', strike: 760.0, premium: 1.485, expiration: '2026-11-11', volume: 482786 } },
+];
+
+// --- Minimal DOM stub: enough tree for the renderers, nothing more. ---
+
+const VOID_TAGS = new Set(['input', 'br', 'hr', 'img', 'meta', 'link']);
+
+class El {
+    constructor(tag) {
+        this.tagName = String(tag).toUpperCase();
+        this.children = [];
+        this.parentNode = null;
+        this.dataset = {};
+        this.attributes = {};
+        this.style = {};
+        this._cls = new Set();
+        this.classList = {
+            add: (...c) => c.forEach((x) => this._cls.add(x)),
+            remove: (...c) => c.forEach((x) => this._cls.delete(x)),
+            toggle: (c, force) => {
+                const on = force !== undefined ? force : !this._cls.has(c);
+                if (on) this._cls.add(c); else this._cls.delete(c);
+                return on;
+            },
+            contains: (c) => this._cls.has(c),
+        };
+        this._innerHTML = '';
+        this.textContent = '';
+        this.hidden = false;
+        this.value = '';
+        this.id = '';
+        this.scrollHeight = 0;
+        this.offsetHeight = 0;
+        this._listeners = {};
+    }
+    get className() { return [...this._cls].join(' '); }
+    set className(v) { this._cls = new Set(String(v || '').split(/\s+/).filter(Boolean)); }
+    get innerHTML() {
+        if (this._src != null && this._innerStart != null) return this._src.slice(this._innerStart, this._innerEnd);
+        return this._innerHTML;
+    }
+    set innerHTML(html) {
+        this._innerHTML = String(html);
+        this.children = [];
+        parseHtml(this, this._innerHTML);
+    }
+    appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+    setAttribute(name, value) {
+        this.attributes[name] = String(value);
+        if (name === 'id') this.id = String(value);
+        if (name === 'class') this.className = String(value);
+        if (name.startsWith('data-')) this.dataset[toCamel(name.slice(5))] = String(value);
+    }
+    getAttribute(name) { return this.attributes[name] ?? null; }
+    addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
+    closest() { return null; }
+    querySelector(sel) { return queryAll(this, sel)[0] || null; }
+    querySelectorAll(sel) { return queryAll(this, sel); }
+}
+
+function toCamel(s) { return s.replace(/-([a-z])/g, (_, c) => c.toUpperCase()); }
+
+function parseHtml(parent, html) {
+    const stack = [parent];
+    const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^>]*?)?)\/?>/g;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+        const [whole, closing, tag, attrStr] = m;
+        if (closing) {
+            for (let i = stack.length - 1; i >= 1; i--) {
+                if (stack[i].tagName === tag.toUpperCase()) {
+                    const el = stack[i];
+                    el._src = html;
+                    el._innerStart = el._openEnd;
+                    el._innerEnd = m.index;
+                    stack.length = i;
+                    break;
+                }
+            }
+            continue;
+        }
+        const el = new El(tag);
+        const attrRe = /([a-zA-Z][a-zA-Z0-9-]*)(?:="([^"]*)")?/g;
+        let a;
+        while ((a = attrRe.exec(attrStr || '')) !== null) {
+            const [, name, value = ''] = a;
+            el.setAttribute(name, value);
+            if (name === 'value') el.value = value;
+        }
+        stack[stack.length - 1].appendChild(el);
+        el._openEnd = re.lastIndex;
+        const selfClosing = whole.endsWith('/>') || VOID_TAGS.has(tag.toLowerCase());
+        if (!selfClosing) stack.push(el);
+        else { el._src = html; el._innerStart = re.lastIndex; el._innerEnd = re.lastIndex; }
+    }
+}
+
+function matchPart(el, part) {
+    let rest = part;
+    const tagM = rest.match(/^([a-zA-Z][a-zA-Z0-9]*)/);
+    if (tagM) { if (el.tagName !== tagM[1].toUpperCase()) return false; rest = rest.slice(tagM[1].length); }
+    for (const c of rest.match(/\.[a-zA-Z0-9_-]+/g) || []) {
+        if (!el.classList.contains(c.slice(1))) return false;
+    }
+    const attrM = rest.match(/\[([a-zA-Z0-9-]+)(?:="([^"]*)")?\]/);
+    if (attrM) {
+        const v = el.getAttribute(attrM[1]);
+        if (v === null) return false;
+        if (attrM[2] !== undefined && v !== attrM[2]) return false;
+    }
+    const idM = rest.match(/#([a-zA-Z0-9_-]+)/);
+    if (idM && el.id !== idM[1]) return false;
+    return true;
+}
+
+function queryAll(root, selector) {
+    const parts = selector.trim().split(/\s+/);
+    let current = [root];
+    for (const part of parts) {
+        const next = [];
+        for (const base of current) {
+            (function walk(el) {
+                for (const child of el.children) {
+                    if (matchPart(child, part)) next.push(child);
+                    walk(child);
+                }
+            })(base);
+        }
+        current = next;
+    }
+    return current;
+}
+
+function buildDocument() {
+    const body = new El('body');
+    const doc = {
+        body,
+        activeElement: null,
+        createElement: (tag) => new El(tag),
+        getElementById: (id) => queryAll(body, `#${id}`)[0] || null,
+        querySelector: (sel) => queryAll(body, sel)[0] || null,
+        querySelectorAll: (sel) => queryAll(body, sel),
+        addEventListener: () => {},
+    };
+    // Static dashboard shell the script wires into.
+    const outer = new El('div'); outer.className = 'sig-carousel-outer';
+    const track = new El('div'); track.id = 'latest-signals-list'; track.className = 'sig-carousel-track';
+    outer.appendChild(track); body.appendChild(outer);
+    const dots = new El('div'); dots.id = 'sig-carousel-dots'; body.appendChild(dots);
+    const count = new El('span'); count.id = 'sig-carousel-count'; body.appendChild(count);
+    const badge = new El('span'); badge.id = 'latest-signals-count'; body.appendChild(badge);
+    const label = new El('span'); label.id = 'sig-refresh-label'; body.appendChild(label);
+    const controls = new El('div'); controls.id = 'sig-bottom-controls'; body.appendChild(controls);
+    const search = new El('input'); search.id = 'sig-search'; body.appendChild(search);
+    const footer = new El('div'); footer.className = 'sig-carousel-footer'; body.appendChild(footer);
+    const panel = new El('aside'); panel.className = 'sig-activity-panel';
+    const carousel = new El('div'); carousel.className = 'sig-activity-carousel';
+    const prev = new El('button'); prev.className = 'sig-activity-arrow sig-activity-prev';
+    const next = new El('button'); next.className = 'sig-activity-arrow sig-activity-next';
+    const list = new El('div'); list.id = 'sig-activity-list'; list.className = 'sig-activity-list';
+    carousel.appendChild(prev); carousel.appendChild(list); carousel.appendChild(next);
+    panel.appendChild(carousel); body.appendChild(panel);
+    return doc;
+}
+
+async function renderWith(payload) {
+    const doc = buildDocument();
+    const sandbox = {
+        console,
+        document: doc,
+        fetch: async () => ({ ok: true, status: 200, json: async () => ({ signals: payload }) }),
+        localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+        setInterval: () => 0,
+        clearInterval: () => {},
+        setTimeout: () => 0,
+        clearTimeout: () => {},
+        requestAnimationFrame: () => 0,
+        AbortSignal,
+        URL,
+    };
+    sandbox.window = sandbox;
+    sandbox.globalThis = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(jsSrc, sandbox, {
+        filename: 'backend-signals.js',
+        importModuleDynamically: async () => { throw new Error('module imports disabled in test'); },
+    });
+    sandbox.window.BCSSignals.init({});
+    // Let the fetch promise chain and the render settle.
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    return {
+        doc,
+        track: doc.getElementById('latest-signals-list'),
+        list: doc.getElementById('sig-activity-list'),
+    };
+}
+
+function allMatches(html, re) {
+    return [...html.matchAll(re)].map((m) => m[1]);
+}
+
+const closedFirst = [SIGNALS[3], ...SIGNALS.filter((_, i) => i !== 3)];
+let openCtx, closedCtx;
+test.before(async () => {
+    openCtx = await renderWith(SIGNALS);
+    closedCtx = await renderWith(closedFirst);
+});
+
+test('closed AMZN card: timeline as cards, five milestones in order', () => {
+    const card = closedCtx.track.querySelector('.sig-card.active');
+    const html = card.innerHTML;
+    assert.ok(card.classList.contains('sig-featured-card'));
+    assert.equal(card.getAttribute('data-status'), 'closed');
+    assert.deepEqual(allMatches(html, /sig-timeline-card-label">([A-Za-z0-9]+)</g), ['Entry', 'TP1', 'TP2', 'TP3', 'Closed']);
+    assert.match(html, /sig-timeline-card-value">\$253\.45</);
+    assert.match(html, /sig-timeline-card-value">\$251\.09</);
+    assert.match(html, /sig-timeline-card-value">\$239\.98</);
+    assert.match(html, /sig-timeline-card done closed current/);
+    assert.match(html, /Nov 24/);
+    assert.match(html, /Nov 25/);
+    assert.match(html, /\d{1,2}:\d{2} [AP]M/);
+});
+
+test('closed AMZN card: header, entry price, exit line, stat grid', () => {
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(html, /<span class="sig-detail-ticker">AMZN<\/span>/);
+    assert.match(html, /<span class="sig-detail-dir put">PUT<\/span>/);
+    assert.match(html, /<div class="sig-entry-price">\$253\.45<\/div>/);
+    assert.match(html, /Exited \$239\.98 · <span class="sig-outcome pos">\+5\.31%<\/span> · open 23 hours/);
+    for (const [label, value] of [['Strike', '$255.00'], ['Premium', '$3.83'], ['Expiry', 'Nov 27'], ['VWAP', '$254.08'], ['MFI', '62.0'], ['Volume', '171']]) {
+        assert.match(html, new RegExp(`sig-stat-cell[^>]*>\\s*<span>${label}<\\/span>`), `${label} cell present`);
+        assert.ok(html.includes(value), `${label} shows ${value}`);
+    }
+    assert.doesNotMatch(html, /sig-live-block/);
+});
+
+test('closed AMZN card: story inside the card with one signed green percent', () => {
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(html, /<div class="sig-story-label">Why this position closed<\/div>/);
+    assert.match(html, /after price ran through the final profit target/);
+    assert.match(html, /<span class="sig-story-pct pos">\+5\.31%<\/span>/);
+    assert.doesNotMatch(html, /sig-story-pct neg/);
+    assert.match(html, /Derived from the Algo’s logged exit data/);
+});
+
+test('open AAPL card: live block, pending timeline, no exit line', () => {
+    const card = openCtx.track.querySelector('.sig-card.active');
+    const html = card.innerHTML;
+    assert.equal(card.getAttribute('data-status'), 'open');
+    assert.match(html, /<span class="sig-detail-dir call">CALL<\/span>/);
+    assert.match(html, /<div class="sig-entry-price">\$355\.51<\/div>/);
+    assert.deepEqual(allMatches(html, /sig-timeline-card-label">([A-Za-z0-9]+)</g), ['Entry', 'TP1', 'TP2']);
+    assert.match(html, /sig-timeline-card done entry current/);
+    assert.match(html, /sig-timeline-card pending tp1/);
+    assert.match(html, /sig-timeline-card pending tp2/);
+    assert.match(html, /Contract Value Now/);
+    assert.match(html, /Open P&amp;L/);
+    assert.doesNotMatch(html, /sig-exit-line/);
+    assert.doesNotMatch(html, /sig-outcome/);
+    assert.doesNotMatch(html, /sig-story-pct/);
+    assert.match(html, /<div class="sig-story-label">Why this position opened<\/div>/);
+    assert.match(html, /AAPL fired a Call Momentum signal/);
+    for (const [label, value] of [['Strike', '$352.50'], ['Premium', '$4.47'], ['Expiry', 'Nov 27'], ['VWAP', '$348.49'], ['MFI', '74.0'], ['Volume', '11,460']]) {
+        assert.match(html, new RegExp(`sig-stat-cell[^>]*>\\s*<span>${label}<\\/span>`), `${label} cell present`);
+        assert.ok(html.includes(value), `${label} shows ${value}`);
+    }
+});
+
+test('activity list: all 9 rows, minimal, ticker / direction / status / time', () => {
+    const html = openCtx.list.innerHTML;
+    const rows = openCtx.list.querySelectorAll('.sig-activity-row');
+    assert.equal(rows.length, 9);
+    assert.ok(rows[0].classList.contains('active'), 'first row is the selected one');
+    assert.deepEqual(allMatches(html, /sig-activity-ticker">([A-Z]+)</g),
+        ['AAPL', 'META', 'META', 'AMZN', 'META', 'TSLA', 'AMZN', 'TSLA', 'SPY']);
+    assert.deepEqual(allMatches(html, /sig-activity-dir (call|put)">(CALL|PUT)</g),
+        ['call', 'put', 'put', 'put', 'put', 'put', 'put', 'call', 'call']);
+    assert.deepEqual(allMatches(html, /sig-status-badge \w+">([A-Za-z ]+)</g),
+        ['Open', 'Stopped', 'Stopped', 'Closed', 'Stopped', 'Stopped', 'Stopped', 'Closed', 'Stopped']);
+    assert.equal(allMatches(html, /sig-time">(\d+[smhd] ago)</g).length, 9);
+    assert.doesNotMatch(html, /sig-activity-type/);
+    assert.doesNotMatch(html, /sig-activity-main/);
+    assert.doesNotMatch(html, /sig-activity-top/);
+    assert.doesNotMatch(html, /Momentum/);
+});
+
+test('equal heights: parent stretches both cards, rows spread evenly', () => {
+    assert.match(cssSrc, /\.sig-command-center \{[^}]*align-items: stretch/s);
+    assert.match(cssSrc, /\.sig-command-center \.sig-activity-panel \{[^}]*align-self: stretch;[^}]*height: auto/s);
+    assert.match(cssSrc, /\.sig-activity-list \{[^}]*flex: 1 1 auto;[^}]*justify-content: space-between/s);
+});
+
+test('color rules: PUT red, CALL green, signed values one color', () => {
+    assert.match(cssSrc, /\.sig-detail-dir\.put \{ color: #f87171; \}/);
+    assert.match(cssSrc, /\.sig-detail-dir\.call \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-activity-dir\.put \{ color: #f87171; \}/);
+    assert.match(cssSrc, /\.sig-activity-dir\.call \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-outcome\.pos \{ color: #4ade80;[^}]*\}/);
+    assert.match(cssSrc, /\.sig-outcome\.neg \{ color: #f87171;[^}]*\}/);
+    assert.match(cssSrc, /\.sig-story-pct\.pos \{ color: #4ade80;[^}]*\}/);
+    assert.match(cssSrc, /\.sig-live-pct\.pos,\n\s*\.sig-live-total\.pos \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-live-pct\.neg,\n\s*\.sig-live-total\.neg \{ color: #f87171; \}/);
+    assert.match(cssSrc, /\.sig-activity-row\.active \{[^}]*border-left-color: var\(--primary-gold\)/s);
+    assert.match(cssSrc, /\.sig-timeline-card\.done\.closed \{[^}]*background: rgba\(74,222,128,0\.07\)/s);
+    assert.match(cssSrc, /\.sig-entry-price \{[^}]*font-weight: 300/s);
+    assert.match(jsSrc, /\(pct < 0 \? '-' : '\+'\)/);
+});
+
+test('source: 9 rows, no story strip, no horizontal stepper left', () => {
+    assert.match(jsSrc, /slice\(0, 9\)/);
+    assert.doesNotMatch(jsSrc, /slice\(0, 5\)/);
+    assert.doesNotMatch(jsSrc, /_renderStoryStrip/);
+    assert.doesNotMatch(jsSrc, /sig-progress-row/);
+    assert.doesNotMatch(jsSrc, /sig-contract-grid/);
+    assert.doesNotMatch(jsSrc, /sig-metric-grid/);
+    assert.doesNotMatch(htmlSrc, /sig-story-strip/);
+    assert.doesNotMatch(cssSrc, /sig-progress-row/);
+    assert.doesNotMatch(cssSrc, /sig-contract-grid/);
+    assert.doesNotMatch(cssSrc, /sig-story-strip/);
+    assert.match(htmlSrc, /View All Signals &amp; History/);
+    assert.match(htmlSrc, /class="signals-section"/);
+    assert.match(htmlSrc, /id="sig-activity-list"/);
+});

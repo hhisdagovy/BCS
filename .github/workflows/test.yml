@@ -193,6 +193,10 @@ jobs:
           node --test scripts/test-darkpool-sweep.mjs
           python3 scripts/test-build-darkpool-sweep-history.py
 
+      - name: Test dashboard signal section
+        run: |
+          node --test scripts/test-dashboard-signal-section.mjs
+
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then
