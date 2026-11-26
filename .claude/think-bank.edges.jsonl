@@ -1034,3 +1034,5 @@
 {"from": "hidden-mobile-header-needs-short-labels-not-no-labels", "to": "mobile-rows-need-shared-explicit-tracks", "rel": "supports"}
 {"from": "live-control-sync-must-not-depend-on-unrelated-module-load", "to": "moved-control-queries-follow-the-control", "rel": "supports"}
 {"from": "live-control-sync-must-not-depend-on-unrelated-module-load", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
+{"from": "mirror-render-test-catches-type-bugs", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
+{"from": "mirror-render-test-catches-type-bugs", "to": "dont-hardcode-derived-data", "rel": "supports"}
