@@ -3131,6 +3131,103 @@
         .sig-merged-dots,
         .sig-merged-foot { display: none; }
 
+        /* Contracts row B, progress dots 3A, CURRENT row: phone-only
+         * pieces of the merged mobile card. Hidden on desktop; the
+         * 768px block turns them on. */
+        .sig-qty-row,
+        .sig-progress-dots,
+        .sig-current-block { display: none; }
+
+        /* Contracts row B: label left, stepper right. */
+        .sig-qty-row {
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .sig-qty-row-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.38);
+        }
+
+        .sig-qty-stepper {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .sig-qty-step {
+            width: 1.8rem;
+            height: 1.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.7);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        /* Progress dots 3A: four targets, TP1/TP2/TP3 green when hit,
+         * STOP red only when the stop fired. Hollow until then. */
+        .sig-progress-dotrow {
+            display: flex;
+            justify-content: space-between;
+            max-width: 280px;
+            margin: 0.9rem auto 0;
+        }
+
+        .sig-prog-dot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .sig-prog-mark {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            box-sizing: border-box;
+            border: 2px solid rgba(255,255,255,0.25);
+            background: transparent;
+        }
+
+        .sig-prog-dot.done .sig-prog-mark { background: #4ade80; border-color: #4ade80; }
+        .sig-prog-dot.sig-prog-stop .sig-prog-mark { border-color: #f87171; }
+        .sig-prog-dot.sig-prog-stop.done .sig-prog-mark { background: #f87171; border-color: #f87171; }
+        .sig-prog-dot.selected .sig-prog-mark { box-shadow: 0 0 0 4px rgba(74,222,128,0.2); }
+        .sig-prog-dot.sig-prog-stop.selected .sig-prog-mark { box-shadow: 0 0 0 4px rgba(248,113,113,0.2); }
+
+        .sig-prog-label {
+            font-size: 0.62rem;
+            letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .sig-prog-dot.selected .sig-prog-label { color: rgba(255,255,255,0.95); }
+
+        .sig-progress-detail {
+            margin-top: 0.9rem;
+            text-align: center;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.95);
+        }
+
+        .sig-prog-pct.pos { color: #4ade80; }
+        .sig-prog-pct.neg { color: #f87171; }
+
         /* ── Single-channel plan restrictions ── */
         .stock-row.row-locked {
             opacity: 0.38;
@@ -3924,10 +4021,19 @@
             }
 
             /* The merged header carries the ticker now, so the detail head
-             * keeps only the contracts count (open trades) above the price. */
+             * is gone on phones; the contracts count lives in its own row
+             * under the dots instead (row B). */
             .sig-detail-col .sig-detail-title {
                 display: none;
             }
+
+            .sig-detail-col .sig-qty-head { display: none; }
+            .sig-qty-row { display: flex; }
+
+            /* Progress dots 3A: the timeline cards hide on phones, the
+             * dots show in their place. Desktop keeps the cards. */
+            .sig-timeline { display: none; }
+            .sig-progress-dots { display: block; }
 
             /* View All + position count close the merged card. */
             .sig-merged-foot {
@@ -3969,6 +4075,23 @@
             .sig-exit-block.sig-exit-win .sig-entry-label { color: #4ade80; }
             .sig-exit-block.sig-exit-loss .sig-entry-price,
             .sig-exit-block.sig-exit-loss .sig-entry-label { color: #f87171; }
+
+            /* CURRENT row: same slot, size, and color rule as the exit
+             * row, on the live underlying vs entry. Phones only; desktop
+             * never renders it. */
+            .sig-current-block { display: flex; }
+            .sig-current-block.sig-current-win,
+            .sig-current-block.sig-current-loss {
+                margin: 0 -0.6rem;
+                padding: 0.5rem 0.6rem;
+                border-radius: 8px;
+            }
+            .sig-current-block.sig-current-win { background: rgba(74,222,128,0.04); }
+            .sig-current-block.sig-current-loss { background: rgba(248,113,113,0.04); }
+            .sig-current-block.sig-current-win .sig-entry-price,
+            .sig-current-block.sig-current-win .sig-entry-label { color: #4ade80; }
+            .sig-current-block.sig-current-loss .sig-entry-price,
+            .sig-current-block.sig-current-loss .sig-entry-label { color: #f87171; }
 
             .sig-bottom-controls {
                 align-items: stretch;

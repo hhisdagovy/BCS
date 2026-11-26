@@ -82,6 +82,12 @@ class El {
         return this._innerHTML;
     }
     set innerHTML(html) {
+        // Clear the parsed-source slice, so a later read returns the new
+        // markup instead of the stale slice (a tap handler rewrites the
+        // progress detail line this way).
+        this._src = null;
+        this._innerStart = null;
+        this._innerEnd = null;
         this._innerHTML = String(html);
         this.children = [];
         parseHtml(this, this._innerHTML);
@@ -185,11 +191,14 @@ function buildDocument() {
     const doc = {
         body,
         activeElement: null,
+        // Document-level listeners are recorded, so tests can dispatch
+        // events like 'bcs:quotes' the way the dashboard does.
+        _listeners: {},
         createElement: (tag) => new El(tag),
         getElementById: (id) => queryAll(body, `#${id}`)[0] || null,
         querySelector: (sel) => queryAll(body, sel)[0] || null,
         querySelectorAll: (sel) => queryAll(body, sel),
-        addEventListener: () => {},
+        addEventListener: (type, fn) => { (doc._listeners[type] ||= []).push(fn); },
     };
     // Static dashboard shell the script wires into.
     const outer = new El('div'); outer.className = 'sig-carousel-outer';
@@ -214,11 +223,18 @@ function buildDocument() {
 
 async function renderWith(payload) {
     const doc = buildDocument();
+    // Stateful localStorage: the contracts stepper writes the count here
+    // and _getQty reads it back, same as the browser.
+    const store = new Map();
     const sandbox = {
         console,
         document: doc,
         fetch: async () => ({ ok: true, status: 200, json: async () => ({ signals: payload }) }),
-        localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+        localStorage: {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: (k) => store.delete(k),
+        },
         setInterval: () => 0,
         clearInterval: () => {},
         setTimeout: () => 0,
@@ -241,7 +257,14 @@ async function renderWith(payload) {
         doc,
         track: doc.getElementById('latest-signals-list'),
         list: doc.getElementById('sig-activity-list'),
+        sandbox,
+        store,
     };
+}
+
+function dispatchDocumentEvent(doc, type) {
+    const evt = { type, preventDefault() {}, stopPropagation() {} };
+    for (const fn of (doc._listeners[type] || [])) fn(evt);
 }
 
 function allMatches(html, re) {
@@ -613,4 +636,157 @@ test('merged card: activity panel is gone on phones, desktop list untouched', ()
     // The duplicated detail title hides on phones; the contracts count stays.
     ruleIn768('.sig-detail-col .sig-detail-title {');
     assert.match(cssSrc, /\.sig-detail-col \.sig-detail-title \{\s*display: none;\s*\}/);
+});
+
+// --- Contracts row B + progress dots 3A + CURRENT row ---
+
+test('contracts row B: open card has its own row under the dots, closed has none', () => {
+    const html = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
+    assert.match(html, /<div class="sig-qty-row">/);
+    assert.match(html, /<span class="sig-qty-row-label">Contracts<\/span>/);
+    assert.match(html, /data-live-step="-1"/);
+    assert.match(html, /data-live-step="1"/);
+    assert.equal(allMatches(html, /data-live-qty/g).length, 2, 'header input plus row input');
+    const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
+    assert.ok(at('sig-merged-dots') < at('sig-qty-row'), 'row sits under the dots');
+    assert.ok(at('sig-qty-row') < at('sig-entry-price'), 'row sits above the entry price');
+    const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.doesNotMatch(closedHtml, /sig-qty-row/);
+    assert.doesNotMatch(closedHtml, /data-live-qty/);
+    // Row hidden on desktop, shown on phones; header count hidden on phones.
+    assert.match(cssSrc, /\.sig-qty-row,\s*\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
+    ruleIn768('.sig-qty-row { display: flex; }');
+    ruleIn768('.sig-detail-col .sig-qty-head { display: none; }');
+});
+
+test('contracts row B: stepper and both inputs stay in sync', () => {
+    const card = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
+    const inputs = card.querySelectorAll('[data-live-qty]');
+    assert.equal(inputs.length, 2);
+    assert.equal(inputs[0].value, '1');
+    assert.equal(inputs[1].value, '1');
+    dispatchClick(openCtx.doc, card.querySelector('[data-live-step="1"]'));
+    assert.equal(openCtx.store.get('bcs_live_contract_qty'), '2');
+    assert.equal(inputs[0].value, '2');
+    assert.equal(inputs[1].value, '2');
+    dispatchClick(openCtx.doc, card.querySelector('[data-live-step="-1"]'));
+    assert.equal(openCtx.store.get('bcs_live_contract_qty'), '1');
+    assert.equal(inputs[0].value, '1');
+    assert.equal(inputs[1].value, '1');
+});
+
+test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detail', () => {
+    const card = closedCtx.track.querySelector('.sig-card.active');
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    assert.equal(dots.length, 4);
+    assert.deepEqual(dots.map((d) => d.getAttribute('data-prog-dot')), ['TP1', 'TP2', 'TP3', 'STOP']);
+    for (let i = 0; i < 3; i++) assert.ok(dots[i].classList.contains('done'), `TP${i + 1} filled green`);
+    assert.ok(!dots[3].classList.contains('done'), 'stop never fired, stays hollow');
+    assert.ok(dots[3].classList.contains('sig-prog-stop'), 'stop dot is the red one');
+    assert.ok(dots[2].classList.contains('selected'), 'TP3 selected by default, the latest reached step');
+    const detail = card.querySelector('[data-prog-detail-line]');
+    assert.match(detail.innerHTML, /TP3 · \$239\.98 · Nov 25, 09:40 AM · <span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
+    // The timeline cards stay in the DOM for desktop.
+    assert.match(card.innerHTML, /sig-timeline-card-label">TP3</);
+});
+
+test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () => {
+    const card = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    assert.equal(dots.length, 4);
+    for (const d of dots) assert.ok(!d.classList.contains('done'), 'nothing hit yet');
+    assert.ok(dots[3].classList.contains('sig-prog-stop'));
+    assert.ok(dots[0].classList.contains('selected'));
+    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
+});
+
+test('progress dots 3A: stopped META fills the red stop; tapping a dot swaps the detail', () => {
+    const card = openCtx.track.querySelector('[data-signal-id="meta-stop-1"]');
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    for (let i = 0; i < 3; i++) assert.ok(!dots[i].classList.contains('done'));
+    assert.ok(dots[3].classList.contains('done') && dots[3].classList.contains('sig-prog-stop'), 'stop filled red');
+    assert.ok(dots[3].classList.contains('selected'), 'stop selected by default, the latest reached step');
+    const detail = card.querySelector('[data-prog-detail-line]');
+    assert.match(detail.innerHTML, /STOP · \$579\.64 · Nov 25, 11:40 AM · <span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+    dispatchClick(openCtx.doc, dots[0]);
+    assert.ok(dots[0].classList.contains('selected'));
+    assert.ok(!dots[3].classList.contains('selected'));
+    assert.equal(detail.innerHTML, 'TP1 · not hit yet');
+});
+
+test('progress dots 3A: CALL percent is price minus entry', () => {
+    const card = openCtx.track.querySelector('[data-signal-id="tsla-force"]');
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    assert.ok(dots[0].classList.contains('done'), 'TP1 hit');
+    assert.ok(dots[0].classList.contains('selected'), 'TP1 is the latest reached step');
+    assert.match(card.querySelector('[data-prog-detail-line]').innerHTML,
+        /TP1 · \$396\.04 · Nov 12, 03:20 PM · <span class="sig-prog-pct pos">\+0\.90% vs entry<\/span>/);
+});
+
+test('progress dots 3A: timeline cards hide on phones, dots hide on desktop', () => {
+    ruleIn768('.sig-timeline { display: none; }');
+    ruleIn768('.sig-progress-dots { display: block; }');
+    for (const card of openCtx.track.querySelectorAll('.sig-card')) {
+        assert.ok(card.querySelector('.sig-timeline'), 'timeline present in the DOM for desktop');
+        assert.ok(card.querySelector('.sig-progress-dots'), 'dots present in the DOM for phones');
+        assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
+    }
+    assert.match(cssSrc, /\.sig-prog-dot\.done \.sig-prog-mark \{ background: #4ade80; border-color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-prog-dot\.sig-prog-stop\.done \.sig-prog-mark \{ background: #f87171; border-color: #f87171; \}/);
+});
+
+test('CURRENT row: open card shows CURRENT, closed shows EXITED', () => {
+    const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
+    assert.match(openHtml, /<div class="sig-entry-block sig-current-block" data-current-for="aapl-open">/);
+    assert.match(openHtml, /<span class="sig-entry-label">Current<\/span>/);
+    assert.match(openHtml, /<div class="sig-entry-price" data-current-price>—<\/div>/);
+    // In the exit row's slot: after entry, before stats.
+    assert.ok(openHtml.indexOf('sig-current-block') > openHtml.indexOf('sig-entry-price'));
+    assert.ok(openHtml.indexOf('sig-current-block') < openHtml.indexOf('sig-stat-grid'));
+    assert.doesNotMatch(openHtml, /sig-exit-block/);
+    const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.doesNotMatch(closedHtml, /sig-current-block/);
+    assert.match(closedHtml, /sig-exit-block sig-exit-win/);
+    ruleIn768('.sig-current-block { display: flex; }');
+    ruleIn768('.sig-current-block.sig-current-win { background: rgba(74,222,128,0.04); }');
+    ruleIn768('.sig-current-block.sig-current-loss { background: rgba(248,113,113,0.04); }');
+    assert.match(cssSrc, /\.sig-current-block\.sig-current-win \.sig-entry-price,\s*\n\s*\.sig-current-block\.sig-current-win \.sig-entry-label \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-current-block\.sig-current-loss \.sig-entry-price,\s*\n\s*\.sig-current-block\.sig-current-loss \.sig-entry-label \{ color: #f87171; \}/);
+});
+
+test('CURRENT row: paints from the quote tick, green above entry for a CALL', () => {
+    const card = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
+    const row = card.querySelector('[data-current-for="aapl-open"]');
+    const priceEl = row.querySelector('[data-current-price]');
+    assert.equal(priceEl.innerHTML, '—', 'no quote yet');
+    openCtx.sandbox.window.bcsLiveQuotes = { AAPL: 355.58 };
+    dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
+    assert.equal(priceEl.textContent, '$355.58');
+    assert.ok(row.classList.contains('sig-current-win'), 'CALL above entry is in the money');
+    assert.ok(!row.classList.contains('sig-current-loss'));
+    openCtx.sandbox.window.bcsLiveQuotes = { AAPL: 350.0 };
+    dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
+    assert.equal(priceEl.textContent, '$350.00');
+    assert.ok(row.classList.contains('sig-current-loss'), 'CALL below entry is out of the money');
+    assert.ok(!row.classList.contains('sig-current-win'));
+    openCtx.sandbox.window.bcsLiveQuotes = {};
+    dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
+    assert.equal(priceEl.textContent, '—', 'quote gone, back to a dash');
+    assert.ok(!row.classList.contains('sig-current-win'));
+    assert.ok(!row.classList.contains('sig-current-loss'));
+});
+
+test('CURRENT row: green below entry for a PUT, red above', async () => {
+    const putOpen = [{ id: 'put-open', stock: 'AMZN', timestamp: '2026-11-25T15:30:25.456699+00:00', price: 255.49, status: 'Open', exit_reason: null, exit_price: null, tp1_at: null, tp1_price: 251.09, tp2_at: null, tp2_price: null, vwap: 257.53, mfi: 51.2, closed_at: null, signal_title: 'Put Momentum', context_json: null, contract: { type: 'Put', strike: 257.5, premium: 5.5, expiration: '2026-11-27', volume: 616 } }];
+    const ctx = await renderWith(putOpen);
+    const row = ctx.track.querySelector('[data-current-for="put-open"]');
+    const priceEl = row.querySelector('[data-current-price]');
+    ctx.sandbox.window.bcsLiveQuotes = { AMZN: 250.0 };
+    dispatchDocumentEvent(ctx.doc, 'bcs:quotes');
+    assert.equal(priceEl.textContent, '$250.00');
+    assert.ok(row.classList.contains('sig-current-win'), 'PUT below entry is in the money');
+    ctx.sandbox.window.bcsLiveQuotes = { AMZN: 260.0 };
+    dispatchDocumentEvent(ctx.doc, 'bcs:quotes');
+    assert.equal(priceEl.textContent, '$260.00');
+    assert.ok(row.classList.contains('sig-current-loss'), 'PUT above entry is out of the money');
 });
