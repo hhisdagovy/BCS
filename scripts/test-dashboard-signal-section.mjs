@@ -2,6 +2,11 @@
 // detail view as "Timeline as cards" + activity panel as a minimal list,
 // 9 rows, equal-height cards, and the PUT red / CALL green color rules.
 //
+// Mobile follow-up: the three header icon buttons are gone, the contracts
+// count sits above the entry price (open states only), the right-hand stat
+// column right-aligns on phones, and the closed exit line is a big-price row
+// mirroring the entry row with no outcome tail.
+//
 // Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
 // a stubbed signals feed. The fixture is the live 2026-11-25 payload from
 // GET /api/signals/latest?limit=9, values copied verbatim (ids shortened).
@@ -251,17 +256,83 @@ test('closed AMZN card: timeline as cards, five milestones in order', () => {
     assert.match(html, /\d{1,2}:\d{2} [AP]M/);
 });
 
-test('closed AMZN card: header, entry price, exit line, stat grid', () => {
+test('closed AMZN card: header, entry price, stat grid', () => {
     const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.match(html, /<span class="sig-detail-ticker">AMZN<\/span>/);
     assert.match(html, /<span class="sig-detail-dir put">PUT<\/span>/);
     assert.match(html, /<div class="sig-entry-price">\$253\.45<\/div>/);
-    assert.match(html, /Exited \$239\.98 · <span class="sig-outcome pos">\+5\.31%<\/span> · open 23 hours/);
     for (const [label, value] of [['Strike', '$255.00'], ['Premium', '$3.83'], ['Expiry', 'Nov 27'], ['VWAP', '$254.08'], ['MFI', '62.0'], ['Volume', '171']]) {
         assert.match(html, new RegExp(`sig-stat-cell[^>]*>\\s*<span>${label}<\\/span>`), `${label} cell present`);
         assert.ok(html.includes(value), `${label} shows ${value}`);
     }
     assert.doesNotMatch(html, /sig-live-block/);
+});
+
+test('closed AMZN card: exit row mirrors the entry row, tail removed', () => {
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(html, /<span class="sig-entry-label">Exited<\/span>/);
+    assert.match(html, /<div class="sig-entry-price">\$239\.98<\/div>/);
+    // Same classes as the entry row, so the sizes match at every breakpoint.
+    assert.deepEqual(allMatches(html, /<div class="sig-entry-price">(\$[\d,]+\.\d{2})<\/div>/g), ['$253.45', '$239.98']);
+    assert.doesNotMatch(html, /sig-exit-line/);
+    assert.doesNotMatch(html, /sig-outcome/);
+    assert.doesNotMatch(html, /open 23 hours/);
+    assert.doesNotMatch(html, /· open /);
+    // The why-closed story still carries the percent.
+    assert.match(html, /<span class="sig-story-pct pos">\+5\.31%<\/span>/);
+});
+
+test('header icon buttons removed, open and closed states', () => {
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        assert.doesNotMatch(html, /sig-card-actions/);
+        assert.doesNotMatch(html, /sig-action-btn/);
+        assert.doesNotMatch(html, /openSignalChart/);
+        assert.doesNotMatch(html, /logDashboardSignalToJournal/);
+        assert.doesNotMatch(html, /fa-chart-line/);
+        assert.doesNotMatch(html, /fa-clock-rotate-left/);
+        assert.doesNotMatch(html, /fa-book-open/);
+    }
+    assert.doesNotMatch(cssSrc, /sig-card-actions/);
+    assert.doesNotMatch(cssSrc, /sig-action-btn/);
+    assert.doesNotMatch(jsSrc, /sig-card-actions/);
+    assert.doesNotMatch(jsSrc, /sig-action-btn/);
+});
+
+test('open AAPL card: contracts count sits above the entry price', () => {
+    const html = openCtx.track.querySelector('.sig-card.active').innerHTML;
+    const qtyAt = html.indexOf('data-live-qty');
+    assert.ok(qtyAt !== -1, 'qty input present');
+    assert.ok(qtyAt < html.indexOf('sig-entry-price'), 'qty input comes before the entry price');
+    assert.match(html, /<div class="sig-qty-head">/);
+    assert.match(html, /<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="1" aria-label="Number of contracts">/);
+    assert.match(html, /<span class="sig-live-qty-unit">Contracts<\/span>/);
+    assert.doesNotMatch(html, /sig-live-foot/);
+    assert.doesNotMatch(html, /sig-live-qty-box/);
+    assert.match(html, /Contract Value Now/);
+    assert.match(html, /Open P&amp;L/);
+    // Closed card has no contracts control at all.
+    const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.doesNotMatch(closedHtml, /data-live-qty/);
+    assert.doesNotMatch(closedHtml, /sig-qty-head/);
+});
+
+test('mobile: right-hand stat column right-aligns under the entry price', () => {
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        for (const label of ['Premium', 'VWAP', 'Volume']) {
+            assert.match(html, new RegExp(`sig-stat-cell sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is a right-column cell`);
+        }
+        for (const label of ['Strike', 'Expiry', 'MFI']) {
+            assert.doesNotMatch(html, new RegExp(`sig-stat-cell sig-stat-right[^>]*>\\s*<span>${label}<\\/span>`), `${label} is not a right-column cell`);
+        }
+    }
+    const ruleAt = cssSrc.indexOf('.sig-stat-grid .sig-stat-cell.sig-stat-right { text-align: right; }');
+    assert.ok(ruleAt !== -1, 'right-align rule exists');
+    const mediaAt = cssSrc.lastIndexOf('@media', ruleAt);
+    assert.match(cssSrc.slice(mediaAt, ruleAt), /max-width: 768px/, 'right-align fires at phone widths only');
+    // Desktop grid stays 3-up.
+    assert.match(cssSrc, /\.sig-stat-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
 });
 
 test('closed AMZN card: story inside the card with one signed green percent', () => {
@@ -325,8 +396,6 @@ test('color rules: PUT red, CALL green, signed values one color', () => {
     assert.match(cssSrc, /\.sig-detail-dir\.call \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-activity-dir\.put \{ color: #f87171; \}/);
     assert.match(cssSrc, /\.sig-activity-dir\.call \{ color: #4ade80; \}/);
-    assert.match(cssSrc, /\.sig-outcome\.pos \{ color: #4ade80;[^}]*\}/);
-    assert.match(cssSrc, /\.sig-outcome\.neg \{ color: #f87171;[^}]*\}/);
     assert.match(cssSrc, /\.sig-story-pct\.pos \{ color: #4ade80;[^}]*\}/);
     assert.match(cssSrc, /\.sig-live-pct\.pos,\n\s*\.sig-live-total\.pos \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-live-pct\.neg,\n\s*\.sig-live-total\.neg \{ color: #f87171; \}/);
@@ -343,10 +412,24 @@ test('source: 9 rows, no story strip, no horizontal stepper left', () => {
     assert.doesNotMatch(jsSrc, /sig-progress-row/);
     assert.doesNotMatch(jsSrc, /sig-contract-grid/);
     assert.doesNotMatch(jsSrc, /sig-metric-grid/);
+    assert.doesNotMatch(jsSrc, /sig-exit-line/);
+    assert.doesNotMatch(jsSrc, /sig-outcome/);
+    assert.doesNotMatch(jsSrc, /sig-card-actions/);
+    assert.doesNotMatch(jsSrc, /sig-action-btn/);
+    assert.doesNotMatch(jsSrc, /sig-live-foot/);
+    assert.doesNotMatch(jsSrc, /sig-live-qty-box/);
     assert.doesNotMatch(htmlSrc, /sig-story-strip/);
     assert.doesNotMatch(cssSrc, /sig-progress-row/);
     assert.doesNotMatch(cssSrc, /sig-contract-grid/);
     assert.doesNotMatch(cssSrc, /sig-story-strip/);
+    assert.doesNotMatch(cssSrc, /sig-exit-line/);
+    assert.doesNotMatch(cssSrc, /sig-outcome/);
+    assert.doesNotMatch(cssSrc, /sig-card-actions/);
+    assert.doesNotMatch(cssSrc, /sig-action-btn/);
+    assert.doesNotMatch(cssSrc, /sig-live-foot/);
+    assert.doesNotMatch(cssSrc, /sig-live-qty-box/);
+    assert.doesNotMatch(cssSrc, /sig-live-step/);
+    assert.doesNotMatch(cssSrc, /\.sig-live-qty \{/);
     assert.match(htmlSrc, /View All Signals &amp; History/);
     assert.match(htmlSrc, /class="signals-section"/);
     assert.match(htmlSrc, /id="sig-activity-list"/);
