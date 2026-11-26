@@ -1036,3 +1036,6 @@
 {"from": "live-control-sync-must-not-depend-on-unrelated-module-load", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
 {"from": "mirror-render-test-catches-type-bugs", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
 {"from": "mirror-render-test-catches-type-bugs", "to": "dont-hardcode-derived-data", "rel": "supports"}
+{"from": "edit-source-not-mirror", "to": "mirror-pages-need-depth-rewrite", "rel": "relates-to"}
+{"from": "edit-source-not-mirror", "to": "six-ticker-depth", "rel": "relates-to"}
+{"from": "six-ticker-depth", "to": "edit-source-not-mirror", "rel": "relates-to"}
