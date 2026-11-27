@@ -747,6 +747,10 @@
      * empty and CSS hides it, so the card reads exactly as before.
      * Nothing is ever invented: a fabricated path never ships.
      *
+     * Sessions draw separately: one line and one fill per ET date, with
+     * a gap where no trading happened, so a dead day is never bridged
+     * by a line that was never traded.
+     *
      * Open trades show entry to now with a current dot; the quote tick
      * repaints only the tail point and the percent from the cached
      * bars, never a refetch, same as the CURRENT row. */
@@ -800,13 +804,46 @@
         return dates;
     }
 
+    /* Group a time-sorted point list by ET date. A session is one
+     * maximal run of points on the same calendar date in New York. */
+    function sparkSegments(points) {
+        var segs = [];
+        (points || []).forEach(function (p) {
+            if (!p) return;
+            var day = _etDateStr(p.t);
+            var last = segs[segs.length - 1];
+            if (last && last.day === day) last.points.push(p);
+            else segs.push({ day: day, points: [p] });
+        });
+        return segs;
+    }
+
+    /* Evenly spaced downsample of one session, first and last always
+     * kept. Identical to the old whole-list pass when there is one
+     * session, so a single-day trade renders exactly as before. */
+    function _downsampleSegment(points, budget) {
+        if (budget < 2) return points.slice(0, 1);
+        if (points.length <= budget) return points.slice();
+        var keep = [points[0]];
+        var step = (points.length - 1) / (budget - 1);
+        for (var i = 1; i < budget - 1; i++) keep.push(points[Math.round(i * step)]);
+        keep.push(points[points.length - 1]);
+        return keep;
+    }
+
     /* 1m bars ([ts_ms, open, high, low, close, volume]) clipped to the
      * contract window, anchored on the true entry price at entry time
      * and the true end price at the end time, downsampled to at most
      * SPARK_MAX_POINTS with first and last always kept. Null when fewer
      * than two points survive, and null when no real bar falls inside the
      * window: entry and end anchors alone would draw a straight line
-     * that was never traded, and a fabricated path never ships. */
+     * that was never traded, and a fabricated path never ships.
+     *
+     * The list is grouped by ET date before downsampling, so a session
+     * keeps its own first and last points and the 64-point budget is
+     * shared across sessions by size. Null also when no session keeps
+     * two points: a lone anchor, or a lone bar on a dead day, is not
+     * a path, and the gap between sessions is never bridged. */
     function sparkPoints(bars, fromMs, toMs, entryPrice, endPrice) {
         var entry = parseFloat(entryPrice), end = parseFloat(endPrice);
         if (!isFinite(entry) || !isFinite(end)) return null;
@@ -828,39 +865,80 @@
         });
         deduped.unshift({ t: fromMs, c: entry });
         deduped.push({ t: toMs, c: end });
-        if (deduped.length > SPARK_MAX_POINTS) {
-            var keep = [deduped[0]];
-            var step = (deduped.length - 1) / (SPARK_MAX_POINTS - 1);
-            for (var i = 1; i < SPARK_MAX_POINTS - 1; i++) keep.push(deduped[Math.round(i * step)]);
-            keep.push(deduped[deduped.length - 1]);
-            deduped = keep;
+        var segs = sparkSegments(deduped);
+        var total = deduped.length;
+        var budgets = segs.map(function (sg) {
+            return Math.min(sg.points.length, Math.max(2, Math.floor(SPARK_MAX_POINTS * sg.points.length / total)));
+        });
+        var sum = budgets.reduce(function (a, b) { return a + b; }, 0);
+        while (sum > SPARK_MAX_POINTS) {
+            var bi = -1;
+            budgets.forEach(function (b, i) { if (b > 1 && (bi < 0 || b > budgets[bi])) bi = i; });
+            if (bi < 0) break;
+            budgets[bi]--;
+            sum--;
         }
-        return deduped.length >= 2 ? deduped : null;
+        var out = [], drawable = false;
+        segs.forEach(function (sg, i) {
+            var kept = _downsampleSegment(sg.points, budgets[i]);
+            if (kept.length >= 2) drawable = true;
+            out = out.concat(kept);
+        });
+        if (!drawable) return null;
+        return out.length >= 2 ? out : null;
     }
 
     /* Minimal spark SVG for a point list: soft area fill, one line, an
      * entry dot (white ring) and an end dot (filled). Data maps to a
      * plot box with insets, never the full viewBox, so the stroke and
-     * the dots never clip at the frame edge. */
+     * the dots never clip at the frame edge.
+     *
+     * One polyline and one area polygon per trading session (ET date).
+     * Sessions sit side by side with a fixed gap where no trading
+     * happened, so a dead day like Thanksgiving never gets a line or a
+     * fill across it. A session's width follows its traded time span,
+     * so a minute of trading is the same horizontal distance in every
+     * session. The vertical scale stays global, so sessions stay
+     * comparable. A lone anchor draws no line and no fill. */
     function sparkSvg(points, pctCls) {
         var color = pctCls === 'neg' ? '#f87171' : '#4ade80';
         var padL = 4, padR = 4, padT = 12, padB = 6;
         var plotW = SPARK_W - padL - padR, plotH = SPARK_H - padT - padB;
-        var t0 = points[0].t, t1 = points[points.length - 1].t;
+        var segs = sparkSegments(points);
         var min = Infinity, max = -Infinity;
-        points.forEach(function (p) { if (p.c < min) min = p.c; if (p.c > max) max = p.c; });
+        (points || []).forEach(function (p) { if (p.c < min) min = p.c; if (p.c > max) max = p.c; });
         if (!(max > min)) { max = min + Math.abs(min) * 0.01 + 0.5; min = min - Math.abs(min) * 0.01 - 0.5; }
-        function X(t) { return (padL + (t1 > t0 ? (t - t0) / (t1 - t0) : 0.5) * plotW).toFixed(1); }
+        var GAP = 10, MIN_W = 10;
+        var spans = segs.map(function (sg) { return sg.points[sg.points.length - 1].t - sg.points[0].t; });
+        var totalSpan = spans.reduce(function (a, b) { return a + b; }, 0);
+        var avail = plotW - GAP * (segs.length - 1);
+        var widths = segs.map(function (sg, i) {
+            return totalSpan > 0 ? Math.max(MIN_W, avail * spans[i] / totalSpan) : avail / segs.length;
+        });
+        var wSum = widths.reduce(function (a, b) { return a + b; }, 0);
+        if (wSum > avail) widths = widths.map(function (w) { return w * avail / wSum; });
+        var x0 = [], acc = padL;
+        widths.forEach(function (w) { x0.push(acc); acc += w + GAP; });
+        function X(i, t) {
+            var sg = segs[i], first = sg.points[0].t, last = sg.points[sg.points.length - 1].t;
+            var f = last > first ? (t - first) / (last - first) : 0.5;
+            return (x0[i] + f * widths[i]).toFixed(1);
+        }
         function Y(c) { return (padT + (1 - (c - min) / (max - min)) * plotH).toFixed(1); }
-        var line = points.map(function (p) { return X(p.t) + ',' + Y(p.c); }).join(' ');
-        var area = line + ' ' + X(t1) + ',' + (SPARK_H - padB) + ' ' + X(t0) + ',' + (SPARK_H - padB);
-        var first = points[0], last = points[points.length - 1];
-        return '<svg class="sig-spark-svg" viewBox="0 0 ' + SPARK_W + ' ' + SPARK_H + '" aria-hidden="true">' +
-            '<polygon points="' + area + '" fill="' + color + '" fill-opacity="0.12"/>' +
-            '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-            '<circle cx="' + X(first.t) + '" cy="' + Y(first.c) + '" r="3.5" fill="#0b0b0e" stroke="#e8e8e8" stroke-width="1.5"/>' +
-            '<circle cx="' + X(last.t) + '" cy="' + Y(last.c) + '" r="3.5" fill="' + color + '"/>' +
-        '</svg>';
+        var base = SPARK_H - padB;
+        var parts = ['<svg class="sig-spark-svg" viewBox="0 0 ' + SPARK_W + ' ' + SPARK_H + '" aria-hidden="true">'];
+        segs.forEach(function (sg, i) {
+            if (sg.points.length < 2) return;
+            var line = sg.points.map(function (p) { return X(i, p.t) + ',' + Y(p.c); }).join(' ');
+            var area = line + ' ' + X(i, sg.points[sg.points.length - 1].t) + ',' + base + ' ' + X(i, sg.points[0].t) + ',' + base;
+            parts.push('<polygon points="' + area + '" fill="' + color + '" fill-opacity="0.12"/>');
+            parts.push('<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+        });
+        var first = segs[0].points[0], lastSeg = segs[segs.length - 1], last = lastSeg.points[lastSeg.points.length - 1];
+        parts.push('<circle cx="' + X(0, first.t) + '" cy="' + Y(first.c) + '" r="3.5" fill="#0b0b0e" stroke="#e8e8e8" stroke-width="1.5"/>');
+        parts.push('<circle cx="' + X(segs.length - 1, last.t) + '" cy="' + Y(last.c) + '" r="3.5" fill="' + color + '"/>');
+        parts.push('</svg>');
+        return parts.join('');
     }
 
     /* End price for the spark: the exit price when closed, the live spot
@@ -970,6 +1048,7 @@
         window: sparkWindow,
         dates: sparkEtDates,
         points: sparkPoints,
+        segments: sparkSegments,
         svg: sparkSvg,
         render: _renderSpark,
         load: _loadSparkFor,
