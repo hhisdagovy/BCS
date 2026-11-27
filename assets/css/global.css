@@ -33,13 +33,13 @@ body {
 
 /* BCS icon system (2026-11-27): flat FigCraft marks under /assets/icons/ replace
    FontAwesome glyphs page by page. Each mark carries its own color (CALL green,
-   PUT red, gold brand), so it never inherits text color. Standard size is 28px
+   PUT red, gold brand), so it never inherits text color. Standard size is 32px
    (Hamza's pick, 2026-11-27): the 1em wiring rendered near 16px, and the badge
    and refresh-note overrides shrank it to about 9px and 10px, which made the
-   marks practically invisible. No mark renders below 28px anywhere. */
+   marks practically invisible. No mark renders below 32px anywhere. */
 img.bcs-icon { width: 32px; height: 32px; vertical-align: -0.125em; flex: none; }
 /* signal-style.css sizes bare <img> inside .sp-signal-icon at 100%; the mark
-   keeps its 28px size so the 40px box does not swallow it. */
+   keeps its 32px size so the 40px box does not swallow it. */
 .sp-signal-icon img.bcs-icon { width: 32px; height: 32px; object-fit: contain; }
 /* Loading spinner: the old fa-spin class animated the glyph. */
 .bcs-icon-spin { animation: bcs-icon-spin 2s linear infinite; }

@@ -733,6 +733,250 @@
         });
     }
 
+    /* ── Trend spark, Minimal (Example 3, Hamza's pick) ───────────────
+     * A minimal sparkline of the REAL underlying price path over the
+     * contract life, in the top-right empty space beside the entry/exit
+     * prices on desktop, stacked under the prices on phones. Signed
+     * percent vs entry up front (the same directionalPct the story and
+     * the dots already use), green when winning, red when losing, the
+     * same rule as the exit and CURRENT rows.
+     *
+     * Data: /api/replay/bars (1m bars, Yahoo via the backend, already
+     * live and already used by the trade replay). One fetch per ET date
+     * in [entry, close/now]. No bars, no spark: the container stays
+     * empty and CSS hides it, so the card reads exactly as before.
+     * Nothing is ever invented: a fabricated path never ships.
+     *
+     * Open trades show entry to now with a current dot; the quote tick
+     * repaints only the tail point and the percent from the cached
+     * bars, never a refetch, same as the CURRENT row. */
+
+    var SPARK_MAX_DAYS = 45;    // contract windows longer than this degrade to no spark
+    var SPARK_MAX_POINTS = 64;  // downsampled path length
+    var SPARK_W = 260, SPARK_H = 96;
+    var _sparkLoading = {};     // signal id -> in-flight load
+    var _sparkCache = {};       // signal id -> { bars, loadedAt, closed }
+    var _sparkReady = {};       // signal id -> { s, bars, win }
+
+    /* Contract window in epoch ms. Null when the entry or the end cannot
+     * be parsed, the end precedes the entry, or the window is longer
+     * than the replay lookback can serve in one card load. */
+    function sparkWindow(s, nowMs) {
+        if (!s) return null;
+        var from = parseSignalDate(s.timestamp);
+        var closed = signalIsClosed(s);
+        var to = closed ? parseSignalDate(s.closed_at) : new Date(nowMs == null ? Date.now() : nowMs);
+        if (!from || !to) return null;
+        var fromMs = from.getTime(), toMs = to.getTime();
+        if (!isFinite(fromMs) || !isFinite(toMs) || toMs <= fromMs) return null;
+        if (toMs - fromMs > SPARK_MAX_DAYS * 86400000) return null;
+        return { fromMs: fromMs, toMs: toMs, closed: closed };
+    }
+
+    /* ET calendar date (YYYY-MM-DD) for an epoch ms. */
+    function _etDateStr(ms) {
+        try {
+            return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        } catch (_) {
+            var d = new Date(ms);
+            return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        }
+    }
+
+    /* Every ET date in [fromMs, toMs], inclusive, in order. */
+    function sparkEtDates(fromMs, toMs) {
+        var dates = [];
+        var end = _etDateStr(toMs);
+        var parts = _etDateStr(fromMs).split('-');
+        var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+        var guard = 0;
+        while (guard++ <= SPARK_MAX_DAYS + 1) {
+            var cur = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            dates.push(cur);
+            if (cur >= end) break;
+            var nxt = new Date(Date.UTC(y, m - 1, d + 1));
+            y = nxt.getUTCFullYear(); m = nxt.getUTCMonth() + 1; d = nxt.getUTCDate();
+        }
+        return dates;
+    }
+
+    /* 1m bars ([ts_ms, open, high, low, close, volume]) clipped to the
+     * contract window, anchored on the true entry price at entry time
+     * and the true end price at the end time, downsampled to at most
+     * SPARK_MAX_POINTS with first and last always kept. Null when fewer
+     * than two points survive, and null when no real bar falls inside the
+     * window: entry and end anchors alone would draw a straight line
+     * that was never traded, and a fabricated path never ships. */
+    function sparkPoints(bars, fromMs, toMs, entryPrice, endPrice) {
+        var entry = parseFloat(entryPrice), end = parseFloat(endPrice);
+        if (!isFinite(entry) || !isFinite(end)) return null;
+        var pts = [], real = 0;
+        (bars || []).forEach(function (b) {
+            if (!b || b[0] == null || b[4] == null) return;
+            var t = Number(b[0]), c = Number(b[4]);
+            if (!isFinite(t) || !isFinite(c)) return;
+            if (t < fromMs || t > toMs) return;
+            pts.push({ t: t, c: c });
+            real++;
+        });
+        if (real === 0) return null;
+        pts.sort(function (a, b) { return a.t - b.t; });
+        var deduped = [];
+        pts.forEach(function (p) {
+            if (deduped.length && deduped[deduped.length - 1].t === p.t) deduped[deduped.length - 1] = p;
+            else deduped.push(p);
+        });
+        deduped.unshift({ t: fromMs, c: entry });
+        deduped.push({ t: toMs, c: end });
+        if (deduped.length > SPARK_MAX_POINTS) {
+            var keep = [deduped[0]];
+            var step = (deduped.length - 1) / (SPARK_MAX_POINTS - 1);
+            for (var i = 1; i < SPARK_MAX_POINTS - 1; i++) keep.push(deduped[Math.round(i * step)]);
+            keep.push(deduped[deduped.length - 1]);
+            deduped = keep;
+        }
+        return deduped.length >= 2 ? deduped : null;
+    }
+
+    /* Minimal spark SVG for a point list: soft area fill, one line, an
+     * entry dot (white ring) and an end dot (filled). Data maps to a
+     * plot box with insets, never the full viewBox, so the stroke and
+     * the dots never clip at the frame edge. */
+    function sparkSvg(points, pctCls) {
+        var color = pctCls === 'neg' ? '#f87171' : '#4ade80';
+        var padL = 4, padR = 4, padT = 12, padB = 6;
+        var plotW = SPARK_W - padL - padR, plotH = SPARK_H - padT - padB;
+        var t0 = points[0].t, t1 = points[points.length - 1].t;
+        var min = Infinity, max = -Infinity;
+        points.forEach(function (p) { if (p.c < min) min = p.c; if (p.c > max) max = p.c; });
+        if (!(max > min)) { max = min + Math.abs(min) * 0.01 + 0.5; min = min - Math.abs(min) * 0.01 - 0.5; }
+        function X(t) { return (padL + (t1 > t0 ? (t - t0) / (t1 - t0) : 0.5) * plotW).toFixed(1); }
+        function Y(c) { return (padT + (1 - (c - min) / (max - min)) * plotH).toFixed(1); }
+        var line = points.map(function (p) { return X(p.t) + ',' + Y(p.c); }).join(' ');
+        var area = line + ' ' + X(t1) + ',' + (SPARK_H - padB) + ' ' + X(t0) + ',' + (SPARK_H - padB);
+        var first = points[0], last = points[points.length - 1];
+        return '<svg class="sig-spark-svg" viewBox="0 0 ' + SPARK_W + ' ' + SPARK_H + '" aria-hidden="true">' +
+            '<polygon points="' + area + '" fill="' + color + '" fill-opacity="0.12"/>' +
+            '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+            '<circle cx="' + X(first.t) + '" cy="' + Y(first.c) + '" r="3.5" fill="#0b0b0e" stroke="#e8e8e8" stroke-width="1.5"/>' +
+            '<circle cx="' + X(last.t) + '" cy="' + Y(last.c) + '" r="3.5" fill="' + color + '"/>' +
+        '</svg>';
+    }
+
+    /* End price for the spark: the exit price when closed, the live spot
+     * when open and quoted, else the last bar close inside the window. */
+    function _sparkEndPrice(s, bars, win) {
+        if (win.closed) return parseFloat(s.exit_price);
+        var quotes = window.bcsLiveQuotes || {};
+        var spot = quotes[stockUpper(s.stock)];
+        if (spot != null && isFinite(Number(spot))) return Number(spot);
+        var last = null;
+        (bars || []).forEach(function (b) {
+            if (b && b[0] != null && b[4] != null && Number(b[0]) >= win.fromMs && Number(b[0]) <= win.toMs) last = Number(b[4]);
+        });
+        return last;
+    }
+
+    /* Render the spark into its container from cached bars: percent up
+     * front (directionalPct, same logic as the story and the dots) plus
+     * the SVG. Leaves the container empty and marks it unavailable
+     * when the path cannot be built. */
+    function _renderSpark(box, s, bars, win) {
+        if (!box || !s || !win) return false;
+        var endPrice = _sparkEndPrice(s, bars, win);
+        var points = sparkPoints(bars, win.fromMs, win.toMs, parseFloat(s.price), endPrice);
+        if (!points) {
+            /* Clear any earlier render: a stale path must never outlive
+             * the bars that drew it. */
+            box.innerHTML = '';
+            box.setAttribute('data-spark-state', 'unavailable');
+            return false;
+        }
+        var pct = directionalPct(s, endPrice);
+        var pctCls = pct == null ? '' : (pct >= 0 ? 'pos' : 'neg');
+        var pctText = pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%';
+        box.innerHTML = '<div class="sig-spark-pct ' + pctCls + '">' + escapeHtml(pctText) + '</div>' + sparkSvg(points, pctCls);
+        box.setAttribute('data-spark-state', 'ready');
+        var id = s.id != null ? String(s.id) : '';
+        if (id) _sparkReady[id] = { s: s, bars: bars, win: win };
+        return true;
+    }
+
+    /* Fetch the window's bars (one replay call per ET date) and render.
+     * Closed trades cache forever; open trades refetch after 60s so the
+     * path keeps up with the session. A failed or empty fetch leaves
+     * the container empty: the card reads as before, no fake path. */
+    function _loadSparkFor(cardEl, s) {
+        if (!cardEl || !s) return;
+        var box = cardEl.querySelector('[data-spark-for]');
+        if (!box) return;
+        var id = s.id != null ? String(s.id) : '';
+        if (!id) return;
+        if (box.getAttribute('data-spark-state') === 'ready') return;
+        if (_sparkLoading[id]) return;
+        var win = sparkWindow(s, Date.now());
+        if (!win) { box.setAttribute('data-spark-state', 'unavailable'); return; }
+        var cached = _sparkCache[id];
+        if (cached && (win.closed || Date.now() - cached.loadedAt < 60000)) {
+            _renderSpark(box, s, cached.bars, win);
+            return;
+        }
+        _sparkLoading[id] = true;
+        box.setAttribute('data-spark-state', 'loading');
+        var dates = sparkEtDates(win.fromMs, win.toMs);
+        Promise.all(dates.map(function (d) {
+            return fetch(BACKEND_URL + '/api/replay/bars?symbol=' + encodeURIComponent(stockUpper(s.stock)) + '&date=' + d, { cache: 'no-store' })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (j) { return (j && Array.isArray(j.bars)) ? j.bars : []; })
+                .catch(function () { return []; });
+        })).then(function (days) {
+            delete _sparkLoading[id];
+            var bars = [];
+            days.forEach(function (day) { bars = bars.concat(day); });
+            var now = document.querySelector('[data-spark-for="' + id + '"]');
+            if (!now) return;
+            _sparkCache[id] = { bars: bars, loadedAt: Date.now(), closed: win.closed };
+            _renderSpark(now, s, bars, win);
+        });
+    }
+
+    /* Load the spark for the active card only. The other eight cards
+     * stay unloaded until the member steps to them. */
+    function _loadActiveSpark() {
+        var container = document.getElementById('latest-signals-list');
+        if (!container) return;
+        var active = container.querySelector('.sig-card.active');
+        if (!active) return;
+        var s = _signalById(active.getAttribute('data-signal-id'));
+        _loadSparkFor(active, s);
+    }
+
+    /* Quote tick: repaint only the tail of each ready open spark from
+     * the cached bars plus the live spot. No refetch, same as the
+     * CURRENT row. Closed sparks never move. */
+    function _paintSparkTails() {
+        Object.keys(_sparkReady).forEach(function (id) {
+            var rec = _sparkReady[id];
+            if (!rec || !rec.win || rec.win.closed) return;
+            var box = document.querySelector('[data-spark-for="' + id + '"]');
+            if (!box) return;
+            _renderSpark(box, rec.s, rec.bars, rec.win);
+        });
+    }
+
+    /* Pure spark helpers, exposed for the test suite (same pattern as
+     * window.BCSSignalStory). */
+    window.BCSSignalSpark = {
+        window: sparkWindow,
+        dates: sparkEtDates,
+        points: sparkPoints,
+        svg: sparkSvg,
+        render: _renderSpark,
+        load: _loadSparkFor,
+        loadActive: _loadActiveSpark,
+        paintTails: _paintSparkTails
+    };
+
     function _paintLiveReturns() {
         var blocks = document.querySelectorAll('[data-live-for]');
         if (!blocks.length) return;
@@ -886,6 +1130,7 @@
 
         document.addEventListener('bcs:quotes', _paintLiveReturns);
         document.addEventListener('bcs:quotes', _paintCurrentRows);
+        document.addEventListener('bcs:quotes', _paintSparkTails);
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -1065,12 +1310,17 @@
                                 '<span class="sig-live-qty-unit">Contracts</span>' +
                             '</div>') +
                     '</div>' +
-                    '<div class="sig-entry-block">' +
-                        '<span class="sig-entry-label">Entry Price</span>' +
-                        '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                    '<div class="sig-price-row">' +
+                        '<div class="sig-price-col">' +
+                            '<div class="sig-entry-block">' +
+                                '<span class="sig-entry-label">Entry Price</span>' +
+                                '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                            '</div>' +
+                            currentLine +
+                            exitLine +
+                        '</div>' +
+                        '<div class="sig-spark" data-spark-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-spark-state=""></div>' +
                     '</div>' +
-                    currentLine +
-                    exitLine +
                     (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                     buildLiveReturnBlock(s) +
                 '</div>' +
@@ -1128,6 +1378,7 @@
         }
 
         _syncCommandFeaturedHeight();
+        _loadActiveSpark();
     }
 
     function _syncCommandFeaturedHeight() {

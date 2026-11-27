@@ -2816,6 +2816,51 @@
             margin-left: auto;
         }
 
+        /* ── Trend spark, Minimal (Example 3) ──
+         * The real underlying path over the contract life, beside the
+         * entry/exit prices on desktop, stacked under the prices on
+         * phones. The container is empty until bars load; :empty hides
+         * it, so a card with no history reads exactly as before. */
+        .sig-price-row {
+            display: flex;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .sig-price-col {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .sig-spark {
+            flex: 0 0 240px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .sig-spark:empty { display: none; }
+
+        .sig-spark-pct {
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .sig-spark-pct.pos { color: #4ade80; }
+        .sig-spark-pct.neg { color: #f87171; }
+
+        .sig-spark-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
         .sig-entry-block {
             display: flex;
             flex-direction: column;
@@ -3910,6 +3955,15 @@
                 justify-content: space-between;
                 gap: 0.8rem;
             }
+
+            /* Trend spark stacks under the prices on phones, above the
+             * stat grid, same stacked card as the rest of the detail. */
+            .sig-price-row {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .sig-spark { flex-basis: auto; }
 
             .sig-entry-label { margin-bottom: 0; }
             .sig-entry-price { font-size: 1.5rem; }
