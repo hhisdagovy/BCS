@@ -29,16 +29,16 @@
             overflow-x: clip;
         }
 
+        /* No entrance animation on this column. A fade-up starts the
+           form at opacity 0, and when the renderer stalls on first
+           paint (seen after the dashboard redirect in headless CI:
+           no frames produced, animation frozen at opacity 0, form
+           invisible and Continue never actionable), the form never
+           appears. The column renders at its final state instead. */
         .login-column {
             width: 100%;
             max-width: 345px;
             margin: auto;
-            animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        @keyframes login-fade-up {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
         }
 
         .login-brand {
@@ -393,12 +393,6 @@
             .fp-modal {
                 backdrop-filter: blur(10px);
                 -webkit-backdrop-filter: blur(10px);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .login-column {
-                animation: none;
             }
         }
     </style>
