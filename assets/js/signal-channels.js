@@ -9,14 +9,14 @@ import { TWELVE_DATA_API } from './config.js';
 
     var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
     var ICON_HTML = {
-        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><i class="fas fa-chart-bar"></i></div>',
-        TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><i class="fas fa-bolt"></i></div>',
+        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><img class="bcs-icon" src="/assets/icons/performance.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
+        TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><img class="bcs-icon" src="/assets/icons/bolt.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
         META: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>',
         AAPL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>',
-        NVDA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><i class="fas fa-microchip"></i></div>',
+        NVDA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><img class="bcs-icon" src="/assets/icons/chip.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
         AMZN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>',
         CRM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);color:#0176d3;"><i class="fab fa-salesforce"></i></div>',
-        SPCX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);color:#a78bfa;"><i class="fas fa-chart-line"></i></div>',
+        SPCX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);color:#a78bfa;"><img class="bcs-icon" src="/assets/icons/trend-chart.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
         MSFT: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);color:#00a4ef;"><i class="fab fa-microsoft"></i></div>',
         GOOGL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);color:#fbbc04;"><i class="fab fa-google"></i></div>'
     };
@@ -458,7 +458,7 @@ import { TWELVE_DATA_API } from './config.js';
                 gridBtn.classList.toggle('is-active', on);
                 gridBtn.innerHTML = on
                     ? '<i class="fas fa-grip-horizontal"></i> Card View'
-                    : '<i class="fas fa-table-cells"></i> Grid View';
+                    : '<img class="bcs-icon" src="/assets/icons/sectors.svg" width="24" height="24" alt="" aria-hidden="true"> Grid View';
                 if (on) {
                     restoreDetailsToRows(panel);
                     panel.querySelectorAll('.stock-row').forEach(function (r) {

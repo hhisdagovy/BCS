@@ -682,7 +682,7 @@
             '<div class="sig-live-head">' +
                 '<span class="sig-live-label">Contract Value Now</span>' +
                 '<button type="button" class="sig-live-tag" data-live-explain aria-expanded="false" title="How this is calculated">' +
-                    'Modeled <i class="fas fa-circle-info" aria-hidden="true"></i>' +
+                    'Modeled <img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true">' +
                 '</button>' +
             '</div>' +
             '<div class="sig-live-main">' +
@@ -893,12 +893,12 @@
         var el = document.getElementById('signals-refresh-note');
         if (!el) return;
         if (!_lastFetchTs) {
-            el.innerHTML = '<i class="fas fa-rotate"></i> Refreshing…';
+            el.innerHTML = '<img class="bcs-icon" src="/assets/icons/refresh.svg" width="24" height="24" alt="" aria-hidden="true"> Refreshing…';
             return;
         }
         var secs = Math.floor((Date.now() - _lastFetchTs) / 1000);
         var text = secs < 5 ? 'just now' : secs < 60 ? secs + 's ago' : Math.floor(secs / 60) + 'm ago';
-        el.innerHTML = '<i class="fas fa-rotate"></i> Updated ' + text;
+        el.innerHTML = '<img class="bcs-icon" src="/assets/icons/refresh.svg" width="24" height="24" alt="" aria-hidden="true"> Updated ' + text;
     }
 
     function _startRefreshLabel() {
@@ -941,13 +941,13 @@
             dots += '<button type="button" class="sig-carousel-dot' + (i === index ? ' active' : '') + '" data-sig-merged-dot="' + i + '" aria-label="Go to signal ' + (i + 1) + ' of ' + total + '"></button>';
         }
         return '<div class="sig-merged-head">' +
-            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="-1" aria-label="Previous signal"><i class="fas fa-chevron-left"></i></button>' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="-1" aria-label="Previous signal"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>' +
             '<div class="sig-merged-title">' +
                 '<span class="sig-merged-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
                 '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
                 '<span class="sig-merged-status">' + escapeHtml(statusLine) + '</span>' +
             '</div>' +
-            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="1" aria-label="Next signal"><i class="fas fa-chevron-right"></i></button>' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="1" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>' +
         '</div>' +
         '<div class="sig-merged-dots">' + dots + '</div>';
     }
@@ -955,7 +955,7 @@
     function buildMergedFoot(index, total) {
         if (!total) return '';
         return '<div class="sig-merged-foot">' +
-            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <i class="fas fa-arrow-right"></i></a>' +
+            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
             '<span class="sig-merged-count">' + (index + 1) + ' of ' + total + '</span>' +
         '</div>';
     }
@@ -1414,7 +1414,7 @@
 
         if (signals === null) {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Could not reach signals server. Retrying…</p>';
             _renderActivityList([]);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
@@ -1424,7 +1424,7 @@
         /* Hard ticker lock for single-channel users */
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
@@ -1472,7 +1472,7 @@
 
         if (signals.length === 0) {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/broadcast.svg" width="24" height="24" alt="" aria-hidden="true"> No signals match this filter.</p>';
             _renderActivityList([]);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';

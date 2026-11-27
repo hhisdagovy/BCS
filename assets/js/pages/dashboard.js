@@ -6,9 +6,9 @@
                 textColor: 'var(--primary-gold)',
                 signalPage: 'pages/signals/spy-signal.html',
                 guides: [
-                    { icon: 'fas fa-chart-pie',    title: 'Economic Data Monitor',   desc: 'CPI, PPI, Fed decisions & GDP -  get ahead of market-moving releases.',    path: 'pages/guides/spy-economic-data.html' },
-                    { icon: 'fas fa-heartbeat',    title: 'Fear & Greed / VIX',      desc: 'Monitor the VIX and sentiment index to time your SPY entries.',             path: 'pages/guides/spy-vix.html' },
-                    { icon: 'fas fa-calculator',   title: 'S/R Level Calculator',    desc: 'Key support and resistance zones using pivot points and Fibonacci.',         path: 'pages/guides/spy-support-resistance.html' }
+                    { icon: 'pie-chart.svg',    title: 'Economic Data Monitor',   desc: 'CPI, PPI, Fed decisions & GDP -  get ahead of market-moving releases.',    path: 'pages/guides/spy-economic-data.html' },
+                    { icon: 'health.svg',    title: 'Fear & Greed / VIX',      desc: 'Monitor the VIX and sentiment index to time your SPY entries.',             path: 'pages/guides/spy-vix.html' },
+                    { icon: 'calculator.svg',   title: 'S/R Level Calculator',    desc: 'Key support and resistance zones using pivot points and Fibonacci.',         path: 'pages/guides/spy-support-resistance.html' }
                 ]
             },
             TSLA: {
@@ -16,8 +16,8 @@
                 textColor: '#ff6666',
                 signalPage: 'pages/signals/tsla-signal.html',
                 guides: [
-                    { icon: 'fas fa-chart-line',   title: 'Quarterly Financials',     desc: 'Tesla\'s quarterly earnings -  revenue, EPS, and margins -  the biggest recurring catalyst.', path: 'pages/guides/tsla-delivery-production.html' },
-                    { icon: 'fas fa-chart-line',   title: 'Trend Analyzer',           desc: 'Identify TSLA\'s trend direction and manage volatility in winning trades.',  path: 'pages/guides/tsla-trend-following.html' }
+                    { icon: 'trend-chart.svg',   title: 'Quarterly Financials',     desc: 'Tesla\'s quarterly earnings -  revenue, EPS, and margins -  the biggest recurring catalyst.', path: 'pages/guides/tsla-delivery-production.html' },
+                    { icon: 'trend-chart.svg',   title: 'Trend Analyzer',           desc: 'Identify TSLA\'s trend direction and manage volatility in winning trades.',  path: 'pages/guides/tsla-trend-following.html' }
                 ]
             },
             META: {
@@ -25,9 +25,9 @@
                 textColor: '#5b9eff',
                 signalPage: 'pages/signals/meta-signal.html',
                 guides: [
-                    { icon: 'fas fa-ad',           title: 'Ad Revenue Tracker',       desc: 'Quarterly ad revenue trends and seasonal patterns that drive big moves.',    path: 'pages/guides/meta-ad-revenue-growth.html' },
-                    { icon: 'fas fa-chart-area',   title: 'Earnings Trading Guide',   desc: 'Position before and after META earnings + the four critical gap levels.',   path: 'pages/guides/meta-earnings-trading.html' },
-                    { icon: 'fas fa-gavel',        title: 'Regulatory News Monitor',  desc: 'EU privacy rulings, antitrust cases & FTC actions that move META.',          path: 'pages/guides/meta-regulatory-news.html' }
+                    { icon: 'advertising.svg',           title: 'Ad Revenue Tracker',       desc: 'Quarterly ad revenue trends and seasonal patterns that drive big moves.',    path: 'pages/guides/meta-ad-revenue-growth.html' },
+                    { icon: 'area-chart.svg',   title: 'Earnings Trading Guide',   desc: 'Position before and after META earnings + the four critical gap levels.',   path: 'pages/guides/meta-earnings-trading.html' },
+                    { icon: 'gavel.svg',        title: 'Regulatory News Monitor',  desc: 'EU privacy rulings, antitrust cases & FTC actions that move META.',          path: 'pages/guides/meta-regulatory-news.html' }
                 ]
             },
             AAPL: {
@@ -35,9 +35,9 @@
                 textColor: '#b3b3b3',
                 signalPage: 'pages/signals/aapl-signal.html',
                 guides: [
-                    { icon: 'fas fa-industry',     title: 'Product Cycles & Suppliers', desc: 'iPhone cycle playbook and key supply-chain signals from TSMC & Foxconn.',  path: 'pages/guides/aapl-product-cycles.html' },
-                    { icon: 'fas fa-chart-line',   title: 'Orderly Pullbacks Guide',    desc: 'Identify high-probability bounce entries within AAPL\'s structured trends.', path: 'pages/guides/aapl-orderly-pullbacks.html' },
-                    { icon: 'fas fa-eye',          title: 'Options Volume Monitor',     desc: 'Track unusual options activity to spot institutional positioning early.',    path: 'pages/guides/aapl-options-volume.html' }
+                    { icon: 'industry.svg',     title: 'Product Cycles & Suppliers', desc: 'iPhone cycle playbook and key supply-chain signals from TSMC & Foxconn.',  path: 'pages/guides/aapl-product-cycles.html' },
+                    { icon: 'trend-chart.svg',   title: 'Orderly Pullbacks Guide',    desc: 'Identify high-probability bounce entries within AAPL\'s structured trends.', path: 'pages/guides/aapl-orderly-pullbacks.html' },
+                    { icon: 'eye.svg',          title: 'Options Volume Monitor',     desc: 'Track unusual options activity to spot institutional positioning early.',    path: 'pages/guides/aapl-options-volume.html' }
                 ]
             },
             NVDA: {
@@ -45,9 +45,9 @@
                 textColor: '#8fdb2f',
                 signalPage: 'pages/signals/nvda-signal.html',
                 guides: [
-                    { icon: 'fas fa-robot',        title: 'AI & Sector Tracker',      desc: 'AI news, compute demand, NVIDIA partnerships & SMH sector correlation.',    path: 'pages/guides/nvda-ai-sector-news.html' },
-                    { icon: 'fas fa-calendar-alt', title: 'Earnings Calendar',        desc: 'NVDA earnings history and typical post-earnings move size.',                  path: 'pages/guides/nvda-earnings-history.html' },
-                    { icon: 'fas fa-chart-area',   title: 'Parabolic Move Guide',     desc: 'Manage entries and exits during NVDA\'s characteristic parabolic phases.',   path: 'pages/guides/nvda-parabolic-moves.html' }
+                    { icon: 'robot.svg',        title: 'AI & Sector Tracker',      desc: 'AI news, compute demand, NVIDIA partnerships & SMH sector correlation.',    path: 'pages/guides/nvda-ai-sector-news.html' },
+                    { icon: 'calendar.svg', title: 'Earnings Calendar',        desc: 'NVDA earnings history and typical post-earnings move size.',                  path: 'pages/guides/nvda-earnings-history.html' },
+                    { icon: 'area-chart.svg',   title: 'Parabolic Move Guide',     desc: 'Manage entries and exits during NVDA\'s characteristic parabolic phases.',   path: 'pages/guides/nvda-parabolic-moves.html' }
                 ]
             },
             AMZN: {
@@ -55,9 +55,9 @@
                 textColor: '#ffaa33',
                 signalPage: 'pages/signals/amzn-signal.html',
                 guides: [
-                    { icon: 'fas fa-cloud',        title: 'AWS News Tracker',         desc: 'Monitor AWS announcements and cloud revenue trends driving AMZN moves.',     path: 'pages/guides/amzn-aws-news.html' },
-                    { icon: 'fas fa-shopping-cart', title: 'Prime Day Calendar',      desc: 'Annual Prime Day history and typical AMZN price behaviour around events.',   path: 'pages/guides/amzn-prime-day.html' },
-                    { icon: 'fas fa-layer-group',  title: 'Support/Resistance Zones', desc: 'Key structural price zones where AMZN consistently finds buyers or sellers.', path: 'pages/guides/amzn-support-resistance.html' }
+                    { icon: 'cloud.svg',        title: 'AWS News Tracker',         desc: 'Monitor AWS announcements and cloud revenue trends driving AMZN moves.',     path: 'pages/guides/amzn-aws-news.html' },
+                    { icon: 'cart.svg', title: 'Prime Day Calendar',      desc: 'Annual Prime Day history and typical AMZN price behaviour around events.',   path: 'pages/guides/amzn-prime-day.html' },
+                    { icon: 'layers.svg',  title: 'Support/Resistance Zones', desc: 'Key structural price zones where AMZN consistently finds buyers or sellers.', path: 'pages/guides/amzn-support-resistance.html' }
                 ]
             }
         };
@@ -75,12 +75,12 @@
             var list = document.getElementById('guideModalList');
             list.innerHTML = data.guides.map(function (g) {
                 return '<a class="guide-modal-item" href="' + g.path + '">' +
-                    '<div class="guide-modal-icon"><i class="' + g.icon + '"></i></div>' +
+                    '<div class="guide-modal-icon"><img class="bcs-icon" src="/assets/icons/' + g.icon + '" width="24" height="24" alt="" aria-hidden="true"></div>' +
                     '<div class="guide-modal-info">' +
                         '<strong>' + g.title + '</strong>' +
                         '<span>' + g.desc + '</span>' +
                     '</div>' +
-                    '<i class="fas fa-chevron-right guide-modal-arrow"></i>' +
+                    '<img class="bcs-icon guide-modal-arrow" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true">' +
                 '</a>';
             }).join('');
 
@@ -393,7 +393,7 @@
                     '<span class="sc-trade-meta">' + scEsc(bits.join(' · ')) + '</span>' +
                     '<span class="sc-recent-status ' + info.cls + '">' + scEsc(info.label) + '</span>' +
                     '<span class="sc-recent-date">' + scEsc(dateStr) + '</span>' +
-                    '<i class="fas fa-chevron-down sc-trade-chev"></i>' +
+                    '<img class="bcs-icon sc-trade-chev" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">' +
                 '</button>' +
                 '<div class="sc-trade-expand">' +
                     '<div class="sc-trade-reason">' +

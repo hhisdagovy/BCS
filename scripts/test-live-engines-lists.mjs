@@ -54,7 +54,7 @@ test('signal-channels: CHANNELS, icons, and names carry all ten', () => {
     assert.match(src, /fa-salesforce/, 'CRM icon is the Salesforce mark');
     assert.match(src, /fa-microsoft/, 'MSFT icon is the Microsoft mark');
     assert.match(src, /fa-google/, 'GOOGL icon is the Google mark');
-    assert.match(src, /SPCX: '<div class="stock-ticker-icon"[\s\S]{0,400}fa-chart-line/, 'SPCX icon is the chart mark');
+    assert.match(src, /SPCX: '<div class="stock-ticker-icon"[\s\S]{0,400}trend-chart\.svg/, 'SPCX icon is the chart mark');
     for (const sym of ORIGINAL_SIX) assert.ok(src.includes(sym + ': '), 'original ' + sym + ' still present');
 });
 

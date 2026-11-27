@@ -201,6 +201,9 @@ jobs:
         run: |
           node --test scripts/test-live-engines-lists.mjs
 
+      - name: Test BCS icon system
+        run: |
+          node --test scripts/test-bcs-icons.mjs
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then
