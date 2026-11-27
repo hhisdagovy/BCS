@@ -1134,3 +1134,4 @@
 {"from": "bcs-icons-wire-as-individual-files", "to": "remove-refs-in-lockstep", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
 {"from": "icon-size-needs-absolute-px-floor", "to": "bcs-icons-wire-as-individual-files", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
 {"from": "icon-size-needs-absolute-px-floor", "to": "client-service-need-first", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "story-divider-closes-section", "to": "signal-story-two-composers", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
