@@ -110,18 +110,12 @@ try {
     await page.waitForURL(/login\.html/, { timeout: 20000 });
     pass('dashboard: unauthenticated visit redirects to login');
 
-    // ── 4. login form (two-step: email first, password after Continue) ──
+    // ── 4. login form ──
     await page.waitForSelector('input[type="email"]', { timeout: 10000 });
-    if (await page.locator('#stepPassword').isVisible()) throw new Error('password step shown before email');
-    await page.locator('#continueEmailBtn').click();
-    // Empty email must not advance: native validation blocks the step.
-    if (await page.locator('#stepPassword').isVisible()) throw new Error('password step shown with empty email');
-    await page.locator('input[type="email"]').fill('smoke@example.com');
-    await page.locator('#continueEmailBtn').click();
-    await page.waitForSelector('#stepPassword input[type="password"]', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('input[type="password"]');
     const loginBtn = await page.locator('button', { hasText: /log in/i }).first().isVisible();
     if (!loginBtn) throw new Error('login submit button not visible');
-    pass('login: two-step credentials form renders');
+    pass('login: credentials form renders');
 
     const fatal = pageErrors.filter((e) => !/stripe/i.test(e)); // aborted stripe loads may throw
     if (fatal.length) throw new Error(`page errors: ${fatal.join(' | ')}`);
