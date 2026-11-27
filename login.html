@@ -238,6 +238,16 @@
             transform: translateY(0);
         }
 
+        /* The login mark is pale gold, so on the gold button it is nearly
+         * invisible. It renders dark here, like the button text, and at
+         * text size (16px) instead of the 24px icon default. */
+        .login-button .bcs-icon {
+            width: 16px;
+            height: 16px;
+            filter: brightness(0);
+            vertical-align: -3px;
+        }
+
         .divider {
             text-align: center;
             margin: clamp(0.5rem, 1.8vh, 1.5rem) 0;
@@ -562,7 +572,7 @@
                 </div>
 
                 <button type="submit" class="login-button">
-                    <img class="bcs-icon" src="/assets/icons/login.svg" width="24" height="24" alt="" aria-hidden="true"> Log In
+                    <img class="bcs-icon" src="/assets/icons/login.svg" width="16" height="16" alt="" aria-hidden="true"> Log In
                 </button>
             </form>
 
