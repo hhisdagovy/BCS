@@ -143,7 +143,12 @@
   .dp-date-row input[type="date"] { font-size: 16px; height: 40px; }
 }
 
+/* Literal dashboard colors, not vars: this cell also renders on the
+   dashboard monitor, outside .dp-wrap where --dp-positive is undefined,
+   so a var would paint nothing and the bar would read all red. */
 .dp-buysell { white-space: nowrap; }
-.dp-buysell-bar { display: inline-block; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--danger-red); vertical-align: middle; margin-right: 8px; }
-.dp-buysell-buy { display: block; height: 100%; background: var(--dp-positive); }
+.dp-buysell-bar { display: inline-block; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: #f87171; vertical-align: middle; margin-right: 8px; }
+.dp-buysell-buy { display: block; height: 100%; background: #4ade80; }
 .dp-buysell-label { font-weight: 650; }
+.dp-buysell .dp-up { color: #4ade80; }
+.dp-buysell .dp-down { color: #f87171; }
