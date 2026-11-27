@@ -454,6 +454,22 @@ test('buy/sell cell renders the bar and the lean, never a fake number', () => {
   assert.match(buySellCell({ dark_buy_pct: 140 }), /100% buy/);
 });
 
+test('buy/sell colors resolve on the dashboard without .dp-wrap scope', () => {
+  const css = readFileSync(
+    new URL('../assets/css/pages/dark-pool.css', import.meta.url), 'utf8',
+  );
+  // The buysell cell renders on the dashboard monitor, outside .dp-wrap
+  // where --dp-positive is undefined, so its colors must be literals,
+  // the dashboard green/red, not the sweep-page var.
+  assert.ok(css.includes('.dp-buysell-buy { display: block; height: 100%; background: #4ade80; }'), 'buy segment is literal dashboard green');
+  assert.ok(css.includes('background: #f87171; vertical-align: middle; margin-right: 8px; }'), 'track is literal dashboard red');
+  assert.ok(css.includes('.dp-buysell .dp-up { color: #4ade80; }'), 'buy label is literal dashboard green');
+  assert.ok(css.includes('.dp-buysell .dp-down { color: #f87171; }'), 'sell label is literal dashboard red');
+  assert.equal((css.match(/var\(--dp-positive\)/g) || []).length, 1, 'only the global .dp-up rule still references the var');
+  assert.ok(css.includes('--dp-positive: #82b697;'), 'sweep-page variable definition untouched');
+  assert.ok(css.includes('.dp-up { color: var(--dp-positive); }'), 'sweep activity column keeps the sweep green');
+});
+
 test('fill rows keep the locked fill and gain the buy cell', () => {
   const buys = [46.2, 69.3, 55.0, 50.0, 41.0, 62.0, 48.0, 53.2, 60.0, 44.0];
   const rows = TOP10_1C1.map((e, i) => ({

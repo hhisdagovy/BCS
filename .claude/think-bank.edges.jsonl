@@ -1126,3 +1126,5 @@
 {"from":"match-dashboard-header-capitalization","to":"persist-self-grades","rel":"relates-to","source":"auto-ensure-links","created":"2026-11-26","updated":"2026-11-26"}
 {"from":"preview-beacon-lives-on-vps","to":"preview-copy-via-base-tarball-plus-delta","rel":"complements"}
 {"from":"preview-beacon-lives-on-vps","to":"lan-member-preview-needs-render-proof","rel":"supports"}
+{"from":"css-var-scope-follows-render-context","to":"shared-row-renderer-header-order-must-match","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
+{"from":"css-var-scope-follows-render-context","to":"hidden-mobile-header-needs-short-labels-not-no-labels","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
