@@ -4,7 +4,7 @@
 // colors hold, FIRE and ROCKET keep all three flame layers, every converted
 // page carries only its allowlisted remaining FontAwesome, and every
 // referenced SVG resolves to a file in the repo. No network, no browser.
-// The 28px legibility proof is a raster check (cairosvg) run locally and
+// The 32px legibility proof is a raster check (cairosvg) run locally and
 // reported in the PR body; the path parser here is the structural proxy.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -156,10 +156,10 @@ function pathBBox(d, matrix) {
     return [minX, minY, maxX, maxY];
 }
 
-test('icons: every mark reads at 28px (glyph bbox inside the 160 frame)', () => {
+test('icons: every mark reads at 32px (glyph bbox inside the 160 frame)', () => {
     // A mark must occupy a real part of its frame: at least 5% in each
     // dimension (a hollow ring or a thin bar is still a mark) and at most
-    // 95% (it must not bleed past the frame). The raster check at 28px is
+    // 95% (it must not bleed past the frame). The raster check at 32px is
     // the real render proof; this is the structural proxy in the suite.
     for (const file of svgFiles) {
         const src = read('assets/icons/' + file).replace(/<defs>[\s\S]*?<\/defs>/g, '');
@@ -209,21 +209,21 @@ test('pages: every referenced SVG resolves to a file in assets/icons/', () => {
     assert.ok(!referenced.has('closed.svg'), 'closed.svg is not wired anywhere');
 });
 
-test('css: the bcs-icon rules size at 28px, nothing renders smaller', () => {
+test('css: the bcs-icon rules size at 32px, nothing renders smaller', () => {
     const css = read('assets/css/global.css');
-    assert.match(css, /img\.bcs-icon \{ width: 28px; height: 28px;/, '.bcs-icon sizes at 28px');
-    assert.match(css, /\.sp-signal-icon img\.bcs-icon \{ width: 28px; height: 28px;/, '.sp-signal-icon mark stays 28px inside the 40px box');
+    assert.match(css, /img\.bcs-icon \{ width: 32px; height: 32px;/, '.bcs-icon sizes at 32px');
+    assert.match(css, /\.sp-signal-icon img\.bcs-icon \{ width: 32px; height: 32px;/, '.sp-signal-icon mark stays 32px inside the 40px box');
     assert.match(css, /@keyframes bcs-icon-spin/, 'spinner keyframes exist');
     assert.match(css, /\.bcs-icon-spin \{ animation: bcs-icon-spin/, 'spin class exists');
     // The 1em wiring and the two shrinking overrides are gone: the badge
     // (0.55rem, about 9px) and the refresh note (0.62rem, about 10px) made
-    // the marks practically invisible. No bcs-icon rule may size below 28px.
+    // the marks practically invisible. No bcs-icon rule may size below 32px.
     assert.doesNotMatch(css, /img\.bcs-icon \{ width: 1em/, 'no 1em sizing left');
     assert.doesNotMatch(css, /\.fg-zone-badge img\.bcs-icon/, 'no fg-zone-badge shrink override');
     assert.doesNotMatch(css, /\.signals-refresh-note img\.bcs-icon/, 'no signals-refresh-note shrink override');
     for (const m of css.matchAll(/([^{}]*\.bcs-icon[^{}]*)\{([^}]*)\}/g)) {
         for (const s of m[2].matchAll(/(width|height):\s*([\d.]+)px/g)) {
-            assert.ok(Number(s[2]) >= 28, m[1].trim() + ': ' + s[1] + ' ' + s[2] + 'px is at least 28px');
+            assert.ok(Number(s[2]) >= 32, m[1].trim() + ': ' + s[1] + ' ' + s[2] + 'px is at least 32px');
         }
     }
 });

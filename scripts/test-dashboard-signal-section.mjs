@@ -12,6 +12,8 @@
 // arrows and a dots row, plus a View All footer with the position count.
 // The exit row takes the outcome color with the faintest tint, and the
 // stat grid lays out Strike / MFI, Premium / VWAP, Expiry / Volume.
+// A 2px hard line closes the Why section at the end of every card, open
+// and closed, desktop and mobile.
 // Desktop renders exactly as before: same DOM order, same activity list.
 //
 // Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
@@ -402,6 +404,42 @@ test('closed AMZN card: story inside the card with one signed green percent', ()
     assert.match(html, /<span class="sig-story-pct pos">\+5\.31%<\/span>/);
     assert.doesNotMatch(html, /sig-story-pct neg/);
     assert.match(html, /Derived from the Algo’s logged exit data/);
+});
+
+test('story divider: hard line closes the Why section on open and closed cards', () => {
+    // The render is shared, so the same markup serves desktop and the
+    // mobile merged card; the rule itself is a base rule, not phone-only.
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        assert.equal(allMatches(html, /<div class="sig-story-rule" aria-hidden="true"><\/div>/g).length, 1, 'exactly one story rule');
+        const fenceAt = html.indexOf('sig-story-fence');
+        const ruleAt = html.indexOf('sig-story-rule');
+        const footAt = html.indexOf('sig-merged-foot');
+        assert.ok(fenceAt !== -1 && ruleAt > fenceAt, 'rule follows the story fence');
+        assert.ok(footAt !== -1 && ruleAt < footAt, 'rule precedes the footer');
+    }
+    // No story, no rule: every rendered card carries exactly one of each.
+    for (const ctx of [openCtx, closedCtx]) {
+        const cards = ctx.track.querySelectorAll('.sig-card');
+        assert.equal(cards.length, 9);
+        for (const card of cards) {
+            const html = card.innerHTML;
+            assert.equal(allMatches(html, /sig-story"/g).length, allMatches(html, /sig-story-rule/g).length, 'one rule per story');
+        }
+    }
+    // Hard line: 2px, clearly visible, same neutral language as the card
+    // dividers (the story top border is 1px at 0.09; this is 2px at 0.22).
+    assert.match(cssSrc, /\.sig-story-rule \{\s*height: 2px;\s*margin-top: 1rem;\s*background: rgba\(255,255,255,0\.22\);\s*\}/);
+    // Base rule, not inside any @media block: brace depth at the rule,
+    // counted from the nearest preceding @media open, is zero.
+    const ruleAt = cssSrc.indexOf('.sig-story-rule {');
+    const mediaAt = cssSrc.lastIndexOf('@media', ruleAt);
+    let depth = 0;
+    for (const ch of cssSrc.slice(mediaAt, ruleAt)) {
+        if (ch === '{') depth++;
+        if (ch === '}') depth--;
+    }
+    assert.equal(depth, 0, 'story rule is a base rule, not inside a media block');
 });
 
 test('open AAPL card: live block, pending timeline, no exit line', () => {

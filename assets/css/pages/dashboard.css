@@ -2253,6 +2253,13 @@
             font-size: 0.5rem; letter-spacing: 0.02em;
             color: rgba(255,255,255,0.24); font-weight: 500; line-height: 1.2;
         }
+        /* Hard line closing the Why section: 2px, clearly visible, same
+         * neutral language as the card dividers, at all widths. */
+        .sig-story-rule {
+            height: 2px;
+            margin-top: 1rem;
+            background: rgba(255,255,255,0.22);
+        }
 
         .sig-activity-panel {
             min-width: 0;

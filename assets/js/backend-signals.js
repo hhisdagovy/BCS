@@ -1080,7 +1080,8 @@
                 '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
                 '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
                 '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
-            '</div>' : '') +
+            '</div>' +
+            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
 
             buildMergedFoot(ownIndex, total) +
 
