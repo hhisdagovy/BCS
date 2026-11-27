@@ -26,6 +26,7 @@ const COLUMNS = [
   // at 390px, so the mobile header swaps to 'Activity' (see renderHead
   // and the 768px block in dashboard.css). Desktop keeps the full label.
   { key: 'dark_pool_activity_pct', label: 'Unusual Activity', short: 'Activity', numeric: true },
+  { key: 'dark_buy_pct', label: 'Buy %', numeric: true },
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
@@ -66,7 +67,7 @@ function renderBody() {
   const universe = sortEntries(state.entries, 'dark_pool_activity_pct', 'desc')
     .slice(0, TOP_N);
   const rows = sortEntries(universe, state.sortKey, state.sortDir);
-  el('ddp-body').innerHTML = tableBodyHTML(rows, { fill: true });
+  el('ddp-body').innerHTML = tableBodyHTML(rows, { fill: true, buySell: true });
   renderHead();
 }
 
