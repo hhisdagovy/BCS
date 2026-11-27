@@ -899,7 +899,9 @@
      * fill across it. A session's width follows its traded time span,
      * so a minute of trading is the same horizontal distance in every
      * session. The vertical scale stays global, so sessions stay
-     * comparable. A lone anchor draws no line and no fill. */
+     * comparable. A lone anchor draws no line and no fill. A faint
+     * dashed bridge joins consecutive sessions that both drew a line,
+     * so the path reads as one line; it carries no fill. */
     function sparkSvg(points, pctCls) {
         var color = pctCls === 'neg' ? '#f87171' : '#4ade80';
         var padL = 4, padR = 4, padT = 12, padB = 6;
@@ -935,6 +937,17 @@
             parts.push('<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
         });
         var first = segs[0].points[0], lastSeg = segs[segs.length - 1], last = lastSeg.points[lastSeg.points.length - 1];
+        /* Overnight bridge: one faint dashed connector between consecutive
+         * sessions that both drew a line, so the eye follows one continuous
+         * path and the gap stops reading as a sudden rise or drop. No fill
+         * under the bridge, and a lone point never gets one: a segment
+         * that drew no line draws no bridge either. */
+        segs.forEach(function (sg, i) {
+            var next = segs[i + 1];
+            if (!next || sg.points.length < 2 || next.points.length < 2) return;
+            var a = sg.points[sg.points.length - 1], b = next.points[0];
+            parts.push('<line class="sig-spark-bridge" x1="' + X(i, a.t) + '" y1="' + Y(a.c) + '" x2="' + X(i + 1, b.t) + '" y2="' + Y(b.c) + '" stroke="' + color + '" stroke-width="2" stroke-dasharray="4 3" opacity="0.35" stroke-linecap="round"/>');
+        });
         parts.push('<circle cx="' + X(0, first.t) + '" cy="' + Y(first.c) + '" r="3.5" fill="#0b0b0e" stroke="#e8e8e8" stroke-width="1.5"/>');
         parts.push('<circle cx="' + X(segs.length - 1, last.t) + '" cy="' + Y(last.c) + '" r="3.5" fill="' + color + '"/>');
         parts.push('</svg>');

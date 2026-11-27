@@ -1025,6 +1025,31 @@ test('spark: segments split by ET date, no line or fill crosses a dead day', () 
     assert.equal(dots[1], Math.max(...lines[1]));
 });
 
+test('spark: a dashed bridge joins consecutive sessions, no fill under it', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(AAPL_CLOSED);
+    const pts = Spark.points(AAPL_CLOSED_BARS, win.fromMs, win.toMs, AAPL_CLOSED.price, AAPL_CLOSED.exit_price);
+    const svg = Spark.svg(pts, 'pos');
+    const bridges = [...svg.matchAll(/<line class="sig-spark-bridge" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" stroke="([^"]+)" stroke-width="2" stroke-dasharray="([^"]+)" opacity="([^"]+)" stroke-linecap="round"\/>/g)];
+    assert.equal(bridges.length, 1, 'one bridge between the two sessions');
+    // The bridge runs from the last point of the Nov 25 line to the first
+    // point of the Nov 27 line: same endpoints, same color, faint, dashed.
+    const lines = [...svg.matchAll(/<polyline points="([^"]+)"/g)].map((m) => m[1].split(' '));
+    const firstEnd = lines[0][lines[0].length - 1].split(',');
+    const secondStart = lines[1][0].split(',');
+    assert.equal(bridges[0][1], firstEnd[0], 'bridge starts at the last Nov 25 x');
+    assert.equal(bridges[0][2], firstEnd[1], 'bridge starts at the last Nov 25 y');
+    assert.equal(bridges[0][3], secondStart[0], 'bridge ends at the first Nov 27 x');
+    assert.equal(bridges[0][4], secondStart[1], 'bridge ends at the first Nov 27 y');
+    assert.equal(bridges[0][5], '#4ade80', 'bridge takes the spark color');
+    assert.equal(bridges[0][6], '4 3', 'dashed, not a solid traded line');
+    assert.equal(bridges[0][7], '0.35', 'faint, an overnight bridge not trading');
+    assert.equal(allMatches(svg, /<polygon /g).length, 2, 'fills stay per session, none under the bridge');
+    const loss = Spark.svg(pts, 'neg');
+    assert.match(loss, /<line class="sig-spark-bridge"[^>]+stroke="#f87171"/, 'bridge follows the loss color too');
+    assert.equal(allMatches(loss, /sig-spark-bridge/g).length, 1);
+});
+
 test('spark: single-day trade renders one segment, same shape as before', () => {
     const Spark = openCtx.sandbox.window.BCSSignalSpark;
     const meta = SIGNALS[1];
@@ -1040,6 +1065,7 @@ test('spark: single-day trade renders one segment, same shape as before', () => 
     assert.equal(allMatches(svg, /<polyline /g).length, 1);
     assert.equal(allMatches(svg, /<polygon /g).length, 1);
     assert.equal(allMatches(svg, /<circle /g).length, 2);
+    assert.equal(allMatches(svg, /sig-spark-bridge/g).length, 0, 'one session, nothing to bridge');
 });
 
 test('spark: a lone bar on a middle date draws nothing, never a bridge', () => {
@@ -1078,4 +1104,5 @@ test('spark: render of the AAPL close shows +0.20% and two segments', () => {
     assert.match(box.innerHTML, /<div class="sig-spark-pct pos">\+0\.20%<\/div>/, 'CALL win reuses the story percent');
     assert.equal(allMatches(box.innerHTML, /<polyline /g).length, 2, 'Thanksgiving gap stays empty');
     assert.equal(allMatches(box.innerHTML, /<polygon /g).length, 2);
+    assert.equal(allMatches(box.innerHTML, /sig-spark-bridge/g).length, 1, 'one dashed bridge joins the sessions in the render path');
 });
