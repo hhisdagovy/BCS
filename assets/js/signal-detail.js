@@ -588,7 +588,7 @@
         var href = 'trade-planner?' + params.toString();
         return '<div class="sig-track-wrap" style="padding:0.85rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,0.05);">'
              + '<a href="' + escapeHtml(href) + '" class="sig-track-btn">'
-             + '<i class="fas fa-crosshairs"></i> Track this signal →'
+             + '<img class="bcs-icon" src="/assets/icons/crosshairs.svg" width="24" height="24" alt="" aria-hidden="true"> Track this signal →'
              + '</a></div>';
     }
 

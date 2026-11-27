@@ -175,17 +175,17 @@ export function internalNav(base, opts) {
 
 export function memberV2Nav(base) {
     var tabs = [
-        { view: 'command',  icon: 'fa-crosshairs',     label: 'Command' },
-        { view: 'signals',  icon: 'fa-satellite-dish', label: 'Signals' },
-        { view: 'planner',  icon: 'fa-calendar-check', label: 'Planner' },
-        { view: 'journal',  icon: 'fa-book-open',      label: 'Journal' },
-        { view: 'briefing', icon: 'fa-file-lines',     label: 'Briefing' },
-        { view: 'account',  icon: 'fa-user',           label: 'Account' }
+        { view: 'command',  icon: 'crosshairs.svg',     label: 'Command' },
+        { view: 'signals',  icon: 'broadcast.svg', label: 'Signals' },
+        { view: 'planner',  icon: 'calendar.svg', label: 'Planner' },
+        { view: 'journal',  icon: 'book.svg',      label: 'Journal' },
+        { view: 'briefing', icon: 'document.svg',     label: 'Briefing' },
+        { view: 'account',  icon: 'user.svg',           label: 'Account' }
     ];
 
     var items = tabs.map(function (tab) {
         return '<button type="button" class="bcs-v2-nav-item" data-bcs-v2-nav data-view="' + tab.view + '">' +
-            '<i class="fas ' + tab.icon + '" aria-hidden="true"></i>' +
+            '<img class="bcs-icon" src="/assets/icons/' + tab.icon + '" width="24" height="24" alt="" aria-hidden="true">' +
             '<span>' + tab.label + '</span>' +
         '</button>';
     }).join('');

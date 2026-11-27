@@ -207,7 +207,7 @@
             if (state.accessRevoked) {
                 row.classList.add('is-visible');
                 row.style.display = '';
-                row.innerHTML = '<span class="tg-status-chip tg-revoked"><i class="fas fa-circle-exclamation"></i> Access revoked — <a href="mailto:support@bluechipsignals.online" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
+                row.innerHTML = '<span class="tg-status-chip tg-revoked"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Access revoked — <a href="mailto:support@bluechipsignals.online" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
                 return;
             }
 
@@ -254,7 +254,7 @@
             const sigHeading = document.querySelector('.signals-section-title');
             if (sigHeading) {
                 const countBadge = sigHeading.querySelector('#latest-signals-count');
-                sigHeading.innerHTML = `<i class="fas fa-satellite-dish"></i> Your ${allowedTicker} Signals `;
+                sigHeading.innerHTML = `<img class="bcs-icon" src="/assets/icons/broadcast.svg" width="24" height="24" alt="" aria-hidden="true"> Your ${allowedTicker} Signals `;
                 if (countBadge) sigHeading.appendChild(countBadge);
             }
 
@@ -267,7 +267,7 @@
             if (state.pendingTickerSelection) {
                 const stocksCard = document.querySelector('.card-stocks');
                 if (stocksCard && !stocksCard.querySelector('[data-pending-selection-note]')) {
-                    stocksCard.insertAdjacentHTML('afterbegin', `<div class="info-note" data-pending-selection-note style="margin-bottom:1rem;"><i class="fas fa-hourglass-half"></i> Your payment was received. Choose your single-channel ticker in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to unlock Telegram access.</div>`);
+                    stocksCard.insertAdjacentHTML('afterbegin', `<div class="info-note" data-pending-selection-note style="margin-bottom:1rem;"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Your payment was received. Choose your single-channel ticker in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to unlock Telegram access.</div>`);
                 }
             }
         }
@@ -384,7 +384,7 @@
                     if (btn) {
                         btn.disabled = true;
                         btn.classList.add('row-locked');
-                        btn.innerHTML = '<span class="offline-badge"><i class="fas fa-plug-circle-xmark"></i> Offline</span>';
+                        btn.innerHTML = '<span class="offline-badge"><img class="bcs-icon" src="/assets/icons/loss.svg" width="24" height="24" alt="" aria-hidden="true"> Offline</span>';
                         btn.onclick = null;
                     }
                 } else {
@@ -473,7 +473,7 @@
                 const banner = document.createElement('div');
                 banner.className = 'info-note';
                 banner.style.marginTop = '1rem';
-                banner.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${error.message || 'Unable to load your membership. Please refresh.'}`;
+                banner.innerHTML = `<img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> ${error.message || 'Unable to load your membership. Please refresh.'}`;
                 const main = document.querySelector('.main-content');
                 if (main) main.insertBefore(banner, main.firstChild);
             }

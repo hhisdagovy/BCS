@@ -549,7 +549,7 @@
                     <label for="password">Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                        <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                        <img class="bcs-icon password-toggle" id="togglePassword" src="/assets/icons/eye.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                 </div>
 
@@ -562,7 +562,7 @@
                 </div>
 
                 <button type="submit" class="login-button">
-                    <i class="fas fa-sign-in-alt"></i> Log In
+                    <img class="bcs-icon" src="/assets/icons/login.svg" width="24" height="24" alt="" aria-hidden="true"> Log In
                 </button>
             </form>
 
@@ -588,13 +588,13 @@
     <div class="fp-backdrop" id="fpBackdrop">
         <div class="fp-modal">
             <div class="fp-modal-header">
-                <span class="fp-modal-title"><i class="fas fa-key"></i> Reset Password</span>
-                <button class="fp-close" id="fpClose"><i class="fas fa-times"></i></button>
+                <span class="fp-modal-title"><img class="bcs-icon" src="/assets/icons/key.svg" width="24" height="24" alt="" aria-hidden="true"> Reset Password</span>
+                <button class="fp-close" id="fpClose"><img class="bcs-icon" src="/assets/icons/loss.svg" width="24" height="24" alt="" aria-hidden="true"></button>
             </div>
             <p class="fp-modal-desc">Enter the email address on your account and we'll send you a link to reset your password.</p>
             <div class="fp-feedback" id="fpFeedback"></div>
             <input type="email" class="fp-input" id="fpEmail" placeholder="Your email address" autocomplete="email">
-            <button class="fp-submit" id="fpSubmit"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+            <button class="fp-submit" id="fpSubmit"><img class="bcs-icon" src="/assets/icons/send.svg" width="24" height="24" alt="" aria-hidden="true"> Send Reset Link</button>
         </div>
     </div>
 
@@ -610,8 +610,10 @@
         togglePassword.addEventListener('click', () => {
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
-            togglePassword.classList.toggle('fa-eye');
-            togglePassword.classList.toggle('fa-eye-slash');
+            // Swap the eye mark for its hidden twin; the mark carries its own
+            // color, so this is a src swap, not a class toggle.
+            const showing = type === 'text';
+            togglePassword.setAttribute('src', '/assets/icons/' + (showing ? 'eye-hidden.svg' : 'eye.svg'));
         });
 
     </script>
@@ -811,7 +813,7 @@
             fpFeedback.style.display = 'none';
             fpEmail.value = document.getElementById('email').value || '';
             fpSubmit.disabled = false;
-            fpSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> Send Reset Link';
+            fpSubmit.innerHTML = '<img class="bcs-icon" src="/assets/icons/send.svg" width="24" height="24" alt="" aria-hidden="true"> Send Reset Link';
             setTimeout(() => fpEmail.focus(), 80);
         }
 
@@ -845,7 +847,7 @@
             }
 
             fpSubmit.disabled = true;
-            fpSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+            fpSubmit.innerHTML = '<img class="bcs-icon bcs-icon-spin" src="/assets/icons/loading.svg" width="24" height="24" alt="" aria-hidden="true"> Sending…';
 
             try {
                 const supabase = await getSupabase();
@@ -863,13 +865,13 @@
                 fpFeedback.textContent = data?.message || 'If an account exists for that email, a reset link has been sent.';
                 fpFeedback.className = 'fp-feedback success';
                 fpFeedback.style.display = 'block';
-                fpSubmit.innerHTML = '<i class="fas fa-check"></i> Email Sent';
+                fpSubmit.innerHTML = '<img class="bcs-icon" src="/assets/icons/win.svg" width="24" height="24" alt="" aria-hidden="true"> Email Sent';
             } catch (err) {
                 fpFeedback.textContent = 'Something went wrong. Please try again.';
                 fpFeedback.className = 'fp-feedback error';
                 fpFeedback.style.display = 'block';
                 fpSubmit.disabled = false;
-                fpSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> Send Reset Link';
+                fpSubmit.innerHTML = '<img class="bcs-icon" src="/assets/icons/send.svg" width="24" height="24" alt="" aria-hidden="true"> Send Reset Link';
                 console.error('Supabase password reset error:', err);
             }
         });

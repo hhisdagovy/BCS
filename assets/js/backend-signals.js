@@ -682,7 +682,7 @@
             '<div class="sig-live-head">' +
                 '<span class="sig-live-label">Contract Value Now</span>' +
                 '<button type="button" class="sig-live-tag" data-live-explain aria-expanded="false" title="How this is calculated">' +
-                    'Modeled <i class="fas fa-circle-info" aria-hidden="true"></i>' +
+                    'Modeled <img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true">' +
                 '</button>' +
             '</div>' +
             '<div class="sig-live-main">' +
@@ -732,6 +732,342 @@
             }
         });
     }
+
+    /* ── Trend spark, Minimal (Example 3, Hamza's pick) ───────────────
+     * A minimal sparkline of the REAL underlying price path over the
+     * contract life, in the top-right empty space beside the entry/exit
+     * prices on desktop, stacked under the prices on phones. Signed
+     * percent vs entry up front (the same directionalPct the story and
+     * the dots already use), green when winning, red when losing, the
+     * same rule as the exit and CURRENT rows.
+     *
+     * Data: /api/replay/bars (1m bars, Yahoo via the backend, already
+     * live and already used by the trade replay). One fetch per ET date
+     * in [entry, close/now]. No bars, no spark: the container stays
+     * empty and CSS hides it, so the card reads exactly as before.
+     * Nothing is ever invented: a fabricated path never ships.
+     *
+     * Sessions draw separately: one line and one fill per ET date, with
+     * a gap where no trading happened, so a dead day is never bridged
+     * by a line that was never traded.
+     *
+     * Open trades show entry to now with a current dot; the quote tick
+     * repaints only the tail point and the percent from the cached
+     * bars, never a refetch, same as the CURRENT row. */
+
+    var SPARK_MAX_DAYS = 45;    // contract windows longer than this degrade to no spark
+    var SPARK_MAX_POINTS = 64;  // downsampled path length
+    var SPARK_W = 260, SPARK_H = 96;
+    var _sparkLoading = {};     // signal id -> in-flight load
+    var _sparkCache = {};       // signal id -> { bars, loadedAt, closed }
+    var _sparkReady = {};       // signal id -> { s, bars, win }
+
+    /* Contract window in epoch ms. Null when the entry or the end cannot
+     * be parsed, the end precedes the entry, or the window is longer
+     * than the replay lookback can serve in one card load. */
+    function sparkWindow(s, nowMs) {
+        if (!s) return null;
+        var from = parseSignalDate(s.timestamp);
+        var closed = signalIsClosed(s);
+        var to = closed ? parseSignalDate(s.closed_at) : new Date(nowMs == null ? Date.now() : nowMs);
+        if (!from || !to) return null;
+        var fromMs = from.getTime(), toMs = to.getTime();
+        if (!isFinite(fromMs) || !isFinite(toMs) || toMs <= fromMs) return null;
+        if (toMs - fromMs > SPARK_MAX_DAYS * 86400000) return null;
+        return { fromMs: fromMs, toMs: toMs, closed: closed };
+    }
+
+    /* ET calendar date (YYYY-MM-DD) for an epoch ms. */
+    function _etDateStr(ms) {
+        try {
+            return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        } catch (_) {
+            var d = new Date(ms);
+            return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+        }
+    }
+
+    /* Every ET date in [fromMs, toMs], inclusive, in order. */
+    function sparkEtDates(fromMs, toMs) {
+        var dates = [];
+        var end = _etDateStr(toMs);
+        var parts = _etDateStr(fromMs).split('-');
+        var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+        var guard = 0;
+        while (guard++ <= SPARK_MAX_DAYS + 1) {
+            var cur = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            dates.push(cur);
+            if (cur >= end) break;
+            var nxt = new Date(Date.UTC(y, m - 1, d + 1));
+            y = nxt.getUTCFullYear(); m = nxt.getUTCMonth() + 1; d = nxt.getUTCDate();
+        }
+        return dates;
+    }
+
+    /* Group a time-sorted point list by ET date. A session is one
+     * maximal run of points on the same calendar date in New York. */
+    function sparkSegments(points) {
+        var segs = [];
+        (points || []).forEach(function (p) {
+            if (!p) return;
+            var day = _etDateStr(p.t);
+            var last = segs[segs.length - 1];
+            if (last && last.day === day) last.points.push(p);
+            else segs.push({ day: day, points: [p] });
+        });
+        return segs;
+    }
+
+    /* Evenly spaced downsample of one session, first and last always
+     * kept. Identical to the old whole-list pass when there is one
+     * session, so a single-day trade renders exactly as before. */
+    function _downsampleSegment(points, budget) {
+        if (budget < 2) return points.slice(0, 1);
+        if (points.length <= budget) return points.slice();
+        var keep = [points[0]];
+        var step = (points.length - 1) / (budget - 1);
+        for (var i = 1; i < budget - 1; i++) keep.push(points[Math.round(i * step)]);
+        keep.push(points[points.length - 1]);
+        return keep;
+    }
+
+    /* 1m bars ([ts_ms, open, high, low, close, volume]) clipped to the
+     * contract window, anchored on the true entry price at entry time
+     * and the true end price at the end time, downsampled to at most
+     * SPARK_MAX_POINTS with first and last always kept. Null when fewer
+     * than two points survive, and null when no real bar falls inside the
+     * window: entry and end anchors alone would draw a straight line
+     * that was never traded, and a fabricated path never ships.
+     *
+     * The list is grouped by ET date before downsampling, so a session
+     * keeps its own first and last points and the 64-point budget is
+     * shared across sessions by size. Null also when no session keeps
+     * two points: a lone anchor, or a lone bar on a dead day, is not
+     * a path, and the gap between sessions is never bridged. */
+    function sparkPoints(bars, fromMs, toMs, entryPrice, endPrice) {
+        var entry = parseFloat(entryPrice), end = parseFloat(endPrice);
+        if (!isFinite(entry) || !isFinite(end)) return null;
+        var pts = [], real = 0;
+        (bars || []).forEach(function (b) {
+            if (!b || b[0] == null || b[4] == null) return;
+            var t = Number(b[0]), c = Number(b[4]);
+            if (!isFinite(t) || !isFinite(c)) return;
+            if (t < fromMs || t > toMs) return;
+            pts.push({ t: t, c: c });
+            real++;
+        });
+        if (real === 0) return null;
+        pts.sort(function (a, b) { return a.t - b.t; });
+        var deduped = [];
+        pts.forEach(function (p) {
+            if (deduped.length && deduped[deduped.length - 1].t === p.t) deduped[deduped.length - 1] = p;
+            else deduped.push(p);
+        });
+        deduped.unshift({ t: fromMs, c: entry });
+        deduped.push({ t: toMs, c: end });
+        var segs = sparkSegments(deduped);
+        var total = deduped.length;
+        var budgets = segs.map(function (sg) {
+            return Math.min(sg.points.length, Math.max(2, Math.floor(SPARK_MAX_POINTS * sg.points.length / total)));
+        });
+        var sum = budgets.reduce(function (a, b) { return a + b; }, 0);
+        while (sum > SPARK_MAX_POINTS) {
+            var bi = -1;
+            budgets.forEach(function (b, i) { if (b > 1 && (bi < 0 || b > budgets[bi])) bi = i; });
+            if (bi < 0) break;
+            budgets[bi]--;
+            sum--;
+        }
+        var out = [], drawable = false;
+        segs.forEach(function (sg, i) {
+            var kept = _downsampleSegment(sg.points, budgets[i]);
+            if (kept.length >= 2) drawable = true;
+            out = out.concat(kept);
+        });
+        if (!drawable) return null;
+        return out.length >= 2 ? out : null;
+    }
+
+    /* Minimal spark SVG for a point list: soft area fill, one line, an
+     * entry dot (white ring) and an end dot (filled). Data maps to a
+     * plot box with insets, never the full viewBox, so the stroke and
+     * the dots never clip at the frame edge.
+     *
+     * One polyline and one area polygon per trading session (ET date).
+     * Sessions sit side by side with a fixed gap where no trading
+     * happened, so a dead day like Thanksgiving never gets a line or a
+     * fill across it. A session's width follows its traded time span,
+     * so a minute of trading is the same horizontal distance in every
+     * session. The vertical scale stays global, so sessions stay
+     * comparable. A lone anchor draws no line and no fill. A faint
+     * dashed bridge joins consecutive sessions that both drew a line,
+     * so the path reads as one line; it carries no fill. */
+    function sparkSvg(points, pctCls) {
+        var color = pctCls === 'neg' ? '#f87171' : '#4ade80';
+        var padL = 4, padR = 4, padT = 12, padB = 6;
+        var plotW = SPARK_W - padL - padR, plotH = SPARK_H - padT - padB;
+        var segs = sparkSegments(points);
+        var min = Infinity, max = -Infinity;
+        (points || []).forEach(function (p) { if (p.c < min) min = p.c; if (p.c > max) max = p.c; });
+        if (!(max > min)) { max = min + Math.abs(min) * 0.01 + 0.5; min = min - Math.abs(min) * 0.01 - 0.5; }
+        var GAP = 10, MIN_W = 10;
+        var spans = segs.map(function (sg) { return sg.points[sg.points.length - 1].t - sg.points[0].t; });
+        var totalSpan = spans.reduce(function (a, b) { return a + b; }, 0);
+        var avail = plotW - GAP * (segs.length - 1);
+        var widths = segs.map(function (sg, i) {
+            return totalSpan > 0 ? Math.max(MIN_W, avail * spans[i] / totalSpan) : avail / segs.length;
+        });
+        var wSum = widths.reduce(function (a, b) { return a + b; }, 0);
+        if (wSum > avail) widths = widths.map(function (w) { return w * avail / wSum; });
+        var x0 = [], acc = padL;
+        widths.forEach(function (w) { x0.push(acc); acc += w + GAP; });
+        function X(i, t) {
+            var sg = segs[i], first = sg.points[0].t, last = sg.points[sg.points.length - 1].t;
+            var f = last > first ? (t - first) / (last - first) : 0.5;
+            return (x0[i] + f * widths[i]).toFixed(1);
+        }
+        function Y(c) { return (padT + (1 - (c - min) / (max - min)) * plotH).toFixed(1); }
+        var base = SPARK_H - padB;
+        var parts = ['<svg class="sig-spark-svg" viewBox="0 0 ' + SPARK_W + ' ' + SPARK_H + '" aria-hidden="true">'];
+        segs.forEach(function (sg, i) {
+            if (sg.points.length < 2) return;
+            var line = sg.points.map(function (p) { return X(i, p.t) + ',' + Y(p.c); }).join(' ');
+            var area = line + ' ' + X(i, sg.points[sg.points.length - 1].t) + ',' + base + ' ' + X(i, sg.points[0].t) + ',' + base;
+            parts.push('<polygon points="' + area + '" fill="' + color + '" fill-opacity="0.12"/>');
+            parts.push('<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+        });
+        var first = segs[0].points[0], lastSeg = segs[segs.length - 1], last = lastSeg.points[lastSeg.points.length - 1];
+        /* Overnight bridge: one faint dashed connector between consecutive
+         * sessions that both drew a line, so the eye follows one continuous
+         * path and the gap stops reading as a sudden rise or drop. No fill
+         * under the bridge, and a lone point never gets one: a segment
+         * that drew no line draws no bridge either. */
+        segs.forEach(function (sg, i) {
+            var next = segs[i + 1];
+            if (!next || sg.points.length < 2 || next.points.length < 2) return;
+            var a = sg.points[sg.points.length - 1], b = next.points[0];
+            parts.push('<line class="sig-spark-bridge" x1="' + X(i, a.t) + '" y1="' + Y(a.c) + '" x2="' + X(i + 1, b.t) + '" y2="' + Y(b.c) + '" stroke="' + color + '" stroke-width="2" stroke-dasharray="4 3" opacity="0.35" stroke-linecap="round"/>');
+        });
+        parts.push('<circle cx="' + X(0, first.t) + '" cy="' + Y(first.c) + '" r="3.5" fill="#0b0b0e" stroke="#e8e8e8" stroke-width="1.5"/>');
+        parts.push('<circle cx="' + X(segs.length - 1, last.t) + '" cy="' + Y(last.c) + '" r="3.5" fill="' + color + '"/>');
+        parts.push('</svg>');
+        return parts.join('');
+    }
+
+    /* End price for the spark: the exit price when closed, the live spot
+     * when open and quoted, else the last bar close inside the window. */
+    function _sparkEndPrice(s, bars, win) {
+        if (win.closed) return parseFloat(s.exit_price);
+        var quotes = window.bcsLiveQuotes || {};
+        var spot = quotes[stockUpper(s.stock)];
+        if (spot != null && isFinite(Number(spot))) return Number(spot);
+        var last = null;
+        (bars || []).forEach(function (b) {
+            if (b && b[0] != null && b[4] != null && Number(b[0]) >= win.fromMs && Number(b[0]) <= win.toMs) last = Number(b[4]);
+        });
+        return last;
+    }
+
+    /* Render the spark into its container from cached bars: percent up
+     * front (directionalPct, same logic as the story and the dots) plus
+     * the SVG. Leaves the container empty and marks it unavailable
+     * when the path cannot be built. */
+    function _renderSpark(box, s, bars, win) {
+        if (!box || !s || !win) return false;
+        var endPrice = _sparkEndPrice(s, bars, win);
+        var points = sparkPoints(bars, win.fromMs, win.toMs, parseFloat(s.price), endPrice);
+        if (!points) {
+            /* Clear any earlier render: a stale path must never outlive
+             * the bars that drew it. */
+            box.innerHTML = '';
+            box.setAttribute('data-spark-state', 'unavailable');
+            return false;
+        }
+        var pct = directionalPct(s, endPrice);
+        var pctCls = pct == null ? '' : (pct >= 0 ? 'pos' : 'neg');
+        var pctText = pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%';
+        box.innerHTML = '<div class="sig-spark-pct ' + pctCls + '">' + escapeHtml(pctText) + '</div>' + sparkSvg(points, pctCls);
+        box.setAttribute('data-spark-state', 'ready');
+        var id = s.id != null ? String(s.id) : '';
+        if (id) _sparkReady[id] = { s: s, bars: bars, win: win };
+        return true;
+    }
+
+    /* Fetch the window's bars (one replay call per ET date) and render.
+     * Closed trades cache forever; open trades refetch after 60s so the
+     * path keeps up with the session. A failed or empty fetch leaves
+     * the container empty: the card reads as before, no fake path. */
+    function _loadSparkFor(cardEl, s) {
+        if (!cardEl || !s) return;
+        var box = cardEl.querySelector('[data-spark-for]');
+        if (!box) return;
+        var id = s.id != null ? String(s.id) : '';
+        if (!id) return;
+        if (box.getAttribute('data-spark-state') === 'ready') return;
+        if (_sparkLoading[id]) return;
+        var win = sparkWindow(s, Date.now());
+        if (!win) { box.setAttribute('data-spark-state', 'unavailable'); return; }
+        var cached = _sparkCache[id];
+        if (cached && (win.closed || Date.now() - cached.loadedAt < 60000)) {
+            _renderSpark(box, s, cached.bars, win);
+            return;
+        }
+        _sparkLoading[id] = true;
+        box.setAttribute('data-spark-state', 'loading');
+        var dates = sparkEtDates(win.fromMs, win.toMs);
+        Promise.all(dates.map(function (d) {
+            return fetch(BACKEND_URL + '/api/replay/bars?symbol=' + encodeURIComponent(stockUpper(s.stock)) + '&date=' + d, { cache: 'no-store' })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (j) { return (j && Array.isArray(j.bars)) ? j.bars : []; })
+                .catch(function () { return []; });
+        })).then(function (days) {
+            delete _sparkLoading[id];
+            var bars = [];
+            days.forEach(function (day) { bars = bars.concat(day); });
+            var now = document.querySelector('[data-spark-for="' + id + '"]');
+            if (!now) return;
+            _sparkCache[id] = { bars: bars, loadedAt: Date.now(), closed: win.closed };
+            _renderSpark(now, s, bars, win);
+        });
+    }
+
+    /* Load the spark for the active card only. The other eight cards
+     * stay unloaded until the member steps to them. */
+    function _loadActiveSpark() {
+        var container = document.getElementById('latest-signals-list');
+        if (!container) return;
+        var active = container.querySelector('.sig-card.active');
+        if (!active) return;
+        var s = _signalById(active.getAttribute('data-signal-id'));
+        _loadSparkFor(active, s);
+    }
+
+    /* Quote tick: repaint only the tail of each ready open spark from
+     * the cached bars plus the live spot. No refetch, same as the
+     * CURRENT row. Closed sparks never move. */
+    function _paintSparkTails() {
+        Object.keys(_sparkReady).forEach(function (id) {
+            var rec = _sparkReady[id];
+            if (!rec || !rec.win || rec.win.closed) return;
+            var box = document.querySelector('[data-spark-for="' + id + '"]');
+            if (!box) return;
+            _renderSpark(box, rec.s, rec.bars, rec.win);
+        });
+    }
+
+    /* Pure spark helpers, exposed for the test suite (same pattern as
+     * window.BCSSignalStory). */
+    window.BCSSignalSpark = {
+        window: sparkWindow,
+        dates: sparkEtDates,
+        points: sparkPoints,
+        segments: sparkSegments,
+        svg: sparkSvg,
+        render: _renderSpark,
+        load: _loadSparkFor,
+        loadActive: _loadActiveSpark,
+        paintTails: _paintSparkTails
+    };
 
     function _paintLiveReturns() {
         var blocks = document.querySelectorAll('[data-live-for]');
@@ -886,6 +1222,7 @@
 
         document.addEventListener('bcs:quotes', _paintLiveReturns);
         document.addEventListener('bcs:quotes', _paintCurrentRows);
+        document.addEventListener('bcs:quotes', _paintSparkTails);
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -893,12 +1230,12 @@
         var el = document.getElementById('signals-refresh-note');
         if (!el) return;
         if (!_lastFetchTs) {
-            el.innerHTML = '<i class="fas fa-rotate"></i> Refreshing…';
+            el.innerHTML = '<img class="bcs-icon" src="/assets/icons/refresh.svg" width="24" height="24" alt="" aria-hidden="true"> Refreshing…';
             return;
         }
         var secs = Math.floor((Date.now() - _lastFetchTs) / 1000);
         var text = secs < 5 ? 'just now' : secs < 60 ? secs + 's ago' : Math.floor(secs / 60) + 'm ago';
-        el.innerHTML = '<i class="fas fa-rotate"></i> Updated ' + text;
+        el.innerHTML = '<img class="bcs-icon" src="/assets/icons/refresh.svg" width="24" height="24" alt="" aria-hidden="true"> Updated ' + text;
     }
 
     function _startRefreshLabel() {
@@ -941,13 +1278,13 @@
             dots += '<button type="button" class="sig-carousel-dot' + (i === index ? ' active' : '') + '" data-sig-merged-dot="' + i + '" aria-label="Go to signal ' + (i + 1) + ' of ' + total + '"></button>';
         }
         return '<div class="sig-merged-head">' +
-            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="-1" aria-label="Previous signal"><i class="fas fa-chevron-left"></i></button>' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="-1" aria-label="Previous signal"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>' +
             '<div class="sig-merged-title">' +
                 '<span class="sig-merged-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
                 '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
                 '<span class="sig-merged-status">' + escapeHtml(statusLine) + '</span>' +
             '</div>' +
-            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="1" aria-label="Next signal"><i class="fas fa-chevron-right"></i></button>' +
+            '<button type="button" class="sig-merged-arrow" data-sig-merged-nav="1" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>' +
         '</div>' +
         '<div class="sig-merged-dots">' + dots + '</div>';
     }
@@ -955,7 +1292,7 @@
     function buildMergedFoot(index, total) {
         if (!total) return '';
         return '<div class="sig-merged-foot">' +
-            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <i class="fas fa-arrow-right"></i></a>' +
+            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
             '<span class="sig-merged-count">' + (index + 1) + ' of ' + total + '</span>' +
         '</div>';
     }
@@ -1065,12 +1402,17 @@
                                 '<span class="sig-live-qty-unit">Contracts</span>' +
                             '</div>') +
                     '</div>' +
-                    '<div class="sig-entry-block">' +
-                        '<span class="sig-entry-label">Entry Price</span>' +
-                        '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                    '<div class="sig-price-row">' +
+                        '<div class="sig-price-col">' +
+                            '<div class="sig-entry-block">' +
+                                '<span class="sig-entry-label">Entry Price</span>' +
+                                '<div class="sig-entry-price">' + escapeHtml(price) + '</div>' +
+                            '</div>' +
+                            currentLine +
+                            exitLine +
+                        '</div>' +
+                        '<div class="sig-spark" data-spark-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-spark-state=""></div>' +
                     '</div>' +
-                    currentLine +
-                    exitLine +
                     (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                     buildLiveReturnBlock(s) +
                 '</div>' +
@@ -1080,7 +1422,8 @@
                 '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
                 '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
                 '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
-            '</div>' : '') +
+            '</div>' +
+            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
 
             buildMergedFoot(ownIndex, total) +
 
@@ -1127,6 +1470,7 @@
         }
 
         _syncCommandFeaturedHeight();
+        _loadActiveSpark();
     }
 
     function _syncCommandFeaturedHeight() {
@@ -1414,7 +1758,7 @@
 
         if (signals === null) {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-circle-exclamation"></i> Could not reach signals server. Retrying…</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Could not reach signals server. Retrying…</p>';
             _renderActivityList([]);
             var footer = document.querySelector('.sig-carousel-footer');
             if (footer) footer.style.display = 'none';
@@ -1424,7 +1768,7 @@
         /* Hard ticker lock for single-channel users */
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-hourglass-half"></i> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';
@@ -1472,7 +1816,7 @@
 
         if (signals.length === 0) {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><i class="fas fa-satellite-dish"></i> No signals match this filter.</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/broadcast.svg" width="24" height="24" alt="" aria-hidden="true"> No signals match this filter.</p>';
             _renderActivityList([]);
             var footer2 = document.querySelector('.sig-carousel-footer');
             if (footer2) footer2.style.display = 'none';

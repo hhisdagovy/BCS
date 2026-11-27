@@ -1128,3 +1128,13 @@
 {"from":"preview-beacon-lives-on-vps","to":"lan-member-preview-needs-render-proof","rel":"supports"}
 {"from":"css-var-scope-follows-render-context","to":"shared-row-renderer-header-order-must-match","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
 {"from":"css-var-scope-follows-render-context","to":"hidden-mobile-header-needs-short-labels-not-no-labels","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "refines", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "edit-source-not-mirror", "rel": "relates-to", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "nav-footer-injection", "rel": "relates-to", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "remove-refs-in-lockstep", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "icon-size-needs-absolute-px-floor", "to": "bcs-icons-wire-as-individual-files", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "icon-size-needs-absolute-px-floor", "to": "client-service-need-first", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "story-divider-closes-section", "to": "signal-story-two-composers", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "trend-spark-needs-real-bars", "to": "proof-surfaces-fail-empty-not-fake", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "trend-spark-needs-real-bars", "to": "sim-chart-plot-insets", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "trend-spark-needs-real-bars", "to": "client-service-need-first", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}

@@ -12,6 +12,13 @@
 // arrows and a dots row, plus a View All footer with the position count.
 // The exit row takes the outcome color with the faintest tint, and the
 // stat grid lays out Strike / MFI, Premium / VWAP, Expiry / Volume.
+// A 2px hard line closes the Why section at the end of every card, open
+// and closed, desktop and mobile.
+// Trend spark (Example 3, Minimal): the real underlying path over the
+// contract life, beside the entry/exit prices on desktop, stacked under
+// the prices on phones. Signed percent vs entry up front, green when
+// winning, red when losing. Bars come from /api/replay/bars (1m, Yahoo
+// via the backend); no bars, no spark, never a fabricated path.
 // Desktop renders exactly as before: same DOM order, same activity list.
 //
 // Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
@@ -404,6 +411,42 @@ test('closed AMZN card: story inside the card with one signed green percent', ()
     assert.match(html, /Derived from the Algo’s logged exit data/);
 });
 
+test('story divider: hard line closes the Why section on open and closed cards', () => {
+    // The render is shared, so the same markup serves desktop and the
+    // mobile merged card; the rule itself is a base rule, not phone-only.
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        assert.equal(allMatches(html, /<div class="sig-story-rule" aria-hidden="true"><\/div>/g).length, 1, 'exactly one story rule');
+        const fenceAt = html.indexOf('sig-story-fence');
+        const ruleAt = html.indexOf('sig-story-rule');
+        const footAt = html.indexOf('sig-merged-foot');
+        assert.ok(fenceAt !== -1 && ruleAt > fenceAt, 'rule follows the story fence');
+        assert.ok(footAt !== -1 && ruleAt < footAt, 'rule precedes the footer');
+    }
+    // No story, no rule: every rendered card carries exactly one of each.
+    for (const ctx of [openCtx, closedCtx]) {
+        const cards = ctx.track.querySelectorAll('.sig-card');
+        assert.equal(cards.length, 9);
+        for (const card of cards) {
+            const html = card.innerHTML;
+            assert.equal(allMatches(html, /sig-story"/g).length, allMatches(html, /sig-story-rule/g).length, 'one rule per story');
+        }
+    }
+    // Hard line: 2px, clearly visible, same neutral language as the card
+    // dividers (the story top border is 1px at 0.09; this is 2px at 0.22).
+    assert.match(cssSrc, /\.sig-story-rule \{\s*height: 2px;\s*margin-top: 1rem;\s*background: rgba\(255,255,255,0\.22\);\s*\}/);
+    // Base rule, not inside any @media block: brace depth at the rule,
+    // counted from the nearest preceding @media open, is zero.
+    const ruleAt = cssSrc.indexOf('.sig-story-rule {');
+    const mediaAt = cssSrc.lastIndexOf('@media', ruleAt);
+    let depth = 0;
+    for (const ch of cssSrc.slice(mediaAt, ruleAt)) {
+        if (ch === '{') depth++;
+        if (ch === '}') depth--;
+    }
+    assert.equal(depth, 0, 'story rule is a base rule, not inside a media block');
+});
+
 test('open AAPL card: live block, pending timeline, no exit line', () => {
     const card = openCtx.track.querySelector('.sig-card.active');
     const html = card.innerHTML;
@@ -789,4 +832,277 @@ test('CURRENT row: green below entry for a PUT, red above', async () => {
     dispatchDocumentEvent(ctx.doc, 'bcs:quotes');
     assert.equal(priceEl.textContent, '$260.00');
     assert.ok(row.classList.contains('sig-current-loss'), 'PUT above entry is out of the money');
+});
+
+// --- Trend spark (Example 3, Minimal) ---
+
+const T = (s) => Date.parse(s);
+// 1m bars [ts_ms, open, high, low, close, volume] around the AMZN TP3
+// window (entry Nov 24 15:30 UTC, close Nov 25 14:40 UTC), with one bar
+// before entry and one after close to prove the window filter.
+const AMZN_BARS = [
+    [T('2026-11-24T15:29:00.000Z'), 253.60, 253.70, 253.50, 253.55, 900],
+    [T('2026-11-24T15:31:00.000Z'), 253.40, 253.50, 253.30, 253.44, 1000],
+    [T('2026-11-24T16:40:00.000Z'), 251.20, 251.30, 251.00, 251.09, 2000],
+    [T('2026-11-25T09:30:00.000Z'), 245.00, 245.20, 244.80, 244.90, 3000],
+    [T('2026-11-25T14:39:00.000Z'), 240.10, 240.20, 239.90, 240.00, 4000],
+    [T('2026-11-25T14:41:00.000Z'), 239.90, 240.00, 239.80, 239.95, 500],
+];
+// 1m bars around the AAPL open window (entry Nov 25 19:40 UTC).
+const AAPL_BARS = [
+    [T('2026-11-25T19:41:00.000Z'), 355.55, 355.65, 355.50, 355.60, 1000],
+    [T('2026-11-26T15:00:00.000Z'), 354.10, 354.20, 353.90, 354.00, 2000],
+    [T('2026-11-27T13:59:00.000Z'), 356.00, 356.20, 355.90, 356.10, 3000],
+];
+// The live AAPL close (entry Nov 25 19:40 UTC, exit Nov 27 14:40 UTC):
+// Nov 26 was Thanksgiving, zero bars, so the path must break there.
+const AAPL_CLOSED = { ...SIGNALS[0], id: 'aapl-closed', status: 'Closed', closed_at: '2026-11-27T14:40:00.000Z', exit_price: 356.20001220703125 };
+const AAPL_CLOSED_BARS = [
+    [T('2026-11-25T19:41:00.000Z'), 355.55, 355.65, 355.50, 355.60, 1000],
+    [T('2026-11-25T20:59:00.000Z'), 355.85, 355.95, 355.80, 355.90, 2000],
+    [T('2026-11-27T13:31:00.000Z'), 356.00, 356.10, 355.90, 356.00, 3000],
+    [T('2026-11-27T14:39:00.000Z'), 356.05, 356.20, 356.00, 356.10, 4000],
+];
+
+test('spark: every card carries an empty spark container beside the prices', () => {
+    const boxes = openCtx.track.querySelectorAll('[data-spark-for]');
+    assert.equal(boxes.length, 9, 'one container per card');
+    for (const ctx of [openCtx, closedCtx]) {
+        ctx.track.querySelectorAll('.sig-card').forEach((card) => {
+            const html = card.innerHTML;
+            assert.ok(html.includes('sig-price-row'), 'prices sit in a row with the spark');
+            assert.ok(html.indexOf('sig-price-row') < html.indexOf('sig-stat-grid'), 'row is before the stats');
+            const boxAt = html.indexOf('data-spark-for');
+            assert.ok(boxAt > html.indexOf('sig-entry-price'), 'spark is beside the entry price');
+            assert.ok(boxAt < html.indexOf('sig-stat-grid'), 'spark is before the stat grid');
+        });
+    }
+    // The stub feed carries no bars, so the active card degrades honestly:
+    // empty container, marked unavailable, card reads as before.
+    const activeBox = openCtx.track.querySelector('.sig-card.active [data-spark-for]');
+    assert.equal(activeBox.innerHTML, '');
+    assert.equal(activeBox.getAttribute('data-spark-state'), 'unavailable');
+});
+
+test('spark: window and ET dates derive from the signal', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const amzn = SIGNALS[3];
+    const win = Spark.window(amzn);
+    assert.equal(win.fromMs, T('2026-11-24T15:30:25.456699+00:00'));
+    assert.equal(win.toMs, T('2026-11-25T14:40:26.749945+00:00'));
+    assert.equal(win.closed, true);
+    // Dates come back from the vm realm, so compare as a joined string,
+    // not deepStrictEqual (cross-realm prototypes never match).
+    assert.equal(Spark.dates(win.fromMs, win.toMs).join(','), '2026-11-24,2026-11-25');
+    const openWin = Spark.window(SIGNALS[0], T('2026-11-27T14:00:00.000Z'));
+    assert.equal(openWin.closed, false);
+    assert.equal(openWin.fromMs, T('2026-11-25T19:40:24.488681+00:00'));
+    assert.equal(openWin.toMs, T('2026-11-27T14:00:00.000Z'));
+    assert.equal(Spark.dates(openWin.fromMs, openWin.toMs).join(','), '2026-11-25,2026-11-26,2026-11-27');
+    assert.equal(Spark.window({ ...amzn, timestamp: 'not a date' }), null, 'unparseable entry');
+    assert.equal(Spark.window({ ...amzn, closed_at: '2026-11-24T15:00:00.000Z' }), null, 'close before entry');
+    assert.equal(Spark.window({ ...amzn, timestamp: '2026-09-01T15:30:00.000Z', closed_at: '2026-11-25T14:40:00.000Z' }), null, 'over the 45-day cap');
+});
+
+test('spark: points filter to the window and anchor on entry and exit', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(SIGNALS[3]);
+    const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
+    assert.equal(pts.length, 6, '4 bars in window plus entry and exit anchors');
+    // Point objects come back from the vm realm, so assert fields, not
+    // deepStrictEqual (cross-realm prototypes never match).
+    assert.equal(pts[0].t, win.fromMs);
+    assert.equal(pts[0].c, SIGNALS[3].price);
+    assert.equal(pts[pts.length - 1].t, win.toMs);
+    assert.equal(pts[pts.length - 1].c, SIGNALS[3].exit_price);
+    assert.ok(pts.every((p, i) => i === 0 || p.t >= pts[i - 1].t), 'sorted by time');
+    const many = [];
+    for (let i = 0; i < 200; i++) many.push([win.fromMs + i * 60000, 250, 251, 249, 250 + (i % 5), 100]);
+    const down = Spark.points(many, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
+    assert.equal(down.length, 64, 'downsampled to the cap');
+    assert.equal(down[0].t, win.fromMs);
+    assert.equal(down[0].c, SIGNALS[3].price);
+    assert.equal(down[down.length - 1].t, win.toMs);
+    assert.equal(down[down.length - 1].c, SIGNALS[3].exit_price);
+});
+
+test('spark: svg is a minimal line with area fill and two dots, green win red loss', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(SIGNALS[3]);
+    const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
+    const svg = Spark.svg(pts, 'pos');
+    assert.match(svg, /<svg class="sig-spark-svg" viewBox="0 0 260 96"/);
+    assert.match(svg, /<polygon points="[^"]+" fill="#4ade80" fill-opacity="0\.12"\/>/);
+    assert.match(svg, /<polyline points="[^"]+" fill="none" stroke="#4ade80" stroke-width="2"/);
+    assert.equal(allMatches(svg, /<circle /g).length, 2, 'entry dot and end dot');
+    assert.match(svg, /<circle[^>]+stroke="#e8e8e8"/, 'entry dot has the white ring');
+    assert.doesNotMatch(svg, /NaN|Infinity/, 'finite coordinates');
+    const loss = Spark.svg(pts, 'neg');
+    assert.match(loss, /stroke="#f87171"/);
+    assert.match(loss, /fill="#f87171" fill-opacity="0\.12"/);
+    const flat = Spark.svg([{ t: 1, c: 100 }, { t: 2, c: 100 }, { t: 3, c: 100 }], 'pos');
+    assert.doesNotMatch(flat, /NaN|Infinity/, 'flat range does not divide by zero');
+});
+
+test('spark: render shows the signed story percent, green for the AMZN win', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const amzn = SIGNALS[3];
+    const box = closedCtx.track.querySelector('[data-spark-for="amzn-tp3"]');
+    assert.equal(Spark.render(box, amzn, AMZN_BARS, Spark.window(amzn)), true);
+    assert.equal(box.getAttribute('data-spark-state'), 'ready');
+    assert.match(box.innerHTML, /<div class="sig-spark-pct pos">\+5\.31%<\/div>/, 'PUT win reuses the story percent');
+    assert.match(box.innerHTML, /<svg class="sig-spark-svg"/);
+    const meta = SIGNALS[1];
+    const metaBox = openCtx.track.querySelector('[data-spark-for="meta-stop-1"]');
+    // Bars inside the META stop window (entry Nov 25 15:30 UTC, close 16:40 UTC).
+    const metaBars = [
+        [T('2026-11-25T15:31:00.000Z'), 574.50, 574.60, 574.30, 574.40, 1000],
+        [T('2026-11-25T16:39:00.000Z'), 579.50, 579.70, 579.40, 579.60, 2000],
+    ];
+    assert.equal(Spark.render(metaBox, meta, metaBars, Spark.window(meta)), true);
+    assert.match(metaBox.innerHTML, /<div class="sig-spark-pct neg">-0\.94%<\/div>/, 'PUT stop is a red loss');
+});
+
+test('spark: no bars means no spark, never a straight-line path', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(SIGNALS[3]);
+    assert.equal(Spark.points([], win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price), null, 'empty bars');
+    assert.equal(Spark.points([AMZN_BARS[0], AMZN_BARS[5]], win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price), null, 'bars all outside the window');
+    const box = closedCtx.track.querySelector('[data-spark-for="amzn-tp3"]');
+    assert.equal(Spark.render(box, SIGNALS[3], [], win), false);
+    assert.equal(box.getAttribute('data-spark-state'), 'unavailable');
+    assert.equal(box.innerHTML, '', 'container stays empty');
+});
+
+test('spark: open tail repaints on the quote tick, percent follows the spot', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const box = openCtx.track.querySelector('[data-spark-for="aapl-open"]');
+    const win = Spark.window(SIGNALS[0], T('2026-11-27T14:00:00.000Z'));
+    assert.equal(Spark.render(box, SIGNALS[0], AAPL_BARS, win), true);
+    assert.match(box.innerHTML, /<div class="sig-spark-pct pos">\+0\.17%<\/div>/, 'no quote yet, ends at the last bar close');
+    openCtx.sandbox.window.bcsLiveQuotes = { AAPL: 360.0 };
+    dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
+    assert.match(box.innerHTML, /<div class="sig-spark-pct pos">\+1\.26%<\/div>/, 'CALL above entry is winning');
+    openCtx.sandbox.window.bcsLiveQuotes = { AAPL: 350.0 };
+    dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
+    assert.match(box.innerHTML, /<div class="sig-spark-pct neg">-1\.55%<\/div>/, 'CALL below entry is losing');
+});
+
+test('spark: CSS rules, desktop beside the prices, stacked on phones', () => {
+    assert.match(cssSrc, /\.sig-price-row \{\s*display: flex;\s*gap: 1rem;\s*align-items: stretch;\s*\}/);
+    assert.match(cssSrc, /\.sig-spark \{\s*flex: 0 0 240px;/);
+    assert.match(cssSrc, /\.sig-spark:empty \{ display: none; \}/);
+    assert.match(cssSrc, /\.sig-spark-pct\.pos \{ color: #4ade80; \}/);
+    assert.match(cssSrc, /\.sig-spark-pct\.neg \{ color: #f87171; \}/);
+    ruleIn768('.sig-price-row {\n                flex-direction: column;\n                gap: 0.5rem;\n            }');
+    ruleIn768('.sig-spark { flex-basis: auto; }');
+});
+
+test('spark: segments split by ET date, no line or fill crosses a dead day', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(AAPL_CLOSED);
+    assert.equal(Spark.dates(win.fromMs, win.toMs).join(','), '2026-11-25,2026-11-26,2026-11-27');
+    const pts = Spark.points(AAPL_CLOSED_BARS, win.fromMs, win.toMs, AAPL_CLOSED.price, AAPL_CLOSED.exit_price);
+    assert.equal(pts.length, 6, 'entry anchor, 4 bars, exit anchor');
+    const segs = Spark.segments(pts);
+    assert.equal(segs.length, 2, 'Nov 25 and Nov 27, Nov 26 had no bars');
+    assert.equal(segs.map((s) => s.day).join(','), '2026-11-25,2026-11-27');
+    assert.equal(segs[0].points.length, 3);
+    assert.equal(segs[1].points.length, 3);
+    const svg = Spark.svg(pts, 'pos');
+    assert.equal(allMatches(svg, /<polyline /g).length, 2, 'one line per session');
+    assert.equal(allMatches(svg, /<polygon /g).length, 2, 'one fill per session');
+    assert.equal(allMatches(svg, /<circle /g).length, 2, 'entry dot and end dot only');
+    // The gap is real horizontal space: every x of the first session sits
+    // left of every x of the second, with room between them.
+    const lines = [...svg.matchAll(/<polyline points="([^"]+)"/g)].map((m) => m[1].split(' ').map((xy) => Number(xy.split(',')[0])));
+    assert.ok(Math.max(...lines[0]) + 9 <= Math.min(...lines[1]), 'at least a 9px gap between sessions');
+    const areas = [...svg.matchAll(/<polygon points="([^"]+)"/g)].map((m) => m[1].split(' ').map((xy) => Number(xy.split(',')[0])));
+    assert.ok(Math.max(...areas[0]) + 9 <= Math.min(...areas[1]), 'fills do not cross the gap either');
+    // Dots ride the ends: entry on the first point, exit on the last.
+    const dots = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => Number(m[1]));
+    assert.equal(dots[0], Math.min(...lines[0]));
+    assert.equal(dots[1], Math.max(...lines[1]));
+});
+
+test('spark: a dashed bridge joins consecutive sessions, no fill under it', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(AAPL_CLOSED);
+    const pts = Spark.points(AAPL_CLOSED_BARS, win.fromMs, win.toMs, AAPL_CLOSED.price, AAPL_CLOSED.exit_price);
+    const svg = Spark.svg(pts, 'pos');
+    const bridges = [...svg.matchAll(/<line class="sig-spark-bridge" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" stroke="([^"]+)" stroke-width="2" stroke-dasharray="([^"]+)" opacity="([^"]+)" stroke-linecap="round"\/>/g)];
+    assert.equal(bridges.length, 1, 'one bridge between the two sessions');
+    // The bridge runs from the last point of the Nov 25 line to the first
+    // point of the Nov 27 line: same endpoints, same color, faint, dashed.
+    const lines = [...svg.matchAll(/<polyline points="([^"]+)"/g)].map((m) => m[1].split(' '));
+    const firstEnd = lines[0][lines[0].length - 1].split(',');
+    const secondStart = lines[1][0].split(',');
+    assert.equal(bridges[0][1], firstEnd[0], 'bridge starts at the last Nov 25 x');
+    assert.equal(bridges[0][2], firstEnd[1], 'bridge starts at the last Nov 25 y');
+    assert.equal(bridges[0][3], secondStart[0], 'bridge ends at the first Nov 27 x');
+    assert.equal(bridges[0][4], secondStart[1], 'bridge ends at the first Nov 27 y');
+    assert.equal(bridges[0][5], '#4ade80', 'bridge takes the spark color');
+    assert.equal(bridges[0][6], '4 3', 'dashed, not a solid traded line');
+    assert.equal(bridges[0][7], '0.35', 'faint, an overnight bridge not trading');
+    assert.equal(allMatches(svg, /<polygon /g).length, 2, 'fills stay per session, none under the bridge');
+    const loss = Spark.svg(pts, 'neg');
+    assert.match(loss, /<line class="sig-spark-bridge"[^>]+stroke="#f87171"/, 'bridge follows the loss color too');
+    assert.equal(allMatches(loss, /sig-spark-bridge/g).length, 1);
+});
+
+test('spark: single-day trade renders one segment, same shape as before', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const meta = SIGNALS[1];
+    const metaBars = [
+        [T('2026-11-25T15:31:00.000Z'), 574.50, 574.60, 574.30, 574.40, 1000],
+        [T('2026-11-25T16:39:00.000Z'), 579.50, 579.70, 579.40, 579.60, 2000],
+    ];
+    const win = Spark.window(meta);
+    const pts = Spark.points(metaBars, win.fromMs, win.toMs, meta.price, meta.exit_price);
+    assert.equal(pts.length, 4, 'entry anchor, 2 bars, exit anchor');
+    assert.equal(Spark.segments(pts).length, 1, 'one session, one segment');
+    const svg = Spark.svg(pts, 'neg');
+    assert.equal(allMatches(svg, /<polyline /g).length, 1);
+    assert.equal(allMatches(svg, /<polygon /g).length, 1);
+    assert.equal(allMatches(svg, /<circle /g).length, 2);
+    assert.equal(allMatches(svg, /sig-spark-bridge/g).length, 0, 'one session, nothing to bridge');
+});
+
+test('spark: a lone bar on a middle date draws nothing, never a bridge', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(AAPL_CLOSED);
+    const lone = [[T('2026-11-26T15:00:00.000Z'), 354.10, 354.20, 353.90, 354.00, 2000]];
+    assert.equal(Spark.points(lone, win.fromMs, win.toMs, AAPL_CLOSED.price, AAPL_CLOSED.exit_price), null, 'one bar, no session has two points');
+    const box = closedCtx.track.querySelector('[data-spark-for="amzn-tp3"]');
+    assert.equal(Spark.render(box, AAPL_CLOSED, lone, win), false);
+    assert.equal(box.getAttribute('data-spark-state'), 'unavailable');
+    assert.equal(box.innerHTML, '', 'container stays empty');
+});
+
+test('spark: downsample keeps the 64 cap across sessions, each keeps its ends', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(AAPL_CLOSED);
+    const many = [];
+    for (let i = 0; i < 100; i++) many.push([T('2026-11-25T19:41:00.000Z') + i * 60000, 355, 356, 354, 355 + (i % 3), 100]);
+    for (let i = 0; i < 100; i++) many.push([T('2026-11-27T13:31:00.000Z') + i * 60000, 356, 357, 355, 356 + (i % 3), 100]);
+    const pts = Spark.points(many, win.fromMs, win.toMs, AAPL_CLOSED.price, AAPL_CLOSED.exit_price);
+    assert.ok(pts.length <= 64, 'shared cap, got ' + pts.length);
+    assert.equal(pts[0].t, win.fromMs);
+    assert.equal(pts[pts.length - 1].t, win.toMs);
+    const segs = Spark.segments(pts);
+    assert.equal(segs.length, 2);
+    assert.ok(segs.every((sg) => sg.points.length >= 2), 'each session keeps at least two points');
+    assert.equal(segs[0].points[0].t, win.fromMs, 'first session keeps the entry anchor');
+    assert.equal(segs[1].points[segs[1].points.length - 1].t, win.toMs, 'last session keeps the exit anchor');
+});
+
+test('spark: render of the AAPL close shows +0.20% and two segments', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const box = closedCtx.track.querySelector('[data-spark-for="amzn-tp3"]');
+    assert.equal(Spark.render(box, AAPL_CLOSED, AAPL_CLOSED_BARS, Spark.window(AAPL_CLOSED)), true);
+    assert.equal(box.getAttribute('data-spark-state'), 'ready');
+    assert.match(box.innerHTML, /<div class="sig-spark-pct pos">\+0\.20%<\/div>/, 'CALL win reuses the story percent');
+    assert.equal(allMatches(box.innerHTML, /<polyline /g).length, 2, 'Thanksgiving gap stays empty');
+    assert.equal(allMatches(box.innerHTML, /<polygon /g).length, 2);
+    assert.equal(allMatches(box.innerHTML, /sig-spark-bridge/g).length, 1, 'one dashed bridge joins the sessions in the render path');
 });

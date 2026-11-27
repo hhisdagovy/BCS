@@ -256,7 +256,7 @@ import { TWELVE_DATA_API } from './config.js';
             renderPulseChart(chartData);
 
             var noteEl = document.getElementById('pulse-note');
-            if (noteEl) noteEl.innerHTML = '<i class="fas fa-circle-info"></i>'
+            if (noteEl) noteEl.innerHTML = '<img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true">'
                 + ' SPY price vs moving averages · Twelve Data · refreshes every 5 min';
         } catch (err) {
             console.warn('[market-pulse] fetch failed:', err.message);
