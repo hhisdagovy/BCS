@@ -186,9 +186,9 @@ export function fillPct(value, maxAbs) {
   return Math.min(100, Math.round((Math.abs(v) / m) * 1000) / 10);
 }
 
-// Buy/sell lean for one symbol-day, from the tick-rule split in the
-// 20-symbol feed. A small two-segment bar plus the buy share. Null or
-// missing data never invents a lean, it renders an em dash.
+// Buy/sell lean for one symbol-day, from the tick-rule split in the feed.
+// A small two-segment bar plus the buy share. Null or missing data never
+// invents a lean, it renders an em dash.
 export function buySellCell(d) {
   const v = d ? d.dark_buy_pct : null;
   if (v === null || v === undefined || !Number.isFinite(Number(v))) {

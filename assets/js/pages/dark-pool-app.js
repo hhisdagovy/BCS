@@ -332,9 +332,10 @@ function renderTrend(payload) {
   band.hidden = false;
 }
 
-// Attach the tick-rule buy/sell split from the 20-symbol feed to matching
-// sweep rows. Fail-soft: a failed fetch leaves the column blank, never
-// blocks the rankings table.
+// The sweep feed now carries the tick-rule buy/sell split for every symbol.
+// The 20-symbol feed only patches rows the sweep feed has no split for.
+// Fail-soft: a failed fetch leaves those rows blank, never blocks the
+// rankings table.
 async function mergeBuySell() {
   try {
     const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
@@ -342,6 +343,7 @@ async function mergeBuySell() {
     const payload = await res.json();
     const symbols = payload.symbols || {};
     state.entries.forEach(function (entry) {
+      if (Number.isFinite(Number(entry.data.dark_buy_pct))) return;
       const d = symbols[entry.symbol];
       if (d && Number.isFinite(Number(d.dark_buy_pct))) entry.data.dark_buy_pct = Number(d.dark_buy_pct);
     });

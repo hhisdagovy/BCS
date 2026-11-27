@@ -16,6 +16,7 @@ import {
   tableBodyHTML,
   maxAbsActivity,
   fillPct,
+  buySellCell,
   paginateRows,
   pageRangeText,
   pageLabelText,
@@ -257,7 +258,7 @@ test('dashboard section headers match the shared row cell order', () => {
   assert.ok(block, 'section COLUMNS block found');
   const keys = [...block[1].matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(keys, [
-    'symbol', 'dark_pool_activity_pct', 'price', 'change_pct',
+    'symbol', 'dark_pool_activity_pct', 'dark_buy_pct', 'price', 'change_pct',
     'change_abs', 'sparkline', 'dark_shares',
   ]);
   const html = rowHTML('SPY', {
@@ -266,6 +267,12 @@ test('dashboard section headers match the shared row cell order', () => {
   });
   assert.ok(html.indexOf('+2.77%') < html.indexOf('$718.78'), 'activity cell precedes price cell');
   assert.ok(html.indexOf('$718.78') < html.indexOf('-0.49%'), 'price cell precedes day % cell');
+  const buyHtml = rowHTML('SPY', {
+    dark_pool_activity_pct: 2.77, dark_buy_pct: 62.4, price: 718.78,
+    change_pct: -0.49, change_abs: -3.51, dark_shares: 1000,
+  }, '', { buySell: true });
+  assert.ok(buyHtml.indexOf('+2.77%') < buyHtml.indexOf('62% buy'), 'buy cell follows activity cell');
+  assert.ok(buyHtml.indexOf('62% buy') < buyHtml.indexOf('$718.78'), 'buy cell precedes price cell');
 });
 
 const TREND = {
@@ -381,11 +388,11 @@ test('a null activity never fills, and the plain table is untouched', () => {
   assert.equal((plain.match(/<tr/g) || []).length, 10);
 });
 
-test('dashboard section wires the fill in and keeps the shared order', () => {
+test('dashboard section wires the fill and the buy/sell column in', () => {
   const sectionSrc = readFileSync(
     new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
   );
-  assert.match(sectionSrc, /tableBodyHTML\(rows, \{ fill: true \}\)/);
+  assert.match(sectionSrc, /tableBodyHTML\(rows, \{ fill: true, buySell: true \}\)/);
 });
 
 test('mobile header labels are the four short strings, in row order', () => {
@@ -394,12 +401,12 @@ test('mobile header labels are the four short strings, in row order', () => {
   );
   const block = sectionSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
   assert.ok(block, 'section COLUMNS block found');
-  // The four columns visible at 390px (columns 5+ hide at 768px) take the
-  // short label when one exists, else the full label.
+  // The four columns visible at 390px (columns 5+ hide at 768px). Buy %
+  // takes the third slot, so Day % moves off phones.
   const cols = [...block[1].matchAll(/\{ key: '([^']+)', label: '([^']+)'(?:, short: '([^']+)')?/g)]
     .map((m) => ({ key: m[1], label: m[2], short: m[3] || null }));
   const mobile = cols.slice(0, 4).map((c) => c.short || c.label);
-  assert.deepEqual(mobile, ['Ticker', 'Activity', 'Price', 'Day %']);
+  assert.deepEqual(mobile, ['Ticker', 'Activity', 'Buy %', 'Price']);
   assert.ok(cols[1].label === 'Unusual Activity', 'desktop keeps the full label');
   assert.match(sectionSrc, /dp-th-full/, 'renderHead emits the full-label span');
   assert.match(sectionSrc, /dp-th-short/, 'renderHead emits the short-label span');
@@ -427,4 +434,68 @@ test('fill CSS: compact header on phones, edge marker and sign colors present', 
   assert.ok(css.includes('.dash-darkpool .dp-table th:nth-child(n+5)'), 'Change column hidden on phones');
   const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
   assert.match(html, /<a class="ddp-view-all" href="dark-pool\.html">View all →<\/a>/);
+});
+
+test('buy/sell cell renders the bar and the lean, never a fake number', () => {
+  const buy = buySellCell({ dark_buy_pct: 62.4 });
+  assert.match(buy, /62% buy/);
+  assert.match(buy, /dp-buysell-bar/);
+  assert.match(buy, /width:62\.4%/);
+  assert.match(buy, /dp-up/);
+  const sell = buySellCell({ dark_buy_pct: 41.0 });
+  assert.match(sell, /41% sell/);
+  assert.match(sell, /dp-down/);
+  const even = buySellCell({ dark_buy_pct: 50 });
+  assert.match(even, /50% even/);
+  assert.doesNotMatch(even, /dp-up|dp-down/);
+  assert.match(buySellCell({}), /dp-missing/);
+  assert.match(buySellCell({ dark_buy_pct: null }), /dp-missing/);
+  assert.match(buySellCell({ dark_buy_pct: 'n/a' }), /dp-missing/);
+  assert.match(buySellCell({ dark_buy_pct: 140 }), /100% buy/);
+});
+
+test('fill rows keep the locked fill and gain the buy cell', () => {
+  const buys = [46.2, 69.3, 55.0, 50.0, 41.0, 62.0, 48.0, 53.2, 60.0, 44.0];
+  const rows = TOP10_1C1.map((e, i) => ({
+    symbol: e.symbol,
+    data: Object.assign({}, e.data, { dark_buy_pct: buys[i] }),
+  }));
+  const html = tableBodyHTML(rows, { fill: true, buySell: true });
+  const parts = html.split(/(?=<tr)/).filter(Boolean);
+  assert.equal(parts.length, 10);
+  const rowFor = (sym) => parts.find((r) => r.includes('>' + sym + '<'));
+  assert.match(rowFor('NVDA'), /dp-fill-row dp-fill-up/);
+  assert.match(rowFor('NVDA'), /--dp-fill:100%/);
+  assert.match(rowFor('NVDA'), /46% sell/);
+  assert.match(rowFor('AMD'), /dp-fill-row dp-fill-down/);
+  assert.match(rowFor('AMD'), /44% sell/);
+  assert.match(rowFor('CRM'), /69% buy/);
+  assert.match(rowFor('SPY'), /50% even/);
+  assert.match(rowFor('NFLX'), /41% sell/);
+});
+
+test('sweep rows render the buy cell from the sweep feed itself', () => {
+  const html = rowHTML('NVDA', {
+    dark_pool_activity_pct: 19.69, dark_buy_pct: 45.6, price: 100, dark_shares: 1000,
+  }, '', { buySell: true });
+  assert.match(html, /46% sell/);
+  const missing = rowHTML('ZZZZ', {
+    dark_pool_activity_pct: 1.0, price: 100, dark_shares: 1000,
+  }, '', { buySell: true });
+  assert.match(missing, /dp-missing/);
+});
+
+test('sweep table headers match the shared row cell order', () => {
+  const appSrc = readFileSync(
+    new URL('../assets/js/pages/dark-pool-app.js', import.meta.url), 'utf8',
+  );
+  const block = appSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
+  assert.ok(block, 'app COLUMNS block found');
+  const keys = [...block[1].matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, [
+    'symbol', 'dark_pool_activity_pct', 'dark_buy_pct', 'price', 'change_pct',
+    'change_abs', 'sparkline', 'dark_shares',
+  ]);
+  assert.match(appSrc, /tableBodyHTML\(info\.rows, \{ buySell: true \}\)/);
+  assert.match(appSrc, /if \(Number\.isFinite\(Number\(entry\.data\.dark_buy_pct\)\)\) return;/);
 });
