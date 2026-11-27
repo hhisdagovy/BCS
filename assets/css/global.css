@@ -33,15 +33,14 @@ body {
 
 /* BCS icon system (2026-11-27): flat FigCraft marks under /assets/icons/ replace
    FontAwesome glyphs page by page. Each mark carries its own color (CALL green,
-   PUT red, gold brand), so it never inherits text color. Sizing follows the
-   surrounding font size, the same as the <i> it replaces. */
-img.bcs-icon { width: 1em; height: 1em; vertical-align: -0.125em; flex: none; }
+   PUT red, gold brand), so it never inherits text color. Standard size is 28px
+   (Hamza's pick, 2026-11-27): the 1em wiring rendered near 16px, and the badge
+   and refresh-note overrides shrank it to about 9px and 10px, which made the
+   marks practically invisible. No mark renders below 28px anywhere. */
+img.bcs-icon { width: 28px; height: 28px; vertical-align: -0.125em; flex: none; }
 /* signal-style.css sizes bare <img> inside .sp-signal-icon at 100%; the mark
-   keeps its em size so the 40px box does not swallow it. */
-.sp-signal-icon img.bcs-icon { width: 1em; height: 1em; object-fit: contain; }
-/* Contexts whose old <i> rule set an explicit size keep that size on the mark. */
-.fg-zone-badge img.bcs-icon { font-size: 0.55rem; }
-.signals-refresh-note img.bcs-icon { font-size: 0.62rem; }
+   keeps its 28px size so the 40px box does not swallow it. */
+.sp-signal-icon img.bcs-icon { width: 28px; height: 28px; object-fit: contain; }
 /* Loading spinner: the old fa-spin class animated the glyph. */
 .bcs-icon-spin { animation: bcs-icon-spin 2s linear infinite; }
 @keyframes bcs-icon-spin { to { transform: rotate(360deg); } }
