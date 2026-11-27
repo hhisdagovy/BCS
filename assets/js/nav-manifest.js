@@ -79,10 +79,6 @@ window.BCS_NAV_MANIFEST = {
             "href": "trade-planner"
         },
         {
-            "label": "Earnings",
-            "href": "earnings-calendar"
-        },
-        {
             "label": "Sector Rotation",
             "href": "sector-flow"
         },

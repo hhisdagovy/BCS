@@ -66,8 +66,8 @@ ok('methodology fence', /not an Algo win rate/i.test(METHODOLOGY_FENCE));
 
 const dataManifest = JSON.parse(read('assets/data/nav-manifest.json'));
 ok(
-  'tools has Earnings',
-  (dataManifest.toolsLinks || []).some((t) => t.href === 'earnings-calendar')
+  'tools has no Earnings link',
+  !(dataManifest.toolsLinks || []).some((t) => t.href === 'earnings-calendar')
 );
 
 for (const p of Object.values(GUIDE_PAGES)) {
