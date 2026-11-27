@@ -1128,3 +1128,7 @@
 {"from":"preview-beacon-lives-on-vps","to":"lan-member-preview-needs-render-proof","rel":"supports"}
 {"from":"css-var-scope-follows-render-context","to":"shared-row-renderer-header-order-must-match","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
 {"from":"css-var-scope-follows-render-context","to":"hidden-mobile-header-needs-short-labels-not-no-labels","rel":"relates-to","source":"codex-self-grade","created":"2026-11-27","updated":"2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "component-markup-has-as-many-sources-as-call-sites", "rel": "refines", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "edit-source-not-mirror", "rel": "relates-to", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "nav-footer-injection", "rel": "relates-to", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
+{"from": "bcs-icons-wire-as-individual-files", "to": "remove-refs-in-lockstep", "rel": "supports", "source": "codex-self-grade", "created": "2026-11-27", "updated": "2026-11-27"}
