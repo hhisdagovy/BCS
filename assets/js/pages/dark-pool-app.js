@@ -55,6 +55,7 @@ const state = {
 const COLUMNS = [
   { key: 'symbol', label: 'Ticker' },
   { key: 'dark_pool_activity_pct', label: 'Dark Pool Activity', numeric: true },
+  { key: 'dark_buy_pct', label: 'Buy %', numeric: true },
   { key: 'price', label: 'Price', numeric: true },
   { key: 'change_pct', label: 'Day %', numeric: true },
   { key: 'change_abs', label: 'Change', numeric: true },
@@ -97,7 +98,7 @@ function renderBody() {
   const rows = sortEntries(filterEntries(state.entries, state), state.sortKey, state.sortDir);
   const info = paginateRows(rows, state.page, state.pageSize);
   state.page = info.page;
-  el('dp-body').innerHTML = tableBodyHTML(info.rows);
+  el('dp-body').innerHTML = tableBodyHTML(info.rows, { buySell: true });
   el('dp-count').textContent = pageRangeText(info);
   el('dp-table-card').hidden = !rows.length;
   el('dp-empty').hidden = !!rows.length;
@@ -331,6 +332,24 @@ function renderTrend(payload) {
   band.hidden = false;
 }
 
+// Attach the tick-rule buy/sell split from the 20-symbol feed to matching
+// sweep rows. Fail-soft: a failed fetch leaves the column blank, never
+// blocks the rankings table.
+async function mergeBuySell() {
+  try {
+    const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return;
+    const payload = await res.json();
+    const symbols = payload.symbols || {};
+    state.entries.forEach(function (entry) {
+      const d = symbols[entry.symbol];
+      if (d && Number.isFinite(Number(d.dark_buy_pct))) entry.data.dark_buy_pct = Number(d.dark_buy_pct);
+    });
+  } catch (_) {
+    // Buy/sell split stays unavailable; the column shows an em dash.
+  }
+}
+
 async function loadData() {
   setStatus('loading');
   el('dp-trend').hidden = true;
@@ -343,6 +362,7 @@ async function loadData() {
     state.entries = Object.keys(symbols).map(function (s) {
       return { symbol: s, data: symbols[s] || {} };
     });
+    await mergeBuySell();
     state.page = 1;
     const label = asOfLabel(payload);
     el('dp-asof').textContent = label
@@ -350,7 +370,7 @@ async function loadData() {
       : 'Date unavailable';
     el('dp-method').textContent = state.method
       ? state.method + ' Estimated from public trade prints. Venue attribution is unavailable.'
-      : 'Estimated from public trade prints. Venue attribution is unavailable.';
+      : 'Estimated from public trade prints. Venue attribution is unavailable. Buy share is a tick-rule estimate of the buy/sell lean in dark prints. It shows a lean, not proof of accumulation or distribution.';
     renderSummary();
     renderTrend(payload);
     setStatus('ok');

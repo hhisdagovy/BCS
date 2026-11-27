@@ -149,12 +149,14 @@ export function sortEntries(entries, key, dir) {
   });
 }
 
-export function rowHTML(symbol, d, rowAttrs) {
+export function rowHTML(symbol, d, rowAttrs, opts) {
   d = d || {};
+  const buySell = opts && opts.buySell ? buySellCell(d) : "";
   return (
     "<tr" + (rowAttrs || "") + ">" +
     '<td class="dp-ticker">' + escapeHTML(symbol) + "</td>" +
     '<td class="dp-num dp-act"><span>' + fmtSigned(d.dark_pool_activity_pct, 2, "%") + '</span></td>' +
+    buySell +
     '<td class="dp-num">' + fmtPrice(d.price) + "</td>" +
     '<td class="dp-num ' + valueClass(d.change_pct) + '">' + fmtSigned(d.change_pct, 2, "%") + "</td>" +
     '<td class="dp-num ' + valueClass(d.change_abs) + '">' + fmtSigned(d.change_abs, 2) + "</td>" +
@@ -184,18 +186,36 @@ export function fillPct(value, maxAbs) {
   return Math.min(100, Math.round((Math.abs(v) / m) * 1000) / 10);
 }
 
+// Buy/sell lean for one symbol-day, from the tick-rule split in the
+// 20-symbol feed. A small two-segment bar plus the buy share. Null or
+// missing data never invents a lean, it renders an em dash.
+export function buySellCell(d) {
+  const v = d ? d.dark_buy_pct : null;
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) {
+    return '<td class="dp-num dp-buysell"><span class="dp-missing">—</span></td>';
+  }
+  const pct = Math.max(0, Math.min(100, Number(v)));
+  const lean = pct > 50 ? "buy" : pct < 50 ? "sell" : "even";
+  const cls = pct > 50 ? "dp-up" : pct < 50 ? "dp-down" : "";
+  return '<td class="dp-num dp-buysell"><span class="dp-buysell-bar" aria-hidden="true">'
+    + '<span class="dp-buysell-buy" style="width:' + pct.toFixed(1) + '%"></span></span>'
+    + '<span class="dp-buysell-label ' + cls + '">' + pct.toFixed(0) + "% " + lean + "</span></td>";
+}
+
 export function tableBodyHTML(entries, opts) {
   const fill = !!(opts && opts.fill);
+  const buySell = !!(opts && opts.buySell);
   const maxAbs = fill ? maxAbsActivity(entries) : 0;
   return entries
     .map(function (e) {
-      if (!fill) return rowHTML(e.symbol, e.data);
+      const buyOpts = buySell ? { buySell: true } : undefined;
+      if (!fill) return rowHTML(e.symbol, e.data, "", buyOpts);
       const act = e.data ? e.data.dark_pool_activity_pct : null;
       const pct = fillPct(act, maxAbs);
-      if (pct <= 0) return rowHTML(e.symbol, e.data);
+      if (pct <= 0) return rowHTML(e.symbol, e.data, "", buyOpts);
       const tone = Number(act) > 0 ? "up" : "down";
       return rowHTML(e.symbol, e.data,
-        ' class="dp-fill-row dp-fill-' + tone + '" style="--dp-fill:' + pct + '%"');
+        ' class="dp-fill-row dp-fill-' + tone + '" style="--dp-fill:' + pct + '%"', buyOpts);
     })
     .join("");
 }

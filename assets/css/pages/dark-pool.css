@@ -142,3 +142,8 @@
   .dp-date-row { padding: 0 16px 12px; }
   .dp-date-row input[type="date"] { font-size: 16px; height: 40px; }
 }
+
+.dp-buysell { white-space: nowrap; }
+.dp-buysell-bar { display: inline-block; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--danger-red); vertical-align: middle; margin-right: 8px; }
+.dp-buysell-buy { display: block; height: 100%; background: var(--dp-positive); }
+.dp-buysell-label { font-weight: 650; }
