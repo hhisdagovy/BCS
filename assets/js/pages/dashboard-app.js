@@ -453,7 +453,7 @@
                 updateDashboard(state);
                 loadJournalStats();
                 loadSectorFlowPreview();
-                loadUnusualActivityPreview();
+                attachSfpTooltip();
                 try {
                     applyChannelAvailability(window.__bcsSignalsChannelMap);
                 } catch (e) {
@@ -467,65 +467,6 @@
                 banner.innerHTML = `<img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> ${error.message || 'Unable to load your membership. Please refresh.'}`;
                 const main = document.querySelector('.main-content');
                 if (main) main.insertBefore(banner, main.firstChild);
-            }
-        }
-
-        // Same daily feed and ranking as the full Unusual Activity screener.
-        // Missing activity readings cannot enter the top three.
-        async function loadUnusualActivityPreview() {
-            const stateEl = document.getElementById('uap-state');
-            const table = document.getElementById('uap-table');
-            const body = document.getElementById('uap-rows');
-            const dateEl = document.getElementById('uap-date');
-            if (!stateEl || !table || !body) return;
-            try {
-                const response = await fetch('https://api.bluechipsignals.online/api/darkpool', {
-                    cache: 'no-store', signal: AbortSignal.timeout(15000),
-                });
-                if (!response.ok) throw new Error('Activity feed unavailable');
-                const feed = await response.json();
-                const rows = Object.entries(feed.symbols || {})
-                    .filter(([symbol, data]) => /^[A-Z0-9.\-]{1,12}$/.test(symbol) &&
-                        Number.isFinite(data?.dark_pool_activity_pct))
-                    .sort(([a, x], [b, y]) => y.dark_pool_activity_pct - x.dark_pool_activity_pct || a.localeCompare(b))
-                    .slice(0, 3);
-                if (!rows.length) {
-                    stateEl.textContent = 'No activity readings available yet.';
-                    return;
-                }
-                const fragment = document.createDocumentFragment();
-                rows.forEach(([symbol, data]) => {
-                    const row = document.createElement('tr');
-                    const ticker = document.createElement('th');
-                    ticker.scope = 'row';
-                    ticker.textContent = symbol;
-                    const price = document.createElement('td');
-                    price.textContent = Number.isFinite(data.price) && data.price > 0
-                        ? '$' + data.price.toFixed(2) : '—';
-                    const activity = document.createElement('td');
-                    activity.className = 'uap-activity';
-                    const value = data.dark_pool_activity_pct;
-                    activity.textContent = (value > 0 ? '+' : '') + value.toFixed(2) + '%';
-                    row.append(ticker, price, activity);
-                    fragment.append(row);
-                });
-                body.replaceChildren(fragment);
-                const dates = [...new Set(rows.map(([, data]) => data.as_of))];
-                if (dates.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(dates[0])) {
-                    const date = new Date(dates[0] + 'T12:00:00Z');
-                    if (Number.isFinite(date.getTime())) {
-                        dateEl.textContent = new Intl.DateTimeFormat('en-US', {
-                            month: 'short', day: 'numeric', timeZone: 'UTC',
-                        }).format(date);
-                        dateEl.title = 'Snapshot: ' + dates[0];
-                    }
-                } else {
-                    dateEl.textContent = 'Mixed dates';
-                }
-                stateEl.hidden = true;
-                table.hidden = false;
-            } catch (_) {
-                stateEl.textContent = 'Activity unavailable. Open the full page to retry.';
             }
         }
 
@@ -743,31 +684,6 @@
             return h > 0 ? `+${h}` : String(h);
         }
 
-        function renderPreviewGroup(listEl, rows, emptyText) {
-            if (!listEl) return;
-            listEl.textContent = '';
-            if (!rows.length) {
-                const empty = document.createElement('li');
-                empty.className = 'sfp-empty';
-                empty.textContent = emptyText;
-                listEl.appendChild(empty);
-                return;
-            }
-            rows.forEach((row) => {
-                const heat = Number(row.heat_score);
-                const item = document.createElement('li');
-                item.className = 'sfp-row';
-                const name = document.createElement('span');
-                name.className = 'sfp-label';
-                name.textContent = row.sector_name || row.etf;
-                const value = document.createElement('span');
-                value.className = `sfp-value ${heat > 0 ? 'sfp-pos' : 'sfp-neg'}`;
-                value.textContent = signedHeatLabel(heat);
-                item.appendChild(name);
-                item.appendChild(value);
-                listEl.appendChild(item);
-            });
-        }
 
         function renderPreviewRotation(rows, capturedAt) {
             const wrap = document.getElementById('sfp-rotation');
@@ -786,10 +702,15 @@
             if (scaleEl && dotsEl) {
                 dotsEl.textContent = '';
                 model.dots.forEach((dot) => {
-                    const el = document.createElement('span');
+                    const el = document.createElement('button');
+                    el.type = 'button';
                     el.className = `sfp-dot sfp-dot-${dot.tone}`;
                     el.style.left = `${dot.pct}%`;
-                    el.title = `${dot.sector_name}: ${signedHeatLabel(dot.heat)}`;
+                    el.setAttribute('data-sector', dot.sector_name);
+                    el.setAttribute('data-heat', String(dot.heat));
+                    el.setAttribute('data-tone', dot.tone);
+                    el.setAttribute('data-pct', String(dot.pct));
+                    el.setAttribute('aria-label', `${dot.sector_name}: ${signedHeatLabel(dot.heat)}, ${dot.tone === 'pos' ? 'Inflow' : dot.tone === 'neg' ? 'Outflow' : 'Quiet'}`);
                     dotsEl.appendChild(el);
                 });
                 scaleEl.setAttribute('aria-label',
@@ -801,29 +722,48 @@
             const maxEl = document.getElementById('sfp-scale-max');
             if (maxEl) maxEl.textContent = `${signedHeatLabel(model.scaleMax)} inflow`;
 
-            renderPreviewGroup(
-                document.getElementById('sfp-inflow-rows'), model.inflow,
-                'No sectors flowing in right now.');
-            renderPreviewGroup(
-                document.getElementById('sfp-outflow-rows'), model.outflow,
-                'No sectors flowing out right now.');
-
-            const quietEl = document.getElementById('sfp-quiet');
-            if (quietEl) {
-                if (!model.quiet.length) {
-                    quietEl.hidden = true;
-                } else {
-                    quietEl.hidden = false;
-                    quietEl.textContent = 'Quiet today: ' + model.quiet.map(
-                        (r) => `${r.sector_name || r.etf} ${signedHeatLabel(r.heat_score)}`
-                    ).join(', ') + '.';
-                }
-            }
-
-            const freshEl = document.getElementById('sfp-fresh');
-            if (freshEl) freshEl.textContent = model.freshLine;
 
             wrap.hidden = false;
+        }
+
+        /* Sector strip tooltip: one shared pill follows the hovered or
+         * focused dot. Delegated on the track so dots added by a refresh
+         * need no rewiring; a tap focuses the dot and shows the pill. */
+        function sfpToneWord(tone) {
+            return tone === 'pos' ? 'Inflow' : tone === 'neg' ? 'Outflow' : 'Quiet';
+        }
+
+        function attachSfpTooltip() {
+            const dotsEl = document.getElementById('sfp-scale-dots');
+            const tipEl = document.getElementById('sfp-tip');
+            if (!dotsEl || !tipEl) return;
+            const showTip = (dot) => {
+                const sector = dot.getAttribute('data-sector');
+                const heat = Number(dot.getAttribute('data-heat'));
+                const tone = dot.getAttribute('data-tone');
+                const pct = Number(dot.getAttribute('data-pct'));
+                if (!sector || !Number.isFinite(heat) || !Number.isFinite(pct)) return;
+                tipEl.textContent = `${sector} · ${signedHeatLabel(heat)} · ${sfpToneWord(tone)}`;
+                tipEl.style.left = `${pct}%`;
+                tipEl.classList.remove('sfp-tip-left', 'sfp-tip-right');
+                if (pct < 8) tipEl.classList.add('sfp-tip-left');
+                else if (pct > 92) tipEl.classList.add('sfp-tip-right');
+                tipEl.hidden = false;
+            };
+            const hideTip = () => { tipEl.hidden = true; };
+            const dotFromEvent = (e) => (e.target && e.target.closest ? e.target.closest('.sfp-dot') : null);
+            dotsEl.addEventListener('mouseover', (e) => {
+                const dot = dotFromEvent(e);
+                if (dot) showTip(dot);
+            });
+            dotsEl.addEventListener('mouseout', (e) => {
+                if (dotFromEvent(e)) hideTip();
+            });
+            dotsEl.addEventListener('focusin', (e) => {
+                const dot = dotFromEvent(e);
+                if (dot) showTip(dot);
+            });
+            dotsEl.addEventListener('focusout', () => hideTip());
         }
 
         window.logout = async function () {

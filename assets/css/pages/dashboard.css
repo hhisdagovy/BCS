@@ -1028,10 +1028,6 @@
         }
 
         /* ---- Economic Indicators card ---- */
-        .card-econ {
-            grid-column: 1;
-        }
-
         .econ-header {
             display: flex;
             align-items: center;
@@ -1771,7 +1767,7 @@
                 grid-template-rows: auto;
             }
 
-            .card-stocks, .card-econ, .card-fg {
+            .card-stocks {
                 grid-column: 1 / -1;
             }
 
@@ -4644,7 +4640,7 @@
             margin: 0 0 0.85rem;
         }
 
-        .sfp-scale { margin-bottom: 0.4rem; }
+        .sfp-scale { position: relative; margin-bottom: 0.4rem; padding-top: 2rem; }
 
         /* Dots sit on the gradient bar; the 6px side margin keeps the end
            dots inside the card instead of hanging half off the bar. */
@@ -4659,12 +4655,49 @@
         .sfp-dot {
             position: absolute;
             top: 50%;
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
+            padding: 0;
+            appearance: none;
+            cursor: pointer;
             border-radius: 50%;
             transform: translate(-50%, -50%);
             border: 1px solid rgba(0, 0, 0, 0.35);
         }
+
+        /* The visible dot stays small; the hit area is finger-sized. */
+        .sfp-dot::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+        }
+
+        .sfp-dot:focus-visible {
+            outline: 2px solid var(--primary-gold);
+            outline-offset: 2px;
+        }
+
+        .sfp-tip {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            padding: 0.3rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(201, 176, 55, 0.5);
+            background: rgba(10, 14, 22, 0.95);
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.68rem;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .sfp-tip[hidden] { display: none; }
+
+        .sfp-tip.sfp-tip-left { transform: translateX(0); }
+        .sfp-tip.sfp-tip-right { transform: translateX(-100%); }
 
         .sfp-dot-pos { background: #4ade80; }
         .sfp-dot-neg { background: #ff6b6b; }
@@ -4727,29 +4760,16 @@
             margin: 0.85rem 0 0;
         }
 
-/* Compact daily Unusual Activity preview, alongside the existing mission panels. */
+/* The right rail keeps the current box sizes: chart wide, rail min 300px. */
 .dmc-panels { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); align-items: start; }
 .dmc-panel { min-width: 0; }
-.unusual-preview { align-self: start; }
-.unusual-preview .dmc-panel-header { flex-wrap: wrap; }
-.uap-date { margin-left: auto; color: rgba(255,255,255,0.45); font-size: 0.65rem; letter-spacing: 0; text-transform: none; }
-.uap-caption, .uap-note, .uap-state { color: rgba(255,255,255,0.48); font-size: 0.7rem; line-height: 1.5; }
-.uap-caption { margin: 0.15rem 0 0.7rem; }
-.uap-state { margin: 0.5rem 0; }
-.uap-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.uap-table[hidden], .uap-state[hidden] { display: none; }
-.uap-table thead th { padding: 0 0 0.55rem; font-size: 0.6rem; font-weight: 600; color: rgba(255,255,255,0.4); }
-.uap-table th { text-align: left; }
-.uap-table td, .uap-table th:not(:first-child) { text-align: right; }
-.uap-table tbody th, .uap-table td { padding: 0.65rem 0; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.76rem; }
-.uap-table tbody th { color: var(--light-text); font-weight: 700; letter-spacing: 0.02em; }
-.uap-table td { color: rgba(255,255,255,0.65); }
-.uap-table .uap-activity { color: var(--primary-gold); font-weight: 700; }
-.uap-note { margin: auto 0 0; padding-top: 0.85rem; font-size: 0.62rem; }
-/* The chart is the main workspace; two previews form a compact side rail. */
+/* The chart is the main workspace and takes the most space; Economic
+   Dashboard and Sentiment Gauge fill the two right-hand boxes, and Sector
+   Rotation is a full-width strip along the bottom. */
 .pulse-panel { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
-.sector-flow-panel { grid-column: 2; grid-row: 1; }
-.unusual-preview { grid-column: 2; grid-row: 2; }
+.dmc-panels .card-econ { grid-column: 2; grid-row: 1; }
+.dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
+.sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
 .pulse-panel #tv-spy-chart { display: flex; flex: 1; min-height: 440px; }
 .pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
 .pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
@@ -4759,13 +4779,17 @@
 @media (max-width: 1000px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .pulse-panel { grid-column: 1 / -1; grid-row: 1; }
-    .sector-flow-panel { grid-column: 1; grid-row: 2; }
-    .unusual-preview { grid-column: 2; grid-row: 2; }
+    .dmc-panels .card-econ { grid-column: 1; grid-row: 2; }
+    .dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
+    .sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 400px; }
 }
 @media (max-width: 768px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr); }
-    .pulse-panel, .sector-flow-panel, .unusual-preview { grid-column: 1; grid-row: auto; }
+    .pulse-panel, .dmc-panels .card-econ, .dmc-panels .card-fg, .sector-flow-panel { grid-column: 1; grid-row: auto; }
+    /* The bento grid ordered FG before econ on phones; the moved cards
+     * must stack in DOM order here, so the old order is reset. */
+    .dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 360px; }
 }
 
