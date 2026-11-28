@@ -1162,3 +1162,4 @@
 {"from": "carousel-basis-becomes-row-height-in-column-mode", "to": "row-reorder-is-flex-order-not-dom-moves", "rel": "supports"}
 {"from": "viewport-mode-needs-a-listener-not-a-load-check", "to": "removing-a-feature-removes-its-feed-too", "rel": "supports"}
 {"from": "same-line-means-centers-not-tops", "to": "align-self-center-is-layout-dependent", "rel": "supports"}
+{"from": "moved-cards-carry-their-old-grid-order", "to": "row-reorder-is-flex-order-not-dom-moves", "rel": "supports"}
