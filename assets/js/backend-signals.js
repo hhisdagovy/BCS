@@ -1216,7 +1216,7 @@
     function buildMergedFoot(index, total) {
         if (!total) return '';
         return '<div class="sig-merged-foot">' +
-            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
+            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
             '<span class="sig-merged-count">' + (index + 1) + ' of ' + total + '</span>' +
         '</div>';
     }

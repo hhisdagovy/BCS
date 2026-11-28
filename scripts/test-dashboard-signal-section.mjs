@@ -685,6 +685,15 @@ test('merged card: order is header, entry, exit, stats, progress, story, footer'
     assert.ok(openHtml.indexOf('data-live-qty') < openHtml.indexOf('sig-entry-price'), 'qty above entry price');
 });
 
+test('merged footer arrow sits on the text line, never above it', () => {
+    const css = cssSrc;
+    assert.match(css, /\.sig-merged-link \{\s*display: inline-flex;\s*align-items: center;/);
+    assert.match(css, /\.sig-merged-link \.bcs-icon \{\s*width: 16px;\s*height: 16px;\s*\}/);
+    assert.match(css, /\.sig-activity-link \.bcs-icon \{\s*width: 16px;\s*height: 16px;\s*\}/);
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History<img class="bcs-icon" src="\/assets\/icons\/arrow-right\.svg"/);
+});
+
 test('merged card: exit row takes the outcome color, C1 faintest tint, phones only', () => {
     const winHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.match(winHtml, /sig-exit-block sig-exit-win/);

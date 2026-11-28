@@ -2412,6 +2412,11 @@
             background: rgba(201,176,55,0.05);
         }
 
+        .sig-activity-link .bcs-icon {
+            width: 16px;
+            height: 16px;
+        }
+
         .sig-activity-empty {
             margin: 0;
             padding: 1rem;
@@ -4082,10 +4087,18 @@
             }
 
             .sig-merged-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
                 font-size: 0.78rem;
                 font-weight: 700;
                 color: var(--secondary-gold);
                 text-decoration: none;
+            }
+
+            .sig-merged-link .bcs-icon {
+                width: 16px;
+                height: 16px;
             }
 
             .sig-merged-count {
