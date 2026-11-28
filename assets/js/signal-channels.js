@@ -457,8 +457,8 @@ import { TWELVE_DATA_API } from './config.js';
                 var on = panel.classList.toggle('sc2-grid-mode');
                 gridBtn.classList.toggle('is-active', on);
                 gridBtn.innerHTML = on
-                    ? '<i class="fas fa-grip-horizontal"></i> Card View'
-                    : '<img class="bcs-icon" src="/assets/icons/sectors.svg" width="24" height="24" alt="" aria-hidden="true"> Grid View';
+                    ? '<img class="bcs-icon" src="/assets/icons/layers.svg" width="24" height="24" alt="" aria-hidden="true"><span>Card View</span>'
+                    : '<img class="bcs-icon" src="/assets/icons/sectors.svg" width="24" height="24" alt="" aria-hidden="true"><span>Grid View</span>';
                 if (on) {
                     restoreDetailsToRows(panel);
                     panel.querySelectorAll('.stock-row').forEach(function (r) {

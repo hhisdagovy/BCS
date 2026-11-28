@@ -18,8 +18,8 @@ const iconsDir = path.join(root, 'assets/icons');
 const svgFiles = fs.readdirSync(iconsDir).filter((f) => f.endsWith('.svg')).sort();
 
 // FontAwesome that stays on purpose after conversion. Brands have no BCS
-// mark; grip-horizontal (GRIP), trophy (ACHIEVEMENT) and play (PLAY) are
-// unbuilt concepts. Everything else must be gone from the converted files.
+// mark; trophy (ACHIEVEMENT) and play (PLAY) are unbuilt concepts.
+// Everything else must be gone from the converted files.
 const EXPECTED_REMAINING = {
     'dashboard.html': ['amazon', 'apple', 'google', 'meta', 'microsoft', 'salesforce'],
     'index.html': [],
@@ -35,7 +35,7 @@ const EXPECTED_REMAINING = {
     'assets/js/pages/dashboard-app.js': ['telegram'],
     'assets/js/backend-signals.js': [],
     'assets/js/market-pulse.js': [],
-    'assets/js/signal-channels.js': ['amazon', 'apple', 'google', 'grip-horizontal', 'meta', 'microsoft', 'salesforce'],
+    'assets/js/signal-channels.js': ['amazon', 'apple', 'google', 'meta', 'microsoft', 'salesforce'],
     'assets/js/signal-detail.js': ['play'],
     'assets/js/nav-component.js': [],
     'assets/js/nav-markup.mjs': [],
