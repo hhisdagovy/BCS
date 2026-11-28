@@ -1156,3 +1156,4 @@
 {"from": "align-self-center-is-layout-dependent", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "flowing-detail-wraps-mid-phrase", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "removing-a-display-element-needs-a-js-guard", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
+{"from": "stacked-meta-makes-rows-thick", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
