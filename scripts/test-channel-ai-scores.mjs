@@ -40,6 +40,23 @@ test('every AI call has a channel, every channel has an AI call', () => {
     assert.equal(predJson.predictions.length, 20, 'expected 20 Sov calls');
 });
 
+test('AI reasoning reads in plain English, no rubric shorthand', () => {
+    // (2026-11-28) Hamza: the detail explanation must read in plain English.
+    // The score carries the number; the reasoning carries the why, in words a
+    // non-trader follows. Rubric shorthand (VWAP, MFI, cap, gate, mirror, the
+    // +1/-1 arithmetic) must never reach the dashboard again.
+    const FORBIDDEN = ['VWAP', 'MFI', 'cap mirror', 'conf-6', 'gate', 'mirror',
+        'trend-continuation', 'oversold-bounce', '+1', '-1', 'tape '];
+    for (const p of predJson.predictions) {
+        assert.equal(typeof p.reasoning, 'string', p.symbol + ' has no reasoning');
+        assert.ok(p.reasoning.length > 20, p.symbol + ' reasoning too short to explain the call');
+        for (const token of FORBIDDEN) {
+            assert.ok(!p.reasoning.includes(token),
+                p.symbol + ' reasoning carries rubric shorthand: ' + token);
+        }
+    }
+});
+
 test('signal-channels loads the predictions file and paints all three surfaces', () => {
     assert.ok(jsSrc.includes("var PREDICTIONS_URL = 'assets/data/daily-predictions.json'"), 'predictions URL missing');
     assert.ok(loaderSrc.includes("assets/js/signal-channels.js?v=20261128-logos"), 'channels script not cache-busted in the lazy loader');
