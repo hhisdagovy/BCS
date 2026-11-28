@@ -1172,4 +1172,4 @@
 {"from": "auth-pending-gate-intercepts-clicks", "to": "client-gating-hides-ui-not-source", "rel": "supports"}
 {"from": "auth-pending-gate-intercepts-clicks", "to": "lan-member-preview-needs-render-proof", "rel": "supports"}
 {"from": "delegate-scheduled-push-needs-veto-in-same-turn", "to": "dashboard-overview-needs-brief-predictions-feed", "rel": "supports"}
-{"from":"grid-min-content-forces-track-wider","rel":"supports","to":"measure-the-rendered-content-not-the-container"}
+{"from": "grid-min-content-forces-track-wider", "rel": "supports", "to": "measure-the-rendered-content-not-the-container"}
