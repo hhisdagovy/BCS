@@ -2373,9 +2373,9 @@
         .sig-activity-side {
             min-width: 5.4rem;
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 0.28rem;
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .sig-activity-side .sig-status-badge {

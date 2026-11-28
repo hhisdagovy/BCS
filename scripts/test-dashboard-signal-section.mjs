@@ -1293,6 +1293,11 @@ function autofitHeights(ctx, { cardH, panelH, rowH }) {
     return { card, panel };
 }
 
+test('activity rows: status pill and time share one line, time right of the pill', () => {
+    assert.match(cssSrc, /\.sig-activity-side \{[^}]*flex-direction: row;/s, 'side is a row, not a column');
+    assert.match(cssSrc, /\.sig-activity-side \{[^}]*align-items: center;/s, 'pill and time vertically centered');
+});
+
 test('auto-fit: taller card adds rows from the fetched 9', async () => {
     const ctx = await renderWith(SIGNALS);
     assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
