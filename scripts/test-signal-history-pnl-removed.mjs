@@ -34,6 +34,15 @@ test('history page has no modeled-return section', () => {
     }
 });
 
+test('history page has no archive subtitle', () => {
+    // Hamza 2026-11-28: remove "Complete archive of every signal sent to
+    // your channels." The subtitle element and its CSS go together.
+    assert.ok(!html.includes('Complete archive of every signal'), 'subtitle text still in the page');
+    assert.ok(!html.includes('sh-page-sub'), 'subtitle element still in the page');
+    assert.ok(!css.includes('sh-page-sub'), 'subtitle rule still in the stylesheet');
+    assert.ok(html.includes('sh-page-title'), 'page title still in the page');
+});
+
 test('keeps: the rest of the history page and the shared replay engine', () => {
     // The page around the removed section still stands.
     assert.ok(html.includes('hist-filters'), 'filters card still in the page');

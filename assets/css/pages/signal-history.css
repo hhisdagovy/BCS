@@ -35,11 +35,6 @@
             color: var(--light-text);
             margin: 0 0 0.3rem;
         }
-        .sh-page-sub {
-            font-size: 0.85rem;
-            color: var(--gray-text);
-            margin: 0;
-        }
 
         .main-content {
             padding: 1.75rem 2rem 3rem;
