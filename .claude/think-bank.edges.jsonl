@@ -1154,3 +1154,4 @@
 {"from": "icon-in-small-link-text-needs-own-size", "to": "toggle-states-share-one-element", "rel": "supports"}
 {"from": "icon-in-small-link-text-needs-own-size", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "align-self-center-is-layout-dependent", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
+{"from": "flowing-detail-wraps-mid-phrase", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
