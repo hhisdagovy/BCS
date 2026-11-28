@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-27",
+  "thesis": "The S&P closes green Friday, holding most of the futures gain through the short session, as the China chip rally carries Wednesday's late reversal.",
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 722.75 by -0.29%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape fights the brief's green call at the name level -1 (below VWAP 357.33 by only -0.18%); flipped to bull per the Nov 20 cap mirror (thinnest VWAP margin), conflicting signal -1; capped at 4."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape confirms the brief's green lean +1 (above VWAP while the brief calls a green close); clean above-VWAP setup +1; capped at 5 per the conf-6 gate."
+    },
+    {
+      "symbol": "META",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 625.77 by -0.37%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape fights the brief's green call at the name level -1 (below VWAP 391.3 by only -0.03%); flipped to bull per the Nov 20 cap mirror (thinnest VWAP margin), conflicting signal -1; capped at 4."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "oversold-bounce base rate -1; tape fights the brief at the name level -1 (below VWAP, gap fading); MFI 7.1 extreme washout gives a clean bounce setup +1; net 4."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape fights the brief's green call at the name level -1 (below VWAP 198.87 by only -0.19%); flipped to bull per the Nov 20 cap mirror (thinnest VWAP margin), conflicting signal -1; capped at 4."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 349.05 by -0.92%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 90.17 by -0.21%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 274.74 by -1.41%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 130.44 by -0.71%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "oversold-bounce base rate -1; tape fights the brief at the name level -1 (below VWAP, gap fading); MFI 9.3 extreme washout gives a clean bounce setup +1; net 4."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 60.66 by -0.36%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 409.82 by -1.82%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 640.96 by -0.44%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape confirms the brief's green lean +1 (above VWAP while the brief calls a green close); clean above-VWAP setup +1; capped at 5 per the conf-6 gate."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 167.9 by -0.22%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 106.27 by -0.86%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape confirms the brief's green lean +1 (above VWAP while the brief calls a green close); clean above-VWAP setup +1; capped at 5 per the conf-6 gate."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "trend-continuation +1; tape contradicts the brief's green lean -1 (below VWAP 105.83 by -1.15%, gap fading); bear against a green brief, conflicting signal -1 (still green vs Wednesday's close); capped at 4."
+    }
+  ]
+}

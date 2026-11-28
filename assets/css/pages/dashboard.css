@@ -4781,6 +4781,67 @@
 .dmc-panels .card-econ { grid-column: 2; grid-row: 1; }
 .dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
 .sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
+
+/* Dashboard Overview modes: Brief / Live / Classic (2026-11-28).
+   One panel, one toggle. Brief and Live collapse the full econ + sentiment
+   cards into the compact chips card; Classic keeps the current full cards.
+   The overview blocks inside the pulse panel hide in Classic. */
+.dmc-panels[data-ov-mode="brief"] .card-econ,
+.dmc-panels[data-ov-mode="brief"] .card-fg,
+.dmc-panels[data-ov-mode="live"] .card-econ,
+.dmc-panels[data-ov-mode="live"] .card-fg { display: none; }
+.dmc-panels[data-ov-mode="classic"] .ov-chips-card,
+.dmc-panels[data-ov-mode="classic"] .ov-read,
+.dmc-panels[data-ov-mode="classic"] .ov-strip,
+.dmc-panels[data-ov-mode="classic"] .ov-detail,
+.dmc-panels[data-ov-mode="classic"] .ov-darkpool { display: none; }
+.ov-chips-card { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Segmented source toggle. */
+.ov-toggle { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.65rem 0 0; }
+.ov-toggle-btn { appearance: none; background: transparent; border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.55); padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
+.ov-toggle-btn:hover { color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.3); }
+.ov-toggle-btn.is-active { color: #c9b037; border-color: rgba(201,176,55,0.6); background: rgba(201,176,55,0.1); }
+
+/* One-line market read. */
+.ov-read { font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.85); margin: 0.85rem 0 0.6rem; }
+.ov-read-date { color: #c9b037; font-weight: 700; }
+.ov-unavailable { color: rgba(255,255,255,0.45); }
+
+/* Predictions strip: one chip per call, horizontal scroll, never wraps. */
+.ov-strip { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.25rem; margin: 0 0 0.8rem; }
+.ov-chip { flex: none; display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; color: #fff; padding: 0.32rem 0.6rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.ov-chip:hover { border-color: rgba(255,255,255,0.35); }
+.ov-chip.is-open { border-color: rgba(201,176,55,0.6); }
+.ov-chip-dir-bull { color: #4ade80; }
+.ov-chip-dir-bear { color: #f87171; }
+.ov-chip-score, .ov-chip-time { color: rgba(255,255,255,0.5); font-weight: 600; }
+
+/* Expanded chip detail: one-line reasoning + horizon. */
+.ov-detail { display: none; font-size: 0.8rem; line-height: 1.5; color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.6rem 0.75rem; margin: 0 0 0.8rem; }
+.ov-detail.is-open { display: block; }
+.ov-detail-horizon { color: #c9b037; font-weight: 700; }
+
+/* Dark pool top movers, inside the pulse panel. */
+.ov-darkpool { margin: 0.9rem 0 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.7rem; }
+.ov-dp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.ov-dp-title { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.ov-dp-link { font-size: 0.75rem; color: #c9b037; text-decoration: none; white-space: nowrap; }
+.ov-dp-row { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.ov-dp-row:last-child { border-bottom: 0; }
+.ov-dp-sym { font-weight: 700; }
+.ov-dp-act { margin-left: auto; font-weight: 700; }
+.ov-dp-buy { color: rgba(255,255,255,0.55); font-weight: 600; }
+.ov-dp-buy-up { color: #4ade80; }
+.ov-dp-buy-down { color: #f87171; }
+
+/* Compact econ + sentiment chips card. */
+.ov-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.ov-chip-stat { flex: 1 1 30%; min-width: 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.5rem 0.65rem; }
+.ov-chip-stat-label { display: block; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.ov-chip-stat-value { display: block; font-size: 0.88rem; font-weight: 700; color: #fff; margin-top: 0.15rem; }
+.ov-chip-stat-value.is-unavailable { color: rgba(255,255,255,0.45); font-weight: 600; font-size: 0.75rem; }
+.ov-chips-note { font-size: 0.62rem; color: rgba(255,255,255,0.35); margin: 0.7rem 0 0; }
 .pulse-panel #tv-spy-chart { display: flex; flex: 1; min-height: 440px; }
 .pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
 .pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
@@ -4793,11 +4854,13 @@
     .dmc-panels .card-econ { grid-column: 1; grid-row: 2; }
     .dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
     .sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
+    .ov-chips-card { grid-column: 1 / -1; grid-row: 2; }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 400px; }
 }
 @media (max-width: 768px) {
     .dmc-panels { grid-template-columns: minmax(0, 1fr); }
     .pulse-panel, .dmc-panels .card-econ, .dmc-panels .card-fg, .sector-flow-panel { grid-column: 1; grid-row: auto; }
+    .ov-chips-card { grid-column: 1; grid-row: auto; }
     /* The bento grid ordered FG before econ on phones; the moved cards
      * must stack in DOM order here, so the old order is reset. */
     .dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }

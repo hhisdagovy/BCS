@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-channels.css">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20260731-heat-tape">
+    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261128-overview">
     <link rel="stylesheet" href="assets/css/pages/dark-pool.css">
 </head>
 <body>
@@ -175,7 +175,7 @@
 
         <!-- Mission Panels: Market Pulse · Sector Rotation · Unusual Activity -->
         <div class="dmc-panels-outer">
-            <div class="dmc-panels">
+            <div class="dmc-panels" data-ov-mode="brief">
 
                 <!-- Panel 1: Dashboard Overview (SPY TradingView chart) -->
                 <div class="dmc-panel pulse-panel">
@@ -186,8 +186,20 @@
                             <span class="pulse-header-symbol">SPY</span>
                         </span>
                     </div>
+                    <div class="ov-toggle" role="group" aria-label="Overview source">
+                        <button type="button" class="ov-toggle-btn is-active" data-ov-mode-btn="brief" aria-pressed="true">Brief</button>
+                        <button type="button" class="ov-toggle-btn" data-ov-mode-btn="live" aria-pressed="false">Live</button>
+                        <button type="button" class="ov-toggle-btn" data-ov-mode-btn="classic" aria-pressed="false">Classic</button>
+                    </div>
                     <hr class="dmc-panel-divider">
+                    <p class="ov-read" id="ov-read">Loading today&rsquo;s market read&hellip;</p>
+                    <div class="ov-strip" id="ov-strip" role="group" aria-label="Predictions"></div>
+                    <div class="ov-detail" id="ov-detail"></div>
                     <div id="tv-spy-chart"></div>
+                    <div class="ov-darkpool" id="ov-darkpool">
+                        <div class="ov-dp-head"><span class="ov-dp-title">Dark Pool &middot; Top movers</span><a class="ov-dp-link" href="dark-pool.html">View all &rarr;</a></div>
+                        <div class="ov-dp-list" id="ov-dp-list">Loading dark pool movers&hellip;</div>
+                    </div>
                 </div>
 
                     <!-- Key Economic Indicators -->
@@ -300,6 +312,16 @@
                     <div id="fg-value-num" class="fg-val-num">--</div>
 
                     <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
+                </div>
+
+                <!-- Overview chips: compact econ + sentiment, Brief/Live modes only -->
+                <div class="dmc-panel ov-chips-card" id="ov-chips-card">
+                    <div class="dmc-panel-header">
+                        <span class="section-title-premium">Markets at a glance</span>
+                    </div>
+                    <hr class="dmc-panel-divider">
+                    <div class="ov-chips" id="ov-chips"></div>
+                    <p class="ov-chips-note">CPI &amp; PPI: BLS Public API &middot; Fed Rate: FOMC &middot; Fear &amp; Greed: CNN Business</p>
                 </div>
 <!-- Panel 2: Sector Rotation Flow -->
                 <div class="dmc-panel sector-flow-panel">
@@ -630,5 +652,6 @@
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js"></script>
     <script type="module" src="assets/js/pages/dashboard-app.js?v=20261002-signal-alignment"></script>
+    <script src="assets/js/pages/dashboard-overview.js?v=20261128-overview" defer></script>
 </body>
 </html>
