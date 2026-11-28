@@ -1,8 +1,6 @@
 /**
- * Signal Channels card carousel v2, live sparklines, tight 10-up grid, single TG handle.
- * Sparklines use Twelve Data (Finnhub candle is not on our plan).
+ * Signal Channels card carousel v2, tight 10-up grid, single TG handle.
  */
-import { TWELVE_DATA_API } from './config.js';
 
 (function (global) {
     'use strict';
@@ -33,10 +31,6 @@ import { TWELVE_DATA_API } from './config.js';
         GOOGL: 'Alphabet Inc.'
     };
 
-    var sparkCache = {};
-    var quoteDirCache = {};
-    var sparkBatchInflight = null;
-    var SPARK_BARS = 8;
     var WEATHER_URL = 'https://api.bluechipsignals.online/api/signals/engine-weather';
     var weatherInflight = false;
     var lastWeatherReport = null;
@@ -143,135 +137,6 @@ import { TWELVE_DATA_API } from './config.js';
         }
     }
 
-    function sentimentLabel(change) {
-        return change == null ? 'Stock direction unavailable' : change >= 0 ? 'Stock bullish' : 'Stock bearish';
-    }
-
-    function closesToSparkPath(closes, width, height, pad) {
-        if (!closes || !closes.length) return '';
-        var slice = closes.slice(-Math.min(closes.length, SPARK_BARS));
-        var min = Math.min.apply(null, slice);
-        var max = Math.max.apply(null, slice);
-        var range = max - min;
-        var padY = Math.max(range * 0.12, min * 0.0015, 0.01);
-        min -= padY;
-        max += padY;
-        range = max - min;
-        var innerW = width - pad * 2;
-        var innerH = height - pad * 2;
-        return slice.map(function (v, i) {
-            var x = pad + (i / Math.max(slice.length - 1, 1)) * innerW;
-            var y = pad + innerH - ((v - min) / range) * innerH;
-            return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
-        }).join(' ');
-    }
-
-    function sparkDirection(sym, closes) {
-        if (quoteDirCache[sym]) return quoteDirCache[sym];
-        if (!closes || closes.length < 2) return 'up';
-        return closes[closes.length - 1] >= closes[closes.length - 2] ? 'up' : 'down';
-    }
-
-    function renderSparkline(row, closes, dir) {
-        var spark = row.querySelector('.sc2-sparkline');
-        if (!spark) return;
-        var tone = dir === 'down' ? 'down' : 'up';
-        var stroke = tone === 'down' ? '#f87171' : '#4ade80';
-        spark.classList.remove('up', 'down', 'loading');
-        spark.classList.add(tone);
-        var path = spark.querySelector('.sc2-spark-line');
-        var area = spark.querySelector('.sc2-spark-area');
-        var d = closesToSparkPath(closes, 76, 28, 2);
-        if (path) {
-            path.setAttribute('d', d || 'M2,14 L74,14');
-            path.setAttribute('stroke', stroke);
-        }
-        if (area) {
-            if (d) area.setAttribute('d', d + ' L74,28 L2,28 Z');
-            area.setAttribute('fill', stroke);
-        }
-    }
-
-    function parseTwelveCloses(entry) {
-        if (!entry || !entry.values || !entry.values.length) return null;
-        var closes = entry.values.slice().reverse().map(function (v) {
-            return parseFloat(v.close);
-        }).filter(function (n) { return !isNaN(n); });
-        return closes.length ? closes : null;
-    }
-
-    async function fetchSparkBatch() {
-        var key = 'sc2_spark8_' + new Date().toISOString().slice(0, 10);
-        try {
-            var cached = sessionStorage.getItem(key);
-            if (cached) return JSON.parse(cached);
-        } catch (_) {}
-
-        if (Object.keys(sparkCache).length === CHANNELS.length) {
-            var fromMem = {};
-            CHANNELS.forEach(function (sym) { fromMem[sym] = sparkCache[sym]; });
-            return fromMem;
-        }
-
-        if (!TWELVE_DATA_API || String(TWELVE_DATA_API).indexOf('%%') !== -1) return null;
-        if (sparkBatchInflight) return sparkBatchInflight;
-
-        var url = 'https://api.twelvedata.com/time_series'
-            + '?symbol=' + CHANNELS.join(',')
-            + '&interval=1day'
-            + '&outputsize=' + SPARK_BARS
-            + '&apikey=' + TWELVE_DATA_API;
-
-        sparkBatchInflight = fetch(url)
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                sparkBatchInflight = null;
-                if (!data || typeof data !== 'object') return null;
-                var out = {};
-                CHANNELS.forEach(function (sym) {
-                    var closes = parseTwelveCloses(data[sym]);
-                    if (closes) {
-                        out[sym] = closes;
-                        sparkCache[sym] = closes;
-                    }
-                });
-                if (!Object.keys(out).length) return null;
-                try { sessionStorage.setItem(key, JSON.stringify(out)); } catch (_) {}
-                return out;
-            })
-            .catch(function () {
-                sparkBatchInflight = null;
-                return null;
-            });
-
-        return sparkBatchInflight;
-    }
-
-    async function loadSparklines() {
-        CHANNELS.forEach(function (sym) {
-            var row = document.querySelector('.stock-row[data-ticker="' + sym + '"]');
-            var spark = row && row.querySelector('.sc2-sparkline');
-            if (spark) spark.classList.add('loading');
-        });
-
-        var batch = await fetchSparkBatch();
-        CHANNELS.forEach(function (sym) {
-            var row = document.querySelector('.stock-row[data-ticker="' + sym + '"]');
-            if (!row) return;
-            var spark = row.querySelector('.sc2-sparkline');
-            var closes = batch && batch[sym];
-            if (!closes) {
-                if (spark) {
-                    spark.classList.remove('loading', 'up', 'down');
-                    spark.setAttribute('aria-label', 'Stock price history unavailable');
-                    spark.querySelectorAll('path').forEach(function (path) { path.setAttribute('d', ''); });
-                }
-                return;
-            }
-            renderSparkline(row, closes, sparkDirection(sym, closes));
-        });
-    }
-
     function buildCardFace(sym) {
         return '<div class="sc2-card-face" role="button" tabindex="0" aria-label="' + sym + ' channel">' +
             '<div class="sc2-card-head">' + (ICON_HTML[sym] || '') +
@@ -279,16 +144,6 @@ import { TWELVE_DATA_API } from './config.js';
                 '<div class="sc2-card-name">' + (NAMES[sym] || sym) + '</div></div>' +
             '</div>' +
             weatherMarkup() +
-            '<div class="sc2-quote-block sc-quote loading" data-quote>' +
-                '<span class="sc2-quote-label">Stock price</span>' +
-                '<span class="sc-price">—</span>' +
-                '<span class="sc-change">—</span>' +
-            '</div>' +
-            '<svg class="sc2-sparkline up loading" viewBox="0 0 76 28" preserveAspectRatio="none" role="img" aria-label="Stock price over eight daily closes">' +
-                '<path class="sc2-spark-area" d=""></path>' +
-                '<path class="sc2-spark-line" d="M2,14 L74,14"></path>' +
-            '</svg>' +
-            '<div class="sc2-sentiment" data-sentiment><span>Stock direction unavailable</span></div>' +
         '</div>';
     }
 
@@ -301,42 +156,6 @@ import { TWELVE_DATA_API } from './config.js';
             if (main) {
                 main.insertAdjacentHTML('afterbegin', '<span class="sc2-row-rank" data-row-rank>—</span>');
                 main.insertAdjacentHTML('beforeend', '<div class="sc2-weather-row">' + weatherMarkup() + '</div>');
-            }
-        });
-    }
-
-    function updateCardQuotes(quotes) {
-        if (!quotes || !quotes.forEach) return;
-        quotes.forEach(function (q) {
-            var row = document.querySelector('.stock-row[data-ticker="' + q.sym + '"]');
-            if (!row) return;
-            var dir = (q.change == null || q.change >= 0) ? 'up' : 'down';
-            if (CHANNELS.indexOf(q.sym) !== -1) quoteDirCache[q.sym] = dir;
-            var sign = (q.change != null && q.change >= 0) ? '+' : '';
-            var price = q.price != null ? '$' + q.price.toFixed(2) : '—';
-            var chg = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
-
-            row.querySelectorAll('[data-quote]').forEach(function (quoteEl) {
-                quoteEl.classList.remove('loading');
-                var pEl = quoteEl.querySelector('.sc-price');
-                var cEl = quoteEl.querySelector('.sc-change');
-                if (pEl) pEl.textContent = price;
-                if (cEl) {
-                    cEl.textContent = chg;
-                    cEl.className = 'sc-change ' + dir;
-                }
-            });
-
-            var sent = row.querySelector('[data-sentiment]');
-            if (sent) {
-                sent.classList.remove('up', 'down');
-                sent.classList.add(dir);
-                var span = sent.querySelector('span');
-                if (span) span.textContent = sentimentLabel(q.change);
-            }
-
-            if (CHANNELS.indexOf(q.sym) !== -1 && sparkCache[q.sym]) {
-                renderSparkline(row, sparkCache[q.sym], dir);
             }
         });
     }
@@ -428,7 +247,6 @@ import { TWELVE_DATA_API } from './config.js';
         var first = panel.querySelector('.stock-row[data-ticker]');
         if (first) selectChannel(first, panel);
         paintUserChip();
-        loadSparklines();
         refreshWeather(panel);
         setInterval(function () { refreshWeather(panel); }, 30000);
         document.addEventListener('visibilitychange', function () {
@@ -480,8 +298,6 @@ import { TWELVE_DATA_API } from './config.js';
         }
 
     }
-
-    global.sc2OnQuotesUpdate = updateCardQuotes;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initSignalChannels);

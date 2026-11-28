@@ -614,22 +614,6 @@
 
         .stock-row-main:hover { background: rgba(255, 255, 255, 0.025); }
 
-        /* Live quote (price + day change) shown on the compact row */
-        .sc-quote {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            line-height: 1.15;
-            min-width: 78px;
-            flex-shrink: 0;
-        }
-        .sc-price  { font-size: 0.85rem; font-weight: 800; color: var(--light-text); }
-        .sc-change { font-size: 0.7rem;  font-weight: 700; }
-        .sc-change.up   { color: #4ade80; }
-        .sc-change.down { color: #f87171; }
-        .sc-quote.loading .sc-price,
-        .sc-quote.loading .sc-change { color: rgba(255,255,255,0.25); }
-
         .sc-chevron {
             color: rgba(255,255,255,0.3);
             font-size: 0.72rem;
@@ -1975,7 +1959,6 @@
                 gap: 0.35rem 0.6rem;
             }
 
-            .sc-quote { min-width: 64px; }
             .stock-actions .tg-btn,
             .stock-actions .signals-link { font-size: 0.72rem; }
         }

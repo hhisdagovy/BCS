@@ -24,13 +24,6 @@
                 var price = q.price  != null ? '$' + q.price.toFixed(2)         : '—';
                 var chg   = q.change != null ? sign + q.change.toFixed(2) + '%' : '—';
 
-                row.querySelectorAll('[data-quote]').forEach(function (quoteEl) {
-                    quoteEl.classList.remove('loading');
-                    var pEl = quoteEl.querySelector('.sc-price');
-                    var cEl = quoteEl.querySelector('.sc-change');
-                    if (pEl) pEl.textContent = price;
-                    if (cEl) { cEl.textContent = chg; cEl.className = 'sc-change ' + dir; }
-                });
                 /* Mirror into the expanded detail "Day Change" stat */
                 /* Card View reparents the selected ticker's detail panel into the
                  * shared slot. SPY is selected before the first quote arrives, so
@@ -49,12 +42,10 @@
         async function refresh() {
             var quotes = await fetchQuotes();
             updateChannelQuotes(quotes);
-            if (typeof window.sc2OnQuotesUpdate === 'function') window.sc2OnQuotesUpdate(quotes);
 
-            /* Additive broadcast. sc2OnQuotesUpdate is a single-owner hook (claimed by
-             * signal-channels.js), so anything else that wants these quotes listens for
-             * the event instead of taking the hook. Latest values also parked on
-             * window.bcsLiveQuotes for listeners that mount after a tick has fired. */
+            /* Additive broadcast. Anything that wants these quotes listens for
+             * the event. Latest values also parked on window.bcsLiveQuotes for
+             * listeners that mount after a tick has fired. */
             window.bcsLiveQuotes = quotes.reduce(function (map, q) {
                 if (q.price != null) map[q.sym] = q.price;
                 return map;

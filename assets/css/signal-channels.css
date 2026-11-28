@@ -309,77 +309,6 @@
     white-space: nowrap;
 }
 
-.sc2-quote-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-    align-items: flex-start;
-    margin-top: 0.6rem;
-}
-
-.sc2-quote-block .sc-price {
-    font-size: 1.65rem;
-    font-weight: 400;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-}
-
-.sc2-quote-block .sc-change {
-    font-size: 0.65rem;
-    font-weight: 500;
-}
-
-.sc2-sparkline {
-    width: 100%;
-    height: 2.75rem;
-    margin: 0.45rem 0 0.25rem;
-    display: block;
-    overflow: visible;
-}
-
-.sc2-sparkline .sc2-spark-line {
-    fill: none;
-    stroke-width: 1.35;
-    vector-effect: non-scaling-stroke;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.sc2-sparkline .sc2-spark-area {
-    stroke: none;
-    opacity: 0;
-}
-
-.sc2-sparkline.up .sc2-spark-line { stroke: #8b959f; }
-.sc2-sparkline.up .sc2-spark-area { fill: #4ade80; }
-.sc2-sparkline.down .sc2-spark-line { stroke: #8b959f; }
-.sc2-sparkline.down .sc2-spark-area { fill: #f87171; }
-
-.sc2-sparkline.loading .sc2-spark-line {
-    stroke: rgba(255, 255, 255, 0.12);
-    animation: sc2-spark-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes sc2-spark-pulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 0.85; }
-}
-
-.sc2-sentiment {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.62rem;
-    font-weight: 500;
-    letter-spacing: 0;
-}
-
-.sc2-sentiment.up { color: #9fbead !important; }
-.sc2-sentiment.down { color: #c2938f !important; }
-
-.sc2-sentiment i {
-    display: none;
-}
 
 .sc2-dots {
     display: none;
@@ -481,10 +410,6 @@
         height: 100%;
     }
 
-    .sc2-quote-block {
-        position: static;
-    }
-
 }
 
 @media (max-width: 1200px) {
@@ -516,6 +441,8 @@
 
 /* Engine results are separate from the stock quote and price sparkline. */
 .sc2-weather { display: flex; flex-direction: column; gap: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; }
+/* The card is weather only now; the divider under it would dangle. */
+.sc2-card-face .sc2-weather { border: 0; padding-bottom: 0; }
 .sc2-weather-heading { display: flex; justify-content: space-between; gap: 0.3rem; color: var(--gray-text); font-size: 0.65rem; }
 .sc2-weather-state { font-weight: 500; }
 .sc2-weather-r { font-size: 1.8rem; font-weight: 400; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; line-height: 1.25; color: var(--light-text); }
@@ -556,7 +483,4 @@
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc2-weather-row { order: 2; }
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc-chevron { order: 3; }
 .card-stocks.sc2-panel .sc2-card-head { padding-right: 0; }
-.card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
-.card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }
-.sc2-quote-label { color: var(--gray-text); font-size: 0.6rem; }
 .sc2-card-face:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }

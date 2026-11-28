@@ -55,3 +55,12 @@ test('channels rows: no stock prices, rank left, chevron right', () => {
     assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc2-weather-row \{ order: 2; \}/);
     assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc-chevron \{ order: 3; \}/);
 });
+
+test('channels cards: weather only, no bottom half', () => {
+    assert.doesNotMatch(jsSrc, /sc2-quote-block/, 'no quote block in the card face');
+    assert.doesNotMatch(jsSrc, /sc2-sparkline/, 'no sparkline in the card face');
+    assert.doesNotMatch(jsSrc, /sc2-sentiment/, 'no sentiment line in the card face');
+    assert.doesNotMatch(jsSrc, /loadSparklines|renderSparkline|TWELVE_DATA_API|sc2OnQuotesUpdate/, 'no sparkline machinery or quote hook left');
+    assert.match(cssSrc, /\.sc2-card-face \.sc2-weather \{ border: 0; padding-bottom: 0; \}/, 'no dangling divider under the card weather');
+    assert.doesNotMatch(cssSrc, /sc2-quote-block|sc2-sparkline|sc2-sentiment/, 'no dead bottom-half CSS left');
+});
