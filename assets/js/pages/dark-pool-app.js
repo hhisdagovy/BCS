@@ -98,7 +98,7 @@ function renderBody() {
   const rows = sortEntries(filterEntries(state.entries, state), state.sortKey, state.sortDir);
   const info = paginateRows(rows, state.page, state.pageSize);
   state.page = info.page;
-  el('dp-body').innerHTML = tableBodyHTML(info.rows, { buySell: true });
+  el('dp-body').innerHTML = tableBodyHTML(info.rows, { buySell: true, buySellBar: true });
   el('dp-count').textContent = pageRangeText(info);
   el('dp-table-card').hidden = !rows.length;
   el('dp-empty').hidden = !!rows.length;

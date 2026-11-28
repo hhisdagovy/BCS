@@ -105,30 +105,12 @@
     background: rgba(245, 158, 11, 0.1);
 }
 
-.sc2-grid-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    color: rgba(255, 255, 255, 0.62);
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    cursor: pointer;
-    transition: background 0.18s, border-color 0.18s, color 0.18s;
-    flex-shrink: 0;
+.sc2-header-actions .signals-link:focus-visible {
+    outline: 2px solid var(--primary-gold);
+    outline-offset: 2px;
 }
 
-.sc2-grid-toggle:hover,
-.sc2-grid-toggle.is-active {
-    border-color: rgba(201, 176, 55, 0.38);
-    background: rgba(201, 176, 55, 0.1);
-    color: var(--primary-gold);
-}
+
 
 @media (max-width: 520px) {
     .sc2-header {
@@ -140,8 +122,7 @@
 
     .sc2-header-actions { margin-left: auto; gap: 0.35rem; }
 
-    .sc2-header-actions .signals-link,
-    .sc2-header-actions .sc2-grid-toggle {
+    .sc2-header-actions .signals-link {
         width: 2rem;
         min-width: 2rem;
         padding: 0;
@@ -149,11 +130,9 @@
         text-align: center;
     }
 
-    .sc2-header-actions .signals-link i,
-    .sc2-header-actions .sc2-grid-toggle i { margin: 0; }
+    .sc2-header-actions .signals-link i { margin: 0; }
 
-    .sc2-header-actions .signals-link span,
-    .sc2-header-actions .sc2-grid-toggle span { display: none; }
+    .sc2-header-actions .signals-link span { display: none; }
 }
 
 .card-stocks.sc2-panel .earnings-row {
@@ -303,77 +282,6 @@
     white-space: nowrap;
 }
 
-.sc2-quote-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-    align-items: flex-start;
-    margin-top: 0.6rem;
-}
-
-.sc2-quote-block .sc-price {
-    font-size: 1.65rem;
-    font-weight: 400;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-}
-
-.sc2-quote-block .sc-change {
-    font-size: 0.65rem;
-    font-weight: 500;
-}
-
-.sc2-sparkline {
-    width: 100%;
-    height: 2.75rem;
-    margin: 0.45rem 0 0.25rem;
-    display: block;
-    overflow: visible;
-}
-
-.sc2-sparkline .sc2-spark-line {
-    fill: none;
-    stroke-width: 1.35;
-    vector-effect: non-scaling-stroke;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.sc2-sparkline .sc2-spark-area {
-    stroke: none;
-    opacity: 0;
-}
-
-.sc2-sparkline.up .sc2-spark-line { stroke: #8b959f; }
-.sc2-sparkline.up .sc2-spark-area { fill: #4ade80; }
-.sc2-sparkline.down .sc2-spark-line { stroke: #8b959f; }
-.sc2-sparkline.down .sc2-spark-area { fill: #f87171; }
-
-.sc2-sparkline.loading .sc2-spark-line {
-    stroke: rgba(255, 255, 255, 0.12);
-    animation: sc2-spark-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes sc2-spark-pulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 0.85; }
-}
-
-.sc2-sentiment {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.62rem;
-    font-weight: 500;
-    letter-spacing: 0;
-}
-
-.sc2-sentiment.up { color: #9fbead !important; }
-.sc2-sentiment.down { color: #c2938f !important; }
-
-.sc2-sentiment i {
-    display: none;
-}
 
 .sc2-dots {
     display: none;
@@ -426,6 +334,10 @@
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row {
     width: 100%;
     scroll-snap-align: none;
+    /* The carousel basis (10.5rem / 11rem) is a card width. In the rows
+     * view the track is a column, so that basis becomes a 168-176px row
+     * height. Rows size to their content here. */
+    flex: 0 0 auto;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .sc2-card-face {
@@ -475,10 +387,6 @@
         height: 100%;
     }
 
-    .sc2-quote-block {
-        position: static;
-    }
-
 }
 
 @media (max-width: 1200px) {
@@ -509,15 +417,9 @@
 }
 
 /* Engine results are separate from the stock quote and price sparkline. */
-.sc2-weather-intro { margin-bottom: 0.5rem; }
-.sc2-weather-intro > p { margin: 0 0 0.35rem; font-size: 0.75rem; line-height: 1.5; }
-.sc2-weather-intro strong { color: var(--light-text); margin-right: 0.5rem; }
-.sc2-weather-intro span, .sc2-weather-status { color: var(--gray-text); }
-.sc2-weather-help { font-size: 0.72rem; line-height: 1.6; color: var(--gray-text); }
-.sc2-weather-help summary { cursor: pointer; color: var(--primary-gold); min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
-.sc2-weather-help p { max-width: 75ch; margin: 0.35rem 0 0.75rem; }
-.sc2-weather-status { font-size: 0.67rem; line-height: 1.5; margin: 0 0 0.5rem; }
 .sc2-weather { display: flex; flex-direction: column; gap: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; }
+/* The card is weather only now; the divider under it would dangle. */
+.sc2-card-face .sc2-weather { border: 0; padding-bottom: 0; }
 .sc2-weather-heading { display: flex; justify-content: space-between; gap: 0.3rem; color: var(--gray-text); font-size: 0.65rem; }
 .sc2-weather-state { font-weight: 500; }
 .sc2-weather-r { font-size: 1.8rem; font-weight: 400; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; line-height: 1.25; color: var(--light-text); }
@@ -529,9 +431,33 @@
 .sc2-weather-row .sc2-weather-r { font-size: 0.85rem; }
 .sc2-weather-row .sc2-weather-heading { justify-content: flex-end; }
 .sc2-weather-row .sc2-weather-label { display: none; }
-.sc2-weather-row .sc2-weather { border: 0; padding: 0; }
+/* The row shows state + R on one line. The rank lives at the far left of
+ * the row (see .sc2-row-rank), and the sample and streak lines are gone
+ * from the rows. The card face keeps its full stacked weather block. */
+.sc2-weather-row .sc2-weather {
+    border: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.6rem;
+    justify-items: end;
+    align-items: center;
+}
+.sc2-weather-row [data-weather-rank] { display: none; }
+.sc2-weather-row .sc2-weather-sample,
+.sc2-weather-row .sc2-weather-streak { display: none; }
+/* Row rank sits at the far left, before the logo. The chevron sits at the
+ * far right, after the weather block. */
+.sc2-row-rank {
+    flex-shrink: 0;
+    width: 1.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-text);
+    font-variant-numeric: tabular-nums;
+}
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc2-weather-row { order: 2; }
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc-chevron { order: 3; }
 .card-stocks.sc2-panel .sc2-card-head { padding-right: 0; }
-.card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
-.card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }
-.sc2-quote-label { color: var(--gray-text); font-size: 0.6rem; }
-.sc2-card-face:focus-visible, .sc2-weather-help summary:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
+.sc2-card-face:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }

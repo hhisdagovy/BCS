@@ -322,7 +322,7 @@ test('closed AMZN card: timeline cards are gone, dots carry progress', () => {
     assert.doesNotMatch(html, /sig-featured-split/);
     // The dots are the only progress view now, with the TP3 detail.
     assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
-    assert.match(html, /TP3 · \$239\.98 · Nov 25, 09:40 AM · <span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
+    assert.match(html, /TP3 · \$239\.98 · Nov 25, 09:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
     assert.match(html, /Nov 24/);
     assert.match(html, /Nov 25/);
     assert.match(html, /\d{1,2}:\d{2} [AP]M/);
@@ -685,6 +685,22 @@ test('merged card: order is header, entry, exit, stats, progress, story, footer'
     assert.ok(openHtml.indexOf('data-live-qty') < openHtml.indexOf('sig-entry-price'), 'qty above entry price');
 });
 
+test('merged footer arrow sits on the text line, never above it', () => {
+    const css = cssSrc;
+    assert.match(css, /\.sig-merged-link \{\s*display: inline-flex;\s*align-items: center;/);
+    assert.match(css, /\.sig-merged-link \.bcs-icon \{\s*width: 16px;\s*height: 16px;\s*\}/);
+    assert.match(css, /\.sig-activity-link \.bcs-icon \{\s*width: 16px;\s*height: 16px;\s*\}/);
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History<img class="bcs-icon" src="\/assets\/icons\/arrow-right\.svg"/);
+});
+
+test('mobile progress dots: full-width block, dots never shrink with the detail text', () => {
+    assert.match(cssSrc, /\.sig-prog-dot \{[^}]*flex-shrink: 0;/);
+    ruleIn768(`.sig-detail-col .sig-progress-dots {
+                display: block;
+                align-self: stretch;`);
+});
+
 test('merged card: exit row takes the outcome color, C1 faintest tint, phones only', () => {
     const winHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.match(winHtml, /sig-exit-block sig-exit-win/);
@@ -775,7 +791,7 @@ test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detai
     assert.ok(dots[3].classList.contains('sig-prog-stop'), 'stop dot is the red one');
     assert.ok(dots[2].classList.contains('selected'), 'TP3 selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /TP3 · \$239\.98 · Nov 25, 09:40 AM · <span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
+    assert.match(detail.innerHTML, /TP3 · \$239\.98 · Nov 25, 09:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
 });
 
 test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () => {
@@ -795,7 +811,7 @@ test('progress dots 3A: stopped META fills the red stop; tapping a dot swaps the
     assert.ok(dots[3].classList.contains('done') && dots[3].classList.contains('sig-prog-stop'), 'stop filled red');
     assert.ok(dots[3].classList.contains('selected'), 'stop selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /STOP · \$579\.64 · Nov 25, 11:40 AM · <span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+    assert.match(detail.innerHTML, /STOP · \$579\.64 · Nov 25, 11:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
     dispatchClick(openCtx.doc, dots[0]);
     assert.ok(dots[0].classList.contains('selected'));
     assert.ok(!dots[3].classList.contains('selected'));
@@ -808,7 +824,7 @@ test('progress dots 3A: CALL percent is price minus entry', () => {
     assert.ok(dots[0].classList.contains('done'), 'TP1 hit');
     assert.ok(dots[0].classList.contains('selected'), 'TP1 is the latest reached step');
     assert.match(card.querySelector('[data-prog-detail-line]').innerHTML,
-        /TP1 · \$396\.04 · Nov 12, 03:20 PM · <span class="sig-prog-pct pos">\+0\.90% vs entry<\/span>/);
+        /TP1 · \$396\.04 · Nov 12, 03:20 PM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+0\.90% vs entry<\/span>/);
 });
 
 test('progress dots 3A: timeline cards are gone, dots show on desktop and phones', () => {
@@ -822,7 +838,7 @@ test('progress dots 3A: timeline cards are gone, dots show on desktop and phones
     // The dots show on phones (below the stats) and on desktop (top-right
     // next to the prices): they are out of the phone-only hide group.
     // Exact rule text, so the base desktop rule cannot match first.
-    ruleIn768('.sig-detail-col .sig-progress-dots {\n                display: block;\n                border-left: 0;\n                padding-left: 0;');
+    ruleIn768('.sig-detail-col .sig-progress-dots {\n                display: block;\n                align-self: stretch;\n                border-left: 0;\n                padding-left: 0;');
     assert.doesNotMatch(cssSrc, /\.sig-qty-row,\s*\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.done \.sig-prog-mark \{ background: #4ade80; border-color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.sig-prog-stop\.done \.sig-prog-mark \{ background: #f87171; border-color: #f87171; \}/);
@@ -981,7 +997,7 @@ test('spark: svg is a minimal line with area fill and two dots, green win red lo
     const win = Spark.window(SIGNALS[3]);
     const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
     const svg = Spark.svg(pts, 'pos');
-    assert.match(svg, /<svg class="sig-spark-svg" viewBox="0 0 260 96"/);
+    assert.match(svg, /<svg class="sig-spark-svg" viewBox="0 0 260 48"/);
     assert.match(svg, /<polygon points="[^"]+" fill="#4ade80" fill-opacity="0\.12"\/>/);
     assert.match(svg, /<polyline points="[^"]+" fill="none" stroke="#4ade80" stroke-width="2"/);
     assert.equal(allMatches(svg, /<circle /g).length, 2, 'entry dot and end dot');
@@ -992,6 +1008,27 @@ test('spark: svg is a minimal line with area fill and two dots, green win red lo
     assert.match(loss, /fill="#f87171" fill-opacity="0\.12"/);
     const flat = Spark.svg([{ t: 1, c: 100 }, { t: 2, c: 100 }, { t: 3, c: 100 }], 'pos');
     assert.doesNotMatch(flat, /NaN|Infinity/, 'flat range does not divide by zero');
+});
+
+test('spark: shallow aspect keeps the chart inside the price band at the widest card', () => {
+    // The chart stretches to fill the price row, so its aspect sets its
+    // rendered height at any card width. At the old 260x96 the SVG ran
+    // 241px tall against a 128px price column on a wide desktop and
+    // dangled far below the dots block. The price column is two 58px
+    // entry blocks plus a 12px gap (128px); the spark block is the
+    // 18px percent line plus a 4px gap plus the SVG. At the widest the
+    // spark ever gets, 652px under the 1760px container cap, the SVG
+    // must stay short enough that the whole block fits that band.
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(SIGNALS[3]);
+    const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
+    const svg = Spark.svg(pts, 'pos');
+    const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+    assert.ok(box, 'viewBox present');
+    const w = Number(box[1]), h = Number(box[2]);
+    const svgH = Math.round(652 * h / w);
+    assert.ok(svgH <= 120, 'worst-case SVG height stays inside the band, got ' + svgH + 'px');
+    assert.ok(18 + 4 + svgH <= 128 + 15, 'percent + chart fits the 128px price column');
 });
 
 test('spark: render shows the signed story percent, green for the AMZN win', () => {
@@ -1040,7 +1077,7 @@ test('spark: open tail repaints on the quote tick, percent follows the spot', ()
 
 test('spark: CSS rules, desktop beside the prices, stacked on phones', () => {
     assert.match(cssSrc, /\.sig-price-row \{\s*display: flex;\s*gap: 1rem;\s*align-items: stretch;\s*\}/);
-    assert.match(cssSrc, /\.sig-spark \{\s*flex: 0 0 240px;/);
+    assert.match(cssSrc, /\.sig-spark \{\s*flex: 1 1 auto;/);
     assert.match(cssSrc, /\.sig-spark:empty \{ display: none; \}/);
     assert.match(cssSrc, /\.sig-spark-pct\.pos \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-spark-pct\.neg \{ color: #f87171; \}/);
@@ -1171,7 +1208,7 @@ test('desktop dots: one column, dots beside the prices, stats full width', () =>
     assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
     // Desktop grid lifts the dots to row 2, column 2, beside the prices,
     // with the divider the timeline column used to carry.
-    assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+    assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) 300px;/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-detail-head \{ grid-column: 1 \/ -1; grid-row: 1; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-price-row \{ grid-column: 1; grid-row: 2; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-stat-grid \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
@@ -1182,6 +1219,41 @@ test('desktop dots: one column, dots beside the prices, stats full width', () =>
     const mediaAt = cssSrc.lastIndexOf('@media', colAt);
     assert.match(cssSrc.slice(mediaAt, colAt), /max-width: 768px/, 'flex column fires at phone widths only');
     assert.doesNotMatch(cssSrc, /\.sig-detail-col \{\s*order: -1;/);
+});
+
+test('spark: chart flexes to fill the price row, prices hug the left', () => {
+    // The price column used to grow and leave a dead gap between the
+    // prices and the chart; the chart was a fixed 240px sliver at the
+    // far right. Now the prices take only their content width and the
+    // chart stretches from them to the dots, so the line spans the
+    // whole middle of the card at any viewport width.
+    assert.match(cssSrc, /\.sig-price-col \{\s*flex: 0 0 auto;/);
+    assert.match(cssSrc, /\.sig-spark \{\s*flex: 1 1 auto;/);
+    // The chart still stacks full-width under the prices on phones.
+    assert.match(cssSrc, /\.sig-spark \{ flex-basis: auto; \}/);
+});
+
+test('desktop dots: fixed 300px column, detail wraps inside it', async () => {
+    // The dots column was auto-sized, so a long detail line ("STOP ·
+    // $385.59 · Nov 18, 10:00 AM · -1.91% vs entry") made the whole
+    // column three times wider than a short one ("TP1 · not hit yet")
+    // and shoved the prices and the chart around. The column is fixed
+    // now; the detail wraps inside it and keeps a two-line height so
+    // a short detail cannot shrink the box either.
+    assert.match(cssSrc, /grid-template-columns: minmax\(0, 1fr\) 300px;/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-progress-dots \{\s*align-self: center;/);
+    assert.match(cssSrc, /\.sig-progress-detail \{\s*margin-top: 0\.9rem;\s*line-height: 1\.4;\s*min-height: 2\.8em;/);
+    // Fresh contexts: earlier dots tests tap the shared cards, which
+    // moves their detail lines.
+    const freshClosed = await renderWith(closedFirst);
+    const freshOpen = await renderWith(SIGNALS);
+    // The two fixture details really do differ in length, so the fixed
+    // column is doing work, not stating the obvious.
+    const stop = freshClosed.track.querySelector('[data-signal-id="meta-stop-1"]');
+    const open = freshOpen.track.querySelector('.sig-card.active');
+    const stopDetail = stop.querySelector('[data-prog-detail-line]').innerHTML;
+    const openDetail = open.querySelector('[data-prog-detail-line]').innerHTML;
+    assert.ok(stopDetail.length > openDetail.length * 2, 'STOP detail much longer than TP1 detail');
 });
 
 test('desktop dots: dots render beside the prices with correct states', async () => {
@@ -1201,7 +1273,7 @@ test('desktop dots: dots render beside the prices with correct states', async ()
     for (let i = 0; i < 3; i++) assert.ok(!lossDots[i].classList.contains('done'));
     assert.ok(lossDots[3].classList.contains('done') && lossDots[3].classList.contains('sig-prog-stop'));
     assert.match(loss.querySelector('[data-prog-detail-line]').innerHTML,
-        /STOP · \$579\.64 · Nov 25, 11:40 AM · <span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+        /STOP · \$579\.64 · Nov 25, 11:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
     // Tapping a dot still swaps the detail line (shared handler).
     dispatchClick(freshOpen.doc, lossDots[0]);
     assert.equal(loss.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
@@ -1220,6 +1292,11 @@ function autofitHeights(ctx, { cardH, panelH, rowH }) {
     if (row) row.offsetHeight = rowH;
     return { card, panel };
 }
+
+test('activity rows: status pill and time share one line, time right of the pill', () => {
+    assert.match(cssSrc, /\.sig-activity-side \{[^}]*flex-direction: row;/s, 'side is a row, not a column');
+    assert.match(cssSrc, /\.sig-activity-side \{[^}]*align-items: center;/s, 'pill and time vertically centered');
+});
 
 test('auto-fit: taller card adds rows from the fetched 9', async () => {
     const ctx = await renderWith(SIGNALS);
@@ -1306,3 +1383,4 @@ test('auto-fit: fewer than 5 signals renders what exists, no spread crash', asyn
     assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 3, 'no rows to add');
     assert.ok(ctx.list.classList.contains('sig-activity-spread'), 'spreads what it has');
 });
+

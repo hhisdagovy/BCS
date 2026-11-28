@@ -16,6 +16,7 @@ import {
   tableBodyHTML,
   maxAbsActivity,
   fillPct,
+  bucketTop,
   buySellCell,
   paginateRows,
   pageRangeText,
@@ -437,21 +438,99 @@ test('fill CSS: compact header on phones, edge marker and sign colors present', 
 });
 
 test('buy/sell cell renders the bar and the lean, never a fake number', () => {
-  const buy = buySellCell({ dark_buy_pct: 62.4 });
+  const buy = buySellCell({ dark_buy_pct: 62.4 }, { bar: true });
   assert.match(buy, /62% buy/);
   assert.match(buy, /dp-buysell-bar/);
   assert.match(buy, /width:62\.4%/);
   assert.match(buy, /dp-up/);
-  const sell = buySellCell({ dark_buy_pct: 41.0 });
+  const sell = buySellCell({ dark_buy_pct: 41.0 }, { bar: true });
   assert.match(sell, /41% sell/);
   assert.match(sell, /dp-down/);
-  const even = buySellCell({ dark_buy_pct: 50 });
+  const even = buySellCell({ dark_buy_pct: 50 }, { bar: true });
   assert.match(even, /50% even/);
   assert.doesNotMatch(even, /dp-up|dp-down/);
   assert.match(buySellCell({}), /dp-missing/);
   assert.match(buySellCell({ dark_buy_pct: null }), /dp-missing/);
   assert.match(buySellCell({ dark_buy_pct: 'n/a' }), /dp-missing/);
-  assert.match(buySellCell({ dark_buy_pct: 140 }), /100% buy/);
+  assert.match(buySellCell({ dark_buy_pct: 140 }, { bar: true }), /100% buy/);
+});
+
+test('buy/sell cell without the bar keeps the percentage and its color', () => {
+  const buy = buySellCell({ dark_buy_pct: 65.2 });
+  assert.match(buy, /65% buy/);
+  assert.match(buy, /dp-up/);
+  assert.doesNotMatch(buy, /dp-buysell-bar/);
+  const sell = buySellCell({ dark_buy_pct: 48.1 });
+  assert.match(sell, /48% sell/);
+  assert.match(sell, /dp-down/);
+  assert.doesNotMatch(sell, /dp-buysell-bar/);
+});
+
+test('monitor rows drop the buy/sell bar, the full page keeps it', () => {
+  const entries = [
+    { symbol: 'QQQ', data: { dark_pool_activity_pct: 54.36, dark_buy_pct: 48.1, price: 650.99 } },
+    { symbol: 'AVGO', data: { dark_pool_activity_pct: 22.25, dark_buy_pct: 65.2, price: 312.34 } },
+  ];
+  const monitor = tableBodyHTML(entries, { fill: true, buySell: true });
+  assert.doesNotMatch(monitor, /dp-buysell-bar/);
+  assert.match(monitor, /48% sell/);
+  assert.match(monitor, /65% buy/);
+  const page = tableBodyHTML(entries, { buySell: true, buySellBar: true });
+  assert.match(page, /dp-buysell-bar/);
+  assert.match(page, /48% sell/);
+  assert.match(page, /65% buy/);
+});
+
+test('bucket top 10: bluechip passes through, caps rank by activity', () => {
+  const entries = [
+    { symbol: 'KVUE', data: { bucket: 'large', dark_pool_activity_pct: 297.13 } },
+    { symbol: 'NTNX', data: { bucket: 'mid', dark_pool_activity_pct: 409.1 } },
+    { symbol: 'URBN', data: { bucket: 'small', dark_pool_activity_pct: 622.94 } },
+    { symbol: 'HPQ', data: { bucket: 'large', dark_pool_activity_pct: 293.05 } },
+    { symbol: 'QQQ', data: { dark_pool_activity_pct: 54.36 } },
+    { symbol: 'LXP', data: { bucket: 'small', dark_pool_activity_pct: null } },
+  ];
+  assert.deepEqual(
+    bucketTop(entries, 'bluechip', 3).map((e) => e.symbol),
+    ['URBN', 'NTNX', 'KVUE'],
+    'bluechip keeps every entry, highest activity first',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'large', 10).map((e) => e.symbol),
+    ['KVUE', 'HPQ'],
+    'large keeps only its bucket',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'mid', 10).map((e) => e.symbol),
+    ['NTNX'],
+    'mid keeps only its bucket',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'small', 10).map((e) => e.symbol),
+    ['URBN', 'LXP'],
+    'small keeps its bucket, null activity sinks last',
+  );
+});
+
+test('monitor bucket selector is wired: four segments, sweep fetched lazily', () => {
+  const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+  const seg = html.match(/<div class="dp-bucket-seg"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(seg, 'bucket segment present in dashboard.html');
+  for (const b of ['bluechip', 'large', 'mid', 'small']) {
+    assert.match(seg[1], new RegExp('data-bucket="' + b + '"'), b + ' segment present');
+  }
+  assert.match(seg[1], /data-bucket="bluechip"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-bucket="bluechip"/);
+  assert.match(seg[1], /class="dp-bucket-btn is-active"[^>]*data-bucket="bluechip"/);
+  const section = readFileSync(
+    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
+  );
+  assert.match(section, /bucketTop\(source, state\.bucket, TOP_N\)/);
+  assert.match(section, /fetch\(FLASK_BASE \+ '\/api\/darkpool\/sweep'/);
+  assert.match(section, /state\.sweepEntries/);
+  const css = readFileSync(
+    new URL('../assets/css/pages/dark-pool.css', import.meta.url), 'utf8',
+  );
+  assert.match(css, /\.dp-bucket-btn\.is-active \{\s*background: var\(--primary-gold\);/);
 });
 
 test('buy/sell colors resolve on the dashboard without .dp-wrap scope', () => {
@@ -512,6 +591,6 @@ test('sweep table headers match the shared row cell order', () => {
     'symbol', 'dark_pool_activity_pct', 'dark_buy_pct', 'price', 'change_pct',
     'change_abs', 'sparkline', 'dark_shares',
   ]);
-  assert.match(appSrc, /tableBodyHTML\(info\.rows, \{ buySell: true \}\)/);
+  assert.match(appSrc, /tableBodyHTML\(info\.rows, \{ buySell: true, buySellBar: true \}\)/);
   assert.match(appSrc, /if \(Number\.isFinite\(Number\(entry\.data\.dark_buy_pct\)\)\) return;/);
 });

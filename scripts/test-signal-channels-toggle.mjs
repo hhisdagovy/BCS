@@ -1,0 +1,61 @@
+/* Signal Channels view: no toggle. Mobile is always the rows view,
+ * desktop is always the cards view, and the mode follows the 768px
+ * breakpoint (flipping on resize). The old Grid/Card toggle button is
+ * gone, with its label/icon swap logic and its CSS. The View Guide
+ * button stays, with its gold focus ring.
+ */
+import assert from 'node:assert';
+import fs from 'node:fs';
+import test from 'node:test';
+
+const jsSrc = fs.readFileSync(new URL('../assets/js/signal-channels.js', import.meta.url), 'utf8');
+const cssSrc = fs.readFileSync(new URL('../assets/css/signal-channels.css', import.meta.url), 'utf8');
+const dashCss = fs.readFileSync(new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8');
+const htmlSrc = fs.readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+
+test('channels view: no toggle button, mode follows the 768px breakpoint', () => {
+    assert.doesNotMatch(htmlSrc, /sc2-grid-toggle/, 'no toggle button in the header');
+    assert.doesNotMatch(cssSrc, /sc2-grid-toggle/, 'no dead toggle CSS left');
+    assert.doesNotMatch(jsSrc, /gridBtn|sc2-grid-toggle/, 'no toggle wiring left in the channels script');
+    assert.match(jsSrc, /matchMedia\('\(max-width: 768px\)'\)/, 'mode follows the 768px breakpoint');
+    assert.match(jsSrc, /classList\.toggle\('sc2-grid-mode', mobile\)/, 'mode applies the grid class on mobile');
+    assert.match(jsSrc, /addEventListener\('change', applyChannelMode\)/, 'mode flips on resize');
+});
+
+test('channels view: View Guide stays with its gold focus ring', () => {
+    assert.match(htmlSrc, /id="sc2-guide-btn"/, 'View Guide button still in the header');
+    assert.match(cssSrc, /\.sc2-header-actions \.signals-link:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/, 'gold focus ring on View Guide, no browser blue');
+});
+
+test('channels rows: row weather is state + R on one line, no subtexts', () => {
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*display: grid;/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*grid-template-columns: auto auto;/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather-label \{ display: none; \}/);
+    assert.match(cssSrc, /\.sc2-weather-row \[data-weather-rank\] \{ display: none; \}/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather-sample,\s*\.sc2-weather-row \.sc2-weather-streak \{ display: none; \}/);
+});
+
+test('channels rows: no stock prices, rank left, chevron right', () => {
+    assert.doesNotMatch(htmlSrc, /class="sc-quote loading" data-quote/, 'no quote block left in the static rows');
+    assert.match(jsSrc, /insertAdjacentHTML\('afterbegin', '<span class=/, 'rank element injected at the start of each row');
+    assert.match(jsSrc, /data-row-rank>—/, 'rank element carries the data-row-rank hook');
+    assert.match(jsSrc, /querySelector\('\[data-row-rank\]'\)/, 'paintWeather updates the row rank');
+    assert.match(cssSrc, /\.sc2-row-rank \{[^}]*width: 1\.75rem;/);
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc2-weather-row \{ order: 2; \}/);
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc-chevron \{ order: 3; \}/);
+});
+
+test('channels cards: weather only, no bottom half', () => {
+    assert.doesNotMatch(jsSrc, /sc2-quote-block/, 'no quote block in the card face');
+    assert.doesNotMatch(jsSrc, /sc2-sparkline/, 'no sparkline in the card face');
+    assert.doesNotMatch(jsSrc, /sc2-sentiment/, 'no sentiment line in the card face');
+    assert.doesNotMatch(jsSrc, /loadSparklines|renderSparkline|TWELVE_DATA_API|sc2OnQuotesUpdate/, 'no sparkline machinery or quote hook left');
+    assert.match(cssSrc, /\.sc2-card-face \.sc2-weather \{ border: 0; padding-bottom: 0; \}/, 'no dangling divider under the card weather');
+    assert.doesNotMatch(cssSrc, /sc2-quote-block|sc2-sparkline|sc2-sentiment/, 'no dead bottom-half CSS left');
+});
+
+test('channels rows: mobile rows size to content, no carousel basis', () => {
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row \{[^}]*flex: 0 0 auto;/, 'grid-mode rows ignore the carousel flex basis');
+    assert.match(dashCss, /\.stock-info \.name\s+\{[^}]*text-overflow: ellipsis;/, 'long names truncate instead of wrapping on phones');
+    assert.match(dashCss, /\.sc-chevron\.bcs-icon \{ width: 16px; height: 16px; \}/, 'row chevron renders at its own size, not 32px');
+});

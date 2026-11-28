@@ -226,17 +226,27 @@ check('dashboard auth gate intact', dashboardHead.includes("document.documentEle
 // The preview card moved into the dmc-panel system; it is the panel class, not
 // the original card-* class, that proves the preview is still on the dashboard.
 check('dashboard has sector rotation preview card', dashboardHtml.includes('sector-flow-panel'));
-check('dashboard preview renders story, groups, and quiet line',
+check('dashboard preview is a strip: story and scale only, no groups',
     dashboardHtml.includes('id="sfp-story"')
-    && dashboardHtml.includes('id="sfp-inflow"') && dashboardHtml.includes('id="sfp-outflow"')
-    && dashboardHtml.includes('id="sfp-quiet"') && dashboardHtml.includes('id="sfp-fresh"'));
+    && dashboardHtml.includes('id="sfp-tip"')
+    && !dashboardHtml.includes('id="sfp-inflow"') && !dashboardHtml.includes('id="sfp-outflow"')
+    && !dashboardHtml.includes('id="sfp-quiet"') && !dashboardHtml.includes('id="sfp-fresh"'));
 check('dashboard preview links to sector-flow', dashboardHtml.includes('href="sector-flow"'));
 
 check('dashboard preview renders the dot scale',
     dashboardHtml.includes('id="sfp-scale"') && dashboardHtml.includes('id="sfp-scale-dots"')
     && dashboardHtml.includes('id="sfp-scale-min"') && dashboardHtml.includes('id="sfp-scale-max"'));
 check('dashboard scale is described in text as well as color',
-    dashboardHtml.includes('id="sfp-scale-desc"') && dashboardHtml.includes('role="img"'));
+    dashboardHtml.includes('id="sfp-scale-desc"') && dashboardHtml.includes('role="group"'));
+check('dashboard has no Unusual Activity preview panel',
+    !dashboardHtml.includes('unusual-preview') && !dashboardHtml.includes('id="uap-'));
+check('economic and sentiment cards moved up into the pulse area',
+    dashboardHtml.indexOf('card-econ') < dashboardHtml.indexOf('<!-- Bento Grid -->')
+    && dashboardHtml.indexOf('card-fg') < dashboardHtml.indexOf('<!-- Bento Grid -->')
+    && dashboardHtml.indexOf('sector-flow-panel') < dashboardHtml.indexOf('<!-- Bento Grid -->'));
+check('sentiment badge keeps its live signal as a CSS dot, not a 32px mark',
+    dashboardHtml.includes('class="fg-live-dot"')
+    && !dashboardHtml.includes('live.svg'));
 
 const dashboardApp = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
 check('dashboard preview fails to honest empty state', dashboardApp.includes("fail('Not available yet.')"));
@@ -246,6 +256,10 @@ check('dashboard preview does not import page modules of another page',
     !/from\s+'[^']*sector-flow-[^']*'/.test(dashboardApp));
 check('dashboard preview builds its own rotation model', dashboardApp.includes('function buildPreviewRotation('));
 check('dashboard preview renders its own rotation card', dashboardApp.includes('function renderPreviewRotation('));
+check('dashboard preview dots are buttons with tooltip data',
+    dashboardApp.includes("createElement('button')") && dashboardApp.includes("setAttribute('data-sector'")
+    && dashboardApp.includes('function attachSfpTooltip(') && dashboardApp.includes("getElementById('sfp-tip')"));
+check('dashboard has no Unusual Activity preview loader', !dashboardApp.includes('loadUnusualActivityPreview'));
 check('dashboard preview caps its snapshot query', /PREVIEW_ROW_CAP\s*=\s*\d+/.test(dashboardApp));
 check('dashboard preview no longer builds the tape',
     !dashboardApp.includes('buildPreviewTape') && !dashboardApp.includes('renderPreviewTape'));
@@ -265,6 +279,17 @@ check('preview scale gradient has a neutral midpoint', dashboardCss.includes('--
 check('preview scale dots live in their own track', dashboardCss.includes('.sfp-scale-track'));
 check('preview scale never uses overflow hidden',
     !/\.sfp-scale[^{]*\{[^}]*overflow[^:]*:\s*hidden/.test(dashboardCss));
+check('preview tooltip has its own CSS', dashboardCss.includes('.sfp-tip'));
+check('sentiment badge dot is sized in CSS',
+    dashboardCss.includes('.fg-zone-badge .fg-live-dot {')
+    && dashboardCss.includes('width: 10px;'));
+check('moved cards stack in DOM order on phones, not bento order',
+    dashboardCss.includes('.dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }'));
+check('pulse area is chart plus rail plus sector strip',
+    dashboardCss.includes('.pulse-panel { grid-column: 1; grid-row: 1 / span 2;')
+    && dashboardCss.includes('.dmc-panels .card-econ { grid-column: 2; grid-row: 1;')
+    && dashboardCss.includes('.dmc-panels .card-fg { grid-column: 2; grid-row: 2;')
+    && dashboardCss.includes('.sector-flow-panel { grid-column: 1 / -1; grid-row: 3;'));
 check('preview rotation replaces the tape styles',
     dashboardCss.includes('.sfp-rotation') && !dashboardCss.includes('.sfp-tape'));
 
@@ -406,18 +431,16 @@ check('preview model of empty data has null extremes',
         && renderIds['sfp-scale-dots'].children.some((d) => d.style.left === '56.7%'));
     check('mirror labels the scale from the rows',
         renderTxt('sfp-scale-min') === '-68 outflow' && renderTxt('sfp-scale-max') === '+57 inflow');
-    check('mirror groups inflow strongest first',
-        renderIds['sfp-inflow-rows'].children.length === 4
-        && renderIds['sfp-inflow-rows'].children[0].children[0].textContent === 'Communication Services'
-        && renderIds['sfp-inflow-rows'].children[0].children[1].textContent === '+57');
-    check('mirror groups outflow strongest first',
-        renderIds['sfp-outflow-rows'].children.length === 4
-        && renderIds['sfp-outflow-rows'].children[0].children[0].textContent === 'Utilities'
-        && renderIds['sfp-outflow-rows'].children[0].children[1].textContent === '-68');
-    check('mirror lists the quiet sectors',
-        renderTxt('sfp-quiet') === 'Quiet today: Real Estate +8, Industrials +8, Materials -7.');
-    check('mirror freshness line reads stale for Sep 11',
-        renderTxt('sfp-fresh') === 'Last updated Sep 11. Live data publishes during market hours.');
+    check('mirror plots dots as buttons with sector data',
+        renderIds['sfp-scale-dots'].children.every((d) => d.tagName === 'button')
+        && renderIds['sfp-scale-dots'].children.some((d) => d.attributes['data-sector'] === 'Communication Services'
+            && d.attributes['data-heat'] === '57' && d.attributes['data-tone'] === 'pos'
+            && d.style.left === '90.7%')
+        && renderIds['sfp-scale-dots'].children.some((d) => d.attributes['data-sector'] === 'Utilities'
+            && d.attributes['data-heat'] === '-68' && d.attributes['data-tone'] === 'neg'
+            && d.style.left === '1.4%'));
+    check('mirror names each dot for screen readers',
+        renderIds['sfp-scale-dots'].children.some((d) => d.attributes['aria-label'] === 'Communication Services: +57, Inflow'));
     check('mirror shows the card', renderIds['sfp-rotation'].hidden === false);
 }
 

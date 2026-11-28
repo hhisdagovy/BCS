@@ -480,7 +480,7 @@
     function progDetailHtml(detail) {
         var html = escapeHtml(detail.base);
         if (detail.pct) {
-            html += ' · <span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span>';
+            html += '<span class="sig-prog-pct-line"><span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span></span>';
         }
         return html;
     }
@@ -671,7 +671,14 @@
 
     var SPARK_MAX_DAYS = 45;    // contract windows longer than this degrade to no spark
     var SPARK_MAX_POINTS = 64;  // downsampled path length
-    var SPARK_W = 260, SPARK_H = 96;
+    var SPARK_W = 260, SPARK_H = 48;
+    /* The aspect sets the rendered height at any card width: the chart
+     * stretches to fill the price row, so a tall viewBox towers over
+     * the entry/exit prices on a wide desktop (at 96 the SVG ran 241px
+     * tall against a 128px price column and dangled far below the dots
+     * block). At 48 the worst case, the 1760px container cap, renders
+     * 120px tall, so the whole spark block (percent + chart) sits inside
+     * the same band as the prices and the dots. */
     var _sparkLoading = {};     // signal id -> in-flight load
     var _sparkCache = {};       // signal id -> { bars, loadedAt, closed }
     var _sparkReady = {};       // signal id -> { s, bars, win }
@@ -1209,7 +1216,7 @@
     function buildMergedFoot(index, total) {
         if (!total) return '';
         return '<div class="sig-merged-foot">' +
-            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History <img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
+            '<a href="signal-history" class="sig-merged-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>' +
             '<span class="sig-merged-count">' + (index + 1) + ' of ' + total + '</span>' +
         '</div>';
     }

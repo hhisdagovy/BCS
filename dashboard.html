@@ -66,6 +66,12 @@
             </div>
             <a class="ddp-view-all" href="dark-pool.html">View all →</a>
         </div>
+        <div class="dp-bucket-seg" role="group" aria-label="Market cap bucket">
+            <button type="button" class="dp-bucket-btn is-active" data-bucket="bluechip" aria-pressed="true">Blue Chip</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="large" aria-pressed="false">Large Cap</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="mid" aria-pressed="false">Mid Cap</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="small" aria-pressed="false">Small Cap</button>
+        </div>
         <hr class="dmc-panel-divider">
         <div class="dp-loading" id="ddp-loading">Loading unusual activity data.</div>
         <div class="dp-error-card" id="ddp-error" hidden>
@@ -159,7 +165,7 @@
                         </div>
                         <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
                     </div>
-                    <a href="signal-history" class="sig-activity-link">View All Signals &amp; History <img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+                    <a href="signal-history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
                 </aside>
                 <div class="sig-carousel-footer" hidden>
                     <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
@@ -184,7 +190,118 @@
                     <div id="tv-spy-chart"></div>
                 </div>
 
-                <!-- Panel 2: Sector Rotation Flow -->
+                    <!-- Key Economic Indicators -->
+                <div class="bento-card card-econ">
+                    <div class="econ-header">
+                        <div class="econ-header-left">
+                            <span class="bento-card-title section-title-premium" style="margin:0;">ECONOMIC DASHBOARD</span>
+                        </div>
+                        <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
+                    </div>
+
+                    <div class="econ-stat-grid">
+                        <!-- CPI -->
+                        <div class="econ-stat" id="econ-card-cpi">
+                            <div class="econ-stat-top">
+                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/receipt.svg" width="24" height="24" alt="" aria-hidden="true"></span>
+                                <div class="econ-stat-label">CPI (Y/Y)</div>
+                            </div>
+                            <div class="econ-stat-trend" id="econ-cpi-trend"></div>
+                            <div class="econ-stat-value-row">
+                                <span class="econ-stat-value loading" id="econ-cpi-value">0.0%</span>
+                            </div>
+                            <div class="econ-stat-date" id="econ-cpi-date">Loading…</div>
+                        </div>
+
+                        <!-- Core CPI -->
+                        <div class="econ-stat" id="econ-card-core">
+                            <div class="econ-stat-top">
+                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/food.svg" width="24" height="24" alt="" aria-hidden="true"></span>
+                                <div class="econ-stat-label">Core CPI (Y/Y)</div>
+                            </div>
+                            <div class="econ-stat-trend" id="econ-core-trend"></div>
+                            <div class="econ-stat-value-row">
+                                <span class="econ-stat-value loading" id="econ-core-value">0.0%</span>
+                            </div>
+                            <div class="econ-stat-date" id="econ-core-date">Loading…</div>
+                        </div>
+
+                        <!-- PPI -->
+                        <div class="econ-stat" id="econ-card-ppi">
+                            <div class="econ-stat-top">
+                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/industry.svg" width="24" height="24" alt="" aria-hidden="true"></span>
+                                <div class="econ-stat-label">PPI (Y/Y)</div>
+                            </div>
+                            <div class="econ-stat-trend" id="econ-ppi-trend"></div>
+                            <div class="econ-stat-value-row">
+                                <span class="econ-stat-value loading" id="econ-ppi-value">0.0%</span>
+                            </div>
+                            <div class="econ-stat-date" id="econ-ppi-date">Loading…</div>
+                        </div>
+
+                        <!-- Fed Funds Rate (static) -->
+                        <div class="econ-stat" id="econ-card-fed">
+                            <div class="econ-stat-top">
+                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/landmark.svg" width="24" height="24" alt="" aria-hidden="true"></span>
+                                <div class="econ-stat-label">Fed Funds Rate</div>
+                            </div>
+                            <div class="econ-stat-trend">
+                                <span class="econ-s-badge fomc-s-badge">FOMC</span>
+                            </div>
+                            <div class="econ-stat-value-row">
+                                <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
+                            </div>
+                            <div class="econ-stat-date" id="econ-fed-date">Current midpoint</div>
+                        </div>
+                    </div>
+
+                    <p class="econ-source"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CPI &amp; PPI: BLS Public API &nbsp;·&nbsp; Fed Rate: FOMC (8×/yr)</p>
+                </div>
+
+                <!-- Fear & Greed Gauge -->
+                <div class="bento-card card-fg">
+                    <div class="fg-card-top">
+                        <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
+                        <div id="fg-zone-badge" class="fg-zone-badge">
+                            <span class="fg-live-dot" aria-hidden="true"></span>
+                            <span id="fg-class">Loading…</span>
+                        </div>
+                    </div>
+                    <div id="fg-delta" class="fg-delta"></div>
+
+                    <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
+                    <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                        <filter id="needleGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="165">
+                            <feGaussianBlur stdDeviation="2" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        </defs>
+                        <!-- Background track -->
+                        <path d="M 50 130 A 100 100 0 0 1 250 130" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" stroke-linecap="round"/>
+                        <!-- Zone arcs -->
+                        <path d="M 50 130 A 100 100 0 0 1 69.1 71.2"   fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 69.1 71.2 A 100 100 0 0 1 119.1 34.9" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 119.1 34.9 A 100 100 0 0 1 180.9 34.9" fill="none" stroke="#c9b037" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 180.9 34.9 A 100 100 0 0 1 230.9 71.2" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 230.9 71.2 A 100 100 0 0 1 250 130"   fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <!-- Scale labels -->
+                        <text x="38"  y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">0</text>
+                        <text x="262" y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">100</text>
+                        <text x="150" y="17"  text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">50</text>
+                        <!-- Needle (rotated via SVG transform attr in fear-greed.js) -->
+                        <line id="fg-needle" x1="150" y1="130" x2="150" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)"/>
+                        <!-- Center hub -->
+                        <circle cx="150" cy="130" r="7" fill="#0a0e1a" stroke="rgba(201,176,55,0.5)" stroke-width="2"/>
+                        <circle cx="150" cy="130" r="3" fill="rgba(201,176,55,0.7)"/>
+                    </svg>
+
+                    <!-- Value display -->
+                    <div id="fg-value-num" class="fg-val-num">--</div>
+
+                    <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
+                </div>
+<!-- Panel 2: Sector Rotation Flow -->
                 <div class="dmc-panel sector-flow-panel">
                     <div class="dmc-panel-header">
                         <span class="section-title-premium">Sector Rotation</span>
@@ -195,8 +312,9 @@
                         <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
                         <div class="sfp-rotation" id="sfp-rotation" hidden>
                             <p class="sfp-story" id="sfp-story"></p>
-                            <div class="sfp-scale" id="sfp-scale" role="img" aria-label="Sector heat scale. Each dot is one sector.">
-                                <div class="sfp-scale-track" id="sfp-scale-dots" aria-hidden="true"></div>
+                            <div class="sfp-scale" id="sfp-scale" role="group" aria-label="Sector heat scale. Each dot is one sector.">
+                                <div class="sfp-scale-track" id="sfp-scale-dots"></div>
+                            <div class="sfp-tip" id="sfp-tip" role="status" hidden></div>
                                 <div class="sfp-scale-labels" aria-hidden="true">
                                     <span class="sfp-scale-label" id="sfp-scale-min"></span>
                                     <span class="sfp-scale-label">0 quiet</span>
@@ -204,41 +322,13 @@
                                 </div>
                                 <p class="sfp-visually-hidden" id="sfp-scale-desc">Each dot is one sector, placed by its heat score. Left is outflow, right is inflow.</p>
                             </div>
-                            <div class="sfp-group" id="sfp-inflow">
-                                <h3 class="sfp-group-title">Money flowing in</h3>
-                                <ul class="sfp-rows" id="sfp-inflow-rows"></ul>
-                            </div>
-                            <div class="sfp-group" id="sfp-outflow">
-                                <h3 class="sfp-group-title">Money flowing out</h3>
-                                <ul class="sfp-rows" id="sfp-outflow-rows"></ul>
-                            </div>
-                            <p class="sfp-quiet" id="sfp-quiet" hidden></p>
-                            <p class="sfp-fresh" id="sfp-fresh"></p>
                         </div>
                     </div>
                     <hr class="dmc-panel-divider">
                     <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
                 </div>
 
-                <!-- Panel 3: Unusual Activity preview -->
-                <section class="dmc-panel unusual-preview" aria-labelledby="uap-title">
-                    <div class="dmc-panel-header">
-                        <span class="section-title-premium" id="uap-title">Unusual Activity</span>
-                        <span class="uap-date" id="uap-date"></span>
-                    </div>
-                    <hr class="dmc-panel-divider">
-                    <p class="uap-caption">Top 3 by activity vs. 20-day average</p>
-                    <p class="uap-state" id="uap-state" role="status">Loading activity…</p>
-                    <table class="uap-table" id="uap-table" hidden aria-label="Top three symbols by Dark Pool Activity">
-                        <thead><tr><th scope="col">Symbol</th><th scope="col">Price</th><th scope="col" title="Dark Pool Activity">Activity</th></tr></thead>
-                        <tbody id="uap-rows"></tbody>
-                    </table>
-                    <p class="uap-note">Estimated from public trade prints.</p>
-                    <hr class="dmc-panel-divider">
-                    <a href="dark-pool" class="dmc-panel-footer">Open Unusual Activity →</a>
-                </section>
-
-            </div>
+                            </div>
         </div>
 
         <!-- Bento Grid -->
@@ -252,20 +342,8 @@
                     </div>
                     <div class="sc2-header-actions">
                         <button type="button" class="signals-link" id="sc2-guide-btn" data-ticker="SPY" aria-label="View Guide" title="View Guide"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button>
-                        <button type="button" class="sc2-grid-toggle" id="sc2-grid-toggle" aria-label="Grid View" title="Grid View"><img class="bcs-icon" src="/assets/icons/sectors.svg" width="24" height="24" alt="" aria-hidden="true"><span>Grid View</span></button>
                     </div>
                 </div>
-
-                <div class="sc2-weather-intro">
-                    <p><strong>Engine Weather Report</strong> <span>Best to worst by total closed R over 20 trading days.</span></p>
-                    <details class="sc2-weather-help">
-                        <summary>How rankings work</summary>
-                        <p>1R is the stock-price distance from the original entry to the original protective stop. Closed R is the direction-adjusted stock move at exit divided by that distance. The cards sum recorded closed R across the same 20 trading sessions. Open trades and test signals do not count. This measures the Algo's underlying-price result, not an option fill or your account return.</p>
-                        <p>Hot means positive total R. Cold means negative total R. Flat means zero. The streak names consecutive positive, negative, or flat closes within this window. Incomplete means required results are missing or invalid, so the engine stays unranked. A small sample is labeled. Equal totals share a rank.</p>
-                        <p>The order refreshes every 30 seconds while this page is visible. Sunday uses the latest trading session. Results can change when a trade closes, a record is corrected, or an old session leaves the window. Recent performance does not predict the next trade. Keep your own risk limits.</p>
-                    </details>
-                </div>
-                <p class="sc2-weather-status" id="sc2-weather-status" role="status" aria-live="polite">Loading engine results...</p>
 
                 <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
                 <div id="tgConnectRow" style="display:none;margin-bottom:0.85rem;"></div>
@@ -285,7 +363,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><img class="bcs-icon" src="/assets/icons/performance.svg" width="24" height="24" alt="" aria-hidden="true"></div>
                         <div class="stock-info"><span class="ticker">SPY</span> <span class="name">S&P 500 ETF Trust</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -303,7 +380,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><img class="bcs-icon" src="/assets/icons/bolt.svg" width="24" height="24" alt="" aria-hidden="true"></div>
                         <div class="stock-info"><span class="ticker">TSLA</span> <span class="name">Tesla, Inc.</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -321,7 +397,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>
                         <div class="stock-info"><span class="ticker">META</span> <span class="name">Meta Platforms</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -339,7 +414,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>
                         <div class="stock-info"><span class="ticker">AAPL</span> <span class="name">Apple Inc.</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -357,7 +431,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><img class="bcs-icon" src="/assets/icons/chip.svg" width="24" height="24" alt="" aria-hidden="true"></div>
                         <div class="stock-info"><span class="ticker">NVDA</span> <span class="name">NVIDIA Corporation</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -375,7 +448,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>
                         <div class="stock-info"><span class="ticker">AMZN</span> <span class="name">Amazon.com, Inc.</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -393,7 +465,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);color:#0176d3;"><i class="fab fa-salesforce"></i></div>
                         <div class="stock-info"><span class="ticker">CRM</span> <span class="name">Salesforce, Inc.</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -411,7 +482,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);color:#a78bfa;"><img class="bcs-icon" src="/assets/icons/trend-chart.svg" width="24" height="24" alt="" aria-hidden="true"></div>
                         <div class="stock-info"><span class="ticker">SPCX</span> <span class="name">S&P 500 ETF</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -429,7 +499,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);color:#00a4ef;"><i class="fab fa-microsoft"></i></div>
                         <div class="stock-info"><span class="ticker">MSFT</span> <span class="name">Microsoft Corporation</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -447,7 +516,6 @@
                     <div class="stock-row-main">
                         <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);color:#fbbc04;"><i class="fab fa-google"></i></div>
                         <div class="stock-info"><span class="ticker">GOOGL</span> <span class="name">Alphabet Inc.</span></div>
-                        <div class="sc-quote loading" data-quote><span class="sc-price">—</span><span class="sc-change">—</span></div>
                         <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
                     </div>
                     <div class="stock-row-detail"><div class="sc-detail-inner">
@@ -469,118 +537,7 @@
                 <div class="sc2-detail-slot" id="sc2-detail-slot"></div>
             </div>
 
-            <!-- Key Economic Indicators -->
-            <div class="bento-card card-econ">
-                <div class="econ-header">
-                    <div class="econ-header-left">
-                        <span class="bento-card-title section-title-premium" style="margin:0;">ECONOMIC DASHBOARD</span>
-                    </div>
-                    <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
-                </div>
-
-                <div class="econ-stat-grid">
-                    <!-- CPI -->
-                    <div class="econ-stat" id="econ-card-cpi">
-                        <div class="econ-stat-top">
-                            <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/receipt.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                            <div class="econ-stat-label">CPI (Y/Y)</div>
-                        </div>
-                        <div class="econ-stat-trend" id="econ-cpi-trend"></div>
-                        <div class="econ-stat-value-row">
-                            <span class="econ-stat-value loading" id="econ-cpi-value">0.0%</span>
-                        </div>
-                        <div class="econ-stat-date" id="econ-cpi-date">Loading…</div>
-                    </div>
-
-                    <!-- Core CPI -->
-                    <div class="econ-stat" id="econ-card-core">
-                        <div class="econ-stat-top">
-                            <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/food.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                            <div class="econ-stat-label">Core CPI (Y/Y)</div>
-                        </div>
-                        <div class="econ-stat-trend" id="econ-core-trend"></div>
-                        <div class="econ-stat-value-row">
-                            <span class="econ-stat-value loading" id="econ-core-value">0.0%</span>
-                        </div>
-                        <div class="econ-stat-date" id="econ-core-date">Loading…</div>
-                    </div>
-
-                    <!-- PPI -->
-                    <div class="econ-stat" id="econ-card-ppi">
-                        <div class="econ-stat-top">
-                            <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/industry.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                            <div class="econ-stat-label">PPI (Y/Y)</div>
-                        </div>
-                        <div class="econ-stat-trend" id="econ-ppi-trend"></div>
-                        <div class="econ-stat-value-row">
-                            <span class="econ-stat-value loading" id="econ-ppi-value">0.0%</span>
-                        </div>
-                        <div class="econ-stat-date" id="econ-ppi-date">Loading…</div>
-                    </div>
-
-                    <!-- Fed Funds Rate (static) -->
-                    <div class="econ-stat" id="econ-card-fed">
-                        <div class="econ-stat-top">
-                            <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/landmark.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                            <div class="econ-stat-label">Fed Funds Rate</div>
-                        </div>
-                        <div class="econ-stat-trend">
-                            <span class="econ-s-badge fomc-s-badge">FOMC</span>
-                        </div>
-                        <div class="econ-stat-value-row">
-                            <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
-                        </div>
-                        <div class="econ-stat-date" id="econ-fed-date">Current midpoint</div>
-                    </div>
-                </div>
-
-                <p class="econ-source"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CPI &amp; PPI: BLS Public API &nbsp;·&nbsp; Fed Rate: FOMC (8×/yr)</p>
-            </div>
-
-            <!-- Fear & Greed Gauge -->
-            <div class="bento-card card-fg">
-                <div class="fg-card-top">
-                    <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
-                    <div id="fg-zone-badge" class="fg-zone-badge">
-                        <img class="bcs-icon" src="/assets/icons/live.svg" width="24" height="24" alt="" aria-hidden="true">
-                        <span id="fg-class">Loading…</span>
-                    </div>
-                </div>
-                <div id="fg-delta" class="fg-delta"></div>
-
-                <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
-                <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                    <filter id="needleGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="165">
-                        <feGaussianBlur stdDeviation="2" result="blur"/>
-                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                    </defs>
-                    <!-- Background track -->
-                    <path d="M 50 130 A 100 100 0 0 1 250 130" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" stroke-linecap="round"/>
-                    <!-- Zone arcs -->
-                    <path d="M 50 130 A 100 100 0 0 1 69.1 71.2"   fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                    <path d="M 69.1 71.2 A 100 100 0 0 1 119.1 34.9" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                    <path d="M 119.1 34.9 A 100 100 0 0 1 180.9 34.9" fill="none" stroke="#c9b037" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                    <path d="M 180.9 34.9 A 100 100 0 0 1 230.9 71.2" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                    <path d="M 230.9 71.2 A 100 100 0 0 1 250 130"   fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                    <!-- Scale labels -->
-                    <text x="38"  y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">0</text>
-                    <text x="262" y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">100</text>
-                    <text x="150" y="17"  text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">50</text>
-                    <!-- Needle (rotated via SVG transform attr in fear-greed.js) -->
-                    <line id="fg-needle" x1="150" y1="130" x2="150" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)"/>
-                    <!-- Center hub -->
-                    <circle cx="150" cy="130" r="7" fill="#0a0e1a" stroke="rgba(201,176,55,0.5)" stroke-width="2"/>
-                    <circle cx="150" cy="130" r="3" fill="rgba(201,176,55,0.7)"/>
-                </svg>
-
-                <!-- Value display -->
-                <div id="fg-value-num" class="fg-val-num">--</div>
-
-                <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
-            </div>
-
+            
         </div>
     </div>
 

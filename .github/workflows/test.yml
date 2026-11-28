@@ -197,6 +197,10 @@ jobs:
         run: |
           node --test scripts/test-dashboard-signal-section.mjs
 
+      - name: Test signal channels view toggle
+        run: |
+          node --test scripts/test-signal-channels-toggle.mjs
+
       - name: Test live engines site representation
         run: |
           node --test scripts/test-live-engines-lists.mjs

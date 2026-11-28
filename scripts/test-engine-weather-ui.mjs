@@ -52,7 +52,7 @@ try {
     await page.clock.install();
     await page.goto('http://127.0.0.1:' + server.address().port);
     const panel = page.locator('.sc2-panel');
-    await page.locator('#sc2-weather-status').filter({ hasText: '5 live engines' }).waitFor();
+    await panel.locator('[data-ticker="NVDA"] .sc2-card-face [data-weather-r]').filter({ hasText: '+5.00R' }).waitFor();
     check(await panel.locator('.sc2-carousel-track > .stock-row').evaluateAll(rows => rows.map(row => row.dataset.ticker)), ['NVDA', 'AAPL', 'SPY', 'META', 'AMZN', 'TSLA', 'CRM', 'SPCX', 'MSFT', 'GOOGL']);
     check(await panel.locator('[data-ticker="NVDA"] .sc2-card-face [data-weather-r]').innerText(), '+5.00R');
     check(await panel.locator('[data-ticker="SPY"] .sc2-card-face [data-weather-r]').innerText(), '0.00R');
@@ -87,33 +87,40 @@ try {
     check(await page.evaluate(() => document.activeElement.closest('.stock-row')?.dataset.ticker), 'META');
     check(await panel.locator('.sc2-detail-slot .sc-trade.expanded').innerText(), tradeBefore);
     check(await panel.locator('.sc2-detail-slot .sc-trade-head').getAttribute('aria-expanded'), 'true');
-    await panel.locator('.sc2-grid-toggle').click();
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.waitForFunction(() => document.querySelector('.card-stocks').classList.contains('sc2-grid-mode'));
     check(await panel.locator('[data-ticker="META"] .stock-row-main [data-weather-r]').innerText(), '+7.00R');
-    await panel.locator('.sc2-grid-toggle').click();
-    await panel.locator('.sc2-weather-help summary').click();
-    check(await panel.locator('.sc2-weather-help').getAttribute('open'), '');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.waitForFunction(() => !document.querySelector('.card-stocks').classList.contains('sc2-grid-mode'));
     failure = true;
     await page.clock.runFor(30001);
-    await page.locator('#sc2-weather-status').filter({ hasText: 'Update delayed' }).waitFor();
+    await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-r]').filter({ hasText: '+7.00R' }).waitFor();
     check(await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-r]').innerText(), '+7.00R');
     failure = false;
     await page.clock.runFor(30001);
-    await page.locator('#sc2-weather-status').filter({ hasText: 'Updated' }).waitFor();
+    await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-r]').filter({ hasText: '+7.00R' }).waitFor();
     check(requests >= 4, true);
     for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 1000 });
         await panel.scrollIntoViewIfNeeded();
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 10);
-        const bounds = await panel.locator('.sc2-card-face').first().boundingBox();
-        check(bounds.width >= 140, true);
+        if (width === 390) {
+            /* Mobile is the rows view, so the card face is hidden; the row
+             * is the visible surface to measure. */
+            const rowBox = await panel.locator('.stock-row-main').first().boundingBox();
+            check(rowBox.width >= 140, true);
+        } else {
+            const bounds = await panel.locator('.sc2-card-face').first().boundingBox();
+            check(bounds.width >= 140, true);
+        }
         await panel.screenshot({ path: '/tmp/engine-weather-' + width + '.png' });
     }
     check(errors, []);
     const firstFailure = await browser.newPage();
     await firstFailure.route('https://**/*', route => route.fulfill({ status: 503, body: '{}' }));
     await firstFailure.goto('http://127.0.0.1:' + server.address().port);
-    await firstFailure.locator('#sc2-weather-status').filter({ hasText: 'Engine results are unavailable' }).waitFor();
+    await firstFailure.locator('[data-ticker="SPY"] .sc2-card-face [data-weather-r]').filter({ hasText: 'N/A' }).waitFor();
     check(await firstFailure.locator('[data-ticker="SPY"] .sc2-card-face [data-weather-r]').innerText(), 'N/A');
     console.log(assertions + ' Engine Weather browser assertions passed (deterministic fixtures).');
 } finally {
