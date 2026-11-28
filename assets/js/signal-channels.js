@@ -107,9 +107,11 @@ import { TWELVE_DATA_API } from './config.js';
         }
         var rankedCount = report.engines.filter(function (engine) { return Number.isInteger(engine.rank); }).length;
         var status = panel.querySelector('#sc2-weather-status');
-        status.textContent = report.window_start + ' to ' + report.window_end + ' / ' + rankedCount + ' of ' + report.engines.length +
-            ' live engines ranked / Updated ' + formatWeatherTime(report.as_of) + ' / Refreshes every 30 seconds';
-        if (!rankedCount) status.textContent += ' / Waiting for complete recorded results';
+        if (status) {
+            status.textContent = report.window_start + ' to ' + report.window_end + ' / ' + rankedCount + ' of ' + report.engines.length +
+                ' live engines ranked / Updated ' + formatWeatherTime(report.as_of) + ' / Refreshes every 30 seconds';
+            if (!rankedCount) status.textContent += ' / Waiting for complete recorded results';
+        }
         lastWeatherReport = report;
     }
 
@@ -125,13 +127,13 @@ import { TWELVE_DATA_API } from './config.js';
         } catch (_) {
             var status = panel.querySelector('#sc2-weather-status');
             if (lastWeatherReport) {
-                status.textContent = 'Update delayed. Showing the report from ' +
+                if (status) status.textContent = 'Update delayed. Showing the report from ' +
                     lastWeatherReport.window_end + ', fetched at ' + formatWeatherTime(lastWeatherReport.as_of) + '. Retrying every 30 seconds.';
             } else {
                 panel.querySelectorAll('.stock-row[data-ticker]').forEach(function (row) {
                     paintWeather(row, { status: 'unavailable', closed_count: 0 });
                 });
-                status.textContent = 'Engine results are unavailable. Rankings will appear when recorded results can be loaded. Retrying every 30 seconds.';
+                if (status) status.textContent = 'Engine results are unavailable. Rankings will appear when recorded results can be loaded. Retrying every 30 seconds.';
             }
         } finally {
             clearTimeout(timeout);

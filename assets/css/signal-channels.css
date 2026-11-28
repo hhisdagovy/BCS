@@ -515,14 +515,6 @@
 }
 
 /* Engine results are separate from the stock quote and price sparkline. */
-.sc2-weather-intro { margin-bottom: 0.5rem; }
-.sc2-weather-intro > p { margin: 0 0 0.35rem; font-size: 0.75rem; line-height: 1.5; }
-.sc2-weather-intro strong { color: var(--light-text); margin-right: 0.5rem; }
-.sc2-weather-intro span, .sc2-weather-status { color: var(--gray-text); }
-.sc2-weather-help { font-size: 0.72rem; line-height: 1.6; color: var(--gray-text); }
-.sc2-weather-help summary { cursor: pointer; color: var(--primary-gold); min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
-.sc2-weather-help p { max-width: 75ch; margin: 0.35rem 0 0.75rem; }
-.sc2-weather-status { font-size: 0.67rem; line-height: 1.5; margin: 0 0 0.5rem; }
 .sc2-weather { display: flex; flex-direction: column; gap: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; }
 .sc2-weather-heading { display: flex; justify-content: space-between; gap: 0.3rem; color: var(--gray-text); font-size: 0.65rem; }
 .sc2-weather-state { font-weight: 500; }
@@ -540,4 +532,4 @@
 .card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
 .card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }
 .sc2-quote-label { color: var(--gray-text); font-size: 0.6rem; }
-.sc2-card-face:focus-visible, .sc2-weather-help summary:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
+.sc2-card-face:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
