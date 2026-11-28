@@ -9,7 +9,6 @@
             isStaffUser,
             isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
-        import { runReplay, normalizeSignals, MEASURED_ASSUMPTIONS } from '/assets/js/bcs-replay.mjs';
 
         const STOCK_STYLES = {
             SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },
@@ -53,12 +52,6 @@
         let _statsDataset = [];
         let _statsPeriod  = 'ALL';
 
-        /* Position-sizing panel: its own closed-signal pull, because the table
-           query is paginated/filtered and the stats query omits the contract
-           columns the replay needs (strike, expiration, premium, closed_at). */
-        let _pnlTrades   = [];
-        let _pnlAccount  = 10000;
-        let _pnlDebounce = null;
 
         function normalizeContractType(value) {
             const normalized = String(value || '').trim().toLowerCase();
@@ -1508,12 +1501,10 @@
                     wireFilters();
                     wireStatsPeriod();
                     wireRowExpansion();
-                    wirePnlControls();
                     if (_isAdmin) wireEditModal();
                     fetchPage(true);
                     fetchSignalHeatmap();
                     fetchStatsDataset();
-                    fetchPnlDataset();
                     return;
                 }
 
@@ -1564,203 +1555,13 @@
                 wireFilters();
                 wireStatsPeriod();
                 wireRowExpansion();
-                wirePnlControls();
                 fetchPage(true);
                 fetchSignalHeatmap();
                 fetchStatsDataset();
-                fetchPnlDataset();
             } catch (e) {
                 document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('[BCS History] init error', e);
             }
-        }
-
-        /* ==========================================================
-           POSITION SIZING — modeled replay at the member's account size.
-           Same engine and measured assumptions as the public track record.
-           ========================================================== */
-        const PNL_COLUMNS = 'stock, contract_type, strike, expiration, premium, price, '
-            + 'tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp';
-        const PNL_PAGE = 1000;
-
-        const pnlEl = id => document.getElementById(id);
-        const pnlMoney = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString();
-
-        async function fetchPnlDataset() {
-            const card = pnlEl('hist-pnl-card');
-            if (!card) return;
-
-            if (_demoMode) {
-                _pnlTrades = normalizeSignals(
-                    (window.BCS_DEMO?.SIGNALS || []).filter(r => r.status === 'Closed' && r.exit_reason)
-                );
-                renderPnl();
-                return;
-            }
-
-            try {
-                if (!_supabase) return;
-                const rows = [];
-                for (let from = 0; ; from += PNL_PAGE) {
-                    let q = _supabase
-                        .from('bcs_signals')
-                        .select(PNL_COLUMNS)
-                        .eq('status', 'Closed')
-                        .not('exit_reason', 'is', null)
-                        .order('closed_at', { ascending: true, nullsFirst: false })
-                        .range(from, from + PNL_PAGE - 1);
-                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
-
-                    const { data, error } = await q;
-                    if (error) throw error;
-                    rows.push(...(data || []));
-                    if (!data || data.length < PNL_PAGE) break;
-                }
-                _pnlTrades = normalizeSignals(rows.filter(r => String(r.exit_reason || '').trim()));
-            } catch (err) {
-                console.error('[BCS PnL]', err);
-                _pnlTrades = [];
-            }
-            renderPnl();
-        }
-
-        /* Period label comes from the data, never a literal — closed-signal
-           coverage starts when close-tracking went live, not at signup. */
-        function pnlPeriodLabel(trades) {
-            const fmt = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-            let lo = Infinity, hi = -Infinity;
-            for (const t of trades) {
-                const a = Date.parse(String(t.entry_at || '').replace(' ', 'T'));
-                const b = Date.parse(String(t.closed_at || '').replace(' ', 'T'));
-                if (Number.isFinite(a)) lo = Math.min(lo, a);
-                if (Number.isFinite(b)) hi = Math.max(hi, b);
-            }
-            if (!Number.isFinite(lo) || !Number.isFinite(hi)) return '—';
-            const a = fmt(lo), b = fmt(hi);
-            if (a === b) return a;
-            /* Same year: drop the repeat so the stat cell stays on one line. */
-            const [aMon, aYr] = a.split(' ');
-            return aYr === b.split(' ')[1] ? aMon + ' – ' + b : a + ' – ' + b;
-        }
-
-        /* Amount readout and the slider's gold fill are one concern: the fill
-           is a CSS gradient stop driven by --hpn-pct, so it has to move with
-           the value whether the change came from the slider or the custom box. */
-        function setPnlAmount() {
-            const amt = pnlEl('hpnAmount');
-            if (amt) amt.textContent = pnlMoney(_pnlAccount);
-            const range = pnlEl('hpnAccount');
-            if (!range) return;
-            const max = Number(range.max) || 1;
-            const pct = Math.max(0, Math.min(100, (_pnlAccount / max) * 100));
-            range.style.setProperty('--hpn-pct', pct.toFixed(2) + '%');
-        }
-
-        function renderPnl() {
-            if (!pnlEl('hist-pnl-card')) return;
-            setPnlAmount();
-
-            const blank = () => {
-                ['hpnEnding', 'hpnDelta', 'hpnTrades', 'hpnPeak', 'hpnDrawdown', 'hpnRange']
-                    .forEach(id => { const e = pnlEl(id); if (e) e.textContent = '—'; });
-            };
-            if (!_pnlTrades.length) {
-                blank();
-                const n = pnlEl('hpnNote');
-                if (n) n.textContent = 'No closed signals on file for your channels yet.';
-                return;
-            }
-
-            const result = runReplay(_pnlTrades, {
-                ...MEASURED_ASSUMPTIONS,
-                startingAccount: Math.max(1, _pnlAccount),
-                contractPricing: true,
-                timeDecay: true,
-            });
-            const s = result.summary;
-            const delta = s.endingEquity - s.startingEquity;
-
-            /* Nothing was affordable: the replay floor (>= $1) would otherwise
-               print a "$1 ending balance" for a $0 account. Show no figures. */
-            if (!s.accepted) {
-                blank();
-                pnlEl('hpnTrades').textContent = '0 of ' + _pnlTrades.length.toLocaleString();
-                pnlEl('hpnRange').textContent = pnlPeriodLabel(_pnlTrades);
-                const n0 = pnlEl('hpnNote');
-                if (n0) {
-                    n0.textContent = 'At this account size no signal was affordable at 10% risk per trade, so nothing was taken.';
-                }
-                return;
-            }
-
-            pnlEl('hpnEnding').textContent = pnlMoney(s.endingEquity);
-            const dEl = pnlEl('hpnDelta');
-            dEl.textContent = (delta >= 0 ? '+' : '−') + '$'
-                + Math.abs(Math.round(delta)).toLocaleString()
-                + '  (' + (s.totalReturn >= 0 ? '+' : '−')
-                + Math.abs(s.totalReturn * 100).toFixed(1) + '%)';
-            dEl.classList.toggle('is-up', delta >= 0);
-            dEl.classList.toggle('is-down', delta < 0);
-
-            pnlEl('hpnTrades').textContent = s.accepted.toLocaleString()
-                + (s.blocked ? ' of ' + (s.accepted + s.blocked).toLocaleString() : '');
-            pnlEl('hpnPeak').textContent = pnlMoney(s.peakEquity);
-            pnlEl('hpnDrawdown').textContent = '−' + Math.abs(s.maxDrawdown * 100).toFixed(1) + '%';
-            pnlEl('hpnRange').textContent = pnlPeriodLabel(_pnlTrades);
-
-            const note = pnlEl('hpnNote');
-            if (!note) return;
-            if (s.blocked) {
-                note.textContent = s.blocked.toLocaleString() + ' signal'
-                    + (s.blocked === 1 ? ' was' : 's were')
-                    + ' skipped: either unaffordable at 10% risk or over the exposure cap at that moment.';
-            } else {
-                note.textContent = 'Every closed signal in your channels was affordable at this size.';
-            }
-        }
-
-        function schedulePnlRender() {
-            clearTimeout(_pnlDebounce);
-            _pnlDebounce = setTimeout(renderPnl, 90);
-        }
-
-        function wirePnlControls() {
-            const range = pnlEl('hpnAccount');
-            const customBtn = pnlEl('hpnCustomBtn');
-            const custom = pnlEl('hpnCustom');
-            const customInput = pnlEl('hpnCustomInput');
-            const customClear = pnlEl('hpnCustomClear');
-            if (!range) return;
-
-            range.addEventListener('input', () => {
-                _pnlAccount = Number(range.value) || 0;
-                setPnlAmount();
-                schedulePnlRender();
-            });
-
-            customBtn?.addEventListener('click', () => {
-                const open = custom.hidden;
-                custom.hidden = !open;
-                customBtn.setAttribute('aria-expanded', String(open));
-                if (open) customInput?.focus();
-            });
-
-            customInput?.addEventListener('input', () => {
-                const v = Number(customInput.value);
-                if (!Number.isFinite(v) || v <= 100000) return;
-                _pnlAccount = v;
-                setPnlAmount();
-                schedulePnlRender();
-            });
-
-            customClear?.addEventListener('click', () => {
-                custom.hidden = true;
-                customBtn?.setAttribute('aria-expanded', 'false');
-                if (customInput) customInput.value = '';
-                _pnlAccount = Number(range.value) || 0;
-                setPnlAmount();
-                schedulePnlRender();
-            });
         }
 
         initSignalHistory();
