@@ -1,0 +1,57 @@
+// Signal history: the Position Sizing / modeled-return section is gone.
+// Hamza 2026-11-28: remove the potential return section (account-size slider,
+// modeled ending balance, replay stat strip, skipped note, modeled-outcome
+// disclaimer). The whole feature goes in lockstep: markup, its CSS, and the
+// JS feed (fetch + render + slider wiring + the bcs-replay import in this
+// page). bcs-replay.mjs itself STAYS: the public track record still uses it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const html = fs.readFileSync(path.join(root, 'signal-history.html'), 'utf8');
+const appJs = fs.readFileSync(path.join(root, 'assets/js/pages/signal-history-app.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'assets/css/pages/signal-history.css'), 'utf8');
+
+test('history page has no modeled-return section', () => {
+    for (const s of [
+        'hist-pnl-card', 'hpn-', 'Modeled ending balance', 'modeled outcome',
+        'Signals replayed', 'Peak balance', 'Deepest drawdown', 'Period covered',
+        'Over $100k? Enter an amount', 'hpnAccount', 'hpnEnding',
+    ]) {
+        assert.ok(!html.includes(s), 'signal-history.html still has ' + s);
+    }
+    for (const s of [
+        'hist-pnl-card', 'hpn', 'runReplay', 'normalizeSignals',
+        'MEASURED_ASSUMPTIONS', 'Pnl', 'pnlEl', 'pnlMoney', '_pnl',
+    ]) {
+        assert.ok(!appJs.includes(s), 'signal-history-app.js still has ' + s);
+    }
+    for (const s of ['hist-pnl-card', 'hpn']) {
+        assert.ok(!css.includes(s), 'signal-history.css still has ' + s);
+    }
+});
+
+test('history page has no archive subtitle', () => {
+    // Hamza 2026-11-28: remove "Complete archive of every signal sent to
+    // your channels." The subtitle element and its CSS go together.
+    assert.ok(!html.includes('Complete archive of every signal'), 'subtitle text still in the page');
+    assert.ok(!html.includes('sh-page-sub'), 'subtitle element still in the page');
+    assert.ok(!css.includes('sh-page-sub'), 'subtitle rule still in the stylesheet');
+    assert.ok(html.includes('sh-page-title'), 'page title still in the page');
+});
+
+test('keeps: the rest of the history page and the shared replay engine', () => {
+    // The page around the removed section still stands.
+    assert.ok(html.includes('hist-filters'), 'filters card still in the page');
+    assert.ok(html.includes('hist-hm-body'), 'activity wheel still in the page');
+    assert.ok(appJs.includes('fetchStatsDataset'), 'stats dataset still fetched');
+    assert.ok(appJs.includes('wireFilters'), 'filters still wired');
+    assert.ok(appJs.includes('fetchSignalHeatmap'), 'activity wheel still fetched');
+    // The engine lives on for the public track record.
+    assert.ok(fs.existsSync(path.join(root, 'assets/js/bcs-replay.mjs')), 'bcs-replay.mjs still exists');
+    const trackJs = fs.readFileSync(path.join(root, 'assets/js/pages/track-record-app.js'), 'utf8');
+    assert.ok(trackJs.includes('bcs-replay'), 'track record still uses the replay engine');
+});

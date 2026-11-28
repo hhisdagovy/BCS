@@ -128,6 +128,7 @@
             /* ── The Play chart (history: illustrated chart, live chart on demand) ── */
             + '.sig-play{margin:0 0 1.25rem;padding:1rem 1.1rem;background:rgba(255,255,255,0.03);'
             +   'border:1px solid rgba(255,255,255,0.08);border-radius:12px;}'
++ '.sig-play [data-play-chart]{width:calc(100% + 2.2rem);margin-left:-1.1rem;}'
             + '.sig-play-col{min-width:0;}'
             + '.sig-play-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.3rem;}'
             + '.sig-play-head h4{margin:0;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;'
@@ -149,18 +150,10 @@
             + '.sig-play-outcome.win{color:#4ade80;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);}'
             + '.sig-play-outcome.loss{color:#f87171;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);}'
             + '.sig-play-outcome.open{color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);}'
-            + '.sig-play-chart-toggle{display:inline-flex;align-items:center;gap:0.45rem;margin:0 0 1.25rem;'
-            +   'font-size:0.72rem;font-weight:700;letter-spacing:0.03em;color:#c9b037;'
-            +   'background:rgba(201,176,55,0.07);border:1px solid rgba(201,176,55,0.3);'
-            +   'padding:0.45rem 0.95rem;border-radius:9px;cursor:pointer;'
-            +   'transition:background 0.2s,color 0.2s;}'
-            + '.sig-play-chart-toggle:hover{background:rgba(201,176,55,0.15);color:#e2c94a;}'
-            + '.sig-play-chart-toggle + .sig-play-chart-toggle{margin-left:0.5rem;}'
-            + '.sig-play-chart{margin:0 0 1.25rem;}'
-            + '.sig-play-chart[hidden]{display:none;}'
             + '.sig-play-chart-empty{padding:1rem;color:rgba(255,255,255,0.5);font-size:0.78rem;}'
             + '@media (max-width:720px){'
             +   '.sig-play{padding:0.85rem;}'
++   '.sig-play [data-play-chart]{width:calc(100% + 1.7rem);margin-left:-0.85rem;}'
             + '}'
             + '';
         var s = document.createElement('style');
@@ -505,78 +498,6 @@
         });
     }
 
-    function buildReplayToggle(s, opts) {
-        /* History view only, never in demo mode (demo signals are fabricated). */
-        if (!opts || !opts.playBreakdownFirst || opts.demoMode) return '';
-        function num(v) { return (v == null || v === '') ? '' : String(v); }
-        return '<button type="button" class="sig-play-chart-toggle" data-sig-replay-toggle'
-            + ' data-stock="' + escapeHtml(String(s.stock || '')) + '"'
-            + ' data-direction="' + escapeHtml(String(s.contractType || '')) + '"'
-            + ' data-timestamp="' + escapeHtml(String(s.timestamp || '')) + '"'
-            + ' data-play-entry="' + num(s.playEntry) + '"'
-            + ' data-play-tp1="' + num(s.playTp1) + '"'
-            + ' data-play-tp2="' + num(s.playTp2) + '"'
-            + ' data-play-tp3="' + num(s.playTp3) + '"'
-            + ' data-play-stop="' + num(s.playStop) + '"'
-            + ' aria-expanded="false">'
-            + '<i class="fas fa-play"></i><span>Replay the day</span></button>'
-            + '<div class="sig-play-chart" data-sig-replay hidden></div>';
-    }
-
-    function wireReplayToggle(container) {
-        if (!container || typeof container.querySelectorAll !== 'function') return;
-        container.querySelectorAll('[data-sig-replay-toggle]').forEach(function (btn) {
-            if (btn.dataset.wired === '1') return;
-            btn.dataset.wired = '1';
-            btn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                var wrap = btn.parentNode.querySelector('[data-sig-replay]');
-                if (!wrap) return;
-                var isHidden = wrap.hasAttribute('hidden');
-                var label = btn.querySelector('span');
-                function numAttr(name) {
-                    var v = btn.getAttribute(name);
-                    if (v == null || v === '') return null;
-                    var n = parseFloat(v);
-                    return isNaN(n) ? null : n;
-                }
-                if (isHidden) {
-                    if (!wrap.dataset.loaded) {
-                        var hasPlay = numAttr('data-play-entry') != null
-                            && numAttr('data-play-tp1') != null
-                            && numAttr('data-play-stop') != null;
-                        if (typeof window.BCSReplay === 'object'
-                                && typeof window.BCSReplay.mount === 'function') {
-                            window.BCSReplay.mount(wrap, {
-                                stock: btn.getAttribute('data-stock'),
-                                direction: btn.getAttribute('data-direction'),
-                                timestamp: btn.getAttribute('data-timestamp'),
-                                play: hasPlay ? {
-                                    entry: numAttr('data-play-entry'),
-                                    tp1:   numAttr('data-play-tp1'),
-                                    tp2:   numAttr('data-play-tp2'),
-                                    tp3:   numAttr('data-play-tp3'),
-                                    stop:  numAttr('data-play-stop')
-                                } : null
-                            });
-                        } else {
-                            wrap.innerHTML = '<div class="sig-play-chart-empty">'
-                                + 'Replay unavailable.</div>';
-                        }
-                        wrap.dataset.loaded = '1';
-                    }
-                    wrap.removeAttribute('hidden');
-                    btn.setAttribute('aria-expanded', 'true');
-                    if (label) label.textContent = 'Hide replay';
-                } else {
-                    wrap.setAttribute('hidden', '');
-                    btn.setAttribute('aria-expanded', 'false');
-                    if (label) label.textContent = 'Replay the day';
-                }
-            });
-        });
-    }
-
     function buildTrackButton(s, rawSignal) {
         var params = new URLSearchParams();
         if (rawSignal && rawSignal.id) params.set('from_signal', rawSignal.id);
@@ -598,7 +519,6 @@
             wireTooltips(containerEl);
             wirePlayChart(containerEl);
             wirePlayChartToggle(containerEl);
-            wireReplayToggle(containerEl);
         });
         // Inject track-button style once
         if (!document.querySelector('style[data-source="sig-track-btn"]')) {
@@ -623,7 +543,7 @@
          * small link. Everything lives in one column wrapper so the 2-col
          * grid never stretches an empty cell. Everywhere else: chart first. */
         var topBlock = playFirst
-            ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + buildReplayToggle(s, opts) + '</div>'
+            ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + '</div>'
             : tvChart;
         var details = buildStatsGrid(s) + buildTimeline(s);
         return '<div class="sig-detail' + (playFirst ? ' sig-detail-history' : '') + '">'

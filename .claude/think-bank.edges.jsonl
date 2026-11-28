@@ -1164,3 +1164,5 @@
 {"from": "same-line-means-centers-not-tops", "to": "align-self-center-is-layout-dependent", "rel": "supports"}
 {"from": "moved-cards-carry-their-old-grid-order", "to": "row-reorder-is-flex-order-not-dom-moves", "rel": "supports"}
 {"from": "a-mark-cannot-shrink-into-a-pill", "to": "icon-size-needs-absolute-px-floor", "rel": "supports"}
+{"from": "measure-the-rendered-content-not-the-container", "to": "worktree-local-preview-real-data", "rel": "supports"}
+{"from": "delete-whole-lines-not-statements", "to": "remove-refs-in-lockstep", "rel": "supports"}

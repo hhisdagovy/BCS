@@ -36,7 +36,7 @@ const EXPECTED_REMAINING = {
     'assets/js/backend-signals.js': [],
     'assets/js/market-pulse.js': [],
     'assets/js/signal-channels.js': ['amazon', 'apple', 'google', 'meta', 'microsoft', 'salesforce'],
-    'assets/js/signal-detail.js': ['play'],
+    'assets/js/signal-detail.js': [],
     'assets/js/nav-component.js': [],
     'assets/js/nav-markup.mjs': [],
 };

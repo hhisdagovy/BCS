@@ -21,7 +21,6 @@
     <!-- Slim Page Header -->
     <div class="sh-page-header">
         <h1 class="sh-page-title">Signal History</h1>
-        <p class="sh-page-sub">Complete archive of every signal sent to your channels.</p>
     </div>
 
     <!-- Main Content -->
@@ -102,69 +101,6 @@
             </div>
 
         </div>
-        </div>
-
-        <!-- Position Sizing — modeled portfolio replay at the member's own
-             account size. Same engine as the public track record
-             (/assets/js/bcs-replay.mjs), measured ranges, one extra query. -->
-        <div class="hist-pnl-card" id="hist-pnl-card">
-            <!-- Top band: control reads down the left edge, result down the
-                 right, both edge-aligned so the first read is size then money. -->
-            <div class="hpn-top">
-                <div class="hpn-control">
-                    <label class="hpn-ctl-label" for="hpnAccount">Account size</label>
-                    <div class="hpn-amount" id="hpnAmount">$10,000</div>
-                    <div class="hpn-slider">
-                        <input type="range" id="hpnAccount" class="hpn-range"
-                               min="0" max="100000" step="500" value="10000"
-                               aria-label="Model account size">
-                        <div class="hpn-range-ends"><span>$0</span><span>$100k</span></div>
-                    </div>
-                    <button type="button" class="hpn-custom-btn" id="hpnCustomBtn" aria-expanded="false">Over $100k? Enter an amount</button>
-                    <div class="hpn-custom" id="hpnCustom" hidden>
-                        <label class="hpn-ctl-label" for="hpnCustomInput">Custom amount</label>
-                        <div class="hpn-custom-row">
-                            <span class="hpn-custom-prefix">$</span>
-                            <input type="number" id="hpnCustomInput" class="hpn-custom-input"
-                                   min="100001" step="1000" placeholder="150000" aria-label="Custom account size over $100,000">
-                        </div>
-                        <button type="button" class="hpn-custom-clear" id="hpnCustomClear">Back to slider</button>
-                    </div>
-                </div>
-
-                <div class="hpn-result">
-                    <div class="hpn-hero-label">Modeled ending balance</div>
-                    <div class="hpn-hero-val" id="hpnEnding">—</div>
-                    <div class="hpn-hero-delta" id="hpnDelta">—</div>
-                </div>
-            </div>
-
-            <!-- Full-width stat strip, same hairline grid as .hsh-kpis above. -->
-            <div class="hpn-strip">
-                <div class="hpn-cell">
-                    <div class="hpn-cell-val" id="hpnTrades">—</div>
-                    <div class="hpn-cell-label">Signals replayed</div>
-                </div>
-                <div class="hpn-cell">
-                    <div class="hpn-cell-val" id="hpnPeak">—</div>
-                    <div class="hpn-cell-label">Peak balance</div>
-                </div>
-                <div class="hpn-cell">
-                    <div class="hpn-cell-val" id="hpnDrawdown">—</div>
-                    <div class="hpn-cell-label">Deepest drawdown</div>
-                </div>
-                <div class="hpn-cell">
-                    <div class="hpn-cell-val" id="hpnRange">—</div>
-                    <div class="hpn-cell-label">Period covered</div>
-                </div>
-            </div>
-
-            <p class="hpn-note" id="hpnNote"></p>
-
-            <p class="hpn-fence">
-                <i class="fas fa-shield-halved"></i>
-                This is a modeled outcome, not a record of real trades and not a projection. It replays closed signals against measured contract-return ranges at a fixed 10% risk per trade, and ignores fees, taxes, slippage, and fills. Your own results will differ. <a href="disclaimer">Risk Disclaimer</a>.
-            </p>
         </div>
 
         <!-- Filters -->
