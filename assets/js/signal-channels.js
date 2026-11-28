@@ -268,7 +268,6 @@
             }
         });
 
-        var gridBtn = panel.querySelector('.sc2-grid-toggle');
         var guideBtn = panel.querySelector('#sc2-guide-btn');
         if (guideBtn) {
             guideBtn.addEventListener('click', function () {
@@ -277,25 +276,30 @@
                 }
             });
         }
-        if (gridBtn) {
-            gridBtn.addEventListener('click', function () {
-                var on = panel.classList.toggle('sc2-grid-mode');
-                gridBtn.classList.toggle('is-active', on);
-                gridBtn.innerHTML = on
-                    ? '<img class="bcs-icon" src="/assets/icons/layers.svg" width="24" height="24" alt="" aria-hidden="true"><span>Card View</span>'
-                    : '<img class="bcs-icon" src="/assets/icons/sectors.svg" width="24" height="24" alt="" aria-hidden="true"><span>Grid View</span>';
-                if (on) {
-                    restoreDetailsToRows(panel);
-                    panel.querySelectorAll('.stock-row').forEach(function (r) {
-                        r.classList.remove('sc2-selected', 'expanded');
-                    });
-                    var slot = panel.querySelector('.sc2-detail-slot');
-                    if (slot) slot.innerHTML = '';
-                } else if (first) {
-                    selectChannel(panel.querySelector('.sc2-selected') || first, panel);
-                }
-            });
-        }
+
+        /* No toggle: mobile is always the rows view, desktop is always the
+         * cards view. The mode follows the 768px breakpoint and flips on
+         * resize, with the same selection and detail transitions the old
+         * toggle used. */
+        var applyChannelMode = function () {
+            var mobile = window.matchMedia('(max-width: 768px)').matches;
+            if (mobile === panel.classList.contains('sc2-grid-mode')) return;
+            panel.classList.toggle('sc2-grid-mode', mobile);
+            if (mobile) {
+                restoreDetailsToRows(panel);
+                panel.querySelectorAll('.stock-row').forEach(function (r) {
+                    r.classList.remove('sc2-selected', 'expanded');
+                });
+                var slot = panel.querySelector('.sc2-detail-slot');
+                if (slot) slot.innerHTML = '';
+            } else if (first) {
+                selectChannel(panel.querySelector('.sc2-selected') || first, panel);
+            }
+        };
+        applyChannelMode();
+        var channelMq = window.matchMedia('(max-width: 768px)');
+        if (channelMq.addEventListener) channelMq.addEventListener('change', applyChannelMode);
+        else if (channelMq.addListener) channelMq.addListener(applyChannelMode);
 
     }
 

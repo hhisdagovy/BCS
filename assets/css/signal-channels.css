@@ -105,36 +105,12 @@
     background: rgba(245, 158, 11, 0.1);
 }
 
-.sc2-grid-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    color: rgba(255, 255, 255, 0.62);
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    cursor: pointer;
-    transition: background 0.18s, border-color 0.18s, color 0.18s;
-    flex-shrink: 0;
-}
-
-.sc2-grid-toggle:hover,
-.sc2-grid-toggle.is-active {
-    border-color: rgba(201, 176, 55, 0.38);
-    background: rgba(201, 176, 55, 0.1);
-    color: var(--primary-gold);
-}
-
-.sc2-header-actions .signals-link:focus-visible,
-.sc2-header-actions .sc2-grid-toggle:focus-visible {
+.sc2-header-actions .signals-link:focus-visible {
     outline: 2px solid var(--primary-gold);
     outline-offset: 2px;
 }
+
+
 
 @media (max-width: 520px) {
     .sc2-header {
@@ -146,8 +122,7 @@
 
     .sc2-header-actions { margin-left: auto; gap: 0.35rem; }
 
-    .sc2-header-actions .signals-link,
-    .sc2-header-actions .sc2-grid-toggle {
+    .sc2-header-actions .signals-link {
         width: 2rem;
         min-width: 2rem;
         padding: 0;
@@ -155,11 +130,9 @@
         text-align: center;
     }
 
-    .sc2-header-actions .signals-link i,
-    .sc2-header-actions .sc2-grid-toggle i { margin: 0; }
+    .sc2-header-actions .signals-link i { margin: 0; }
 
-    .sc2-header-actions .signals-link span,
-    .sc2-header-actions .sc2-grid-toggle span { display: none; }
+    .sc2-header-actions .signals-link span { display: none; }
 }
 
 .card-stocks.sc2-panel .earnings-row {

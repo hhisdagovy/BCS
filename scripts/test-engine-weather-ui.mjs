@@ -87,9 +87,11 @@ try {
     check(await page.evaluate(() => document.activeElement.closest('.stock-row')?.dataset.ticker), 'META');
     check(await panel.locator('.sc2-detail-slot .sc-trade.expanded').innerText(), tradeBefore);
     check(await panel.locator('.sc2-detail-slot .sc-trade-head').getAttribute('aria-expanded'), 'true');
-    await panel.locator('.sc2-grid-toggle').click();
+    await page.setViewportSize({ width: 390, height: 1000 });
+    await page.waitForFunction(() => document.querySelector('.card-stocks').classList.contains('sc2-grid-mode'));
     check(await panel.locator('[data-ticker="META"] .stock-row-main [data-weather-r]').innerText(), '+7.00R');
-    await panel.locator('.sc2-grid-toggle').click();
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.waitForFunction(() => !document.querySelector('.card-stocks').classList.contains('sc2-grid-mode'));
     failure = true;
     await page.clock.runFor(30001);
     await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-r]').filter({ hasText: '+7.00R' }).waitFor();
@@ -103,8 +105,15 @@ try {
         await panel.scrollIntoViewIfNeeded();
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 10);
-        const bounds = await panel.locator('.sc2-card-face').first().boundingBox();
-        check(bounds.width >= 140, true);
+        if (width === 390) {
+            /* Mobile is the rows view, so the card face is hidden; the row
+             * is the visible surface to measure. */
+            const rowBox = await panel.locator('.stock-row-main').first().boundingBox();
+            check(rowBox.width >= 140, true);
+        } else {
+            const bounds = await panel.locator('.sc2-card-face').first().boundingBox();
+            check(bounds.width >= 140, true);
+        }
         await panel.screenshot({ path: '/tmp/engine-weather-' + width + '.png' });
     }
     check(errors, []);

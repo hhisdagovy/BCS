@@ -1,14 +1,8 @@
-/* Signal Channels view toggle: the Grid/Card button must keep one size.
- *
- * The toggle used to swap between a FontAwesome grip glyph (Card View)
- * and a 32px BCS sectors image (Grid View). The glyph renders at the
- * button's 0.68rem font size, so clicking into Card View shrank the
- * button from ~45px to ~32px and narrowed it, and the two states did
- * not even use the same icon system. Both states now use a BCS image
- * at the same size, so the button never changes size, and the label
- * stays wrapped in a <span> so the phone icon-only rule keeps working
- * after a toggle. The focus ring is the brand gold, never the browser
- * blue.
+/* Signal Channels view: no toggle. Mobile is always the rows view,
+ * desktop is always the cards view, and the mode follows the 768px
+ * breakpoint (flipping on resize). The old Grid/Card toggle button is
+ * gone, with its label/icon swap logic and its CSS. The View Guide
+ * button stays, with its gold focus ring.
  */
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -19,24 +13,18 @@ const cssSrc = fs.readFileSync(new URL('../assets/css/signal-channels.css', impo
 const dashCss = fs.readFileSync(new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8');
 const htmlSrc = fs.readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
 
-test('channels toggle: both states use a BCS image icon, no FontAwesome', () => {
-    assert.doesNotMatch(jsSrc, /fa-grip-horizontal/, 'no FA grip glyph left in the channels script');
-    const on = jsSrc.match(/gridBtn\.innerHTML = on\s*\n\s*\? '([^']+)'/);
-    const off = jsSrc.match(/\n\s*: '([^']+)'/);
-    assert.ok(on, 'Card View branch found');
-    assert.ok(off, 'Grid View branch found');
-    assert.match(on[1], /<img class="bcs-icon" src="\/assets\/icons\/layers\.svg"/, 'Card View uses the layers mark');
-    assert.match(off[1], /<img class="bcs-icon" src="\/assets\/icons\/sectors\.svg"/, 'Grid View uses the sectors mark');
-    assert.match(on[1], /<span>Card View<\/span>/, 'Card View label wrapped in a span');
-    assert.match(off[1], /<span>Grid View<\/span>/, 'Grid View label wrapped in a span');
+test('channels view: no toggle button, mode follows the 768px breakpoint', () => {
+    assert.doesNotMatch(htmlSrc, /sc2-grid-toggle/, 'no toggle button in the header');
+    assert.doesNotMatch(cssSrc, /sc2-grid-toggle/, 'no dead toggle CSS left');
+    assert.doesNotMatch(jsSrc, /gridBtn|sc2-grid-toggle/, 'no toggle wiring left in the channels script');
+    assert.match(jsSrc, /matchMedia\('\(max-width: 768px\)'\)/, 'mode follows the 768px breakpoint');
+    assert.match(jsSrc, /classList\.toggle\('sc2-grid-mode', mobile\)/, 'mode applies the grid class on mobile');
+    assert.match(jsSrc, /addEventListener\('change', applyChannelMode\)/, 'mode flips on resize');
 });
 
-test('channels toggle: initial markup matches the Grid View branch', () => {
-    assert.match(htmlSrc, /class="sc2-grid-toggle"[^>]*><img class="bcs-icon" src="\/assets\/icons\/sectors\.svg"[^>]*><span>Grid View<\/span>/);
-});
-
-test('channels toggle: gold focus ring, no browser blue', () => {
-    assert.match(cssSrc, /\.sc2-grid-toggle:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/);
+test('channels view: View Guide stays with its gold focus ring', () => {
+    assert.match(htmlSrc, /id="sc2-guide-btn"/, 'View Guide button still in the header');
+    assert.match(cssSrc, /\.sc2-header-actions \.signals-link:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/, 'gold focus ring on View Guide, no browser blue');
 });
 
 test('channels rows: row weather is state + R on one line, no subtexts', () => {
