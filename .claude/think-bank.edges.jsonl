@@ -1141,3 +1141,5 @@
 {"from": "autofit-measure-parked-not-stretched", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
 {"from": "autofit-one-pass-no-loop", "to": "autofit-measure-parked-not-stretched", "rel": "supports"}
 {"from": "vm-shared-context-tap-coupling", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
+{"from": "screenshot-gap-was-flex-distribution-not-svg-geometry", "to": "vm-stub-delegation-fidelity", "rel": "supports"}
+{"from": "screenshot-gap-was-flex-distribution-not-svg-geometry", "to": "client-service-need-first", "rel": "supports"}
