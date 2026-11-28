@@ -4,6 +4,11 @@
 // bundle stay at six channels, and the nav stays at six because no signal
 // pages exist for the four yet. The four show with no trades until their
 // first live closes land; nothing here invents or backfills numbers.
+// (2026-11-28) The dashboard Signal Channels section now carries all twenty
+// engine symbols: the ten listed plus the ten shadow-only tickers, so the
+// AI scores have a card to sit on. The track record, the signal history,
+// the backend feed, and the site copy stay at the ten listed tickers; the
+// shadow rows show no live trades, only their AI call.
 // No network, no browser. Source assertions plus vm/import checks of the
 // pure modules.
 import test from 'node:test';
@@ -21,11 +26,28 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const ORIGINAL_SIX = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
 const NEW_FOUR = ['CRM', 'SPCX', 'MSFT', 'GOOGL'];
 const ALL_TEN = [...ORIGINAL_SIX, ...NEW_FOUR];
+const SHADOW_TEN = ['TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
+const ALL_TWENTY = [...ALL_TEN, ...SHADOW_TEN];
 const NAMES = {
     CRM: 'Salesforce, Inc.',
     SPCX: 'S&P 500 ETF',
     MSFT: 'Microsoft Corporation',
-    GOOGL: 'Alphabet Inc.'
+    GOOGL: 'Alphabet Inc.',
+    TSM: 'Taiwan Semiconductor',
+    BABA: 'Alibaba Group',
+    NFLX: 'Netflix, Inc.',
+    AMD: 'Advanced Micro Devices',
+    QQQ: 'Invesco QQQ Trust',
+    AVGO: 'Broadcom Inc.',
+    PLTR: 'Palantir Technologies',
+    COIN: 'Coinbase Global, Inc.',
+    JPM: 'JPMorgan Chase & Co.',
+    ORCL: 'Oracle Corporation'
+};
+const SHADOW_ICONS = {
+    TSM: 'chip.svg', BABA: 'cart.svg', NFLX: 'live.svg', AMD: 'chip.svg',
+    QQQ: 'performance.svg', AVGO: 'chip.svg', PLTR: 'robot.svg',
+    COIN: 'swap.svg', JPM: 'landmark.svg', ORCL: 'layers.svg'
 };
 
 /* Pull a JS array literal of quoted strings out of source by its anchor. */
@@ -43,13 +65,23 @@ function assertTen(src, anchor, label) {
     assert.deepEqual(stringList(src, anchor, label), ALL_TEN, label);
 }
 
-test('signal-channels: CHANNELS, icons, and names carry all ten', () => {
+function assertTwenty(src, anchor, label) {
+    assert.deepEqual(stringList(src, anchor, label), ALL_TWENTY, label);
+}
+
+test('signal-channels: CHANNELS, icons, and names carry all twenty', () => {
     const src = read('assets/js/signal-channels.js');
-    assertTen(src, 'var CHANNELS =', 'signal-channels CHANNELS');
-    assert.match(src, /tight 10-up grid/, 'carousel comment says 10-up');
+    assertTwenty(src, 'var CHANNELS =', 'signal-channels CHANNELS');
+    assert.match(src, /tight 20-up grid/, 'carousel comment says 20-up');
     for (const sym of NEW_FOUR) {
         assert.match(src, new RegExp(sym + ": '"), 'ICON_HTML has ' + sym);
         assert.ok(src.includes(sym + ": '" + NAMES[sym] + "'"), 'NAMES has ' + sym);
+    }
+    for (const sym of SHADOW_TEN) {
+        assert.match(src, new RegExp(sym + ": '"), 'ICON_HTML has ' + sym);
+        assert.ok(src.includes(sym + ": '" + NAMES[sym] + "'"), 'NAMES has ' + sym);
+        assert.ok(src.includes(sym + ": '<div class=\"stock-ticker-icon\""), 'ICON_HTML entry for ' + sym);
+        assert.ok(src.includes('/assets/icons/' + SHADOW_ICONS[sym]), sym + ' icon is ' + SHADOW_ICONS[sym]);
     }
     assert.match(src, /fa-salesforce/, 'CRM icon is the Salesforce mark');
     assert.match(src, /fa-microsoft/, 'MSFT icon is the Microsoft mark');
@@ -58,14 +90,15 @@ test('signal-channels: CHANNELS, icons, and names carry all ten', () => {
     for (const sym of ORIGINAL_SIX) assert.ok(src.includes(sym + ': '), 'original ' + sym + ' still present');
 });
 
-test('dashboard.js: SC_CHANNELS carries all ten; guides stay six', () => {
+test('dashboard.js: SC_CHANNELS carries all twenty; guides stay six', () => {
     const src = read('assets/js/pages/dashboard.js');
-    assertTen(src, 'var SC_CHANNELS =', 'dashboard SC_CHANNELS');
+    assertTwenty(src, 'var SC_CHANNELS =', 'dashboard SC_CHANNELS');
     assert.match(src, /window\.channelHasGuides = function \(ticker\) \{\s*return !!GUIDES\[ticker\];/, 'channelHasGuides helper exposed');
     for (const sym of NEW_FOUR) assert.doesNotMatch(src, new RegExp('^\\s*' + sym + ': \\{', 'm'), 'no guide content for ' + sym);
+    for (const sym of SHADOW_TEN) assert.doesNotMatch(src, new RegExp('^\\s*' + sym + ': \\{', 'm'), 'no guide content for ' + sym);
 });
 
-test('dashboard.js: channelHasGuides is true for the six, false for the four', () => {
+test('dashboard.js: channelHasGuides is true for the six, false for the other fourteen', () => {
     const src = read('assets/js/pages/dashboard.js');
     const sandbox = {
         window: {},
@@ -78,6 +111,7 @@ test('dashboard.js: channelHasGuides is true for the six, false for the four', (
     assert.equal(typeof sandbox.window.channelHasGuides, 'function', 'helper is defined');
     for (const sym of ORIGINAL_SIX) assert.equal(sandbox.window.channelHasGuides(sym), true, sym + ' has guides');
     for (const sym of NEW_FOUR) assert.equal(sandbox.window.channelHasGuides(sym), false, sym + ' has no guides');
+    for (const sym of SHADOW_TEN) assert.equal(sandbox.window.channelHasGuides(sym), false, sym + ' has no guides');
 });
 
 test('signal-channels: View Guide button hides on channels without guides', () => {
@@ -86,12 +120,16 @@ test('signal-channels: View Guide button hides on channels without guides', () =
     assert.match(src, /guideBtn\.style\.display = hasGuides \? '' : 'none'/, 'button hides when no guides');
 });
 
-test('dashboard.html: ten channel rows, four new with name and icon', () => {
+test('dashboard.html: twenty channel rows, ten shadow with name and icon', () => {
     const src = read('dashboard.html');
     const rows = [...src.matchAll(/class="stock-row" data-ticker="([A-Z]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(rows, ALL_TEN, 'channel rows in order');
+    assert.deepEqual(rows, ALL_TWENTY, 'channel rows in order');
     for (const sym of NEW_FOUR) {
         assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
+    }
+    for (const sym of SHADOW_TEN) {
+        assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
+        assert.ok(src.includes('/assets/icons/' + SHADOW_ICONS[sym]), sym + ' row has icon ' + SHADOW_ICONS[sym]);
     }
     assert.match(src, /data-ticker="CRM"[\s\S]{0,400}fa-salesforce/, 'CRM row has Salesforce icon');
     assert.match(src, /data-ticker="MSFT"[\s\S]{0,400}fa-microsoft/, 'MSFT row has Microsoft icon');

@@ -4787,20 +4787,6 @@
 .ov-read-date { color: #c9b037; font-weight: 700; }
 .ov-unavailable { color: rgba(255,255,255,0.45); }
 
-/* Predictions strip: one chip per call, grid, all 20 visible, never scrolls. */
-.ov-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0 0 0.8rem; }
-.ov-chip { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; color: #fff; padding: 0.32rem 0.6rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-.ov-chip:hover { border-color: rgba(255,255,255,0.35); }
-.ov-chip.is-open { border-color: rgba(201,176,55,0.6); }
-.ov-chip-dir-bull { color: #4ade80; }
-.ov-chip-dir-bear { color: #f87171; }
-.ov-chip-score { color: rgba(255,255,255,0.5); font-weight: 600; }
-
-/* Expanded chip detail: one-line reasoning + horizon. */
-.ov-detail { display: none; font-size: 0.8rem; line-height: 1.5; color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.6rem 0.75rem; margin: 0 0 0.8rem; }
-.ov-detail.is-open { display: block; }
-.ov-detail-horizon { color: #c9b037; font-weight: 700; }
-
 .pulse-panel #tv-spy-chart { display: flex; flex: 1; min-height: 440px; }
 .pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
 .pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
@@ -4813,7 +4799,6 @@
     .dmc-panels .card-econ { grid-column: 1; grid-row: 2; }
     .dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
     .sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
-    .ov-strip { grid-template-columns: repeat(4, 1fr); }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 400px; }
 }
 @media (max-width: 768px) {
@@ -4822,15 +4807,8 @@
     /* The bento grid ordered FG before econ on phones; the moved cards
      * must stack in DOM order here, so the old order is reset. */
     .dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }
-    .ov-strip { grid-template-columns: repeat(3, 1fr); }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 360px; }
 }
-/* Narrow phones: the 3-column track is ~100px, so the chip tightens to fit
-   its cell instead of forcing the track wider than the strip. */
-@media (max-width: 480px) {
-    .ov-chip { padding: 0.32rem 0.45rem; gap: 0.25rem; font-size: 0.72rem; }
-}
-
 /* Fill the signal row when the featured description adds height. */
 @media (min-width: 769px) {
     .sig-command-center .sig-activity-panel { align-self: stretch; height: auto; }

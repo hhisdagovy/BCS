@@ -1,11 +1,11 @@
-// Dashboard Overview: Classic panel plus the market-read block.
+// Dashboard Overview: Classic panel plus the market-read line.
 //
 // The panel is the Classic layout (chart + full econ card + sentiment gauge
 // + sector strip) with one addition at the top: the one-line market read
-// (today's brief thesis, dated) and the prediction chips (one per Sov call:
-// symbol, BULL/BEAR, score; tap a chip to expand its reasoning). The block
-// reads assets/data/daily-predictions.json, refreshed weekdays at 10:00 AM
-// by the sov-daily-prediction cron. No toggle, no modes: this is the panel.
+// (today's brief thesis, dated). The prediction chips used to sit under it;
+// they moved down to the Signal Channels cards (one AI score per channel),
+// so this module only reads the thesis now. No toggle, no modes: this is
+// the panel.
 //
 // Unavailable rule: any feed that fails or has no data renders an explicit
 // "Unavailable" state, never a zero, never a placeholder number. The
@@ -21,12 +21,9 @@
     var doc = (typeof document !== 'undefined') ? document : null;
 
     var readEl = null;
-    var stripEl = null;
-    var detailEl = null;
 
     var predState = 'loading'; // loading | ready | error
     var predData = null;
-    var openIndex = -1;
 
     function esc(s) {
         return String(s == null ? '' : s)
@@ -38,7 +35,7 @@
 
     // --- Pure helpers (exported for tests) ---
 
-    // Map one Sov call from the predictions file to the strip shape.
+    // Map one Sov call from the predictions file to the validated shape.
     // Returns null when the row cannot be shown honestly.
     function mapSovCall(c) {
         if (!c || typeof c.symbol !== 'string' || !c.symbol) return null;
@@ -80,51 +77,12 @@
         }
     }
 
-    function renderStrip() {
-        if (!stripEl) return;
-        if (predState === 'ready' && predData) {
-            var html = predData.predictions.map(function (p, i) {
-                var dirClass = p.direction === 'BULL' ? 'ov-chip-dir-bull' : 'ov-chip-dir-bear';
-                return '<button type="button" class="ov-chip' + (openIndex === i ? ' is-open' : '') + '" data-ov-chip="' + i + '">' +
-                    '<span>' + esc(p.symbol) + '</span>' +
-                    '<span class="' + dirClass + '">' + esc(p.direction) + '</span>' +
-                    '<span class="ov-chip-score">' + esc(String(p.score)) + '</span>' +
-                    '</button>';
-            }).join('');
-            stripEl.innerHTML = html || '<span class="ov-unavailable">Predictions unavailable.</span>';
-        } else if (predState === 'error') {
-            stripEl.innerHTML = '<span class="ov-unavailable">Predictions unavailable.</span>';
-        } else {
-            stripEl.innerHTML = '<span class="ov-unavailable">Loading predictions&hellip;</span>';
-        }
-    }
-
-    function renderDetail() {
-        if (!detailEl) return;
-        if (openIndex < 0 || !predData || !predData.predictions[openIndex]) {
-            detailEl.classList.remove('is-open');
-            detailEl.innerHTML = '';
-            return;
-        }
-        var p = predData.predictions[openIndex];
-        var head = esc(p.symbol) + ' &middot; ' + esc(p.direction) + ' &middot; ' + esc(p.horizon) + ' &middot; Score ' + p.score + '/10';
-        var body = esc(p.reasoning) || 'No reasoning published for this call.';
-        detailEl.innerHTML = '<div><span class="ov-detail-horizon">' + head + '</span></div><div>' + body + '</div>';
-        detailEl.classList.add('is-open');
-    }
-
-    function render() {
-        renderRead();
-        renderStrip();
-        renderDetail();
-    }
-
     // --- Data ---
 
     function loadPredictions() {
         if (typeof fetch !== 'function') {
             predState = 'error';
-            render();
+            renderRead();
             return;
         }
         fetch(PREDICTIONS_URL, { cache: 'no-store' }).then(function (r) {
@@ -139,32 +97,19 @@
             }
             predData = { date: data.date, thesis: data.thesis, predictions: list };
             predState = 'ready';
-            render();
+            renderRead();
         }).catch(function () {
             predState = 'error';
-            render();
+            renderRead();
         });
-    }
-
-    function onStripClick(ev) {
-        var t = ev.target && ev.target.closest ? ev.target.closest('[data-ov-chip]') : null;
-        if (!t) return;
-        var index = parseInt(t.getAttribute('data-ov-chip'), 10);
-        if (isNaN(index)) return;
-        openIndex = (openIndex === index) ? -1 : index;
-        renderStrip();
-        renderDetail();
     }
 
     function init() {
         if (!doc) return;
         readEl = doc.getElementById('ov-read');
-        stripEl = doc.getElementById('ov-strip');
-        detailEl = doc.getElementById('ov-detail');
-        if (!readEl || !stripEl || !detailEl) return;
-        stripEl.addEventListener('click', onStripClick);
+        if (!readEl) return;
         loadPredictions();
-        render();
+        renderRead();
     }
 
     if (doc) {
@@ -175,7 +120,7 @@
     if (typeof window !== 'undefined') {
         window.BCSOverview = {
             init: init,
-            refresh: render,
+            refresh: renderRead,
             mapSovCall: mapSovCall,
             formatPredDate: formatPredDate
         };

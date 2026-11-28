@@ -1,9 +1,10 @@
-// Dashboard Overview: Classic panel plus the market-read block.
+// Dashboard Overview: Classic panel plus the market-read line.
 //
-// Static checks (no toggle, no modes, no dark pool strip, no econ chips
-// card, the real predictions file, the Classic panel intact) plus a vm
-// harness that drives the real assets/js/pages/dashboard-overview.js
-// against a stub DOM and a stubbed fetch. Assertions use plain-string
+// Static checks (no toggle, no modes, no strip, the real predictions file,
+// the Classic panel intact) plus a vm harness that drives the real
+// assets/js/pages/dashboard-overview.js against a stub DOM and a stubbed
+// fetch. The prediction chips moved down to the Signal Channels cards, so
+// this module only renders the thesis line. Assertions use plain-string
 // includes only, never regexes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -201,8 +202,8 @@ function makeDocument() {
 }
 
 // Build the dashboard fragment the overview module reads and writes:
-// Classic panel with the market-read block (read + strip + detail) above
-// the chart. No toggle, no modes, no dark pool strip, no chips card.
+// Classic panel with the market-read line above the chart. No toggle, no
+// modes, no strip: the chips moved to the Signal Channels cards.
 function buildDoc() {
     var doc = makeDocument();
     function mkId(tag, id, cls) {
@@ -223,11 +224,9 @@ function buildDoc() {
     panels.append(pulse);
 
     var read = mkId('p', 'ov-read', 'ov-read'); pulse.append(read);
-    var strip = mkId('div', 'ov-strip', 'ov-strip'); pulse.append(strip);
-    var detail = mkId('div', 'ov-detail', 'ov-detail'); pulse.append(detail);
     var chart = mkId('div', 'tv-spy-chart', null); pulse.append(chart);
 
-    return { doc: doc, els: { panels: panels, read: read, strip: strip, detail: detail } };
+    return { doc: doc, els: { panels: panels, read: read } };
 }
 
 function makeFetch(opts) {
@@ -274,10 +273,10 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!jsSrc.includes('readLiveCalls'), 'Live reader still in dashboard-overview.js');
     assert.ok(htmlSrc.includes('Dashboard Overview'), 'Dashboard Overview title missing');
     assert.ok(htmlSrc.includes('id="ov-read"'), 'market-read line missing from the panel');
-    assert.ok(htmlSrc.includes('id="ov-strip"'), 'prediction strip missing from the panel');
-    assert.ok(htmlSrc.includes('id="ov-detail"'), 'chip detail missing from the panel');
-    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-classic'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-grid'), 'dashboard CSS version not bumped for the strip grid');
+    assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
+    assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
+    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-ai'), 'overview script tag missing or not re-busted');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-ai'), 'dashboard CSS version not bumped for the strip removal');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -295,27 +294,24 @@ test('no dark pool strip, no econ chips card', () => {
     assert.ok(!jsSrc.includes('ov-chips'), 'chips element still in dashboard-overview.js');
 });
 
-test('prediction strip is a grid, never a scroll', () => {
-    assert.ok(cssSrc.includes('.ov-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0 0 0.8rem; }'), 'strip is not a 5-column grid');
-    assert.ok(cssSrc.includes('.ov-strip { grid-template-columns: repeat(4, 1fr); }'), 'strip does not drop to 4 columns at 1000px');
-    assert.ok(cssSrc.includes('.ov-strip { grid-template-columns: repeat(3, 1fr); }'), 'strip does not drop to 3 columns at 768px');
-    assert.ok(cssSrc.includes('@media (max-width: 480px)'), 'narrow-phone chip tightening missing');
-    assert.ok(cssSrc.includes('.ov-chip { display: inline-flex; align-items: center; justify-content: center;'), 'chips do not center their content in the grid cell');
-    assert.ok(!cssSrc.includes('.ov-chip-time'), 'dead Live-mode chip-time selector still in dashboard.css');
-    var stripAt = cssSrc.indexOf('.ov-strip {');
-    assert.ok(stripAt !== -1, 'strip rule missing from dashboard.css');
-    var stripRule = cssSrc.slice(stripAt, cssSrc.indexOf('}', stripAt));
-    assert.ok(!stripRule.includes('overflow'), 'strip rule still scrolls');
+test('no strip: the AI scores live on the channel cards now', () => {
+    assert.ok(!htmlSrc.includes('ov-strip'), 'strip still in dashboard.html');
+    assert.ok(!htmlSrc.includes('ov-detail'), 'chip detail still in dashboard.html');
+    assert.ok(!cssSrc.includes('.ov-strip'), 'strip styles still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-chip'), 'chip styles still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-detail'), 'chip detail styles still in dashboard.css');
+    assert.ok(!jsSrc.includes('renderStrip'), 'strip renderer still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('renderDetail'), 'detail renderer still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('onStripClick'), 'strip click handler still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('ov-strip'), 'strip element still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('ov-detail'), 'detail element still in dashboard-overview.js');
 });
 
-test('market-read block sits above the chart', () => {
+test('market-read line sits above the chart', () => {
     var readAt = htmlSrc.indexOf('id="ov-read"');
-    var stripAt = htmlSrc.indexOf('id="ov-strip"');
     var chartAt = htmlSrc.indexOf('id="tv-spy-chart"');
-    assert.ok(readAt !== -1 && stripAt !== -1 && chartAt !== -1, 'read, strip, or chart mount missing');
+    assert.ok(readAt !== -1 && chartAt !== -1, 'read line or chart mount missing');
     assert.ok(readAt < chartAt, 'market-read line is not above the chart');
-    assert.ok(stripAt < chartAt, 'prediction strip is not above the chart');
-    assert.ok(readAt < stripAt, 'market-read line is not above the strip');
 });
 
 test('predictions file is real and dated', () => {
@@ -345,30 +341,14 @@ test('Classic panel intact', () => {
 
 // --- vm behaviour ---
 
-test('renders the thesis line and 20 chips', async () => {
+test('renders the thesis line', async () => {
     var ctx = buildDoc();
     var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
     await flush();
     assert.ok(ctx.els.read.textContent.includes('Fri Nov 27'), 'read line does not carry the predictions date');
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'read line is not the real brief thesis');
-    var chips = ctx.els.strip.querySelectorAll('.ov-chip');
-    assert.equal(chips.length, 20, 'expected 20 prediction chips');
-    assert.ok(chips[0].textContent.includes('SPY'), 'first chip is not SPY');
-    assert.ok(chips[0].textContent.includes('BEAR'), 'SPY chip does not say BEAR');
-    assert.ok(chips[0].textContent.includes('4'), 'SPY chip does not carry its score');
-});
-
-test('chip click expands the reasoning detail', async () => {
-    var ctx = buildDoc();
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
-    await flush();
-    var chips = ctx.els.strip.querySelectorAll('.ov-chip');
-    ctx.els.strip.fire('click', { target: chips[0] });
-    assert.ok(ctx.els.detail.classList.contains('is-open'), 'detail did not open on chip click');
-    assert.ok(ctx.els.detail.textContent.includes('Score 4/10'), 'detail does not carry the score');
-    assert.ok(ctx.els.detail.textContent.includes('below VWAP 722.75'), 'detail does not carry the SPY reasoning');
-    ctx.els.strip.fire('click', { target: chips[0] });
-    assert.ok(!ctx.els.detail.classList.contains('is-open'), 'detail did not close on second click');
+    assert.equal(ctx.doc.getElementById('ov-strip'), null, 'strip element exists in the overview doc');
+    assert.equal(ctx.doc.getElementById('ov-detail'), null, 'detail element exists in the overview doc');
 });
 
 test('unavailable predictions render the unavailable state', async () => {
@@ -376,8 +356,6 @@ test('unavailable predictions render the unavailable state', async () => {
     var api = runModule(ctx.doc, makeFetch({ predictions: 'error' }));
     await flush();
     assert.ok(ctx.els.read.textContent.includes('unavailable'), 'failed read line does not say unavailable');
-    assert.ok(ctx.els.strip.textContent.includes('Predictions unavailable.'), 'failed strip does not say unavailable');
-    assert.equal(ctx.els.strip.querySelectorAll('.ov-chip').length, 0, 'failed predictions rendered fake chips');
     assert.ok(!ctx.els.read.textContent.includes('S&P'), 'failed read line invented a thesis');
 });
 

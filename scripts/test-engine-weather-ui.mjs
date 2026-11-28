@@ -53,7 +53,7 @@ try {
     await page.goto('http://127.0.0.1:' + server.address().port);
     const panel = page.locator('.sc2-panel');
     await panel.locator('[data-ticker="NVDA"] .sc2-card-face [data-weather-r]').filter({ hasText: '+5.00R' }).waitFor();
-    check(await panel.locator('.sc2-carousel-track > .stock-row').evaluateAll(rows => rows.map(row => row.dataset.ticker)), ['NVDA', 'AAPL', 'SPY', 'META', 'AMZN', 'TSLA', 'CRM', 'SPCX', 'MSFT', 'GOOGL']);
+    check(await panel.locator('.sc2-carousel-track > .stock-row').evaluateAll(rows => rows.map(row => row.dataset.ticker)), ['NVDA', 'AAPL', 'SPY', 'META', 'AMZN', 'TSLA', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL']);
     check(await panel.locator('[data-ticker="NVDA"] .sc2-card-face [data-weather-r]').innerText(), '+5.00R');
     check(await panel.locator('[data-ticker="SPY"] .sc2-card-face [data-weather-r]').innerText(), '0.00R');
     check(await panel.locator('[data-ticker="META"] .sc2-card-face [data-weather-streak]').innerText(), '3 losses in a row');
@@ -104,7 +104,7 @@ try {
         await page.setViewportSize({ width, height: 1000 });
         await panel.scrollIntoViewIfNeeded();
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 10);
+        check(await panel.locator('.sc2-carousel-track > .stock-row').count(), 20);
         if (width === 390) {
             /* Mobile is the rows view, so the card face is hidden; the row
              * is the visible surface to measure. */

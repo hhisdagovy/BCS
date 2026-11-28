@@ -283,6 +283,21 @@
 }
 
 
+/* AI score: the Sov call for this symbol, moved down from the overview
+ * strip. The card face shows the call, the row shows a compact badge, and
+ * the expanded detail carries the reasoning. */
+.sc2-ai { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; font-size: 0.65rem; }
+.sc2-ai-label { color: var(--gray-text); }
+.sc2-ai-call { font-weight: 700; }
+.sc2-ai-bull { color: #4ade80; }
+.sc2-ai-bear { color: #f87171; }
+.sc2-ai-unavailable { color: var(--gray-text); font-weight: 500; }
+.sc2-ai-badge { display: inline-flex; align-items: center; font-size: 0.65rem; font-weight: 700; white-space: nowrap; }
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc2-ai-badge { order: 1; }
+.sc2-ai-detail { margin-bottom: 0.85rem; }
+.sc2-ai-detail-head { font-size: 0.65rem; font-weight: 700; color: var(--light-text); margin-bottom: 0.25rem; }
+.sc2-ai-detail-body { font-size: 0.75rem; line-height: 1.5; color: var(--gray-text); }
+
 .sc2-dots {
     display: none;
 }
