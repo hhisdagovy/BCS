@@ -166,6 +166,17 @@ export function rowHTML(symbol, d, rowAttrs, opts) {
   );
 }
 
+// Top n entries in one bucket by unusual activity, highest first.
+// 'bluechip' is the 20 tracked symbols and passes the entries through
+// unfiltered; large/mid/small filter on data.bucket. Null activity never
+// ranks above a real number, it sinks in sortEntries.
+export function bucketTop(entries, bucket, n) {
+  const list = (entries || []).filter(function (e) {
+    return bucket === 'bluechip' || (e && e.data && e.data.bucket === bucket);
+  });
+  return sortEntries(list, 'dark_pool_activity_pct', 'desc').slice(0, n);
+}
+
 // Largest |activity| among entries, sign-blind. 0 when nothing is finite.
 export function maxAbsActivity(entries) {
   let max = 0;

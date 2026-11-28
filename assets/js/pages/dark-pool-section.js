@@ -4,6 +4,7 @@
 // source and the same dp-* visual language as dark-pool.html.
 // Copy style: short declarative sentences, no em dashes, numbers over adjectives.
 import {
+  bucketTop,
   sortEntries,
   tableBodyHTML,
 } from '/assets/js/pages/dark-pool-render.js';
@@ -15,6 +16,9 @@ const TOP_N = 10;
 
 const state = {
   entries: [],
+  sweepEntries: null,
+  sweepLoading: false,
+  bucket: 'bluechip',
   sortKey: 'dark_pool_activity_pct',
   sortDir: 'desc',
   tab: 'daily',
@@ -62,13 +66,67 @@ function renderHead() {
 }
 
 function renderBody() {
-  // Rank the full universe by unusual activity, keep the top 10,
-  // then sort that subset by the active column.
-  const universe = sortEntries(state.entries, 'dark_pool_activity_pct', 'desc')
-    .slice(0, TOP_N);
+  // Rank the bucket's universe by unusual activity, keep the top 10,
+  // then sort that subset by the active column. Blue Chip is the 20
+  // tracked symbols; the other buckets read the sweep, fetched lazily.
+  const source = state.bucket === 'bluechip' ? state.entries : (state.sweepEntries || []);
+  const universe = bucketTop(source, state.bucket, TOP_N);
   const rows = sortEntries(universe, state.sortKey, state.sortDir);
   el('ddp-body').innerHTML = tableBodyHTML(rows, { fill: true, buySell: true });
   renderHead();
+}
+
+function setBucket(bucket) {
+  state.bucket = bucket;
+  document.querySelectorAll('#dash-darkpool .dp-bucket-btn').forEach(function (b) {
+    const on = b.getAttribute('data-bucket') === bucket;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+async function loadSweep() {
+  if (state.sweepEntries || state.sweepLoading) return;
+  state.sweepLoading = true;
+  try {
+    const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const payload = await res.json();
+    const symbols = payload.symbols || {};
+    state.sweepEntries = Object.keys(symbols).map(function (s) {
+      return { symbol: s, data: symbols[s] || {} };
+    });
+  } catch (err) {
+    console.error('[UnusualActivity] sweep load failed', err);
+    throw err;
+  } finally {
+    state.sweepLoading = false;
+  }
+}
+
+function wireBuckets() {
+  const seg = document.querySelector('#dash-darkpool .dp-bucket-seg');
+  if (!seg) return;
+  seg.addEventListener('click', async function (ev) {
+    const btn = ev.target.closest('.dp-bucket-btn');
+    if (!btn) return;
+    const bucket = btn.getAttribute('data-bucket');
+    if (bucket === state.bucket) return;
+    const prev = state.bucket;
+    setBucket(bucket);
+    if (bucket !== 'bluechip' && !state.sweepEntries) {
+      el('ddp-loading').hidden = false;
+      try {
+        await loadSweep();
+      } catch (err) {
+        el('ddp-loading').hidden = true;
+        setBucket(prev);
+        return;
+      }
+      el('ddp-loading').hidden = true;
+    }
+    renderBody();
+  });
 }
 
 function wireSorting() {
@@ -118,4 +176,5 @@ async function loadData() {
 }
 
 wireSorting();
+wireBuckets();
 loadData();

@@ -16,6 +16,7 @@ import {
   tableBodyHTML,
   maxAbsActivity,
   fillPct,
+  bucketTop,
   buySellCell,
   paginateRows,
   pageRangeText,
@@ -478,6 +479,58 @@ test('monitor rows drop the buy/sell bar, the full page keeps it', () => {
   assert.match(page, /dp-buysell-bar/);
   assert.match(page, /48% sell/);
   assert.match(page, /65% buy/);
+});
+
+test('bucket top 10: bluechip passes through, caps rank by activity', () => {
+  const entries = [
+    { symbol: 'KVUE', data: { bucket: 'large', dark_pool_activity_pct: 297.13 } },
+    { symbol: 'NTNX', data: { bucket: 'mid', dark_pool_activity_pct: 409.1 } },
+    { symbol: 'URBN', data: { bucket: 'small', dark_pool_activity_pct: 622.94 } },
+    { symbol: 'HPQ', data: { bucket: 'large', dark_pool_activity_pct: 293.05 } },
+    { symbol: 'QQQ', data: { dark_pool_activity_pct: 54.36 } },
+    { symbol: 'LXP', data: { bucket: 'small', dark_pool_activity_pct: null } },
+  ];
+  assert.deepEqual(
+    bucketTop(entries, 'bluechip', 3).map((e) => e.symbol),
+    ['URBN', 'NTNX', 'KVUE'],
+    'bluechip keeps every entry, highest activity first',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'large', 10).map((e) => e.symbol),
+    ['KVUE', 'HPQ'],
+    'large keeps only its bucket',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'mid', 10).map((e) => e.symbol),
+    ['NTNX'],
+    'mid keeps only its bucket',
+  );
+  assert.deepEqual(
+    bucketTop(entries, 'small', 10).map((e) => e.symbol),
+    ['URBN', 'LXP'],
+    'small keeps its bucket, null activity sinks last',
+  );
+});
+
+test('monitor bucket selector is wired: four segments, sweep fetched lazily', () => {
+  const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
+  const seg = html.match(/<div class="dp-bucket-seg"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(seg, 'bucket segment present in dashboard.html');
+  for (const b of ['bluechip', 'large', 'mid', 'small']) {
+    assert.match(seg[1], new RegExp('data-bucket="' + b + '"'), b + ' segment present');
+  }
+  assert.match(seg[1], /data-bucket="bluechip"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-bucket="bluechip"/);
+  assert.match(seg[1], /class="dp-bucket-btn is-active"[^>]*data-bucket="bluechip"/);
+  const section = readFileSync(
+    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
+  );
+  assert.match(section, /bucketTop\(source, state\.bucket, TOP_N\)/);
+  assert.match(section, /fetch\(FLASK_BASE \+ '\/api\/darkpool\/sweep'/);
+  assert.match(section, /state\.sweepEntries/);
+  const css = readFileSync(
+    new URL('../assets/css/pages/dark-pool.css', import.meta.url), 'utf8',
+  );
+  assert.match(css, /\.dp-bucket-btn\.is-active \{\s*background: var\(--primary-gold\);/);
 });
 
 test('buy/sell colors resolve on the dashboard without .dp-wrap scope', () => {

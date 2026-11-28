@@ -1,4 +1,10 @@
-/* Compact market screener. Neutral surfaces, gold for navigation and emphasis. */
+/* Bucket selector for the dashboard monitor: four equal segments under
+   the title. Blue Chip is the 20 tracked symbols; the other three read
+   the sweep. Active segment is gold, the rest sit quiet. */
+.dp-bucket-seg { display: flex; gap: 3px; margin: 0.65rem 0 0.75rem; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.dp-bucket-btn { flex: 1 1 0; min-width: 0; padding: 0.45rem 0.25rem; border: 0; border-radius: 6px; background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 0.72rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dp-bucket-btn.is-active { background: var(--primary-gold); color: #111; }
+.dp-bucket-btn:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
 .dp-wrap {
   --dp-line: rgba(255, 255, 255, 0.09);
   --dp-surface: #101419;
