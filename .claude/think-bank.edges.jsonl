@@ -1159,3 +1159,4 @@
 {"from": "stacked-meta-makes-rows-thick", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "row-reorder-is-flex-order-not-dom-moves", "to": "removing-a-display-element-needs-a-js-guard", "rel": "supports"}
 {"from": "removing-a-feature-removes-its-feed-too", "to": "removing-a-display-element-needs-a-js-guard", "rel": "supports"}
+{"from": "carousel-basis-becomes-row-height-in-column-mode", "to": "row-reorder-is-flex-order-not-dom-moves", "rel": "supports"}
