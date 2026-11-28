@@ -277,7 +277,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(htmlSrc.includes('id="ov-strip"'), 'prediction strip missing from the panel');
     assert.ok(htmlSrc.includes('id="ov-detail"'), 'chip detail missing from the panel');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-classic'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-classic'), 'dashboard CSS version not bumped for the Classic change');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-grid'), 'dashboard CSS version not bumped for the strip grid');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -293,6 +293,19 @@ test('no dark pool strip, no econ chips card', () => {
     assert.ok(!jsSrc.includes('DARKPOOL'), 'dark pool constant still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('readEconChips'), 'econ chips reader still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('ov-chips'), 'chips element still in dashboard-overview.js');
+});
+
+test('prediction strip is a grid, never a scroll', () => {
+    assert.ok(cssSrc.includes('.ov-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0 0 0.8rem; }'), 'strip is not a 5-column grid');
+    assert.ok(cssSrc.includes('.ov-strip { grid-template-columns: repeat(4, 1fr); }'), 'strip does not drop to 4 columns at 1000px');
+    assert.ok(cssSrc.includes('.ov-strip { grid-template-columns: repeat(3, 1fr); }'), 'strip does not drop to 3 columns at 768px');
+    assert.ok(cssSrc.includes('@media (max-width: 480px)'), 'narrow-phone chip tightening missing');
+    assert.ok(cssSrc.includes('.ov-chip { display: inline-flex; align-items: center; justify-content: center;'), 'chips do not center their content in the grid cell');
+    assert.ok(!cssSrc.includes('.ov-chip-time'), 'dead Live-mode chip-time selector still in dashboard.css');
+    var stripAt = cssSrc.indexOf('.ov-strip {');
+    assert.ok(stripAt !== -1, 'strip rule missing from dashboard.css');
+    var stripRule = cssSrc.slice(stripAt, cssSrc.indexOf('}', stripAt));
+    assert.ok(!stripRule.includes('overflow'), 'strip rule still scrolls');
 });
 
 test('market-read block sits above the chart', () => {
