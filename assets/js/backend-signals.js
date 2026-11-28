@@ -671,7 +671,14 @@
 
     var SPARK_MAX_DAYS = 45;    // contract windows longer than this degrade to no spark
     var SPARK_MAX_POINTS = 64;  // downsampled path length
-    var SPARK_W = 260, SPARK_H = 96;
+    var SPARK_W = 260, SPARK_H = 48;
+    /* The aspect sets the rendered height at any card width: the chart
+     * stretches to fill the price row, so a tall viewBox towers over
+     * the entry/exit prices on a wide desktop (at 96 the SVG ran 241px
+     * tall against a 128px price column and dangled far below the dots
+     * block). At 48 the worst case, the 1760px container cap, renders
+     * 120px tall, so the whole spark block (percent + chart) sits inside
+     * the same band as the prices and the dots. */
     var _sparkLoading = {};     // signal id -> in-flight load
     var _sparkCache = {};       // signal id -> { bars, loadedAt, closed }
     var _sparkReady = {};       // signal id -> { s, bars, win }

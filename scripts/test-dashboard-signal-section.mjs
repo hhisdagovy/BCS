@@ -981,7 +981,7 @@ test('spark: svg is a minimal line with area fill and two dots, green win red lo
     const win = Spark.window(SIGNALS[3]);
     const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
     const svg = Spark.svg(pts, 'pos');
-    assert.match(svg, /<svg class="sig-spark-svg" viewBox="0 0 260 96"/);
+    assert.match(svg, /<svg class="sig-spark-svg" viewBox="0 0 260 48"/);
     assert.match(svg, /<polygon points="[^"]+" fill="#4ade80" fill-opacity="0\.12"\/>/);
     assert.match(svg, /<polyline points="[^"]+" fill="none" stroke="#4ade80" stroke-width="2"/);
     assert.equal(allMatches(svg, /<circle /g).length, 2, 'entry dot and end dot');
@@ -992,6 +992,27 @@ test('spark: svg is a minimal line with area fill and two dots, green win red lo
     assert.match(loss, /fill="#f87171" fill-opacity="0\.12"/);
     const flat = Spark.svg([{ t: 1, c: 100 }, { t: 2, c: 100 }, { t: 3, c: 100 }], 'pos');
     assert.doesNotMatch(flat, /NaN|Infinity/, 'flat range does not divide by zero');
+});
+
+test('spark: shallow aspect keeps the chart inside the price band at the widest card', () => {
+    // The chart stretches to fill the price row, so its aspect sets its
+    // rendered height at any card width. At the old 260x96 the SVG ran
+    // 241px tall against a 128px price column on a wide desktop and
+    // dangled far below the dots block. The price column is two 58px
+    // entry blocks plus a 12px gap (128px); the spark block is the
+    // 18px percent line plus a 4px gap plus the SVG. At the widest the
+    // spark ever gets, 652px under the 1760px container cap, the SVG
+    // must stay short enough that the whole block fits that band.
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    const win = Spark.window(SIGNALS[3]);
+    const pts = Spark.points(AMZN_BARS, win.fromMs, win.toMs, SIGNALS[3].price, SIGNALS[3].exit_price);
+    const svg = Spark.svg(pts, 'pos');
+    const box = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
+    assert.ok(box, 'viewBox present');
+    const w = Number(box[1]), h = Number(box[2]);
+    const svgH = Math.round(652 * h / w);
+    assert.ok(svgH <= 120, 'worst-case SVG height stays inside the band, got ' + svgH + 'px');
+    assert.ok(18 + 4 + svgH <= 128 + 15, 'percent + chart fits the 128px price column');
 });
 
 test('spark: render shows the signed story percent, green for the AMZN win', () => {
