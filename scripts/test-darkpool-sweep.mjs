@@ -437,21 +437,47 @@ test('fill CSS: compact header on phones, edge marker and sign colors present', 
 });
 
 test('buy/sell cell renders the bar and the lean, never a fake number', () => {
-  const buy = buySellCell({ dark_buy_pct: 62.4 });
+  const buy = buySellCell({ dark_buy_pct: 62.4 }, { bar: true });
   assert.match(buy, /62% buy/);
   assert.match(buy, /dp-buysell-bar/);
   assert.match(buy, /width:62\.4%/);
   assert.match(buy, /dp-up/);
-  const sell = buySellCell({ dark_buy_pct: 41.0 });
+  const sell = buySellCell({ dark_buy_pct: 41.0 }, { bar: true });
   assert.match(sell, /41% sell/);
   assert.match(sell, /dp-down/);
-  const even = buySellCell({ dark_buy_pct: 50 });
+  const even = buySellCell({ dark_buy_pct: 50 }, { bar: true });
   assert.match(even, /50% even/);
   assert.doesNotMatch(even, /dp-up|dp-down/);
   assert.match(buySellCell({}), /dp-missing/);
   assert.match(buySellCell({ dark_buy_pct: null }), /dp-missing/);
   assert.match(buySellCell({ dark_buy_pct: 'n/a' }), /dp-missing/);
-  assert.match(buySellCell({ dark_buy_pct: 140 }), /100% buy/);
+  assert.match(buySellCell({ dark_buy_pct: 140 }, { bar: true }), /100% buy/);
+});
+
+test('buy/sell cell without the bar keeps the percentage and its color', () => {
+  const buy = buySellCell({ dark_buy_pct: 65.2 });
+  assert.match(buy, /65% buy/);
+  assert.match(buy, /dp-up/);
+  assert.doesNotMatch(buy, /dp-buysell-bar/);
+  const sell = buySellCell({ dark_buy_pct: 48.1 });
+  assert.match(sell, /48% sell/);
+  assert.match(sell, /dp-down/);
+  assert.doesNotMatch(sell, /dp-buysell-bar/);
+});
+
+test('monitor rows drop the buy/sell bar, the full page keeps it', () => {
+  const entries = [
+    { symbol: 'QQQ', data: { dark_pool_activity_pct: 54.36, dark_buy_pct: 48.1, price: 650.99 } },
+    { symbol: 'AVGO', data: { dark_pool_activity_pct: 22.25, dark_buy_pct: 65.2, price: 312.34 } },
+  ];
+  const monitor = tableBodyHTML(entries, { fill: true, buySell: true });
+  assert.doesNotMatch(monitor, /dp-buysell-bar/);
+  assert.match(monitor, /48% sell/);
+  assert.match(monitor, /65% buy/);
+  const page = tableBodyHTML(entries, { buySell: true, buySellBar: true });
+  assert.match(page, /dp-buysell-bar/);
+  assert.match(page, /48% sell/);
+  assert.match(page, /65% buy/);
 });
 
 test('buy/sell colors resolve on the dashboard without .dp-wrap scope', () => {
@@ -512,6 +538,6 @@ test('sweep table headers match the shared row cell order', () => {
     'symbol', 'dark_pool_activity_pct', 'dark_buy_pct', 'price', 'change_pct',
     'change_abs', 'sparkline', 'dark_shares',
   ]);
-  assert.match(appSrc, /tableBodyHTML\(info\.rows, \{ buySell: true \}\)/);
+  assert.match(appSrc, /tableBodyHTML\(info\.rows, \{ buySell: true, buySellBar: true \}\)/);
   assert.match(appSrc, /if \(Number\.isFinite\(Number\(entry\.data\.dark_buy_pct\)\)\) return;/);
 });

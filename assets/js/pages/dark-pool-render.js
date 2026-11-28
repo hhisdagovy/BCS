@@ -151,7 +151,7 @@ export function sortEntries(entries, key, dir) {
 
 export function rowHTML(symbol, d, rowAttrs, opts) {
   d = d || {};
-  const buySell = opts && opts.buySell ? buySellCell(d) : "";
+  const buySell = opts && opts.buySell ? buySellCell(d, { bar: !!(opts && opts.buySellBar) }) : "";
   return (
     "<tr" + (rowAttrs || "") + ">" +
     '<td class="dp-ticker">' + escapeHTML(symbol) + "</td>" +
@@ -187,9 +187,10 @@ export function fillPct(value, maxAbs) {
 }
 
 // Buy/sell lean for one symbol-day, from the tick-rule split in the feed.
-// A small two-segment bar plus the buy share. Null or missing data never
-// invents a lean, it renders an em dash.
-export function buySellCell(d) {
+// The percentage plus its lean is always shown; the two-segment bar only
+// when opts.bar is set, because the dashboard monitor is too congested
+// with it. Null or missing data never invents a lean, it renders an em dash.
+export function buySellCell(d, opts) {
   const v = d ? d.dark_buy_pct : null;
   if (v === null || v === undefined || !Number.isFinite(Number(v))) {
     return '<td class="dp-num dp-buysell"><span class="dp-missing">—</span></td>';
@@ -197,8 +198,11 @@ export function buySellCell(d) {
   const pct = Math.max(0, Math.min(100, Number(v)));
   const lean = pct > 50 ? "buy" : pct < 50 ? "sell" : "even";
   const cls = pct > 50 ? "dp-up" : pct < 50 ? "dp-down" : "";
-  return '<td class="dp-num dp-buysell"><span class="dp-buysell-bar" aria-hidden="true">'
-    + '<span class="dp-buysell-buy" style="width:' + pct.toFixed(1) + '%"></span></span>'
+  const bar = opts && opts.bar
+    ? '<span class="dp-buysell-bar" aria-hidden="true">'
+      + '<span class="dp-buysell-buy" style="width:' + pct.toFixed(1) + '%"></span></span>'
+    : "";
+  return '<td class="dp-num dp-buysell">' + bar
     + '<span class="dp-buysell-label ' + cls + '">' + pct.toFixed(0) + "% " + lean + "</span></td>";
 }
 
@@ -208,7 +212,7 @@ export function tableBodyHTML(entries, opts) {
   const maxAbs = fill ? maxAbsActivity(entries) : 0;
   return entries
     .map(function (e) {
-      const buyOpts = buySell ? { buySell: true } : undefined;
+      const buyOpts = buySell ? { buySell: true, buySellBar: !!(opts && opts.buySellBar) } : undefined;
       if (!fill) return rowHTML(e.symbol, e.data, "", buyOpts);
       const act = e.data ? e.data.dark_pool_activity_pct : null;
       const pct = fillPct(act, maxAbs);
