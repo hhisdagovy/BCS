@@ -527,20 +527,34 @@
 .sc2-weather-row .sc2-weather-r { font-size: 0.85rem; }
 .sc2-weather-row .sc2-weather-heading { justify-content: flex-end; }
 .sc2-weather-row .sc2-weather-label { display: none; }
-/* The row weather is two lines, not four: rank and state share the top
- * line with the R, sample and streak share the bottom line. Four stacked
- * lines made every channel row ~100px tall; two lines make it skinny.
- * The card face keeps its stacked column layout. */
+/* The row shows state + R on one line. The rank lives at the far left of
+ * the row (see .sc2-row-rank), and the sample and streak lines are gone
+ * from the rows. The card face keeps its full stacked weather block. */
 .sc2-weather-row .sc2-weather {
     border: 0;
     padding: 0;
     display: grid;
     grid-template-columns: auto auto;
     column-gap: 0.6rem;
-    row-gap: 0.1rem;
     justify-items: end;
     align-items: center;
 }
+.sc2-weather-row [data-weather-rank] { display: none; }
+.sc2-weather-row .sc2-weather-sample,
+.sc2-weather-row .sc2-weather-streak { display: none; }
+/* Row rank sits at the far left, before the logo. The chevron sits at the
+ * far right, after the weather block. */
+.sc2-row-rank {
+    flex-shrink: 0;
+    width: 1.75rem;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-text);
+    font-variant-numeric: tabular-nums;
+}
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc2-weather-row { order: 2; }
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-main .sc-chevron { order: 3; }
 .card-stocks.sc2-panel .sc2-card-head { padding-right: 0; }
 .card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
 .card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }

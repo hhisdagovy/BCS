@@ -53,9 +53,11 @@ import { TWELVE_DATA_API } from './config.js';
     function paintWeather(row, engine) {
         var labels = { hot: 'Hot', cold: 'Cold', flat: 'Flat', incomplete: 'Incomplete',
             'no-data': 'No closes', unavailable: 'Unavailable', inactive: 'Not ranked' };
+        var ranked = engine && Number.isInteger(engine.rank) && Number.isFinite(engine.total_r);
+        var rankEl = row.querySelector('[data-row-rank]');
+        if (rankEl) rankEl.textContent = ranked ? '#' + engine.rank : '—';
         row.querySelectorAll('[data-weather]').forEach(function (box) {
             var state = engine ? engine.status : 'inactive';
-            var ranked = engine && Number.isInteger(engine.rank) && Number.isFinite(engine.total_r);
             box.dataset.state = state;
             box.querySelector('[data-weather-rank]').textContent = ranked ? '#' + engine.rank : 'Unranked';
             box.querySelector('[data-weather-state]').textContent = labels[state] || 'Unavailable';
@@ -296,7 +298,10 @@ import { TWELVE_DATA_API } from './config.js';
             var sym = row.getAttribute('data-ticker');
             row.insertAdjacentHTML('afterbegin', buildCardFace(sym));
             var main = row.querySelector('.stock-row-main');
-            if (main) main.insertAdjacentHTML('beforeend', '<div class="sc2-weather-row">' + weatherMarkup() + '</div>');
+            if (main) {
+                main.insertAdjacentHTML('afterbegin', '<span class="sc2-row-rank" data-row-rank>—</span>');
+                main.insertAdjacentHTML('beforeend', '<div class="sc2-weather-row">' + weatherMarkup() + '</div>');
+            }
         });
     }
 

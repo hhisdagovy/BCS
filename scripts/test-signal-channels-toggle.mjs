@@ -38,8 +38,20 @@ test('channels toggle: gold focus ring, no browser blue', () => {
     assert.match(cssSrc, /\.sc2-grid-toggle:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/);
 });
 
-test('channels rows: row weather is two lines, not four', () => {
+test('channels rows: row weather is state + R on one line, no subtexts', () => {
     assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*display: grid;/);
     assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*grid-template-columns: auto auto;/);
     assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather-label \{ display: none; \}/);
+    assert.match(cssSrc, /\.sc2-weather-row \[data-weather-rank\] \{ display: none; \}/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather-sample,\s*\.sc2-weather-row \.sc2-weather-streak \{ display: none; \}/);
+});
+
+test('channels rows: no stock prices, rank left, chevron right', () => {
+    assert.doesNotMatch(htmlSrc, /class="sc-quote loading" data-quote/, 'no quote block left in the static rows');
+    assert.match(jsSrc, /insertAdjacentHTML\('afterbegin', '<span class=/, 'rank element injected at the start of each row');
+    assert.match(jsSrc, /data-row-rank>—/, 'rank element carries the data-row-rank hook');
+    assert.match(jsSrc, /querySelector\('\[data-row-rank\]'\)/, 'paintWeather updates the row rank');
+    assert.match(cssSrc, /\.sc2-row-rank \{[^}]*width: 1\.75rem;/);
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc2-weather-row \{ order: 2; \}/);
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row-main \.sc-chevron \{ order: 3; \}/);
 });
