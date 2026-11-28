@@ -37,3 +37,9 @@ test('channels toggle: initial markup matches the Grid View branch', () => {
 test('channels toggle: gold focus ring, no browser blue', () => {
     assert.match(cssSrc, /\.sc2-grid-toggle:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/);
 });
+
+test('channels rows: row weather is two lines, not four', () => {
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*display: grid;/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather \{[^}]*grid-template-columns: auto auto;/);
+    assert.match(cssSrc, /\.sc2-weather-row \.sc2-weather-label \{ display: none; \}/);
+});

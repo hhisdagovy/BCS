@@ -527,7 +527,20 @@
 .sc2-weather-row .sc2-weather-r { font-size: 0.85rem; }
 .sc2-weather-row .sc2-weather-heading { justify-content: flex-end; }
 .sc2-weather-row .sc2-weather-label { display: none; }
-.sc2-weather-row .sc2-weather { border: 0; padding: 0; }
+/* The row weather is two lines, not four: rank and state share the top
+ * line with the R, sample and streak share the bottom line. Four stacked
+ * lines made every channel row ~100px tall; two lines make it skinny.
+ * The card face keeps its stacked column layout. */
+.sc2-weather-row .sc2-weather {
+    border: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.6rem;
+    row-gap: 0.1rem;
+    justify-items: end;
+    align-items: center;
+}
 .card-stocks.sc2-panel .sc2-card-head { padding-right: 0; }
 .card-stocks.sc2-panel .sc2-quote-block { position: static; align-items: flex-start; margin-top: 0; }
 .card-stocks.sc2-panel .sc2-quote-block .sc-price { font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; }
