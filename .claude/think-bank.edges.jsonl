@@ -1149,3 +1149,5 @@
 {"from": "toggle-states-share-one-element", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "scope-a-visual-fix-to-the-surface-shown", "to": "client-service-need-first", "rel": "supports"}
 {"from": "scope-a-visual-fix-to-the-surface-shown", "to": "toggle-states-share-one-element", "rel": "supports"}
+{"from": "lazy-fetch-the-wide-dataset", "to": "client-service-need-first", "rel": "supports"}
+{"from": "lazy-fetch-the-wide-dataset", "to": "scope-a-visual-fix-to-the-surface-shown", "rel": "supports"}
