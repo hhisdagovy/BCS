@@ -64,12 +64,32 @@
 
     // --- Rendering ---
 
+    // Split a grade sentence ("Confirmed. The S&P closed green...") into the
+    // verdict word and the evidence after it. Returns '' when there is no
+    // grade to show (before the close the panel shows the prediction alone).
+    function renderVerdict(data) {
+        var grade = (typeof data.thesis_grade === 'string') ? data.thesis_grade : '';
+        var verdict = (typeof data.thesis_verdict === 'string') ? data.thesis_verdict : '';
+        if (!grade || !verdict) return '';
+        if (verdict !== 'Confirmed' && verdict !== 'Broken' && verdict !== 'Split') return '';
+        var dot = grade.indexOf('. ');
+        var rest = dot !== -1 ? grade.slice(dot + 2) : '';
+        var cls = verdict === 'Confirmed' ? 'ov-verdict-confirmed'
+            : verdict === 'Broken' ? 'ov-verdict-broken' : 'ov-verdict-split';
+        var pill = '<span class="ov-verdict ' + cls + '">' + esc(verdict) + '</span>';
+        return '<span class="ov-read-verdict">' + pill + (rest ? ' ' + esc(rest) : '') + '</span>';
+    }
+
     function renderRead() {
         if (!readEl) return;
         if (predState === 'ready' && predData) {
             var date = formatPredDate(predData.date);
             var prefix = date ? '<span class="ov-read-date">' + esc(date) + '</span> &middot; ' : '';
-            readEl.innerHTML = prefix + esc(predData.thesis);
+            // (2026-11-28) Label the line so it reads as the morning brief's
+            // prediction, not the live tape. The verdict renders below it
+            // once the post-market brief grades the day.
+            var label = '<span class="ov-read-label">Morning Brief Prediction</span>';
+            readEl.innerHTML = label + prefix + esc(predData.thesis) + renderVerdict(predData);
         } else if (predState === 'error') {
             readEl.innerHTML = '<span class="ov-unavailable">Today&rsquo;s market read unavailable.</span>';
         } else {
@@ -95,7 +115,13 @@
             if (!data || typeof data.thesis !== 'string' || !data.thesis || !list.length) {
                 throw new Error('bad predictions file');
             }
-            predData = { date: data.date, thesis: data.thesis, predictions: list };
+            predData = {
+                date: data.date,
+                thesis: data.thesis,
+                thesis_grade: (typeof data.thesis_grade === 'string') ? data.thesis_grade : '',
+                thesis_verdict: (typeof data.thesis_verdict === 'string') ? data.thesis_verdict : '',
+                predictions: list
+            };
             predState = 'ready';
             renderRead();
         }).catch(function () {

@@ -4,6 +4,10 @@
 // - predictions: ~/workspace/goals/investment-intuition-scoreboard/predictions-daily.json
 //   (written by the sov-daily-prediction cron, weekdays 10:00 AM; calls.sov)
 // - thesis: the morning brief payload market_thesis.call for the same date.
+// - thesis_grade / thesis_verdict: the post-market payload arc_box.daily.grade
+//   for the same date (written by the 4:45 PM brief). Present only after the
+//   close, so the panel shows the prediction alone in the morning and the
+//   verdict once the day is graded. Absent before the close; never fabricated.
 //
 // The file is dated with the calls' date. On weekends the latest file is
 // Friday's; the panel renders the date, so stale calls never pose as today's.
@@ -41,8 +45,31 @@ const predictions = sov.map(function (c) {
     };
 });
 
+// End-of-day grade (Hamza 2026-11-28): the post-market brief grades the
+// morning thesis (Confirmed / Broken / Split) in arc_box.daily.grade. When
+// the post-market payload exists for this date, carry the grade into the
+// file; before the close it does not exist and the fields stay out.
+var thesisGrade = null;
+var thesisVerdict = null;
+try {
+    var pm = JSON.parse(fs.readFileSync(path.join(briefDir, date + '-postmarket.json'), 'utf8'));
+    var daily = pm && pm.arc_box && pm.arc_box.daily;
+    if (daily && typeof daily.grade === 'string' && daily.grade) {
+        thesisGrade = daily.grade;
+        var verdictWord = daily.grade.split('.')[0].trim();
+        if (verdictWord === 'Confirmed' || verdictWord === 'Broken' || verdictWord === 'Split') {
+            thesisVerdict = verdictWord;
+        }
+    }
+} catch (e) { /* no post-market grade yet; the panel shows the prediction alone */ }
+
+var out = { date: date, thesis: thesis };
+if (thesisGrade) out.thesis_grade = thesisGrade;
+if (thesisVerdict) out.thesis_verdict = thesisVerdict;
+out.predictions = predictions;
+
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify({ date: date, thesis: thesis, predictions: predictions }, null, 2) + '\n');
+fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n');
 
 const bulls = predictions.filter(function (p) { return p.direction === 'BULL'; }).length;
-console.log('wrote ' + outPath + ': date=' + date + ' thesis=' + thesis.length + ' chars predictions=' + predictions.length + ' (' + bulls + ' BULL / ' + (predictions.length - bulls) + ' BEAR)');
+console.log('wrote ' + outPath + ': date=' + date + ' thesis=' + thesis.length + ' chars predictions=' + predictions.length + ' (' + bulls + ' BULL / ' + (predictions.length - bulls) + ' BEAR)' + (thesisVerdict ? ' verdict=' + thesisVerdict : ' (no grade yet)'));

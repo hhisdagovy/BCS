@@ -275,8 +275,8 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(htmlSrc.includes('id="ov-read"'), 'market-read line missing from the panel');
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
-    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-ai'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-ai'), 'dashboard CSS version not bumped for the strip removal');
+    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-verdict'), 'overview script tag missing or not re-busted');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-verdict'), 'dashboard CSS version not bumped for the read label and verdict');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -314,9 +314,25 @@ test('market-read line sits above the chart', () => {
     assert.ok(readAt < chartAt, 'market-read line is not above the chart');
 });
 
+test('read label and verdict styles exist', () => {
+    // (2026-11-28) The label names the line as the briefing prediction; the
+    // verdict pill carries the end-of-day grade, green for Confirmed.
+    assert.ok(cssSrc.includes('.ov-read-label'), 'read label styles missing');
+    assert.ok(cssSrc.includes('.ov-read-verdict'), 'read verdict styles missing');
+    assert.ok(cssSrc.includes('.ov-verdict-confirmed'), 'confirmed verdict styles missing');
+    assert.ok(cssSrc.includes('.ov-verdict-broken'), 'broken verdict styles missing');
+    assert.ok(cssSrc.includes('.ov-verdict-split'), 'split verdict styles missing');
+    assert.ok(jsSrc.includes('Morning Brief Prediction'), 'read label text missing from the renderer');
+    assert.ok(jsSrc.includes('renderVerdict'), 'verdict renderer missing from the overview module');
+});
+
 test('predictions file is real and dated', () => {
     assert.equal(predJson.date, '2026-11-27', 'predictions file is not the latest daily file');
     assert.ok(predJson.thesis.includes('China chip rally'), 'thesis is not the real Fri Nov 27 brief call');
+    // (2026-11-28) The post-market brief graded the day, so the file carries
+    // the end-of-day verdict alongside the morning prediction.
+    assert.equal(predJson.thesis_verdict, 'Confirmed', 'thesis verdict is not the real Nov 27 grade');
+    assert.ok(typeof predJson.thesis_grade === 'string' && predJson.thesis_grade.indexOf('Confirmed.') === 0, 'thesis grade is not the real Nov 27 grade sentence');
     assert.equal(predJson.predictions.length, 20, 'expected 20 Sov calls');
     var bulls = predJson.predictions.filter(function (p) { return p.direction === 'BULL'; }).length;
     assert.equal(bulls, 8, 'expected 8 BULL calls (12 PUTs, 8 CALLs on the tape)');
@@ -347,8 +363,25 @@ test('renders the thesis line', async () => {
     await flush();
     assert.ok(ctx.els.read.textContent.includes('Fri Nov 27'), 'read line does not carry the predictions date');
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'read line is not the real brief thesis');
+    // (2026-11-28) The line is labelled as the morning brief's prediction,
+    // and the end-of-day verdict renders once the day is graded.
+    assert.ok(ctx.els.read.textContent.includes('Morning Brief Prediction'), 'read line is not labelled as the briefing prediction');
+    assert.ok(ctx.els.read.textContent.includes('Confirmed'), 'read line does not show the end-of-day verdict');
+    assert.ok(ctx.els.read.textContent.includes('closed green and held most of the futures gain'), 'read line does not show the verdict evidence');
     assert.equal(ctx.doc.getElementById('ov-strip'), null, 'strip element exists in the overview doc');
     assert.equal(ctx.doc.getElementById('ov-detail'), null, 'detail element exists in the overview doc');
+});
+
+test('before the close the label shows and the verdict does not', async () => {
+    var morningOnly = JSON.parse(JSON.stringify(predJson));
+    delete morningOnly.thesis_grade;
+    delete morningOnly.thesis_verdict;
+    var ctx = buildDoc();
+    var api = runModule(ctx.doc, makeFetch({ predictions: morningOnly }));
+    await flush();
+    assert.ok(ctx.els.read.textContent.includes('Morning Brief Prediction'), 'label missing before the close');
+    assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'thesis missing before the close');
+    assert.ok(!ctx.els.read.textContent.includes('Confirmed'), 'verdict rendered before the day was graded');
 });
 
 test('unavailable predictions render the unavailable state', async () => {

@@ -1,6 +1,8 @@
 {
   "date": "2026-11-27",
   "thesis": "The S&P closes green Friday, holding most of the futures gain through the short session, as the China chip rally carries Wednesday's late reversal.",
+  "thesis_grade": "Confirmed. The S&P closed green and held most of the futures gain.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
