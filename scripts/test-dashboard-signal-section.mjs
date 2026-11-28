@@ -1040,7 +1040,7 @@ test('spark: open tail repaints on the quote tick, percent follows the spot', ()
 
 test('spark: CSS rules, desktop beside the prices, stacked on phones', () => {
     assert.match(cssSrc, /\.sig-price-row \{\s*display: flex;\s*gap: 1rem;\s*align-items: stretch;\s*\}/);
-    assert.match(cssSrc, /\.sig-spark \{\s*flex: 0 0 240px;/);
+    assert.match(cssSrc, /\.sig-spark \{\s*flex: 1 1 auto;/);
     assert.match(cssSrc, /\.sig-spark:empty \{ display: none; \}/);
     assert.match(cssSrc, /\.sig-spark-pct\.pos \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-spark-pct\.neg \{ color: #f87171; \}/);
@@ -1171,7 +1171,7 @@ test('desktop dots: one column, dots beside the prices, stats full width', () =>
     assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
     // Desktop grid lifts the dots to row 2, column 2, beside the prices,
     // with the divider the timeline column used to carry.
-    assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+    assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) 300px;/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-detail-head \{ grid-column: 1 \/ -1; grid-row: 1; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-price-row \{ grid-column: 1; grid-row: 2; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-stat-grid \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
@@ -1182,6 +1182,41 @@ test('desktop dots: one column, dots beside the prices, stats full width', () =>
     const mediaAt = cssSrc.lastIndexOf('@media', colAt);
     assert.match(cssSrc.slice(mediaAt, colAt), /max-width: 768px/, 'flex column fires at phone widths only');
     assert.doesNotMatch(cssSrc, /\.sig-detail-col \{\s*order: -1;/);
+});
+
+test('spark: chart flexes to fill the price row, prices hug the left', () => {
+    // The price column used to grow and leave a dead gap between the
+    // prices and the chart; the chart was a fixed 240px sliver at the
+    // far right. Now the prices take only their content width and the
+    // chart stretches from them to the dots, so the line spans the
+    // whole middle of the card at any viewport width.
+    assert.match(cssSrc, /\.sig-price-col \{\s*flex: 0 0 auto;/);
+    assert.match(cssSrc, /\.sig-spark \{\s*flex: 1 1 auto;/);
+    // The chart still stacks full-width under the prices on phones.
+    assert.match(cssSrc, /\.sig-spark \{ flex-basis: auto; \}/);
+});
+
+test('desktop dots: fixed 300px column, detail wraps inside it', async () => {
+    // The dots column was auto-sized, so a long detail line ("STOP ·
+    // $385.59 · Nov 18, 10:00 AM · -1.91% vs entry") made the whole
+    // column three times wider than a short one ("TP1 · not hit yet")
+    // and shoved the prices and the chart around. The column is fixed
+    // now; the detail wraps inside it and keeps a two-line height so
+    // a short detail cannot shrink the box either.
+    assert.match(cssSrc, /grid-template-columns: minmax\(0, 1fr\) 300px;/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-progress-dots \{\s*align-self: center;/);
+    assert.match(cssSrc, /\.sig-progress-detail \{\s*margin-top: 0\.9rem;\s*line-height: 1\.4;\s*min-height: 2\.8em;/);
+    // Fresh contexts: earlier dots tests tap the shared cards, which
+    // moves their detail lines.
+    const freshClosed = await renderWith(closedFirst);
+    const freshOpen = await renderWith(SIGNALS);
+    // The two fixture details really do differ in length, so the fixed
+    // column is doing work, not stating the obvious.
+    const stop = freshClosed.track.querySelector('[data-signal-id="meta-stop-1"]');
+    const open = freshOpen.track.querySelector('.sig-card.active');
+    const stopDetail = stop.querySelector('[data-prog-detail-line]').innerHTML;
+    const openDetail = open.querySelector('[data-prog-detail-line]').innerHTML;
+    assert.ok(stopDetail.length > openDetail.length * 2, 'STOP detail much longer than TP1 detail');
 });
 
 test('desktop dots: dots render beside the prices with correct states', async () => {

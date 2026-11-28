@@ -2705,7 +2705,7 @@
         .sig-detail-col {
             min-width: 0;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr) 300px;
             row-gap: 0.75rem;
         }
 
@@ -2793,7 +2793,7 @@
         }
 
         .sig-price-col {
-            flex: 1 1 auto;
+            flex: 0 0 auto;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -2801,7 +2801,7 @@
         }
 
         .sig-spark {
-            flex: 0 0 240px;
+            flex: 1 1 auto;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -3194,6 +3194,13 @@
 
         /* Progress dots 3A: four targets, TP1/TP2/TP3 green when hit,
          * STOP red only when the stop fired. Hollow until then. */
+        /* The dots column is a fixed 300px, so the block stays the same
+         * size on every trade: the detail line wraps inside it instead
+         * of stretching it, and the block centers against a taller chart. */
+        .sig-detail-col .sig-progress-dots {
+            align-self: center;
+        }
+
         .sig-progress-dotrow {
             display: flex;
             justify-content: space-between;
@@ -3237,6 +3244,8 @@
 
         .sig-progress-detail {
             margin-top: 0.9rem;
+            line-height: 1.4;
+            min-height: 2.8em;
             text-align: center;
             font-size: 0.82rem;
             color: rgba(255,255,255,0.95);
