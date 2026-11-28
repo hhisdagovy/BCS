@@ -694,6 +694,13 @@ test('merged footer arrow sits on the text line, never above it', () => {
     assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History<img class="bcs-icon" src="\/assets\/icons\/arrow-right\.svg"/);
 });
 
+test('mobile progress dots: full-width block, dots never shrink with the detail text', () => {
+    assert.match(cssSrc, /\.sig-prog-dot \{[^}]*flex-shrink: 0;/);
+    ruleIn768(`.sig-detail-col .sig-progress-dots {
+                display: block;
+                align-self: stretch;`);
+});
+
 test('merged card: exit row takes the outcome color, C1 faintest tint, phones only', () => {
     const winHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.match(winHtml, /sig-exit-block sig-exit-win/);
@@ -831,7 +838,7 @@ test('progress dots 3A: timeline cards are gone, dots show on desktop and phones
     // The dots show on phones (below the stats) and on desktop (top-right
     // next to the prices): they are out of the phone-only hide group.
     // Exact rule text, so the base desktop rule cannot match first.
-    ruleIn768('.sig-detail-col .sig-progress-dots {\n                display: block;\n                border-left: 0;\n                padding-left: 0;');
+    ruleIn768('.sig-detail-col .sig-progress-dots {\n                display: block;\n                align-self: stretch;\n                border-left: 0;\n                padding-left: 0;');
     assert.doesNotMatch(cssSrc, /\.sig-qty-row,\s*\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.done \.sig-prog-mark \{ background: #4ade80; border-color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.sig-prog-stop\.done \.sig-prog-mark \{ background: #f87171; border-color: #f87171; \}/);

@@ -3222,6 +3222,7 @@
             border: 0;
             background: transparent;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .sig-prog-mark {
@@ -4069,8 +4070,15 @@
             /* Progress dots: below the stat grid on phones, in DOM order,
              * with no desktop divider. Same specificity as the desktop
              * rule, so the reset wins inside this block. */
+            /* The base align-self: center is vertical centering in the
+             * desktop grid column. On phones the parent is a flex column,
+             * so center makes this block fit-content and the detail line's
+             * text sets its width: a short detail squeezes the dots row
+             * and cramps the labels. Stretch it full width instead, so the
+             * dots row is the same size on every trade. */
             .sig-detail-col .sig-progress-dots {
                 display: block;
+                align-self: stretch;
                 border-left: 0;
                 padding-left: 0;
             }
