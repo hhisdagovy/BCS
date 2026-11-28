@@ -21,6 +21,15 @@
 // via the backend); no bars, no spark, never a fabricated path.
 // Desktop renders exactly as before: same DOM order, same activity list.
 //
+// Desktop dots + auto-fit: the PROGRESS timeline cards are gone on desktop
+// and the 4 progress dots sit top-right next to the entry/exit prices,
+// with the detail line under them. The card is one column: header, prices
+// + dots, stat grid, Why story. The panel heading reads "Recent Signals"
+// and the base list is 5 rows; the auto-fit adds rows from the fetched 9
+// (cap 9) until the panel matches the card height, then spreads the rows
+// evenly. Mobile is untouched: merged card, carousel, dots below the stats,
+// CURRENT row.
+//
 // Drives the real assets/js/backend-signals.js in a vm with a stub DOM and
 // a stubbed signals feed. The fixture is the live 2026-11-25 payload from
 // GET /api/signals/latest?limit=9, values copied verbatim (ids shortened).
@@ -228,7 +237,7 @@ function buildDocument() {
     return doc;
 }
 
-async function renderWith(payload) {
+async function renderWith(payload, opts = {}) {
     const doc = buildDocument();
     // Stateful localStorage: the contracts stepper writes the count here
     // and _getQty reads it back, same as the browser.
@@ -246,10 +255,22 @@ async function renderWith(payload) {
         clearInterval: () => {},
         setTimeout: () => 0,
         clearTimeout: () => {},
-        requestAnimationFrame: () => 0,
+        // requestAnimationFrame runs synchronously here, so the auto-fit
+        // scheduled after a render executes before renderWith returns.
+        // (_syncCommandFeaturedHeight reads zero stub heights and no-ops.)
+        requestAnimationFrame: (fn) => { fn(); return 0; },
         AbortSignal,
         URL,
+        // Window-level listeners are recorded, so tests can dispatch
+        // resize the way the browser does.
+        _listeners: {},
+        addEventListener: function (type, fn) { (this._listeners[type] ||= []).push(fn); },
     };
+    // A mobile viewport answers the desktop media query false, so the
+    // auto-fit never runs there. Default (no matchMedia) is desktop.
+    if (opts.mobile) {
+        sandbox.matchMedia = () => ({ matches: false, addEventListener: () => {} });
+    }
     sandbox.window = sandbox;
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
@@ -274,6 +295,11 @@ function dispatchDocumentEvent(doc, type) {
     for (const fn of (doc._listeners[type] || [])) fn(evt);
 }
 
+function dispatchWindowEvent(ctx, type) {
+    const evt = { type, preventDefault() {}, stopPropagation() {} };
+    for (const fn of (ctx.sandbox._listeners[type] || [])) fn(evt);
+}
+
 function allMatches(html, re) {
     return [...html.matchAll(re)].map((m) => m[1]);
 }
@@ -285,16 +311,18 @@ test.before(async () => {
     closedCtx = await renderWith(closedFirst);
 });
 
-test('closed AMZN card: timeline as cards, five milestones in order', () => {
+test('closed AMZN card: timeline cards are gone, dots carry progress', () => {
     const card = closedCtx.track.querySelector('.sig-card.active');
     const html = card.innerHTML;
     assert.ok(card.classList.contains('sig-featured-card'));
     assert.equal(card.getAttribute('data-status'), 'closed');
-    assert.deepEqual(allMatches(html, /sig-timeline-card-label">([A-Za-z0-9]+)</g), ['Entry', 'TP1', 'TP2', 'TP3', 'Closed']);
-    assert.match(html, /sig-timeline-card-value">\$253\.45</);
-    assert.match(html, /sig-timeline-card-value">\$251\.09</);
-    assert.match(html, /sig-timeline-card-value">\$239\.98</);
-    assert.match(html, /sig-timeline-card done closed current/);
+    // No timeline column, no timeline cards anywhere in the card.
+    assert.doesNotMatch(html, /sig-timeline-card/);
+    assert.doesNotMatch(html, /sig-timeline-col/);
+    assert.doesNotMatch(html, /sig-featured-split/);
+    // The dots are the only progress view now, with the TP3 detail.
+    assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
+    assert.match(html, /TP3 · \$239\.98 · Nov 25, 09:40 AM · <span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
     assert.match(html, /Nov 24/);
     assert.match(html, /Nov 25/);
     assert.match(html, /\d{1,2}:\d{2} [AP]M/);
@@ -447,16 +475,18 @@ test('story divider: hard line closes the Why section on open and closed cards',
     assert.equal(depth, 0, 'story rule is a base rule, not inside a media block');
 });
 
-test('open AAPL card: live block, pending timeline, no exit line', () => {
+test('open AAPL card: live block, no timeline cards, no exit line', () => {
     const card = openCtx.track.querySelector('.sig-card.active');
     const html = card.innerHTML;
     assert.equal(card.getAttribute('data-status'), 'open');
     assert.match(html, /<span class="sig-detail-dir call">CALL<\/span>/);
     assert.match(html, /<div class="sig-entry-price">\$355\.51<\/div>/);
-    assert.deepEqual(allMatches(html, /sig-timeline-card-label">([A-Za-z0-9]+)</g), ['Entry', 'TP1', 'TP2']);
-    assert.match(html, /sig-timeline-card done entry current/);
-    assert.match(html, /sig-timeline-card pending tp1/);
-    assert.match(html, /sig-timeline-card pending tp2/);
+    assert.doesNotMatch(html, /sig-timeline-card/);
+    // Progress is the dots now, all hollow, TP1 by default.
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    assert.equal(dots.length, 4);
+    for (const d of dots) assert.ok(!d.classList.contains('done'), 'nothing hit yet');
+    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
     assert.match(html, /Contract Value Now/);
     assert.match(html, /Open P&amp;L/);
     assert.doesNotMatch(html, /sig-exit-line/);
@@ -470,28 +500,39 @@ test('open AAPL card: live block, pending timeline, no exit line', () => {
     }
 });
 
-test('activity list: all 9 rows, minimal, ticker / direction / status / time', () => {
+test('activity list: base 5 rows, minimal, ticker / direction / status / time', () => {
     const html = openCtx.list.innerHTML;
     const rows = openCtx.list.querySelectorAll('.sig-activity-row');
-    assert.equal(rows.length, 9);
+    assert.equal(rows.length, 5, 'base list is the 5 most recent');
     assert.ok(rows[0].classList.contains('active'), 'first row is the selected one');
     assert.deepEqual(allMatches(html, /sig-activity-ticker">([A-Z]+)</g),
-        ['AAPL', 'META', 'META', 'AMZN', 'META', 'TSLA', 'AMZN', 'TSLA', 'SPY']);
+        ['AAPL', 'META', 'META', 'AMZN', 'META']);
     assert.deepEqual(allMatches(html, /sig-activity-dir (call|put)">(CALL|PUT)</g),
-        ['call', 'put', 'put', 'put', 'put', 'put', 'put', 'call', 'call']);
+        ['call', 'put', 'put', 'put', 'put']);
     assert.deepEqual(allMatches(html, /sig-status-badge \w+">([A-Za-z ]+)</g),
-        ['Open', 'Stopped', 'Stopped', 'Closed', 'Stopped', 'Stopped', 'Stopped', 'Closed', 'Stopped']);
-    assert.equal(allMatches(html, /sig-time">(\d+[smhd] ago)</g).length, 9);
+        ['Open', 'Stopped', 'Stopped', 'Closed', 'Stopped']);
+    assert.equal(allMatches(html, /sig-time">(\d+[smhd] ago)</g).length, 5);
     assert.doesNotMatch(html, /sig-activity-type/);
     assert.doesNotMatch(html, /sig-activity-main/);
     assert.doesNotMatch(html, /sig-activity-top/);
     assert.doesNotMatch(html, /Momentum/);
+    // The heading names the list Recent Signals.
+    assert.match(htmlSrc, /<h3 class="section-title-premium">Recent Signals<\/h3>/);
+    assert.match(htmlSrc, /aria-label="Recent Signals"/);
+    assert.doesNotMatch(htmlSrc, /Recent Signal Activity/);
 });
 
 test('equal heights: parent stretches both cards, rows spread evenly', () => {
     assert.match(cssSrc, /\.sig-command-center \{[^}]*align-items: stretch/s);
     assert.match(cssSrc, /\.sig-command-center \.sig-activity-panel \{[^}]*align-self: stretch;[^}]*height: auto/s);
     assert.match(cssSrc, /\.sig-activity-list \{[^}]*flex: 1 1 auto;[^}]*justify-content: space-between/s);
+    // Spread state (auto-fit at 9 rows, still short): even gaps, rows
+    // stop growing, desktop only.
+    const spreadAt = cssSrc.indexOf('.sig-command-center .sig-activity-list.sig-activity-spread { justify-content: space-evenly; }');
+    assert.ok(spreadAt !== -1, 'spread list rule exists');
+    const mediaAt = cssSrc.lastIndexOf('@media', spreadAt);
+    assert.match(cssSrc.slice(mediaAt, spreadAt), /min-width: 769px/, 'spread fires on desktop only');
+    assert.match(cssSrc, /\.sig-command-center \.sig-activity-list\.sig-activity-spread \.sig-activity-row \{ flex: 0 0 auto; \}/);
 });
 
 test('color rules: PUT red, CALL green, signed values one color', () => {
@@ -503,14 +544,15 @@ test('color rules: PUT red, CALL green, signed values one color', () => {
     assert.match(cssSrc, /\.sig-live-pct\.pos,\n\s*\.sig-live-total\.pos \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-live-pct\.neg,\n\s*\.sig-live-total\.neg \{ color: #f87171; \}/);
     assert.match(cssSrc, /\.sig-activity-row\.active \{[^}]*border-left-color: var\(--primary-gold\)/s);
-    assert.match(cssSrc, /\.sig-timeline-card\.done\.closed \{[^}]*background: rgba\(74,222,128,0\.07\)/s);
     assert.match(cssSrc, /\.sig-entry-price \{[^}]*font-weight: 300/s);
     assert.match(jsSrc, /\(pct < 0 \? '-' : '\+'\)/);
 });
 
-test('source: 9 rows, no story strip, no horizontal stepper left', () => {
+test('source: 9 signals fetched, base 5 rows, no story strip, no dead markup', () => {
     assert.match(jsSrc, /slice\(0, 9\)/);
-    assert.doesNotMatch(jsSrc, /slice\(0, 5\)/);
+    // The panel renders 5 by default; the auto-fit adds rows up to 9.
+    assert.match(jsSrc, /Math\.min\(5, all\.length\)/);
+    assert.match(jsSrc, /_activityShown/);
     assert.doesNotMatch(jsSrc, /_renderStoryStrip/);
     assert.doesNotMatch(jsSrc, /sig-progress-row/);
     assert.doesNotMatch(jsSrc, /sig-contract-grid/);
@@ -521,6 +563,10 @@ test('source: 9 rows, no story strip, no horizontal stepper left', () => {
     assert.doesNotMatch(jsSrc, /sig-action-btn/);
     assert.doesNotMatch(jsSrc, /sig-live-foot/);
     assert.doesNotMatch(jsSrc, /sig-live-qty-box/);
+    assert.doesNotMatch(jsSrc, /buildProgressRow/);
+    assert.doesNotMatch(jsSrc, /sig-timeline-card/);
+    assert.doesNotMatch(jsSrc, /sig-featured-split/);
+    assert.doesNotMatch(jsSrc, /sig-timeline-col/);
     assert.doesNotMatch(htmlSrc, /sig-story-strip/);
     assert.doesNotMatch(cssSrc, /sig-progress-row/);
     assert.doesNotMatch(cssSrc, /sig-contract-grid/);
@@ -533,6 +579,9 @@ test('source: 9 rows, no story strip, no horizontal stepper left', () => {
     assert.doesNotMatch(cssSrc, /sig-live-qty-box/);
     assert.doesNotMatch(cssSrc, /sig-live-step/);
     assert.doesNotMatch(cssSrc, /\.sig-live-qty \{/);
+    assert.doesNotMatch(cssSrc, /sig-timeline-card/);
+    assert.doesNotMatch(cssSrc, /sig-featured-split/);
+    assert.doesNotMatch(cssSrc, /sig-timeline-col/);
     assert.match(htmlSrc, /View All Signals &amp; History/);
     assert.match(htmlSrc, /class="signals-section"/);
     assert.match(htmlSrc, /id="sig-activity-list"/);
@@ -618,21 +667,17 @@ test('merged card: tapping a dot jumps straight to that trade', () => {
 test('merged card: order is header, entry, exit, stats, progress, story, footer', () => {
     const html = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]').innerHTML;
     const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    // DOM order: merged header first, story and footer after the split.
-    // Inside the split the timeline column precedes the detail column in
-    // the DOM; phones flip them visually with order: -1 on the detail
-    // column, so entry, exit, and stats read before Progress there.
-    assert.ok(at('sig-merged-head') < at('sig-featured-split'), 'header first');
-    assert.ok(at('sig-featured-split') < at('sig-story'), 'split before story');
+    // DOM order: merged header first, then the single detail column
+    // (head, prices, stats, live value, dots), then story and footer.
+    // Phones read that column top to bottom, so entry, exit, and stats
+    // come before Progress there.
+    assert.ok(at('sig-merged-head') < at('sig-detail-col'), 'header first');
+    assert.ok(at('sig-detail-col') < at('sig-story'), 'detail column before story');
     assert.ok(at('sig-story') < at('sig-merged-foot'), 'story before footer');
-    const detailAt = html.indexOf('sig-detail-col');
-    assert.ok(at('sig-entry-price') > detailAt, 'entry lives in the detail column');
     assert.ok(at('sig-entry-price') < at('sig-exit-block'), 'entry before exit');
     assert.ok(at('sig-exit-block') < at('sig-stat-grid'), 'exit before stats');
-    const orderAt = cssSrc.indexOf('.sig-detail-col {\n                order: -1;');
-    assert.ok(orderAt !== -1, 'detail column orders first on phones');
-    const mediaAt = cssSrc.lastIndexOf('@media', orderAt);
-    assert.match(cssSrc.slice(mediaAt, orderAt), /max-width: 768px/);
+    assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
+    assert.ok(at('sig-progress-dots') < at('sig-story'), 'dots before story');
     assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History/);
     // Open card: no exit row, contracts count still above the entry price.
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
@@ -668,9 +713,9 @@ test('merged card: activity panel is gone on phones, desktop list untouched', ()
     assert.ok(panelAt !== -1, 'panel hides at phone widths');
     const mediaAt = cssSrc.lastIndexOf('@media', panelAt);
     assert.match(cssSrc.slice(mediaAt, panelAt), /max-width: 768px/);
-    // Desktop: the panel is still a flex column with the 9-row list.
+    // Desktop: the panel is still a flex column with the 5-row list.
     assert.match(cssSrc, /\.sig-activity-panel \{[^}]*display: flex;[^}]*flex-direction: column;/s);
-    assert.equal(openCtx.list.querySelectorAll('.sig-activity-row').length, 9);
+    assert.equal(openCtx.list.querySelectorAll('.sig-activity-row').length, 5);
     // The merged header, dots, and footer hide on desktop and show on phones.
     assert.match(cssSrc, /\.sig-merged-head,\s*\.sig-merged-dots,\s*\.sig-merged-foot \{ display: none; \}/);
     ruleIn768('.sig-merged-head {\n                display: flex;');
@@ -697,7 +742,9 @@ test('contracts row B: open card has its own row under the dots, closed has none
     assert.doesNotMatch(closedHtml, /sig-qty-row/);
     assert.doesNotMatch(closedHtml, /data-live-qty/);
     // Row hidden on desktop, shown on phones; header count hidden on phones.
-    assert.match(cssSrc, /\.sig-qty-row,\s*\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
+    // The dots are no longer in this group: they show on desktop too.
+    assert.match(cssSrc, /\.sig-qty-row,\s*\.sig-current-block \{ display: none; \}/);
+    assert.doesNotMatch(cssSrc, /\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
     ruleIn768('.sig-qty-row { display: flex; }');
     ruleIn768('.sig-detail-col .sig-qty-head { display: none; }');
 });
@@ -729,8 +776,6 @@ test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detai
     assert.ok(dots[2].classList.contains('selected'), 'TP3 selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
     assert.match(detail.innerHTML, /TP3 · \$239\.98 · Nov 25, 09:40 AM · <span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
-    // The timeline cards stay in the DOM for desktop.
-    assert.match(card.innerHTML, /sig-timeline-card-label">TP3</);
 });
 
 test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () => {
@@ -766,14 +811,19 @@ test('progress dots 3A: CALL percent is price minus entry', () => {
         /TP1 · \$396\.04 · Nov 12, 03:20 PM · <span class="sig-prog-pct pos">\+0\.90% vs entry<\/span>/);
 });
 
-test('progress dots 3A: timeline cards hide on phones, dots hide on desktop', () => {
-    ruleIn768('.sig-timeline { display: none; }');
-    ruleIn768('.sig-progress-dots { display: block; }');
+test('progress dots 3A: timeline cards are gone, dots show on desktop and phones', () => {
     for (const card of openCtx.track.querySelectorAll('.sig-card')) {
-        assert.ok(card.querySelector('.sig-timeline'), 'timeline present in the DOM for desktop');
-        assert.ok(card.querySelector('.sig-progress-dots'), 'dots present in the DOM for phones');
+        assert.doesNotMatch(card.innerHTML, /sig-timeline-card/);
+        assert.ok(card.querySelector('.sig-progress-dots'), 'dots present in the DOM');
         assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
     }
+    // No timeline hide rule left on phones: the cards are gone, not hidden.
+    assert.doesNotMatch(cssSrc, /\.sig-timeline \{ display: none; \}/);
+    // The dots show on phones (below the stats) and on desktop (top-right
+    // next to the prices): they are out of the phone-only hide group.
+    // Exact rule text, so the base desktop rule cannot match first.
+    ruleIn768('.sig-detail-col .sig-progress-dots {\n                display: block;\n                border-left: 0;\n                padding-left: 0;');
+    assert.doesNotMatch(cssSrc, /\.sig-qty-row,\s*\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.done \.sig-prog-mark \{ background: #4ade80; border-color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-prog-dot\.sig-prog-stop\.done \.sig-prog-mark \{ background: #f87171; border-color: #f87171; \}/);
 });
@@ -1105,4 +1155,154 @@ test('spark: render of the AAPL close shows +0.20% and two segments', () => {
     assert.equal(allMatches(box.innerHTML, /<polyline /g).length, 2, 'Thanksgiving gap stays empty');
     assert.equal(allMatches(box.innerHTML, /<polygon /g).length, 2);
     assert.equal(allMatches(box.innerHTML, /sig-spark-bridge/g).length, 1, 'one dashed bridge joins the sessions in the render path');
+});
+
+// --- Desktop dots + activity auto-fit ---
+
+test('desktop dots: one column, dots beside the prices, stats full width', () => {
+    const html = closedCtx.track.querySelector('.sig-card.active').innerHTML;
+    const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
+    // The card is one column now: no split, no timeline column.
+    assert.doesNotMatch(html, /sig-featured-split/);
+    assert.doesNotMatch(html, /sig-timeline-col/);
+    // DOM order inside the detail column: head, prices, stats, live, dots.
+    assert.ok(at('sig-detail-head') < at('sig-price-col'), 'head first');
+    assert.ok(at('sig-price-col') < at('sig-stat-grid'), 'prices before stats');
+    assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
+    // Desktop grid lifts the dots to row 2, column 2, beside the prices,
+    // with the divider the timeline column used to carry.
+    assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-detail-head \{ grid-column: 1 \/ -1; grid-row: 1; \}/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-price-row \{ grid-column: 1; grid-row: 2; \}/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-stat-grid \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-progress-dots \{\s*grid-column: 2;\s*grid-row: 2;\s*border-left: 1px solid rgba\(255,255,255,0\.09\);\s*padding-left: 1\.25rem;/);
+    // Phones stack the column instead (flex, DOM order), no divider.
+    const colAt = cssSrc.indexOf('.sig-detail-col {\n                display: flex;');
+    assert.ok(colAt !== -1, 'phone detail column is flex');
+    const mediaAt = cssSrc.lastIndexOf('@media', colAt);
+    assert.match(cssSrc.slice(mediaAt, colAt), /max-width: 768px/, 'flex column fires at phone widths only');
+    assert.doesNotMatch(cssSrc, /\.sig-detail-col \{\s*order: -1;/);
+});
+
+test('desktop dots: dots render beside the prices with correct states', async () => {
+    // Fresh contexts: the shared openCtx/closedCtx cards were already
+    // tapped by the dots tests above, which moves their detail lines.
+    const freshClosed = await renderWith(closedFirst);
+    const freshOpen = await renderWith(SIGNALS);
+    // Closed AMZN: three green, one hollow red, TP3 detail.
+    const win = freshClosed.track.querySelector('.sig-card.active');
+    const winDots = win.querySelectorAll('[data-prog-dot]');
+    assert.equal(winDots.length, 4);
+    for (let i = 0; i < 3; i++) assert.ok(winDots[i].classList.contains('done'), `TP${i + 1} filled green`);
+    assert.ok(!winDots[3].classList.contains('done'), 'stop never fired, stays hollow');
+    // Stopped META: three hollow, red stop filled.
+    const loss = freshOpen.track.querySelector('[data-signal-id="meta-stop-1"]');
+    const lossDots = loss.querySelectorAll('[data-prog-dot]');
+    for (let i = 0; i < 3; i++) assert.ok(!lossDots[i].classList.contains('done'));
+    assert.ok(lossDots[3].classList.contains('done') && lossDots[3].classList.contains('sig-prog-stop'));
+    assert.match(loss.querySelector('[data-prog-detail-line]').innerHTML,
+        /STOP · \$579\.64 · Nov 25, 11:40 AM · <span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+    // Tapping a dot still swaps the detail line (shared handler).
+    dispatchClick(freshOpen.doc, lossDots[0]);
+    assert.equal(loss.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
+});
+
+// The auto-fit reads stub heights: the stub has no layout engine, so
+// tests set offsetHeight on the card, the panel, and the first row, then
+// dispatch a resize to re-run the fit. At initial render all heights are
+// zero, so the fit early-returns and the list stays at 5.
+function autofitHeights(ctx, { cardH, panelH, rowH }) {
+    const card = ctx.track.querySelector('.sig-card.active');
+    card.offsetHeight = cardH;
+    const panel = ctx.doc.querySelector('.sig-activity-panel');
+    panel.offsetHeight = panelH;
+    const row = ctx.list.querySelector('.sig-activity-row');
+    if (row) row.offsetHeight = rowH;
+    return { card, panel };
+}
+
+test('auto-fit: taller card adds rows from the fetched 9', async () => {
+    const ctx = await renderWith(SIGNALS);
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
+    // Card 600, panel 300 natural, rows 60: missing 300 needs 5 more
+    // rows, but only 4 remain (6-9), so the list grows to 9.
+    autofitHeights(ctx, { cardH: 600, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 9);
+    // The stub parses markup without text nodes, so tickers read from
+    // the list HTML, not textContent.
+    assert.deepEqual(allMatches(ctx.list.innerHTML, /sig-activity-ticker">([A-Z]+)</g),
+        ['AAPL', 'META', 'META', 'AMZN', 'META', 'TSLA', 'AMZN', 'TSLA', 'SPY']);
+    // 9 rows at 60 plus the 300 base is 540, still short of 600, so the
+    // rows spread to fill the remainder.
+    assert.ok(ctx.list.classList.contains('sig-activity-spread'), 'spread at 9 rows, still short');
+    // The selected row stays marked after the re-render.
+    assert.ok(ctx.list.querySelector('.sig-activity-row').classList.contains('active'));
+});
+
+test('auto-fit: small gap adds one row and stops, no spread', async () => {
+    const ctx = await renderWith(SIGNALS);
+    // Card 330, panel 300 natural, rows 60: missing 30 needs 1 row.
+    autofitHeights(ctx, { cardH: 330, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 6);
+    assert.ok(!ctx.list.classList.contains('sig-activity-spread'), '6 rows cover the card');
+});
+
+test('auto-fit: panel already tall enough adds nothing, never below 5', async () => {
+    const ctx = await renderWith(SIGNALS);
+    autofitHeights(ctx, { cardH: 200, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
+    assert.ok(!ctx.list.classList.contains('sig-activity-spread'));
+    // Re-running the fit with the same heights changes nothing.
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
+});
+
+test('auto-fit: spread clears when the card shrinks back', async () => {
+    const ctx = await renderWith(SIGNALS);
+    autofitHeights(ctx, { cardH: 600, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 9);
+    assert.ok(ctx.list.classList.contains('sig-activity-spread'));
+    // A shorter story (shorter card) needs no spread; the list re-renders
+    // at the base 5 on the next trade change, then the fit re-runs.
+    autofitHeights(ctx, { cardH: 200, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.ok(!ctx.list.classList.contains('sig-activity-spread'));
+});
+
+test('auto-fit: re-balances when the selected trade changes', async () => {
+    const ctx = await renderWith(SIGNALS);
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
+    // Step to the AMZN trade (longer story, taller card) via the merged
+    // next arrow; the carousel step re-schedules the fit. Every card
+    // carries the tall height, so whichever becomes active measures 600.
+    for (const c of ctx.track.querySelectorAll('.sig-card')) c.offsetHeight = 600;
+    const panel = ctx.doc.querySelector('.sig-activity-panel');
+    panel.offsetHeight = 300;
+    ctx.list.querySelector('.sig-activity-row').offsetHeight = 60;
+    const card = ctx.track.querySelector('.sig-card.active');
+    dispatchClick(ctx.doc, card.querySelector('[data-sig-merged-nav="1"]'));
+    assert.equal(ctx.track.querySelector('.sig-card.active').getAttribute('data-signal-id'), 'meta-stop-1');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 9);
+});
+
+test('auto-fit: never runs on a mobile viewport', async () => {
+    const ctx = await renderWith(SIGNALS, { mobile: true });
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5);
+    autofitHeights(ctx, { cardH: 600, panelH: 300, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 5, 'still 5 rows on phones');
+    assert.ok(!ctx.list.classList.contains('sig-activity-spread'));
+});
+
+test('auto-fit: fewer than 5 signals renders what exists, no spread crash', async () => {
+    const ctx = await renderWith(SIGNALS.slice(0, 3));
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 3);
+    autofitHeights(ctx, { cardH: 600, panelH: 100, rowH: 60 });
+    dispatchWindowEvent(ctx, 'resize');
+    assert.equal(ctx.list.querySelectorAll('.sig-activity-row').length, 3, 'no rows to add');
+    assert.ok(ctx.list.classList.contains('sig-activity-spread'), 'spreads what it has');
 });
