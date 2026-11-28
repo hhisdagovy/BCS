@@ -1304,6 +1304,17 @@
             font-size: 0.55rem;
         }
 
+        /* Live signal in the zone badge: a plain CSS dot, not a BCS mark.
+         * The live mark is a 32px icon by the design system and cannot
+         * shrink into a text pill, so the pill carries a 10px dot. */
+        .fg-zone-badge .fg-live-dot {
+            width: 10px;
+            height: 10px;
+            flex: none;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
         .fg-card-note {
             font-size: 0.67rem;
             color: rgba(255,255,255,0.2);

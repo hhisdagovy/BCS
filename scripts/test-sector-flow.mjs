@@ -244,6 +244,9 @@ check('economic and sentiment cards moved up into the pulse area',
     dashboardHtml.indexOf('card-econ') < dashboardHtml.indexOf('<!-- Bento Grid -->')
     && dashboardHtml.indexOf('card-fg') < dashboardHtml.indexOf('<!-- Bento Grid -->')
     && dashboardHtml.indexOf('sector-flow-panel') < dashboardHtml.indexOf('<!-- Bento Grid -->'));
+check('sentiment badge keeps its live signal as a CSS dot, not a 32px mark',
+    dashboardHtml.includes('class="fg-live-dot"')
+    && !dashboardHtml.includes('live.svg'));
 
 const dashboardApp = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
 check('dashboard preview fails to honest empty state', dashboardApp.includes("fail('Not available yet.')"));
@@ -277,6 +280,9 @@ check('preview scale dots live in their own track', dashboardCss.includes('.sfp-
 check('preview scale never uses overflow hidden',
     !/\.sfp-scale[^{]*\{[^}]*overflow[^:]*:\s*hidden/.test(dashboardCss));
 check('preview tooltip has its own CSS', dashboardCss.includes('.sfp-tip'));
+check('sentiment badge dot is sized in CSS',
+    dashboardCss.includes('.fg-zone-badge .fg-live-dot {')
+    && dashboardCss.includes('width: 10px;'));
 check('moved cards stack in DOM order on phones, not bento order',
     dashboardCss.includes('.dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }'));
 check('pulse area is chart plus rail plus sector strip',
