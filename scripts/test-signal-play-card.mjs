@@ -1,0 +1,152 @@
+// Signal detail THE PLAY card: full-width chart, no TP/SL block, no Replay.
+// Hamza's 2026-11-28 phone markup of the SPY Oct 6 CALL card (THE PLAY):
+// (1) the chart runs edge to edge of the card, no side gaps;
+// (2) the TP1/TP2/TP3/SL "Not logged" block under the chart is gone;
+// (3) the "Replay the day" button is gone. "View live chart" and the LOSS
+// badge stay. The chart itself still draws the planned level lines
+// (E/TP1/TP2/TP3/SL) and the real 1-minute candles from /api/replay/bars.
+//
+// Fixtures are verbatim live data: the SPY Oct 6 trade from
+// GET /api/signals/latest?limit=200 and the 391 bars from
+// GET /api/replay/bars?symbol=SPY&date=2026-10-06 (scripts/fixtures/).
+// No network, no browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const detailSrc = fs.readFileSync(path.join(root, 'assets/js/signal-detail.js'), 'utf8');
+const chartSrc = fs.readFileSync(path.join(root, 'assets/js/signal-play-chart.js'), 'utf8');
+const barsPayload = JSON.parse(fs.readFileSync(
+    path.join(root, 'scripts/fixtures/spy-2026-10-06-bars.json'), 'utf8'));
+
+// Verbatim live row: SPY CALL, Oct 6 10:10 AM ET, strike 779, premium 1.35,
+// entry 780.62, Initial Stop Hit, TPs never logged (tp1_price/tp2_price null).
+const SPY_OCT6 = {
+    closed_at: '2026-10-06T14:30:23.626906+00:00', context_json: null,
+    contract: { expiration: '2026-10-06', premium: 1.35, strike: 779.0, type: 'Call', volume: 132285 },
+    exit_price: 778.7882080078125, exit_reason: 'Initial Stop Hit',
+    id: 'c8f1018c-b60e-4710-b9e9-2006a0653daf', mfi: 59.75603860681136,
+    price: 780.6199951171875, signal_title: 'Call Momentum', status: 'Closed',
+    stock: 'SPY', timestamp: '2026-10-06T14:10:23.393192+00:00',
+    tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null,
+    vwap: 778.8575628616584,
+};
+
+function styleStub() {
+    return { setAttribute() {}, textContent: '' };
+}
+
+function makeSandbox(fetchImpl) {
+    const sandbox = {
+        console,
+        document: {
+            createElement: () => styleStub(),
+            head: { appendChild() {} },
+            querySelector: () => null,
+            addEventListener() {},
+        },
+        requestAnimationFrame: (fn) => fn(),
+        fetch: fetchImpl,
+        URLSearchParams, Intl, Date, JSON, Math, Object, Array, String,
+        Number, Boolean, Promise, setTimeout, clearTimeout, isNaN,
+        parseFloat, parseInt,
+    };
+    sandbox.window = sandbox;
+    sandbox.globalThis = sandbox;
+    return vm.createContext(sandbox);
+}
+
+test('play chart breaks out of the card padding, both breakpoints', () => {
+    assert.ok(detailSrc.includes(
+        ".sig-play [data-play-chart]{width:calc(100% + 2.2rem);margin-left:-1.1rem;}"),
+        'base breakout must match the 1.1rem card padding');
+    assert.ok(detailSrc.includes(
+        ".sig-play [data-play-chart]{width:calc(100% + 1.7rem);margin-left:-0.85rem;}"),
+        '720px breakout must match the 0.85rem mobile card padding');
+});
+
+test('Replay the day is gone from the detail card, lockstep', () => {
+    for (const gone of ['Replay the day', 'buildReplayToggle', 'wireReplayToggle',
+        'data-sig-replay', 'data-sig-replay-toggle', 'class="sig-play-chart-toggle"',
+        ".sig-play-chart-toggle{", 'BCSReplay.mount']) {
+        assert.ok(!detailSrc.includes(gone), 'detail source must not contain ' + gone);
+    }
+    // data-sig-play-chart-toggle is the kept View live chart toggle, not the
+    // removed replay button class; it must still be wired.
+    assert.ok(detailSrc.includes('data-sig-play-chart-toggle'),
+        'live chart toggle stays wired');
+    assert.ok(!chartSrc.includes('sig-play-chart-toggle'), 'chart source has no replay refs');
+});
+
+test('TP/SL levels grid is gone from the play chart, lockstep', () => {
+    for (const gone of ['sig-playc-levels', 'sig-playc-level', 'Not logged', 'fmtMoney']) {
+        assert.ok(!chartSrc.includes(gone), 'chart source must not contain ' + gone);
+    }
+    assert.ok(!detailSrc.includes('sig-playc-levels'), 'detail source has no levels refs');
+});
+
+test('keeps: View live chart, LOSS badge, chart level lines, real bars', () => {
+    assert.ok(detailSrc.includes('View live chart'), 'live chart link stays');
+    assert.ok(detailSrc.includes('sig-play-outcome'), 'outcome badge stays');
+    for (const line of ['lvl(o.entry', 'lvl(o.tp1', 'lvl(o.tp2', 'lvl(o.tp3', 'lvl(o.stop']) {
+        assert.ok(chartSrc.includes(line), 'chart still draws ' + line);
+    }
+    assert.ok(chartSrc.includes('/api/replay/bars'), 'chart still fetches real bars');
+});
+
+test('play chart renders real SPY Oct 6 candles with no levels grid', async () => {
+    const sandbox = makeSandbox(() => Promise.resolve({
+        ok: true, status: 200, json: () => Promise.resolve(barsPayload),
+    }));
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let bodyEl;
+    const container = {
+        clientWidth: 360,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+            bodyEl = { hidden: true, innerHTML: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, {
+        stock: 'SPY', direction: 'call',
+        timestamp: '2026-10-06T14:10:23.393192+00:00',
+        play: { entry: 780.62, tp1: null, tp2: null, tp3: null, stop: null },
+    });
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(statusEl.hidden, true, 'status hides once bars load');
+    assert.equal(bodyEl.hidden, false, 'chart body shows');
+    const html = bodyEl.innerHTML;
+    assert.ok(html.includes('<svg'), 'chart renders an svg');
+    assert.ok(html.includes('<rect'), 'chart renders candle rects');
+    assert.ok(html.includes('E 780.62'), 'entry line label reads the real entry');
+    assert.ok(!html.includes('sig-playc-levels'), 'no levels grid under the chart');
+    assert.ok(!html.includes('Not logged'), 'no Not logged copy');
+});
+
+test('detail card for the SPY Oct 6 trade has no Replay button', () => {
+    const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
+    vm.runInContext(detailSrc, sandbox);
+    const container = { querySelectorAll: () => [], querySelector: () => null };
+    const html = sandbox.buildSignalDetailHtml(SPY_OCT6, container, { playBreakdownFirst: true });
+    assert.ok(html.includes('sig-play'), 'THE PLAY card renders');
+    assert.ok(html.includes('data-play-chart'), 'chart mount is in the card');
+    assert.ok(html.includes('View live chart'), 'live chart link stays');
+    assert.ok(html.includes('LOSS'), 'closed losing trade keeps its LOSS badge');
+    assert.ok(!html.includes('Replay the day'), 'no Replay button');
+    assert.ok(!html.includes('data-sig-replay'), 'no replay mount');
+    assert.ok(!html.includes('class="sig-play-chart-toggle"'), 'no replay button class');
+    assert.ok(!html.includes('data-sig-replay-toggle'), 'no replay toggle attr');
+});

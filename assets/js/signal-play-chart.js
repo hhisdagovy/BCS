@@ -30,12 +30,6 @@
             + '.sig-playc-status{font-size:0.72rem;color:rgba(255,255,255,0.45);padding:0.8rem 0;}'
             + '.sig-playc-note{font-size:0.66rem;color:rgba(255,255,255,0.38);margin-top:0.45rem;}'
             + '.sig-playc svg{width:100%;height:auto;display:block;}'
-            + '.sig-playc-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.6rem;margin-top:0.6rem;}'
-            + '.sig-playc-level{display:flex;flex-direction:column;gap:0.2rem;font-size:0.6rem;color:rgba(255,255,255,0.45);}'
-            + '.sig-playc-level strong{font-size:0.7rem;font-weight:600;color:#4ade80;font-variant-numeric:tabular-nums;}'
-            + '.sig-playc-level-stop strong{color:#ff6b6b;}'
-            + '.sig-playc-level.is-missing strong{color:rgba(255,255,255,0.45);}'
-            + '@media(max-width:480px){.sig-playc-levels{grid-template-columns:repeat(2,minmax(0,1fr));}}'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-play-chart.js');
@@ -63,11 +57,6 @@
         });
     }
 
-    function fmtMoney(v) {
-        if (v == null) return '';
-        var n = parseFloat(v);
-        return isNaN(n) ? '' : '$' + n.toFixed(2);
-    }
 
     /* First touch of each planned level, in bar order. Guards null levels. */
     function detectEvents(bars, play, isCall, signalTsMs) {
@@ -276,15 +265,7 @@
                     chartWidth: opts.responsive ? width / 1.35 : null,
                     chartHeight: opts.responsive ? height / 1.35 : null
                 });
-                var levels = [['TP1', tp1], ['TP2', tp2], ['TP3', tp3], ['SL', stop]];
-                var note = '<div class="sig-playc-levels" aria-label="Planned price levels">';
-                levels.forEach(function (level) {
-                    note += '<div class="sig-playc-level' + (level[0] === 'SL' ? ' sig-playc-level-stop' : '') + (level[1] == null ? ' is-missing' : '') + '">'
-                        + '<span>' + level[0] + '</span><strong>'
-                        + (level[1] != null ? esc(fmtMoney(level[1])) : 'Not logged') + '</strong></div>';
-                });
-                note += '</div>';
-                bodyEl.innerHTML = svg + note;
+                bodyEl.innerHTML = svg;
             }
             renderChart();
             if (opts.responsive && typeof ResizeObserver === 'function') {
