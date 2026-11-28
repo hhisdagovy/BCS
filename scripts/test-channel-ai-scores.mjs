@@ -30,6 +30,7 @@ test('twenty channel rows, each with a card face and a detail block', () => {
     }
     assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-ai'), 'channels CSS not cache-busted for the AI styles');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard.js?v=20261128-ai'), 'dashboard.js not cache-busted for the 20-channel list');
+    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261128-ai'), 'lazy loader not cache-busted, so a cached loader would keep serving the old channels script');
 });
 
 test('every AI call has a channel, every channel has an AI call', () => {
