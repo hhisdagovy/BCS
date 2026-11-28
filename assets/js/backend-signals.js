@@ -480,7 +480,7 @@
     function progDetailHtml(detail) {
         var html = escapeHtml(detail.base);
         if (detail.pct) {
-            html += ' · <span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span>';
+            html += '<span class="sig-prog-pct-line"><span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span></span>';
         }
         return html;
     }

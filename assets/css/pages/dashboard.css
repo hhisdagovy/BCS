@@ -3257,6 +3257,14 @@
             color: rgba(255,255,255,0.95);
         }
 
+        /* The outcome percent gets its own line under the step, price and
+         * time, so the detail never wraps mid-phrase and strands a word
+         * ("entry") alone on a second line. */
+        .sig-prog-pct-line {
+            display: block;
+            margin-top: 0.15rem;
+        }
+
         .sig-prog-pct.pos { color: #4ade80; }
         .sig-prog-pct.neg { color: #f87171; }
 
