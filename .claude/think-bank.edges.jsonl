@@ -1145,3 +1145,5 @@
 {"from": "screenshot-gap-was-flex-distribution-not-svg-geometry", "to": "client-service-need-first", "rel": "supports"}
 {"from": "stretch-chart-aspect-sets-height", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
 {"from": "stretch-chart-aspect-sets-height", "to": "client-service-need-first", "rel": "supports"}
+{"from": "toggle-states-share-one-element", "to": "client-service-need-first", "rel": "supports"}
+{"from": "toggle-states-share-one-element", "to": "screenshot-gap-was-flex-distribution-not-svg-geometry", "rel": "supports"}
