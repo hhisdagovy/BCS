@@ -361,6 +361,10 @@
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row {
     width: 100%;
     scroll-snap-align: none;
+    /* The carousel basis (10.5rem / 11rem) is a card width. In the rows
+     * view the track is a column, so that basis becomes a 168-176px row
+     * height. Rows size to their content here. */
+    flex: 0 0 auto;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .sc2-card-face {

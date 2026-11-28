@@ -16,6 +16,7 @@ import test from 'node:test';
 
 const jsSrc = fs.readFileSync(new URL('../assets/js/signal-channels.js', import.meta.url), 'utf8');
 const cssSrc = fs.readFileSync(new URL('../assets/css/signal-channels.css', import.meta.url), 'utf8');
+const dashCss = fs.readFileSync(new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8');
 const htmlSrc = fs.readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
 
 test('channels toggle: both states use a BCS image icon, no FontAwesome', () => {
@@ -63,4 +64,10 @@ test('channels cards: weather only, no bottom half', () => {
     assert.doesNotMatch(jsSrc, /loadSparklines|renderSparkline|TWELVE_DATA_API|sc2OnQuotesUpdate/, 'no sparkline machinery or quote hook left');
     assert.match(cssSrc, /\.sc2-card-face \.sc2-weather \{ border: 0; padding-bottom: 0; \}/, 'no dangling divider under the card weather');
     assert.doesNotMatch(cssSrc, /sc2-quote-block|sc2-sparkline|sc2-sentiment/, 'no dead bottom-half CSS left');
+});
+
+test('channels rows: mobile rows size to content, no carousel basis', () => {
+    assert.match(cssSrc, /\.sc2-grid-mode \.stock-row \{[^}]*flex: 0 0 auto;/, 'grid-mode rows ignore the carousel flex basis');
+    assert.match(dashCss, /\.stock-info \.name\s+\{[^}]*text-overflow: ellipsis;/, 'long names truncate instead of wrapping on phones');
+    assert.match(dashCss, /\.sc-chevron\.bcs-icon \{ width: 16px; height: 16px; \}/, 'row chevron renders at its own size, not 32px');
 });

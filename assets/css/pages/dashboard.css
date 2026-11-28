@@ -622,6 +622,10 @@
             width: 14px;
             text-align: center;
         }
+        /* The global img.bcs-icon rule (32px) beats the 14px width above,
+         * so the chevron renders at 32px. Same own-size fix as the login
+         * and View All icons. */
+        .sc-chevron.bcs-icon { width: 16px; height: 16px; }
         .stock-row.expanded .sc-chevron { transform: rotate(180deg); color: var(--primary-gold); }
 
         /* Collapsible detail panel */
@@ -1959,6 +1963,12 @@
                 gap: 0.35rem 0.6rem;
             }
 
+            /* Long names truncate on one line instead of wrapping the row
+             * to two lines. The full name still shows on the card face.
+             * The info must be a flex row for the ellipsis to take: as
+             * plain text the name span never gets a constrained width. */
+            .stock-info { display: flex; align-items: baseline; gap: 0.45rem; }
+            .stock-info .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
             .stock-actions .tg-btn,
             .stock-actions .signals-link { font-size: 0.72rem; }
         }
