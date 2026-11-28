@@ -28,9 +28,9 @@ test('twenty channel rows, each with a card face and a detail block', () => {
     for (const sym of ALL_TWENTY) {
         assert.ok(htmlSrc.includes('data-ticker="' + sym + '"'), sym + ' row missing');
     }
-    assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-ai'), 'channels CSS not cache-busted for the AI styles');
+    assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-logos'), 'channels CSS not cache-busted for the logo styles');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard.js?v=20261128-ai'), 'dashboard.js not cache-busted for the 20-channel list');
-    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261128-ai'), 'lazy loader not cache-busted, so a cached loader would keep serving the old channels script');
+    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261128-logos'), 'lazy loader not cache-busted for the logo channels script');
 });
 
 test('every AI call has a channel, every channel has an AI call', () => {
@@ -42,7 +42,7 @@ test('every AI call has a channel, every channel has an AI call', () => {
 
 test('signal-channels loads the predictions file and paints all three surfaces', () => {
     assert.ok(jsSrc.includes("var PREDICTIONS_URL = 'assets/data/daily-predictions.json'"), 'predictions URL missing');
-    assert.ok(loaderSrc.includes("assets/js/signal-channels.js?v=20261128-ai"), 'channels script not cache-busted in the lazy loader');
+    assert.ok(loaderSrc.includes("assets/js/signal-channels.js?v=20261128-logos"), 'channels script not cache-busted in the lazy loader');
     assert.ok(jsSrc.includes('loadAiScores(panel)'), 'AI load not called from init');
     assert.ok(jsSrc.includes('paintAiScores(panel)'), 'AI paint missing');
     assert.ok(jsSrc.includes("querySelector('[data-ai-call]')"), 'face call hook not painted');

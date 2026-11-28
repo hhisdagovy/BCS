@@ -44,10 +44,15 @@ const NAMES = {
     JPM: 'JPMorgan Chase & Co.',
     ORCL: 'Oracle Corporation'
 };
-const SHADOW_ICONS = {
-    TSM: 'chip.svg', BABA: 'cart.svg', NFLX: 'live.svg', AMD: 'chip.svg',
-    QQQ: 'performance.svg', AVGO: 'chip.svg', PLTR: 'robot.svg',
-    COIN: 'swap.svg', JPM: 'landmark.svg', ORCL: 'layers.svg'
+/* The proper company logo per symbol (assets/logos/). SVGs are the brand
+ * marks from Wikimedia Commons; PNGs are the companies' own favicon marks.
+ * AAPL's black apple is inverted to white by the img's inline filter. */
+const LOGOS = {
+    SPY: 'SPY.png', AAPL: 'AAPL.svg', AMZN: 'AMZN.png', META: 'META.svg',
+    TSLA: 'TSLA.svg', NVDA: 'NVDA.png', CRM: 'CRM.svg', TSM: 'TSM.png',
+    BABA: 'BABA.png', GOOGL: 'GOOGL.svg', SPCX: 'SPCX.png', MSFT: 'MSFT.svg',
+    NFLX: 'NFLX.svg', AMD: 'AMD.png', QQQ: 'QQQ.png', AVGO: 'AVGO.png',
+    PLTR: 'PLTR.png', COIN: 'COIN.png', JPM: 'JPM.png', ORCL: 'ORCL.png'
 };
 
 /* Pull a JS array literal of quoted strings out of source by its anchor. */
@@ -81,13 +86,32 @@ test('signal-channels: CHANNELS, icons, and names carry all twenty', () => {
         assert.match(src, new RegExp(sym + ": '"), 'ICON_HTML has ' + sym);
         assert.ok(src.includes(sym + ": '" + NAMES[sym] + "'"), 'NAMES has ' + sym);
         assert.ok(src.includes(sym + ": '<div class=\"stock-ticker-icon\""), 'ICON_HTML entry for ' + sym);
-        assert.ok(src.includes('/assets/icons/' + SHADOW_ICONS[sym]), sym + ' icon is ' + SHADOW_ICONS[sym]);
+        assert.ok(src.includes('/assets/logos/' + LOGOS[sym]), sym + ' logo is ' + LOGOS[sym]);
     }
-    assert.match(src, /fa-salesforce/, 'CRM icon is the Salesforce mark');
-    assert.match(src, /fa-microsoft/, 'MSFT icon is the Microsoft mark');
-    assert.match(src, /fa-google/, 'GOOGL icon is the Google mark');
-    assert.match(src, /SPCX: '<div class="stock-ticker-icon"[\s\S]{0,400}trend-chart\.svg/, 'SPCX icon is the chart mark');
+    assert.ok(src.includes('/assets/logos/CRM.svg'), 'CRM icon is the Salesforce cloud logo');
+    assert.ok(src.includes('/assets/logos/MSFT.svg'), 'MSFT icon is the Microsoft squares logo');
+    assert.ok(src.includes('/assets/logos/GOOGL.svg'), 'GOOGL icon is the Google G logo');
+    assert.ok(src.includes('/assets/logos/SPCX.png'), 'SPCX icon is the S&P logo');
+    assert.doesNotMatch(src, /fab fa-/, 'no Font Awesome brand glyphs left in the channel icons');
+    assert.doesNotMatch(src, /assets\/icons\/(chip|cart|live|performance|robot|swap|landmark|layers|trend-chart)\.svg/, 'no BCS stand-in icons left in the channel icons');
     for (const sym of ORIGINAL_SIX) assert.ok(src.includes(sym + ': '), 'original ' + sym + ' still present');
+});
+
+test('channel logos: all twenty files exist under assets/logos/ and are real images', () => {
+    for (const sym of ALL_TWENTY) {
+        const rel = 'assets/logos/' + LOGOS[sym];
+        const buf = fs.readFileSync(path.join(root, rel));
+        assert.ok(buf.length > 100, sym + ' logo is not empty: ' + rel);
+        if (rel.endsWith('.svg')) {
+            const head = buf.toString('utf8', 0, 400).toLowerCase();
+            assert.ok(head.includes('<svg'), sym + ' logo is an SVG: ' + rel);
+        } else {
+            assert.deepEqual([...buf.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], sym + ' logo is a PNG: ' + rel);
+        }
+    }
+    const css = read('assets/css/signal-channels.css');
+    assert.match(css, /\.sc2-card-head \.stock-ticker-icon \{\s*display: flex;/, 'channel icon box is shown on the card head');
+    assert.match(css, /\.sc2-card-head \.stock-ticker-icon \.sc2-logo \{\s*width: 22px;\s*height: 22px;\s*object-fit: contain;/, 'logo sizes at 22px inside the box');
 });
 
 test('dashboard.js: SC_CHANNELS carries all twenty; guides stay six', () => {
@@ -129,11 +153,11 @@ test('dashboard.html: twenty channel rows, ten shadow with name and icon', () =>
     }
     for (const sym of SHADOW_TEN) {
         assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
-        assert.ok(src.includes('/assets/icons/' + SHADOW_ICONS[sym]), sym + ' row has icon ' + SHADOW_ICONS[sym]);
+        assert.ok(src.includes('/assets/logos/' + LOGOS[sym]), sym + ' row has logo ' + LOGOS[sym]);
     }
-    assert.match(src, /data-ticker="CRM"[\s\S]{0,400}fa-salesforce/, 'CRM row has Salesforce icon');
-    assert.match(src, /data-ticker="MSFT"[\s\S]{0,400}fa-microsoft/, 'MSFT row has Microsoft icon');
-    assert.match(src, /data-ticker="GOOGL"[\s\S]{0,400}fa-google/, 'GOOGL row has Google icon');
+    assert.ok(src.includes('/assets/logos/CRM.svg'), 'CRM row has Salesforce logo');
+    assert.ok(src.includes('/assets/logos/MSFT.svg'), 'MSFT row has Microsoft logo');
+    assert.ok(src.includes('/assets/logos/GOOGL.svg'), 'GOOGL row has Google logo');
 });
 
 test('dashboard-app.js: ticker bar and filter pills carry the four', () => {

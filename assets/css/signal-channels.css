@@ -260,8 +260,17 @@
     gap: 0.16rem;
 }
 
+/* The channel icon is the company's own logo (assets/logos/), not a BCS
+ * mark or a Font Awesome glyph. The tinted box frames it; the logo itself
+ * is 22px inside the 30px desktop box (38px on mobile rows). */
 .sc2-card-head .stock-ticker-icon {
-    display: none;
+    display: flex;
+}
+
+.sc2-card-head .stock-ticker-icon .sc2-logo {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
 }
 
 .sc2-card-sym {
