@@ -1,7 +1,8 @@
-// Dashboard Overview modes: Brief / Live / Classic.
+// Dashboard Overview: Classic panel plus the market-read block.
 //
-// Static checks (toggle, labels, CSS mode rules, the real predictions file)
-// plus a vm harness that drives the real assets/js/pages/dashboard-overview.js
+// Static checks (no toggle, no modes, no dark pool strip, no econ chips
+// card, the real predictions file, the Classic panel intact) plus a vm
+// harness that drives the real assets/js/pages/dashboard-overview.js
 // against a stub DOM and a stubbed fetch. Assertions use plain-string
 // includes only, never regexes.
 import test from 'node:test';
@@ -110,7 +111,7 @@ function parseHtml(parent, html) {
 }
 
 // A real DOM decodes entities in innerHTML; the stub must do the same or
-// assertions on escaped text (Fear & Greed, Today’s read) fail spuriously.
+// assertions on escaped text (Today’s read) fail spuriously.
 const ENTITIES = [['&amp;', '&'], ['&lt;', '<'], ['&gt;', '>'], ['&quot;', '"'], ['&middot;', '·'], ['&rsquo;', '’'], ['&hellip;', '…'], ['&nbsp;', ' ']];
 function decodeEntities(s) {
     var out = String(s);
@@ -199,25 +200,10 @@ function makeDocument() {
     };
 }
 
-function activityRow(sym, dir, time, status) {
-    var row = new El('button');
-    row.classList.add('sig-activity-row');
-    var t = new El('span'); t.classList.add('sig-activity-ticker'); t.appendText(sym);
-    var d = new El('span');
-    d.classList.add('sig-activity-dir');
-    d.classList.add(dir === 'CALL' ? 'call' : 'put');
-    d.appendText(dir);
-    var side = new El('span'); side.classList.add('sig-activity-side');
-    var badge = new El('span'); badge.classList.add('sig-status-badge'); badge.appendText(status);
-    var tm = new El('span'); tm.classList.add('sig-time'); tm.appendText(time);
-    side.append(badge); side.append(tm);
-    row.append(t); row.append(d); row.append(side);
-    return row;
-}
-
-// Build the dashboard fragment the overview module reads and writes.
-function buildDoc(opts) {
-    opts = opts || {};
+// Build the dashboard fragment the overview module reads and writes:
+// Classic panel with the market-read block (read + strip + detail) above
+// the chart. No toggle, no modes, no dark pool strip, no chips card.
+function buildDoc() {
     var doc = makeDocument();
     function mkId(tag, id, cls) {
         var e = new El(tag);
@@ -226,16 +212,9 @@ function buildDoc(opts) {
         doc._register(e);
         return e;
     }
-    function mkVal(id, text, loading) {
-        var e = mkId('span', id, 'econ-stat-value');
-        if (loading) e.classList.add('loading');
-        e.appendText(text);
-        return e;
-    }
 
     var panels = new El('div');
     panels.classList.add('dmc-panels');
-    panels.setAttribute('data-ov-mode', 'brief');
     doc.body.append(panels);
 
     var pulse = new El('div');
@@ -243,63 +222,12 @@ function buildDoc(opts) {
     pulse.classList.add('pulse-panel');
     panels.append(pulse);
 
-    var toggle = new El('div');
-    toggle.classList.add('ov-toggle');
-    var toggleBtns = {};
-    ['brief', 'live', 'classic'].forEach(function (m) {
-        var b = new El('button');
-        b.setAttribute('data-ov-mode-btn', m);
-        if (m === 'brief') b.classList.add('is-active');
-        b.setAttribute('aria-pressed', m === 'brief' ? 'true' : 'false');
-        b.appendText(m.charAt(0).toUpperCase() + m.slice(1));
-        toggle.append(b);
-        toggleBtns[m] = b;
-    });
-    pulse.append(toggle);
-
     var read = mkId('p', 'ov-read', 'ov-read'); pulse.append(read);
     var strip = mkId('div', 'ov-strip', 'ov-strip'); pulse.append(strip);
     var detail = mkId('div', 'ov-detail', 'ov-detail'); pulse.append(detail);
     var chart = mkId('div', 'tv-spy-chart', null); pulse.append(chart);
-    var dp = mkId('div', 'ov-darkpool', 'ov-darkpool'); pulse.append(dp);
-    var dpList = mkId('div', 'ov-dp-list', 'ov-dp-list'); dp.append(dpList);
 
-    var econ = new El('div');
-    econ.classList.add('bento-card'); econ.classList.add('card-econ');
-    panels.append(econ);
-    var econVals = {
-        cpi: mkVal('econ-cpi-value', opts.econ && opts.econ.cpi !== undefined ? opts.econ.cpi : '0.0%', !(opts.econ && opts.econ.cpi !== undefined)),
-        core: mkVal('econ-core-value', opts.econ && opts.econ.core !== undefined ? opts.econ.core : '0.0%', !(opts.econ && opts.econ.core !== undefined)),
-        ppi: mkVal('econ-ppi-value', opts.econ && opts.econ.ppi !== undefined ? opts.econ.ppi : '0.0%', !(opts.econ && opts.econ.ppi !== undefined)),
-        fed: mkVal('econ-fed-value', '4.25–4.50%', false)
-    };
-    econ.append(econVals.cpi); econ.append(econVals.core); econ.append(econVals.ppi); econ.append(econVals.fed);
-
-    var fg = new El('div');
-    fg.classList.add('bento-card'); fg.classList.add('card-fg');
-    panels.append(fg);
-    var fgVal = mkId('div', 'fg-value-num', 'fg-val-num');
-    fgVal.appendText(opts.econ && opts.econ.fg !== undefined ? opts.econ.fg : '--');
-    fg.append(fgVal);
-
-    var chipsCard = new El('div');
-    chipsCard.classList.add('dmc-panel'); chipsCard.classList.add('ov-chips-card');
-    chipsCard.setAttribute('id', 'ov-chips-card');
-    doc._register(chipsCard);
-    panels.append(chipsCard);
-    var chips = mkId('div', 'ov-chips', 'ov-chips'); chipsCard.append(chips);
-
-    var list = mkId('div', 'sig-activity-list', 'sig-activity-list');
-    doc.body.append(list);
-    if (opts.activity === 'empty') {
-        list.appendText('No recent signals.');
-    } else if (opts.activity === 'loading' || !opts.activity) {
-        list.appendText('Loading activity…');
-    } else {
-        opts.activity.forEach(function (r) { list.append(activityRow(r[0], r[1], r[2], r[3])); });
-    }
-
-    return { doc: doc, els: { panels: panels, toggle: toggle, toggleBtns: toggleBtns, read: read, strip: strip, detail: detail, dpList: dpList, chips: chips, list: list, econVals: econVals, fgVal: fgVal } };
+    return { doc: doc, els: { panels: panels, read: read, strip: strip, detail: detail } };
 }
 
 function makeFetch(opts) {
@@ -310,10 +238,6 @@ function makeFetch(opts) {
             if (opts.predictions === 'error') return Promise.reject(new Error('predictions fetch failed'));
             return Promise.resolve({ ok: true, json: function () { return Promise.resolve(opts.predictions); } });
         }
-        if (u.indexOf('api/darkpool') !== -1) {
-            if (opts.darkpool === 'error') return Promise.reject(new Error('darkpool fetch failed'));
-            return Promise.resolve({ ok: true, json: function () { return Promise.resolve(opts.darkpool); } });
-        }
         return Promise.reject(new Error('unexpected url ' + url));
     };
 }
@@ -323,7 +247,6 @@ function runModule(doc, fetchImpl) {
         document: doc,
         window: {},
         fetch: fetchImpl,
-        MutationObserver: class { observe() {} disconnect() {} },
         console: console
     };
     sandbox.window.window = sandbox.window;
@@ -338,38 +261,48 @@ function flush() {
     });
 }
 
-const DARKPOOL_OK = { symbols: {
-    NVDA: { dark_pool_activity_pct: 54.2, dark_buy_pct: 62 },
-    SPY: { dark_pool_activity_pct: 41.0, dark_buy_pct: 48 },
-    AAPL: { dark_pool_activity_pct: 33.5, dark_buy_pct: 55 },
-    TSLA: { dark_pool_activity_pct: 28.1, dark_buy_pct: 39 },
-    META: { dark_pool_activity_pct: 19.6, dark_buy_pct: 51 },
-    AMZN: { dark_pool_activity_pct: 12.3, dark_buy_pct: 44 },
-    CRM: { dark_pool_activity_pct: 5.2, dark_buy_pct: 58 }
-} };
-
 // --- Static checks ---
 
-test('toggle exists with all three modes', () => {
-    assert.ok(htmlSrc.includes('data-ov-mode="brief"'), 'panels default to Brief mode');
-    assert.ok(htmlSrc.includes('data-ov-mode-btn="brief"'), 'Brief toggle button missing');
-    assert.ok(htmlSrc.includes('data-ov-mode-btn="live"'), 'Live toggle button missing');
-    assert.ok(htmlSrc.includes('data-ov-mode-btn="classic"'), 'Classic toggle button missing');
-    assert.ok(htmlSrc.includes('aria-pressed="true"'), 'active toggle is not pressed');
-    assert.ok(htmlSrc.includes('role="group"'), 'toggle group has no role');
-    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-overview'), 'overview script tag missing or unbusted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-overview'), 'dashboard CSS version not bumped for the overview styles');
-    assert.ok(cssSrc.includes('.dmc-panels[data-ov-mode="brief"] .card-econ'), 'Brief mode does not collapse the econ card');
-    assert.ok(cssSrc.includes('.dmc-panels[data-ov-mode="classic"] .ov-read'), 'Classic mode does not hide the read line');
-    assert.ok(cssSrc.includes('.ov-chips-card { grid-column: 2; grid-row: 1 / span 2; }'), 'chips card does not fill the rail');
-    assert.ok(jsSrc.includes("setMode"), 'overview module has no setMode');
+test('no toggle, no modes: the panel is Classic with the read block', () => {
+    assert.ok(!htmlSrc.includes('data-ov-mode-btn'), 'toggle button still in dashboard.html');
+    assert.ok(!htmlSrc.includes('ov-toggle'), 'toggle still in dashboard.html');
+    assert.ok(!htmlSrc.includes('data-ov-mode='), 'mode attribute still in dashboard.html');
+    assert.ok(!cssSrc.includes('data-ov-mode'), 'mode rules still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-toggle'), 'toggle styles still in dashboard.css');
+    assert.ok(!jsSrc.includes('setMode'), 'setMode still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('getMode'), 'getMode still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('readLiveCalls'), 'Live reader still in dashboard-overview.js');
+    assert.ok(htmlSrc.includes('Dashboard Overview'), 'Dashboard Overview title missing');
+    assert.ok(htmlSrc.includes('id="ov-read"'), 'market-read line missing from the panel');
+    assert.ok(htmlSrc.includes('id="ov-strip"'), 'prediction strip missing from the panel');
+    assert.ok(htmlSrc.includes('id="ov-detail"'), 'chip detail missing from the panel');
+    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-classic'), 'overview script tag missing or not re-busted');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261128-classic'), 'dashboard CSS version not bumped for the Classic change');
 });
 
-test('old Pulse Dashboard label is gone', () => {
-    assert.ok(!htmlSrc.includes('Pulse Dashboard'), 'Pulse Dashboard still in dashboard.html');
-    assert.ok(!cssSrc.includes('Pulse Dashboard'), 'Pulse Dashboard still in dashboard.css');
-    assert.ok(!jsSrc.includes('Pulse Dashboard'), 'Pulse Dashboard still in dashboard-overview.js');
-    assert.ok(htmlSrc.includes('Dashboard Overview'), 'Dashboard Overview title missing');
+test('no dark pool strip, no econ chips card', () => {
+    assert.ok(!htmlSrc.includes('ov-darkpool'), 'dark pool block still in dashboard.html');
+    assert.ok(!htmlSrc.includes('ov-dp-list'), 'dark pool list still in dashboard.html');
+    assert.ok(!htmlSrc.includes('ov-chips-card'), 'chips card still in dashboard.html');
+    assert.ok(!htmlSrc.includes('id="ov-chips"'), 'chips row still in dashboard.html');
+    assert.ok(!cssSrc.includes('.ov-darkpool'), 'dark pool styles still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-dp-'), 'dark pool row styles still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-chips'), 'chips styles still in dashboard.css');
+    assert.ok(!cssSrc.includes('.ov-chip-stat'), 'chips stat styles still in dashboard.css');
+    assert.ok(!jsSrc.includes('darkpool'), 'dark pool code still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('DARKPOOL'), 'dark pool constant still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('readEconChips'), 'econ chips reader still in dashboard-overview.js');
+    assert.ok(!jsSrc.includes('ov-chips'), 'chips element still in dashboard-overview.js');
+});
+
+test('market-read block sits above the chart', () => {
+    var readAt = htmlSrc.indexOf('id="ov-read"');
+    var stripAt = htmlSrc.indexOf('id="ov-strip"');
+    var chartAt = htmlSrc.indexOf('id="tv-spy-chart"');
+    assert.ok(readAt !== -1 && stripAt !== -1 && chartAt !== -1, 'read, strip, or chart mount missing');
+    assert.ok(readAt < chartAt, 'market-read line is not above the chart');
+    assert.ok(stripAt < chartAt, 'prediction strip is not above the chart');
+    assert.ok(readAt < stripAt, 'market-read line is not above the strip');
 });
 
 test('predictions file is real and dated', () => {
@@ -387,7 +320,7 @@ test('predictions file is real and dated', () => {
     });
 });
 
-test('Classic mode preserves the current panel', () => {
+test('Classic panel intact', () => {
     assert.ok(htmlSrc.includes('id="tv-spy-chart"'), 'SPY chart mount missing from the panel');
     assert.ok(htmlSrc.includes('card-econ'), 'econ card missing from the page');
     assert.ok(htmlSrc.includes('card-fg'), 'sentiment gauge missing from the page');
@@ -399,11 +332,10 @@ test('Classic mode preserves the current panel', () => {
 
 // --- vm behaviour ---
 
-test('Brief mode renders the thesis line and 20 chips', async () => {
-    var ctx = buildDoc({ econ: { cpi: '4.1%', core: '2.9%', ppi: '1.2%', fg: '52' } });
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
+test('renders the thesis line and 20 chips', async () => {
+    var ctx = buildDoc();
+    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
     await flush();
-    assert.equal(api.getMode(), 'brief', 'default mode is not Brief');
     assert.ok(ctx.els.read.textContent.includes('Fri Nov 27'), 'read line does not carry the predictions date');
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'read line is not the real brief thesis');
     var chips = ctx.els.strip.querySelectorAll('.ov-chip');
@@ -411,17 +343,11 @@ test('Brief mode renders the thesis line and 20 chips', async () => {
     assert.ok(chips[0].textContent.includes('SPY'), 'first chip is not SPY');
     assert.ok(chips[0].textContent.includes('BEAR'), 'SPY chip does not say BEAR');
     assert.ok(chips[0].textContent.includes('4'), 'SPY chip does not carry its score');
-    var dpRows = ctx.els.dpList.querySelectorAll('.ov-dp-row');
-    assert.equal(dpRows.length, 5, 'expected the top 5 dark pool movers');
-    assert.ok(dpRows[0].textContent.includes('NVDA'), 'top dark pool mover is not NVDA');
-    assert.ok(!ctx.els.dpList.textContent.includes('CRM'), 'lowest dark pool mover leaked into the top 5');
-    assert.ok(ctx.els.chips.textContent.includes('4.1%'), 'CPI chip does not show the loaded value');
-    assert.ok(ctx.els.chips.textContent.includes('52'), 'Fear & Greed chip does not show the loaded value');
 });
 
 test('chip click expands the reasoning detail', async () => {
-    var ctx = buildDoc({});
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
+    var ctx = buildDoc();
+    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
     await flush();
     var chips = ctx.els.strip.querySelectorAll('.ov-chip');
     ctx.els.strip.fire('click', { target: chips[0] });
@@ -432,48 +358,9 @@ test('chip click expands the reasoning detail', async () => {
     assert.ok(!ctx.els.detail.classList.contains('is-open'), 'detail did not close on second click');
 });
 
-test('Live mode reads the activity rows', async () => {
-    var ctx = buildDoc({ activity: [['AAPL', 'CALL', '2h ago', 'Open'], ['META', 'PUT', '5h ago', 'Closed'], ['TSLA', 'CALL', '1d ago', 'Open']] });
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
-    await flush();
-    ctx.els.toggle.fire('click', { target: ctx.els.toggleBtns.live });
-    assert.equal(api.getMode(), 'live', 'toggle did not switch to Live');
-    assert.equal(ctx.els.panels.getAttribute('data-ov-mode'), 'live', 'panels attribute did not switch to Live');
-    assert.ok(ctx.els.toggleBtns.live.classList.contains('is-active'), 'Live button is not active');
-    assert.ok(ctx.els.toggleBtns.live.getAttribute('aria-pressed') === 'true', 'Live button is not pressed');
-    assert.ok(ctx.els.read.textContent.includes('Live engine calls'), 'Live read line is not the live label');
-    assert.ok(ctx.els.read.textContent.includes('3 latest'), 'Live read line does not count the rows');
-    var chips = ctx.els.strip.querySelectorAll('.ov-chip');
-    assert.equal(chips.length, 3, 'expected 3 live chips from the activity rows');
-    assert.ok(chips[0].textContent.includes('AAPL'), 'first live chip is not AAPL');
-    assert.ok(chips[0].textContent.includes('CALL'), 'AAPL chip does not say CALL');
-    assert.ok(chips[0].textContent.includes('2h ago'), 'AAPL chip does not carry its time');
-    assert.ok(chips[1].textContent.includes('PUT'), 'META chip does not say PUT');
-});
-
-test('Live mode with no signals shows the empty state, not fake calls', async () => {
-    var ctx = buildDoc({ activity: 'empty' });
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
-    await flush();
-    ctx.els.toggle.fire('click', { target: ctx.els.toggleBtns.live });
-    assert.ok(ctx.els.read.textContent.includes('No recent signals.'), 'empty Live mode does not say so');
-    assert.ok(ctx.els.strip.textContent.includes('No recent signals.'), 'empty Live strip does not say so');
-    assert.equal(ctx.els.strip.querySelectorAll('.ov-chip').length, 0, 'empty Live mode rendered fake chips');
-});
-
-test('Classic mode keeps the current panel', async () => {
-    var ctx = buildDoc({});
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
-    await flush();
-    ctx.els.toggle.fire('click', { target: ctx.els.toggleBtns.classic });
-    assert.equal(api.getMode(), 'classic', 'toggle did not switch to Classic');
-    assert.equal(ctx.els.panels.getAttribute('data-ov-mode'), 'classic', 'panels attribute did not switch to Classic');
-    assert.ok(ctx.els.toggleBtns.classic.classList.contains('is-active'), 'Classic button is not active');
-});
-
 test('unavailable predictions render the unavailable state', async () => {
-    var ctx = buildDoc({});
-    var api = runModule(ctx.doc, makeFetch({ predictions: 'error', darkpool: DARKPOOL_OK }));
+    var ctx = buildDoc();
+    var api = runModule(ctx.doc, makeFetch({ predictions: 'error' }));
     await flush();
     assert.ok(ctx.els.read.textContent.includes('unavailable'), 'failed read line does not say unavailable');
     assert.ok(ctx.els.strip.textContent.includes('Predictions unavailable.'), 'failed strip does not say unavailable');
@@ -481,31 +368,9 @@ test('unavailable predictions render the unavailable state', async () => {
     assert.ok(!ctx.els.read.textContent.includes('S&P'), 'failed read line invented a thesis');
 });
 
-test('unavailable dark pool renders the unavailable state', async () => {
-    var ctx = buildDoc({});
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: 'error' }));
-    await flush();
-    assert.ok(ctx.els.dpList.textContent.includes('Dark pool data unavailable.'), 'failed dark pool block does not say unavailable');
-    assert.equal(ctx.els.dpList.querySelectorAll('.ov-dp-row').length, 0, 'failed dark pool rendered fake rows');
-});
-
-test('econ chips show values when loaded and Unavailable when loading', async () => {
-    var ctx = buildDoc({ econ: { cpi: '4.1%', core: '2.9%', ppi: '1.2%', fg: '52' } });
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
-    await flush();
-    assert.ok(ctx.els.chips.textContent.includes('CPI'), 'chips row has no CPI label');
-    assert.ok(ctx.els.chips.textContent.includes('4.1%'), 'CPI chip does not show the loaded value');
-    assert.ok(ctx.els.chips.textContent.includes('Fear & Greed'), 'chips row has no Fear & Greed label');
-    ctx.els.econVals.cpi.classList.add('loading');
-    ctx.els.econVals.cpi.textContent = '0.0%';
-    api.refresh();
-    assert.ok(ctx.els.chips.textContent.includes('Unavailable'), 'loading CPI chip does not say Unavailable');
-    assert.ok(!ctx.els.chips.textContent.includes('0.0%'), 'loading CPI value leaked into the chips row');
-});
-
 test('mapSovCall rejects rows that cannot be shown honestly', async () => {
-    var ctx = buildDoc({});
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson, darkpool: DARKPOOL_OK }));
+    var ctx = buildDoc();
+    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
     await flush();
     assert.equal(api.mapSovCall({ symbol: 'SPY', direction: 'SIDEWAYS', score: 5, horizon: '1D', reasoning: 'x' }), null, 'sideways direction mapped');
     assert.equal(api.mapSovCall({ symbol: 'SPY', direction: 'BULL', horizon: '1D', reasoning: 'x' }), null, 'missing score mapped');
