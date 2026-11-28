@@ -25,19 +25,8 @@
         /* ================================================================
            SLIM PAGE HEADER
         ================================================================ */
-        .sh-page-header {
-            padding: 7.5rem 2rem 1.5rem;
-        }
-        .sh-page-title {
-            font-size: clamp(1.6rem, 3vw, 2.2rem);
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            color: var(--light-text);
-            margin: 0 0 0.3rem;
-        }
-
         .main-content {
-            padding: 1.75rem 2rem 3rem;
+            padding: 7.5rem 2rem 3rem;
             max-width: none;
             margin-left: 0;
             margin-right: 0;
@@ -783,8 +772,7 @@
         }
 
         @media (max-width: 768px) {
-            .main-content { padding: 0 1rem 2rem; }
-            .sh-page-header { padding: 5.5rem 1rem 1.25rem; }
+            .main-content { padding: 5.5rem 1rem 2rem; }
 
             .hfc-header { padding: 0.72rem 1rem; }
 

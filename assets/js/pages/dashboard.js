@@ -276,7 +276,7 @@
         }
 
         /* ─── Signal Channels: per-ticker week count, win rate, recent signals ─── */
-        var SC_CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
+        var SC_CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
 
         function scParseTs(ts) {
             if (!ts) return null;

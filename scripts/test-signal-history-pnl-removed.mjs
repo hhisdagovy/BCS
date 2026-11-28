@@ -34,13 +34,27 @@ test('history page has no modeled-return section', () => {
     }
 });
 
+test('history page has no page header', () => {
+    // Hamza 2026-11-28: remove the "Signal History" header for now. The whole
+    // .sh-page-header block goes, and the nav clearance it provided (7.5rem
+    // desktop, 5.5rem mobile) moves onto .main-content so the card does not
+    // slide under the fixed 64px nav. The <title> stays for the tab and SEO.
+    assert.ok(!html.includes('sh-page-header'), 'header element still in the page');
+    assert.ok(!html.includes('sh-page-title'), 'header title still in the page');
+    assert.ok(html.includes('<title>Signal History - Blue Chip Signals</title>'), 'tab title still in the page');
+    assert.ok(!css.includes('sh-page-header'), 'header rule still in the stylesheet');
+    assert.ok(!css.includes('sh-page-title'), 'title rule still in the stylesheet');
+    assert.ok(css.includes('padding: 7.5rem 2rem 3rem;'), 'desktop nav clearance moved to .main-content');
+    assert.ok(css.includes('padding: 5.5rem 1rem 2rem;'), 'mobile nav clearance moved to .main-content');
+});
+
 test('history page has no archive subtitle', () => {
     // Hamza 2026-11-28: remove "Complete archive of every signal sent to
     // your channels." The subtitle element and its CSS go together.
     assert.ok(!html.includes('Complete archive of every signal'), 'subtitle text still in the page');
     assert.ok(!html.includes('sh-page-sub'), 'subtitle element still in the page');
     assert.ok(!css.includes('sh-page-sub'), 'subtitle rule still in the stylesheet');
-    assert.ok(html.includes('sh-page-title'), 'page title still in the page');
+    assert.ok(html.includes('<title>Signal History - Blue Chip Signals</title>'), 'tab title still in the page');
 });
 
 test('keeps: the rest of the history page and the shared replay engine', () => {

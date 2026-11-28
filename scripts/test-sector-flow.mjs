@@ -246,7 +246,9 @@ check('economic and sentiment cards moved up into the pulse area',
     && dashboardHtml.indexOf('sector-flow-panel') < dashboardHtml.indexOf('<!-- Bento Grid -->'));
 check('sentiment badge keeps its live signal as a CSS dot, not a 32px mark',
     dashboardHtml.includes('class="fg-live-dot"')
-    && !dashboardHtml.includes('live.svg'));
+    && !dashboardHtml.slice(dashboardHtml.indexOf('id="fg-zone-badge"'), dashboardHtml.indexOf('id="fg-zone-badge"') + 300).includes('<img'));
+// The old check asserted no live.svg anywhere on the page; the NFLX channel
+// icon legitimately uses it now, so the badge is checked in its own slice.
 
 const dashboardApp = readFileSync(join(repoRoot, 'assets/js/pages/dashboard-app.js'), 'utf8');
 check('dashboard preview fails to honest empty state', dashboardApp.includes("fail('Not available yet.')"));

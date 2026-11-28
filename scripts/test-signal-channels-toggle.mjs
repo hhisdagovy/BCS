@@ -54,6 +54,19 @@ test('channels cards: weather only, no bottom half', () => {
     assert.doesNotMatch(cssSrc, /sc2-quote-block|sc2-sparkline|sc2-sentiment/, 'no dead bottom-half CSS left');
 });
 
+test('channels cards: AI score on the face, badge on the row', () => {
+    assert.match(jsSrc, /<div class="sc2-ai" data-ai>/, 'card face carries the AI score line');
+    assert.match(jsSrc, /data-ai-call/, 'card face carries the AI call hook');
+    assert.match(jsSrc, /data-ai-badge/, 'row carries the AI badge hook');
+    assert.match(jsSrc, /chevron.insertAdjacentHTML\('beforebegin', badge\)/, 'badge sits before the chevron');
+    assert.match(jsSrc, /data-ai-detail/, 'detail carries the AI reasoning block');
+    assert.match(cssSrc, /\.sc2-ai \{[^}]*display: flex;/, 'AI score line styles present');
+    assert.match(cssSrc, /\.sc2-ai-bull \{ color: #4ade80; \}/, 'BULL AI color is dashboard green');
+    assert.match(cssSrc, /\.sc2-ai-bear \{ color: #f87171; \}/, 'BEAR AI color is dashboard red');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row-main \.sc2-ai-badge \{ order: 1; \}/, 'badge orders between the name and the weather row on phones');
+    assert.match(cssSrc, /\.sc2-ai-detail-head \{/, 'AI detail heading styles present');
+});
+
 test('channels rows: mobile rows size to content, no carousel basis', () => {
     assert.match(cssSrc, /\.sc2-grid-mode \.stock-row \{[^}]*flex: 0 0 auto;/, 'grid-mode rows ignore the carousel flex basis');
     assert.match(dashCss, /\.stock-info \.name\s+\{[^}]*text-overflow: ellipsis;/, 'long names truncate instead of wrapping on phones');

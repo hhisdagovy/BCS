@@ -21,7 +21,10 @@ const svgFiles = fs.readdirSync(iconsDir).filter((f) => f.endsWith('.svg')).sort
 // mark; trophy (ACHIEVEMENT) and play (PLAY) are unbuilt concepts.
 // Everything else must be gone from the converted files.
 const EXPECTED_REMAINING = {
-    'dashboard.html': ['amazon', 'apple', 'google', 'meta', 'microsoft', 'salesforce'],
+    // (2026-11-28) The dashboard channel icons are the companies' own logos
+    // now (assets/logos/), so dashboard.html and signal-channels.js carry no
+    // Font Awesome brand glyphs at all.
+    'dashboard.html': [],
     'index.html': [],
     'pricing.html': [],
     'login.html': ['google'],
@@ -35,7 +38,7 @@ const EXPECTED_REMAINING = {
     'assets/js/pages/dashboard-app.js': ['telegram'],
     'assets/js/backend-signals.js': [],
     'assets/js/market-pulse.js': [],
-    'assets/js/signal-channels.js': ['amazon', 'apple', 'google', 'meta', 'microsoft', 'salesforce'],
+    'assets/js/signal-channels.js': [],
     'assets/js/signal-detail.js': [],
     'assets/js/nav-component.js': [],
     'assets/js/nav-markup.mjs': [],

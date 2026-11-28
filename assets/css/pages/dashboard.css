@@ -4244,7 +4244,7 @@
             }
         }
 
-        /* Pulse Dashboard parity: keep the desktop hierarchy and labels in the
+        /* Dashboard Overview parity: keep the desktop hierarchy and labels in the
            same order as the approved mobile treatment. */
         @media (min-width: 521px) {
             .pulse-panel .dmc-score-num { font-size: 1.6rem; }
@@ -4781,6 +4781,18 @@
 .dmc-panels .card-econ { grid-column: 2; grid-row: 1; }
 .dmc-panels .card-fg { grid-column: 2; grid-row: 2; }
 .sector-flow-panel { grid-column: 1 / -1; grid-row: 3; }
+
+/* One-line market read. */
+.ov-read { font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.85); margin: 0.85rem 0 0.6rem; }
+.ov-read-date { color: #c9b037; font-weight: 700; }
+.ov-read-label { display: block; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c9b037; font-weight: 700; margin-bottom: 0.2rem; }
+.ov-read-verdict { display: block; margin-top: 0.35rem; font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.85); }
+.ov-verdict { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; margin-right: 0.35rem; }
+.ov-verdict-confirmed { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.4); }
+.ov-verdict-broken { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.4); }
+.ov-verdict-split { background: rgba(201,176,55,0.15); color: #c9b037; border: 1px solid rgba(201,176,55,0.4); }
+.ov-unavailable { color: rgba(255,255,255,0.45); }
+
 .pulse-panel #tv-spy-chart { display: flex; flex: 1; min-height: 440px; }
 .pulse-panel .bcs-tv-chart { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
 .pulse-panel #tv-spy-chart iframe { height: 0; min-height: 440px; flex: 1; }
@@ -4803,7 +4815,6 @@
     .dmc-panels .card-econ, .dmc-panels .card-fg { order: 0; }
     .pulse-panel #tv-spy-chart, .pulse-panel #tv-spy-chart iframe { min-height: 360px; }
 }
-
 /* Fill the signal row when the featured description adds height. */
 @media (min-width: 769px) {
     .sig-command-center .sig-activity-panel { align-self: stretch; height: auto; }

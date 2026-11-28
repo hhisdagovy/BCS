@@ -1,22 +1,32 @@
 /**
- * Signal Channels card carousel v2, tight 10-up grid, single TG handle.
+ * Signal Channels card carousel v2, tight 20-up grid, single TG handle.
  */
 
 (function (global) {
     'use strict';
 
-    var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
+    var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
     var ICON_HTML = {
-        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);color:var(--primary-gold);"><img class="bcs-icon" src="/assets/icons/performance.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
-        TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);color:#ff6666;"><img class="bcs-icon" src="/assets/icons/bolt.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
-        META: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);color:#5b9eff;"><i class="fab fa-meta"></i></div>',
-        AAPL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);color:#d0d0d0;"><i class="fab fa-apple"></i></div>',
-        NVDA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);color:#8fdb2f;"><img class="bcs-icon" src="/assets/icons/chip.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
-        AMZN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);color:#ffaa33;"><i class="fab fa-amazon"></i></div>',
-        CRM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);color:#0176d3;"><i class="fab fa-salesforce"></i></div>',
-        SPCX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);color:#a78bfa;"><img class="bcs-icon" src="/assets/icons/trend-chart.svg" width="24" height="24" alt="" aria-hidden="true"></div>',
-        MSFT: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);color:#00a4ef;"><i class="fab fa-microsoft"></i></div>',
-        GOOGL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);color:#fbbc04;"><i class="fab fa-google"></i></div>'
+        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);"><img class="sc2-logo" src="/assets/logos/SPY.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);"><img class="sc2-logo" src="/assets/logos/TSLA.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        META: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);"><img class="sc2-logo" src="/assets/logos/META.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        AAPL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);"><img class="sc2-logo" src="/assets/logos/AAPL.svg" width="22" height="22" alt="" aria-hidden="true" style="filter:invert(1)"></div>',
+        NVDA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);"><img class="sc2-logo" src="/assets/logos/NVDA.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        AMZN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);"><img class="sc2-logo" src="/assets/logos/AMZN.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        CRM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);"><img class="sc2-logo" src="/assets/logos/CRM.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        SPCX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);"><img class="sc2-logo" src="/assets/logos/SPCX.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        MSFT: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);"><img class="sc2-logo" src="/assets/logos/MSFT.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        GOOGL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);"><img class="sc2-logo" src="/assets/logos/GOOGL.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        TSM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(56,189,248,0.2),rgba(56,189,248,0.05));border-color:rgba(56,189,248,0.28);"><img class="sc2-logo" src="/assets/logos/TSM.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        BABA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,106,0,0.2),rgba(255,106,0,0.05));border-color:rgba(255,106,0,0.28);"><img class="sc2-logo" src="/assets/logos/BABA.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        NFLX: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(229,9,20,0.2),rgba(229,9,20,0.05));border-color:rgba(229,9,20,0.28);"><img class="sc2-logo" src="/assets/logos/NFLX.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
+        AMD: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(244,63,94,0.2),rgba(244,63,94,0.05));border-color:rgba(244,63,94,0.28);"><img class="sc2-logo" src="/assets/logos/AMD.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        QQQ: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(129,140,248,0.2),rgba(129,140,248,0.05));border-color:rgba(129,140,248,0.28);"><img class="sc2-logo" src="/assets/logos/QQQ.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        AVGO: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(217,70,239,0.2),rgba(217,70,239,0.05));border-color:rgba(217,70,239,0.28);"><img class="sc2-logo" src="/assets/logos/AVGO.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        PLTR: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(100,116,139,0.2),rgba(100,116,139,0.05));border-color:rgba(100,116,139,0.28);"><img class="sc2-logo" src="/assets/logos/PLTR.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        COIN: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,82,255,0.2),rgba(0,82,255,0.05));border-color:rgba(0,82,255,0.28);"><img class="sc2-logo" src="/assets/logos/COIN.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        JPM: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(161,98,7,0.2),rgba(161,98,7,0.05));border-color:rgba(161,98,7,0.28);"><img class="sc2-logo" src="/assets/logos/JPM.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        ORCL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(199,70,52,0.2),rgba(199,70,52,0.05));border-color:rgba(199,70,52,0.28);"><img class="sc2-logo" src="/assets/logos/ORCL.png" width="22" height="22" alt="" aria-hidden="true"></div>'
     };
     var NAMES = {
         SPY: 'S&P 500 ETF Trust',
@@ -28,12 +38,134 @@
         CRM: 'Salesforce, Inc.',
         SPCX: 'S&P 500 ETF',
         MSFT: 'Microsoft Corporation',
-        GOOGL: 'Alphabet Inc.'
+        GOOGL: 'Alphabet Inc.',
+        TSM: 'Taiwan Semiconductor',
+        BABA: 'Alibaba Group',
+        NFLX: 'Netflix, Inc.',
+        AMD: 'Advanced Micro Devices',
+        QQQ: 'Invesco QQQ Trust',
+        AVGO: 'Broadcom Inc.',
+        PLTR: 'Palantir Technologies',
+        COIN: 'Coinbase Global, Inc.',
+        JPM: 'JPMorgan Chase & Co.',
+        ORCL: 'Oracle Corporation'
     };
 
     var WEATHER_URL = 'https://api.bluechipsignals.online/api/signals/engine-weather';
     var weatherInflight = false;
     var lastWeatherReport = null;
+
+    /* AI scores: the Sov calls from assets/data/daily-predictions.json, moved
+     * down from the overview strip. One call per symbol: the card face shows
+     * the call, the row shows a compact badge, and the expanded detail
+     * carries the reasoning. A call that cannot be shown honestly renders
+     * "Unavailable", never a placeholder number. */
+    var PREDICTIONS_URL = 'assets/data/daily-predictions.json';
+    var aiCalls = null; // symbol -> mapped call, once loaded
+    var aiCallsDate = '';
+
+    var AI_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var AI_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function aiEsc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // '2026-11-27' -> 'Fri Nov 27'. UTC noon so no timezone can shift the day.
+    function aiFormatDate(iso) {
+        if (typeof iso !== 'string') return '';
+        var parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        var d = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0));
+        if (isNaN(d.getTime())) return iso;
+        return AI_WEEKDAYS[d.getUTCDay()] + ' ' + AI_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
+    }
+
+    // Same validation as the overview's mapSovCall: a row that cannot be
+    // shown honestly maps to null, never to a placeholder number.
+    function mapAiCall(c) {
+        if (!c || typeof c.symbol !== 'string' || !c.symbol) return null;
+        var dir = c.direction === 'BULL' ? 'BULL' : (c.direction === 'BEAR' ? 'BEAR' : null);
+        if (!dir) return null;
+        var score = Number(c.score);
+        if (!isFinite(score)) return null;
+        return {
+            symbol: c.symbol,
+            direction: dir,
+            score: score,
+            horizon: (typeof c.horizon === 'string' && c.horizon) ? c.horizon : '1D',
+            reasoning: (typeof c.reasoning === 'string') ? c.reasoning : ''
+        };
+    }
+
+    function aiCallHtml(call) {
+        if (!call) return '<span class="sc2-ai-unavailable">AI score unavailable</span>';
+        var dirClass = call.direction === 'BULL' ? 'sc2-ai-bull' : 'sc2-ai-bear';
+        return '<span class="' + dirClass + '">' + call.direction + ' ' + call.score + '/10</span>';
+    }
+
+    function paintAiDetail(detail, call) {
+        if (!call) {
+            detail.innerHTML = '<div class="sc2-ai-detail-head">AI call</div><div class="sc2-ai-detail-body">AI score unavailable for this symbol.</div>';
+            return;
+        }
+        var head = 'AI call &middot; ' + aiEsc(call.symbol) + ' &middot; ' + aiEsc(call.direction) + ' &middot; ' + aiEsc(call.horizon) + ' &middot; Score ' + call.score + '/10' +
+            (aiCallsDate ? ' &middot; ' + aiFormatDate(aiCallsDate) : '');
+        var body = aiEsc(call.reasoning) || 'No reasoning published for this call.';
+        detail.innerHTML = '<div class="sc2-ai-detail-head">' + head + '</div><div class="sc2-ai-detail-body">' + body + '</div>';
+    }
+
+    function paintAiScores(panel) {
+        if (!panel) return;
+        panel.querySelectorAll('.stock-row[data-ticker]').forEach(function (row) {
+            var call = aiCalls ? aiCalls[row.dataset.ticker] : null;
+            var faceCall = row.querySelector('[data-ai-call]');
+            if (faceCall) faceCall.innerHTML = aiCallHtml(call);
+            var badge = row.querySelector('[data-ai-badge]');
+            if (badge) {
+                badge.innerHTML = call
+                    ? '<span class="' + (call.direction === 'BULL' ? 'sc2-ai-bull' : 'sc2-ai-bear') + '">' + call.direction + ' ' + call.score + '</span>'
+                    : '<span class="sc2-ai-unavailable">\u2014</span>';
+            }
+        });
+        /* The selected channel's detail is reparented into .sc2-detail-slot,
+         * outside its row, so details are painted by their own symbol
+         * attribute instead of through the row. */
+        panel.querySelectorAll('[data-ai-detail]').forEach(function (detail) {
+            var sym = detail.getAttribute('data-ai-detail');
+            var call = aiCalls && sym ? aiCalls[sym] : null;
+            paintAiDetail(detail, call);
+        });
+    }
+
+    function loadAiScores(panel) {
+        if (typeof fetch !== 'function') {
+            paintAiScores(panel);
+            return;
+        }
+        fetch(PREDICTIONS_URL, { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (data) {
+            var map = {};
+            if (data && Array.isArray(data.predictions)) {
+                data.predictions.forEach(function (c) {
+                    var call = mapAiCall(c);
+                    if (call) map[call.symbol] = call;
+                });
+            }
+            aiCalls = map;
+            aiCallsDate = (data && typeof data.date === 'string') ? data.date : '';
+            paintAiScores(panel);
+        }).catch(function () {
+            aiCalls = {};
+            paintAiScores(panel);
+        });
+    }
 
     function weatherMarkup() {
         return '<div class="sc2-weather" data-weather data-state="loading">' +
@@ -143,6 +275,7 @@
                 '<div class="sc2-card-copy"><div class="sc2-card-sym">' + sym + '</div>' +
                 '<div class="sc2-card-name">' + (NAMES[sym] || sym) + '</div></div>' +
             '</div>' +
+            '<div class="sc2-ai" data-ai><span class="sc2-ai-label">AI score</span><span class="sc2-ai-call" data-ai-call>Loading&hellip;</span></div>' +
             weatherMarkup() +
         '</div>';
     }
@@ -156,6 +289,14 @@
             if (main) {
                 main.insertAdjacentHTML('afterbegin', '<span class="sc2-row-rank" data-row-rank>—</span>');
                 main.insertAdjacentHTML('beforeend', '<div class="sc2-weather-row">' + weatherMarkup() + '</div>');
+                var chevron = main.querySelector('.sc-chevron');
+                var badge = '<span class="sc2-ai-badge" data-ai-badge>Loading&hellip;</span>';
+                if (chevron) chevron.insertAdjacentHTML('beforebegin', badge);
+                else main.insertAdjacentHTML('beforeend', badge);
+            }
+            var inner = row.querySelector('.sc-detail-inner');
+            if (inner && !inner.querySelector('[data-ai-detail]')) {
+                inner.insertAdjacentHTML('afterbegin', '<div class="sc2-ai-detail" data-ai-detail="' + sym + '"><div class="sc2-ai-detail-head">AI call</div><div class="sc2-ai-detail-body">Loading AI score&hellip;</div></div>');
             }
         });
     }
@@ -220,6 +361,9 @@
         if (username) paintUserChip({ telegram: String(username).replace(/^@/, '') });
     };
 
+    global.sc2MapAiCall = mapAiCall;
+    global.sc2AiFormatDate = aiFormatDate;
+
     function bindCarousel(panel) {
         var viewport = panel.querySelector('.sc2-carousel-viewport');
         var prevBtn = panel.querySelector('.sc2-nav-prev');
@@ -243,6 +387,7 @@
 
         injectCardFaces(panel);
         bindCarousel(panel);
+        loadAiScores(panel);
 
         var first = panel.querySelector('.stock-row[data-ticker]');
         if (first) selectChannel(first, panel);
