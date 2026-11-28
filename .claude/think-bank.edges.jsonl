@@ -1169,4 +1169,4 @@
 {"from": "dashboard-overview-needs-brief-predictions-feed", "to": "proof-surfaces-fail-empty-not-fake", "rel": "supports"}
 {"from":"econ-gauge-failure-placeholders-are-not-values","rel":"supports","to":"proof-surfaces-fail-empty-not-fake"}{"from": "delegate-scheduled-push-needs-veto-in-same-turn", "to": "dashboard-overview-needs-brief-predictions-feed", "rel": "supports"}
 {"from": "auth-pending-gate-intercepts-clicks", "to": "client-gating-hides-ui-not-source", "rel": "supports"}
-{"from": "auth-pending-gate-intercepts-clicks", "to": "lan-member-preview-needs-render-proof", "rel": "supports"}
+{"from": "auth-pending-gate-intercepts-clicks", "to": "lan-member-preview-needs-render-proof", "rel": "supports"}{"from": "delegate-scheduled-push-needs-veto-in-same-turn", "to": "dashboard-overview-needs-brief-predictions-feed", "rel": "supports"}
