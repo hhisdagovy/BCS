@@ -96,7 +96,7 @@
     }
 
     function buildSVG(bars, o) {
-        var W = o.chartWidth || 360, H = o.chartHeight || 205, PL = 46, PR = 78, PT = 12, PB = 22;
+        var W = o.chartWidth || 360, H = o.chartHeight || 205, PL = 30, PR = 8, PT = 12, PB = 22;
         var iw = W - PL - PR, ih = H - PT - PB;
         var lo = Infinity, hi = -Infinity;
         bars.forEach(function (b) {
@@ -175,8 +175,8 @@
             return '<line x1="' + PL + '" y1="' + y + '" x2="' + xR + '" y2="' + y
                 + '" stroke="' + col + '" stroke-width="1.2"'
                 + (dash ? ' stroke-dasharray="4,3"' : '') + '/>'
-                + '<text x="' + (xR + 4) + '" y="' + (+y + 3) + '" fill="' + col
-                + '" font-size="8">' + lbl + ' ' + Number(v).toFixed(2) + '</text>';
+                + '<text x="' + (xR - 4) + '" y="' + (+y + 3) + '" fill="' + col
+                + '" font-size="8" text-anchor="end" paint-order="stroke" stroke="rgba(8,8,18,0.85)" stroke-width="3">' + lbl + ' ' + Number(v).toFixed(2) + '</text>';
         }
         s += lvl(o.entry, '#e8e6f0', true, 'E');
         s += lvl(o.tp1, '#4ade80', false, 'TP1');

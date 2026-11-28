@@ -136,6 +136,68 @@ test('play chart renders real SPY Oct 6 candles with no levels grid', async () =
     assert.ok(!html.includes('Not logged'), 'no Not logged copy');
 });
 
+test('play chart candles stretch wall to wall on the history page', async () => {
+    // Regression for Hamza 2026-11-28 08:57: the mount was full-bleed but the
+    // candles stopped mid-card. Root cause: buildSVG used PL=46/PR=78 with the
+    // level labels living outside the plot in the PR gutter, and the history
+    // responsive path shrinks the viewBox by /1.35, so the fixed gutters ate
+    // half the plot. Now PL=30/PR=8 and the level labels sit inside the plot
+    // (anchored end at xR-4, haloed), so the candles reach the right edge.
+    assert.ok(chartSrc.includes('PL = 30, PR = 8'), 'narrow gutters in buildSVG');
+    assert.ok(chartSrc.includes('(xR - 4)'), 'level labels anchor inside the plot');
+    assert.ok(chartSrc.includes('paint-order="stroke"'), 'level labels carry a halo');
+    const sandbox = makeSandbox(() => Promise.resolve({
+        ok: true, status: 200, json: () => Promise.resolve(barsPayload),
+    }));
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let bodyEl;
+    const container = {
+        clientWidth: 331,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+            bodyEl = { hidden: true, innerHTML: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, {
+        stock: 'SPY', direction: 'call',
+        timestamp: '2026-10-06T14:10:23.393192+00:00',
+        play: { entry: 780.62, tp1: null, tp2: null, tp3: null, stop: null },
+        responsive: true,
+    });
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    const html = bodyEl.innerHTML;
+    const vb = html.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    assert.ok(vb, 'svg has a viewBox');
+    const W = parseFloat(vb[1]);
+    let leftMost = Infinity, rightMost = -Infinity, rects = 0;
+    const re = /<rect x="([\d.]+)"[^>]*width="([\d.]+)"/g;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+        rects++;
+        leftMost = Math.min(leftMost, parseFloat(m[1]));
+        rightMost = Math.max(rightMost, parseFloat(m[1]) + parseFloat(m[2]));
+    }
+    assert.equal(rects, 391, 'all 391 real candles render');
+    assert.ok(leftMost / W <= 0.2, 'first candle starts near the left edge, got ' + (leftMost / W).toFixed(2));
+    assert.ok(rightMost / W >= 0.9, 'last candle reaches the right edge, got ' + (rightMost / W).toFixed(2));
+    let lineEnd = -Infinity;
+    const lre = /<line x1="([\d.]+)"[^>]*x2="([\d.]+)"/g;
+    while ((m = lre.exec(html)) !== null) {
+        if (parseFloat(m[2]) > parseFloat(m[1])) lineEnd = Math.max(lineEnd, parseFloat(m[2]));
+    }
+    assert.ok(lineEnd / W >= 0.9, 'gridlines reach the right edge, got ' + (lineEnd / W).toFixed(2));
+    assert.ok(html.includes('E 780.62'), 'entry label still reads the real entry');
+});
+
 test('detail card for the SPY Oct 6 trade has no Replay button', () => {
     const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
     vm.runInContext(detailSrc, sandbox);
