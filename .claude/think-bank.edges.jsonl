@@ -1173,3 +1173,5 @@
 {"from": "auth-pending-gate-intercepts-clicks", "to": "lan-member-preview-needs-render-proof", "rel": "supports"}
 {"from": "delegate-scheduled-push-needs-veto-in-same-turn", "to": "dashboard-overview-needs-brief-predictions-feed", "rel": "supports"}
 {"from": "grid-min-content-forces-track-wider", "rel": "supports", "to": "measure-the-rendered-content-not-the-container"}
+{"from": "logo-mark-not-wordmark-at-small-size", "rel": "example-of", "to": "verify-in-a-real-browser"}
+{"from": "logo-mark-not-wordmark-at-small-size", "rel": "example-of", "to": "measure-the-rendered-content-not-the-container"}
