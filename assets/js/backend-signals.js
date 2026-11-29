@@ -1306,16 +1306,15 @@
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
-            buildMergedHead(s, ownIndex, total) +
-
             qtyRow +
 
             /* One column now: the timeline cards are gone, so there is no
              * tall left column for the right side to fall short of. DOM
-             * order is head, prices, stats, live value, dots; on phones
-             * that reads entry, exit, stats, Progress, story. On desktop
-             * the grid lifts the dots up beside the prices (see the
-             * detail-col grid rules in dashboard.css). */
+             * order is prices, stats, live value, dots, head, story; on
+             * phones that reads entry, exit, stats, Progress, name and
+             * controls, story. On desktop the grid lifts the dots up
+             * beside the prices (see the detail-col grid rules in
+             * dashboard.css). */
             '<div class="sig-detail-col">' +
                 '<div class="sig-detail-head">' +
                     '<div class="sig-detail-title">' +
@@ -1343,6 +1342,12 @@
                 buildLiveReturnBlock(s) +
                 buildProgressDots(s, statusMeta) +
             '</div>' +
+
+            /* Merged mobile head moved here (Hamza 2026-11-29): the name
+             * and controls sit directly above the why-opened/why-closed
+             * story, not at the top of the card. Hidden on desktop by
+             * CSS, so desktop is unaffected. */
+            buildMergedHead(s, ownIndex, total) +
 
             (storyHtml(story) ? '<div class="sig-story">' +
                 '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +

@@ -664,20 +664,21 @@ test('merged card: tapping a dot jumps straight to that trade', () => {
     assert.equal(activeId(), 'amzn-tp3');
 });
 
-test('merged card: order is header, entry, exit, stats, progress, story, footer', () => {
+test('merged card: order is entry, exit, stats, progress, header, story, footer', () => {
     const html = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]').innerHTML;
     const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    // DOM order: merged header first, then the single detail column
-    // (head, prices, stats, live value, dots), then story and footer.
-    // Phones read that column top to bottom, so entry, exit, and stats
-    // come before Progress there.
-    assert.ok(at('sig-merged-head') < at('sig-detail-col'), 'header first');
-    assert.ok(at('sig-detail-col') < at('sig-story'), 'detail column before story');
+    // DOM order (Hamza 2026-11-29): the single detail column first
+    // (prices, stats, live value, dots), then the merged header, then the
+    // story and footer. Phones read that column top to bottom, so entry,
+    // exit, and stats come before Progress, and the name and controls sit
+    // directly above the why story.
+    assert.ok(at('sig-detail-col') < at('sig-merged-head'), 'detail column before header');
+    assert.ok(at('sig-merged-head') < at('sig-story'), 'header directly above story');
     assert.ok(at('sig-story') < at('sig-merged-foot'), 'story before footer');
     assert.ok(at('sig-entry-price') < at('sig-exit-block'), 'entry before exit');
     assert.ok(at('sig-exit-block') < at('sig-stat-grid'), 'exit before stats');
     assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
-    assert.ok(at('sig-progress-dots') < at('sig-story'), 'dots before story');
+    assert.ok(at('sig-progress-dots') < at('sig-merged-head'), 'dots before header');
     assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History/);
     // Open card: no exit row, contracts count still above the entry price.
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
@@ -744,7 +745,7 @@ test('merged card: activity panel is gone on phones, desktop list untouched', ()
 
 // --- Contracts row B + progress dots 3A + CURRENT row ---
 
-test('contracts row B: open card has its own row under the dots, closed has none', () => {
+test('contracts row B: open card has its own row at the top, closed has none', () => {
     const html = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
     assert.match(html, /<div class="sig-qty-row">/);
     assert.match(html, /<span class="sig-qty-row-label">Contracts<\/span>/);
@@ -752,7 +753,9 @@ test('contracts row B: open card has its own row under the dots, closed has none
     assert.match(html, /data-live-step="1"/);
     assert.equal(allMatches(html, /data-live-qty/g).length, 2, 'header input plus row input');
     const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    assert.ok(at('sig-merged-dots') < at('sig-qty-row'), 'row sits under the dots');
+    // The row sits at the top of the card now that the merged head (and its
+    // dots) moved to above the story; it still sits above the entry price.
+    assert.ok(at('sig-qty-row') < at('sig-detail-col'), 'row sits at the top of the card');
     assert.ok(at('sig-qty-row') < at('sig-entry-price'), 'row sits above the entry price');
     const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.doesNotMatch(closedHtml, /sig-qty-row/);
@@ -1384,3 +1387,26 @@ test('auto-fit: fewer than 5 signals renders what exists, no spread crash', asyn
     assert.ok(ctx.list.classList.contains('sig-activity-spread'), 'spreads what it has');
 });
 
+
+test('merged card: name and controls sit directly above the why story, not at the top', () => {
+    // (2026-11-29) Hamza: move the name and controls so they are right above
+    // "Why this position closed". The merged head (name, status, prev/next
+    // arrows, dots) now renders after the detail column and directly before
+    // the story block, on every card that has a story.
+    const cards = openCtx.track.querySelectorAll('.sig-card');
+    assert.ok(cards.length > 0, 'no cards rendered');
+    cards.forEach((card, i) => {
+        const html = card.innerHTML;
+        const headAt = html.indexOf('sig-merged-head');
+        const storyAt = html.indexOf('sig-story');
+        const colAt = html.indexOf('sig-detail-col');
+        assert.ok(headAt !== -1, `card ${i} has no merged header`);
+        assert.ok(colAt !== -1, `card ${i} has no detail column`);
+        assert.ok(headAt > colAt, `card ${i}: merged header is still at the top, above the detail column`);
+        if (storyAt !== -1) {
+            assert.ok(headAt < storyAt, `card ${i}: merged header is not directly above the story`);
+            const dotsAt = html.indexOf('sig-merged-dots');
+            assert.ok(dotsAt > headAt && dotsAt < storyAt, `card ${i}: dots are not between the header and the story`);
+        }
+    });
+});
