@@ -2825,3 +2825,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Replaced AMD and TSM's 16px raster marks with official vector crops; replaced JPM and QQQ with 128px site favicons; removed AMD's color filter; bumped the lazy-loaded module cache key.
 - Verification: Reviewed the changed marks in a local browser fixture at their 22px rendered size and validated both SVG files. The full authenticated dashboard was not running from this branch.
 - What cost the points: A branch dashboard session would provide stronger full-page evidence than the focused card fixture.
+
+### 2026-11-29 · Display logo update in local dashboard
+- Task: Show the branch changes at the existing localhost dashboard URL.
+- Self-grade: **10/10**. Kept the requested origin and browser session, restarted the preview from the PR worktree, and navigated the channel carousel to the updated marks.
+- Applied prior lessons: `branch-isolation-posture`, `verify-in-a-real-browser`, and `logo-blur-source-resolution-before-css`.
+- What I did: Repointed the local server on port 8130 to the PR branch and verified AMD, TSM, QQQ, and JPM in the dashboard.
+- What cost the points: None for the requested display task.

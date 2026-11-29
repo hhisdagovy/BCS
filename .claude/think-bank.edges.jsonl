@@ -1194,3 +1194,5 @@
 {"from":"logo-blur-source-resolution-before-css","to":"logo-mark-not-wordmark-at-small-size","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from":"logo-blur-source-resolution-before-css","to":"dark-logo-marks-need-ticker-specific-contrast","rel":"refines","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from":"logo-blur-source-resolution-before-css","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
+{"from":"local-preview-must-serve-the-reviewed-worktree","to":"branch-isolation-posture","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
+{"from":"local-preview-must-serve-the-reviewed-worktree","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
