@@ -62,6 +62,11 @@
         return WEEKDAYS[d.getUTCDay()] + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
     }
 
+    function briefingSlug(iso, postMarket) {
+        if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        return 'bcs-' + (postMarket ? 'postmarket' : 'morning') + '-' + iso;
+    }
+
     // --- Rendering ---
 
     // Split a grade sentence ("Confirmed. The S&P closed green...") into the
@@ -76,20 +81,24 @@
         var rest = dot !== -1 ? grade.slice(dot + 2) : '';
         var cls = verdict === 'Confirmed' ? 'ov-verdict-confirmed'
             : verdict === 'Broken' ? 'ov-verdict-broken' : 'ov-verdict-split';
-        var pill = '<span class="ov-verdict ' + cls + '">' + esc(verdict) + '</span>';
-        return '<span class="ov-read-verdict">' + pill + (rest ? ' ' + esc(rest) : '') + '</span>';
+        var label = verdict === 'Confirmed' ? 'Correct' : verdict === 'Broken' ? 'Wrong' : 'Split';
+        var pill = '<span class="ov-verdict ' + cls + '">' + label + '</span>';
+        return '<span class="ov-read-verdict">' + pill + '<span class="ov-read-evidence">' + esc(rest || grade) + '</span></span>';
     }
 
     function renderRead() {
         if (!readEl) return;
         if (predState === 'ready' && predData) {
             var date = formatPredDate(predData.date);
-            var prefix = date ? '<span class="ov-read-date">' + esc(date) + '</span> &middot; ' : '';
-            // (2026-11-28) Label the line so it reads as the morning brief's
-            // prediction, not the live tape. The verdict renders below it
-            // once the post-market brief grades the day.
-            var label = '<span class="ov-read-label">Morning Brief Prediction</span>';
-            readEl.innerHTML = label + prefix + esc(predData.thesis) + renderVerdict(predData);
+            var postMarket = !!predData.thesis_verdict;
+            var dateLabel = date ? '<span class="ov-read-date">' + esc(date) + '</span>' : '';
+            var slug = briefingSlug(predData.date, postMarket);
+            var briefLabel = postMarket ? 'Post-Market Brief' : 'Morning Brief';
+            var briefLink = slug
+                ? '<a class="ov-read-link" href="/briefings/' + esc(encodeURIComponent(slug)) + '">' + briefLabel + '</a>'
+                : '<span class="ov-read-label">' + briefLabel + '</span>';
+            var label = '<span class="ov-read-head">' + briefLink + dateLabel + '</span>';
+            readEl.innerHTML = label + '<span class="ov-read-thesis">' + esc(predData.thesis) + '</span>' + renderVerdict(predData);
         } else if (predState === 'error') {
             readEl.innerHTML = '<span class="ov-unavailable">Today&rsquo;s market read unavailable.</span>';
         } else {
