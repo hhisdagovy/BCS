@@ -171,7 +171,7 @@ export function buildCopy(type, base) {
     }
 
 export function buildActions() {
-        var social = '<div class="footer-social">' + SOCIAL.map(function (s) {
+        var social = '<div class="footer-network-links">' + SOCIAL.map(function (s) {
             return '<a href="' + s.href + '" target="_blank" rel="noopener" aria-label="' + s.label + '">' +
                 '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:1em;height:1em;display:inline-block;vertical-align:-0.125em;">' +
                     '<path fill="currentColor" d="' + s.path + '"></path>' +
