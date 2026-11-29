@@ -276,7 +276,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-brief-layout'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261129-no-mobile-header'), 'dashboard CSS version not bumped for the channel blur styles');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261129-center-greeting'), 'dashboard CSS version not bumped for the channel blur styles');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -418,4 +418,12 @@ test('mapSovCall rejects rows that cannot be shown honestly', async () => {
     assert.equal(mapped.score, 5, 'good row score did not map');
     assert.equal(api.formatPredDate('2026-11-27'), 'Fri Nov 27', 'date did not format');
     assert.equal(api.formatPredDate('2026-11-30'), 'Mon Nov 30', 'Monday date did not format');
+});
+
+test('mobile greeting header (date + greeting) is centered, not left-aligned', () => {
+    // (2026-11-29) Hamza: center the header on mobile. PR #740 had aligned it
+    // left; both mobile queries (768px and 600px) must center it.
+    const centered = cssSrc.match(/\.dmc-greeting-left \{ text-align: center; \}/g) || [];
+    assert.ok(centered.length >= 2, 'greeting is not centered in both mobile queries (found ' + centered.length + ')');
+    assert.ok(!cssSrc.includes('.dmc-greeting-left { text-align: left; }'), 'greeting is still left-aligned on mobile');
 });

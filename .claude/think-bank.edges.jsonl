@@ -1213,3 +1213,5 @@
 {"created": "2026-11-29T17:27:00-05:00", "from": "sg-prog-grid-head-top-20261129", "id": "sg-prog-grid-head-top-20261129->story-below-chart-progress-detail-parts", "source": "codex-self-grade", "to": "story-below-chart-progress-detail-parts", "type": "refines"}
 {"created": "2026-11-29T17:37:00-05:00", "from": "sg-no-prog-detail-story-clamp-20261129", "id": "sg-no-prog-detail-story-clamp-20261129->story-below-chart-progress-detail-parts", "source": "codex-self-grade", "to": "story-below-chart-progress-detail-parts", "type": "refines"}
 {"created": "2026-11-29T17:53:00-05:00", "from": "sg-no-mobile-signals-header-20261129", "id": "sg-no-mobile-signals-header-20261129->story-below-chart-progress-detail-parts", "source": "codex-self-grade", "to": "story-below-chart-progress-detail-parts", "type": "refines"}
+{"from": "center-verify-by-text-rect-not-box", "relation": "example-of", "source": "codex-self-grade", "to": "measure-the-rendered-content-not-the-container"}
+{"from": "center-verify-by-text-rect-not-box", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
