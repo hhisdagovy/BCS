@@ -45,7 +45,7 @@
             font-weight: 800;
             letter-spacing: 0.17em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.38);
+            color: #fff;
             margin-bottom: 0.5rem;
         }
 
@@ -179,10 +179,10 @@
             font-weight: 800;
             letter-spacing: 0.13em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.3);
+            color: #fff;
         }
 
-        .dmc-session-mark.now { color: rgba(201,176,55,0.9); }
+        .dmc-session-mark.now { color: #fff; }
 
         /* ─── Unusual Activity Monitor section (primary home; dark-pool.html stays live) ─── */
         .dash-darkpool {

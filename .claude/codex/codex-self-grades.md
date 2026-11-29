@@ -2854,3 +2854,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `dashboard-mobile-table-fit-before-polish`, and branch isolation.
 - What I did: The next CI failure exposed static dashboard rows still referencing TSM.png and AMD.png after the channel cards had moved to SVGs. Updated those two row references and the logo manifest. Both affected suites now pass 24/24.
 - What cost the points: I initially investigated one detail from the default workspace instead of pinning every command to the PR worktree; I corrected course before staging or committing those unrelated files.
+
+### 2026-11-29 · Whiten mobile dashboard date and session labels
+- Task: Make the dashboard greeting date and session-rail text white.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `secondary-data-needs-a-contrast-floor`, `dashboard-mobile-table-fit-before-polish`, and `verify-in-a-real-browser`.
+- What I did: Set the date eyebrow, all session labels, and the active label to white. Updated the dashboard CSS cache key and verified the 711px local dashboard view.
+- What cost the points: Only the reported phone-width viewport was checked; a desktop screenshot would complete the responsive visual check.
