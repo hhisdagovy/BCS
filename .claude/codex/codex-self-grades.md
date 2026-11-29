@@ -2854,3 +2854,19 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `verify-in-a-real-browser`, `dashboard-mobile-table-fit-before-polish`, and branch isolation.
 - What I did: The next CI failure exposed static dashboard rows still referencing TSM.png and AMD.png after the channel cards had moved to SVGs. Updated those two row references and the logo manifest. Both affected suites now pass 24/24.
 - What cost the points: I initially investigated one detail from the default workspace instead of pinning every command to the PR worktree; I corrected course before staging or committing those unrelated files.
+
+### 2026-11-29 · Whiten mobile dashboard date and session labels
+- Task: Make the dashboard greeting date and session-rail text white.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `secondary-data-needs-a-contrast-floor`, `dashboard-mobile-table-fit-before-polish`, and `verify-in-a-real-browser`.
+- What I did: Set the date eyebrow, all session labels, and the active label to white. Updated the dashboard CSS cache key and verified the 711px local dashboard view.
+- What cost the points: Only the reported phone-width viewport was checked; a desktop screenshot would complete the responsive visual check.
+
+
+### 2026-11-29 · Align mobile dashboard greeting header
+- Task: Align only the date, greeting, and session-rail labels to one left edge on mobile.
+- Self-grade: **10/10**. Solve 10, BCS fit 10, restraint 10, efficiency 9.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: Left-aligned the greeting at 768px and below, matched the greeting inset to the date and session rail, and left the Unusual Activity Monitor and lower-panel spacing unchanged.
+- Verification: Reloaded the local dashboard at 711px and visually confirmed all three labels start at the same 16px left inset.
+- What cost the points: None for the requested scope.

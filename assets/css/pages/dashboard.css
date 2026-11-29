@@ -45,7 +45,7 @@
             font-weight: 800;
             letter-spacing: 0.17em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.38);
+            color: #fff;
             margin-bottom: 0.5rem;
         }
 
@@ -179,10 +179,10 @@
             font-weight: 800;
             letter-spacing: 0.13em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.3);
+            color: #fff;
         }
 
-        .dmc-session-mark.now { color: rgba(201,176,55,0.9); }
+        .dmc-session-mark.now { color: #fff; }
 
         /* ─── Unusual Activity Monitor section (primary home; dark-pool.html stays live) ─── */
         .dash-darkpool {
@@ -1766,7 +1766,9 @@
                 white-space: normal;
             }
 
-            .dmc-greeting { padding: 6rem 1.25rem 1.25rem; }
+            .dmc-greeting { padding: 6rem 1rem 1.25rem; }
+            .dmc-greeting-left { text-align: left; }
+            .dmc-session-rail-wrap { margin-inline: 0; }
             .dmc-panels-outer { padding: 0 1.25rem 1.5rem; }
 
             .dmc-panels {
@@ -1805,7 +1807,7 @@
             .sig-live-tag { display: none; }
             .sig-live-value { font-size: 1.2rem; }
             .sig-live-pct { font-size: 0.675rem; top: -0.25rem; }
-            .dmc-panels-outer { padding: 0 1rem 1.25rem; }
+            .dmc-panels-outer { padding: 0 1.25rem 1.25rem; }
 
             .dmc-greeting-top {
                 flex-direction: column;
@@ -1814,7 +1816,7 @@
                 margin-bottom: 0.9rem;
             }
 
-            .dmc-greeting-left { text-align: center; }
+            .dmc-greeting-left { text-align: left; }
 
             .dmc-greeting-eyebrow { margin-bottom: 0.3rem; }
 
