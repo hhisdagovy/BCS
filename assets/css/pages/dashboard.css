@@ -3280,9 +3280,9 @@
 
         .sig-prog-dot.selected .sig-prog-label { color: rgba(255,255,255,0.95); }
 
-        /* Progress detail (Hamza 2026-11-29): the step key top-left, the
-         * date top-right, the stock price right under the key, the return
-         * percent to the right of the price, no "vs entry" tail. */
+        /* Progress detail (Hamza 2026-11-29): one row, the price and the
+         * return percent on the left at the date's text size, the date at
+         * the bottom right corner. No step label above the price. */
         .sig-progress-detail {
             margin-top: 0.9rem;
             min-height: 2.8em;
@@ -3290,11 +3290,10 @@
             color: rgba(255,255,255,0.95);
         }
 
-        .sig-prog-detail-top {
+        .sig-prog-detail-row {
             display: flex;
-            justify-content: space-between;
             align-items: baseline;
-            gap: 0.75rem;
+            gap: 0.5rem;
         }
 
         .sig-prog-detail-key {
@@ -3305,18 +3304,16 @@
             color: rgba(255,255,255,0.62);
             font-size: 0.76rem;
             white-space: nowrap;
-        }
-
-        .sig-prog-detail-bottom {
-            display: flex;
-            align-items: baseline;
-            gap: 0.6rem;
-            margin-top: 0.15rem;
+            margin-left: auto;
         }
 
         .sig-prog-detail-price {
-            font-size: 1.05rem;
-            font-weight: 800;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .sig-prog-pct {
+            font-size: 0.76rem;
         }
 
         .sig-prog-pct.pos { color: #4ade80; }

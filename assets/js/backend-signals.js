@@ -481,17 +481,18 @@
 
     function progDetailHtml(detail) {
         if (!detail || !detail.key) return '';
-        var html = '<div class="sig-prog-detail-top">' +
-            '<span class="sig-prog-detail-key">' + escapeHtml(detail.key) + '</span>' +
+        // Unhit dot: just the "TP1 · not hit yet" text, no price or date.
+        if (!detail.price) {
+            return '<span class="sig-prog-detail-key">' + escapeHtml(detail.key) + '</span>';
+        }
+        // Hit dot (Hamza 2026-11-29): one row, the price and the return
+        // percent on the left at the date's text size, the date at the
+        // bottom right corner. No step label above the price.
+        return '<div class="sig-prog-detail-row">' +
+            '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
+            (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
             (detail.when ? '<span class="sig-prog-detail-date">' + escapeHtml(detail.when) + '</span>' : '') +
         '</div>';
-        if (detail.price) {
-            html += '<div class="sig-prog-detail-bottom">' +
-                '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
-                (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
-            '</div>';
-        }
-        return html;
     }
 
     function buildProgressDots(s, statusMeta) {
