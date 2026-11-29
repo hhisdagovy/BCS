@@ -2573,7 +2573,7 @@
         /* The signal list height follows the active card; animate it so a
          * taller or shorter trade does not snap the page. */
         #latest-signals-list {
-            transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .sig-card {
@@ -2588,19 +2588,19 @@
             left: 0;
             overflow-x: clip;
             transform-origin: center;
-            transform: translateY(16px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
             pointer-events: none;
             cursor: pointer;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 42px rgba(0,0,0,0.28);
-            /* Smooth trade-to-trade slide and fade (Hamza 2026-11-29): a
-             * half-second gentle ease-out, a short 16px drift, no scale,
-             * so the incoming card glides in while the outgoing one fades
-             * out. Visibility flips only after the fade, so the outgoing
-             * card stays visible while it leaves. */
-            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s, border-color 0.25s;
+            /* Smooth trade-to-trade fade (Hamza 2026-11-29): a pure
+             * 0.6s dissolve, no slide, no scale. The slide is what made
+             * it feel like a shuffle; one card dissolves into the next.
+             * Visibility flips only after the fade, so the outgoing card
+             * stays visible while it leaves. */
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s, border-color 0.25s;
         }
 
         /* Active command-center card; no legacy carousel slide/fade motion. */
@@ -2612,12 +2612,12 @@
             pointer-events: auto;
             /* Visibility flips immediately when a card becomes active, so
              * the fade-in starts at once. */
-            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s, border-color 0.25s;
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s, border-color 0.25s;
         }
 
         /* Outgoing / waiting cards: fade and slide out on class change */
         .sig-card.next {
-            transform: translateY(16px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
@@ -2625,7 +2625,7 @@
         }
 
         .sig-card.prev {
-            transform: translateY(-16px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
@@ -2633,7 +2633,7 @@
         }
 
         .sig-card.hidden {
-            transform: translateY(16px);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
@@ -2845,6 +2845,7 @@
             font-size: 1.05rem;
             font-weight: 800;
             line-height: 1.1;
+            text-align: right;
         }
 
         .sig-spark-pct.pos { color: #4ade80; }

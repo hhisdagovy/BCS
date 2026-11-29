@@ -756,23 +756,29 @@ test('merged card: a line sits above the ticker, and the dots are centered betwe
     assert.match(cssSrc, /\.sig-merged-foot \{[^}]*margin-top: 1rem;/s);
 });
 
-test('signal cards slide and fade between trades instead of cutting', () => {
+test('signal cards fade between trades instead of cutting', () => {
     // (2026-11-29) Hamza: clicking through the trades should feel smooth,
-    // not an instant cut, and not a quick glitchy flick. A half-second
-    // gentle ease-out, a short 16px drift, no scale pop. The card
-    // cross-fades and slides on transform and opacity, visibility flips
-    // only after the fade-out, and the list height follows the active
-    // card instead of snapping.
+    // not an instant cut, and not a quick glitchy flick. Two slide versions
+    // failed, so this is a pure 0.6s dissolve: no slide, no scale, one
+    // card dissolves into the next. Visibility flips only after the
+    // fade-out, and the list height follows the active card instead of
+    // snapping.
     var EASE = 'cubic-bezier\\(0\\.22, 1, 0\\.36, 1\\)';
-    assert.match(cssSrc, new RegExp('\\.sig-card \\{[^}]*transition: transform 0\\.5s ' + EASE + ', opacity 0\\.5s ' + EASE + ', visibility 0s linear 0\\.5s', 's'));
-    assert.match(cssSrc, new RegExp('\\.sig-card\\.active \\{[^}]*transition: transform 0\\.5s ' + EASE + ', opacity 0\\.5s ' + EASE + ', visibility 0s linear 0s', 's'));
-    assert.match(cssSrc, new RegExp('#latest-signals-list \\{[^}]*transition: height 0\\.5s ' + EASE + ';', 's'));
-    // No scale pop and no long jump: the drift is a short 16px.
-    assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*scale\(0\.97\)/s);
-    assert.match(cssSrc, /\.sig-card \{[^}]*transform: translateY\(16px\);/s);
+    assert.match(cssSrc, new RegExp('\\.sig-card \\{[^}]*transition: opacity 0\\.6s ' + EASE + ', visibility 0s linear 0\\.6s', 's'));
+    assert.match(cssSrc, new RegExp('\\.sig-card\\.active \\{[^}]*transition: opacity 0\\.6s ' + EASE + ', visibility 0s linear 0s', 's'));
+    assert.match(cssSrc, new RegExp('#latest-signals-list \\{[^}]*transition: height 0\\.6s ' + EASE + ';', 's'));
+    // No slide and no scale: every card state sits in place.
+    assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*translateY/s);
+    assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*scale\(/s);
     assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*transition: none;/s);
     // Reduced motion keeps the old instant switch.
     assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sig-card,[^}]*transition: none;/s);
+});
+
+test('spark percent reads on the right', () => {
+    // (2026-11-29) Hamza: the outcome percent under the exit price sits on
+    // the left; move it to the right so it lines up with the exit price.
+    assert.match(cssSrc, /\.sig-spark-pct \{[^}]*text-align: right;/s);
 });
 
 // --- Contracts row B + progress dots 3A + CURRENT row ---
