@@ -311,7 +311,7 @@
     }
 
     function selectChannel(row, panel) {
-        if (!row || row.classList.contains('row-locked')) return;
+        if (!row || row.classList.contains('row-locked') || row.classList.contains('row-blurred')) return;
         var guideBtn = panel.querySelector('#sc2-guide-btn');
         if (guideBtn) {
             guideBtn.dataset.ticker = row.dataset.ticker;

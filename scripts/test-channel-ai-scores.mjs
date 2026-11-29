@@ -30,7 +30,7 @@ test('twenty channel rows, each with a card face and a detail block', () => {
     }
     assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-logos'), 'channels CSS not cache-busted for the logo styles');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard.js?v=20261128-ai'), 'dashboard.js not cache-busted for the 20-channel list');
-    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261128-access'), 'lazy loader not cache-busted for the access channels script');
+    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261128-blur'), 'lazy loader not cache-busted for the access channels script');
 });
 
 test('every AI call has a channel, every channel has an AI call', () => {
@@ -59,7 +59,7 @@ test('AI reasoning reads in plain English, no rubric shorthand', () => {
 
 test('signal-channels loads the predictions file and paints all three surfaces', () => {
     assert.ok(jsSrc.includes("var PREDICTIONS_URL = 'assets/data/daily-predictions.json'"), 'predictions URL missing');
-    assert.ok(loaderSrc.includes("assets/js/signal-channels.js?v=20261128-access"), 'channels script not cache-busted in the lazy loader');
+    assert.ok(loaderSrc.includes("assets/js/signal-channels.js?v=20261128-blur"), 'channels script not cache-busted in the lazy loader');
     assert.ok(jsSrc.includes('loadAiScores(panel)'), 'AI load not called from init');
     assert.ok(jsSrc.includes('paintAiScores(panel)'), 'AI paint missing');
     assert.ok(jsSrc.includes("querySelector('[data-ai-call]')"), 'face call hook not painted');

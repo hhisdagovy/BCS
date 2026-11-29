@@ -64,7 +64,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
-        import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js';
+        import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js?v=20261128-blur';
         import { redirectToInactiveAccount, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
@@ -126,10 +126,10 @@
 
             let planLabel = 'Membership review needed';
 
-            /* Channel visibility (Hamza 2026-11-28): admin sees every channel,
-             * bundle sees the live channels, single sees only their ticker.
-             * Applied for every plan, so a bundle member never sees shadow
-             * rows and a single member never sees another channel. */
+            /* Channel visibility (Hamza 2026-11-28): admin sees every channel
+             * clear, bundle sees the live channels clear and the shadow
+             * channels blurred, single sees only their ticker clear. Applied
+             * for every plan. */
             applyChannelVisibility(visibleChannelTickers({
                 isStaff: Boolean(isStaff),
                 plan: plan,
@@ -272,9 +272,9 @@
                 if (countBadge) sigHeading.appendChild(countBadge);
             }
 
-            /* Rows the viewer may not see are hidden by applyChannelVisibility,
-             * not merely locked: a single-channel member sees only their
-             * channel, a bundle member sees only the live channels. */
+            /* Rows the viewer may not see are blurred by applyChannelVisibility,
+             * not hidden: a single-channel member sees only their channel
+             * clear, a bundle member sees only the live channels clear. */
 
             if (state.pendingTickerSelection) {
                 const stocksCard = document.querySelector('.card-stocks');

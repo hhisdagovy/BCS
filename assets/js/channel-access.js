@@ -9,7 +9,7 @@
  *   feed itself stays blocked (tickerFilter '__NO_ACCESS__') until they pick.
  *
  * This module is pure (no imports) so the rules are testable in isolation.
- * It only decides which rows are VISIBLE. It is a UI gate, not a security
+ * It only decides which rows are CLEAR. It is a UI gate, not a security
  * boundary: the per-channel signal data is already gated by the member-state
  * access rules and RLS, and a logged-out visitor can still fetch the raw
  * page source. Never treat row visibility as proof a member cannot reach a
@@ -49,14 +49,14 @@ export function visibleChannelTickers(access) {
 }
 
 /**
- * Hide every channel row the viewer may not see (row-hidden) and lock it
- * too, so a hidden row can never be selected even if something unhides it.
- * Rows in the visible set are shown and unlocked. If the channel currently
- * selected is now hidden, selectChannel is called with the first visible
- * ticker instead, so the detail panel never shows a channel the viewer
- * cannot see. panel is the .card-stocks.sc2-panel element; selectChannel
- * is window.sc2SelectChannel. Takes only querySelectorAll/classList/dataset
- * so it is testable against a stub panel.
+ * Blur the stats on every channel row the viewer may not see (row-blurred)
+ * and leave the name and logo visible, so a member can see what exists
+ * without reading data they did not pay for. Rows in the visible set are
+ * clear. If the channel currently selected is now blurred, selectChannel is
+ * called with the first clear ticker instead, so the detail panel never
+ * shows a channel the viewer cannot see. panel is the .card-stocks.sc2-panel
+ * element; selectChannel is window.sc2SelectChannel. Takes only
+ * querySelectorAll/classList/dataset so it is testable against a stub panel.
  */
 export function applyChannelVisibilityToPanel(panel, visible, selectChannel) {
     if (!panel || typeof panel.querySelectorAll !== 'function') return;
@@ -64,17 +64,25 @@ export function applyChannelVisibilityToPanel(panel, visible, selectChannel) {
     var rows = panel.querySelectorAll('.stock-row[data-ticker]');
     rows.forEach(function (row) {
         var show = visibleSet.has(row.dataset.ticker);
-        row.classList.toggle('row-hidden', !show);
-        row.classList.toggle('row-locked', !show);
+        row.classList.toggle('row-blurred', !show);
+        // A blurred row must not stay selected or expanded, or its detail
+        // (the AI call) would stay visible in the clear.
+        if (!show) {
+            row.classList.remove('sc2-selected');
+            row.classList.remove('expanded');
+        }
     });
+    // If no row is selected or expanded now (the selected one was blurred),
+    // select the first clear row instead, so the detail panel shows a
+    // channel the viewer can see.
     var selected = null;
     rows.forEach(function (row) {
-        if (!selected && row.classList.contains('sc2-selected')) selected = row;
+        if (!selected && (row.classList.contains('sc2-selected') || row.classList.contains('expanded'))) selected = row;
     });
-    if (selected && selected.classList.contains('row-hidden')) {
+    if (!selected) {
         var first = null;
         rows.forEach(function (row) {
-            if (!first && !row.classList.contains('row-hidden')) first = row;
+            if (!first && !row.classList.contains('row-blurred')) first = row;
         });
         if (first && typeof selectChannel === 'function') selectChannel(first.dataset.ticker);
     }

@@ -56,8 +56,10 @@ test('no plan sees the list (the signal feed blocks, not the rows)', () => {
 
 // --- DOM application (stub panel, no browser) ---
 
-function stubRow(ticker, selected) {
-    const classes = new Set(selected ? ['sc2-selected'] : []);
+function stubRow(ticker, selected, expanded) {
+    const classes = new Set();
+    if (selected) classes.add('sc2-selected');
+    if (expanded) classes.add('expanded');
     return {
         dataset: { ticker },
         classList: {
@@ -71,73 +73,98 @@ function stubRow(ticker, selected) {
 }
 
 function stubPanel(tickers, selectedTicker) {
-    const rows = tickers.map((t) => stubRow(t, t === selectedTicker));
+    const rows = tickers.map((t) => stubRow(t, t === selectedTicker, false));
     return {
         querySelectorAll: (sel) => (sel === '.stock-row[data-ticker]' ? rows : []),
         _rows: rows
     };
 }
 
-test('hiding: bundle hides the 11 shadow rows, keeps the 9 live', () => {
+function stubPanelExpanded(tickers, expandedTicker) {
+    const rows = tickers.map((t) => stubRow(t, false, t === expandedTicker));
+    return {
+        querySelectorAll: (sel) => (sel === '.stock-row[data-ticker]' ? rows : []),
+        _rows: rows
+    };
+}
+
+test('blur: bundle blurs the 11 shadow rows, keeps the 9 live clear', () => {
     const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
     applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'bundle' }), null);
     for (const row of panel._rows) {
-        const hidden = row._classes.has('row-hidden');
+        const hidden = row._classes.has('row-blurred');
         if (NINE_LIVE.includes(row.dataset.ticker)) {
             assert.ok(!hidden, row.dataset.ticker + ' is live and should stay visible');
             assert.ok(!row._classes.has('row-locked'), row.dataset.ticker + ' is live and should not be locked');
         } else {
-            assert.ok(hidden, row.dataset.ticker + ' is shadow and should be hidden for bundle');
-            assert.ok(row._classes.has('row-locked'), row.dataset.ticker + ' is hidden and should also be locked');
+            assert.ok(hidden, row.dataset.ticker + ' is shadow and should be blurred for bundle');
+            assert.ok(!row._classes.has('row-locked'), row.dataset.ticker + ' is blurred and must not be dimmed by row-locked');
         }
     }
 });
 
-test('hiding: single hides every row except their ticker and re-selects it', () => {
+test('blur: single blurs every row except their ticker and re-selects it', () => {
     const selected = [];
     const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
     applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'single', allowedTicker: 'AAPL' }), (t) => selected.push(t));
     for (const row of panel._rows) {
-        assert.equal(row._classes.has('row-hidden'), row.dataset.ticker !== 'AAPL', row.dataset.ticker + ' visibility is wrong for single AAPL');
+        assert.equal(row._classes.has('row-blurred'), row.dataset.ticker !== 'AAPL', row.dataset.ticker + ' visibility is wrong for single AAPL');
     }
     // SPY was selected and is now hidden, so the first visible row (AAPL) is selected.
-    assert.deepEqual(selected, ['AAPL'], 'did not re-select the visible channel after hiding the selected one');
+    assert.deepEqual(selected, ['AAPL'], 'did not re-select the clear channel after blurring the selected one');
 });
 
-test('hiding: admin hides nothing and does not re-select', () => {
+test('blur: admin blurs nothing and does not re-select', () => {
     const selected = [];
     const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
     applyChannelVisibilityToPanel(panel, visibleChannelTickers({ isStaff: true }), (t) => selected.push(t));
     for (const row of panel._rows) {
-        assert.ok(!row._classes.has('row-hidden'), row.dataset.ticker + ' should stay visible for admin');
+        assert.ok(!row._classes.has('row-blurred'), row.dataset.ticker + ' should stay clear for admin');
     }
-    assert.deepEqual(selected, [], 're-selected for admin when nothing was hidden');
+    assert.deepEqual(selected, [], 're-selected for admin when nothing was blurred');
 });
 
-test('hiding: bundle keeps SPY selected (it is live), so no re-select', () => {
+test('blur: bundle keeps SPY selected (it is live), so no re-select', () => {
     const selected = [];
     const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
     applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'bundle' }), (t) => selected.push(t));
-    assert.deepEqual(selected, [], 're-selected for bundle when the selected channel stayed visible');
+    assert.deepEqual(selected, [], 're-selected for bundle when the selected channel stayed clear');
+});
+
+test('blur: a blurred expanded row (mobile) collapses and the first clear row is selected', () => {
+    const selected = [];
+    // Mobile grid mode: SPY is expanded, not sc2-selected.
+    const panel = stubPanelExpanded(ALL_CHANNEL_TICKERS, 'SPY');
+    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'single', allowedTicker: 'AAPL' }), (t) => selected.push(t));
+    const spy = panel._rows.find((r) => r.dataset.ticker === 'SPY');
+    assert.ok(spy._classes.has('row-blurred'), 'SPY should be blurred for single AAPL');
+    assert.ok(!spy._classes.has('expanded'), 'a blurred row must not stay expanded, or its detail stays visible');
+    assert.deepEqual(selected, ['AAPL'], 'did not select the first clear channel after the expanded one was blurred');
 });
 
 // --- wiring ---
 
 test('dashboard-app.js wires the visibility rules to the member state', () => {
     const app = read('assets/js/pages/dashboard-app.js');
-    assert.ok(app.includes("import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js'"), 'dashboard-app does not import the channel access module');
+    assert.ok(app.includes("import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js?v=20261128-blur'"), 'dashboard-app does not import the channel access module');
     assert.ok(app.includes('updateDashboard(state, staff)'), 'dashboard does not pass the staff flag into updateDashboard');
     assert.ok(app.includes('applyChannelVisibility(visibleChannelTickers({'), 'dashboard does not apply the visibility rules');
     assert.ok(app.includes('isStaff: Boolean(isStaff)'), 'dashboard does not pass the staff flag to the rules');
-    assert.ok(!app.includes("row.classList.add('row-locked')"), 'applyPlanRestrictions still locks rows instead of hiding them');
+    assert.ok(!app.includes("row.classList.add('row-locked')"), 'applyPlanRestrictions still locks rows instead of blurring them');
 });
 
-test('row-hidden CSS hides the row, and the channels module can select by ticker', () => {
+test('row-blurred CSS blurs the stats and keeps the name and logo sharp, and the channels module can select by ticker', () => {
     const css = read('assets/css/pages/dashboard.css');
-    assert.ok(css.includes('.stock-row.row-hidden'), 'row-hidden rule missing from dashboard.css');
-    assert.ok(css.includes('.stock-row.row-hidden {\n            display: none;'), 'row-hidden does not hide the row');
+    assert.ok(css.includes('.stock-row.row-blurred'), 'row-blurred rule missing from dashboard.css');
+    assert.ok(css.includes('.stock-row.row-blurred .sc2-ai,'), 'row-blurred does not blur the card-face AI score');
+    assert.ok(css.includes('.stock-row.row-blurred .sc2-weather,'), 'row-blurred does not blur the card-face weather');
+    assert.ok(css.includes('.stock-row.row-blurred .sc2-ai-badge,'), 'row-blurred does not blur the mobile row AI badge');
+    assert.ok(css.includes('.stock-row.row-blurred .sc2-weather-row,'), 'row-blurred does not blur the mobile row weather');
+    assert.ok(css.includes('filter: blur(5px);'), 'row-blurred does not apply a blur filter');
+    assert.ok(!css.includes('.stock-row.row-hidden'), 'row-hidden rule is still in dashboard.css');
     const channels = read('assets/js/signal-channels.js');
     assert.ok(channels.includes('global.sc2SelectChannel = function (ticker)'), 'signal-channels does not expose sc2SelectChannel');
+    assert.ok(channels.includes("row.classList.contains('row-blurred')"), 'selectChannel does not refuse blurred rows');
     const html = read('dashboard.html');
     for (const t of ALL_CHANNEL_TICKERS) {
         assert.ok(html.includes('data-ticker="' + t + '"'), 'dashboard row missing for ' + t);
