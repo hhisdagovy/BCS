@@ -64,6 +64,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
+        import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js';
         import { redirectToInactiveAccount, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
@@ -110,7 +111,7 @@
             }
         }
 
-        function updateDashboard(state) {
+        function updateDashboard(state, isStaff) {
             try {
                 const p = String(state?.plan || '').toLowerCase();
                 if (p) sessionStorage.setItem('bcs_nav_plan', p);
@@ -124,6 +125,16 @@
             if (welcomeName) welcomeName.textContent = firstName;
 
             let planLabel = 'Membership review needed';
+
+            /* Channel visibility (Hamza 2026-11-28): admin sees every channel,
+             * bundle sees the live channels, single sees only their ticker.
+             * Applied for every plan, so a bundle member never sees shadow
+             * rows and a single member never sees another channel. */
+            applyChannelVisibility(visibleChannelTickers({
+                isStaff: Boolean(isStaff),
+                plan: plan,
+                allowedTicker: state.allowedTicker
+            }));
 
             const chMap = typeof window.__bcsSignalsChannelMap !== 'undefined' ? window.__bcsSignalsChannelMap : null;
             if (plan === 'bundle') {
@@ -241,6 +252,18 @@
             }
         }
 
+        /* Channel visibility (Hamza 2026-11-28): admin sees every channel,
+         * bundle sees the live channels, single sees only their ticker.
+         * Applied for every plan, so a bundle member never sees shadow
+         * rows and a single member never sees another channel. */
+        function applyChannelVisibility(visible) {
+            applyChannelVisibilityToPanel(
+                document.querySelector('.card-stocks.sc2-panel'),
+                visible,
+                typeof window.sc2SelectChannel === 'function' ? window.sc2SelectChannel : null
+            );
+        }
+
         function applyPlanRestrictions(allowedTicker, state = {}) {
             const sigHeading = document.querySelector('.signals-section-title');
             if (sigHeading) {
@@ -249,11 +272,9 @@
                 if (countBadge) sigHeading.appendChild(countBadge);
             }
 
-            document.querySelectorAll('.stock-row[data-ticker]').forEach(row => {
-                if (row.dataset.ticker !== allowedTicker) {
-                    row.classList.add('row-locked');
-                }
-            });
+            /* Rows the viewer may not see are hidden by applyChannelVisibility,
+             * not merely locked: a single-channel member sees only their
+             * channel, a bundle member sees only the live channels. */
 
             if (state.pendingTickerSelection) {
                 const stocksCard = document.querySelector('.card-stocks');
@@ -418,8 +439,9 @@
                     console.warn('Site documents fetch:', e);
                 }
 
+                let staff = false;
                 try {
-                    const staff = await isStaffUser(supabase);
+                    staff = await isStaffUser(supabase);
                     if (staff) {
                         localStorage.setItem('bluechip_is_admin', '1');
                         if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: true });
@@ -450,7 +472,7 @@
                     return;
                 }
 
-                updateDashboard(state);
+                updateDashboard(state, staff);
                 loadJournalStats();
                 loadSectorFlowPreview();
                 attachSfpTooltip();

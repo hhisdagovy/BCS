@@ -361,6 +361,17 @@
         if (username) paintUserChip({ telegram: String(username).replace(/^@/, '') });
     };
 
+    /* Select a channel by ticker (used by dashboard-app.js after it hides the
+     * rows the viewer may not see, so the detail never shows a hidden one). */
+    global.sc2SelectChannel = function (ticker) {
+        var panel = document.querySelector('.card-stocks.sc2-panel');
+        if (!panel) return false;
+        var row = panel.querySelector('.stock-row[data-ticker="' + String(ticker || '').toUpperCase() + '"]');
+        if (!row) return false;
+        selectChannel(row, panel);
+        return true;
+    };
+
     global.sc2MapAiCall = mapAiCall;
     global.sc2AiFormatDate = aiFormatDate;
 

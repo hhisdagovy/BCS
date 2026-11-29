@@ -3276,6 +3276,13 @@
             user-select: none;
         }
 
+        /* ── Channel visibility by plan (Hamza 2026-11-28): admin sees every
+         * channel, bundle sees the live channels, single sees only their
+         * ticker. Hidden rows take no space in the carousel or the grid. */
+        .stock-row.row-hidden {
+            display: none;
+        }
+
         .stock-row.row-locked::after {
             content: '\f023'; /* fa-lock */
             font-family: 'Font Awesome 6 Free';
