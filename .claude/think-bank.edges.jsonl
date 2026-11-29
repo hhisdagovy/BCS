@@ -1203,3 +1203,5 @@
 {"from":"dashboard-mobile-table-fit-before-polish","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from": "render-real-card-in-browser-with-stubbed-feed", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
 {"from": "render-real-card-in-browser-with-stubbed-feed", "relation": "example-of", "source": "codex-self-grade", "to": "measure-the-rendered-content-not-the-container"}
+{"from": "center-means-measure-both-axes", "relation": "example-of", "source": "codex-self-grade", "to": "measure-the-rendered-content-not-the-container"}
+{"from": "center-means-measure-both-axes", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
