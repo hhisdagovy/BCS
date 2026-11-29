@@ -2249,7 +2249,35 @@
             font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
             color: rgba(179, 161, 125, 0.85); font-weight: 700;
         }
+        /* Story head: the label left, the expand button top-right. The
+         * close description reads two sentences by default; the button
+         * reveals the full explanation. */
+        .sig-story-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+        .sig-story-expand {
+            flex: none;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: rgba(201, 176, 55, 0.95);
+            white-space: nowrap;
+        }
+        .sig-story-expand:focus-visible {
+            outline: 2px solid rgba(201, 176, 55, 0.7);
+            outline-offset: 2px;
+        }
         .sig-story-text {
+            font-size: 0.78rem; line-height: 1.6;
+            color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
+        }
+        .sig-story-text-full {
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
         }

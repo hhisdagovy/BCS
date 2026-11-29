@@ -116,6 +116,8 @@ class El {
         if (name.startsWith('data-')) this.dataset[toCamel(name.slice(5))] = String(value);
     }
     getAttribute(name) { return this.attributes[name] ?? null; }
+    hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
+    removeAttribute(name) { delete this.attributes[name]; }
     addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); }
     closest(sel) {
         let el = this;
@@ -441,6 +443,46 @@ test('closed AMZN card: story inside the card with one signed green percent', ()
     assert.match(html, /<span class="sig-story-pct pos">\+5\.31%<\/span>/);
     assert.doesNotMatch(html, /sig-story-pct neg/);
     assert.match(html, /Derived from the Algo’s logged exit data/);
+});
+
+test('story expand: two sentences by default, button top-right reveals the rest', () => {
+    // (2026-11-29) Hamza: the close description reads two sentences by
+    // default, with a button in the top right to expand for the full
+    // explanation. The AMZN closed story has five sentences; only the
+    // first two (the close reason and the logged exit reason) show until
+    // the button is tapped.
+    const card = closedCtx.track.querySelector('.sig-card.active');
+    const story = card.querySelector('.sig-story');
+    assert.ok(story, 'story block present');
+    const short = story.querySelector('.sig-story-text');
+    const full = story.querySelector('[data-story-full]');
+    const btn = story.querySelector('[data-story-expand]');
+    assert.ok(short, 'short text present');
+    assert.ok(full, 'full text present');
+    assert.ok(btn, 'expand button present');
+    assert.match(short.innerHTML, /after price ran through the final profit target/);
+    assert.match(short.innerHTML, /Logged exit reason/);
+    assert.doesNotMatch(short.innerHTML, /Shares exited at/);
+    assert.doesNotMatch(short.innerHTML, /The position reached/);
+    assert.ok(full.hasAttribute('hidden'), 'full text hidden by default');
+    assert.match(full.innerHTML, /Shares exited at/);
+    assert.match(btn.innerHTML, /Read more/);
+    assert.equal(btn.getAttribute('aria-expanded'), 'false');
+    // The button sits in the story head, top-right of the label.
+    assert.ok(story.querySelector('.sig-story-head'), 'story head present');
+    assert.ok(story.querySelector('.sig-story-head').innerHTML.indexOf('sig-story-label') < story.querySelector('.sig-story-head').innerHTML.indexOf('sig-story-expand'), 'button after the label in the head');
+    // Tap to expand, tap again to collapse.
+    dispatchClick(closedCtx.doc, btn);
+    assert.ok(!full.hasAttribute('hidden'), 'full text visible after expand');
+    assert.equal(btn.textContent, 'Show less');
+    assert.equal(btn.getAttribute('aria-expanded'), 'true');
+    dispatchClick(closedCtx.doc, btn);
+    assert.ok(full.hasAttribute('hidden'), 'full text hidden again after collapse');
+    assert.equal(btn.textContent, 'Read more');
+    assert.equal(btn.getAttribute('aria-expanded'), 'false');
+    // CSS: the head is a flex row and the button is a small gold link.
+    assert.match(cssSrc, /\.sig-story-head \{[^}]*display: flex;[^}]*justify-content: space-between;[^}]*\}/s);
+    assert.match(cssSrc, /\.sig-story-expand \{[^}]*color: rgba\(201, 176, 55, 0\.95\);[^}]*\}/s);
 });
 
 test('story divider: hard line closes the Why section on open and closed cards', () => {

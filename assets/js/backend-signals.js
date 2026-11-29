@@ -253,7 +253,7 @@
         if (!s) return null;
         var ctx = s.context_json || null;
         var aiStory = ctx && (ctx.story_member || ctx.story_draft);
-        if (aiStory) return { text: String(aiStory), ai: true };
+        if (aiStory) return { text: String(aiStory), ai: true, parts: [String(aiStory)] };
 
         var parts = [];
         var dir = _dirWord(s);
@@ -285,7 +285,7 @@
             if (c.premium != null) line += ' Entry premium was $' + parseFloat(c.premium).toFixed(2) + '.';
             parts.push(line);
         }
-        return parts.length ? { text: parts.join(' '), ai: false } : null;
+        return parts.length ? { text: parts.join(' '), ai: false, parts: parts } : null;
     }
 
     function composeExitStory(s) {
@@ -339,7 +339,7 @@
             else { var days = Math.round(mins / 1440); span = days + (days === 1 ? ' day' : ' days'); }
             parts.push('The position was open for ' + span + '.');
         }
-        return { text: parts.join(' '), pct: favorablePct };
+        return { text: parts.join(' '), pct: favorablePct, parts: parts };
     }
 
     window.BCSSignalStory = {
@@ -390,6 +390,22 @@
     function storyHtml(story) {
         if (!story || !story.text) return '';
         var html = escapeHtml(story.text);
+        if (story.pct != null && isFinite(story.pct)) {
+            var raw = Math.abs(story.pct).toFixed(2) + '%';
+            var signed = (story.pct >= 0 ? '+' : '-') + raw;
+            var cls = story.pct >= 0 ? 'pos' : 'neg';
+            html = html.replace(raw, '<span class="sig-story-pct ' + cls + '">' + signed + '</span>');
+        }
+        return html;
+    }
+
+    /* Story slice HTML: the same escaping and percent span as storyHtml,
+     * over a subset of the story's sentences. The percent is replaced only
+     * when it falls inside the slice, so the short version never shows a
+     * bare percent and the full version keeps its colored span. */
+    function storySliceHtml(story, sliceParts) {
+        if (!story || !sliceParts || !sliceParts.length) return '';
+        var html = escapeHtml(sliceParts.join(' '));
         if (story.pct != null && isFinite(story.pct)) {
             var raw = Math.abs(story.pct).toFixed(2) + '%';
             var signed = (story.pct >= 0 ? '+' : '-') + raw;
@@ -1353,12 +1369,22 @@
             /* Why below the chart (Hamza 2026-11-29): the why-opened /
              * why-closed story reads directly under the spark chart,
              * before the stat grid, so the numbers follow the reason. */
-            (storyHtml(story) ? '<div class="sig-story">' +
-                '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
-                '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
-                '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
-            '</div>' +
-            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
+            (storyHtml(story) ? (function () {
+                var storyParts = (story && story.parts && story.parts.length) ? story.parts : null;
+                var hasMore = !!storyParts && storyParts.length > 2;
+                var shortHtml = hasMore ? storySliceHtml(story, storyParts.slice(0, 2)) : storyHtml(story);
+                var restHtml = hasMore ? storySliceHtml(story, storyParts.slice(2)) : '';
+                return '<div class="sig-story">' +
+                    '<div class="sig-story-head">' +
+                        '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
+                        (hasMore ? '<button type="button" class="sig-story-expand" data-story-expand aria-expanded="false">Read more</button>' : '') +
+                    '</div>' +
+                    '<p class="sig-story-text">' + shortHtml + '</p>' +
+                    (hasMore ? '<p class="sig-story-text-full" data-story-full hidden>' + restHtml + '</p>' : '') +
+                    '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
+                '</div>' +
+                '<div class="sig-story-rule" aria-hidden="true"></div>';
+            })() : '') +
                 (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                 buildLiveReturnBlock(s) +
                 buildProgressDots(s, statusMeta) +
@@ -1537,6 +1563,23 @@
                         pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
                     });
                 }
+                return;
+            }
+            /* Story expand (phones): the close description reads two
+             * sentences by default; the button top-right reveals the full
+             * explanation. No re-render, no carousel move. */
+            var storyBtn = e.target.closest('[data-story-expand]');
+            if (storyBtn) {
+                e.preventDefault();
+                var storyBlock = storyBtn.closest('.sig-story');
+                if (!storyBlock) return;
+                var full = storyBlock.querySelector('[data-story-full]');
+                if (!full) return;
+                var expanded = full.hasAttribute('hidden');
+                if (expanded) full.removeAttribute('hidden');
+                else full.setAttribute('hidden', '');
+                storyBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                storyBtn.textContent = expanded ? 'Show less' : 'Read more';
                 return;
             }
             var detailsBtn = e.target.closest('[data-sig-action="details"]');
