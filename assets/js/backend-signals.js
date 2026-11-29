@@ -495,27 +495,6 @@
         };
     }
 
-    function progDetailHtml(detail, index) {
-        if (!detail || !detail.key) return '';
-        // Unhit dot: just the "TP1 · not hit yet" text, no price or date.
-        if (!detail.price) {
-            return '<span class="sig-prog-detail-key">' + escapeHtml(detail.key) + '</span>';
-        }
-        // Hit dot (Hamza 2026-11-29): the price and the return percent
-        // sit in the column of the TP level they belong to, directly
-        // under that dot, and the date sits on its own line below them.
-        // No step label above the price.
-        var col = (index != null ? index : 0) + 1;
-        var endCls = (index === 3) ? ' col-end' : '';
-        return '<div class="sig-prog-detail-grid">' +
-            '<div class="sig-prog-detail-price-cell' + endCls + '" style="grid-column: ' + col + ';">' +
-                '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
-                (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
-            '</div>' +
-            (detail.when ? '<div class="sig-prog-detail-date-cell' + endCls + '" style="grid-column: ' + col + ';"><span class="sig-prog-detail-date">' + escapeHtml(detail.when) + '</span></div>' : '') +
-        '</div>';
-    }
-
     function buildProgressDots(s, statusMeta) {
         var flags = progressFlags(s, statusMeta);
         var dots = [
@@ -545,7 +524,6 @@
                     '</button>';
                 }).join('') +
             '</div>' +
-            '<div class="sig-progress-detail" data-prog-detail-line>' + progDetailHtml(progDotDetail(s, dots[selected]), selected) + '</div>' +
         '</div>';
     }
 
@@ -1383,7 +1361,7 @@
                 var hasMore = !!storyParts && storyParts.length > 2;
                 var shortHtml = hasMore ? storySliceHtml(story, storyParts.slice(0, 2)) : storyHtml(story);
                 var restHtml = hasMore ? storySliceHtml(story, storyParts.slice(2)) : '';
-                return '<div class="sig-story">' +
+                return '<div class="sig-story' + (hasMore ? ' sig-story-has-more' : '') + '">' +
                     '<div class="sig-story-head">' +
                         '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
                         (hasMore ? '<button type="button" class="sig-story-expand" data-story-expand aria-expanded="false">Read more</button>' : '') +
@@ -1557,18 +1535,6 @@
                 Array.prototype.forEach.call(allDots, function (d) {
                     if (d.classList && d.classList.toggle) d.classList.toggle('selected', d === progDot);
                 });
-                var line = dotsBlock.querySelector('[data-prog-detail-line]');
-                if (line) {
-                    var tappedIndex = 0;
-                    Array.prototype.forEach.call(allDots, function (d, i) { if (d === progDot) tappedIndex = i; });
-                    line.innerHTML = progDetailHtml({
-                        key: progDot.getAttribute('data-prog-key') || '',
-                        price: progDot.getAttribute('data-prog-price') || '',
-                        when: progDot.getAttribute('data-prog-when') || '',
-                        pct: progDot.getAttribute('data-prog-pct') || '',
-                        pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
-                    }, tappedIndex);
-                }
                 return;
             }
             /* Story expand (phones): the close description reads two
@@ -1584,6 +1550,7 @@
                 var expanded = full.hasAttribute('hidden');
                 if (expanded) full.removeAttribute('hidden');
                 else full.setAttribute('hidden', '');
+                if (storyBlock.classList) storyBlock.classList.toggle('sig-story-expanded', expanded);
                 storyBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
                 storyBtn.textContent = expanded ? 'Show less' : 'Read more';
                 return;

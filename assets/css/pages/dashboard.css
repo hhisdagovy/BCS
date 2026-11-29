@@ -2277,6 +2277,22 @@
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
         }
+        /* Close description (Hamza 2026-11-29): at most two lines on
+         * the card. The clamp only applies where a Read more button
+         * exists, so a two-sentence story with no button is never cut.
+         * Expanding unclamps the short text, so the full first two
+         * sentences read in full alongside the revealed rest. */
+        .sig-story-has-more .sig-story-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .sig-story-expanded .sig-story-text {
+            display: block;
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
         .sig-story-text-full {
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
@@ -3311,61 +3327,6 @@
         /* Progress detail (Hamza 2026-11-29): one row, the price and the
          * return percent on the left at the date's text size, the date at
          * the bottom right corner. No step label above the price. */
-        .sig-progress-detail {
-            margin-top: 0.9rem;
-            min-height: 2.8em;
-            font-size: 0.82rem;
-            color: rgba(255,255,255,0.95);
-        }
-
-        /* Progress detail (Hamza 2026-11-29): the price and percent sit
-         * in the column of the TP level they belong to, directly under
-         * that dot, and the date sits on its own line below them. The
-         * grid mirrors the dot row (280px, four equal columns). */
-        .sig-prog-detail-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            max-width: 280px;
-            margin: 0 auto;
-        }
-
-        .sig-prog-detail-price-cell {
-            grid-row: 1;
-            display: flex;
-            align-items: baseline;
-            gap: 0.5rem;
-            white-space: nowrap;
-        }
-
-        .sig-prog-detail-date-cell {
-            grid-row: 2;
-            margin-top: 0.25rem;
-            white-space: nowrap;
-        }
-
-        .sig-prog-detail-price-cell.col-end,
-        .sig-prog-detail-date-cell.col-end {
-            justify-self: end;
-        }
-
-        .sig-prog-detail-date {
-            color: rgba(255,255,255,0.62);
-            font-size: 0.76rem;
-            white-space: nowrap;
-        }
-
-        .sig-prog-detail-price {
-            font-size: 0.76rem;
-            font-weight: 700;
-        }
-
-        .sig-prog-pct {
-            font-size: 0.76rem;
-        }
-
-        .sig-prog-pct.pos { color: #4ade80; }
-        .sig-prog-pct.neg { color: #f87171; }
-
         /* ── Single-channel plan restrictions ── */
         .stock-row.row-locked {
             opacity: 0.38;
