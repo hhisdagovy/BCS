@@ -756,6 +756,19 @@ test('merged card: a line sits above the ticker, and the dots are centered betwe
     assert.match(cssSrc, /\.sig-merged-foot \{[^}]*margin-top: 1rem;/s);
 });
 
+test('signal cards slide and fade between trades instead of cutting', () => {
+    // (2026-11-29) Hamza: clicking through the trades should feel smooth,
+    // not an instant cut. The card cross-fades and slides on transform and
+    // opacity, visibility flips only after the fade-out, and the list height
+    // follows the active card instead of snapping.
+    assert.match(cssSrc, /\.sig-card \{[^}]*transition: transform 0\.35s ease, opacity 0\.35s ease, visibility 0s linear 0\.35s/s);
+    assert.match(cssSrc, /\.sig-card\.active \{[^}]*transition: transform 0\.35s ease, opacity 0\.35s ease, visibility 0s linear 0s/s);
+    assert.match(cssSrc, /#latest-signals-list \{[^}]*transition: height 0\.35s ease;/s);
+    assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*transition: none;/s);
+    // Reduced motion keeps the old instant switch.
+    assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sig-card,[^}]*transition: none;/s);
+});
+
 // --- Contracts row B + progress dots 3A + CURRENT row ---
 
 test('contracts row B: open card has its own row at the top, closed has none', () => {

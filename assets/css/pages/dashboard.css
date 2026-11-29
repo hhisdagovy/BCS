@@ -2570,6 +2570,12 @@
         }
 
         /* ── Individual signal card (carousel mode) ── */
+        /* The signal list height follows the active card; animate it so a
+         * taller or shorter trade does not snap the page. */
+        #latest-signals-list {
+            transition: height 0.35s ease;
+        }
+
         .sig-card {
             background: linear-gradient(145deg, rgba(14,19,31,0.98), rgba(7,10,17,0.98));
             border: 1px solid rgba(201, 176, 55, 0.16);
@@ -2589,8 +2595,12 @@
             pointer-events: none;
             cursor: pointer;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 42px rgba(0,0,0,0.28);
-            /* No transition by default — command-center cards should switch immediately. */
-            transition: none;
+            /* Smooth trade-to-trade slide and fade (Hamza 2026-11-29): the
+             * incoming card slides up from below and fades in while the
+             * outgoing one slides up and fades out. Visibility flips only
+             * after the fade, so the outgoing card stays visible while it
+             * leaves. */
+            transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s linear 0.35s, border-color 0.25s;
         }
 
         /* Active command-center card; no legacy carousel slide/fade motion. */
@@ -2600,10 +2610,12 @@
             visibility: visible;
             z-index: 3;
             pointer-events: auto;
-            transition: border-color 0.25s;
+            /* Visibility flips immediately when a card becomes active, so
+             * the fade-in starts at once. */
+            transition: transform 0.35s ease, opacity 0.35s ease, visibility 0s linear 0s, border-color 0.25s;
         }
 
-        /* Outgoing / waiting cards: no transition — disappear instantly on class change */
+        /* Outgoing / waiting cards: fade and slide out on class change */
         .sig-card.next {
             transform: translateY(30px) scale(0.97);
             opacity: 0;
@@ -2626,6 +2638,15 @@
             visibility: hidden;
             z-index: 1;
             pointer-events: none;
+        }
+
+        /* Respect reduced motion: the trade switch is instant, as before. */
+        @media (prefers-reduced-motion: reduce) {
+            .sig-card,
+            .sig-card.active,
+            #latest-signals-list {
+                transition: none;
+            }
         }
 
         .sig-card:hover {
