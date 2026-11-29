@@ -1178,3 +1178,6 @@
 {"from":"plain-english-display-recheck-against-source-log","rel":"example-of","to":"verify-in-a-real-browser"}
 {"from":"local-no-session-screenshot-is-not-the-visual-verdict","rel":"example-of","to":"verify-in-a-real-browser"}
 {"from":"local-preview-market-data-needs-same-origin-proxy","to":"lan-member-preview-needs-render-proof","rel":"complements"}
+{"from":"dashboard-brief-verdict-date-hierarchy","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"dashboard-brief-verdict-date-hierarchy","to":"dont-hardcode-derived-data","rel":"example-of"}
+{"from":"dashboard-brief-verdict-date-hierarchy","to":"client-service-need-first","rel":"example-of"}

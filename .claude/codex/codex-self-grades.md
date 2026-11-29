@@ -2760,3 +2760,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `dont-hardcode-derived-data`, `verify-in-a-real-browser`, `local-preview-market-data-needs-same-origin-proxy`, and `branch-isolation-posture`.
 - What I did: Reworked the card into a neutral header/thesis/verdict surface, removed the left accent, mapped the source verdicts to Correct/Wrong/Split, made the dated link switch between morning and post-market editions, and bumped asset cache keys. Updated the existing dashboard checks without running them. Reopened the branch preview with the BCS local server and confirmed data plus the post-market link and Correct label.
 - What cost the points: I initially used the wrong preview server/origin, so the dashboard data was missing until the user flagged it. A 10/10 pass would start with the branch-aware BCS server and verify loaded data before sharing the preview.
+
+### 2026-11-28 · Dashboard brief alignment follow-up
+- Task: Move the Correct verdict to the card’s top right and the date to the bottom right.
+- Self-grade: **8/10**. Solve 9, BCS fit 9, restraint 9, efficiency 7.
+- Applied prior lessons: `verify-in-a-real-browser`, `dont-hardcode-derived-data`, `client-service-need-first`, and `branch-isolation-posture`.
+- What I did: Moved the verdict into the header, moved the date into the footer, confirmed the rendered card text in the branch preview, and committed the update to the existing PR branch.
+- What cost the points: The first push was blocked because the memory-flywheel gate requires the self-grade and bank update to precede the production change in the same commit range. I am adding the memory entry and retrying the push.
