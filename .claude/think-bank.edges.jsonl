@@ -1207,3 +1207,4 @@
 {"from": "center-means-measure-both-axes", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
 {"from": "dom-move-moves-every-width-shared-blocks-do-not", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
 {"from": "dom-move-moves-every-width-shared-blocks-do-not", "relation": "example-of", "source": "codex-self-grade", "to": "measure-the-rendered-content-not-the-container"}
+{"from": "carousel-crossfade-needs-visibility-delay", "relation": "example-of", "source": "codex-self-grade", "to": "render-real-card-in-browser-with-stubbed-feed"}
