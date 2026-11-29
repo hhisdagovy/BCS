@@ -276,7 +276,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-brief-layout'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261129-no-detail-clamp'), 'dashboard CSS version not bumped for the channel blur styles');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261129-no-mobile-header'), 'dashboard CSS version not bumped for the channel blur styles');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -305,6 +305,15 @@ test('no strip: the AI scores live on the channel cards now', () => {
     assert.ok(!jsSrc.includes('onStripClick'), 'strip click handler still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('ov-strip'), 'strip element still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('ov-detail'), 'detail element still in dashboard-overview.js');
+});
+
+test('signals header is hidden on phones, desktop keeps it', () => {
+    // (2026-11-29) Hamza: the "Updated just now" pill, the filter button,
+    // and the search button are gone from the mobile UI. The whole header
+    // row hides at 768px, so no empty space is left above the cards.
+    // Desktop keeps the row.
+    assert.match(cssSrc, /@media \(max-width: 768px\) \{[^}]*\.signals-section-header \{[^}]*display: none;[^}]*\}/s);
+    assert.match(cssSrc, /\.signals-section-header \{[^}]*display: flex;/);
 });
 
 test('market-read line sits above the chart', () => {

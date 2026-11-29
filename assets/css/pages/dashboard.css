@@ -3990,6 +3990,15 @@
         }
 
         @media (max-width: 768px) {
+            /* Signals header (Hamza 2026-11-29): the "Updated just now"
+             * pill, the filter button, and the search button are gone
+             * from the mobile UI. Desktop keeps them. Hiding the whole
+             * header removes the row and its bottom margin with it, so
+             * no empty space is left above the cards. */
+            .signals-section-header {
+                display: none;
+            }
+
             .sig-command-center {
                 grid-template-columns: 1fr;
             }
