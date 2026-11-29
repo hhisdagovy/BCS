@@ -2235,10 +2235,12 @@
 
         /* Story inside the featured card: why opened while open, why closed
          * once closed. The percent span carries one signed, one-color value. */
+        /* The story is first in the card now (Hamza 2026-11-29), so it
+         * carries no top margin or top border; the hard rule below it
+         * separates it from the numbers. */
         .sig-story {
-            margin-top: 1rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid rgba(255,255,255,0.09);
+            margin-top: 0;
+            padding-top: 0;
         }
         .sig-story-label {
             font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
