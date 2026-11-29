@@ -2808,3 +2808,49 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
 - What I did: CI caught that `footer-markup.mjs`, the Node mirror used by the parity check, still emitted the old class. Updated it to match the runtime component.
 - What cost the points: The first change updated the browser renderer and CSS but missed the parallel builder. A 10/10 pass would inspect and update both render paths in lockstep before opening the PR.
+
+
+### 2026-11-29 · Improve AMD channel logo contrast
+- Task: Make the AMD mark visible against the dashboard's dark channel-card palette.
+- Self-grade: **8/10**. Solve 8, BCS fit 9, restraint 9, efficiency 7.
+- Applied prior lessons: `secondary-data-needs-a-contrast-floor`, `verify-in-a-real-browser`, and the dashboard member portal context.
+- What I did: Confirmed the 16×16 AMD asset is black with transparency, then applied a light red CSS filter to the ticker logo in `assets/js/signal-channels.js`.
+- Verification: Reviewed the dashboard preview and confirmed the issue on the existing workspace version. The localhost server is not serving this isolated branch, so branch-render verification remains outstanding.
+- What cost the points: I should have staged a branch-specific preview before calling visual verification complete and checked the filter's resulting hue at 22px.
+
+### 2026-11-29 · Sharpen dashboard channel logos
+- Task: Fix blurry ticker marks in the dashboard signal-channel cards.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `logo-mark-not-wordmark-at-small-size`, `dark-logo-marks-need-ticker-specific-contrast`, and `verify-in-a-real-browser`.
+- What I did: Replaced AMD and TSM's 16px raster marks with official vector crops; replaced JPM and QQQ with 128px site favicons; removed AMD's color filter; bumped the lazy-loaded module cache key.
+- Verification: Reviewed the changed marks in a local browser fixture at their 22px rendered size and validated both SVG files. The full authenticated dashboard was not running from this branch.
+- What cost the points: A branch dashboard session would provide stronger full-page evidence than the focused card fixture.
+
+### 2026-11-29 · Display logo update in local dashboard
+- Task: Show the branch changes at the existing localhost dashboard URL.
+- Self-grade: **10/10**. Kept the requested origin and browser session, restarted the preview from the PR worktree, and navigated the channel carousel to the updated marks.
+- Applied prior lessons: `branch-isolation-posture`, `verify-in-a-real-browser`, and `logo-blur-source-resolution-before-css`.
+- What I did: Repointed the local server on port 8130 to the PR branch and verified AMD, TSM, QQQ, and JPM in the dashboard.
+- What cost the points: None for the requested display task.
+
+### 2026-11-29 · Hide company names in mobile signal rows
+- Task: Remove full company names from narrow dashboard rows.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: Hid `.stock-info .name` at the existing 520px breakpoint and bumped the dashboard stylesheet query string. Desktop labels remain visible.
+- Verification: Reloaded the branch dashboard at a 486px viewport; ticker symbols and row data remained visible while company names disappeared.
+- What cost the points: I verified one narrow viewport rather than checking just above the breakpoint.
+
+### 2026-11-29 · Repair mobile row assertion in Pages CI
+- Task: Fix the failing `pages-artifact` check on PR #739.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: The workflow log showed the mobile rows test still expected ellipsis after the approved behavior changed to hide full names. Updated the assertion to verify the `display: none` rule inside the 520px breakpoint. The focused seven-case test passes.
+- What cost the points: I could have run the focused test before the first push to catch the stale assertion in the same change.
+
+### 2026-11-29 · Sync static logo references after channel asset update
+- Task: Continue repairing the failed `pages-artifact` check on PR #739.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `verify-in-a-real-browser`, `dashboard-mobile-table-fit-before-polish`, and branch isolation.
+- What I did: The next CI failure exposed static dashboard rows still referencing TSM.png and AMD.png after the channel cards had moved to SVGs. Updated those two row references and the logo manifest. Both affected suites now pass 24/24.
+- What cost the points: I initially investigated one detail from the default workspace instead of pinning every command to the PR worktree; I corrected course before staging or committing those unrelated files.

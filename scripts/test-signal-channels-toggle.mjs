@@ -69,6 +69,6 @@ test('channels cards: AI score on the face, badge on the row', () => {
 
 test('channels rows: mobile rows size to content, no carousel basis', () => {
     assert.match(cssSrc, /\.sc2-grid-mode \.stock-row \{[^}]*flex: 0 0 auto;/, 'grid-mode rows ignore the carousel flex basis');
-    assert.match(dashCss, /\.stock-info \.name\s+\{[^}]*text-overflow: ellipsis;/, 'long names truncate instead of wrapping on phones');
+    assert.match(dashCss, /@media \(max-width: 520px\)[\s\S]*?\.stock-info \.name \{ display: none; \}/, 'full company names are hidden in the mobile rows');
     assert.match(dashCss, /\.sc-chevron\.bcs-icon \{ width: 16px; height: 16px; \}/, 'row chevron renders at its own size, not 32px');
 });
