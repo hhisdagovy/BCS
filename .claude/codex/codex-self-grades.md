@@ -2840,3 +2840,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Hid `.stock-info .name` at the existing 520px breakpoint and bumped the dashboard stylesheet query string. Desktop labels remain visible.
 - Verification: Reloaded the branch dashboard at a 486px viewport; ticker symbols and row data remained visible while company names disappeared.
 - What cost the points: I verified one narrow viewport rather than checking just above the breakpoint.
+
+### 2026-11-29 · Repair mobile row assertion in Pages CI
+- Task: Fix the failing `pages-artifact` check on PR #739.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: The workflow log showed the mobile rows test still expected ellipsis after the approved behavior changed to hide full names. Updated the assertion to verify the `display: none` rule inside the 520px breakpoint. The focused seven-case test passes.
+- What cost the points: I could have run the focused test before the first push to catch the stale assertion in the same change.
