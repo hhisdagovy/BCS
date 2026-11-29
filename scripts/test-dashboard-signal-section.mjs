@@ -758,12 +758,18 @@ test('merged card: a line sits above the ticker, and the dots are centered betwe
 
 test('signal cards slide and fade between trades instead of cutting', () => {
     // (2026-11-29) Hamza: clicking through the trades should feel smooth,
-    // not an instant cut. The card cross-fades and slides on transform and
-    // opacity, visibility flips only after the fade-out, and the list height
-    // follows the active card instead of snapping.
-    assert.match(cssSrc, /\.sig-card \{[^}]*transition: transform 0\.35s ease, opacity 0\.35s ease, visibility 0s linear 0\.35s/s);
-    assert.match(cssSrc, /\.sig-card\.active \{[^}]*transition: transform 0\.35s ease, opacity 0\.35s ease, visibility 0s linear 0s/s);
-    assert.match(cssSrc, /#latest-signals-list \{[^}]*transition: height 0\.35s ease;/s);
+    // not an instant cut, and not a quick glitchy flick. A half-second
+    // gentle ease-out, a short 16px drift, no scale pop. The card
+    // cross-fades and slides on transform and opacity, visibility flips
+    // only after the fade-out, and the list height follows the active
+    // card instead of snapping.
+    var EASE = 'cubic-bezier\\(0\\.22, 1, 0\\.36, 1\\)';
+    assert.match(cssSrc, new RegExp('\\.sig-card \\{[^}]*transition: transform 0\\.5s ' + EASE + ', opacity 0\\.5s ' + EASE + ', visibility 0s linear 0\\.5s', 's'));
+    assert.match(cssSrc, new RegExp('\\.sig-card\\.active \\{[^}]*transition: transform 0\\.5s ' + EASE + ', opacity 0\\.5s ' + EASE + ', visibility 0s linear 0s', 's'));
+    assert.match(cssSrc, new RegExp('#latest-signals-list \\{[^}]*transition: height 0\\.5s ' + EASE + ';', 's'));
+    // No scale pop and no long jump: the drift is a short 16px.
+    assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*scale\(0\.97\)/s);
+    assert.match(cssSrc, /\.sig-card \{[^}]*transform: translateY\(16px\);/s);
     assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*transition: none;/s);
     // Reduced motion keeps the old instant switch.
     assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sig-card,[^}]*transition: none;/s);
