@@ -3276,6 +3276,24 @@
             user-select: none;
         }
 
+        /* ── Channel visibility by plan (Hamza 2026-11-28): a channel the
+         * viewer may not see keeps its name and logo visible and blurs only
+         * its stats, so a member can see what exists without reading data
+         * they did not pay for. The card face stats (.sc2-ai, .sc2-weather)
+         * and the mobile row stats (.sc2-ai-badge, .sc2-weather-row, the
+         * rank) are blurred; the head (logo + name) stays sharp. */
+        .stock-row.row-blurred {
+            pointer-events: none;
+        }
+        .stock-row.row-blurred .sc2-ai,
+        .stock-row.row-blurred .sc2-weather,
+        .stock-row.row-blurred .sc2-ai-badge,
+        .stock-row.row-blurred .sc2-weather-row,
+        .stock-row.row-blurred .sc2-row-rank {
+            filter: blur(12px);
+            user-select: none;
+        }
+
         .stock-row.row-locked::after {
             content: '\f023'; /* fa-lock */
             font-family: 'Font Awesome 6 Free';

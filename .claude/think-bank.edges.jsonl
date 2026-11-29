@@ -1181,3 +1181,8 @@
 {"from":"dashboard-brief-verdict-date-hierarchy","to":"verify-in-a-real-browser","rel":"example-of"}
 {"from":"dashboard-brief-verdict-date-hierarchy","to":"dont-hardcode-derived-data","rel":"example-of"}
 {"from":"dashboard-brief-verdict-date-hierarchy","to":"client-service-need-first","rel":"example-of"}
+{"from": "hiding-the-selected-item-must-reselect", "rel": "example-of", "to": "carousel-dom-scope-moves"}
+{"from": "hiding-the-selected-item-must-reselect", "rel": "example-of", "to": "verify-in-a-real-browser"}
+{"from": "hiding-the-selected-item-must-reselect", "rel": "related-to", "to": "client-gating-hides-ui-not-source"}
+{"from": "blur-radius-must-scale-with-largest-text", "relation": "example-of", "source": "codex-self-grade", "to": "hiding-the-selected-item-must-reselect"}
+{"from": "blur-radius-must-scale-with-largest-text", "relation": "example-of", "source": "codex-self-grade", "to": "verify-in-a-real-browser"}
