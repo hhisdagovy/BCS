@@ -1975,7 +1975,7 @@
              * The info must be a flex row for the ellipsis to take: as
              * plain text the name span never gets a constrained width. */
             .stock-info { display: flex; align-items: baseline; gap: 0.45rem; }
-            .stock-info .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+            .stock-info .name { display: none; }
             .stock-actions .tg-btn,
             .stock-actions .signals-link { font-size: 0.72rem; }
         }

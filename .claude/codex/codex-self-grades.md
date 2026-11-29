@@ -2832,3 +2832,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `branch-isolation-posture`, `verify-in-a-real-browser`, and `logo-blur-source-resolution-before-css`.
 - What I did: Repointed the local server on port 8130 to the PR branch and verified AMD, TSM, QQQ, and JPM in the dashboard.
 - What cost the points: None for the requested display task.
+
+### 2026-11-29 · Hide company names in mobile signal rows
+- Task: Remove full company names from narrow dashboard rows.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: Hid `.stock-info .name` at the existing 520px breakpoint and bumped the dashboard stylesheet query string. Desktop labels remain visible.
+- Verification: Reloaded the branch dashboard at a 486px viewport; ticker symbols and row data remained visible while company names disappeared.
+- What cost the points: I verified one narrow viewport rather than checking just above the breakpoint.
