@@ -1767,7 +1767,7 @@
             }
 
             .dmc-greeting { padding: 6rem 1rem 1.25rem; }
-            .dmc-greeting-left { text-align: left; }
+            .dmc-greeting-left { text-align: center; }
             .dmc-session-rail-wrap { margin-inline: 0; }
             .dmc-panels-outer { padding: 0 1.25rem 1.5rem; }
 
@@ -1816,7 +1816,7 @@
                 margin-bottom: 0.9rem;
             }
 
-            .dmc-greeting-left { text-align: left; }
+            .dmc-greeting-left { text-align: center; }
 
             .dmc-greeting-eyebrow { margin-bottom: 0.3rem; }
 
