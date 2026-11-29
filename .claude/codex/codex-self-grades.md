@@ -2817,3 +2817,11 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Confirmed the 16×16 AMD asset is black with transparency, then applied a light red CSS filter to the ticker logo in `assets/js/signal-channels.js`.
 - Verification: Reviewed the dashboard preview and confirmed the issue on the existing workspace version. The localhost server is not serving this isolated branch, so branch-render verification remains outstanding.
 - What cost the points: I should have staged a branch-specific preview before calling visual verification complete and checked the filter's resulting hue at 22px.
+
+### 2026-11-29 · Sharpen dashboard channel logos
+- Task: Fix blurry ticker marks in the dashboard signal-channel cards.
+- Self-grade: **9/10**. Solve 9, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `logo-mark-not-wordmark-at-small-size`, `dark-logo-marks-need-ticker-specific-contrast`, and `verify-in-a-real-browser`.
+- What I did: Replaced AMD and TSM's 16px raster marks with official vector crops; replaced JPM and QQQ with 128px site favicons; removed AMD's color filter; bumped the lazy-loaded module cache key.
+- Verification: Reviewed the changed marks in a local browser fixture at their 22px rendered size and validated both SVG files. The full authenticated dashboard was not running from this branch.
+- What cost the points: A branch dashboard session would provide stronger full-page evidence than the focused card fixture.
