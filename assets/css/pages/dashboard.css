@@ -3290,7 +3290,7 @@
         .stock-row.row-blurred .sc2-ai-badge,
         .stock-row.row-blurred .sc2-weather-row,
         .stock-row.row-blurred .sc2-row-rank {
-            filter: blur(5px);
+            filter: blur(12px);
             user-select: none;
         }
 

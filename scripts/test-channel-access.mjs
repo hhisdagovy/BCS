@@ -160,7 +160,7 @@ test('row-blurred CSS blurs the stats and keeps the name and logo sharp, and the
     assert.ok(css.includes('.stock-row.row-blurred .sc2-weather,'), 'row-blurred does not blur the card-face weather');
     assert.ok(css.includes('.stock-row.row-blurred .sc2-ai-badge,'), 'row-blurred does not blur the mobile row AI badge');
     assert.ok(css.includes('.stock-row.row-blurred .sc2-weather-row,'), 'row-blurred does not blur the mobile row weather');
-    assert.ok(css.includes('filter: blur(5px);'), 'row-blurred does not apply a blur filter');
+    assert.ok(css.includes('filter: blur(12px);'), 'row-blurred does not apply a blur filter');
     assert.ok(!css.includes('.stock-row.row-hidden'), 'row-hidden rule is still in dashboard.css');
     const channels = read('assets/js/signal-channels.js');
     assert.ok(channels.includes('global.sc2SelectChannel = function (ticker)'), 'signal-channels does not expose sc2SelectChannel');
