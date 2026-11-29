@@ -72,18 +72,29 @@
     // Split a grade sentence ("Confirmed. The S&P closed green...") into the
     // verdict word and the evidence after it. Returns '' when there is no
     // grade to show (before the close the panel shows the prediction alone).
-    function renderVerdict(data) {
+    function getVerdictInfo(data) {
         var grade = (typeof data.thesis_grade === 'string') ? data.thesis_grade : '';
         var verdict = (typeof data.thesis_verdict === 'string') ? data.thesis_verdict : '';
-        if (!grade || !verdict) return '';
-        if (verdict !== 'Confirmed' && verdict !== 'Broken' && verdict !== 'Split') return '';
+        if (!grade || !verdict) return null;
+        if (verdict !== 'Confirmed' && verdict !== 'Broken' && verdict !== 'Split') return null;
         var dot = grade.indexOf('. ');
         var rest = dot !== -1 ? grade.slice(dot + 2) : '';
         var cls = verdict === 'Confirmed' ? 'ov-verdict-confirmed'
             : verdict === 'Broken' ? 'ov-verdict-broken' : 'ov-verdict-split';
         var label = verdict === 'Confirmed' ? 'Correct' : verdict === 'Broken' ? 'Wrong' : 'Split';
-        var pill = '<span class="ov-verdict ' + cls + '">' + label + '</span>';
-        return '<span class="ov-read-verdict">' + pill + '<span class="ov-read-evidence">' + esc(rest || grade) + '</span></span>';
+        return { className: cls, label: label, evidence: rest };
+    }
+
+    function renderVerdict(data) {
+        var info = getVerdictInfo(data);
+        return info ? '<span class="ov-verdict ' + info.className + '">' + info.label + '</span>' : '';
+    }
+
+    function renderEvidence(data) {
+        var info = getVerdictInfo(data);
+        return info && info.evidence
+            ? '<span class="ov-read-evidence">' + esc(info.evidence) + '</span>'
+            : '';
     }
 
     function renderRead() {
@@ -97,8 +108,9 @@
             var briefLink = slug
                 ? '<a class="ov-read-link" href="/briefings/' + esc(encodeURIComponent(slug)) + '">' + briefLabel + '</a>'
                 : '<span class="ov-read-label">' + briefLabel + '</span>';
-            var label = '<span class="ov-read-head">' + briefLink + dateLabel + '</span>';
-            readEl.innerHTML = label + '<span class="ov-read-thesis">' + esc(predData.thesis) + '</span>' + renderVerdict(predData);
+            var label = '<span class="ov-read-head">' + briefLink + renderVerdict(predData) + '</span>';
+            var footer = '<span class="ov-read-foot">' + renderEvidence(predData) + dateLabel + '</span>';
+            readEl.innerHTML = label + '<span class="ov-read-thesis">' + esc(predData.thesis) + '</span>' + footer;
         } else if (predState === 'error') {
             readEl.innerHTML = '<span class="ov-unavailable">Today&rsquo;s market read unavailable.</span>';
         } else {
