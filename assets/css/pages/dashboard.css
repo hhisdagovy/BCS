@@ -2235,12 +2235,15 @@
 
         /* Story inside the featured card: why opened while open, why closed
          * once closed. The percent span carries one signed, one-color value. */
-        /* The story is first in the card now (Hamza 2026-11-29), so it
-         * carries no top margin or top border; the hard rule below it
-         * separates it from the numbers. */
+        /* The story sits below the chart now (Hamza 2026-11-29), inside the
+         * detail col after the price row, so it carries a top border that
+         * separates it from the numbers above; the hard rule below it
+         * separates it from the stat grid. The detail col gap handles the
+         * spacing, so no top margin. */
         .sig-story {
             margin-top: 0;
-            padding-top: 0;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.09);
         }
         .sig-story-label {
             font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
@@ -2741,8 +2744,11 @@
 
         .sig-detail-col .sig-detail-head { grid-column: 1 / -1; grid-row: 1; }
         .sig-detail-col .sig-price-row { grid-column: 1; grid-row: 2; }
-        .sig-detail-col .sig-stat-grid { grid-column: 1 / -1; grid-row: 3; }
-        .sig-detail-col .sig-live-block { grid-column: 1 / -1; grid-row: 4; }
+        /* The story sits below the chart, full width, after the price row. */
+        .sig-detail-col .sig-story { grid-column: 1 / -1; grid-row: 3; }
+        .sig-detail-col .sig-story-rule { grid-column: 1 / -1; grid-row: 4; }
+        .sig-detail-col .sig-stat-grid { grid-column: 1 / -1; grid-row: 5; }
+        .sig-detail-col .sig-live-block { grid-column: 1 / -1; grid-row: 6; }
 
         /* The dots ride in the top-right, next to the entry/exit prices,
          * with the divider the timeline column used to carry. */
@@ -3274,21 +3280,43 @@
 
         .sig-prog-dot.selected .sig-prog-label { color: rgba(255,255,255,0.95); }
 
+        /* Progress detail (Hamza 2026-11-29): the step key top-left, the
+         * date top-right, the stock price right under the key, the return
+         * percent to the right of the price, no "vs entry" tail. */
         .sig-progress-detail {
             margin-top: 0.9rem;
-            line-height: 1.4;
             min-height: 2.8em;
-            text-align: center;
             font-size: 0.82rem;
             color: rgba(255,255,255,0.95);
         }
 
-        /* The outcome percent gets its own line under the step, price and
-         * time, so the detail never wraps mid-phrase and strands a word
-         * ("entry") alone on a second line. */
-        .sig-prog-pct-line {
-            display: block;
+        .sig-prog-detail-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+
+        .sig-prog-detail-key {
+            font-weight: 700;
+        }
+
+        .sig-prog-detail-date {
+            color: rgba(255,255,255,0.62);
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+
+        .sig-prog-detail-bottom {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
             margin-top: 0.15rem;
+        }
+
+        .sig-prog-detail-price {
+            font-size: 1.05rem;
+            font-weight: 800;
         }
 
         .sig-prog-pct.pos { color: #4ade80; }

@@ -466,21 +466,30 @@
     }
 
     function progDotDetail(s, dot) {
-        if (!dot.done) return { base: dot.key + ' · not hit yet', pct: '', pctCls: '' };
+        if (!dot.done) return { key: dot.key + ' · not hit yet', price: '', when: '', pct: '', pctCls: '' };
         var parts = formatSignalDateParts(dot.at);
         var when = parts ? parts.date.replace(/, \d{4}$/, '') + ', ' + parts.time : '';
         var pct = directionalPct(s, dot.price);
         return {
-            base: dot.key + ' · ' + fmtMoney(dot.price) + (when ? ' · ' + when : ''),
+            key: dot.key,
+            price: fmtMoney(dot.price),
+            when: when,
             pct: pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%',
             pctCls: pct == null ? '' : (pct >= 0 ? 'pos' : 'neg')
         };
     }
 
     function progDetailHtml(detail) {
-        var html = escapeHtml(detail.base);
-        if (detail.pct) {
-            html += '<span class="sig-prog-pct-line"><span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span></span>';
+        if (!detail || !detail.key) return '';
+        var html = '<div class="sig-prog-detail-top">' +
+            '<span class="sig-prog-detail-key">' + escapeHtml(detail.key) + '</span>' +
+            (detail.when ? '<span class="sig-prog-detail-date">' + escapeHtml(detail.when) + '</span>' : '') +
+        '</div>';
+        if (detail.price) {
+            html += '<div class="sig-prog-detail-bottom">' +
+                '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
+                (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
+            '</div>';
         }
         return html;
     }
@@ -502,9 +511,11 @@
                 dots.map(function (d, i) {
                     var detail = progDotDetail(s, d);
                     var cls = 'sig-prog-dot' + (d.stop ? ' sig-prog-stop' : '') + (d.done ? ' done' : ' pending') + (i === selected ? ' selected' : '');
-                    var aria = detail.base + (detail.pct ? ' ' + detail.pct + ' vs entry' : '');
+                    var aria = detail.key + (detail.price ? ' ' + detail.price : '') + (detail.when ? ' ' + detail.when : '') + (detail.pct ? ' ' + detail.pct : '');
                     return '<button type="button" class="' + cls + '" data-prog-dot="' + d.key + '"' +
-                        ' data-prog-detail="' + escapeHtml(detail.base) + '"' +
+                        ' data-prog-key="' + escapeHtml(detail.key) + '"' +
+                        ' data-prog-price="' + escapeHtml(detail.price) + '"' +
+                        ' data-prog-when="' + escapeHtml(detail.when) + '"' +
                         ' data-prog-pct="' + escapeHtml(detail.pct) + '"' +
                         ' data-prog-pct-cls="' + detail.pctCls + '"' +
                         ' aria-label="' + escapeHtml(aria) + '">' +
@@ -1306,16 +1317,6 @@
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
-            /* Why first (Hamza 2026-11-29): the why-opened/why-closed
-             * story sits at the top of the card, above the strike price,
-             * so the reason reads before the numbers. */
-            (storyHtml(story) ? '<div class="sig-story">' +
-                '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
-                '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
-                '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
-            '</div>' +
-            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
-
             qtyRow +
 
             /* One column now: the timeline cards are gone, so there is no
@@ -1348,6 +1349,15 @@
                         '</div>' +
                         '<div class="sig-spark" data-spark-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-spark-state=""></div>' +
                     '</div>' +
+            /* Why below the chart (Hamza 2026-11-29): the why-opened /
+             * why-closed story reads directly under the spark chart,
+             * before the stat grid, so the numbers follow the reason. */
+            (storyHtml(story) ? '<div class="sig-story">' +
+                '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
+                '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
+                '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
+            '</div>' +
+            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
                 (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                 buildLiveReturnBlock(s) +
                 buildProgressDots(s, statusMeta) +
@@ -1519,7 +1529,9 @@
                 var line = dotsBlock.querySelector('[data-prog-detail-line]');
                 if (line) {
                     line.innerHTML = progDetailHtml({
-                        base: progDot.getAttribute('data-prog-detail') || '',
+                        key: progDot.getAttribute('data-prog-key') || '',
+                        price: progDot.getAttribute('data-prog-price') || '',
+                        when: progDot.getAttribute('data-prog-when') || '',
                         pct: progDot.getAttribute('data-prog-pct') || '',
                         pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
                     });

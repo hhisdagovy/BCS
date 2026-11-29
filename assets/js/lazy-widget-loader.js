@@ -61,7 +61,7 @@
                 { src: 'assets/js/signal-detail.js', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js?v=20261129-crisp-logos', type: 'module' },
-                { src: 'assets/js/backend-signals.js?v=20261129-story-first', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20261129-story-below-chart', defer: true }
             ]
         }
     ];

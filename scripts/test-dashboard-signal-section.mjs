@@ -322,7 +322,12 @@ test('closed AMZN card: timeline cards are gone, dots carry progress', () => {
     assert.doesNotMatch(html, /sig-featured-split/);
     // The dots are the only progress view now, with the TP3 detail.
     assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
-    assert.match(html, /TP3 · \$239\.98 · Nov 25, 09:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
+    // Progress detail (Hamza 2026-11-29): the step key top-left, the date
+    // top-right, the stock price right under the key, the return percent to
+    // the right of the price, no "vs entry" tail.
+    assert.match(html, /<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP3<\/span><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div>/);
+    assert.match(html, /<div class="sig-prog-detail-bottom"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><\/div>/);
+    assert.doesNotMatch(html, /vs entry/);
     assert.match(html, /Nov 24/);
     assert.match(html, /Nov 25/);
     assert.match(html, /\d{1,2}:\d{2} [AP]M/);
@@ -486,7 +491,7 @@ test('open AAPL card: live block, no timeline cards, no exit line', () => {
     const dots = card.querySelectorAll('[data-prog-dot]');
     assert.equal(dots.length, 4);
     for (const d of dots) assert.ok(!d.classList.contains('done'), 'nothing hit yet');
-    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
+    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, '<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP1 · not hit yet</span></div>');
     assert.match(html, /Contract Value Now/);
     assert.match(html, /Open P&amp;L/);
     assert.doesNotMatch(html, /sig-exit-line/);
@@ -664,16 +669,16 @@ test('merged card: tapping a dot jumps straight to that trade', () => {
     assert.equal(activeId(), 'amzn-tp3');
 });
 
-test('merged card: order is story, entry, exit, stats, progress, header, footer', () => {
+test('merged card: order is entry, exit, chart, story, stats, progress, header, footer', () => {
     const html = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]').innerHTML;
     const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    // DOM order (Hamza 2026-11-29): the why story first, above the strike
-    // price, then the single detail column (prices, stats, live value,
-    // dots), then the merged header and footer. Phones read the reason
-    // before the numbers, and the name and controls sit below the detail
-    // column.
-    assert.ok(at('sig-story') < at('sig-detail-col'), 'story above the detail column');
-    assert.ok(at('sig-story') < at('sig-stat-grid'), 'story above the strike price');
+    // DOM order (Hamza 2026-11-29): the why story sits inside the detail
+    // column directly below the chart (the price row carries the spark),
+    // before the stat grid. Phones read the numbers, then the chart, then
+    // the reason, then the stats, and the name and controls sit below the
+    // detail column.
+    assert.ok(at('sig-price-row') < at('sig-story'), 'story below the chart');
+    assert.ok(at('sig-story') < at('sig-stat-grid'), 'story before the strike price');
     assert.ok(at('sig-detail-col') < at('sig-merged-head'), 'detail column before header');
     assert.ok(at('sig-merged-head') < at('sig-merged-foot'), 'header before footer');
     assert.ok(at('sig-entry-price') < at('sig-exit-block'), 'entry before exit');
@@ -832,7 +837,7 @@ test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detai
     assert.ok(dots[3].classList.contains('sig-prog-stop'), 'stop dot is the red one');
     assert.ok(dots[2].classList.contains('selected'), 'TP3 selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /TP3 · \$239\.98 · Nov 25, 09:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+5\.31% vs entry<\/span>/);
+    assert.match(detail.innerHTML, /<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP3<\/span><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div><div class="sig-prog-detail-bottom"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><\/div>/);
 });
 
 test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () => {
@@ -842,7 +847,7 @@ test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () =
     for (const d of dots) assert.ok(!d.classList.contains('done'), 'nothing hit yet');
     assert.ok(dots[3].classList.contains('sig-prog-stop'));
     assert.ok(dots[0].classList.contains('selected'));
-    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
+    assert.equal(card.querySelector('[data-prog-detail-line]').innerHTML, '<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP1 · not hit yet</span></div>');
 });
 
 test('progress dots 3A: stopped META fills the red stop; tapping a dot swaps the detail', () => {
@@ -852,11 +857,11 @@ test('progress dots 3A: stopped META fills the red stop; tapping a dot swaps the
     assert.ok(dots[3].classList.contains('done') && dots[3].classList.contains('sig-prog-stop'), 'stop filled red');
     assert.ok(dots[3].classList.contains('selected'), 'stop selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /STOP · \$579\.64 · Nov 25, 11:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+    assert.match(detail.innerHTML, /<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">STOP<\/span><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div><div class="sig-prog-detail-bottom"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><\/div>/);
     dispatchClick(openCtx.doc, dots[0]);
     assert.ok(dots[0].classList.contains('selected'));
     assert.ok(!dots[3].classList.contains('selected'));
-    assert.equal(detail.innerHTML, 'TP1 · not hit yet');
+    assert.equal(detail.innerHTML, '<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP1 · not hit yet</span></div>');
 });
 
 test('progress dots 3A: CALL percent is price minus entry', () => {
@@ -865,7 +870,7 @@ test('progress dots 3A: CALL percent is price minus entry', () => {
     assert.ok(dots[0].classList.contains('done'), 'TP1 hit');
     assert.ok(dots[0].classList.contains('selected'), 'TP1 is the latest reached step');
     assert.match(card.querySelector('[data-prog-detail-line]').innerHTML,
-        /TP1 · \$396\.04 · Nov 12, 03:20 PM<span class="sig-prog-pct-line"><span class="sig-prog-pct pos">\+0\.90% vs entry<\/span>/);
+        /<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP1<\/span><span class="sig-prog-detail-date">Nov 12, 03:20 PM<\/span><\/div><div class="sig-prog-detail-bottom"><span class="sig-prog-detail-price">\$396\.04<\/span><span class="sig-prog-pct pos">\+0\.90%<\/span><\/div>/);
 });
 
 test('progress dots 3A: timeline cards are gone, dots show on desktop and phones', () => {
@@ -1252,7 +1257,7 @@ test('desktop dots: one column, dots beside the prices, stats full width', () =>
     assert.match(cssSrc, /\.sig-detail-col \{\s*min-width: 0;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) 300px;/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-detail-head \{ grid-column: 1 \/ -1; grid-row: 1; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-price-row \{ grid-column: 1; grid-row: 2; \}/);
-    assert.match(cssSrc, /\.sig-detail-col \.sig-stat-grid \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
+    assert.match(cssSrc, /\.sig-detail-col \.sig-stat-grid \{ grid-column: 1 \/ -1; grid-row: 5; \}/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-progress-dots \{\s*grid-column: 2;\s*grid-row: 2;\s*border-left: 1px solid rgba\(255,255,255,0\.09\);\s*padding-left: 1\.25rem;/);
     // Phones stack the column instead (flex, DOM order), no divider.
     const colAt = cssSrc.indexOf('.sig-detail-col {\n                display: flex;');
@@ -1283,7 +1288,7 @@ test('desktop dots: fixed 300px column, detail wraps inside it', async () => {
     // a short detail cannot shrink the box either.
     assert.match(cssSrc, /grid-template-columns: minmax\(0, 1fr\) 300px;/);
     assert.match(cssSrc, /\.sig-detail-col \.sig-progress-dots \{\s*align-self: center;/);
-    assert.match(cssSrc, /\.sig-progress-detail \{\s*margin-top: 0\.9rem;\s*line-height: 1\.4;\s*min-height: 2\.8em;/);
+    assert.match(cssSrc, /\.sig-progress-detail \{\s*margin-top: 0\.9rem;\s*min-height: 2\.8em;/);
     // Fresh contexts: earlier dots tests tap the shared cards, which
     // moves their detail lines.
     const freshClosed = await renderWith(closedFirst);
@@ -1314,10 +1319,10 @@ test('desktop dots: dots render beside the prices with correct states', async ()
     for (let i = 0; i < 3; i++) assert.ok(!lossDots[i].classList.contains('done'));
     assert.ok(lossDots[3].classList.contains('done') && lossDots[3].classList.contains('sig-prog-stop'));
     assert.match(loss.querySelector('[data-prog-detail-line]').innerHTML,
-        /STOP · \$579\.64 · Nov 25, 11:40 AM<span class="sig-prog-pct-line"><span class="sig-prog-pct neg">-0\.94% vs entry<\/span>/);
+        /<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">STOP<\/span><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div><div class="sig-prog-detail-bottom"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><\/div>/);
     // Tapping a dot still swaps the detail line (shared handler).
     dispatchClick(freshOpen.doc, lossDots[0]);
-    assert.equal(loss.querySelector('[data-prog-detail-line]').innerHTML, 'TP1 · not hit yet');
+    assert.equal(loss.querySelector('[data-prog-detail-line]').innerHTML, '<div class="sig-prog-detail-top"><span class="sig-prog-detail-key">TP1 · not hit yet</span></div>');
 });
 
 // The auto-fit reads stub heights: the stub has no layout engine, so
@@ -1426,7 +1431,7 @@ test('auto-fit: fewer than 5 signals renders what exists, no spread crash', asyn
 });
 
 
-test('merged card: the why story is first, above the strike price', () => {
+test('merged card: the why story sits below the chart, before the stats', () => {
     // (2026-11-29) Hamza: move "Why this position closed" so it is above
     // the strike price at the top of the card. The story block now renders
     // first in every card that has one, before the detail column, and the
@@ -1443,9 +1448,11 @@ test('merged card: the why story is first, above the strike price', () => {
         assert.ok(colAt !== -1, `card ${i} has no detail column`);
         assert.ok(headAt > colAt, `card ${i}: merged header is still at the top, above the detail column`);
         if (storyAt !== -1) {
-            assert.ok(storyAt < colAt, `card ${i}: story is not above the detail column`);
-            assert.ok(storyAt < html.indexOf('sig-stat-grid'), `card ${i}: story is not above the strike price`);
-            assert.ok(html.trimStart().startsWith('<div class="sig-story">'), `card ${i}: story is not first in the card`);
+            // (Hamza 2026-11-29) The story sits inside the detail column,
+            // directly below the chart, before the stat grid.
+            assert.ok(storyAt > colAt, `card ${i}: story is not inside the detail column`);
+            assert.ok(storyAt > html.indexOf('sig-price-row'), `card ${i}: story is not below the chart`);
+            assert.ok(storyAt < html.indexOf('sig-stat-grid'), `card ${i}: story is not before the strike price`);
         }
     });
 });
