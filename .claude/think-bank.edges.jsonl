@@ -1209,3 +1209,4 @@
 {"from": "dom-move-moves-every-width-shared-blocks-do-not", "relation": "example-of", "source": "codex-self-grade", "to": "measure-the-rendered-content-not-the-container"}
 {"from": "carousel-crossfade-needs-visibility-delay", "relation": "example-of", "source": "codex-self-grade", "to": "render-real-card-in-browser-with-stubbed-feed"}
 {"from": "story-below-chart-progress-detail-parts", "relation": "example-of", "source": "codex-self-grade", "to": "dom-move-moves-every-width-shared-blocks-do-not"}
+{"created": "2026-11-29T17:15:00-05:00", "from": "sg-story-expand-20261129", "id": "sg-story-expand-20261129->story-below-chart-progress-detail-parts", "source": "codex-self-grade", "to": "story-below-chart-progress-detail-parts", "type": "refines"}
