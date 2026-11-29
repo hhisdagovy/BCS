@@ -322,7 +322,7 @@ test('read label and verdict styles exist', () => {
     assert.ok(cssSrc.includes('.ov-verdict-confirmed'), 'confirmed verdict styles missing');
     assert.ok(cssSrc.includes('.ov-verdict-broken'), 'broken verdict styles missing');
     assert.ok(cssSrc.includes('.ov-verdict-split'), 'split verdict styles missing');
-    assert.ok(jsSrc.includes('Morning Brief Prediction'), 'read label text missing from the renderer');
+    assert.ok(jsSrc.includes('Morning Brief') && jsSrc.includes('Post-Market Brief'), 'brief links missing from the renderer');
     assert.ok(jsSrc.includes('renderVerdict'), 'verdict renderer missing from the overview module');
 });
 
@@ -365,8 +365,8 @@ test('renders the thesis line', async () => {
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'read line is not the real brief thesis');
     // (2026-11-28) The line is labelled as the morning brief's prediction,
     // and the end-of-day verdict renders once the day is graded.
-    assert.ok(ctx.els.read.textContent.includes('Morning Brief Prediction'), 'read line is not labelled as the briefing prediction');
-    assert.ok(ctx.els.read.textContent.includes('Confirmed'), 'read line does not show the end-of-day verdict');
+    assert.ok(ctx.els.read.textContent.includes('Post-Market Brief'), 'read line does not link to the end-of-day briefing');
+    assert.ok(ctx.els.read.textContent.includes('Correct'), 'read line does not show the end-of-day verdict');
     assert.ok(ctx.els.read.textContent.includes('closed green and held most of the futures gain'), 'read line does not show the verdict evidence');
     assert.equal(ctx.doc.getElementById('ov-strip'), null, 'strip element exists in the overview doc');
     assert.equal(ctx.doc.getElementById('ov-detail'), null, 'detail element exists in the overview doc');
@@ -379,9 +379,9 @@ test('before the close the label shows and the verdict does not', async () => {
     var ctx = buildDoc();
     var api = runModule(ctx.doc, makeFetch({ predictions: morningOnly }));
     await flush();
-    assert.ok(ctx.els.read.textContent.includes('Morning Brief Prediction'), 'label missing before the close');
+    assert.ok(ctx.els.read.textContent.includes('Morning Brief'), 'label missing before the close');
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'thesis missing before the close');
-    assert.ok(!ctx.els.read.textContent.includes('Confirmed'), 'verdict rendered before the day was graded');
+    assert.ok(!ctx.els.read.textContent.includes('Correct'), 'verdict rendered before the day was graded');
 });
 
 test('unavailable predictions render the unavailable state', async () => {

@@ -14,7 +14,10 @@ const categoryAliases = new Map([
 
 function readSource(path) {
   if (staged) {
-    return execFileSync('git', ['show', `:${path}`], { encoding: 'utf8' });
+    return execFileSync('git', ['show', `:${path}`], {
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+    });
   }
   return readFileSync(path, 'utf8');
 }

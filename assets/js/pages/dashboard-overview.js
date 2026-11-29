@@ -62,34 +62,55 @@
         return WEEKDAYS[d.getUTCDay()] + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
     }
 
+    function briefingSlug(iso, postMarket) {
+        if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        return 'bcs-' + (postMarket ? 'postmarket' : 'morning') + '-' + iso;
+    }
+
     // --- Rendering ---
 
     // Split a grade sentence ("Confirmed. The S&P closed green...") into the
     // verdict word and the evidence after it. Returns '' when there is no
     // grade to show (before the close the panel shows the prediction alone).
-    function renderVerdict(data) {
+    function getVerdictInfo(data) {
         var grade = (typeof data.thesis_grade === 'string') ? data.thesis_grade : '';
         var verdict = (typeof data.thesis_verdict === 'string') ? data.thesis_verdict : '';
-        if (!grade || !verdict) return '';
-        if (verdict !== 'Confirmed' && verdict !== 'Broken' && verdict !== 'Split') return '';
+        if (!grade || !verdict) return null;
+        if (verdict !== 'Confirmed' && verdict !== 'Broken' && verdict !== 'Split') return null;
         var dot = grade.indexOf('. ');
         var rest = dot !== -1 ? grade.slice(dot + 2) : '';
         var cls = verdict === 'Confirmed' ? 'ov-verdict-confirmed'
             : verdict === 'Broken' ? 'ov-verdict-broken' : 'ov-verdict-split';
-        var pill = '<span class="ov-verdict ' + cls + '">' + esc(verdict) + '</span>';
-        return '<span class="ov-read-verdict">' + pill + (rest ? ' ' + esc(rest) : '') + '</span>';
+        var label = verdict === 'Confirmed' ? 'Correct' : verdict === 'Broken' ? 'Wrong' : 'Split';
+        return { className: cls, label: label, evidence: rest };
+    }
+
+    function renderVerdict(data) {
+        var info = getVerdictInfo(data);
+        return info ? '<span class="ov-verdict ' + info.className + '">' + info.label + '</span>' : '';
+    }
+
+    function renderEvidence(data) {
+        var info = getVerdictInfo(data);
+        return info && info.evidence
+            ? '<span class="ov-read-evidence">' + esc(info.evidence) + '</span>'
+            : '';
     }
 
     function renderRead() {
         if (!readEl) return;
         if (predState === 'ready' && predData) {
             var date = formatPredDate(predData.date);
-            var prefix = date ? '<span class="ov-read-date">' + esc(date) + '</span> &middot; ' : '';
-            // (2026-11-28) Label the line so it reads as the morning brief's
-            // prediction, not the live tape. The verdict renders below it
-            // once the post-market brief grades the day.
-            var label = '<span class="ov-read-label">Morning Brief Prediction</span>';
-            readEl.innerHTML = label + prefix + esc(predData.thesis) + renderVerdict(predData);
+            var postMarket = !!predData.thesis_verdict;
+            var dateLabel = date ? '<span class="ov-read-date">' + esc(date) + '</span>' : '';
+            var slug = briefingSlug(predData.date, postMarket);
+            var briefLabel = postMarket ? 'Post-Market Brief' : 'Morning Brief';
+            var briefLink = slug
+                ? '<a class="ov-read-link" href="/briefings/' + esc(encodeURIComponent(slug)) + '">' + briefLabel + '</a>'
+                : '<span class="ov-read-label">' + briefLabel + '</span>';
+            var label = '<span class="ov-read-head">' + briefLink + renderVerdict(predData) + '</span>';
+            var footer = '<span class="ov-read-foot">' + renderEvidence(predData) + dateLabel + '</span>';
+            readEl.innerHTML = label + '<span class="ov-read-thesis">' + esc(predData.thesis) + '</span>' + footer;
         } else if (predState === 'error') {
             readEl.innerHTML = '<span class="ov-unavailable">Today&rsquo;s market read unavailable.</span>';
         } else {
