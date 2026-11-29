@@ -856,7 +856,7 @@ footer {
     flex-wrap: wrap;
 }
 
-.footer-shell .footer-social {
+.footer-shell .footer-network-links {
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -867,7 +867,7 @@ footer {
     margin-top: 0;
 }
 
-.footer-shell .footer-social a {
+.footer-shell .footer-network-links a {
     color: var(--primary-gold);
     font-size: 1.35rem;
     line-height: 1;
@@ -885,13 +885,13 @@ footer {
     transition: color 0.3s, transform 0.3s;
 }
 
-.footer-shell .footer-social a:hover {
+.footer-shell .footer-network-links a:hover {
     color: var(--secondary-gold);
     transform: translateY(-1px);
     box-shadow: none;
 }
 
-.footer-shell .footer-social svg,
+.footer-shell .footer-network-links svg,
 .footer-shell .footer-trust svg {
     width: 1em;
     height: 1em;

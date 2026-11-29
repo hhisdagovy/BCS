@@ -2794,3 +2794,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `validate-think-bank-sources-before-ci`, `deploy-resilient-to-bad-memory-json`, `branch-isolation-posture`, and `verify-in-a-real-browser`.
 - What I did: Traced the skipped Pages deployment to the preceding Test failure. Think Bank health rejected a merged node categorized `visual`, which is absent from the category registry. Appended a corrected version under the existing `design` category and am validating the Pages build before opening a fix PR.
 - What cost the points: I initially started tool work before stating the exact matched trigger clusters and route. A 10/10 pass would have named the trigger match and route before the first command.
+
+### 2026-11-29 · Restore member footer network links
+- Task: Fix the production dashboard footer, which showed no social links on the right.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, `client-service-need-first`, and `branch-isolation-posture`.
+- What I did: The live browser showed all five links in the DOM, but an injected browser rule hid `.footer-social` with `display:none !important`. Renamed the member footer container to `footer-network-links`, updated its scoped CSS, and cache-busted the component and stylesheet on all ten member-footer pages. Browser-verified the icons at the right on desktop and centered under the copy at 390px.
+- What cost the points: Browser verification used a focused fixture with the production component and stylesheet rather than an authenticated dashboard session. The runtime component and cache URLs are shared across all ten member pages, but a full authenticated page check would make the proof stronger.
+
+### 2026-11-29 · Keep the footer mirror in parity
+- Task: Resolve the CI failure on PR #738 after renaming the member footer links container.
+- Self-grade: **8/10**. Solve 9, BCS fit 9, restraint 9, efficiency 7.
+- Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
+- What I did: CI caught that `footer-markup.mjs`, the Node mirror used by the parity check, still emitted the old class. Updated it to match the runtime component.
+- What cost the points: The first change updated the browser renderer and CSS but missed the parallel builder. A 10/10 pass would inspect and update both render paths in lockstep before opening the PR.
