@@ -317,8 +317,12 @@ test('market-read line sits above the chart', () => {
 test('read label and verdict styles exist', () => {
     // (2026-11-28) The label names the line as the briefing prediction; the
     // verdict pill carries the end-of-day grade, green for Confirmed.
+    // PR #734 restructured the read block: the verdict line is now the foot
+    // (.ov-read-foot) with the evidence text in .ov-read-evidence, and
+    // .ov-read-verdict no longer exists.
     assert.ok(cssSrc.includes('.ov-read-label'), 'read label styles missing');
-    assert.ok(cssSrc.includes('.ov-read-verdict'), 'read verdict styles missing');
+    assert.ok(cssSrc.includes('.ov-read-foot'), 'read verdict foot styles missing');
+    assert.ok(cssSrc.includes('.ov-read-evidence'), 'read verdict evidence styles missing');
     assert.ok(cssSrc.includes('.ov-verdict-confirmed'), 'confirmed verdict styles missing');
     assert.ok(cssSrc.includes('.ov-verdict-broken'), 'broken verdict styles missing');
     assert.ok(cssSrc.includes('.ov-verdict-split'), 'split verdict styles missing');
