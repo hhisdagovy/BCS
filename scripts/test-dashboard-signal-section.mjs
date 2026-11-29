@@ -743,6 +743,18 @@ test('merged card: activity panel is gone on phones, desktop list untouched', ()
     assert.match(cssSrc, /\.sig-detail-col \.sig-detail-title \{\s*display: none;\s*\}/);
 });
 
+test('merged card: a line sits above the ticker, and the dots are centered between the two lines', () => {
+    // The head carries a top border (a line above the ticker) that separates
+    // it from the TP result text, matching its bottom border below.
+    assert.match(cssSrc, /\.sig-merged-head \{[^}]*border-top: 1px solid rgba\(255,255,255,0\.09\);[^}]*border-bottom: 1px solid rgba\(255,255,255,0\.09\);/s);
+    ruleIn768('.sig-merged-head {\n                display: flex;');
+    // The dots are vertically centered between the head line above and the
+    // story line below: 1rem of padding above matches the story's 1rem
+    // margin below, so the gap is equal on both sides.
+    assert.match(cssSrc, /\.sig-merged-dots \{[^}]*padding: 1rem 0 0;/s);
+    assert.match(cssSrc, /\.sig-story \{[^}]*margin-top: 1rem;/s);
+});
+
 // --- Contracts row B + progress dots 3A + CURRENT row ---
 
 test('contracts row B: open card has its own row at the top, closed has none', () => {

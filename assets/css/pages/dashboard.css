@@ -4017,12 +4017,15 @@
             }
 
             /* The trade itself is the card header: arrows on the edges,
-             * ticker + direction centered and big, status line under it. */
+             * ticker + direction centered and big, status line under it.
+             * A line above it separates it from the TP result text. */
             .sig-merged-head {
                 display: flex;
                 align-items: center;
                 gap: 0.5rem;
+                padding-top: 0.55rem;
                 padding-bottom: 0.55rem;
+                border-top: 1px solid rgba(255,255,255,0.09);
                 border-bottom: 1px solid rgba(255,255,255,0.09);
             }
 
@@ -4068,12 +4071,15 @@
                 color: rgba(255,255,255,0.5);
             }
 
+            /* The dots sit vertically centered between the head line above
+             * and the story line below: 1rem of padding above matches the
+             * story's 1rem margin below, so the gap is equal on both sides. */
             .sig-merged-dots {
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 gap: 5px;
-                padding: 0.6rem 0 0.1rem;
+                padding: 1rem 0 0;
             }
 
             .sig-merged-dots .sig-carousel-dot {
