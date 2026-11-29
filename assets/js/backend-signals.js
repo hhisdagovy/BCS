@@ -253,7 +253,7 @@
         if (!s) return null;
         var ctx = s.context_json || null;
         var aiStory = ctx && (ctx.story_member || ctx.story_draft);
-        if (aiStory) return { text: String(aiStory), ai: true };
+        if (aiStory) return { text: String(aiStory), ai: true, parts: [String(aiStory)] };
 
         var parts = [];
         var dir = _dirWord(s);
@@ -285,7 +285,7 @@
             if (c.premium != null) line += ' Entry premium was $' + parseFloat(c.premium).toFixed(2) + '.';
             parts.push(line);
         }
-        return parts.length ? { text: parts.join(' '), ai: false } : null;
+        return parts.length ? { text: parts.join(' '), ai: false, parts: parts } : null;
     }
 
     function composeExitStory(s) {
@@ -339,7 +339,7 @@
             else { var days = Math.round(mins / 1440); span = days + (days === 1 ? ' day' : ' days'); }
             parts.push('The position was open for ' + span + '.');
         }
-        return { text: parts.join(' '), pct: favorablePct };
+        return { text: parts.join(' '), pct: favorablePct, parts: parts };
     }
 
     window.BCSSignalStory = {
@@ -390,6 +390,22 @@
     function storyHtml(story) {
         if (!story || !story.text) return '';
         var html = escapeHtml(story.text);
+        if (story.pct != null && isFinite(story.pct)) {
+            var raw = Math.abs(story.pct).toFixed(2) + '%';
+            var signed = (story.pct >= 0 ? '+' : '-') + raw;
+            var cls = story.pct >= 0 ? 'pos' : 'neg';
+            html = html.replace(raw, '<span class="sig-story-pct ' + cls + '">' + signed + '</span>');
+        }
+        return html;
+    }
+
+    /* Story slice HTML: the same escaping and percent span as storyHtml,
+     * over a subset of the story's sentences. The percent is replaced only
+     * when it falls inside the slice, so the short version never shows a
+     * bare percent and the full version keeps its colored span. */
+    function storySliceHtml(story, sliceParts) {
+        if (!story || !sliceParts || !sliceParts.length) return '';
+        var html = escapeHtml(sliceParts.join(' '));
         if (story.pct != null && isFinite(story.pct)) {
             var raw = Math.abs(story.pct).toFixed(2) + '%';
             var signed = (story.pct >= 0 ? '+' : '-') + raw;
@@ -466,23 +482,17 @@
     }
 
     function progDotDetail(s, dot) {
-        if (!dot.done) return { base: dot.key + ' · not hit yet', pct: '', pctCls: '' };
+        if (!dot.done) return { key: dot.key + ' · not hit yet', price: '', when: '', pct: '', pctCls: '' };
         var parts = formatSignalDateParts(dot.at);
         var when = parts ? parts.date.replace(/, \d{4}$/, '') + ', ' + parts.time : '';
         var pct = directionalPct(s, dot.price);
         return {
-            base: dot.key + ' · ' + fmtMoney(dot.price) + (when ? ' · ' + when : ''),
+            key: dot.key,
+            price: fmtMoney(dot.price),
+            when: when,
             pct: pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%',
             pctCls: pct == null ? '' : (pct >= 0 ? 'pos' : 'neg')
         };
-    }
-
-    function progDetailHtml(detail) {
-        var html = escapeHtml(detail.base);
-        if (detail.pct) {
-            html += '<span class="sig-prog-pct-line"><span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + ' vs entry</span></span>';
-        }
-        return html;
     }
 
     function buildProgressDots(s, statusMeta) {
@@ -497,14 +507,15 @@
         dots.forEach(function (d, i) { if (d.done) selected = i; });
         var id = escapeHtml(s.id != null ? String(s.id) : '');
         return '<div class="sig-progress-dots" data-prog-for="' + id + '">' +
-            '<div class="sig-timeline-label">Progress</div>' +
             '<div class="sig-progress-dotrow">' +
                 dots.map(function (d, i) {
                     var detail = progDotDetail(s, d);
                     var cls = 'sig-prog-dot' + (d.stop ? ' sig-prog-stop' : '') + (d.done ? ' done' : ' pending') + (i === selected ? ' selected' : '');
-                    var aria = detail.base + (detail.pct ? ' ' + detail.pct + ' vs entry' : '');
+                    var aria = detail.key + (detail.price ? ' ' + detail.price : '') + (detail.when ? ' ' + detail.when : '') + (detail.pct ? ' ' + detail.pct : '');
                     return '<button type="button" class="' + cls + '" data-prog-dot="' + d.key + '"' +
-                        ' data-prog-detail="' + escapeHtml(detail.base) + '"' +
+                        ' data-prog-key="' + escapeHtml(detail.key) + '"' +
+                        ' data-prog-price="' + escapeHtml(detail.price) + '"' +
+                        ' data-prog-when="' + escapeHtml(detail.when) + '"' +
                         ' data-prog-pct="' + escapeHtml(detail.pct) + '"' +
                         ' data-prog-pct-cls="' + detail.pctCls + '"' +
                         ' aria-label="' + escapeHtml(aria) + '">' +
@@ -513,7 +524,6 @@
                     '</button>';
                 }).join('') +
             '</div>' +
-            '<div class="sig-progress-detail" data-prog-detail-line>' + progDetailHtml(progDotDetail(s, dots[selected])) + '</div>' +
         '</div>';
     }
 
@@ -1306,16 +1316,20 @@
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
+            /* Merged mobile head (Hamza 2026-11-29): the ticker and the
+             * left/right buttons sit at the top of the card again. Hidden
+             * on desktop by CSS, so desktop is unaffected. */
             buildMergedHead(s, ownIndex, total) +
 
             qtyRow +
 
             /* One column now: the timeline cards are gone, so there is no
              * tall left column for the right side to fall short of. DOM
-             * order is head, prices, stats, live value, dots; on phones
-             * that reads entry, exit, stats, Progress, story. On desktop
-             * the grid lifts the dots up beside the prices (see the
-             * detail-col grid rules in dashboard.css). */
+             * order is story, prices, stats, live value, dots, head; on
+             * phones that reads why it closed, entry, exit, stats,
+             * Progress, name and controls. On desktop the grid lifts the
+             * dots up beside the prices (see the detail-col grid rules in
+             * dashboard.css). */
             '<div class="sig-detail-col">' +
                 '<div class="sig-detail-head">' +
                     '<div class="sig-detail-title">' +
@@ -1339,17 +1353,29 @@
                         '</div>' +
                         '<div class="sig-spark" data-spark-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-spark-state=""></div>' +
                     '</div>' +
+            /* Why below the chart (Hamza 2026-11-29): the why-opened /
+             * why-closed story reads directly under the spark chart,
+             * before the stat grid, so the numbers follow the reason. */
+            (storyHtml(story) ? (function () {
+                var storyParts = (story && story.parts && story.parts.length) ? story.parts : null;
+                var hasMore = !!storyParts && storyParts.length > 2;
+                var shortHtml = hasMore ? storySliceHtml(story, storyParts.slice(0, 2)) : storyHtml(story);
+                var restHtml = hasMore ? storySliceHtml(story, storyParts.slice(2)) : '';
+                return '<div class="sig-story' + (hasMore ? ' sig-story-has-more' : '') + '">' +
+                    '<div class="sig-story-head">' +
+                        '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
+                        (hasMore ? '<button type="button" class="sig-story-expand" data-story-expand aria-expanded="false">Read more</button>' : '') +
+                    '</div>' +
+                    '<p class="sig-story-text">' + shortHtml + '</p>' +
+                    (hasMore ? '<p class="sig-story-text-full" data-story-full hidden>' + restHtml + '</p>' : '') +
+                    '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
+                '</div>' +
+                '<div class="sig-story-rule" aria-hidden="true"></div>';
+            })() : '') +
                 (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                 buildLiveReturnBlock(s) +
                 buildProgressDots(s, statusMeta) +
             '</div>' +
-
-            (storyHtml(story) ? '<div class="sig-story">' +
-                '<div class="sig-story-label">' + escapeHtml(storyLabel) + '</div>' +
-                '<p class="sig-story-text">' + storyHtml(story) + '</p>' +
-                '<div class="sig-story-fence">' + escapeHtml(storyFence) + '</div>' +
-            '</div>' +
-            '<div class="sig-story-rule" aria-hidden="true"></div>' : '') +
 
             buildMergedFoot(ownIndex, total) +
 
@@ -1509,14 +1535,24 @@
                 Array.prototype.forEach.call(allDots, function (d) {
                     if (d.classList && d.classList.toggle) d.classList.toggle('selected', d === progDot);
                 });
-                var line = dotsBlock.querySelector('[data-prog-detail-line]');
-                if (line) {
-                    line.innerHTML = progDetailHtml({
-                        base: progDot.getAttribute('data-prog-detail') || '',
-                        pct: progDot.getAttribute('data-prog-pct') || '',
-                        pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
-                    });
-                }
+                return;
+            }
+            /* Story expand (phones): the close description reads two
+             * sentences by default; the button top-right reveals the full
+             * explanation. No re-render, no carousel move. */
+            var storyBtn = e.target.closest('[data-story-expand]');
+            if (storyBtn) {
+                e.preventDefault();
+                var storyBlock = storyBtn.closest('.sig-story');
+                if (!storyBlock) return;
+                var full = storyBlock.querySelector('[data-story-full]');
+                if (!full) return;
+                var expanded = full.hasAttribute('hidden');
+                if (expanded) full.removeAttribute('hidden');
+                else full.setAttribute('hidden', '');
+                if (storyBlock.classList) storyBlock.classList.toggle('sig-story-expanded', expanded);
+                storyBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                storyBtn.textContent = expanded ? 'Show less' : 'Read more';
                 return;
             }
             var detailsBtn = e.target.closest('[data-sig-action="details"]');

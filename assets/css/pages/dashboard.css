@@ -2235,8 +2235,13 @@
 
         /* Story inside the featured card: why opened while open, why closed
          * once closed. The percent span carries one signed, one-color value. */
+        /* The story sits below the chart now (Hamza 2026-11-29), inside the
+         * detail col after the price row, so it carries a top border that
+         * separates it from the numbers above; the hard rule below it
+         * separates it from the stat grid. The detail col gap handles the
+         * spacing, so no top margin. */
         .sig-story {
-            margin-top: 1rem;
+            margin-top: 0;
             padding-top: 0.9rem;
             border-top: 1px solid rgba(255,255,255,0.09);
         }
@@ -2244,7 +2249,51 @@
             font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
             color: rgba(179, 161, 125, 0.85); font-weight: 700;
         }
+        /* Story head: the label left, the expand button top-right. The
+         * close description reads two sentences by default; the button
+         * reveals the full explanation. */
+        .sig-story-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+        .sig-story-expand {
+            flex: none;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: rgba(201, 176, 55, 0.95);
+            white-space: nowrap;
+        }
+        .sig-story-expand:focus-visible {
+            outline: 2px solid rgba(201, 176, 55, 0.7);
+            outline-offset: 2px;
+        }
         .sig-story-text {
+            font-size: 0.78rem; line-height: 1.6;
+            color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
+        }
+        /* Close description (Hamza 2026-11-29): at most two lines on
+         * the card. The clamp only applies where a Read more button
+         * exists, so a two-sentence story with no button is never cut.
+         * Expanding unclamps the short text, so the full first two
+         * sentences read in full alongside the revealed rest. */
+        .sig-story-has-more .sig-story-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .sig-story-expanded .sig-story-text {
+            display: block;
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+        .sig-story-text-full {
             font-size: 0.78rem; line-height: 1.6;
             color: rgba(220, 224, 230, 0.92); margin: 0.45rem 0 0;
         }
@@ -2259,7 +2308,7 @@
          * neutral language as the card dividers, at all widths. */
         .sig-story-rule {
             height: 2px;
-            margin-top: 1rem;
+            margin-top: 0;
             background: rgba(255,255,255,0.22);
         }
 
@@ -2568,6 +2617,12 @@
         }
 
         /* ── Individual signal card (carousel mode) ── */
+        /* The signal list height follows the active card; animate it so a
+         * taller or shorter trade does not snap the page. */
+        #latest-signals-list {
+            transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .sig-card {
             background: linear-gradient(145deg, rgba(14,19,31,0.98), rgba(7,10,17,0.98));
             border: 1px solid rgba(201, 176, 55, 0.16);
@@ -2580,15 +2635,19 @@
             left: 0;
             overflow-x: clip;
             transform-origin: center;
-            transform: translateY(30px) scale(0.97);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
             pointer-events: none;
             cursor: pointer;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 42px rgba(0,0,0,0.28);
-            /* No transition by default — command-center cards should switch immediately. */
-            transition: none;
+            /* Smooth trade-to-trade fade (Hamza 2026-11-29): a pure
+             * 0.6s dissolve, no slide, no scale. The slide is what made
+             * it feel like a shuffle; one card dissolves into the next.
+             * Visibility flips only after the fade, so the outgoing card
+             * stays visible while it leaves. */
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s, border-color 0.25s;
         }
 
         /* Active command-center card; no legacy carousel slide/fade motion. */
@@ -2598,12 +2657,14 @@
             visibility: visible;
             z-index: 3;
             pointer-events: auto;
-            transition: border-color 0.25s;
+            /* Visibility flips immediately when a card becomes active, so
+             * the fade-in starts at once. */
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s, border-color 0.25s;
         }
 
-        /* Outgoing / waiting cards: no transition — disappear instantly on class change */
+        /* Outgoing / waiting cards: fade and slide out on class change */
         .sig-card.next {
-            transform: translateY(30px) scale(0.97);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
@@ -2611,7 +2672,7 @@
         }
 
         .sig-card.prev {
-            transform: translateY(-30px) scale(0.97);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
@@ -2619,11 +2680,20 @@
         }
 
         .sig-card.hidden {
-            transform: translateY(30px) scale(0.97);
+            transform: none;
             opacity: 0;
             visibility: hidden;
             z-index: 1;
             pointer-events: none;
+        }
+
+        /* Respect reduced motion: the trade switch is instant, as before. */
+        @media (prefers-reduced-motion: reduce) {
+            .sig-card,
+            .sig-card.active,
+            #latest-signals-list {
+                transition: none;
+            }
         }
 
         .sig-card:hover {
@@ -2718,8 +2788,11 @@
 
         .sig-detail-col .sig-detail-head { grid-column: 1 / -1; grid-row: 1; }
         .sig-detail-col .sig-price-row { grid-column: 1; grid-row: 2; }
-        .sig-detail-col .sig-stat-grid { grid-column: 1 / -1; grid-row: 3; }
-        .sig-detail-col .sig-live-block { grid-column: 1 / -1; grid-row: 4; }
+        /* The story sits below the chart, full width, after the price row. */
+        .sig-detail-col .sig-story { grid-column: 1 / -1; grid-row: 3; }
+        .sig-detail-col .sig-story-rule { grid-column: 1 / -1; grid-row: 4; }
+        .sig-detail-col .sig-stat-grid { grid-column: 1 / -1; grid-row: 5; }
+        .sig-detail-col .sig-live-block { grid-column: 1 / -1; grid-row: 6; }
 
         /* The dots ride in the top-right, next to the entry/exit prices,
          * with the divider the timeline column used to carry. */
@@ -2822,6 +2895,7 @@
             font-size: 1.05rem;
             font-weight: 800;
             line-height: 1.1;
+            text-align: right;
         }
 
         .sig-spark-pct.pos { color: #4ade80; }
@@ -3250,26 +3324,9 @@
 
         .sig-prog-dot.selected .sig-prog-label { color: rgba(255,255,255,0.95); }
 
-        .sig-progress-detail {
-            margin-top: 0.9rem;
-            line-height: 1.4;
-            min-height: 2.8em;
-            text-align: center;
-            font-size: 0.82rem;
-            color: rgba(255,255,255,0.95);
-        }
-
-        /* The outcome percent gets its own line under the step, price and
-         * time, so the detail never wraps mid-phrase and strands a word
-         * ("entry") alone on a second line. */
-        .sig-prog-pct-line {
-            display: block;
-            margin-top: 0.15rem;
-        }
-
-        .sig-prog-pct.pos { color: #4ade80; }
-        .sig-prog-pct.neg { color: #f87171; }
-
+        /* Progress detail (Hamza 2026-11-29): one row, the price and the
+         * return percent on the left at the date's text size, the date at
+         * the bottom right corner. No step label above the price. */
         /* ── Single-channel plan restrictions ── */
         .stock-row.row-locked {
             opacity: 0.38;
@@ -4017,12 +4074,15 @@
             }
 
             /* The trade itself is the card header: arrows on the edges,
-             * ticker + direction centered and big, status line under it. */
+             * ticker + direction centered and big, status line under it.
+             * A line above it separates it from the TP result text. */
             .sig-merged-head {
                 display: flex;
                 align-items: center;
                 gap: 0.5rem;
+                padding-top: 0.55rem;
                 padding-bottom: 0.55rem;
+                border-top: 1px solid rgba(255,255,255,0.09);
                 border-bottom: 1px solid rgba(255,255,255,0.09);
             }
 
@@ -4068,12 +4128,15 @@
                 color: rgba(255,255,255,0.5);
             }
 
+            /* The dots sit vertically centered between the head line above
+             * and the story line below: 1rem of padding above matches the
+             * story's 1rem margin below, so the gap is equal on both sides. */
             .sig-merged-dots {
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 gap: 5px;
-                padding: 0.6rem 0 0.1rem;
+                padding: 1rem 0 0;
             }
 
             .sig-merged-dots .sig-carousel-dot {
