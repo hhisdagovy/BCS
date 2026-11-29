@@ -1198,3 +1198,4 @@
 {"from":"local-preview-must-serve-the-reviewed-worktree","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from":"dashboard-mobile-table-fit-before-polish","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from":"dashboard-mobile-table-fit-before-polish","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
+{"from":"logo-blur-source-resolution-before-css","to":"verify-in-a-real-browser","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}

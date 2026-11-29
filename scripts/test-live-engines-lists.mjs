@@ -49,9 +49,9 @@ const NAMES = {
  * AAPL's black apple is inverted to white by the img's inline filter. */
 const LOGOS = {
     SPY: 'SPY.png', AAPL: 'AAPL.svg', AMZN: 'AMZN.png', META: 'META.svg',
-    TSLA: 'TSLA.svg', NVDA: 'NVDA.png', CRM: 'CRM.svg', TSM: 'TSM.png',
+    TSLA: 'TSLA.svg', NVDA: 'NVDA.png', CRM: 'CRM.svg', TSM: 'TSM.svg',
     BABA: 'BABA.png', GOOGL: 'GOOGL.svg', SPCX: 'SPCX.png', MSFT: 'MSFT.svg',
-    NFLX: 'NFLX.svg', AMD: 'AMD.png', QQQ: 'QQQ.png', AVGO: 'AVGO.png',
+    NFLX: 'NFLX.svg', AMD: 'AMD.svg', QQQ: 'QQQ.png', AVGO: 'AVGO.png',
     PLTR: 'PLTR.png', COIN: 'COIN.png', JPM: 'JPM.png', ORCL: 'ORCL.png'
 };
 

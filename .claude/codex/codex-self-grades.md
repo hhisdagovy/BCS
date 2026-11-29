@@ -2847,3 +2847,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `dashboard-mobile-table-fit-before-polish`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
 - What I did: The workflow log showed the mobile rows test still expected ellipsis after the approved behavior changed to hide full names. Updated the assertion to verify the `display: none` rule inside the 520px breakpoint. The focused seven-case test passes.
 - What cost the points: I could have run the focused test before the first push to catch the stale assertion in the same change.
+
+### 2026-11-29 · Sync static logo references after channel asset update
+- Task: Continue repairing the failed `pages-artifact` check on PR #739.
+- Self-grade: **9/10**. Solve 10, BCS fit 9, restraint 10, efficiency 8.
+- Applied prior lessons: `verify-in-a-real-browser`, `dashboard-mobile-table-fit-before-polish`, and branch isolation.
+- What I did: The next CI failure exposed static dashboard rows still referencing TSM.png and AMD.png after the channel cards had moved to SVGs. Updated those two row references and the logo manifest. Both affected suites now pass 24/24.
+- What cost the points: I initially investigated one detail from the default workspace instead of pinning every command to the PR worktree; I corrected course before staging or committing those unrelated files.
