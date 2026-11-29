@@ -2292,7 +2292,7 @@
          * neutral language as the card dividers, at all widths. */
         .sig-story-rule {
             height: 2px;
-            margin-top: 1rem;
+            margin-top: 0;
             background: rgba(255,255,255,0.22);
         }
 
@@ -3318,21 +3318,40 @@
             color: rgba(255,255,255,0.95);
         }
 
-        .sig-prog-detail-row {
+        /* Progress detail (Hamza 2026-11-29): the price and percent sit
+         * in the column of the TP level they belong to, directly under
+         * that dot, and the date sits on its own line below them. The
+         * grid mirrors the dot row (280px, four equal columns). */
+        .sig-prog-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .sig-prog-detail-price-cell {
+            grid-row: 1;
             display: flex;
             align-items: baseline;
             gap: 0.5rem;
+            white-space: nowrap;
         }
 
-        .sig-prog-detail-key {
-            font-weight: 700;
+        .sig-prog-detail-date-cell {
+            grid-row: 2;
+            margin-top: 0.25rem;
+            white-space: nowrap;
+        }
+
+        .sig-prog-detail-price-cell.col-end,
+        .sig-prog-detail-date-cell.col-end {
+            justify-self: end;
         }
 
         .sig-prog-detail-date {
             color: rgba(255,255,255,0.62);
             font-size: 0.76rem;
             white-space: nowrap;
-            margin-left: auto;
         }
 
         .sig-prog-detail-price {

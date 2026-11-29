@@ -495,19 +495,24 @@
         };
     }
 
-    function progDetailHtml(detail) {
+    function progDetailHtml(detail, index) {
         if (!detail || !detail.key) return '';
         // Unhit dot: just the "TP1 · not hit yet" text, no price or date.
         if (!detail.price) {
             return '<span class="sig-prog-detail-key">' + escapeHtml(detail.key) + '</span>';
         }
-        // Hit dot (Hamza 2026-11-29): one row, the price and the return
-        // percent on the left at the date's text size, the date at the
-        // bottom right corner. No step label above the price.
-        return '<div class="sig-prog-detail-row">' +
-            '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
-            (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
-            (detail.when ? '<span class="sig-prog-detail-date">' + escapeHtml(detail.when) + '</span>' : '') +
+        // Hit dot (Hamza 2026-11-29): the price and the return percent
+        // sit in the column of the TP level they belong to, directly
+        // under that dot, and the date sits on its own line below them.
+        // No step label above the price.
+        var col = (index != null ? index : 0) + 1;
+        var endCls = (index === 3) ? ' col-end' : '';
+        return '<div class="sig-prog-detail-grid">' +
+            '<div class="sig-prog-detail-price-cell' + endCls + '" style="grid-column: ' + col + ';">' +
+                '<span class="sig-prog-detail-price">' + escapeHtml(detail.price) + '</span>' +
+                (detail.pct ? '<span class="sig-prog-pct ' + detail.pctCls + '">' + escapeHtml(detail.pct) + '</span>' : '') +
+            '</div>' +
+            (detail.when ? '<div class="sig-prog-detail-date-cell' + endCls + '" style="grid-column: ' + col + ';"><span class="sig-prog-detail-date">' + escapeHtml(detail.when) + '</span></div>' : '') +
         '</div>';
     }
 
@@ -523,7 +528,6 @@
         dots.forEach(function (d, i) { if (d.done) selected = i; });
         var id = escapeHtml(s.id != null ? String(s.id) : '');
         return '<div class="sig-progress-dots" data-prog-for="' + id + '">' +
-            '<div class="sig-timeline-label">Progress</div>' +
             '<div class="sig-progress-dotrow">' +
                 dots.map(function (d, i) {
                     var detail = progDotDetail(s, d);
@@ -541,7 +545,7 @@
                     '</button>';
                 }).join('') +
             '</div>' +
-            '<div class="sig-progress-detail" data-prog-detail-line>' + progDetailHtml(progDotDetail(s, dots[selected])) + '</div>' +
+            '<div class="sig-progress-detail" data-prog-detail-line>' + progDetailHtml(progDotDetail(s, dots[selected]), selected) + '</div>' +
         '</div>';
     }
 
@@ -1334,6 +1338,11 @@
 
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
+            /* Merged mobile head (Hamza 2026-11-29): the ticker and the
+             * left/right buttons sit at the top of the card again. Hidden
+             * on desktop by CSS, so desktop is unaffected. */
+            buildMergedHead(s, ownIndex, total) +
+
             qtyRow +
 
             /* One column now: the timeline cards are gone, so there is no
@@ -1389,11 +1398,6 @@
                 buildLiveReturnBlock(s) +
                 buildProgressDots(s, statusMeta) +
             '</div>' +
-
-            /* Merged mobile head (Hamza 2026-11-29): the name and controls
-             * sit below the detail column, above the foot. Hidden on
-             * desktop by CSS, so desktop is unaffected. */
-            buildMergedHead(s, ownIndex, total) +
 
             buildMergedFoot(ownIndex, total) +
 
@@ -1555,13 +1559,15 @@
                 });
                 var line = dotsBlock.querySelector('[data-prog-detail-line]');
                 if (line) {
+                    var tappedIndex = 0;
+                    Array.prototype.forEach.call(allDots, function (d, i) { if (d === progDot) tappedIndex = i; });
                     line.innerHTML = progDetailHtml({
                         key: progDot.getAttribute('data-prog-key') || '',
                         price: progDot.getAttribute('data-prog-price') || '',
                         when: progDot.getAttribute('data-prog-when') || '',
                         pct: progDot.getAttribute('data-prog-pct') || '',
                         pctCls: progDot.getAttribute('data-prog-pct-cls') || ''
-                    });
+                    }, tappedIndex);
                 }
                 return;
             }

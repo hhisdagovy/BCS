@@ -324,10 +324,10 @@ test('closed AMZN card: timeline cards are gone, dots carry progress', () => {
     assert.doesNotMatch(html, /sig-featured-split/);
     // The dots are the only progress view now, with the TP3 detail.
     assert.equal(card.querySelectorAll('[data-prog-dot]').length, 4);
-    // Progress detail (Hamza 2026-11-29): one row, the price and the
-    // return percent on the left at the date's text size, the date at the
-    // bottom right corner, no step label above the price.
-    assert.match(html, /<div class="sig-prog-detail-row"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div>/);
+    // Progress detail (Hamza 2026-11-29): the price and percent sit
+    // under the TP3 dot (grid column 3), the date on its own line below
+    // them, no step label above the price.
+    assert.match(html, /<div class="sig-prog-detail-grid"><div class="sig-prog-detail-price-cell" style="grid-column: 3;"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><\/div><div class="sig-prog-detail-date-cell" style="grid-column: 3;"><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div><\/div>/);
     assert.doesNotMatch(html, /vs entry/);
     assert.match(html, /Nov 24/);
     assert.match(html, /Nov 25/);
@@ -508,7 +508,7 @@ test('story divider: hard line closes the Why section on open and closed cards',
     }
     // Hard line: 2px, clearly visible, same neutral language as the card
     // dividers (the story top border is 1px at 0.09; this is 2px at 0.22).
-    assert.match(cssSrc, /\.sig-story-rule \{\s*height: 2px;\s*margin-top: 1rem;\s*background: rgba\(255,255,255,0\.22\);\s*\}/);
+    assert.match(cssSrc, /\.sig-story-rule \{\s*height: 2px;\s*margin-top: 0;\s*background: rgba\(255,255,255,0\.22\);\s*\}/);
     // Base rule, not inside any @media block: brace depth at the rule,
     // counted from the nearest preceding @media open, is zero.
     const ruleAt = cssSrc.indexOf('.sig-story-rule {');
@@ -710,22 +710,22 @@ test('merged card: tapping a dot jumps straight to that trade', () => {
     assert.equal(activeId(), 'amzn-tp3');
 });
 
-test('merged card: order is entry, exit, chart, story, stats, progress, header, footer', () => {
+test('merged card: order is header, entry, exit, chart, story, stats, progress, footer', () => {
     const html = openCtx.track.querySelector('[data-signal-id="amzn-tp3"]').innerHTML;
     const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    // DOM order (Hamza 2026-11-29): the why story sits inside the detail
-    // column directly below the chart (the price row carries the spark),
-    // before the stat grid. Phones read the numbers, then the chart, then
-    // the reason, then the stats, and the name and controls sit below the
-    // detail column.
+    // DOM order (Hamza 2026-11-29): the ticker and the left/right buttons
+    // are back at the top of the card. The why story sits inside the
+    // detail column directly below the chart (the price row carries the
+    // spark), before the stat grid. Phones read the name and controls,
+    // then the numbers, the chart, the reason, the stats, and the dots.
     assert.ok(at('sig-price-row') < at('sig-story'), 'story below the chart');
     assert.ok(at('sig-story') < at('sig-stat-grid'), 'story before the strike price');
-    assert.ok(at('sig-detail-col') < at('sig-merged-head'), 'detail column before header');
+    assert.ok(at('sig-merged-head') < at('sig-detail-col'), 'header before detail column');
     assert.ok(at('sig-merged-head') < at('sig-merged-foot'), 'header before footer');
     assert.ok(at('sig-entry-price') < at('sig-exit-block'), 'entry before exit');
     assert.ok(at('sig-exit-block') < at('sig-stat-grid'), 'exit before stats');
     assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
-    assert.ok(at('sig-progress-dots') < at('sig-merged-head'), 'dots before header');
+    assert.ok(at('sig-progress-dots') < at('sig-merged-foot'), 'dots before footer');
     assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History/);
     // Open card: no exit row, contracts count still above the entry price.
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
@@ -821,15 +821,30 @@ test('signal cards fade between trades instead of cutting', () => {
     assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sig-card,[^}]*transition: none;/s);
 });
 
-test('progress detail is one row, price at the date size, date at the right', () => {
-    // (2026-11-29) Hamza: the price and the return percent read at the
-    // date's text size, the step label above the price is gone, and the
-    // date sits at the bottom right corner. One flex row, the date pushed
-    // right with margin-left auto, no top or bottom row in the CSS.
-    assert.match(cssSrc, /\.sig-prog-detail-row \{[^}]*display: flex;[^}]*\}/s);
+test('progress label is gone, the dots stand on their own', () => {
+    // (2026-11-29) Hamza: remove the "Progress" text above the dots.
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        assert.doesNotMatch(html, /sig-timeline-label/);
+        assert.doesNotMatch(html, />Progress</);
+        assert.match(html, /sig-progress-dotrow/);
+    }
+});
+
+test('progress detail is a grid under its dot, date on its own line below', () => {
+    // (2026-11-29) Hamza: the price and the return percent sit under the
+    // TP level they belong to, the date sits on its own line below them,
+    // and the step label above the price is gone. A four-column grid
+    // mirrors the dot row, so the price lands under its dot; the date
+    // cell is row 2, the price cell row 1. No one-row flex layout left.
+    assert.match(cssSrc, /\.sig-prog-detail-grid \{[^}]*display: grid;[^}]*grid-template-columns: repeat\(4, 1fr\);[^}]*max-width: 280px;[^}]*\}/s);
+    assert.match(cssSrc, /\.sig-prog-detail-price-cell \{[^}]*grid-row: 1;[^}]*\}/s);
+    assert.match(cssSrc, /\.sig-prog-detail-date-cell \{[^}]*grid-row: 2;[^}]*\}/s);
     assert.match(cssSrc, /\.sig-prog-detail-price \{[^}]*font-size: 0\.76rem;[^}]*\}/s);
     assert.match(cssSrc, /\.sig-prog-pct \{[^}]*font-size: 0\.76rem;[^}]*\}/s);
-    assert.match(cssSrc, /\.sig-prog-detail-date \{[^}]*font-size: 0\.76rem;[^}]*margin-left: auto;[^}]*\}/s);
+    assert.match(cssSrc, /\.sig-prog-detail-date \{[^}]*font-size: 0\.76rem;[^}]*\}/s);
+    assert.doesNotMatch(cssSrc, /\.sig-prog-detail-date \{[^}]*margin-left: auto;[^}]*\}/s);
+    assert.doesNotMatch(cssSrc, /\.sig-prog-detail-row \{/);
     assert.doesNotMatch(cssSrc, /\.sig-prog-detail-top \{/);
     assert.doesNotMatch(cssSrc, /\.sig-prog-detail-bottom \{/);
 });
@@ -891,7 +906,7 @@ test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detai
     assert.ok(dots[3].classList.contains('sig-prog-stop'), 'stop dot is the red one');
     assert.ok(dots[2].classList.contains('selected'), 'TP3 selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /<div class="sig-prog-detail-row"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div>/);
+    assert.match(detail.innerHTML, /<div class="sig-prog-detail-grid"><div class="sig-prog-detail-price-cell" style="grid-column: 3;"><span class="sig-prog-detail-price">\$239\.98<\/span><span class="sig-prog-pct pos">\+5\.31%<\/span><\/div><div class="sig-prog-detail-date-cell" style="grid-column: 3;"><span class="sig-prog-detail-date">Nov 25, 09:40 AM<\/span><\/div><\/div>/);
 });
 
 test('progress dots 3A: open AAPL shows all hollow, TP1 detail by default', () => {
@@ -911,7 +926,7 @@ test('progress dots 3A: stopped META fills the red stop; tapping a dot swaps the
     assert.ok(dots[3].classList.contains('done') && dots[3].classList.contains('sig-prog-stop'), 'stop filled red');
     assert.ok(dots[3].classList.contains('selected'), 'stop selected by default, the latest reached step');
     const detail = card.querySelector('[data-prog-detail-line]');
-    assert.match(detail.innerHTML, /<div class="sig-prog-detail-row"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div>/);
+    assert.match(detail.innerHTML, /<div class="sig-prog-detail-grid"><div class="sig-prog-detail-price-cell col-end" style="grid-column: 4;"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><\/div><div class="sig-prog-detail-date-cell col-end" style="grid-column: 4;"><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div><\/div>/);
     dispatchClick(openCtx.doc, dots[0]);
     assert.ok(dots[0].classList.contains('selected'));
     assert.ok(!dots[3].classList.contains('selected'));
@@ -924,7 +939,7 @@ test('progress dots 3A: CALL percent is price minus entry', () => {
     assert.ok(dots[0].classList.contains('done'), 'TP1 hit');
     assert.ok(dots[0].classList.contains('selected'), 'TP1 is the latest reached step');
     assert.match(card.querySelector('[data-prog-detail-line]').innerHTML,
-        /<div class="sig-prog-detail-row"><span class="sig-prog-detail-price">\$396\.04<\/span><span class="sig-prog-pct pos">\+0\.90%<\/span><span class="sig-prog-detail-date">Nov 12, 03:20 PM<\/span><\/div>/);
+        /<div class="sig-prog-detail-grid"><div class="sig-prog-detail-price-cell" style="grid-column: 1;"><span class="sig-prog-detail-price">\$396\.04<\/span><span class="sig-prog-pct pos">\+0\.90%<\/span><\/div><div class="sig-prog-detail-date-cell" style="grid-column: 1;"><span class="sig-prog-detail-date">Nov 12, 03:20 PM<\/span><\/div><\/div>/);
 });
 
 test('progress dots 3A: timeline cards are gone, dots show on desktop and phones', () => {
@@ -1373,7 +1388,7 @@ test('desktop dots: dots render beside the prices with correct states', async ()
     for (let i = 0; i < 3; i++) assert.ok(!lossDots[i].classList.contains('done'));
     assert.ok(lossDots[3].classList.contains('done') && lossDots[3].classList.contains('sig-prog-stop'));
     assert.match(loss.querySelector('[data-prog-detail-line]').innerHTML,
-        /<div class="sig-prog-detail-row"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div>/);
+        /<div class="sig-prog-detail-grid"><div class="sig-prog-detail-price-cell col-end" style="grid-column: 4;"><span class="sig-prog-detail-price">\$579\.64<\/span><span class="sig-prog-pct neg">-0\.94%<\/span><\/div><div class="sig-prog-detail-date-cell col-end" style="grid-column: 4;"><span class="sig-prog-detail-date">Nov 25, 11:40 AM<\/span><\/div><\/div>/);
     // Tapping a dot still swaps the detail line (shared handler).
     dispatchClick(freshOpen.doc, lossDots[0]);
     assert.equal(loss.querySelector('[data-prog-detail-line]').innerHTML, '<span class="sig-prog-detail-key">TP1 · not hit yet</span>');
@@ -1489,8 +1504,8 @@ test('merged card: the why story sits below the chart, before the stats', () => 
     // (2026-11-29) Hamza: move "Why this position closed" so it is above
     // the strike price at the top of the card. The story block now renders
     // first in every card that has one, before the detail column, and the
-    // merged head (name, status, prev/next arrows, dots) stays below the
-    // detail column.
+    // detail column, and the merged head (name, status, prev/next arrows,
+    // dots) sits at the top of the card, above the detail column.
     const cards = openCtx.track.querySelectorAll('.sig-card');
     assert.ok(cards.length > 0, 'no cards rendered');
     cards.forEach((card, i) => {
@@ -1500,7 +1515,7 @@ test('merged card: the why story sits below the chart, before the stats', () => 
         const colAt = html.indexOf('sig-detail-col');
         assert.ok(headAt !== -1, `card ${i} has no merged header`);
         assert.ok(colAt !== -1, `card ${i} has no detail column`);
-        assert.ok(headAt > colAt, `card ${i}: merged header is still at the top, above the detail column`);
+        assert.ok(headAt < colAt, `card ${i}: merged header is not at the top, above the detail column`);
         if (storyAt !== -1) {
             // (Hamza 2026-11-29) The story sits inside the detail column,
             // directly below the chart, before the stat grid.
