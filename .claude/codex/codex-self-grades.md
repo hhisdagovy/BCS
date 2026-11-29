@@ -2808,3 +2808,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `nav-footer-injection`, `verify-in-a-real-browser`, and `branch-isolation-posture`.
 - What I did: CI caught that `footer-markup.mjs`, the Node mirror used by the parity check, still emitted the old class. Updated it to match the runtime component.
 - What cost the points: The first change updated the browser renderer and CSS but missed the parallel builder. A 10/10 pass would inspect and update both render paths in lockstep before opening the PR.
+
+
+### 2026-11-29 · Improve AMD channel logo contrast
+- Task: Make the AMD mark visible against the dashboard's dark channel-card palette.
+- Self-grade: **8/10**. Solve 8, BCS fit 9, restraint 9, efficiency 7.
+- Applied prior lessons: `secondary-data-needs-a-contrast-floor`, `verify-in-a-real-browser`, and the dashboard member portal context.
+- What I did: Confirmed the 16×16 AMD asset is black with transparency, then applied a light red CSS filter to the ticker logo in `assets/js/signal-channels.js`.
+- Verification: Reviewed the dashboard preview and confirmed the issue on the existing workspace version. The localhost server is not serving this isolated branch, so branch-render verification remains outstanding.
+- What cost the points: I should have staged a branch-specific preview before calling visual verification complete and checked the filter's resulting hue at 22px.
