@@ -621,6 +621,39 @@
         '</div>';
     }
 
+    /* ── Realized P&L block (closed trades) ─────────────────────────────
+     * The closed-trade counterpart of buildLiveReturnBlock, which returns
+     * '' for closed signals. Shows the engine's realized P&L, dollars per
+     * contract, straight from the row. realized_pnl exists only when both
+     * premium legs are real (engine PR #131), so a number here is always
+     * a real number; a modeled trade carries null and gets no block.
+     * Static at build time, no quote tick involved. */
+    function buildRealizedPnlBlock(s) {
+        if (!signalIsClosed(s)) return '';
+        var pnl = s.realized_pnl;
+        if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';
+        var n = Number(pnl);
+        var color = n > 0 ? '#4ade80' : (n < 0 ? '#f87171' : 'rgba(255,255,255,0.85)');
+        // Same minus sign (U+2212) as the dashboard journal P&L and the
+        // history KPI, so a loss reads the same on every surface.
+        var signed = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
+        var source = s.premium_source === 'moomoo_live' ? 'Live Moomoo quote'
+            : s.premium_source === 'moomoo_store' ? 'Moomoo stored quote'
+            : 'Recorded premium';
+        return '<div class="sig-live-block">' +
+            '<div class="sig-live-head">' +
+                '<span class="sig-live-label">Realized P&amp;L</span>' +
+            '</div>' +
+            '<div class="sig-live-main">' +
+                '<span class="sig-live-value" style="color:' + color + '">' + signed + '</span>' +
+            '</div>' +
+            '<div class="sig-live-total-wrap">' +
+                '<span class="sig-live-total-label">per contract</span>' +
+                '<span class="sig-live-total">' + escapeHtml(source) + '</span>' +
+            '</div>' +
+        '</div>';
+    }
+
     /* ── CURRENT price row (open trades, phones) ────────────────────────
      * The live underlying price in the exit row's slot. Painted from the
      * same quote tick as the contract value, without re-rendering the
@@ -1374,6 +1407,7 @@
             })() : '') +
                 (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
                 buildLiveReturnBlock(s) +
+                buildRealizedPnlBlock(s) +
                 buildProgressDots(s, statusMeta) +
             '</div>' +
 
@@ -2006,6 +2040,17 @@
             exit_reason:  row.exit_reason || null,
             exit_price:   row.exit_price  != null ? row.exit_price : null,
             closed_at:    row.closed_at   || null,
+            // Real P&L (engine PR #131, backend PR #753): realized_pnl is
+            // dollars per contract, present only when both premium legs are
+            // real. A modeled trade carries null here, never a dollar figure.
+            entry_premium_source: row.entry_premium_source || null,
+            entry_premium_origin: row.entry_premium_origin || null,
+            exit_premium_origin:  row.exit_premium_origin  || null,
+            entry_premium_real:   row.entry_premium_real != null ? row.entry_premium_real : null,
+            exit_premium_real:    row.exit_premium_real  != null ? row.exit_premium_real  : null,
+            realized_pnl:         row.realized_pnl       != null ? row.realized_pnl       : null,
+            premium_source:       row.premium_source     || null,
+            premium_modeled:      row.premium_modeled    != null ? row.premium_modeled    : null,
             vwap: row.vwap,
             mfi: row.mfi,
             timestamp: ts,

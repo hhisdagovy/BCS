@@ -1225,3 +1225,5 @@
 {"from": "sg-logout-redirect-homepage-20261130", "rel": "refines", "to": "client-gating-hides-ui-not-source"}
 {"from": "sg-real-pnl-backend-passthrough-20261130", "rel": "refines", "to": "sg-econ-cache-invalidation-fix-20261130"}
 {"from": "sg-econ-cache-invalidation-fix-20261130", "rel": "refines", "to": "sg-briefing-trailing-slash-canonical-20261130"}
+{"from": "sg-real-pnl-display-20261130", "rel": "refines", "to": "sg-real-pnl-backend-passthrough-20261130"}
+{"from": "sg-real-pnl-display-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}

@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+/* test-real-pnl-display.mjs — the real per-trade P&L (engine PR #131,
+ * backend PR #753) shows up where a member looks for it:
+ *
+ *   - Dashboard signal cards: a closed trade with a recorded real P&L
+ *     shows a Realized P&L block (dollars per contract, green/red).
+ *     Open trades and trades without a recorded P&L show nothing.
+ *   - Signal history table: a P&L column, same rule.
+ *   - Signal detail panel: a Realized P&L row (plus the real entry/exit
+ *     premiums) for closed trades with data, omitted otherwise.
+ *   - History stats: a Realized P&L headline KPI summing only rows that
+ *     carry a real dollar figure.
+ *
+ * Honesty fence, verified against the engine source
+ * (/root/app/screeners/real_pnl.py): realized_pnl is (exit - entry) * 100,
+ * dollars per contract, and is None whenever either premium leg is not
+ * real. A modeled trade can never leak a real-looking dollar figure, so
+ * "no block / em dash" is the only correct rendering for it.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+const BACKEND_SIGNALS = read('assets/js/backend-signals.js');
+const HISTORY_APP = read('assets/js/pages/signal-history-app.js');
+const DETAIL = read('assets/js/signal-detail.js');
+const HISTORY_HTML = read('signal-history.html');
+const DASHBOARD_HTML = read('dashboard.html');
+const LOADER = read('assets/js/lazy-widget-loader.js');
+const BACKEND_SIGNALS_PY = read('backend/routes/signals.py');
+
+/* ── Plumb-through: the 8 fields ride every path to the renderers ── */
+
+test('backend API serializer carries all 8 P&L fields', () => {
+    for (const f of ['entry_premium_source', 'entry_premium_origin', 'exit_premium_origin',
+        'entry_premium_real', 'exit_premium_real', 'realized_pnl', 'premium_source', 'premium_modeled']) {
+        assert.ok(BACKEND_SIGNALS_PY.includes(`'${f}':`), `serializer missing ${f}`);
+    }
+});
+
+test('normalizeSupabaseRow carries all 8 P&L fields', () => {
+    for (const f of ['entry_premium_source', 'entry_premium_origin', 'exit_premium_origin',
+        'entry_premium_real', 'exit_premium_real', 'realized_pnl', 'premium_source', 'premium_modeled']) {
+        assert.ok(BACKEND_SIGNALS.includes(f), `normalizeSupabaseRow missing ${f}`);
+    }
+});
+
+test('history mapDbRow carries all 8 P&L fields', () => {
+    for (const f of ['entryPremiumSource', 'entryPremiumOrigin', 'exitPremiumOrigin',
+        'entryPremiumReal', 'exitPremiumReal', 'realizedPnl', 'premiumSource', 'premiumModeled']) {
+        assert.ok(HISTORY_APP.includes(f), `mapDbRow missing ${f}`);
+    }
+});
+
+test('history stats query selects realized_pnl', () => {
+    assert.ok(HISTORY_APP.includes('timestamp, realized_pnl'), 'stats select has no realized_pnl');
+});
+
+/* ── Dashboard card block: wiring ── */
+
+test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
+    assert.ok(BACKEND_SIGNALS.includes('function buildRealizedPnlBlock(s)'), 'block missing');
+    assert.ok(BACKEND_SIGNALS.includes('buildLiveReturnBlock(s) +\n                buildRealizedPnlBlock(s) +'),
+        'block not wired after the live return block');
+    assert.ok(BACKEND_SIGNALS.includes("if (!signalIsClosed(s)) return '';"),
+        'block must only render for closed trades');
+    assert.ok(BACKEND_SIGNALS.includes("if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';"),
+        'block must render nothing without a recorded P&L');
+    assert.ok(BACKEND_SIGNALS.includes('Realized P&amp;L'), 'block label missing');
+    assert.ok(BACKEND_SIGNALS.includes('per contract'), 'block must say per contract');
+    assert.ok(BACKEND_SIGNALS.includes("(n >= 0 ? '+' : '−')"), 'loss must use the U+2212 minus like the other P&L surfaces');
+});
+
+/* ── History table + KPIs: wiring ── */
+
+test('history table has a P&L column and the empty state spans 8 columns', () => {
+    assert.ok(HISTORY_HTML.includes('<th>P&amp;L</th>'), 'no P&L header cell');
+    assert.ok(HISTORY_APP.includes('colspan="8"'), 'empty state still spans 7');
+    assert.ok(HISTORY_APP.includes('const pnlVal'), 'row render has no P&L value');
+});
+
+test('history stats panel has a Realized P&L KPI with a coverage label', () => {
+    assert.ok(HISTORY_HTML.includes('id="hsh-realized-pnl"'), 'no KPI element');
+    assert.ok(HISTORY_HTML.includes('Realized P&amp;L · Nov 30+'), 'KPI label hides the coverage');
+    assert.ok(HISTORY_APP.includes('totalRealizedPnl'), 'stats panel never paints the total');
+    assert.ok(HISTORY_APP.includes('Nov 30, 2026 onward'), 'KPI tooltip hides the coverage');
+});
+
+/* ── Cache busts: every changed link in the chain ── */
+
+test('changed scripts carry a fresh bust', () => {
+    assert.ok(LOADER.includes('backend-signals.js?v=20261130-real-pnl'), 'backend-signals bust');
+    assert.ok(LOADER.includes('signal-detail.js?v=20261130-real-pnl'), 'signal-detail bust in loader');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-real-pnl'), 'loader bust in dashboard');
+    assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-real-pnl'), 'signal-detail bust in history');
+    assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
+});
+
+/* ── Detail panel: execute the real buildSignalDetailHtml ── */
+
+function loadDetail() {
+    const styleEl = { setAttribute() {}, textContent: '' };
+    const sandbox = {
+        console,
+        URLSearchParams,
+        document: {
+            createElement: () => ({ ...styleEl, setAttribute() {}, textContent: '' }),
+            head: { appendChild() {} },
+            querySelector: () => null,
+            addEventListener() {},
+        },
+        requestAnimationFrame: (fn) => { fn(); return 0; },
+    };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(DETAIL, sandbox, { filename: 'signal-detail.js' });
+    return sandbox.window.buildSignalDetailHtml;
+}
+
+const CLOSED_WITH_PNL = {
+    stock: 'TSLA', price: 410.0, status: 'Closed', signal_title: 'Call Momentum',
+    exit_reason: 'TP1 Hit', exit_price: 415.0, closed_at: '2026-11-30T15:00:00',
+    tp1_at: '2026-11-30T14:00:00', tp1_price: 414.0,
+    timestamp: '2026-11-30T14:30:00',
+    contract: { type: 'Call', strike: 410.0, premium: 9.15, expiration: '2026-12-04', volume: 100 },
+    entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live',
+    exit_premium_origin: 'moomoo_live', entry_premium_real: 9.15,
+    exit_premium_real: 11.25, realized_pnl: 210.0,
+    premium_source: 'moomoo_live', premium_modeled: false,
+};
+
+test('detail panel shows Realized P&L with premiums for a closed trade with data', () => {
+    const build = loadDetail();
+    const html = build(CLOSED_WITH_PNL, null, { playBreakdownFirst: true });
+    assert.ok(html.includes('Realized P&L'), 'no Realized P&L row');
+    assert.ok(html.includes('+$210.00'), 'wrong dollar amount: expected +$210.00 for (11.25 - 9.15) * 100');
+    assert.ok(html.includes('Moomoo live'), 'no source label');
+    assert.ok(html.includes('per contract'), 'no per-contract qualifier');
+    assert.ok(html.includes('$9.15'), 'no real entry premium');
+    assert.ok(html.includes('$11.25'), 'no real exit premium');
+});
+
+test('detail panel omits Realized P&L for a closed trade without recorded P&L', () => {
+    const build = loadDetail();
+    const old = { ...CLOSED_WITH_PNL, realized_pnl: null, entry_premium_real: null,
+        exit_premium_real: null, premium_modeled: true, premium_source: 'modeled' };
+    const html = build(old, null, { playBreakdownFirst: true });
+    assert.ok(!html.includes('Realized P&L'), 'modeled trade shows a P&L row');
+    assert.ok(!html.includes('Entry Premium (real)'), 'modeled trade shows a real entry premium');
+});
+
+test('detail panel omits Realized P&L for an open trade', () => {
+    const build = loadDetail();
+    const open = { ...CLOSED_WITH_PNL, status: 'Open', closed_at: null, exit_reason: null,
+        exit_price: null, realized_pnl: null };
+    const html = build(open, null, { playBreakdownFirst: true });
+    assert.ok(!html.includes('Realized P&L'), 'open trade shows a P&L row');
+});
+
+test('detail panel shows a loss in red', () => {
+    const build = loadDetail();
+    const loss = { ...CLOSED_WITH_PNL, exit_premium_real: 7.15, realized_pnl: -200.0,
+        exit_reason: 'Initial Stop Hit' };
+    const html = build(loss, null, { playBreakdownFirst: true });
+    assert.ok(html.includes('−$200.00'), 'wrong loss amount');
+    assert.ok(html.includes('#f87171'), 'loss is not red');
+});

@@ -579,6 +579,18 @@ def _signals_json_from_supabase_rows(rows):
             'exit_reason':  row.get('exit_reason'),
             'exit_price':   row.get('exit_price'),
             'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
+            # Real P&L (PR #131 engine side, PR #753 backend side): the
+            # display layer reads these verbatim. realized_pnl is dollars
+            # per contract and is present only when both premium legs are
+            # real; a modeled trade carries None here, never a dollar figure.
+            'entry_premium_source': row.get('entry_premium_source'),
+            'entry_premium_origin': row.get('entry_premium_origin'),
+            'exit_premium_origin':  row.get('exit_premium_origin'),
+            'entry_premium_real':   row.get('entry_premium_real'),
+            'exit_premium_real':    row.get('exit_premium_real'),
+            'realized_pnl':         row.get('realized_pnl'),
+            'premium_source':       row.get('premium_source'),
+            'premium_modeled':      row.get('premium_modeled'),
             'contract': {
                 'type': row.get('contract_type'),
                 'strike': row.get('strike'),

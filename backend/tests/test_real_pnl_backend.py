@@ -151,3 +151,51 @@ def test_tp_branch_ignores_pnl_fields(client, fake_supabase):
     row = _row(fake_supabase, signal_id)
     assert row["status"] == "TP1"
     assert row.get("realized_pnl") is None
+
+
+def test_latest_serializer_carries_pnl_fields():
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "sig-1",
+        "stock": "TSLA",
+        "price": 410.0,
+        "status": "Closed",
+        "closed_at": "2026-11-30T15:00:00",
+        "entry_premium_source": "midpoint",
+        "entry_premium_origin": "moomoo_live",
+        "exit_premium_origin": "moomoo_live",
+        "entry_premium_real": 9.15,
+        "exit_premium_real": 11.25,
+        "realized_pnl": 210.0,
+        "premium_source": "moomoo_live",
+        "premium_modeled": False,
+    }])
+    assert len(rows) == 1
+    out = rows[0]
+    assert out["entry_premium_source"] == "midpoint"
+    assert out["entry_premium_origin"] == "moomoo_live"
+    assert out["exit_premium_origin"] == "moomoo_live"
+    assert out["entry_premium_real"] == 9.15
+    assert out["exit_premium_real"] == 11.25
+    assert out["realized_pnl"] == 210.0
+    assert out["premium_source"] == "moomoo_live"
+    assert out["premium_modeled"] is False
+
+
+def test_latest_serializer_leaves_pnl_fields_null_when_absent():
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "sig-2",
+        "stock": "SPY",
+        "price": 600.0,
+        "status": "Closed",
+        "closed_at": "2026-11-20T15:00:00",
+    }])
+    assert len(rows) == 1
+    out = rows[0]
+    assert out["realized_pnl"] is None
+    assert out["entry_premium_real"] is None
+    assert out["exit_premium_real"] is None
+    assert out["premium_modeled"] is None
