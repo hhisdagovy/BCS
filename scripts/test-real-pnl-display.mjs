@@ -74,15 +74,17 @@ test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
     assert.ok(BACKEND_SIGNALS.includes("if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';"),
         'block must render nothing without a recorded P&L');
     assert.ok(BACKEND_SIGNALS.includes('Realized P&amp;L'), 'block label missing');
-    assert.ok(BACKEND_SIGNALS.includes('sig-realized'), 'block missing its layout class');
-    assert.ok(BACKEND_SIGNALS.includes('Exit $'), 'block must show the exit premium');
+    assert.ok(BACKEND_SIGNALS.includes('sig-realized-col'), 'block missing its two-column layout');
+    assert.ok(BACKEND_SIGNALS.includes('Exit Premium'), 'exit premium needs its own label');
+    assert.ok(BACKEND_SIGNALS.includes('sig-realized-col-right'), 'P&L column missing');
     // Scoped to the block function: 'per contract' still lives in the
     // live-return explain text elsewhere in this file, which is fine.
     const blockFn = BACKEND_SIGNALS.slice(BACKEND_SIGNALS.indexOf('function buildRealizedPnlBlock(s)'));
     const blockBody = blockFn.slice(0, blockFn.indexOf('\n    }\n') + 6);
     assert.ok(!blockBody.includes('per contract'), 'card block still says per contract');
     assert.ok(!blockBody.includes('sig-live-total-wrap'), 'card block still renders the old footer');
-    assert.ok(BACKEND_SIGNALS.includes('sig-live-source'), 'source must ride in the head');
+    assert.ok(!blockBody.includes('Exit $'), 'exit number still carries the Exit prefix');
+    assert.ok(!blockBody.includes('sig-live-source'), 'card block still shows a source label');
     assert.ok(BACKEND_SIGNALS.includes('sig-live-exit'), 'exit premium needs its own span');
     assert.ok(BACKEND_SIGNALS.includes("(n >= 0 ? '+' : '−')"), 'loss must use the U+2212 minus like the other P&L surfaces');
 });
@@ -105,38 +107,42 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261130-pnl-right'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261130-pnl-labels'), 'backend-signals bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-pnl-right'), 'loader bust in dashboard');
-    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-pnl-right'), 'dashboard CSS bust');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-pnl-labels'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-pnl-labels'), 'dashboard CSS bust');
     assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
 });
 
-/* ── Realized block layout: exit premium left, P&L right ── */
+/* ── Realized block layout: each label above its own number ── */
 
-test('realized block puts the exit premium left and the P&L right', () => {
-    assert.ok(DASHBOARD_CSS.includes('.sig-live-block.sig-realized .sig-live-main'), 'no realized main-row rule');
-    assert.ok(DASHBOARD_CSS.includes('justify-content: space-between'), 'main row must spread exit and P&L apart');
-    assert.ok(DASHBOARD_CSS.includes('.sig-live-block.sig-realized .sig-live-value'), 'no realized value rule');
-    assert.ok(DASHBOARD_CSS.includes('margin-left: auto'), 'P&L value must sit right');
-    assert.ok(DASHBOARD_CSS.includes('.sig-live-source'), 'no source style');
+test('realized block puts each label above its own number', () => {
+    assert.ok(DASHBOARD_CSS.includes('.sig-live-block.sig-realized'), 'no realized block rule');
+    assert.ok(DASHBOARD_CSS.includes('.sig-realized-col'), 'no column rule');
+    assert.ok(DASHBOARD_CSS.includes('.sig-realized-col-right'), 'no right-column rule');
+    assert.ok(DASHBOARD_CSS.includes('margin-left: auto'), 'P&L column must sit right');
     assert.ok(DASHBOARD_CSS.includes('.sig-live-exit'), 'no exit premium style');
+    assert.ok(!DASHBOARD_CSS.includes('.sig-live-source'), 'source style still in the card CSS');
+    assert.ok(!DASHBOARD_CSS.includes('.sig-live-block.sig-realized .sig-live-main'), 'old head-and-main layout still in CSS');
 });
 
 /* ── No vendor name in member-facing copy (Hamza 2026-11-30): the P&L
  * source label reads "Live quote" / "Stored quote", never "Moomoo".
- * The data enum values (moomoo_live / moomoo_store, lowercase with
- * underscores) are untouched; only the capitalized display strings
- * are forbidden here. ── */
+ * The source now lives only in the detail panel; the card block
+ * shows no source line. The data enum values (moomoo_live /
+ * moomoo_store, lowercase with underscores) are untouched; only the
+ * capitalized display strings are forbidden here. ── */
 
 test('no Moomoo display string in the P&L renderers', () => {
     for (const bad of ['Moomoo live', 'Moomoo stored', 'Live Moomoo', 'Moomoo stored quote']) {
         assert.ok(!BACKEND_SIGNALS.includes(bad), `backend-signals.js still says "${bad}"`);
         assert.ok(!DETAIL.includes(bad), `signal-detail.js still says "${bad}"`);
     }
-    assert.ok(BACKEND_SIGNALS.includes("'Live quote'"), 'card block lost its Live quote label');
-    assert.ok(BACKEND_SIGNALS.includes("'Stored quote'"), 'card block lost its Stored quote label');
+    assert.ok(DETAIL.includes("'Live quote'"), 'detail panel lost its Live quote label');
+    assert.ok(DETAIL.includes("'Stored quote'"), 'detail panel lost its Stored quote label');
+    assert.ok(!BACKEND_SIGNALS.includes("'Live quote'"), 'card block still shows a source label');
+    assert.ok(!BACKEND_SIGNALS.includes("'Stored quote'"), 'card block still shows a source label');
 });
 
 /* ── Detail panel: execute the real buildSignalDetailHtml ── */

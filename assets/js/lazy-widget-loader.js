@@ -61,7 +61,7 @@
                 { src: 'assets/js/signal-detail.js?v=20261130-no-moomoo', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js?v=20261129-crisp-logos', type: 'module' },
-                { src: 'assets/js/backend-signals.js?v=20261130-pnl-right', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20261130-pnl-labels', defer: true }
             ]
         }
     ];
