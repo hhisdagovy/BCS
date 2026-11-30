@@ -36,6 +36,10 @@ class FakeQuery:
         self._filters.append(("eq", col, val))
         return self
 
+    def neq(self, col, val):
+        self._filters.append(("neq", col, val))
+        return self
+
     def gte(self, col, val):
         self._filters.append(("gte", col, val))
         return self
@@ -69,6 +73,8 @@ class FakeQuery:
         for op, col, val in self._filters:
             if op == "eq":
                 out = [r for r in out if r.get(col) == val]
+            elif op == "neq":
+                out = [r for r in out if r.get(col) != val]
             elif op == "gte":
                 out = [r for r in out if str(r.get(col, "")) >= str(val)]
         return out
