@@ -1,32 +1,32 @@
 {
-  "generated_at_et": "2026-11-30 06:30 ET",
+  "generated_at_et": "2026-11-30 16:35 ET",
   "engines": {
     "TSLA": {
       "verdict": "WATCH",
-      "n": 71,
-      "window": "2026-03-24 to 2026-11-18",
-      "tp1_rate": 0.423,
-      "tp2_rate": 0.338,
-      "tp3_rate": 0.268,
-      "stop_rate": 0.324,
-      "last20_wins": 7,
+      "n": 72,
+      "window": "2026-03-24 to 2026-11-30",
+      "tp1_rate": 0.417,
+      "tp2_rate": 0.333,
+      "tp3_rate": 0.264,
+      "stop_rate": 0.333,
+      "last20_wins": 6,
       "streak": {
         "dir": "L",
-        "n": 1
+        "n": 2
       }
     },
     "SPY": {
       "verdict": "WATCH",
-      "n": 119,
-      "window": "2025-04-01 to 2026-11-11",
-      "tp1_rate": 0.462,
-      "tp2_rate": 0.277,
-      "tp3_rate": 0.134,
-      "stop_rate": 0.437,
-      "last20_wins": 12,
+      "n": 120,
+      "window": "2025-04-01 to 2026-11-30",
+      "tp1_rate": 0.458,
+      "tp2_rate": 0.275,
+      "tp3_rate": 0.133,
+      "stop_rate": 0.442,
+      "last20_wins": 11,
       "streak": {
-        "dir": "W",
-        "n": 5
+        "dir": "L",
+        "n": 1
       }
     },
     "AAPL": {
