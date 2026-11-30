@@ -110,7 +110,7 @@
                     <div class="sp-strat-eyebrow"><span class="sp-strat-index">01</span><span class="sp-strat-tick"></span>One position at a time</div>
                     <div class="sp-strat-value">1</div>
                     <div class="sp-strat-sub">Highest cadence channel</div>
-                    <div class="sp-strat-desc">A new signal only opens after the previous one has closed. Scans run every 5 minutes.</div>
+                    <div class="sp-strat-desc">A new signal only opens after the previous one has closed.</div>
                 </div>
                 <div class="sp-strat-col">
                     <div class="sp-strat-eyebrow"><span class="sp-strat-index">02</span><span class="sp-strat-tick"></span>Contract duration</div>
@@ -121,8 +121,8 @@
                 <div class="sp-strat-col">
                     <div class="sp-strat-eyebrow"><span class="sp-strat-index">03</span><span class="sp-strat-tick"></span>Primary strategy</div>
                     <div class="sp-strat-value is-long">Multiple Setups</div>
-                    <div class="sp-strat-sub">Reversal bounce + orderly pullback</div>
-                    <div class="sp-strat-desc">4 total setups between calls and puts. Designed for all market conditions.</div>
+                    <div class="sp-strat-sub">Trend continuation, VWAP reclaim, range fade</div>
+                    <div class="sp-strat-desc">Three setups, calls and puts. Designed for all market conditions.</div>
                 </div>
                 <div class="sp-strat-col">
                     <div class="sp-strat-eyebrow"><span class="sp-strat-index">04</span><span class="sp-strat-tick"></span>Profit potential</div>
@@ -338,31 +338,26 @@
             <p class="sp-setups-intro">SPY is the highest liquidity options market in the world. The engine trades it same day only. Every position closes the same session.</p>
             <div class="sp-setup">
                 <h3>1. Trend continuation</h3>
-                <p>SPY trends in one direction and the engine rides it. Calls in a bull regime, puts in a bear regime. The setup must hold on two timeframes before it fires.</p>
+                <p>SPY trends in one direction and the engine rides it. Calls in a bull regime, puts in a bear regime. The setup has to hold on more than one timeframe before it fires.</p>
                 <dl>
-                    <div><dt>When it triggers, calls</dt><dd>All hard rules must hold. The regime is bullish. The daily chart is not blocking calls. A previous bar exists. Price is above VWAP. Price is not exhausted at the top, or the trend is intact on the 10 minute bar. Then at least 3 of 5 soft checks must hold. MFI above 50. RSI above 52. ATR is not contracting. ATR is at or above its mean. Not overextended, meaning MFI below 78 or RSI below 74. Then the 10 minute bar must confirm: 10 minute close above VWAP, 10 minute RSI 50 or higher, 10 minute MFI 48 or higher, and no bear conflict on the 10 minute bar.</dd></div>
-                    <div><dt>When it triggers, puts</dt><dd>The mirror image. Bearish regime. Price below VWAP. Close location 0.48 or lower with price below its open. MFI below 50. RSI below 47. 10 minute close below VWAP with 10 minute RSI 50 or lower and MFI 52 or lower.</dd></div>
-                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money contract, strike 1 to 5 dollars in the money. Scans run every 5 minutes. Position force closes at 3:45 PM ET.</dd></div>
-                    <div><dt>Risk</dt><dd>Stop 0.8 move units from entry. Targets at 1.0, 1.8, and 3.0 move units. A trend that rolls over hits the stop. The stop needs 3 bars to confirm before any target is hit, 5 bars after. After TP1 the stop trails 0.25 move units below the anchor. After TP2 it trails 0.20 below.</dd></div>
+                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money contract. Position force closes at 3:45 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Every trade has a stop. A trend that rolls over hits the stop.</dd></div>
                 </dl>
             </div>
             <div class="sp-setup">
                 <h3>2. VWAP reclaim</h3>
                 <p>SPY washes out, then reclaims VWAP. The reclaim is the turn. A bounce that never gets back above VWAP is not a turn yet.</p>
                 <dl>
-                    <div><dt>When it triggers</dt><dd>All hard rules must hold. The regime is bearish. The low of this bar or the last bar dipped below the lower band. Price closed back above the lower band. This bar closed above the prior close. Then at least 3 soft checks must hold. MFI is rising. RSI is rising. Price closed above VWAP. Close location is 0.55 or higher. ATR is above the prior bar ATR. The 10 minute bar must confirm the same way it does for trend continuation.</dd></div>
-                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money call, strike 1 to 5 dollars below price. Scans run every 5 minutes. Position force closes at 3:45 PM ET.</dd></div>
-                    <div><dt>Risk</dt><dd>Stop 0.8 move units below entry. Targets at 1.0, 1.8, and 3.0 move units above entry. A reclaim that fails back below VWAP hits the stop. The stop needs 3 bars to confirm before any target is hit, 5 bars after.</dd></div>
+                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money call. Position force closes at 3:45 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Every trade has a stop. A reclaim that fails back below VWAP hits the stop.</dd></div>
                 </dl>
             </div>
             <div class="sp-setup">
                 <h3>3. Range fade</h3>
-                <p>SPY stretches to a band edge and fades back. The long side fades the bottom of the range. The short side fades a breakdown, not a top.</p>
+                <p>SPY stretches to a band edge and fades back. The long side fades the bottom of the range. The short side fades a breakdown, not a top. The short side fires only as put momentum. Put reversals are gated off for every symbol since Oct 28, 2026. A top that simply looks stretched does not fire a put on its own.</p>
                 <dl>
-                    <div><dt>When it triggers, long side</dt><dd>Same rules as the VWAP reclaim above. Washout below the lower band, close back above it, close above VWAP, momentum turning up, 10 minute confirmation.</dd></div>
-                    <div><dt>When it triggers, short side</dt><dd>There is no put reversal setup. Put reversals are gated off for every symbol since Oct 28, 2026. The short side of a range fade fires only as put momentum: bearish regime, price below VWAP, close location 0.48 or lower, MFI below 50, RSI below 47, 10 minute confirmation below VWAP. A top that simply looks stretched does not fire a put on its own.</dd></div>
-                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money contract, strike 1 to 5 dollars in the money. Scans run every 5 minutes. Position force closes at 3:45 PM ET.</dd></div>
-                    <div><dt>Risk</dt><dd>Stop 0.8 move units from entry. Targets at 1.0, 1.8, and 3.0 move units. A range that breaks out instead of fading hits the stop. The stop needs 3 bars to confirm before any target is hit, 5 bars after.</dd></div>
+                    <div><dt>Contract</dt><dd>Same day expiry, 0DTE. In the money contract. Position force closes at 3:45 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Every trade has a stop. A range that breaks out instead of fading hits the stop.</dd></div>
                 </dl>
             </div>
         </section>
@@ -400,13 +395,13 @@
                 <h2>SPY signals, answered.</h2>
             </div>
             <div class="sp-faq-list">
-                <details><summary>What is the best SPY options strategy?</summary><p>There is no single best strategy. The engine trades three setups on SPY: trend continuation, VWAP reclaim, and range fade. Trend continuation rides momentum above or below VWAP. VWAP reclaim buys a washout that closes back above VWAP. Range fade buys the bottom of the range and shorts breakdowns. Each one has fixed trigger rules and the same fixed exits.</p></details>
-                <details><summary>How do SPY 0DTE signals work?</summary><p>The engine scans SPY every 5 minutes during market hours. A signal fires only when the hard rules hold, at least 3 of 5 soft checks hold, and the 10 minute bar confirms. The alert names the direction, the strike, and the three targets plus the stop. The contract expires the same day. One position at a time.</p></details>
-                <details><summary>What time do SPY signals force close?</summary><p>3:45 PM ET, same day. Every SPY position closes by 3:45 PM ET. Position management stops at 3:50 PM ET.</p></details>
+                <details><summary>What is the best SPY options strategy?</summary><p>There is no single best strategy. The engine trades three setups on SPY: trend continuation, VWAP reclaim, and range fade. Trend continuation rides momentum above or below VWAP. VWAP reclaim buys a washout that closes back above VWAP. Range fade buys the bottom of the range and shorts breakdowns. Each one has fixed rules and the same fixed exits.</p></details>
+                <details><summary>How do SPY 0DTE signals work?</summary><p>The engine watches SPY through the session. A signal fires only when a setup it tracks is in place. The alert names the direction, the strike, and the targets plus the stop. The contract expires the same day. One position at a time.</p></details>
+                <details><summary>What time do SPY signals force close?</summary><p>3:45 PM ET, same day. Every SPY position closes by 3:45 PM ET.</p></details>
                 <details><summary>What is the win rate on SPY options signals?</summary><p>46.2 percent of resolved live trades hit TP1. That is 55 of 119 trades, Apr 1, 2025 to Nov 11, 2026. The engine breakeven line is about 44 percent. SPY sits around breakeven. The status is WATCH. The last 20 trades hold 12 wins, including a current streak of 5 wins.</p></details>
             </div>
         </section>
-        <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best SPY options strategy?","acceptedAnswer":{"@type":"Answer","text":"There is no single best strategy. The engine trades three setups on SPY: trend continuation, VWAP reclaim, and range fade. Trend continuation rides momentum above or below VWAP. VWAP reclaim buys a washout that closes back above VWAP. Range fade buys the bottom of the range and shorts breakdowns."}},{"@type":"Question","name":"How do SPY 0DTE signals work?","acceptedAnswer":{"@type":"Answer","text":"The engine scans SPY every 5 minutes during market hours. A signal fires only when the hard rules hold, at least 3 of 5 soft checks hold, and the 10 minute bar confirms. The alert names the direction, the strike, and the three targets plus the stop. The contract expires the same day."}},{"@type":"Question","name":"What time do SPY signals force close?","acceptedAnswer":{"@type":"Answer","text":"3:45 PM ET, same day. Every SPY position closes by 3:45 PM ET. Position management stops at 3:50 PM ET."}},{"@type":"Question","name":"What is the win rate on SPY options signals?","acceptedAnswer":{"@type":"Answer","text":"46.2 percent of resolved live trades hit TP1. That is 55 of 119 trades, Apr 1, 2025 to Nov 11, 2026. The engine breakeven line is about 44 percent. SPY sits around breakeven. The status is WATCH."}}]}</script>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best SPY options strategy?","acceptedAnswer":{"@type":"Answer","text":"There is no single best strategy. The engine trades three setups on SPY: trend continuation, VWAP reclaim, and range fade. Trend continuation rides momentum above or below VWAP. VWAP reclaim buys a washout that closes back above VWAP. Range fade buys the bottom of the range and shorts breakdowns. Each one has fixed rules and the same fixed exits."}},{"@type":"Question","name":"How do SPY 0DTE signals work?","acceptedAnswer":{"@type":"Answer","text":"The engine watches SPY through the session. A signal fires only when a setup it tracks is in place. The alert names the direction, the strike, and the targets plus the stop. The contract expires the same day. One position at a time."}},{"@type":"Question","name":"What time do SPY signals force close?","acceptedAnswer":{"@type":"Answer","text":"3:45 PM ET, same day. Every SPY position closes by 3:45 PM ET."}},{"@type":"Question","name":"What is the win rate on SPY options signals?","acceptedAnswer":{"@type":"Answer","text":"46.2 percent of resolved live trades hit TP1. That is 55 of 119 trades, Apr 1, 2025 to Nov 11, 2026. The engine breakeven line is about 44 percent. SPY sits around breakeven. The status is WATCH. The last 20 trades hold 12 wins, including a current streak of 5 wins."}}]}</script>
 
     </main>
 
