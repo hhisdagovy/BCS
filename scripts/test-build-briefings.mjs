@@ -46,9 +46,9 @@ test('pageHtml carries the full SEO surface in the raw page', () => {
     const html = pageHtml(MORNING, composeBriefingHtml(MORNING, [POSTMARKET]));
     assert.ok(html.includes('<title>Nvidia reports Tuesday, Asia sold chips overnight - The Briefing Desk - Blue Chip Signals</title>'), 'title');
     assert.ok(html.includes('<meta name="description" content="SPY holds its range into Nvidia earnings while Asia sells semiconductors.">'), 'meta description from dek');
-    assert.ok(html.includes('<link rel="canonical" href="https://bcs.ad/briefings/bcs-morning-2026-11-16">'), 'canonical');
+    assert.ok(html.includes('<link rel="canonical" href="https://bcs.ad/briefings/bcs-morning-2026-11-16/">'), 'canonical');
     assert.ok(html.includes('<meta property="og:type" content="article">'), 'og:type');
-    assert.ok(html.includes('<meta property="og:url" content="https://bcs.ad/briefings/bcs-morning-2026-11-16">'), 'og:url');
+    assert.ok(html.includes('<meta property="og:url" content="https://bcs.ad/briefings/bcs-morning-2026-11-16/">'), 'og:url');
     assert.ok(html.includes('"@type":"Article"'), 'Article schema');
     assert.ok(html.includes('"datePublished":"2026-11-16T13:45:57.933769+00:00"'), 'datePublished');
     assert.ok(html.includes('class="bd-art-title"'), 'article h1 in raw HTML');
@@ -65,7 +65,7 @@ test('composeBriefingHtml links tickers to per-symbol pages and related to clean
     assert.ok(html.includes('<a class="bd-chip" href="/pages/signals/spy-signal">SPY</a>'), 'SPY chip links to its signal page');
     assert.ok(html.includes('<a class="bd-chip" href="/pages/signals/nvda-signal">NVDA</a>'), 'NVDA chip links to its signal page');
     assert.ok(html.includes('<span class="bd-chip">QQQ</span>'), 'QQQ has no signal page, stays a plain chip');
-    assert.ok(html.includes('<a class="bd-more-card" href="/briefings/bcs-postmarket-2026-11-13">'), 'related card uses the clean URL');
+    assert.ok(html.includes('<a class="bd-more-card" href="/briefings/bcs-postmarket-2026-11-13/">'), 'related card uses the clean URL');
     assert.ok(!html.includes('/briefing?slug='), 'no query-string briefing links');
 });
 
@@ -73,8 +73,8 @@ test('buildSitemapXml keeps static URLs and appends briefings newest first', () 
     const xml = buildSitemapXml(STATIC_URLS, [MORNING, POSTMARKET]);
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'xml declaration');
     assert.ok(xml.includes('<loc>https://bcs.ad/</loc><lastmod>2026-10-13</lastmod>'), 'static URL preserved');
-    assert.ok(xml.includes('<loc>https://bcs.ad/briefings/bcs-morning-2026-11-16</loc><lastmod>2026-11-16</lastmod>'), 'morning lastmod is the published date');
-    assert.ok(xml.includes('<loc>https://bcs.ad/briefings/bcs-postmarket-2026-11-13</loc><lastmod>2026-11-13</lastmod>'), 'postmarket lastmod is the published date');
+    assert.ok(xml.includes('<loc>https://bcs.ad/briefings/bcs-morning-2026-11-16/</loc><lastmod>2026-11-16</lastmod>'), 'morning lastmod is the published date');
+    assert.ok(xml.includes('<loc>https://bcs.ad/briefings/bcs-postmarket-2026-11-13/</loc><lastmod>2026-11-13</lastmod>'), 'postmarket lastmod is the published date');
     assert.ok(xml.indexOf('bcs-morning-2026-11-16') < xml.indexOf('bcs-postmarket-2026-11-13'), 'newest first');
 });
 

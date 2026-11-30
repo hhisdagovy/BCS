@@ -24,14 +24,14 @@ export function cardMetaHtml(b) {
 export function frontHtml(lead, side) {
     if (!lead) return '';
     const sideCards = (side || []).map(b => `
-                <a class="bd-card" href="/briefings/${encodeURIComponent(b.slug)}">
+                <a class="bd-card" href="/briefings/${encodeURIComponent(b.slug)}/">
                     <div class="bd-card-art">${heroSvg(b, { height: 560 })}</div>
                     <h3 class="bd-card-title">${esc(b.title)}</h3>
                     <div class="bd-card-by">By <span>The BCS Desk</span> &middot; ${esc(EDITION_LABEL[b.edition] || b.edition)}</div>
                 </a>`).join('');
     return `
                 <div class="bd-front">
-                    <a class="bd-card" href="/briefings/${encodeURIComponent(lead.slug)}">
+                    <a class="bd-card" href="/briefings/${encodeURIComponent(lead.slug)}/">
                         <div class="bd-card-art">${heroSvg(lead, { height: 560 })}</div>
                         ${cardMetaHtml(lead)}
                         <h2 class="bd-lead-title">${esc(lead.title)}</h2>
@@ -45,7 +45,7 @@ export function frontHtml(lead, side) {
 export function archiveRowsHtml(rows) {
     return (rows || []).map(b => {
         const date = fmtDate(b.published_at, { month: 'short', day: 'numeric' });
-        return `<a class="bd-row" href="/briefings/${encodeURIComponent(b.slug)}">
+        return `<a class="bd-row" href="/briefings/${encodeURIComponent(b.slug)}/">
                     <span class="bd-row-thumb">${heroSvg(b, { height: 675 })}</span>
                     <span class="bd-row-mid">
                         <h3 class="bd-row-title">${esc(b.title)}</h3>

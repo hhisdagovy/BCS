@@ -740,7 +740,7 @@ function tickerChipHtml(t) {
             const cards = related.map(r => {
                 const ed = EDITION_LABEL[r.edition] || r.edition || '';
                 const dt = fmtShortDate(r.published_at);
-                return '<a class="bd-more-card" href="/briefings/' + encodeURIComponent(r.slug) + '">'
+                return '<a class="bd-more-card" href="/briefings/' + encodeURIComponent(r.slug) + '/">'
                     + '<div class="bd-more-art">' + heroSvg(r, { height: 300 }) + '</div>'
                     + '<h3 class="bd-more-title">' + esc(r.title) + '</h3>'
                     + '<div class="bd-more-meta">' + esc([ed, dt].filter(Boolean).join(' · ')) + '</div>'

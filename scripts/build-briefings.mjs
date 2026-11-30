@@ -128,7 +128,7 @@ function relatedFor(b, all) {
 export function pageHtml(b, articleHtml) {
     const title = `${b.title} - The Briefing Desk - Blue Chip Signals`;
     const desc = trunc(b.dek || 'A daily market briefing from The Briefing Desk by Blue Chip Signals.', 300);
-    const canonical = `${SITE_ORIGIN}/briefings/${b.slug}`;
+    const canonical = `${SITE_ORIGIN}/briefings/${b.slug}/`;
     const schema = jsonLd({
         '@context': 'https://schema.org',
         '@type': 'Article',
@@ -244,7 +244,7 @@ export function buildSitemapXml(staticUrls, all) {
     const entries = staticUrls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`);
     for (const b of all) {
         const lastmod = new Date(b.published_at).toISOString().slice(0, 10);
-        entries.push(`  <url><loc>${SITE_ORIGIN}/briefings/${b.slug}</loc><lastmod>${lastmod}</lastmod></url>`);
+        entries.push(`  <url><loc>${SITE_ORIGIN}/briefings/${b.slug}/</loc><lastmod>${lastmod}</lastmod></url>`);
     }
     return '<?xml version="1.0" encoding="UTF-8"?>\n'
         + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -277,7 +277,7 @@ async function pruneStale(publishedSlugs) {
 function assertPageSeo(b, html) {
     const checks = [
         [`<title>${esc(b.title)} - The Briefing Desk - Blue Chip Signals</title>`, 'title'],
-        [`<link rel="canonical" href="${SITE_ORIGIN}/briefings/${b.slug}">`, 'canonical'],
+        [`<link rel="canonical" href="${SITE_ORIGIN}/briefings/${b.slug}/">`, 'canonical'],
         ['"@type":"Article"', 'Article schema'],
         [`datePublished":"${b.published_at}"`, 'datePublished'],
         [esc(b.title), 'issue title in body'],
@@ -319,7 +319,7 @@ async function check() {
     if (!/<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap)) {
         fail('sitemap.xml is not a valid urlset');
     }
-    const sitemapSlugs = new Set([...sitemap.matchAll(/<loc>https:\/\/bcs\.ad\/briefings\/([a-z0-9-]+)<\/loc>/g)].map(m => m[1]));
+    const sitemapSlugs = new Set([...sitemap.matchAll(/<loc>https:\/\/bcs\.ad\/briefings\/([a-z0-9-]+)\/?<\/loc>/g)].map(m => m[1]));
     let entries = [];
     try { entries = await readdir(BRIEFINGS_DIR, { withFileTypes: true }); } catch (_) { fail('briefings/ directory is missing'); }
     const pageSlugs = entries.filter(e => e.isDirectory()).map(e => e.name);
@@ -332,7 +332,7 @@ async function check() {
         catch (_) { console.error(`missing index.html: briefings/${slug}/`); failures++; continue; }
         const needs = [
             '<title>', '<meta name="description"',
-            `<link rel="canonical" href="${SITE_ORIGIN}/briefings/${slug}">`,
+            `<link rel="canonical" href="${SITE_ORIGIN}/briefings/${slug}/">`,
             '"@type":"Article"', 'datePublished', 'bd-art-title', 'bd-body',
             '<!--nav-fallback-start-->', '<!--footer-fallback-start-->',
             'data-base="../../"',
