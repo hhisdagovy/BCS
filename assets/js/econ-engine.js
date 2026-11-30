@@ -16,7 +16,7 @@ const FLASK_BASE = 'https://api.bluechipsignals.online';
 
 /* ── Constants ────────────────────────────────────────────────── */
 
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_TTL     = 12 * 60 * 60 * 1000; // 12 hours
 
 const FED_FALLBACK = { range: '3.50–3.75%', since: '2026-06-17' };
@@ -222,8 +222,12 @@ function generatePlaybook(bias, calendar, ticker) {
 
 /* ── Render ─────────────────────────────────────────────────── */
 
-function isComplete(data) {
-  return SERIES.every(s => data[s.id]);
+export function isComplete(data) {
+  // A cache entry from before the history field existed has the series
+  // IDs but no history; it must not count as complete or the graphs
+  // never render (sessionStorage survives a hard refresh).
+  return SERIES.every(s => data[s.id] && Array.isArray(data[s.id].history) && data[s.id].history.length >= 2)
+    && (!data.fed || (Array.isArray(data.fed.history) && data.fed.history.length >= 2));
 }
 
 
