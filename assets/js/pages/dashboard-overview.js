@@ -133,7 +133,12 @@
             var list = (data && Array.isArray(data.predictions))
                 ? data.predictions.map(mapSovCall).filter(Boolean)
                 : [];
-            if (!data || typeof data.thesis !== 'string' || !data.thesis || !list.length) {
+            // The panel only renders the thesis (the chips live on the
+            // channel cards), so it must not require predictions. Before
+            // the 10 AM Sov calls land, the file carries today's thesis
+            // with an empty predictions list; the thesis still renders
+            // and the channel cards show no AI scores until 10 AM.
+            if (!data || typeof data.thesis !== 'string' || !data.thesis) {
                 throw new Error('bad predictions file');
             }
             predData = {

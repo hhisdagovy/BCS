@@ -414,6 +414,29 @@ test('unavailable predictions render the unavailable state', async () => {
     assert.ok(!ctx.els.read.textContent.includes('S&P'), 'failed read line invented a thesis');
 });
 
+// Thesis-only file (Hamza 2026-11-30, real-time thesis): the morning brief
+// lands ~8:55 AM but the Sov calls are not made until 10 AM, so the file
+// carries today's thesis with an empty predictions list. The panel only
+// renders the thesis, so it must render it and not fall to the error state.
+test('thesis-only file renders the thesis before the 10 AM calls land', async () => {
+    var ctx = buildDoc();
+    var thesisOnly = { date: '2026-11-30', thesis: 'The S&P closes green Monday, holding Friday\'s rebound.', predictions: [] };
+    var api = runModule(ctx.doc, makeFetch({ predictions: thesisOnly }));
+    await flush();
+    assert.ok(ctx.els.read.textContent.includes('Mon Nov 30'), 'thesis-only file did not render today\'s date');
+    assert.ok(ctx.els.read.textContent.includes('closes green Monday'), 'thesis-only file did not render the thesis');
+    assert.ok(!ctx.els.read.textContent.includes('unavailable'), 'thesis-only file fell to the unavailable state');
+});
+
+// A file with no thesis at all is still an error, even with predictions.
+test('file with predictions but no thesis still renders unavailable', async () => {
+    var ctx = buildDoc();
+    var noThesis = { date: '2026-11-30', thesis: '', predictions: predFixture.predictions };
+    var api = runModule(ctx.doc, makeFetch({ predictions: noThesis }));
+    await flush();
+    assert.ok(ctx.els.read.textContent.includes('unavailable'), 'thesis-less file did not say unavailable');
+});
+
 test('mapSovCall rejects rows that cannot be shown honestly', async () => {
     var ctx = buildDoc();
     var api = runModule(ctx.doc, makeFetch({ predictions: predFixture }));
