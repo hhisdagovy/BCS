@@ -95,15 +95,15 @@
             </div>
             <div class="sp-strat-ribbon">
                 <div class="sp-strat-col">
-                    <div class="sp-strat-eyebrow"><span class="sp-strat-index">01</span><span class="sp-strat-tick"></span>Weekly signals</div>
-                    <div class="sp-strat-value">3-4</div>
-                    <div class="sp-strat-sub">Sequential — quality over quantity</div>
+                    <div class="sp-strat-eyebrow"><span class="sp-strat-index">01</span><span class="sp-strat-tick"></span>One position at a time</div>
+                    <div class="sp-strat-value">1</div>
+                    <div class="sp-strat-sub">Sequential, quality over quantity</div>
                     <div class="sp-strat-desc">A new signal only opens after the previous one has closed.</div>
                 </div>
                 <div class="sp-strat-col">
                     <div class="sp-strat-eyebrow"><span class="sp-strat-index">02</span><span class="sp-strat-tick"></span>Contract duration</div>
                     <div class="sp-strat-value is-long">Friday Close</div>
-                    <div class="sp-strat-sub">Force-close Thu 3:45 PM ET</div>
+                    <div class="sp-strat-sub">Force-close Thu 3:30 PM ET</div>
                     <div class="sp-strat-desc">Short-dated weeklies sized to TSLA's elevated implied-volatility regime.</div>
                 </div>
                 <div class="sp-strat-col">
@@ -113,12 +113,32 @@
                     <div class="sp-strat-desc">TSLA's intraday range supports clean reversal setups</div>
                 </div>
                 <div class="sp-strat-col">
-                    <div class="sp-strat-eyebrow"><span class="sp-strat-index">04</span><span class="sp-strat-tick"></span>Profit potential</div>
-                    <div class="sp-strat-value is-long">Extremely High</div>
-                    <div class="sp-strat-sub">Wide premium swings</div>
-                    <div class="sp-strat-desc">TSLA premium expansion is among the largest in the channel set — high R-multiple ceiling per trade.</div>
+                    <div class="sp-strat-eyebrow"><span class="sp-strat-index">04</span><span class="sp-strat-tick"></span>Fixed exits</div>
+                    <div class="sp-strat-value is-long">TP1 / TP2 / TP3</div>
+                    <div class="sp-strat-sub">Targets at 1.0, 1.8, 3.0 move units</div>
+                    <div class="sp-strat-desc">Stop 0.8 move units below entry. A target within $0.50 counts as hit.</div>
                 </div>
             </div>
+        </section>
+
+
+        <!-- ── Live track record ── -->
+        <section class="sp-record sp-reveal" data-verdict-symbol="TSLA">
+            <div class="sp-section-header">
+                <span class="sp-section-label">Live track record</span>
+                <h2>TSLA signals, measured.</h2>
+            </div>
+            <p class="sp-record-note">Resolved live trades, <span data-verdict-field="window">Mar 24 to Nov 18, 2026</span>. Rates as of <span data-verdict-field="generated_at_et">Nov 30, 2026 06:30 ET</span>.</p>
+            <div class="sp-record-grid">
+                <div class="sp-record-cell"><label>Resolved trades</label><strong data-verdict-field="n">71</strong></div>
+                <div class="sp-record-cell"><label>TP1 hit rate</label><strong data-verdict-field="tp1_rate">42.3%</strong></div>
+                <div class="sp-record-cell"><label>TP2 hit rate</label><strong data-verdict-field="tp2_rate">33.8%</strong></div>
+                <div class="sp-record-cell"><label>TP3 hit rate</label><strong data-verdict-field="tp3_rate">26.8%</strong></div>
+                <div class="sp-record-cell"><label>Stop outs</label><strong data-verdict-field="stop_rate">32.4%</strong></div>
+                <div class="sp-record-cell"><label>Last 20 trades</label><strong><span data-verdict-field="last20_wins">7</span> wins</strong></div>
+                <div class="sp-record-cell"><label>Status</label><strong data-verdict-field="verdict">WATCH</strong></div>
+            </div>
+            <p class="sp-record-foot">The engine breakeven line is about 44% TP1. TSLA sits below it. No dollar profit factor is shown: the trade log records no option exit premium, so none can be computed honestly.</p>
         </section>
 
         <!-- ── Why TSLA ── -->
@@ -191,8 +211,6 @@
                 </div>
                 <ul class="sp-feature-list">
                     <li><div class="sp-fi-icon"><img class="bcs-icon" src="/assets/icons/fire.svg" width="24" height="24" alt="" aria-hidden="true"></div><div><h4>Volatility Optimized</h4><p>Signals are calibrated for TSLA's extreme price swings -  wider stops, smaller sizing, bigger targets.</p></div></li>
-                    <li><div class="sp-fi-icon"><img class="bcs-icon" src="/assets/icons/advisor.svg" width="24" height="24" alt="" aria-hidden="true"></div><div><h4>Elon Musk Monitor</h4><p>News and social activity tracked so you're positioned before big catalyst moves hit the tape.</p></div></li>
-                    <li><div class="sp-fi-icon"><img class="bcs-icon" src="/assets/icons/truck.svg" width="24" height="24" alt="" aria-hidden="true"></div><div><h4>Production Alerts</h4><p>Delivery and production report windows flagged in advance for high-probability setups.</p></div></li>
                     <li><div class="sp-fi-icon"><img class="bcs-icon" src="/assets/icons/crosshairs.svg" width="24" height="24" alt="" aria-hidden="true"></div><div><h4>Breakout Precision</h4><p>We only signal confirmed breakouts with volume confirmation -  no false starts or chasing moves.</p></div></li>
                 </ul>
             </div>
@@ -235,6 +253,52 @@
             </div>
         </section>
 
+
+        <!-- ── Strategies ── -->
+        <section class="sp-setups sp-reveal">
+            <div class="sp-section-header">
+                <span class="sp-section-label">Strategies</span>
+                <h2>Four setups, fixed rules.</h2>
+            </div>
+            <p class="sp-setups-intro">Tesla moves fast in both directions. The engine trades four setups on Tesla. Each one has fixed trigger rules and fixed exits. No setup fires on gut feel.</p>
+            <div class="sp-setup">
+                <h3>1. Reversal bounce</h3>
+                <p>Tesla washes out below its lower band, then closes back above it with momentum turning up. The engine buys the turn, not the falling knife.</p>
+                <dl>
+                    <div><dt>When it triggers</dt><dd>All three hard rules must hold. The low of this bar or the last bar dipped below the lower band. Price closed back above the lower band. A previous bar exists. Then at least 3 of 5 soft checks must hold. MFI is rising. RSI is rising. Price closed above the prior close. Price closed above VWAP. Close location is 0.55 or higher.</dd></div>
+                    <div><dt>Contract</dt><dd>This Friday expiry. In the money call, strike 1 to 5 dollars below price. Entries Monday to Wednesday only. Position force closes Thursday at 3:30 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Stop 0.8 move units below entry. Targets at 1.0, 1.8, and 3.0 move units above entry. A washout that keeps sliding hits the stop. The stop needs 3 bars to confirm before any target is hit, 5 bars after.</dd></div>
+                </dl>
+            </div>
+            <div class="sp-setup">
+                <h3>2. Breakout</h3>
+                <p>Tesla breaks higher with the trend and holds above VWAP. The engine buys momentum that is already moving, not a breakout it hopes will happen.</p>
+                <dl>
+                    <div><dt>When it triggers</dt><dd>All five hard rules must hold. The weekly trend is bullish on the daily and 4 hour charts. A previous bar exists. Price is above VWAP. Price closed above its open with a close location of 0.52 or higher. Price is not exhausted at the top. Then at least 3 of 5 soft checks must hold. MFI above 50. RSI above 53. ATR above the prior bar ATR. ATR above 1.03 times its mean. Not overextended, meaning MFI below 78 or RSI below 74.</dd></div>
+                    <div><dt>Contract</dt><dd>This Friday expiry. In the money call, strike 1 to 5 dollars below price. Entries Monday to Wednesday only. Position force closes Thursday at 3:30 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Stop 0.8 move units below entry. Targets at 1.0, 1.8, and 3.0 move units above entry. A breakout that fails back below VWAP hits the stop. The stop needs 3 bars to confirm before any target is hit, 5 bars after.</dd></div>
+                </dl>
+            </div>
+            <div class="sp-setup">
+                <h3>3. Gap and go</h3>
+                <p>Tesla gaps up at the open and keeps going. This is not a separate engine setup. It is the breakout setup applied to a gap open. The same trigger rules decide it.</p>
+                <dl>
+                    <div><dt>When it triggers</dt><dd>Price opens above the prior close, holds above VWAP, and meets the breakout rules above: weekly trend bullish, close location 0.52 or higher, MFI above 50, RSI above 53, ATR expanding, at least 3 of 5 soft checks. A gap that fades back below VWAP in the first bars does not fire.</dd></div>
+                    <div><dt>Contract</dt><dd>This Friday expiry. In the money call, strike 1 to 5 dollars below price. Entries Monday to Wednesday only. Position force closes Thursday at 3:30 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Stop 0.8 move units below entry. Targets at 1.0, 1.8, and 3.0 move units above entry. Gaps fill. A gap that reverses hits the stop like any failed breakout.</dd></div>
+                </dl>
+            </div>
+            <div class="sp-setup">
+                <h3>4. Earnings and delivery plays</h3>
+                <p>Tesla reports earnings and delivery numbers on a set calendar. The engine has no special setup for these days. The same four setups decide every entry, earnings day or not.</p>
+                <dl>
+                    <div><dt>When it triggers</dt><dd>Identical to the breakout and reversal rules above. No trigger changes around an event. No entry is skipped because earnings are near. No entry is forced because a report is due.</dd></div>
+                    <div><dt>Contract</dt><dd>This Friday expiry. In the money call or put, strike 1 to 5 dollars in the money. Entries Monday to Wednesday only. Position force closes Thursday at 3:30 PM ET.</dd></div>
+                    <div><dt>Risk</dt><dd>Stop 0.8 move units from entry. Targets at 1.0, 1.8, and 3.0 move units. Earnings and delivery reports move Tesla overnight. A position held into a report can gap past its stop. The engine does not avoid that risk. It prices it with the same fixed exits.</dd></div>
+                </dl>
+            </div>
+        </section>
+
         <!-- ── Tools ── -->
         <section class="sp-tools sp-reveal">
             <div class="sp-section-header">
@@ -247,6 +311,22 @@
             </div>
         </section>
 
+
+        <!-- ── FAQ ── -->
+        <section class="sp-faq sp-reveal">
+            <div class="sp-section-header">
+                <span class="sp-section-label">Questions</span>
+                <h2>TSLA signals, answered.</h2>
+            </div>
+            <div class="sp-faq-list">
+                <details><summary>What is the best Tesla options strategy?</summary><p>There is no single best strategy. The engine trades four setups on Tesla: reversal bounce, breakout, gap and go, and the same setups around earnings and deliveries. Each one has fixed trigger rules. Reversal bounce buys a washout below the lower band that closes back above it. Breakout buys momentum above VWAP with the weekly trend behind it. Gap and go is the breakout setup on a gap open. No setup is picked by feel.</p></details>
+                <details><summary>How do Tesla options signals work?</summary><p>The engine scans Tesla every 10 minutes during market hours. A signal fires only when every hard rule holds and at least 3 of 5 soft checks hold. The alert names the direction, the strike, the Friday expiry, and the three targets plus the stop. One position at a time. A new signal opens only after the last one closes.</p></details>
+                <details><summary>What expiry do Tesla options signals use?</summary><p>This Friday expiry. Entries open Monday to Wednesday only. Positions force close Thursday at 3:30 PM ET. The contract is in the money, strike 1 to 5 dollars below price for calls and above price for puts.</p></details>
+                <details><summary>What is the win rate on Tesla options signals?</summary><p>42.3 percent of resolved live trades hit TP1. That is 30 of 71 trades, Mar 24 to Nov 18, 2026. The engine breakeven line is about 44 percent. Tesla sits below it. The status is WATCH. The last 20 trades hold 7 wins.</p></details>
+            </div>
+        </section>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best Tesla options strategy?","acceptedAnswer":{"@type":"Answer","text":"There is no single best strategy. The engine trades four setups on Tesla: reversal bounce, breakout, gap and go, and the same setups around earnings and deliveries. Each one has fixed trigger rules."}},{"@type":"Question","name":"How do Tesla options signals work?","acceptedAnswer":{"@type":"Answer","text":"The engine scans Tesla every 10 minutes during market hours. A signal fires only when every hard rule holds and at least 3 of 5 soft checks hold. The alert names the direction, the strike, the Friday expiry, and the three targets plus the stop. One position at a time."}},{"@type":"Question","name":"What expiry do Tesla options signals use?","acceptedAnswer":{"@type":"Answer","text":"This Friday expiry. Entries open Monday to Wednesday only. Positions force close Thursday at 3:30 PM ET. The contract is in the money, strike 1 to 5 dollars below price for calls and above price for puts."}},{"@type":"Question","name":"What is the win rate on Tesla options signals?","acceptedAnswer":{"@type":"Answer","text":"42.3 percent of resolved live trades hit TP1. That is 30 of 71 trades, Mar 24 to Nov 18, 2026. The engine breakeven line is about 44 percent. Tesla sits below it. The status is WATCH."}}]}</script>
+
         <!-- ── CTA ── -->
 
     </main>
@@ -256,6 +336,7 @@
     <script type="module">
         /* Signal pages are publicly viewable -  guide pages handle their own auth */
     </script>
+    <script src="/assets/js/signal-page-verdicts.js"></script>
     <script src="/assets/js/signal-page-reveal.js"></script>
 </body>
 </html>
