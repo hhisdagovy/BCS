@@ -3044,3 +3044,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, performance-numbers-must-be-fenced, remove-dashboard-copy-at-source, verify-in-a-real-browser, inspect-data-before-querying.
 - What I did: Read the page first; the card existed in both marquee sets (Set 1 and the aria-hidden Set 2 loop duplicate) and removed both. Added the card title and the tweet sentence to the UNGROUNDED list so the claim cannot return. Regenerated the trailing-slash mirror. Full glob 273/275 (only the 2 known baselines); browser-verified 14/14 at 390px and 1440px with a temporary check script (deleted after).
 - What cost the points: Nothing. The pkill self-kill lesson from the last grade was applied: the local server was killed by PID.
+### 2026-11-30 · Remove Moomoo vendor name from P&L labels
+- Task: Remove any mention of Moomoo ("Moomoo stored quote", "Live Moomoo quote") from member-facing P&L labels.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, performance-numbers-must-be-fenced, proof-surfaces-fail-empty-not-fake, verify-in-a-real-browser, remove-dashboard-copy-at-source, inspect-data-before-querying.
+- What I did: Grepped first; only backend-signals.js and signal-detail.js carried the strings. Renamed the labels to "Live quote" / "Stored quote", kept the moomoo_live / moomoo_store data enum untouched, bumped the bust chain to ?v=20261130-no-moomoo, added a regression test forbidding the vendor display strings, ran the full glob (274/276, only the 2 known baselines), and browser-verified 16/16 at 390px and 1440px with a stubbed-feed harness (deleted after).
+- What cost the points: Killed my own shell with a pkill -f pattern that matched my own command line during harness cleanup, the exact trap already banked in my notes. Fix: kill local servers by PID, never by a pattern in the same command.
