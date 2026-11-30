@@ -23,6 +23,28 @@ const briefDir = path.join(home, 'workspace/goals/make-money-through-bcs-or-othe
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = path.join(root, 'assets/data/daily-predictions.json');
 
+// --thesis-only: write today's date + thesis with an empty predictions
+// list. Runs right after the morning brief lands (~8:55 AM), before the
+// 10 AM Sov calls exist. The overview panel only renders the thesis, so
+// it updates in real time; the channel cards show no AI scores until the
+// 10 AM run fills the predictions in. Never carries yesterday's calls.
+if (process.argv.includes('--thesis-only')) {
+    const mornings = fs.readdirSync(briefDir)
+        .filter(function (f) { return /-morning\.json$/.test(f); })
+        .sort();
+    if (!mornings.length) throw new Error('no morning brief payload found');
+    const latest = mornings[mornings.length - 1];
+    const date = latest.slice(0, 10);
+    const brief = JSON.parse(fs.readFileSync(path.join(briefDir, latest), 'utf8'));
+    const thesis = brief.market_thesis.call;
+    if (!thesis || typeof thesis !== 'string') throw new Error('no market_thesis.call for ' + date);
+    var out = { date: date, thesis: thesis, predictions: [] };
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n');
+    console.log('wrote ' + outPath + ': date=' + date + ' thesis=' + thesis.length + ' chars predictions=0 (thesis-only, calls land at 10 AM)');
+    process.exit(0);
+}
+
 const pred = JSON.parse(fs.readFileSync(predPath, 'utf8'));
 const calls = pred.calls;
 const date = calls.date;
