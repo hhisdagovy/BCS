@@ -1229,3 +1229,5 @@
 {"from": "sg-real-pnl-display-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
 {"from": "sg-signal-pages-high-level-20261130", "rel": "refines", "to": "sg-tsla-spy-signal-pages-verdicts-20261130"}
 {"from": "sg-signal-pages-high-level-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
+{"from": "sg-remove-tsla-tweet-card-20261130", "rel": "refines", "to": "sg-signal-pages-high-level-20261130"}
+{"from": "sg-remove-tsla-tweet-card-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
