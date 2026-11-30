@@ -23,10 +23,16 @@ const FED_FALLBACK = { range: '3.50–3.75%', since: '2026-06-17' };
 
 // BLS series → card IDs + rollup weights.
 // Core CPI ×3 (what the Fed targets), Headline ×2, PPI ×1 (leading, noisy).
+// Mini-graph target lines (Hamza 2026-11-30, Dots + Target). CPI and Core CPI
+// measure against the Fed's 2% target. PPI has no target, so its line is
+// the 12-month average of its own history, labelled as such. The Fed rate
+// measures against the FOMC longer-run neutral rate (~3%).
+const MINI_GRAPH_TARGETS = { cpi: 2, core: 2, ppi: 'avg', fed: 3 };
+
 const SERIES = [
-  { id: 'CUUR0000SA0',    valueId: 'econ-cpi-value',  dateId: 'econ-cpi-date',  trendId: 'econ-cpi-trend',  interpId: 'econ-cpi-interp',  weight: 2 },
-  { id: 'CUUR0000SA0L1E', valueId: 'econ-core-value', dateId: 'econ-core-date', trendId: 'econ-core-trend', interpId: 'econ-core-interp', weight: 3 },
-  { id: 'WPSFD4',         valueId: 'econ-ppi-value',  dateId: 'econ-ppi-date',  trendId: 'econ-ppi-trend',  interpId: 'econ-ppi-interp',  weight: 1 },
+  { id: 'CUUR0000SA0',    key: 'cpi',  valueId: 'econ-cpi-value',  dateId: 'econ-cpi-date',  trendId: 'econ-cpi-trend',  interpId: 'econ-cpi-interp',  graphId: 'econ-cpi-graph',  weight: 2 },
+  { id: 'CUUR0000SA0L1E', key: 'core', valueId: 'econ-core-value', dateId: 'econ-core-date', trendId: 'econ-core-trend', interpId: 'econ-core-interp', graphId: 'econ-core-graph', weight: 3 },
+  { id: 'WPSFD4',         key: 'ppi',  valueId: 'econ-ppi-value',  dateId: 'econ-ppi-date',  trendId: 'econ-ppi-trend',  interpId: 'econ-ppi-interp',  graphId: 'econ-ppi-graph',  weight: 1 },
 ];
 
 // FRED release IDs for the economic calendar.
@@ -111,7 +117,7 @@ async function fetchFedRate() {
     if (!res.ok) return null;
     const json = await res.json();
     if (json.error) return null;
-    return { range: json.range, since: json.since };
+    return { range: json.range, since: json.since, history: json.history };
   } catch { return null; }
 }
 
@@ -220,6 +226,54 @@ function isComplete(data) {
   return SERIES.every(s => data[s.id]);
 }
 
+
+/* ── Mini graph: dots + target line (Hamza 2026-11-30, mockup #4) ───────
+   history: [{label, yoy}, ...] oldest-first (up to 12 prints).
+   target: a number (draw a dashed line there), or 'avg' (dashed line at
+   the history mean, labelled as the 12-month average), or null (no line).
+   Returns an SVG string. Pure: no DOM access, so node tests can import it.
+   Dots are r 2.6, the latest dot is gold and r 3.6. Each dot carries a
+   <title> with its month and value (native hover/tap tooltip). The target
+   label is drawn at a readable size, not the mockup's 8px. */
+export function miniGraphSvg(history, target, label) {
+  const W = 260, H = 52, PL = 4, PR = 4, PT = 6, PB = 6;
+  const pts = (history || []).filter(p => typeof p.yoy === 'number' && Number.isFinite(p.yoy));
+  if (pts.length < 2) return '';
+  const vals = pts.map(p => p.yoy);
+  let tVal = null, tLabel = '';
+  if (typeof target === 'number') { tVal = target; tLabel = label || (target + '%'); }
+  else if (target === 'avg') { tVal = vals.reduce((a, b) => a + b, 0) / vals.length; tLabel = '12m avg'; }
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (tVal !== null) { lo = Math.min(lo, tVal); hi = Math.max(hi, tVal); }
+  if (hi - lo < 0.5) { hi += 0.25; lo -= 0.25; }
+  const pad = (hi - lo) * 0.12;
+  lo -= pad; hi += pad;
+  const x = i => PL + (i * (W - PL - PR)) / (pts.length - 1);
+  const y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.yoy).toFixed(1)).join(' ');
+  const dots = pts.map((p, i) => {
+    const last = i === pts.length - 1;
+    const r = last ? 3.6 : 2.6;
+    const fill = last ? '#c9b037' : 'rgba(255,255,255,0.55)';
+    return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.yoy).toFixed(1) + '" r="' + r + '" fill="' + fill + '"><title>' + p.label + ': ' + p.yoy + '%</title></circle>';
+  }).join('');
+  let targetSvg = '';
+  if (tVal !== null) {
+    const ty = y(tVal).toFixed(1);
+    targetSvg = '<line x1="' + PL + '" y1="' + ty + '" x2="' + (W - PR) + '" y2="' + ty + '" stroke="rgba(201,176,55,0.55)" stroke-width="1" stroke-dasharray="4 3" />'
+      + '<text x="' + (W - PR) + '" y="' + (parseFloat(ty) - 4).toFixed(1) + '" text-anchor="end" font-size="9" fill="rgba(201,176,55,0.85)">' + tLabel + '</text>';
+  }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="none" role="img" aria-label="12-month history">'
+    + targetSvg
+    + '<path d="' + line + '" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />'
+    + dots + '</svg>';
+}
+
+function renderMiniGraph(el, history, target, label) {
+  if (!el) return;
+  el.innerHTML = miniGraphSvg(history, target, label);
+}
+
 function renderAll(data, fromCache, config) {
   const signals = [];
 
@@ -239,6 +293,7 @@ function renderAll(data, fromCache, config) {
 
     if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = d.yoy + '%'; }
     if (dateEl)  dateEl.textContent = d.date;
+    renderMiniGraph(document.getElementById(s.graphId), d.history, MINI_GRAPH_TARGETS[s.key], s.key === 'ppi' ? '12m avg' : '2% target');
 
     const c = classifyInflation(d.yoy, d.delta);
     signals.push({ score: c.score, weight: s.weight });
@@ -286,6 +341,7 @@ function renderFed(fed) {
     : fed.range;
   if (valEl)  { valEl.classList.remove('loading'); valEl.textContent = displayRate; }
   if (dateEl) dateEl.textContent = 'Current midpoint';
+  renderMiniGraph(document.getElementById('econ-fed-graph'), fed.history, MINI_GRAPH_TARGETS.fed, 'neutral');
 
   const ctxEl = document.getElementById('econ-fed-interp');
   const ctx   = fedContext(fed.range);

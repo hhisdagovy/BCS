@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-27",
+  "thesis": "The S&P closes green Friday, holding most of the futures gain through the short session, as the China chip rally carries Wednesday's late reversal.",
+  "thesis_grade": "Confirmed. The S&P closed green and held most of the futures gain.",
+  "thesis_verdict": "Confirmed",
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.29% below its average for today (722.75) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is up, so the call is bullish. The stock is trading just below its average price today (357.33), by only 0.18%, which is close enough to count as holding the average. The signals point in different directions, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is up and the price is trading above its average for today, which confirms the morning brief's bullish call. The setup is clean, with the price holding above the average. Confidence is 5 out of 10, the highest the system allows right now."
+    },
+    {
+      "symbol": "META",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.37% below its average for today (625.77) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is up, so the call is bullish. The stock is trading just below its average price today (391.3), by only 0.03%, which is close enough to count as holding the average. The signals point in different directions, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The stock sold off hard and is due for a bounce, though bounces after a selloff have a weak track record here. The price is below its average for today and the opening gain is fading, which argues against the morning brief. But the selling is extreme (money flow at 7.1, deep in oversold territory), which is what a bounce needs, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is up, so the call is bullish. The stock is trading just below its average price today (198.87), by only 0.19%, which is close enough to count as holding the average. The signals point in different directions, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.92% below its average for today (349.05) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.21% below its average for today (90.17) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 1.41% below its average for today (274.74) and giving back the opening gain. The call goes against the brief, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.71% below its average for today (130.44) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The stock sold off hard and is due for a bounce, though bounces after a selloff have a weak track record here. The price is below its average for today and the opening gain is fading, which argues against the morning brief. But the selling is extreme (money flow at 9.3, deep in oversold territory), which is what a bounce needs, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.36% below its average for today (60.66) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 1.82% below its average for today (409.82) and giving back the opening gain. The call goes against the brief, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.44% below its average for today (640.96) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is up and the price is trading above its average for today, which confirms the morning brief's bullish call. The setup is clean, with the price holding above the average. Confidence is 5 out of 10, the highest the system allows right now."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.22% below its average for today (167.9) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 0.86% below its average for today (106.27) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is up and the price is trading above its average for today, which confirms the morning brief's bullish call. The setup is clean, with the price holding above the average. Confidence is 5 out of 10, the highest the system allows right now."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The morning brief expected an up day, but the price is trading 1.15% below its average for today (105.83) and giving back the opening gain. The stock is still up from Wednesday's close, so the signals point in different directions, and confidence is 4 out of 10."
+    }
+  ]
+}

@@ -1218,3 +1218,4 @@
 {"from":"claim-visible-only-after-deploy","to":"validate-think-bank-sources-before-ci","rel":"depends-on","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
 {"from":"claim-visible-only-after-deploy","to":"validate-think-bank-sources-before-ci","rel":"depends-on","active":false,"updated":"2026-11-29","reason":"Use a defined relation label."}
 {"from":"claim-visible-only-after-deploy","to":"validate-think-bank-sources-before-ci","rel":"supports","source":"codex-self-grade","created":"2026-11-29","updated":"2026-11-29"}
+{"from": "sg-econ-mini-graph-dots-target-20261130", "rel": "example-of", "to": "verify-in-a-real-browser"}
