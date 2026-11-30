@@ -37,6 +37,8 @@ const slice = (html) => html.slice(html.indexOf('<section class="sp-setups'), ht
 
 const UNGROUNDED = [
     'Elon Musk Monitor',
+    'Elon Musk Catalyst',
+    'predictable breakout setups our signals capture',
     'Production Alerts',
     'Extremely High',
     'Force-close Thu 3:45 PM ET',
