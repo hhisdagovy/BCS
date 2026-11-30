@@ -95,11 +95,26 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261130-real-pnl'), 'backend-signals bust');
-    assert.ok(LOADER.includes('signal-detail.js?v=20261130-real-pnl'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-real-pnl'), 'loader bust in dashboard');
-    assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-real-pnl'), 'signal-detail bust in history');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261130-no-moomoo'), 'backend-signals bust');
+    assert.ok(LOADER.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in loader');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-no-moomoo'), 'loader bust in dashboard');
+    assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
+});
+
+/* ── No vendor name in member-facing copy (Hamza 2026-11-30): the P&L
+ * source label reads "Live quote" / "Stored quote", never "Moomoo".
+ * The data enum values (moomoo_live / moomoo_store, lowercase with
+ * underscores) are untouched; only the capitalized display strings
+ * are forbidden here. ── */
+
+test('no Moomoo display string in the P&L renderers', () => {
+    for (const bad of ['Moomoo live', 'Moomoo stored', 'Live Moomoo', 'Moomoo stored quote']) {
+        assert.ok(!BACKEND_SIGNALS.includes(bad), `backend-signals.js still says "${bad}"`);
+        assert.ok(!DETAIL.includes(bad), `signal-detail.js still says "${bad}"`);
+    }
+    assert.ok(BACKEND_SIGNALS.includes("'Live quote'"), 'card block lost its Live quote label');
+    assert.ok(BACKEND_SIGNALS.includes("'Stored quote'"), 'card block lost its Stored quote label');
 });
 
 /* ── Detail panel: execute the real buildSignalDetailHtml ── */
@@ -140,7 +155,7 @@ test('detail panel shows Realized P&L with premiums for a closed trade with data
     const html = build(CLOSED_WITH_PNL, null, { playBreakdownFirst: true });
     assert.ok(html.includes('Realized P&L'), 'no Realized P&L row');
     assert.ok(html.includes('+$210.00'), 'wrong dollar amount: expected +$210.00 for (11.25 - 9.15) * 100');
-    assert.ok(html.includes('Moomoo live'), 'no source label');
+    assert.ok(html.includes('Live quote'), 'no source label');
     assert.ok(html.includes('per contract'), 'no per-contract qualifier');
     assert.ok(html.includes('$9.15'), 'no real entry premium');
     assert.ok(html.includes('$11.25'), 'no real exit premium');

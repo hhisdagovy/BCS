@@ -637,8 +637,8 @@
         // Same minus sign (U+2212) as the dashboard journal P&L and the
         // history KPI, so a loss reads the same on every surface.
         var signed = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
-        var source = s.premium_source === 'moomoo_live' ? 'Live Moomoo quote'
-            : s.premium_source === 'moomoo_store' ? 'Moomoo stored quote'
+        var source = s.premium_source === 'moomoo_live' ? 'Live quote'
+            : s.premium_source === 'moomoo_store' ? 'Stored quote'
             : 'Recorded premium';
         return '<div class="sig-live-block">' +
             '<div class="sig-live-head">' +
