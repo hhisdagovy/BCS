@@ -627,7 +627,9 @@
      * contract, straight from the row. realized_pnl exists only when both
      * premium legs are real (engine PR #131), so a number here is always
      * a real number; a modeled trade carries null and gets no block.
-     * Static at build time, no quote tick involved. */
+     * Layout (Hamza 2026-11-30): the exit premium sits on the left of
+     * the value row and the P&L sits on the right; the source rides
+     * small in the head. Static at build time, no quote tick involved. */
     function buildRealizedPnlBlock(s) {
         if (!signalIsClosed(s)) return '';
         var pnl = s.realized_pnl;
@@ -640,16 +642,21 @@
         var source = s.premium_source === 'moomoo_live' ? 'Live quote'
             : s.premium_source === 'moomoo_store' ? 'Stored quote'
             : 'Recorded premium';
-        return '<div class="sig-live-block">' +
+        // The exit premium is real whenever realized_pnl is (engine
+        // invariant), but guard anyway: without it the value still
+        // sits right via margin-left auto.
+        var exit = s.exit_premium_real;
+        var exitHtml = (exit != null && exit !== '' && !isNaN(Number(exit)))
+            ? '<span class="sig-live-exit">Exit $' + Number(exit).toFixed(2) + '</span>'
+            : '';
+        return '<div class="sig-live-block sig-realized">' +
             '<div class="sig-live-head">' +
                 '<span class="sig-live-label">Realized P&amp;L</span>' +
+                '<span class="sig-live-source">' + escapeHtml(source) + '</span>' +
             '</div>' +
             '<div class="sig-live-main">' +
+                exitHtml +
                 '<span class="sig-live-value" style="color:' + color + '">' + signed + '</span>' +
-            '</div>' +
-            '<div class="sig-live-total-wrap">' +
-                '<span class="sig-live-total-label">per contract</span>' +
-                '<span class="sig-live-total">' + escapeHtml(source) + '</span>' +
             '</div>' +
         '</div>';
     }

@@ -3050,3 +3050,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, performance-numbers-must-be-fenced, proof-surfaces-fail-empty-not-fake, verify-in-a-real-browser, remove-dashboard-copy-at-source, inspect-data-before-querying.
 - What I did: Grepped first; only backend-signals.js and signal-detail.js carried the strings. Renamed the labels to "Live quote" / "Stored quote", kept the moomoo_live / moomoo_store data enum untouched, bumped the bust chain to ?v=20261130-no-moomoo, added a regression test forbidding the vendor display strings, ran the full glob (274/276, only the 2 known baselines), and browser-verified 16/16 at 390px and 1440px with a stubbed-feed harness (deleted after).
 - What cost the points: Killed my own shell with a pkill -f pattern that matched my own command line during harness cleanup, the exact trap already banked in my notes. Fix: kill local servers by PID, never by a pattern in the same command.
+
+### 2026-11-30 · Put the exit premium left and the P&L right in the realized block
+- Task: Replace "per contract" with the exit premium in the Realized P&L card block and put the P&L on the right side, not the left.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, verify-in-a-real-browser, remove-dashboard-copy-at-source, inspect-data-before-querying.
+- What I did: Read the block and its CSS first; the P&L sat left in .sig-live-main and "per contract" plus the source stacked absolute top-right. Rebuilt the block: exit premium left ("Exit $9.60"), P&L right (margin-left auto), source small in the head. Scoped .sig-realized CSS so the live return block is untouched. Bumped the bust chain to ?v=20261130-pnl-right. Full glob 275/277 (only the 2 known baselines); browser-verified 19/19 positional checks at 390px and 1440px with a temporary harness (deleted after).
+- What cost the points: The first "no per contract" test assertion was file-wide and tripped on the live-return explain text, which legitimately says "per contract". Fix: scope the assertion to the block function from the start.

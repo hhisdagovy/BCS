@@ -32,6 +32,7 @@ const HISTORY_APP = read('assets/js/pages/signal-history-app.js');
 const DETAIL = read('assets/js/signal-detail.js');
 const HISTORY_HTML = read('signal-history.html');
 const DASHBOARD_HTML = read('dashboard.html');
+const DASHBOARD_CSS = read('assets/css/pages/dashboard.css');
 const LOADER = read('assets/js/lazy-widget-loader.js');
 const BACKEND_SIGNALS_PY = read('backend/routes/signals.py');
 
@@ -73,7 +74,16 @@ test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
     assert.ok(BACKEND_SIGNALS.includes("if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';"),
         'block must render nothing without a recorded P&L');
     assert.ok(BACKEND_SIGNALS.includes('Realized P&amp;L'), 'block label missing');
-    assert.ok(BACKEND_SIGNALS.includes('per contract'), 'block must say per contract');
+    assert.ok(BACKEND_SIGNALS.includes('sig-realized'), 'block missing its layout class');
+    assert.ok(BACKEND_SIGNALS.includes('Exit $'), 'block must show the exit premium');
+    // Scoped to the block function: 'per contract' still lives in the
+    // live-return explain text elsewhere in this file, which is fine.
+    const blockFn = BACKEND_SIGNALS.slice(BACKEND_SIGNALS.indexOf('function buildRealizedPnlBlock(s)'));
+    const blockBody = blockFn.slice(0, blockFn.indexOf('\n    }\n') + 6);
+    assert.ok(!blockBody.includes('per contract'), 'card block still says per contract');
+    assert.ok(!blockBody.includes('sig-live-total-wrap'), 'card block still renders the old footer');
+    assert.ok(BACKEND_SIGNALS.includes('sig-live-source'), 'source must ride in the head');
+    assert.ok(BACKEND_SIGNALS.includes('sig-live-exit'), 'exit premium needs its own span');
     assert.ok(BACKEND_SIGNALS.includes("(n >= 0 ? '+' : '−')"), 'loss must use the U+2212 minus like the other P&L surfaces');
 });
 
@@ -95,11 +105,23 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261130-no-moomoo'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261130-pnl-right'), 'backend-signals bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-no-moomoo'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-pnl-right'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-pnl-right'), 'dashboard CSS bust');
     assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-no-moomoo'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
+});
+
+/* ── Realized block layout: exit premium left, P&L right ── */
+
+test('realized block puts the exit premium left and the P&L right', () => {
+    assert.ok(DASHBOARD_CSS.includes('.sig-live-block.sig-realized .sig-live-main'), 'no realized main-row rule');
+    assert.ok(DASHBOARD_CSS.includes('justify-content: space-between'), 'main row must spread exit and P&L apart');
+    assert.ok(DASHBOARD_CSS.includes('.sig-live-block.sig-realized .sig-live-value'), 'no realized value rule');
+    assert.ok(DASHBOARD_CSS.includes('margin-left: auto'), 'P&L value must sit right');
+    assert.ok(DASHBOARD_CSS.includes('.sig-live-source'), 'no source style');
+    assert.ok(DASHBOARD_CSS.includes('.sig-live-exit'), 'no exit premium style');
 });
 
 /* ── No vendor name in member-facing copy (Hamza 2026-11-30): the P&L
