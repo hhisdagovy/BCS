@@ -497,7 +497,7 @@ function bindStaticControls() {
     $('#v2-telegram-link')?.addEventListener('click', () => connectTelegram());
     $('#v2-profile-save')?.addEventListener('click', () => saveProfile());
     $('#v2-password-save')?.addEventListener('click', () => savePassword());
-    $('#v2-logout-btn')?.addEventListener('click', () => performSupabaseLogout('login.html'));
+    $('#v2-logout-btn')?.addEventListener('click', () => performSupabaseLogout('index.html'));
 }
 
 function hydrateChecklist() {

@@ -840,7 +840,7 @@ function buildNav(navType, base, opts) {
 
     if (typeof window.logout === 'undefined') {
         window.logout = function () {
-            var loginPath = base + 'login.html';
+            var loginPath = base + 'index.html';
             import('/assets/js/supabase-auth-check.js').then(function (m) {
                 if (m && typeof m.performSupabaseLogout === 'function') {
                     return m.performSupabaseLogout(loginPath);

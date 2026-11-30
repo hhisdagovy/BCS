@@ -789,7 +789,7 @@
         }
 
         window.logout = async function () {
-            await performSupabaseLogout('login.html');
+            await performSupabaseLogout('index.html');
         };
 
         window.addEventListener('pageshow', async (e) => {
