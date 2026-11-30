@@ -1,9 +1,11 @@
 """Signal ingest, history, and Telegram webhook routes."""
 
+import json
 import os
 import re
 import uuid
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from flask import jsonify, request
 
@@ -12,6 +14,18 @@ from routes.auth import admin_required
 from engine_weather import build_weather_report
 
 app = state.app
+
+# The Moomoo collector sweeps all 20 symbols every 5 minutes and writes
+# one JSONL file per symbol. The Flask process runs as opc and the store
+# lives under /root, so the service account needs read+execute on that
+# path at deploy time (see the PR body for the exact commands). The dir
+# is overridable for tests.
+QUOTE_STORE_DIR = os.environ.get(
+    'QUOTE_STORE_DIR',
+    '/root/variant-tools/screeners/market_data/quote_store',
+)
+QUOTE_SYMBOL_RE = re.compile(r'^[A-Z]{1,5}$')
+QUOTE_EXPIRY_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 
 UUID_RE = re.compile(
@@ -635,6 +649,113 @@ def get_engine_weather():
     except (OSError, ValueError):
         app.logger.exception('[BCS] Engine weather unavailable')
         return jsonify({'error': 'Engine results unavailable'}), 503
+
+
+def _quote_mid(row):
+    """The quote's mark: bid/ask midpoint, falling back to last."""
+    try:
+        bid = float(row.get('bid'))
+        ask = float(row.get('ask'))
+        return (bid + ask) / 2.0
+    except (TypeError, ValueError):
+        pass
+    try:
+        last = row.get('last')
+        return float(last) if last is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _read_latest_quote(symbol, strike, expiry, direction):
+    """Latest stored sweep row for one contract, or None.
+
+    The store is one JSONL file per symbol, newest last; scanning from
+    the end makes the first match the latest sweep. The stored
+    implied_volatility is a PERCENT (50.579 means 50.579%); sigma is
+    the decimal the Black-Scholes pricer needs. A missing or unreadable
+    file is a plain no-quote, never an error: the site models the value
+    instead.
+    """
+    path = os.path.join(QUOTE_STORE_DIR, symbol + '_quotes.jsonl')
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            lines = f.readlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        try:
+            if (str(row.get('symbol', '')).upper() != symbol
+                    or abs(float(row.get('strike')) - strike) > 1e-9
+                    or str(row.get('expiry')) != expiry
+                    or str(row.get('direction', '')).upper() != direction):
+                continue
+        except (TypeError, ValueError):
+            continue
+        mid = _quote_mid(row)
+        if mid is None:
+            continue
+        iv = row.get('implied_volatility')
+        try:
+            sigma = float(iv) / 100.0 if iv is not None else None
+        except (TypeError, ValueError):
+            sigma = None
+        ts_et = str(row.get('ts_et') or '')
+        age_min = None
+        try:
+            quoted_at = datetime.strptime(ts_et, '%Y-%m-%d %H:%M:%S').replace(
+                tzinfo=ZoneInfo('America/New_York'))
+            age_min = round(
+                (datetime.now(timezone.utc) - quoted_at).total_seconds() / 60.0, 1)
+            age_min = max(0.0, age_min)
+        except (TypeError, ValueError):
+            pass
+        return {
+            'symbol': symbol,
+            'contract': row.get('contract'),
+            'direction': direction,
+            'strike': strike,
+            'expiry': expiry,
+            'bid': row.get('bid'),
+            'ask': row.get('ask'),
+            'last': row.get('last'),
+            'mid': mid,
+            'implied_volatility': iv,
+            'sigma': sigma,
+            'ts_et': ts_et,
+            'age_min': age_min,
+            'source': 'stored',
+        }
+    return None
+
+
+@app.route('/api/signals/latest-quote')
+def get_latest_quote():
+    """Latest stored quote for one open contract, or {"quote": null}.
+
+    Query: symbol, strike, expiry (YYYY-MM-DD), type (Call/Put). Reads
+    the collector's quote store only; never touches Supabase. A null
+    quote means the site models the value from the live share price.
+    """
+    symbol = (request.args.get('symbol') or '').strip().upper()
+    direction = (request.args.get('type') or '').strip().upper()
+    expiry = (request.args.get('expiry') or '').strip()
+    try:
+        strike = float(request.args.get('strike'))
+    except (TypeError, ValueError):
+        strike = None
+    if (not QUOTE_SYMBOL_RE.match(symbol) or strike is None or strike <= 0
+            or not QUOTE_EXPIRY_RE.match(expiry) or direction not in ('CALL', 'PUT')):
+        return jsonify({'error': 'symbol, strike, expiry (YYYY-MM-DD) and type (Call/Put) are required'}), 400
+    response = jsonify({'quote': _read_latest_quote(symbol, strike, expiry, direction)})
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 @app.route('/api/signals/<signal_id>', methods=['DELETE'])
 @admin_required

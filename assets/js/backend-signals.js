@@ -529,14 +529,18 @@
 
     /* ── Live position value ──────────────────────────────────────────────
      * An open card shows what the CONTRACT is worth now, not just what the
-     * underlying did. bcs-options-pricing.mjs backs the entry implied vol out
-     * of the stored premium and reprices against the live quote, so a 1%
-     * underlying move shows up as the ~25% contract move a holder actually
-     * sees. The number is MODELED (constant IV, no vega) and is labeled as
-     * such on the card — never presented as a broker fill.
+     * underlying did. The value is the latest REAL stored quote for the
+     * contract while one is fresh (the collector sweeps every 5 minutes);
+     * between sweeps it is modeled from the live share price, anchored to
+     * the implied vol of that quote instead of the entry IV. With no
+     * quote at all it falls back to the entry-IV model. See
+     * bcs-options-pricing.mjs (repriceLive, STORED_QUOTE_MAX_AGE_MIN).
+     * The basis is labeled on the card: a stored value says so in the
+     * note, a modeled one keeps the "Modeled, not a broker fill" wording.
      *
      * Quotes come free from the ticker-tape poll in pages/dashboard-app.js
-     * (Finnhub, 60s) via the 'bcs:quotes' event. No extra API calls, no new key.
+     * (Finnhub, 60s) via the 'bcs:quotes' event. Stored quotes are fetched
+     * from the backend once per card per 4 minutes, never per tick.
      */
     var _pricing = null;
     var _pricingPromise = null;
@@ -544,7 +548,7 @@
     function _loadPricing() {
         if (_pricing) return Promise.resolve(_pricing);
         if (!_pricingPromise) {
-            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs?v=20260804-spy-metrics')
+            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs?v=20261130-real-quotes')
                 .then(function (m) { _pricing = m; return m; })
                 .catch(function (e) {
                     console.warn('[BCS] options pricing module unavailable:', e);
@@ -552,18 +556,6 @@
                 });
         }
         return _pricingPromise;
-    }
-
-    /* Mirrors isMarketOpen() in signal-chart.js — kept local so this file stays a
-     * standalone classic script with no load-order dependency on the chart widget. */
-    function _isMarketOpen() {
-        try {
-            var et = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-            var day = et.getDay();
-            if (day === 0 || day === 6) return false;
-            var mins = et.getHours() * 60 + et.getMinutes();
-            return mins >= 570 && mins < 960;
-        } catch (_) { return true; }
     }
 
     var QTY_KEY = 'bcs_live_contract_qty';
@@ -617,6 +609,7 @@
                 '<span class="sig-live-total-label">Open P&amp;L</span>' +
                 '<span class="sig-live-total" data-live-total></span>' +
             '</div>' +
+            '<p class="sig-live-note" data-live-note hidden></p>' +
             '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
         '</div>';
     }
@@ -1040,6 +1033,31 @@
         paintTails: _paintSparkTails
     };
 
+    /* Stored quotes, one per open card, cached 4 minutes (the collector
+     * sweeps every 5). A fetch never rejects: on failure the painter uses
+     * whatever the cache holds, or nothing, and models the value. */
+    var _liveQuoteCache = {};
+    var QUOTE_CACHE_TTL_MS = 4 * 60 * 1000;
+
+    function _storedQuoteFor(s) {
+        var contract = (s && s.contract) || {};
+        var key = String(s.id);
+        var hit = _liveQuoteCache[key];
+        if (hit && (Date.now() - hit.fetchedAt) < QUOTE_CACHE_TTL_MS) return Promise.resolve(hit.quote);
+        var params = 'symbol=' + encodeURIComponent(stockUpper(s.stock)) +
+            '&strike=' + encodeURIComponent(contract.strike) +
+            '&expiry=' + encodeURIComponent(contract.expiration) +
+            '&type=' + encodeURIComponent(contract.type);
+        return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var q = (d && d.quote) || null;
+                _liveQuoteCache[key] = { quote: q, fetchedAt: Date.now() };
+                return q;
+            })
+            .catch(function () { return (hit && hit.quote) || null; });
+    }
+
     function _paintLiveReturns() {
         var blocks = document.querySelectorAll('[data-live-for]');
         if (!blocks.length) return;
@@ -1060,9 +1078,19 @@
         _loadPricing().then(function (pricing) {
             if (!pricing) return;
             var quotes = window.bcsLiveQuotes || {};
-            var marketOpen = _isMarketOpen();
             var qty = _getQty();
 
+            /* Fetch the stored quotes first so the first paint can already
+             * be real, but never let a slow or dead backend hold the paint
+             * hostage: after 3s it paints from the cache (or modeled). */
+            var fetches = [];
+            Array.prototype.forEach.call(blocks, function (block) {
+                var s0 = _signalById(block.getAttribute('data-live-for'));
+                if (s0 && !signalIsClosed(s0)) fetches.push(_storedQuoteFor(s0));
+            });
+            var wait = Promise.all(fetches);
+            var timeout = new Promise(function (resolve) { setTimeout(resolve, 3000); });
+            Promise.race([wait, timeout]).then(function () {
             Array.prototype.forEach.call(blocks, function (block) {
                 var valueEl = block.querySelector('[data-live-value]');
                 var pctEl   = block.querySelector('[data-live-pct]');
@@ -1075,6 +1103,8 @@
                 var s = _signalById(block.getAttribute('data-live-for'));
                 var contract = (s && s.contract) || {};
                 var spot = s ? quotes[stockUpper(s.stock)] : null;
+                var cached = s ? _liveQuoteCache[String(s.id)] : null;
+                var storedQuote = cached ? cached.quote : null;
 
                 function unavailable(msg) {
                     block.setAttribute('data-live-state', 'unavailable');
@@ -1098,7 +1128,7 @@
                     // read them as browser-local, or afternoon 0DTE entries land
                     // past the expiry cutoff and IV becomes unsolvable.
                     timestamp:     s.timestamp && s.timestamp.length === 19 ? s.timestamp + 'Z' : s.timestamp
-                }, spot);
+                }, spot, Date.now(), { quote: storedQuote });
 
                 if (!res.ok) {
                     unavailable(res.flag === 'premium-below-intrinsic' || res.flag === 'iv-unsolvable'
@@ -1111,6 +1141,7 @@
                 var dir = res.perContract >= 0 ? 'pos' : 'neg';
                 var isLowerBound = res.flag === 'intrinsic-lower-bound';
                 block.setAttribute('data-live-state', 'ok');
+                block.setAttribute('data-live-basis', res.basis || 'modeled');
 
                 if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
@@ -1124,18 +1155,27 @@
                     totalEl.className = 'sig-live-total ' + dir;
                 }
 
-                var notes = [];
-                if (isLowerBound) notes.push('The entry snapshots do not support an implied-volatility model. The minimum intrinsic value is shown.');
-                else if (res.tNow <= 0) notes.push('This contract has expired. The value shown is what it settles at.');
-                else if (!marketOpen) notes.push('Market closed. Priced off the last quote.');
+                /* The note carries only the stored-quote freshness. The
+                 * market-closed / expired / lower-bound notes were dead
+                 * code (the element did not exist) and the market-closed
+                 * wording was removed at Hamza's direction; they stay gone. */
                 if (noteEl) {
-                    noteEl.textContent = notes.join(' ');
-                    noteEl.hidden = !notes.length;
+                    var freshNote = (res.basis === 'stored' && res.quoteAgeMin != null)
+                        ? 'Stored quote from ' + Math.round(res.quoteAgeMin) + ' min ago.' : '';
+                    noteEl.textContent = freshNote;
+                    noteEl.hidden = !freshNote;
                 }
 
                 if (explEl) {
                     explEl.textContent = isLowerBound
                       ? 'Modeled, not a broker fill. The stored option premium is below the intrinsic value implied by the entry share-price snapshot, so no valid implied volatility exists. We show the contract\'s minimum value from the live share price and strike. Its market value can be higher while time remains.'
+                      : res.basis === 'stored'
+                      ? 'Real market quote, $' + Number(res.quoteMid).toFixed(2) + ' from ' + Math.round(res.quoteAgeMin) + ' min ago. The value is the latest stored quote for this contract, not a model. Between sweeps the value is modeled from the live share price of $' + Number(spot).toFixed(2) + ', anchored to the implied volatility of that quote.'
+                      : res.anchorSource === 'quote'
+                      ? 'Modeled, not a broker fill. We reprice the same contract at the live share price of $' + Number(spot).toFixed(2) + ' with the time left to expiry. ' +
+                        'Of the ' + _fmtSigned(res.perContract, 0) + ' per contract, ' + _fmtSigned(res.move, 0) +
+                        ' is the share-price move and ' + _fmtSigned(res.decay, 0) + ' is time decay. ' +
+                        'It holds volatility fixed from the latest stored quote, so a real fill will differ, usually by more on losers.'
                       :
                         'Modeled, not a broker fill. We solve the implied volatility that explains the ' +
                         '$' + Number(contract.premium).toFixed(2) + ' entry premium, then reprice the same contract ' +
@@ -1144,6 +1184,7 @@
                         ' is the share-price move and ' + _fmtSigned(res.decay, 0) + ' is time decay. ' +
                         'It holds volatility fixed from entry, so a real fill will differ, usually by more on losers.';
                 }
+            });
             });
         });
     }
