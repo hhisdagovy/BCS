@@ -2967,3 +2967,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: `center-verify-by-text-rect-not-box` (measured the text rects at 1440px and 390px), `verify-in-a-real-browser`.
 - What I did: Verified the branch already does exactly what he asked: desktop 1440px the greeting is left-aligned (textAlign start, text at x=43), mobile 390px it is centered (both text rects center exactly on the viewport center 195). No CSS change was needed for the alignment; the base rule is left and only the 768px/600px queries center it. Fixed the preview login: the login page's module imports './src/lib/supabase-browser.js' and './src/lib/parse-functions-http-error.js' resolve under /login/ on the preview mirror and 404d, so the login handler never attached and the form submitted as a plain GET with credentials in the URL. Rewrote both imports to root-relative on the preview mirror only (the repo login.html is correct at the root); both files now return 200 and the login page returns 200. Preview-only fix, no repo change.
 - What cost the points: the login 404 was visible in the access log the whole time; I should have read the log before assuming the gate strip was enough. New durable note: a mirror under a subdirectory breaks relative ./src/lib/ imports, so every regenerated login/signal-history mirror needs its relative imports rewritten to root-relative.
+
+
+### 2026-11-29 · Unblock centered dashboard header deployment
+- Task: Diagnose why the centered mobile greeting was missing from production and fix the blocker.
+- Self-grade: **9/10**. Solve 9, BCS fit 10, restraint 10, efficiency 9.
+- Applied prior lessons: `claim-visible-only-after-deploy`, `validate-think-bank-sources-before-ci`, and `center-verify-by-text-rect-not-box`.
+- What I did: Traced the production mismatch to PR #741's failed `pages-artifact` check and skipped Pages deploy. Corrected the new Think Bank node's category to `design`, sharpened the deploy visibility lesson, and opened a fix PR. The existing merged mobile CSS remains the intended implementation.
+- Verification: Confirmed production still serves the old CSS/cache key; confirmed PR #741's run failed on `center-verify-by-text-rect-not-box (visual)` and its deploy workflow was skipped. Awaiting the new PR's CI and human merge before production can update.
+- What cost the points: The live update still depends on the human merge gate and successful Pages deployment.
