@@ -1179,6 +1179,20 @@
             text-align: center;
         }
 
+        /* Mini graph: dots + target line (Hamza 2026-11-30, mockup #4).
+           Sits between the big value and the date. The SVG scales to the
+           card width; the dots and the dashed target line are drawn by
+           miniGraphSvg in econ-engine.js. */
+        .econ-mini-graph {
+            margin: 0.1rem 0 0.35rem;
+            line-height: 0;
+        }
+        .econ-mini-graph svg {
+            display: block;
+            width: 100%;
+            height: 52px;
+        }
+
         .econ-source {
             font-size: 0.68rem;
             color: rgba(255,255,255,0.18);

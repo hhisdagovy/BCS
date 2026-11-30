@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="assets/css/global.css?v=20261129-footer-network-links">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-channels.css?v=20261128-logos">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261129-center-greeting">
+    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261130-econ-graph">
     <link rel="stylesheet" href="assets/css/pages/dark-pool.css">
 </head>
 <body>
@@ -211,6 +211,7 @@
                             <div class="econ-stat-value-row">
                                 <span class="econ-stat-value loading" id="econ-cpi-value">0.0%</span>
                             </div>
+                            <div class="econ-mini-graph" id="econ-cpi-graph" aria-hidden="true"></div>
                             <div class="econ-stat-date" id="econ-cpi-date">Loading…</div>
                         </div>
 
@@ -224,6 +225,7 @@
                             <div class="econ-stat-value-row">
                                 <span class="econ-stat-value loading" id="econ-core-value">0.0%</span>
                             </div>
+                            <div class="econ-mini-graph" id="econ-core-graph" aria-hidden="true"></div>
                             <div class="econ-stat-date" id="econ-core-date">Loading…</div>
                         </div>
 
@@ -237,6 +239,7 @@
                             <div class="econ-stat-value-row">
                                 <span class="econ-stat-value loading" id="econ-ppi-value">0.0%</span>
                             </div>
+                            <div class="econ-mini-graph" id="econ-ppi-graph" aria-hidden="true"></div>
                             <div class="econ-stat-date" id="econ-ppi-date">Loading…</div>
                         </div>
 
@@ -252,6 +255,7 @@
                             <div class="econ-stat-value-row">
                                 <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
                             </div>
+                            <div class="econ-mini-graph" id="econ-fed-graph" aria-hidden="true"></div>
                             <div class="econ-stat-date" id="econ-fed-date">Current midpoint</div>
                         </div>
                     </div>
@@ -797,7 +801,7 @@
     </script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js?v=20261129-no-detail-clamp" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261130-econ-graph" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js?v=20261128-ai"></script>

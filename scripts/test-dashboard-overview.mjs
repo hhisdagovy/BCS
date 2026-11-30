@@ -18,6 +18,10 @@ const htmlSrc = fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8');
 const cssSrc = fs.readFileSync(path.join(root, 'assets/css/pages/dashboard.css'), 'utf8');
 const jsSrc = fs.readFileSync(path.join(root, 'assets/js/pages/dashboard-overview.js'), 'utf8');
 const predJson = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/daily-predictions.json'), 'utf8'));
+// Fixture: the last full file (Fri Nov 27, 20 calls + graded verdict). The
+// live file changes twice a day (thesis-only in the morning, full at 10 AM),
+// so behaviour tests pin to this fixture, not the live file.
+const predFixture = JSON.parse(fs.readFileSync(path.join(root, 'scripts/fixtures/daily-predictions-2026-11-27.json'), 'utf8'));
 
 // --- Minimal stub DOM -------------------------------------------------------
 
@@ -276,7 +280,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-brief-layout'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261129-center-greeting'), 'dashboard CSS version not bumped for the channel blur styles');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261130-econ-graph'), 'dashboard CSS version not bumped for the channel blur styles');
 });
 
 test('no dark pool strip, no econ chips card', () => {
@@ -340,16 +344,21 @@ test('read label and verdict styles exist', () => {
 });
 
 test('predictions file is real and dated', () => {
-    assert.equal(predJson.date, '2026-11-27', 'predictions file is not the latest daily file');
-    assert.ok(predJson.thesis.includes('China chip rally'), 'thesis is not the real Fri Nov 27 brief call');
-    // (2026-11-28) The post-market brief graded the day, so the file carries
-    // the end-of-day verdict alongside the morning prediction.
-    assert.equal(predJson.thesis_verdict, 'Confirmed', 'thesis verdict is not the real Nov 27 grade');
-    assert.ok(typeof predJson.thesis_grade === 'string' && predJson.thesis_grade.indexOf('Confirmed.') === 0, 'thesis grade is not the real Nov 27 grade sentence');
-    assert.equal(predJson.predictions.length, 20, 'expected 20 Sov calls');
-    var bulls = predJson.predictions.filter(function (p) { return p.direction === 'BULL'; }).length;
+    // Structural: the live file changes twice a day (thesis-only in the
+    // morning, full at 10 AM), so this asserts shape, not a pinned day.
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(predJson.date), 'predictions file date is not a real date');
+    assert.ok(typeof predJson.thesis === 'string' && predJson.thesis.length > 20, 'thesis is not a real brief call');
+    assert.ok(Array.isArray(predJson.predictions), 'predictions is not an array');
+    // The fixture is the last full file (Fri Nov 27, 20 calls + graded
+    // verdict); its content is pinned here so a bad generator is caught.
+    assert.equal(predFixture.date, '2026-11-27', 'fixture is not the Fri Nov 27 file');
+    assert.ok(predFixture.thesis.includes('China chip rally'), 'fixture thesis is not the real Fri Nov 27 brief call');
+    assert.equal(predFixture.thesis_verdict, 'Confirmed', 'fixture verdict is not the real Nov 27 grade');
+    assert.ok(typeof predFixture.thesis_grade === 'string' && predFixture.thesis_grade.indexOf('Confirmed.') === 0, 'fixture grade is not the real Nov 27 grade sentence');
+    assert.equal(predFixture.predictions.length, 20, 'expected 20 Sov calls');
+    var bulls = predFixture.predictions.filter(function (p) { return p.direction === 'BULL'; }).length;
     assert.equal(bulls, 8, 'expected 8 BULL calls (12 PUTs, 8 CALLs on the tape)');
-    predJson.predictions.forEach(function (p) {
+    predFixture.predictions.forEach(function (p) {
         assert.ok(typeof p.symbol === 'string' && p.symbol, 'call without a symbol');
         assert.ok(p.direction === 'BULL' || p.direction === 'BEAR', 'call without a BULL/BEAR direction: ' + p.symbol);
         assert.ok(p.score >= 1 && p.score <= 9, 'score outside 1-9: ' + p.symbol);
@@ -372,7 +381,7 @@ test('Classic panel intact', () => {
 
 test('renders the thesis line', async () => {
     var ctx = buildDoc();
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
+    var api = runModule(ctx.doc, makeFetch({ predictions: predFixture }));
     await flush();
     assert.ok(ctx.els.read.textContent.includes('Fri Nov 27'), 'read line does not carry the predictions date');
     assert.ok(ctx.els.read.textContent.includes('China chip rally'), 'read line is not the real brief thesis');
@@ -386,7 +395,7 @@ test('renders the thesis line', async () => {
 });
 
 test('before the close the label shows and the verdict does not', async () => {
-    var morningOnly = JSON.parse(JSON.stringify(predJson));
+    var morningOnly = JSON.parse(JSON.stringify(predFixture));
     delete morningOnly.thesis_grade;
     delete morningOnly.thesis_verdict;
     var ctx = buildDoc();
@@ -407,7 +416,7 @@ test('unavailable predictions render the unavailable state', async () => {
 
 test('mapSovCall rejects rows that cannot be shown honestly', async () => {
     var ctx = buildDoc();
-    var api = runModule(ctx.doc, makeFetch({ predictions: predJson }));
+    var api = runModule(ctx.doc, makeFetch({ predictions: predFixture }));
     await flush();
     assert.equal(api.mapSovCall({ symbol: 'SPY', direction: 'SIDEWAYS', score: 5, horizon: '1D', reasoning: 'x' }), null, 'sideways direction mapped');
     assert.equal(api.mapSovCall({ symbol: 'SPY', direction: 'BULL', horizon: '1D', reasoning: 'x' }), null, 'missing score mapped');

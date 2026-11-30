@@ -51,7 +51,7 @@
             root: '.card-econ',
             group: 'econ-monitor',
             scripts: [
-                { src: 'assets/js/bls-data.js?v=20260716b', type: 'module' }
+                { src: 'assets/js/bls-data.js?v=20261130-econ-graph', type: 'module' }
             ]
         },
         {

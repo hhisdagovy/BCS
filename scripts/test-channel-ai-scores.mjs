@@ -18,6 +18,10 @@ const jsSrc = fs.readFileSync(path.join(root, 'assets/js/signal-channels.js'), '
 const cssSrc = fs.readFileSync(path.join(root, 'assets/css/signal-channels.css'), 'utf8');
 const loaderSrc = fs.readFileSync(path.join(root, 'assets/js/lazy-widget-loader.js'), 'utf8');
 const predJson = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/daily-predictions.json'), 'utf8'));
+// Fixture: the last full file (Fri Nov 27, 20 calls). The live file is
+// thesis-only in the morning (0 calls until 10 AM), so call-content tests
+// pin to this fixture, not the live file.
+const predFixture = JSON.parse(fs.readFileSync(path.join(root, 'scripts/fixtures/daily-predictions-2026-11-27.json'), 'utf8'));
 
 const ALL_TWENTY = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL',
     'TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
@@ -30,14 +34,14 @@ test('twenty channel rows, each with a card face and a detail block', () => {
     }
     assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-logos'), 'channels CSS not cache-busted for the logo styles');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard.js?v=20261128-ai'), 'dashboard.js not cache-busted for the 20-channel list');
-    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261129-no-detail-clamp'), 'lazy loader not cache-busted for the access channels script');
+    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261130-econ-graph'), 'lazy loader not cache-busted for the access channels script');
 });
 
 test('every AI call has a channel, every channel has an AI call', () => {
-    const predSyms = predJson.predictions.map((p) => p.symbol).sort();
+    const predSyms = predFixture.predictions.map((p) => p.symbol).sort();
     const chanSyms = [...ALL_TWENTY].sort();
     assert.deepEqual(predSyms, chanSyms, 'predictions symbols do not match the channel roster');
-    assert.equal(predJson.predictions.length, 20, 'expected 20 Sov calls');
+    assert.equal(predFixture.predictions.length, 20, 'expected 20 Sov calls');
 });
 
 test('AI reasoning reads in plain English, no rubric shorthand', () => {
@@ -47,7 +51,7 @@ test('AI reasoning reads in plain English, no rubric shorthand', () => {
     // +1/-1 arithmetic) must never reach the dashboard again.
     const FORBIDDEN = ['VWAP', 'MFI', 'cap mirror', 'conf-6', 'gate', 'mirror',
         'trend-continuation', 'oversold-bounce', '+1', '-1', 'tape '];
-    for (const p of predJson.predictions) {
+    for (const p of predFixture.predictions) {
         assert.equal(typeof p.reasoning, 'string', p.symbol + ' has no reasoning');
         assert.ok(p.reasoning.length > 20, p.symbol + ' reasoning too short to explain the call');
         for (const token of FORBIDDEN) {

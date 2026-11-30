@@ -45,9 +45,20 @@ def fred_rate():
                 since = up_obs[i - 1]['date']
                 break
 
+        # 12-month midpoint history for the dashboard mini graph. The rate
+        # only moves at FOMC meetings, so the monthly value is the last
+        # observation of each month (a step series, not a smooth curve).
+        by_month = {}
+        for u, l in zip(up_obs, lo_obs):
+            m = u['date'][:7]
+            by_month[m] = (float(u['value']) + float(l['value'])) / 2
+        months = sorted(by_month)[-12:]
+        history = [{'label': _format_month_label(m + '-01'), 'yoy': round(by_month[m], 2)} for m in months]
+
         return jsonify({
             'range': f"{lower:.2f}–{upper:.2f}%",
             'since': since,
+            'history': history,
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 502
@@ -100,6 +111,25 @@ INFLATION_SERIES = (
 )
 
 
+def _yoy_history(values, labels):
+    """12-month Y/Y history for the dashboard mini graphs.
+
+    values: newest-first monthly floats; labels: matching newest-first
+    month labels. Each Y/Y point needs the value 12 months prior, so
+    24 monthly values yield 12 Y/Y points. Returns oldest-first
+    [{label, yoy}, ...] with yoy rounded to 1 decimal, or [] when the
+    history is too short.
+    """
+    pts = []
+    for i in range(min(12, len(values) - 12)):
+        base = values[i + 12]
+        if base == 0:
+            continue
+        pts.append({'label': labels[i], 'yoy': round(((values[i] - base) / base) * 100, 1)})
+    pts.reverse()
+    return pts
+
+
 def _yoy_from_monthly_values(values):
     """values: newest-first floats; needs >= 13 for Y/Y, >= 14 for delta."""
     if len(values) < 13:
@@ -134,7 +164,7 @@ def _inflation_from_fred(series_id):
     data = _fred_get('series/observations', {
         'series_id': series_id,
         'sort_order': 'desc',
-        'limit': '16',
+        'limit': '25',
     })
     obs = [o for o in data.get('observations', []) if o.get('value') not in ('.', '', None)]
     if len(obs) < 13:
@@ -144,6 +174,8 @@ def _inflation_from_fred(series_id):
     if not stats:
         return None
     stats['date'] = _format_month_label(obs[0]['date'])
+    labels = [_format_month_label(o['date']) for o in obs]
+    stats['history'] = _yoy_history(values, labels)
     return stats
 
 
@@ -176,6 +208,8 @@ def _inflation_from_bls(series_id):
     if not stats:
         return None
     stats['date'] = f"{pts[0]['periodName']} {pts[0]['year']}"
+    labels = [f"{p['periodName']} {p['year']}" for p in pts]
+    stats['history'] = _yoy_history(values, labels)
     return stats
 
 
