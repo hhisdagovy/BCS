@@ -4,7 +4,7 @@
 // No network, no browser. Import the pure builder and assert on its output.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { miniGraphSvg } from '../assets/js/econ-engine.js';
+import { miniGraphSvg, isComplete } from '../assets/js/econ-engine.js';
 
 const hist = [
   { label: 'Nov 2025', yoy: 3.2 }, { label: 'Dec 2025', yoy: 3.3 },
@@ -47,6 +47,29 @@ test('no target: no dashed line, dots still render', () => {
   const svg = miniGraphSvg(hist, null);
   assert.ok(!svg.includes('stroke-dasharray'), 'a target line appeared with no target');
   assert.equal((svg.match(/<circle/g) || []).length, 12, 'dots missing');
+});
+
+test('isComplete rejects a cache entry from before the history field existed', () => {
+    // Regression (2026-11-30): the v7 cache held the series IDs but no
+    // history, so the graphs never rendered even after a hard refresh
+    // (sessionStorage survives one). A cache entry without history must
+    // not count as complete.
+    const full = {
+        CUUR0000SA0:    { yoy: 4.1, history: [{ label: 'Sep 2026', yoy: 3.9 }, { label: 'Oct 2026', yoy: 4.1 }] },
+        CUUR0000SA0L1E: { yoy: 2.9, history: [{ label: 'Sep 2026', yoy: 2.8 }, { label: 'Oct 2026', yoy: 2.9 }] },
+        WPSFD4:         { yoy: 5.0, history: [{ label: 'Sep 2026', yoy: 5.1 }, { label: 'Oct 2026', yoy: 5.0 }] },
+        fed: { range: '3.75-4.00', history: [{ label: 'Sep 2026', yoy: 3.62 }, { label: 'Oct 2026', yoy: 3.88 }] },
+    };
+    assert.equal(isComplete(full), true, 'a complete entry with history should pass');
+    const stale = JSON.parse(JSON.stringify(full));
+    delete stale.CUUR0000SA0.history;
+    assert.equal(isComplete(stale), false, 'a cache entry without history must not count as complete');
+    const onePoint = JSON.parse(JSON.stringify(full));
+    onePoint.WPSFD4.history = [{ label: 'Oct 2026', yoy: 5.0 }];
+    assert.equal(isComplete(onePoint), false, 'a single history point is not enough for a graph');
+    const noFedHistory = JSON.parse(JSON.stringify(full));
+    delete noFedHistory.fed.history;
+    assert.equal(isComplete(noFedHistory), false, 'fed without history must not count as complete');
 });
 
 test('short or empty history renders nothing', () => {
