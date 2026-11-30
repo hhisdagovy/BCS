@@ -201,6 +201,38 @@ export const INTRINSIC_OUTLIER_RETURN_FLOOR = 2.5;
 // keeps ordinary near-intrinsic rows on their existing model path.
 export const INTRINSIC_OUTLIER_PREMIUM_RATIO = 0.5;
 
+// A stored quote is fresh enough to DISPLAY as the contract value for
+// this many minutes after its timestamp. The collector sweeps every 5
+// minutes, so 10 covers one missed sweep. Older than this, the quote's
+// implied vol is still the freshest modeling anchor, but the value
+// itself is modeled from the live share price.
+export const STORED_QUOTE_MAX_AGE_MIN = 10;
+
+/**
+ * The stored quote's mark: the endpoint's mid when present, else the
+ * bid/ask midpoint, else last. Returns null when nothing usable exists.
+ */
+export function storedQuoteMid(quote) {
+  if (!quote) return null;
+  if (Number.isFinite(Number(quote.mid)) && Number(quote.mid) > 0) return Number(quote.mid);
+  const bid = Number(quote.bid);
+  const ask = Number(quote.ask);
+  if (Number.isFinite(bid) && Number.isFinite(ask) && bid > 0 && ask > 0) return (bid + ask) / 2;
+  if (Number.isFinite(Number(quote.last)) && Number(quote.last) > 0) return Number(quote.last);
+  return null;
+}
+
+/**
+ * Minutes between the quote's timestamp and `now`, from the endpoint's
+ * age_min. A quote without an age is never treated as fresh: the value
+ * is modeled and only the quote's IV anchors the model.
+ */
+export function storedQuoteAgeMin(quote, now = Date.now()) {
+  if (!quote) return null;
+  if (Number.isFinite(Number(quote.age_min)) && Number(quote.age_min) >= 0) return Number(quote.age_min);
+  return null;
+}
+
 /**
  * Reprice an OPEN position against a live underlying quote.
  *
@@ -219,14 +251,26 @@ export const INTRINSIC_OUTLIER_PREMIUM_RATIO = 0.5;
  *                        price (underlying at entry), expiration, timestamp
  * @param {number} spot   live underlying price
  * @param {string|number|Date} [now]  valuation instant, defaults to Date.now()
+ * @param {object} [opts]
+ * @param {object|null} [opts.quote]  latest stored quote for this contract
+ *                        (from /api/signals/latest-quote): mid, sigma,
+ *                        age_min. When it is fresh (see
+ *                        STORED_QUOTE_MAX_AGE_MIN) the displayed value IS
+ *                        the quote's mid. Between sweeps the value is
+ *                        modeled from the live share price, anchored to
+ *                        the quote's implied vol instead of the entry IV.
+ *                        Without a quote the entry-IV model is unchanged.
  * @returns {{
  *   ok: boolean, flag: string|null, entryIV: number|null,
  *   entryUnderlying: number|null, entryUnderlyingSource: string|null,
  *   value: number|null, contractReturn: number|null, perContract: number|null,
- *   decay: number|null, move: number|null, tEntry: number, tNow: number
+ *   decay: number|null, move: number|null, tEntry: number, tNow: number,
+ *   basis: 'stored'|'modeled'|'intrinsic-lower-bound'|null,
+ *   quoteAgeMin: number|null, quoteMid: number|null,
+ *   anchorIV: number|null, anchorSource: 'quote'|'entry'|null
  * }}
  */
-export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, closeHourUTC = 20 } = {}) {
+export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, closeHourUTC = 20, quote = null } = {}) {
   const type = row.contract_type || 'Call';
   const K = Number(row.strike);
   const entryPremium = Number(row.premium);
@@ -239,6 +283,7 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
   const out = {
     ok: false, flag: null, entryIV: null, value: null,
     contractReturn: null, perContract: null, decay: null, move: null, tEntry, tNow,
+    basis: null, quoteAgeMin: null, quoteMid: null, anchorIV: null, anchorSource: null,
   };
 
   if (!(K > 0) || !(entryPremium > 0) || !(S1 > 0)
@@ -254,7 +299,30 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
   const solved = solveEntryIV({ type, entryPremium, price: recordedS0, vwap, K, T: tEntry, r, q });
   const S0 = solved.spot;
   const entryIV = solved.iv;
+  // The stored quote, when one exists: its mid is a real market mark and
+  // its implied vol is the freshest modeling anchor. A quote without an
+  // age is never fresh, so it anchors only.
+  const quoteMid = storedQuoteMid(quote);
+  const quoteAgeMin = storedQuoteAgeMin(quote, now);
+  const quoteSigma = quote && Number.isFinite(Number(quote.sigma)) && Number(quote.sigma) > 0
+      ? Number(quote.sigma) : null;
+  const quoteFresh = quoteMid != null && quoteAgeMin != null && quoteAgeMin <= STORED_QUOTE_MAX_AGE_MIN;
   if (entryIV == null) {
+    if (quoteFresh) {
+      // No solvable entry IV, but the market just printed this contract.
+      // The real quote beats the intrinsic floor.
+      out.ok = true;
+      out.flag = null;
+      out.basis = 'stored';
+      out.quoteAgeMin = quoteAgeMin;
+      out.quoteMid = quoteMid;
+      out.anchorIV = quoteSigma;
+      out.anchorSource = 'quote';
+      out.value = quoteMid;
+      out.contractReturn = (quoteMid - entryPremium) / entryPremium;
+      out.perContract = (quoteMid - entryPremium) * CONTRACT_MULTIPLIER;
+      return out;
+    }
     const entryIntrinsic = intrinsicValue({ type, S: S0, K });
     if (entryPremium <= entryIntrinsic + 1e-8) {
       // Some live alerts pair an option mark with a slightly later underlying
@@ -265,6 +333,11 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
       const value = intrinsicValue({ type, S: S1, K });
       out.ok = true;
       out.flag = 'intrinsic-lower-bound';
+      out.basis = 'intrinsic-lower-bound';
+      out.quoteAgeMin = quoteAgeMin;
+      out.quoteMid = quoteMid;
+      out.anchorIV = quoteSigma;
+      out.anchorSource = quoteSigma != null ? 'quote' : null;
       out.value = value;
       out.contractReturn = (value - entryPremium) / entryPremium;
       out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;
@@ -275,14 +348,26 @@ export function repriceLive(row, spot, now = Date.now(), { r = 0.045, q = 0, clo
     return out;
   }
 
-  const value = blackScholesPrice({ type, S: S1, K, T: tNow, sigma: entryIV, r, q });
+  // Anchor: the latest quote's IV when one exists, else the entry IV.
+  // The displayed value is the quote's mid while it is fresh; between
+  // sweeps it is modeled from the live share price at the anchor IV.
+  const anchorIV = quoteSigma != null ? quoteSigma : entryIV;
+  const anchorSource = quoteSigma != null ? 'quote' : 'entry';
+  const value = quoteFresh
+      ? quoteMid
+      : blackScholesPrice({ type, S: S1, K, T: tNow, sigma: anchorIV, r, q });
   // Counterfactual: same clock, underlying never moved. Isolates pure theta.
-  const flat = blackScholesPrice({ type, S: S0, K, T: tNow, sigma: entryIV, r, q });
+  const flat = blackScholesPrice({ type, S: S0, K, T: tNow, sigma: anchorIV, r, q });
 
   out.ok = true;
   out.entryIV = entryIV;
   out.entryUnderlying = S0;
   out.entryUnderlyingSource = solved.source;
+  out.basis = quoteFresh ? 'stored' : 'modeled';
+  out.quoteAgeMin = quoteAgeMin;
+  out.quoteMid = quoteMid;
+  out.anchorIV = anchorIV;
+  out.anchorSource = anchorSource;
   out.value = value;
   out.contractReturn = (value - entryPremium) / entryPremium;
   out.perContract = (value - entryPremium) * CONTRACT_MULTIPLIER;

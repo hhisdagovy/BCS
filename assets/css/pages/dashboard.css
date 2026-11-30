@@ -3219,6 +3219,14 @@
             border-top: 1px solid rgba(255,255,255,0.055);
         }
 
+        .sig-live-note {
+            margin: 0.45rem 0 0;
+            color: rgba(255,255,255,0.42);
+            font-size: 0.68rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
         @media (min-width: 769px) {
             .sig-live-tag { display: none; }
         }

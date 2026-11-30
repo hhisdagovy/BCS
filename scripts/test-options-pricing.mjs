@@ -11,6 +11,7 @@
 
 import {
   blackScholesPrice, impliedVol, yearsToExpiry, repriceSignal, repriceLive,
+  STORED_QUOTE_MAX_AGE_MIN, storedQuoteMid, storedQuoteAgeMin,
 } from '../assets/js/bcs-options-pricing.mjs';
 
 let passed = 0;
@@ -117,6 +118,58 @@ const liveRow = {
   else { failed += 1; console.log(`  FAIL SPY intrinsic fallback: got ${r.flag}`); }
   approx('SPY intrinsic fallback value', r.value, 1.54, 1e-9);
   approx('SPY intrinsic fallback P&L', r.perContract, 1, 1e-9);
+}
+
+// --- Part 3: stored quotes in repriceLive -------------------------------------
+// A fresh stored quote IS the displayed value; between sweeps the value is
+// modeled from the live share price, anchored to the quote's IV.
+{
+  const tsla = {
+    contract_type: 'Call', strike: 410, premium: 9.15,
+    price: 411.19, expiration: '2026-12-04', timestamp: '2026-11-30 14:40:26+00',
+  };
+  const now = '2026-11-30 20:00:00+00';
+  const fresh = { mid: 12.80, bid: 12.70, ask: 12.90, last: 12.80, sigma: 0.46, age_min: 3, ts_et: '2026-11-30 15:00:00' };
+
+  if (STORED_QUOTE_MAX_AGE_MIN === 10) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL stored quote freshness window: got ${STORED_QUOTE_MAX_AGE_MIN}`); }
+  approx('storedQuoteMid prefers mid', storedQuoteMid(fresh), 12.80, 1e-9);
+  approx('storedQuoteMid falls back to bid/ask', storedQuoteMid({ bid: 12.70, ask: 12.90 }), 12.80, 1e-9);
+  approx('storedQuoteAgeMin reads age_min', storedQuoteAgeMin(fresh, now), 3, 1e-9);
+  if (storedQuoteAgeMin({ mid: 12.80, sigma: 0.46 }, now) === null) { passed += 1; }
+  else { failed += 1; console.log('  FAIL ageless quote has an age'); }
+
+  const stored = repriceLive(tsla, 412.50, now, { quote: fresh });
+  if (stored.ok && stored.basis === 'stored' && stored.value === 12.80) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL stored quote is the value: got basis ${stored.basis} value ${stored.value}`); }
+  approx('stored quote P&L per contract', stored.perContract, (12.80 - 9.15) * 100, 1e-9);
+  approx('stored quote anchor IV', stored.anchorIV, 0.46, 1e-9);
+  if (stored.anchorSource === 'quote' && stored.quoteAgeMin === 3 && stored.quoteMid === 12.80) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL stored quote metadata: ${stored.anchorSource} ${stored.quoteAgeMin} ${stored.quoteMid}`); }
+
+  // Stale quote: modeled, but anchored to the quote IV, and it moves with the spot.
+  const stale = repriceLive(tsla, 412.50, now, { quote: { ...fresh, age_min: 30 } });
+  if (stale.ok && stale.basis === 'modeled' && Math.abs(stale.value - 12.80) > 0.01) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL stale quote falls back to modeled: got basis ${stale.basis} value ${stale.value}`); }
+  approx('stale quote still anchors to quote IV', stale.anchorIV, 0.46, 1e-9);
+  const moved = repriceLive(tsla, 415.00, now, { quote: { ...fresh, age_min: 30 } });
+  if (moved.ok && moved.value > stale.value) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL modeled value does not move with the spot: ${stale.value} -> ${moved.value}`); }
+
+  // No quote: the entry-IV model is unchanged.
+  const plain = repriceLive(tsla, 412.50, now);
+  if (plain.ok && plain.basis === 'modeled' && plain.anchorSource === 'entry' && plain.anchorIV === plain.entryIV) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL no-quote path changed: basis ${plain.basis} anchor ${plain.anchorSource}`); }
+
+  // Quote without a mid: the bid/ask midpoint is the mark.
+  const noMid = repriceLive(tsla, 412.50, now, { quote: { bid: 12.70, ask: 12.90, last: 12.80, sigma: 0.46, age_min: 3 } });
+  if (noMid.ok && noMid.basis === 'stored' && noMid.value === 12.80) { passed += 1; }
+  else { failed += 1; console.log(`  FAIL bid/ask midpoint fallback: got basis ${noMid.basis} value ${noMid.value}`); }
+
+  // Quote without an age is never fresh: it anchors only.
+  const noAge = repriceLive(tsla, 412.50, now, { quote: { mid: 12.80, sigma: 0.46 } });
+  if (noAge.ok && noAge.basis === 'modeled' && noAge.anchorSource === 'quote') { passed += 1; }
+  else { failed += 1; console.log(`  FAIL ageless quote treated as fresh: got basis ${noAge.basis}`); }
 }
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
