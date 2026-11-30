@@ -1227,3 +1227,5 @@
 {"from": "sg-econ-cache-invalidation-fix-20261130", "rel": "refines", "to": "sg-briefing-trailing-slash-canonical-20261130"}
 {"from": "sg-real-pnl-display-20261130", "rel": "refines", "to": "sg-real-pnl-backend-passthrough-20261130"}
 {"from": "sg-real-pnl-display-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
+{"from": "sg-signal-pages-high-level-20261130", "rel": "refines", "to": "sg-tsla-spy-signal-pages-verdicts-20261130"}
+{"from": "sg-signal-pages-high-level-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
