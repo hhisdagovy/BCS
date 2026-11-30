@@ -280,7 +280,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-brief-layout'), 'overview script tag missing or not re-busted');
-    assert.ok(htmlSrc.includes('dashboard.css?v=20261130-econ-graph'), 'dashboard CSS version not bumped for the channel blur styles');
+    assert.ok(htmlSrc.includes('dashboard.css?v=20261130-pnl-right'), 'dashboard CSS version not bumped for the channel blur styles');
 });
 
 test('no dark pool strip, no econ chips card', () => {
