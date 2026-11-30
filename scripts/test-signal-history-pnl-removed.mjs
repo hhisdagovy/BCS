@@ -4,6 +4,12 @@
 // disclaimer). The whole feature goes in lockstep: markup, its CSS, and the
 // JS feed (fetch + render + slider wiring + the bcs-replay import in this
 // page). bcs-replay.mjs itself STAYS: the public track record still uses it.
+//
+// NOTE 2026-11-30: the real recorded P&L (realized_pnl, engine PR #131) is
+// a DIFFERENT feature and is allowed here. It shows only dollars from real
+// recorded premiums; a modeled trade carries null, never a dollar figure.
+// The forbidden list below guards the modeled section's identifiers, not
+// the word P&L itself.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,10 +31,13 @@ test('history page has no modeled-return section', () => {
     }
     for (const s of [
         'hist-pnl-card', 'hpn', 'runReplay', 'normalizeSignals',
-        'MEASURED_ASSUMPTIONS', 'Pnl', 'pnlEl', 'pnlMoney', '_pnl',
+        'MEASURED_ASSUMPTIONS', 'pnlEl', 'pnlMoney',
     ]) {
         assert.ok(!appJs.includes(s), 'signal-history-app.js still has ' + s);
     }
+    // The real recorded P&L is allowed, and only with real dollars.
+    assert.ok(appJs.includes('realizedPnl'), 'real P&L plumbing missing');
+    assert.ok(appJs.includes('r.realized_pnl != null'), 'P&L total must count only recorded rows');
     for (const s of ['hist-pnl-card', 'hpn']) {
         assert.ok(!css.includes(s), 'signal-history.css still has ' + s);
     }

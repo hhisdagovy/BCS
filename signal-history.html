@@ -61,6 +61,10 @@
                     <div class="hsh-kpi-val" id="hsh-avg-move">—</div>
                     <div class="hsh-kpi-label">Avg Move to TP1</div>
                 </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-realized-pnl">—</div>
+                    <div class="hsh-kpi-label">Realized P&amp;L · Nov 30+</div>
+                </div>
             </div>
             <div class="hist-stats-body" id="hist-stats-body">
                 <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
@@ -222,6 +226,7 @@
                             <th data-col="status">Outcome <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
+                            <th>P&amp;L</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -248,8 +253,8 @@
     <script src="assets/js/tv-chart.js"></script>
     <script src="assets/js/signal-replay.js"></script>
     <script src="assets/js/signal-play-chart.js?v=20261002-play-levels"></script>
-    <script src="assets/js/signal-detail.js?v=20261002-play-levels"></script>
-    <script type="module" src="assets/js/pages/signal-history-app.js"></script>
+    <script src="assets/js/signal-detail.js?v=20261130-real-pnl"></script>
+    <script type="module" src="assets/js/pages/signal-history-app.js?v=20261130-real-pnl"></script>
     <script>
         (function showLocalFileWarning() {
             if (window.location.protocol !== 'file:') return;

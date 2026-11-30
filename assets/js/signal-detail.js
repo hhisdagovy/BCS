@@ -172,6 +172,11 @@
         var n = parseFloat(v);
         return isNaN(n) ? '—' : n.toFixed(decimals == null ? 2 : decimals);
     }
+    function fmtMoneySigned(v) {
+        if (v == null || v === '' || isNaN(Number(v))) return null;
+        var n = Number(v);
+        return (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
+    }
     function fmtInt(v) {
         if (v == null || v === '') return '—';
         var n = parseInt(v, 10);
@@ -231,6 +236,17 @@
             exitReason:   pickField(s, 'exit_reason', 'exitReason'),
             exitPrice:    pickField(s, 'exit_price', 'exitPrice'),
             closedAt:     pickField(s, 'closed_at', 'closedAt'),
+            // Real P&L (engine PR #131, backend PR #753): realized_pnl is
+            // dollars per contract, present only when both premium legs are
+            // real. A modeled trade carries null here, never a dollar figure.
+            entryPremiumSource: pickField(s, 'entry_premium_source', 'entryPremiumSource'),
+            entryPremiumOrigin: pickField(s, 'entry_premium_origin', 'entryPremiumOrigin'),
+            exitPremiumOrigin:  pickField(s, 'exit_premium_origin', 'exitPremiumOrigin'),
+            entryPremiumReal:   pickField(s, 'entry_premium_real', 'entryPremiumReal'),
+            exitPremiumReal:    pickField(s, 'exit_premium_real', 'exitPremiumReal'),
+            realizedPnl:        pickField(s, 'realized_pnl', 'realizedPnl'),
+            premiumSource:      pickField(s, 'premium_source', 'premiumSource'),
+            premiumModeled:     pickField(s, 'premium_modeled', 'premiumModeled'),
             playEntry:    pickField(s, 'play_entry', 'playEntry'),
             playTp1:      pickField(s, 'play_tp1', 'playTp1'),
             playTp2:      pickField(s, 'play_tp2', 'playTp2'),
@@ -293,6 +309,23 @@
             ['Volume',      fmtInt(s.volume)],
             ['Signal Type', s.signalTitle ? escapeHtml(s.signalTitle) : '<span class="muted">—</span>']
         ];
+        /* Realized P&L, closed trades only, and only when the engine
+         * recorded both premium legs as real. A modeled trade carries no
+         * dollar figure, so the row is omitted rather than faked. The
+         * source (live vs stored Moomoo quote) rides in the value so a
+         * member can see where the number came from. */
+        var pnlSigned = fmtMoneySigned(s.realizedPnl);
+        if (pnlSigned != null) {
+            var pnlColor = Number(s.realizedPnl) >= 0 ? '#4ade80' : '#f87171';
+            var src = s.premiumSource === 'moomoo_live' ? 'Moomoo live'
+                : s.premiumSource === 'moomoo_store' ? 'Moomoo stored' : '';
+            rows.push(['Realized P&L',
+                '<span style="color:' + pnlColor + ';font-weight:700;">' + pnlSigned + '</span>'
+                + (src ? ' <span class="muted" style="font-size:0.68rem;font-weight:500;">' + src + '</span>' : '')
+                + ' <span class="muted" style="font-size:0.68rem;font-weight:500;">per contract</span>']);
+            rows.push(['Entry Premium (real)', fmtMoney(s.entryPremiumReal)]);
+            rows.push(['Exit Premium (real)', fmtMoney(s.exitPremiumReal)]);
+        }
         return '<div class="sig-detail-section">'
             + '<h4>Entry Details</h4>'
             + '<div class="sig-detail-grid">'

@@ -126,7 +126,19 @@
                 playTp2:      row.play_tp2   != null ? parseFloat(row.play_tp2)   : null,
                 playTp3:      row.play_tp3   != null ? parseFloat(row.play_tp3)   : null,
                 playStop:     row.play_stop  != null ? parseFloat(row.play_stop) : null,
-                playLoggedAt: row.play_logged_at || null
+                playLoggedAt: row.play_logged_at || null,
+                // Real P&L (engine PR #131, backend PR #753): realized_pnl
+                // is dollars per contract, present only when both premium
+                // legs are real. A modeled trade carries null here, never
+                // a dollar figure.
+                entryPremiumSource: row.entry_premium_source || null,
+                entryPremiumOrigin: row.entry_premium_origin || null,
+                exitPremiumOrigin:  row.exit_premium_origin  || null,
+                entryPremiumReal:   row.entry_premium_real != null ? row.entry_premium_real : null,
+                exitPremiumReal:    row.exit_premium_real  != null ? row.exit_premium_real  : null,
+                realizedPnl:        row.realized_pnl       != null ? row.realized_pnl       : null,
+                premiumSource:      row.premium_source     || null,
+                premiumModeled:     row.premium_modeled    != null ? row.premium_modeled    : null
             };
         }
 
@@ -228,7 +240,7 @@
             };
         }
 
-        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate }) {
+        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate, totalRealizedPnl, pnlTradeCount }) {
             const body = document.getElementById('hist-stats-body');
             if (!body) return;
 
@@ -243,10 +255,20 @@
             const kpiTotal = document.getElementById('hsh-total-signals');
             const kpiWin   = document.getElementById('hsh-win-rate');
             const kpiMove  = document.getElementById('hsh-avg-move');
+            const kpiPnl   = document.getElementById('hsh-realized-pnl');
 
             if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
             if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
             if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
+            if (kpiPnl) {
+                kpiPnl.textContent = totalRealizedPnl != null
+                    ? (totalRealizedPnl >= 0 ? '+' : '−') + '$' + Math.abs(totalRealizedPnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : '—';
+                kpiPnl.style.color = totalRealizedPnl == null ? '' : (totalRealizedPnl >= 0 ? '#22c55e' : '#ef4444');
+                kpiPnl.title = (pnlTradeCount || 0) > 0
+                    ? 'Sum of real per-contract P&L on ' + pnlTradeCount + ' closed trade' + (pnlTradeCount === 1 ? '' : 's') + ' with recorded premiums (Nov 30, 2026 onward). Trades before that have no recorded P&L and are not counted.'
+                    : 'No closed trades with recorded real premiums yet (Nov 30, 2026 onward).';
+            }
 
             if (cards.length === 0 || totalSignals === 0) {
                 body.innerHTML = '<div class="hsp-loading"><i class="fas fa-satellite-dish"></i> No data for this filter.</div>';
@@ -408,6 +430,14 @@
             const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
             const overallWinRate   = allWithTerminal.length > 0
                 ? Math.round(allWithTerminal.filter(isWinner).length / allWithTerminal.length * 100) : 0;
+            /* Realized P&L total: sums only rows that carry a real dollar
+             * figure (closed Nov 30, 2026 onward, both premium legs real).
+             * Rows without one contribute nothing and are counted, so the
+             * label must say the total covers recorded trades only. */
+            const pnlRows = allVisible.filter(r => r.realized_pnl != null && !isNaN(Number(r.realized_pnl)));
+            const totalRealizedPnl = pnlRows.length > 0
+                ? Math.round(pnlRows.reduce((sum, r) => sum + Number(r.realized_pnl), 0) * 100) / 100
+                : null;
 
             renderStatsPanel({
                 cards,
@@ -415,6 +445,8 @@
                 totalResolved: allResolved.length,
                 overallTp1Rate,
                 overallWinRate,
+                totalRealizedPnl,
+                pnlTradeCount: pnlRows.length,
             });
         }
 
@@ -433,7 +465,7 @@
 
                 let q = _supabase
                     .from('bcs_signals')
-                    .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp')
+                    .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl')
                     .order('timestamp', { ascending: false })
                     .limit(2000);
 
@@ -581,7 +613,7 @@
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 return;
             }
@@ -622,6 +654,13 @@
 
                 const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
                 const premiumStr = s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—';
+                /* Realized P&L: dollars per contract, only when the engine
+                 * recorded both premium legs as real. Anything else is "—":
+                 * a modeled trade never carries a dollar figure. */
+                const pnlVal = (s.realizedPnl != null && !isNaN(Number(s.realizedPnl))) ? Number(s.realizedPnl) : null;
+                const pnlStr = pnlVal == null ? '—'
+                    : (pnlVal >= 0 ? '+' : '−') + '$' + Math.abs(pnlVal).toFixed(2);
+                const pnlStyle = pnlVal == null ? '' : ' style="color:' + (pnlVal >= 0 ? '#22c55e' : '#ef4444') + ';font-weight:600;"';
 
                 const signalData = JSON.stringify({
                     stock:        s.stock,
@@ -649,6 +688,7 @@
                     <td>${statusHtml}</td>
                     <td class="hist-num-cell">${priceStr}</td>
                     <td class="hist-num-cell">${premiumStr}</td>
+                    <td class="hist-num-cell"${pnlStyle}>${pnlStr}</td>
                     <td class="hist-action-cell">
                         <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log</button>
                         ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit"><i class="fas fa-pen"></i></button>` : ''}
