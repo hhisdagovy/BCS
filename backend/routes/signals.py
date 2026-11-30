@@ -21,8 +21,15 @@ UUID_RE = re.compile(
 
 def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_type,
                                strike_price, premium, expiration, volume,
-                               signal_title=None, play=None):
-    """Insert into public.bcs_signals (service role bypasses RLS). Raises on failure."""
+                               signal_title=None, play=None,
+                               premium_source=None, premium_origin=None):
+    """Insert into public.bcs_signals (service role bypasses RLS). Raises on failure.
+
+    premium_source is the quoting method (midpoint / bs_model / lastPrice);
+    premium_origin is the data source (moomoo_live / moomoo_store / yahoo).
+    Both are stored as the entry provenance (entry_premium_source /
+    entry_premium_origin) so a close can later tell whether the entry leg
+    was real or modeled. Absent keys are left null."""
     if not state.supabase:
         raise RuntimeError('Supabase not configured — cannot write signals')
     payload = {
@@ -44,6 +51,8 @@ def _upsert_signal_to_supabase(external_id, stock, price, vwap, mfi, contract_ty
         'exit_reason': None, 'exit_price': None, 'closed_at': None,
         'play_entry': None, 'play_tp1': None, 'play_tp2': None,
         'play_tp3': None, 'play_stop': None, 'play_logged_at': None,
+        'entry_premium_source': premium_source,
+        'entry_premium_origin': premium_origin,
     }
     # Planned play snapshot for trade replay: the original levels as they were
     # at signal time (underlying prices from the engine's build_tp_levels).
@@ -228,7 +237,8 @@ def _parse_close_v2_format(text, channel_stock=None):
 
 
 def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium, expiration,
-                  volume=0, signal_title=None, play=None):
+                  volume=0, signal_title=None, play=None,
+                  premium_source=None, premium_origin=None):
     """Write one signal to Supabase bcs_signals. Returns external_id (UUID string)."""
     external_id = str(uuid.uuid4())
     _upsert_signal_to_supabase(
@@ -236,6 +246,8 @@ def insert_signal(stock, price, vwap, mfi, contract_type, strike_price, premium,
         strike_price, premium, expiration, volume,
         signal_title=signal_title,
         play=play,
+        premium_source=premium_source,
+        premium_origin=premium_origin,
     )
     return external_id
 
@@ -430,6 +442,8 @@ def create_signal():
             volume=contract.get('volume', 0),
             signal_title=data.get('signal_title'),
             play=data.get('play'),
+            premium_source=data.get('premium_source'),
+            premium_origin=data.get('premium_origin'),
         )
 
         return jsonify({
@@ -465,6 +479,11 @@ def tp_update():
       {"kind": "close", "stock": "TSLA", "strike": 380, "contract_type": "Call",
        "reason": "Initial Stop Hit", "exit_price": 378.25,
        "exit_premium": 4.50, "exit_premium_source": "midpoint"}
+    Real P&L close fields (PR #131 engine side, stored verbatim when present):
+      {"exit_premium_origin": "moomoo_live", "entry_premium_real": 9.15,
+       "exit_premium_real": 11.45, "realized_pnl": 230.0,
+       "premium_source": "moomoo_live", "premium_modeled": false}
+    The _real fields and realized_pnl are null on modeled trades.
     """
     api_key = os.environ.get('SIGNAL_API_KEY', '')
     if not api_key or request.headers.get('X-Api-Key') != api_key:
@@ -508,6 +527,20 @@ def tp_update():
             if data.get('exit_premium') is not None:
                 updates['exit_premium'] = data['exit_premium']
                 updates['exit_premium_source'] = data.get('exit_premium_source') or 'api'
+            # Real P&L (PR #131 engine side): the engine classifies the pair
+            # and sends these verbatim. Stored only when present.
+            if data.get('exit_premium_origin') is not None:
+                updates['exit_premium_origin'] = data['exit_premium_origin']
+            if data.get('entry_premium_real') is not None:
+                updates['entry_premium_real'] = data['entry_premium_real']
+            if data.get('exit_premium_real') is not None:
+                updates['exit_premium_real'] = data['exit_premium_real']
+            if data.get('realized_pnl') is not None:
+                updates['realized_pnl'] = data['realized_pnl']
+            if data.get('premium_source') is not None:
+                updates['premium_source'] = data['premium_source']
+            if data.get('premium_modeled') is not None:
+                updates['premium_modeled'] = data['premium_modeled']
             signal_id = update_signal_status(
                 stock, data['strike'], contract_type, updates, exclude_status='Closed')
             if not signal_id:
