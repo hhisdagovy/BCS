@@ -3175,33 +3175,33 @@
             white-space: nowrap;
         }
 
-        /* Realized P&L block (closed trades): the exit premium sits
-         * on the left of the value row and the P&L value sits on the
-         * right. Scoped to .sig-realized so the live return block
-         * keeps its left-aligned value + percent. The source rides
-         * small in the head. */
-        .sig-live-block.sig-realized .sig-live-main {
+        /* Realized P&L block (closed trades): two columns, each
+         * number with its label directly above it. Exit premium on
+         * the left, P&L on the right. Scoped to .sig-realized so the
+         * live return block is untouched. */
+        .sig-live-block.sig-realized {
+            display: flex;
             justify-content: space-between;
+            gap: 0.6rem;
         }
 
-        .sig-live-block.sig-realized .sig-live-value {
+        .sig-realized-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            min-width: 0;
+        }
+
+        .sig-realized-col-right {
+            align-items: flex-end;
             margin-left: auto;
-        }
-
-        .sig-live-source {
-            color: rgba(255,255,255,0.34);
-            font-size: 0.55rem;
-            font-weight: 850;
-            letter-spacing: 0.04em;
-            line-height: 1;
-            text-transform: uppercase;
-            white-space: nowrap;
+            text-align: right;
         }
 
         .sig-live-exit {
-            color: rgba(255,255,255,0.65);
-            font-size: 0.85rem;
-            font-weight: 700;
+            color: var(--light-text);
+            font-size: 1.2rem;
+            font-weight: 300;
             line-height: 1;
             white-space: nowrap;
         }

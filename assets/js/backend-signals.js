@@ -627,9 +627,12 @@
      * contract, straight from the row. realized_pnl exists only when both
      * premium legs are real (engine PR #131), so a number here is always
      * a real number; a modeled trade carries null and gets no block.
-     * Layout (Hamza 2026-11-30): the exit premium sits on the left of
-     * the value row and the P&L sits on the right; the source rides
-     * small in the head. Static at build time, no quote tick involved. */
+     * Layout (Hamza 2026-11-30): two columns, each number with its
+     * label directly above it: "Exit Premium" over the exit premium
+     * on the left, "Realized P&L" over the P&L on the right. The
+     * numbers never move; only the labels sit above their own number.
+     * No source line in the card; the detail panel still shows it.
+     * Static at build time, no quote tick involved. */
     function buildRealizedPnlBlock(s) {
         if (!signalIsClosed(s)) return '';
         var pnl = s.realized_pnl;
@@ -639,23 +642,20 @@
         // Same minus sign (U+2212) as the dashboard journal P&L and the
         // history KPI, so a loss reads the same on every surface.
         var signed = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
-        var source = s.premium_source === 'moomoo_live' ? 'Live quote'
-            : s.premium_source === 'moomoo_store' ? 'Stored quote'
-            : 'Recorded premium';
         // The exit premium is real whenever realized_pnl is (engine
-        // invariant), but guard anyway: without it the value still
-        // sits right via margin-left auto.
+        // invariant), but guard anyway: without it the block shows
+        // only the P&L column, still on the right.
         var exit = s.exit_premium_real;
-        var exitHtml = (exit != null && exit !== '' && !isNaN(Number(exit)))
-            ? '<span class="sig-live-exit">Exit $' + Number(exit).toFixed(2) + '</span>'
+        var exitCol = (exit != null && exit !== '' && !isNaN(Number(exit)))
+            ? '<div class="sig-realized-col">' +
+                '<span class="sig-live-label">Exit Premium</span>' +
+                '<span class="sig-live-exit">$' + Number(exit).toFixed(2) + '</span>' +
+            '</div>'
             : '';
         return '<div class="sig-live-block sig-realized">' +
-            '<div class="sig-live-head">' +
+            exitCol +
+            '<div class="sig-realized-col sig-realized-col-right">' +
                 '<span class="sig-live-label">Realized P&amp;L</span>' +
-                '<span class="sig-live-source">' + escapeHtml(source) + '</span>' +
-            '</div>' +
-            '<div class="sig-live-main">' +
-                exitHtml +
                 '<span class="sig-live-value" style="color:' + color + '">' + signed + '</span>' +
             '</div>' +
         '</div>';
