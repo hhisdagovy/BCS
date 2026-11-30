@@ -249,6 +249,9 @@ export function createClickDelegation(deps) {
                         flashNotice(error.message || 'Unable to sign out of the CRM.', 'error');
                         return;
                     }
+                    // Log out of the CRM lands on the main site homepage,
+                    // not the CRM login form.
+                    window.location.href = 'https://bcs.ad/';
                     return;
                 }
             

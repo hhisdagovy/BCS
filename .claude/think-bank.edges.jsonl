@@ -1222,3 +1222,4 @@
 {"from": "sg-thesis-realtime-20261130", "rel": "relates", "to": "verify-in-a-real-browser"}
 {"from": "sg-briefing-trailing-slash-canonical-20261130", "rel": "refines", "to": "no-build-step-static"}
 {"from": "sg-tsla-spy-signal-pages-verdicts-20261130", "rel": "refines", "to": "client-gating-hides-ui-not-source"}
+{"from": "sg-logout-redirect-homepage-20261130", "rel": "refines", "to": "client-gating-hides-ui-not-source"}

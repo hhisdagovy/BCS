@@ -202,7 +202,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         }
 
         window.logout = async function () {
-            await performSupabaseLogout('login.html');
+            await performSupabaseLogout('index.html');
         };
 
         document.getElementById('avatarFile')?.addEventListener('change', async function (e) {

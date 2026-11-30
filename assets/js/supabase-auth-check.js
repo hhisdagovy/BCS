@@ -126,7 +126,7 @@ export async function performSupabaseLogout(loginPath, options) {
     } catch (_) {}
     // Remember-off: only drop this tab's flags so another tab's remembered chrome stays.
     clearLegacyLoginFlags({ all: remember || scope === 'global' });
-    window.location.replace(loginPath || 'login.html');
+    window.location.replace(loginPath || 'index.html');
 }
 
 export async function redirectToAccountIssue(loginPath) {
