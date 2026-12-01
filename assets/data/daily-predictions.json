@@ -1,6 +1,8 @@
 {
   "date": "2026-12-01",
   "thesis": "The S&P closes green Tuesday, holding Monday's rebound as chips carry the tape and the week's hard tests stay ahead of the market.",
+  "thesis_grade": "Confirmed. The S&P rose about 0.8% and Nvidia gained about 3% with no damaging hearing headlines.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
