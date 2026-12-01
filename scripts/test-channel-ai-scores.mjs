@@ -34,7 +34,7 @@ test('twenty channel rows, each with a card face and a detail block', () => {
     }
     assert.ok(htmlSrc.includes('assets/css/signal-channels.css?v=20261128-logos'), 'channels CSS not cache-busted for the logo styles');
     assert.ok(htmlSrc.includes('assets/js/pages/dashboard.js?v=20261128-ai'), 'dashboard.js not cache-busted for the 20-channel list');
-    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261130-no-contracts'), 'lazy loader not cache-busted for the access channels script');
+    assert.ok(htmlSrc.includes('assets/js/lazy-widget-loader.js?v=20261201-no-live-note'), 'lazy loader not cache-busted for the access channels script');
 });
 
 test('every AI call has a channel, every channel has an AI call', () => {

@@ -109,10 +109,10 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261130-no-contracts'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261201-no-live-note'), 'backend-signals bust');
     assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-no-contracts'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261201-no-live-note'), 'loader bust in dashboard');
     assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-no-contracts'), 'dashboard CSS bust');
     assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
@@ -147,6 +147,17 @@ test('no Moomoo display string in the P&L renderers', () => {
     assert.ok(!DETAIL.includes("'Stored quote'"), 'detail panel still shows a source label');
     assert.ok(!BACKEND_SIGNALS.includes("'Live quote'"), 'card block still shows a source label');
     assert.ok(!BACKEND_SIGNALS.includes("'Stored quote'"), 'card block still shows a source label');
+});
+
+/* ── No stored-quote freshness line (Hamza 2026-12-01): the "Stored
+ * quote from N min ago." note is gone from the live card. The note
+ * element itself stays, because the unavailable messages still use it
+ * to say why no value is shown. ── */
+
+test('live card carries no stored-quote freshness line', () => {
+    assert.ok(!BACKEND_SIGNALS.includes('Stored quote from'), 'freshness line still in backend-signals.js');
+    assert.ok(BACKEND_SIGNALS.includes('data-live-note'), 'note element gone entirely; unavailable messages need it');
+    assert.ok(BACKEND_SIGNALS.includes('noteEl.textContent = msg'), 'unavailable message no longer writes to the note');
 });
 
 /* ── Detail panel: execute the real buildSignalDetailHtml ── */
