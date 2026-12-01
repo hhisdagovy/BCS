@@ -444,8 +444,13 @@ test('buy/sell cell renders the bar and the lean, never a fake number', () => {
   assert.match(buy, /width:62\.4%/);
   assert.match(buy, /dp-up/);
   const sell = buySellCell({ dark_buy_pct: 41.0 }, { bar: true });
-  assert.match(sell, /41% sell/);
+  assert.match(sell, /59% sell/);
+  assert.match(sell, /width:41.0%/);
   assert.match(sell, /dp-down/);
+  // Hamza's case (2026-12-01): a 6% buy reads "94% sell", never "6% sell".
+  const heavySell = buySellCell({ dark_buy_pct: 6 }, { bar: true });
+  assert.match(heavySell, /94% sell/);
+  assert.match(heavySell, /width:6.0%/);
   const even = buySellCell({ dark_buy_pct: 50 }, { bar: true });
   assert.match(even, /50% even/);
   assert.doesNotMatch(even, /dp-up|dp-down/);
@@ -461,7 +466,7 @@ test('buy/sell cell without the bar keeps the percentage and its color', () => {
   assert.match(buy, /dp-up/);
   assert.doesNotMatch(buy, /dp-buysell-bar/);
   const sell = buySellCell({ dark_buy_pct: 48.1 });
-  assert.match(sell, /48% sell/);
+  assert.match(sell, /52% sell/);
   assert.match(sell, /dp-down/);
   assert.doesNotMatch(sell, /dp-buysell-bar/);
 });
@@ -473,11 +478,11 @@ test('monitor rows drop the buy/sell bar, the full page keeps it', () => {
   ];
   const monitor = tableBodyHTML(entries, { fill: true, buySell: true });
   assert.doesNotMatch(monitor, /dp-buysell-bar/);
-  assert.match(monitor, /48% sell/);
+  assert.match(monitor, /52% sell/);
   assert.match(monitor, /65% buy/);
   const page = tableBodyHTML(entries, { buySell: true, buySellBar: true });
   assert.match(page, /dp-buysell-bar/);
-  assert.match(page, /48% sell/);
+  assert.match(page, /52% sell/);
   assert.match(page, /65% buy/);
 });
 
@@ -561,19 +566,19 @@ test('fill rows keep the locked fill and gain the buy cell', () => {
   const rowFor = (sym) => parts.find((r) => r.includes('>' + sym + '<'));
   assert.match(rowFor('NVDA'), /dp-fill-row dp-fill-up/);
   assert.match(rowFor('NVDA'), /--dp-fill:100%/);
-  assert.match(rowFor('NVDA'), /46% sell/);
+  assert.match(rowFor('NVDA'), /54% sell/);
   assert.match(rowFor('AMD'), /dp-fill-row dp-fill-down/);
-  assert.match(rowFor('AMD'), /44% sell/);
+  assert.match(rowFor('AMD'), /56% sell/);
   assert.match(rowFor('CRM'), /69% buy/);
   assert.match(rowFor('SPY'), /50% even/);
-  assert.match(rowFor('NFLX'), /41% sell/);
+  assert.match(rowFor('NFLX'), /59% sell/);
 });
 
 test('sweep rows render the buy cell from the sweep feed itself', () => {
   const html = rowHTML('NVDA', {
     dark_pool_activity_pct: 19.69, dark_buy_pct: 45.6, price: 100, dark_shares: 1000,
   }, '', { buySell: true });
-  assert.match(html, /46% sell/);
+  assert.match(html, /54% sell/);
   const missing = rowHTML('ZZZZ', {
     dark_pool_activity_pct: 1.0, price: 100, dark_shares: 1000,
   }, '', { buySell: true });
