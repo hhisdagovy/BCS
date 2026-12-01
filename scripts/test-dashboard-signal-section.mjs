@@ -811,7 +811,7 @@ test('signal cards fade between trades instead of cutting', () => {
     // not an instant cut, and not a quick glitchy flick. Two slide versions
     // failed, so this is a pure 0.6s dissolve: no slide, no scale, one
     // card dissolves into the next. Visibility flips only after the
-    // fade-out, and the list height follows the active card instead of
+    // fade-out, and the list height follows the tallest card instead of
     // snapping.
     var EASE = 'cubic-bezier\\(0\\.22, 1, 0\\.36, 1\\)';
     assert.match(cssSrc, new RegExp('\\.sig-card \\{[^}]*transition: opacity 0\\.6s ' + EASE + ', visibility 0s linear 0\\.6s', 's'));
@@ -823,6 +823,27 @@ test('signal cards fade between trades instead of cutting', () => {
     assert.doesNotMatch(cssSrc, /\.sig-card \{[^}]*transition: none;/s);
     // Reduced motion keeps the old instant switch.
     assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sig-card,[^}]*transition: none;/s);
+});
+
+test('signal list keeps one height: the tallest card, never the active one', () => {
+    // (2026-12-01) Hamza: the left side resized on every signal click,
+    // which reads as a shuffle. The list is sized to the tallest card in
+    // the feed and every card is stretched to that height, so switching
+    // signals moves nothing below the list. The 0.6s height transition
+    // stays for the real changes (resize, feed refresh, story expand).
+    // The sync function itself: measure every card, size to the tallest.
+    const syncFn = jsSrc.match(/function _syncCommandFeaturedHeight\(\) \{[\s\S]*?\n    \}\n/);
+    assert.ok(syncFn, 'sync function present');
+    assert.match(syncFn[0], /querySelectorAll\('\.sig-card'\)/, 'sync measures every card in the list');
+    assert.doesNotMatch(syncFn[0], /querySelector\('\.sig-card\.active'\)/, 'sync no longer sizes to the active card');
+    assert.match(syncFn[0], /var tallest = 0;[\s\S]*?card\.offsetHeight \|\| card\.scrollHeight/, 'sync takes the tallest rendered height (offsetHeight includes the card border; scrollHeight reads 2px short)');
+    assert.match(syncFn[0], /container\.style\.height = tallest \+ 'px';/, 'list height is the tallest card');
+    assert.match(syncFn[0], /card\.style\.minHeight = tallest \+ 'px';/, 'every card is stretched to the tallest height');
+    // Re-measured when a card's height can change: resize, quote ticks,
+    // and story expand/collapse.
+    assert.match(jsSrc, /window\.addEventListener\('resize', function \(\) \{[\s\S]*?_syncCommandFeaturedHeight\(\);[\s\S]*?_scheduleAutofit\(\);/, 'resize re-syncs the list height');
+    assert.match(jsSrc, /document\.addEventListener\('bcs:quotes', _syncCommandFeaturedHeight\);/, 'quote ticks re-sync the list height');
+    assert.match(jsSrc, /storyBtn\.textContent = expanded \? 'Show less' : 'Read more';[\s\S]*?_syncCommandFeaturedHeight\(\);/, 'story expand re-syncs the list height');
 });
 
 test('progress label is gone, the dots stand on their own', () => {

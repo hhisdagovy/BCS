@@ -109,10 +109,10 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261201-no-live-note'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261201-tsm-quote-stable-card'), 'backend-signals bust');
     assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261201-no-live-note'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261201-tsm-quote-stable-card'), 'loader bust in dashboard');
     assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-no-contracts'), 'dashboard CSS bust');
     assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
@@ -158,6 +158,24 @@ test('live card carries no stored-quote freshness line', () => {
     assert.ok(!BACKEND_SIGNALS.includes('Stored quote from'), 'freshness line still in backend-signals.js');
     assert.ok(BACKEND_SIGNALS.includes('data-live-note'), 'note element gone entirely; unavailable messages need it');
     assert.ok(BACKEND_SIGNALS.includes('noteEl.textContent = msg'), 'unavailable message no longer writes to the note');
+});
+
+test('live card hides the note once a value fills', () => {
+    // (2026-12-01) The note only ever carries why-no-value text, but
+    // the success path never hid it: an unavailable paint followed by a
+    // good quote left the stale "Live quote unavailable right now."
+    // sitting under a filled value. A filled value clears it.
+    assert.match(BACKEND_SIGNALS, /block\.setAttribute\('data-live-state', 'ok'\);[\s\S]*?if \(noteEl\) \{ noteEl\.hidden = true; \}/, 'success path hides the note');
+    assert.match(BACKEND_SIGNALS, /if \(noteEl\)\s+\{ noteEl\.textContent = msg; noteEl\.hidden = false; \}/, 'unavailable path still shows the note');
+});
+
+test('live paint re-measures the list height after it lands', () => {
+    // (2026-12-01) The live paint is async (stored-quote fetch plus the
+    // pricing import), so it lands after the quote-tick sync measured.
+    // A filled value or a hidden note can move a card by a couple of
+    // pixels, and nothing re-measured until the next tick. The paint
+    // re-syncs when it lands.
+    assert.match(BACKEND_SIGNALS, /_syncCommandFeaturedHeight\(\);\n\s+\}\);\n\s+\}\);/, 'paint loop re-syncs the list height');
 });
 
 /* ── Detail panel: execute the real buildSignalDetailHtml ── */

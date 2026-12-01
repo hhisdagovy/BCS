@@ -1,7 +1,7 @@
 // Live Ticker Bar
     import { FINNHUB_API } from '/assets/js/config.js';
     (function () {
-        const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B', 'CRM', 'SPCX'];
+        const TICKERS     = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'GOOGL', 'MSFT', 'AVGO', 'BRK.B', 'CRM', 'SPCX', 'TSM'];
 
         async function fetchQuotes() {
             const results = await Promise.all(

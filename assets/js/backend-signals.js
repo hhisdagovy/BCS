@@ -1134,6 +1134,10 @@
                 var isLowerBound = res.flag === 'intrinsic-lower-bound';
                 block.setAttribute('data-live-state', 'ok');
                 block.setAttribute('data-live-basis', res.basis || 'modeled');
+                /* A filled value clears any earlier unavailable message:
+                 * the note only ever carries why-no-value text, so a
+                 * stale line must not sit under a good value. */
+                if (noteEl) { noteEl.hidden = true; }
 
                 if (valueEl) valueEl.textContent = (isLowerBound ? '≥ ' : '') + '$' + res.value.toFixed(2);
                 if (pctEl) {
@@ -1171,6 +1175,10 @@
                         'It holds volatility fixed from entry, so a real fill will differ, usually by more on losers.';
                 }
             });
+            /* The paint can change a card's height (a filled value, a
+             * hidden note), so the list re-measures with it instead of
+             * waiting for the next quote tick. */
+            _syncCommandFeaturedHeight();
             });
         });
     }
@@ -1201,6 +1209,10 @@
         /* A quote repaint can change the live block's height, so the
          * panel re-balances on the same tick. */
         document.addEventListener('bcs:quotes', _scheduleAutofit);
+        /* Same tick, same reason: a freshly filled (or newly unavailable)
+         * quote can change a card's natural height, so the list height
+         * re-measures with it. */
+        document.addEventListener('bcs:quotes', _syncCommandFeaturedHeight);
     }
 
     /* ── Refresh label (dynamic "Updated Xs ago") ── */
@@ -1444,23 +1456,40 @@
         _scheduleAutofit();
     }
 
+    /* The featured list keeps ONE height: the tallest card in the feed.
+     * Sizing to the active card resized the whole left side on every
+     * signal switch, which reads as a shuffle. Every card is stretched
+     * to the tallest one's height, so switching signals never moves
+     * anything below the list. The height is re-measured on feed render,
+     * window resize, quote ticks, and story expand/collapse, the only
+     * moments a card's natural height can change. */
     function _syncCommandFeaturedHeight() {
         var container = document.getElementById('latest-signals-list');
         if (!container) return;
 
-        var active = container.querySelector('.sig-card.active');
-        if (!active) {
+        var cards = container.querySelectorAll('.sig-card');
+        if (!cards.length) {
             container.style.height = '';
             return;
         }
 
-        active.style.minHeight = '';
+        /* Clear stretched heights so the measurement reads natural heights. */
+        Array.prototype.forEach.call(cards, function (card) { card.style.minHeight = ''; });
         container.style.height = '';
 
         requestAnimationFrame(function () {
-            var naturalHeight = active.scrollHeight || active.offsetHeight || 0;
-            if (!naturalHeight) return;
-            container.style.height = naturalHeight + 'px';
+            var tallest = 0;
+            Array.prototype.forEach.call(cards, function (card) {
+                /* offsetHeight, not scrollHeight: the card carries a 1px
+                 * border top and bottom, and scrollHeight excludes it,
+                 * so a scrollHeight measure leaves the container 2px
+                 * short of the cards' rendered height. */
+                var h = card.offsetHeight || card.scrollHeight || 0;
+                if (h > tallest) tallest = h;
+            });
+            if (!tallest) return;
+            container.style.height = tallest + 'px';
+            Array.prototype.forEach.call(cards, function (card) { card.style.minHeight = tallest + 'px'; });
         });
     }
 
@@ -1573,6 +1602,9 @@
                 if (storyBlock.classList) storyBlock.classList.toggle('sig-story-expanded', expanded);
                 storyBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
                 storyBtn.textContent = expanded ? 'Show less' : 'Read more';
+                /* An expanded story can outgrow the tallest card, so the
+                 * list re-measures instead of clipping the card. */
+                _syncCommandFeaturedHeight();
                 return;
             }
             var detailsBtn = e.target.closest('[data-sig-action="details"]');
@@ -1719,7 +1751,10 @@
     function _wireAutofitResize() {
         if (_autofitResizeWired) return;
         _autofitResizeWired = true;
-        window.addEventListener('resize', _scheduleAutofit);
+        window.addEventListener('resize', function () {
+            _syncCommandFeaturedHeight();
+            _scheduleAutofit();
+        });
     }
 
     function _wireActivityList() {

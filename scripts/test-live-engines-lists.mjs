@@ -163,9 +163,21 @@ test('dashboard.html: twenty channel rows, ten shadow with name and icon', () =>
 test('dashboard-app.js: ticker bar and filter pills carry the four', () => {
     const src = read('assets/js/pages/dashboard-app.js');
     const bar = stringList(src, 'const TICKERS', 'dashboard ticker bar');
-    assert.equal(bar.length, 12, 'ticker bar is 12 (10 listed + AVGO + BRK.B)');
+    assert.equal(bar.length, 13, 'ticker bar is 13 (10 live + NVDA + AVGO + BRK.B)');
     for (const sym of NEW_FOUR) assert.ok(bar.includes(sym), 'ticker bar has ' + sym);
     assertTen(src, 'const tickers =', 'dashboard filter pills');
+});
+
+test('dashboard-app.js: Finnhub quote list covers every live engine, TSM included', () => {
+    /* TSM went live Nov 30 and fired its first live signal Dec 1, but the
+     * Finnhub list still ended at SPCX, so window.bcsLiveQuotes never had
+     * TSM: the card showed a dash for the current price and the contract
+     * value fell through to "Live quote unavailable". The list carries the
+     * ten live engines plus the shadow extras it already had. */
+    const LIVE_TEN = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM'];
+    const src = read('assets/js/pages/dashboard-app.js');
+    const bar = stringList(src, 'const TICKERS', 'dashboard Finnhub list');
+    for (const sym of LIVE_TEN) assert.ok(bar.includes(sym), 'Finnhub list has live engine ' + sym);
 });
 
 test('track-record: per-ticker cards carry all ten', () => {
