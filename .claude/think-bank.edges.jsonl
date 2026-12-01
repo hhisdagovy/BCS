@@ -1241,3 +1241,5 @@
 {"from": "sg-spark-ends-at-last-bar-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
 {"from": "sg-detail-premium-rows-chronology-20261130", "rel": "refines", "to": "sg-spark-ends-at-last-bar-20261130"}
 {"from": "sg-detail-premium-rows-chronology-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
+{"from": "sg-no-contracts-control-per-contract-20261130", "rel": "refines", "to": "sg-spark-ends-at-last-bar-20261130"}
+{"from": "sg-no-contracts-control-per-contract-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
