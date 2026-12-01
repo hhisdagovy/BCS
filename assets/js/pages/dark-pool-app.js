@@ -29,7 +29,7 @@ import {
   trendBandSVG,
   hasTopMoverTrend,
   summaryLeader,
-} from '/assets/js/pages/dark-pool-render.js';
+} from '/assets/js/pages/dark-pool-render.js?v=20261201-buysell-label';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
 

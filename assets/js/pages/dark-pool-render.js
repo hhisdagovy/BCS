@@ -198,9 +198,12 @@ export function fillPct(value, maxAbs) {
 }
 
 // Buy/sell lean for one symbol-day, from the tick-rule split in the feed.
-// The percentage plus its lean is always shown; the two-segment bar only
-// when opts.bar is set, because the dashboard monitor is too congested
-// with it. Null or missing data never invents a lean, it renders an em dash.
+// The label names the dominant side with ITS share: a 6% buy prints
+// "94% sell", never "6% sell", or the number reads as a small sell side
+// when the pressure is almost all sell. The two-segment bar keeps the
+// buy share as its green width, so the bar and the label never disagree
+// about the split. Null or missing data never invents a lean, it renders
+// an em dash.
 export function buySellCell(d, opts) {
   const v = d ? d.dark_buy_pct : null;
   if (v === null || v === undefined || !Number.isFinite(Number(v))) {
@@ -209,12 +212,13 @@ export function buySellCell(d, opts) {
   const pct = Math.max(0, Math.min(100, Number(v)));
   const lean = pct > 50 ? "buy" : pct < 50 ? "sell" : "even";
   const cls = pct > 50 ? "dp-up" : pct < 50 ? "dp-down" : "";
+  const shown = lean === "sell" ? 100 - pct : pct;
   const bar = opts && opts.bar
     ? '<span class="dp-buysell-bar" aria-hidden="true">'
       + '<span class="dp-buysell-buy" style="width:' + pct.toFixed(1) + '%"></span></span>'
     : "";
   return '<td class="dp-num dp-buysell">' + bar
-    + '<span class="dp-buysell-label ' + cls + '">' + pct.toFixed(0) + "% " + lean + "</span></td>";
+    + '<span class="dp-buysell-label ' + cls + '">' + shown.toFixed(0) + "% " + lean + "</span></td>";
 }
 
 export function tableBodyHTML(entries, opts) {

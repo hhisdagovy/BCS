@@ -1243,3 +1243,5 @@
 {"from": "sg-detail-premium-rows-chronology-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
 {"from": "sg-no-contracts-control-per-contract-20261130", "rel": "refines", "to": "sg-spark-ends-at-last-bar-20261130"}
 {"from": "sg-no-contracts-control-per-contract-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
+{"from": "sg-buysell-label-dominant-share-20261201", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
+{"from": "sg-buysell-label-dominant-share-20261201", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
