@@ -1251,3 +1251,5 @@
 {"from": "sg-channel-weather-ten-live-20261201", "rel": "applies", "to": "sg-buysell-label-dominant-share-20261201"}
 {"from": "sg-grid-expand-display-block-trap-20261201", "rel": "applies", "to": "carousel-dom-scope-moves"}
 {"from": "sg-grid-expand-display-block-trap-20261201", "rel": "applies", "to": "sg-no-stored-quote-freshness-note-20261201"}
+{"from": "sg-channel-flat-background-20261201", "rel": "applies", "to": "sg-grid-expand-display-block-trap-20261201"}
+{"from": "sg-channel-flat-background-20261201", "rel": "applies", "to": "sg-channel-weather-ten-live-20261201"}
