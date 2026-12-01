@@ -199,3 +199,55 @@ def test_latest_serializer_leaves_pnl_fields_null_when_absent():
     assert out["entry_premium_real"] is None
     assert out["exit_premium_real"] is None
     assert out["premium_modeled"] is None
+
+
+def test_tp3_close_records_tp3_premium(client, fake_supabase):
+    """TP3 Final Target close: the exit premium IS the TP3 premium.
+
+    The direct-API close branch used to store exit_premium only, so
+    tp3_premium stayed NULL on every row (80 TP3 closes, 0 populated).
+    The Telegram-parser path had the copy; this branch did not.
+    """
+    signal_id = _insert(client, {"premium_source": "midpoint", "premium_origin": "moomoo_live"})
+    res = client.post(
+        "/api/signals/tp-update",
+        headers=API_KEY,
+        json={
+            **CLOSE,
+            "reason": "TP3 Final Target",
+            "exit_premium": 11.45,
+            "exit_premium_source": "midpoint",
+            "exit_premium_origin": "moomoo_live",
+            "entry_premium_real": 9.15,
+            "exit_premium_real": 11.45,
+            "realized_pnl": 230.0,
+            "premium_source": "moomoo_live",
+            "premium_modeled": False,
+        },
+    )
+    assert res.status_code == 200, res.get_json()
+    row = _row(fake_supabase, signal_id)
+    assert row["status"] == "Closed"
+    assert row["exit_premium"] == 11.45
+    assert row["tp3_premium"] == 11.45
+    assert row["tp3_premium_source"] == "midpoint"
+
+
+def test_non_tp3_close_leaves_tp3_premium_null(client, fake_supabase):
+    signal_id = _insert(client)
+    res = client.post(
+        "/api/signals/tp-update",
+        headers=API_KEY,
+        json={
+            **CLOSE,
+            "reason": "Initial Stop Hit",
+            "exit_premium": 8.55,
+            "exit_premium_source": "midpoint",
+        },
+    )
+    assert res.status_code == 200, res.get_json()
+    row = _row(fake_supabase, signal_id)
+    assert row["status"] == "Closed"
+    assert row["exit_premium"] == 8.55
+    assert row.get("tp3_premium") is None
+    assert row.get("tp3_premium_source") is None

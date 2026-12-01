@@ -541,6 +541,14 @@ def tp_update():
             if data.get('exit_premium') is not None:
                 updates['exit_premium'] = data['exit_premium']
                 updates['exit_premium_source'] = data.get('exit_premium_source') or 'api'
+            # TP3 closes: the exit premium IS the TP3 premium. Record it as
+            # tp3_premium so the full premium trail (entry -> tp1 -> tp2 ->
+            # tp3/exit) is queryable. Mirrors the Telegram-parser close path
+            # below, which is not the live route (the engine posts here
+            # directly), so without this tp3_premium stayed NULL on every row.
+            if reason == 'TP3 Final Target' and data.get('exit_premium') is not None:
+                updates['tp3_premium'] = data['exit_premium']
+                updates['tp3_premium_source'] = data.get('exit_premium_source') or 'api'
             # Real P&L (PR #131 engine side): the engine classifies the pair
             # and sends these verbatim. Stored only when present.
             if data.get('exit_premium_origin') is not None:
