@@ -12,7 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
-LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN")
+LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM")
 ET = ZoneInfo("America/New_York")
 REFRESH_SECONDS = 30
 WINDOW_SESSIONS = 20

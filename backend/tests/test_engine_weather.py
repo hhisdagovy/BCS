@@ -190,13 +190,24 @@ class WeatherTests(unittest.TestCase):
         self.write("SPY", [self.row(r="-1")])
         self.assertEqual(self.report()["engines"][0]["total_r"], -1)
 
-    def test_configuration_validates_roster_and_has_six_default(self):
+    def test_configuration_validates_roster_and_has_ten_live_default(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(weather.configured_engines(), list(weather.LIVE_TICKERS))
+        self.assertEqual(list(weather.LIVE_TICKERS),
+                         ["SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM"])
         self.assertEqual(weather.configured_engines("SPY, META,SPY"), ["SPY", "META"])
-        for raw in ("TEST", "../SPY", "", "SPY,FAKE"):
+        for raw in ("TEST", "../SPY", "", "SPY,FAKE", "NVDA", "SPY,NVDA"):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 weather.configured_engines(raw)
+
+    def test_new_live_engines_rank_from_recorded_closes(self):
+        self.write("MSFT", [self.row("m1", ticker="MSFT", r="-1"), self.row("m2", ticker="MSFT", r="2")])
+        self.write("CRM", [self.row("c1", ticker="CRM", r="3")])
+        result = self.report(("MSFT", "CRM"))
+        self.assertEqual(result["order"], ["CRM", "MSFT"])
+        crm, msft = result["engines"]
+        self.assertEqual((crm["total_r"], crm["rank"], crm["status"]), (3, 1, "hot"))
+        self.assertEqual((msft["total_r"], msft["rank"], msft["status"]), (1, 2, "hot"))
 
 
 if __name__ == "__main__":
