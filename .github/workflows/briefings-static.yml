@@ -9,7 +9,14 @@ name: Regenerate static briefing pages
 # step below triggers deploy.yml explicitly after a real push.
 #
 # Schedule is set just after each publish (morning ~8:45 AM ET, post-market
-# ~4:47 PM ET): 14:30 UTC and 22:30 UTC on weekdays.
+# ~4:47 PM ET): 14:30 UTC and 22:30 UTC on weekdays. The schedule is only
+# the backstop now: publish_brief.py bumps briefings-trigger.json after
+# every successful publish, and that push starts this workflow within
+# seconds, so a brief is live on the Desk about two minutes after the email
+# goes out. The trigger push is made with a personal access token, which
+# DOES trigger workflows, unlike the GITHUB_TOKEN push below. The regen's
+# own commit never touches briefings-trigger.json, so it cannot re-trigger
+# itself.
 #
 # The commit goes straight to main by design: the files are deterministic
 # output of already-published Supabase rows, and a PR per briefing would pile
@@ -20,6 +27,9 @@ on:
     - cron: '30 14 * * 1-5'
     - cron: '30 22 * * 1-5'
   workflow_dispatch:
+  push:
+    paths:
+      - 'briefings-trigger.json'
 
 permissions:
   contents: write
