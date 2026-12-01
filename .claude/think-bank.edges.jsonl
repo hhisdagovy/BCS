@@ -1254,3 +1254,5 @@
 {"from": "sg-channel-flat-background-20261201", "rel": "applies", "to": "sg-grid-expand-display-block-trap-20261201"}
 {"from": "sg-channel-flat-background-20261201", "rel": "applies", "to": "sg-channel-weather-ten-live-20261201"}
 {"from": "sg-weather-live-entry-date-cut-20261201", "rel": "corrects", "to": "sg-channel-weather-ten-live-20261201"}
+{"from": "sg-stable-card-tallest-height-20261201", "rel": "applies", "to": "sg-detail-premium-rows-chronology-20261130"}
+{"from": "sg-new-engine-joins-every-list-20261201", "rel": "applies", "to": "sg-channel-weather-ten-live-20261201"}
