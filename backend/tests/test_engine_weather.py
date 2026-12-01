@@ -43,7 +43,7 @@ class CalendarTests(unittest.TestCase):
 
 
 class WeatherTests(unittest.TestCase):
-    fields = ["trade_id", "ticker", "direction", "exit_time_utc", "exit_r_multiple", "is_test", "is_shadow", "mode", "bot_name"]
+    fields = ["trade_id", "ticker", "direction", "exit_time_utc", "exit_r_multiple", "is_test", "is_shadow", "mode", "bot_name", "entry_time_utc"]
     now = datetime(2026, 10, 5, 19, tzinfo=timezone.utc)
 
     def setUp(self):
@@ -53,8 +53,8 @@ class WeatherTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def row(self, trade_id="one", ticker="SPY", direction="CALL", r="1", exit="2026-10-05T18:00:00Z", **extra):
-        return dict(trade_id=trade_id, ticker=ticker, direction=direction, exit_r_multiple=r, exit_time_utc=exit, **extra)
+    def row(self, trade_id="one", ticker="SPY", direction="CALL", r="1", exit="2026-10-05T18:00:00Z", entry="2026-10-05T15:00:00Z", **extra):
+        return dict(trade_id=trade_id, ticker=ticker, direction=direction, exit_r_multiple=r, exit_time_utc=exit, entry_time_utc=entry, **extra)
 
     def write(self, ticker, rows, fields=None):
         folder = self.root / ticker.lower()
@@ -200,14 +200,36 @@ class WeatherTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 weather.configured_engines(raw)
 
-    def test_new_live_engines_rank_from_recorded_closes(self):
-        self.write("MSFT", [self.row("m1", ticker="MSFT", r="-1"), self.row("m2", ticker="MSFT", r="2")])
-        self.write("CRM", [self.row("c1", ticker="CRM", r="3")])
-        result = self.report(("MSFT", "CRM"))
-        self.assertEqual(result["order"], ["CRM", "MSFT"])
-        crm, msft = result["engines"]
-        self.assertEqual((crm["total_r"], crm["rank"], crm["status"]), (3, 1, "hot"))
-        self.assertEqual((msft["total_r"], msft["rank"], msft["status"]), (1, 2, "hot"))
+    def test_new_live_engines_rank_from_live_closes_only(self):
+        # (2026-12-01) The five new engines flipped from shadow in late
+        # November, but their logs carry no mode marker, so the pre-flip
+        # paper trades counted as live: CRM showed #1 at +12.10R from six
+        # shadow closes. Only trades entered on or after the live date
+        # count. Real December 1 numbers: MSFT's two live closes (+5.26R
+        # entered Nov 30, +3.87R entered Dec 1) total +9.13R; CRM, TSM and
+        # GOOGL have no live closes yet, so they are unranked. The SPCX
+        # row entered ON its live date counts, pinning the boundary.
+        now = datetime(2026, 12, 1, 19, tzinfo=timezone.utc)
+        self.write("CRM", [self.row("c1", ticker="CRM", r="9.2", entry="2026-11-18T16:00:00Z", exit="2026-11-19T20:00:00Z")])
+        self.write("TSM", [self.row("t1", ticker="TSM", r="13.26", entry="2026-11-24T16:40:00Z", exit="2026-11-25T20:00:00Z")])
+        self.write("GOOGL", [self.row("g1", ticker="GOOGL", r="-1.13", entry="2026-11-25T16:00:00Z", exit="2026-11-25T21:00:00Z")])
+        self.write("SPCX", [
+            self.row("s1", ticker="SPCX", r="-1", entry="2026-11-25T15:20:00Z", exit="2026-11-25T20:00:00Z"),
+            self.row("s2", ticker="SPCX", r="2", entry="2026-11-26T15:00:00Z", exit="2026-12-01T18:00:00Z"),
+        ])
+        self.write("MSFT", [
+            self.row("m0", ticker="MSFT", r="-1.58", entry="2026-11-24T15:10:00Z", exit="2026-11-25T20:00:00Z"),
+            self.row("m1", ticker="MSFT", r="5.26", entry="2026-11-30T17:00:00Z", exit="2026-12-01T18:00:00Z"),
+            self.row("m2", ticker="MSFT", r="3.87", entry="2026-12-01T15:10:00Z", exit="2026-12-01T18:30:00Z"),
+        ])
+        result = self.report(("MSFT", "CRM", "TSM", "GOOGL", "SPCX"), now=now)
+        self.assertEqual(result["order"], ["MSFT", "SPCX", "CRM", "TSM", "GOOGL"])
+        msft, spcx, crm, tsm, googl = result["engines"]
+        self.assertEqual((msft["total_r"], msft["rank"], msft["status"], msft["closed_count"]), (9.13, 1, "hot", 2))
+        self.assertEqual((spcx["total_r"], spcx["rank"], spcx["status"], spcx["closed_count"]), (2, 2, "hot", 1))
+        for engine in (crm, tsm, googl):
+            self.assertEqual((engine["status"], engine["rank"], engine["total_r"], engine["closed_count"]),
+                             ("no-data", None, None, 0))
 
 
 if __name__ == "__main__":
