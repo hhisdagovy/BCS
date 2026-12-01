@@ -193,11 +193,11 @@ test('detail panel shows Realized P&L with premiums for a closed trade with data
     assert.ok(!html.includes('(real)'), 'real qualifier still on a premium label');
     assert.ok(html.includes('$9.15'), 'no real entry premium');
     assert.ok(html.includes('$11.25'), 'no real exit premium');
-    // Order inside Entry Details: exit premium first, entry premium
+    // Order inside Entry Details: entry premium first, exit premium
     // second, realized P&L last (Hamza 2026-11-30).
     const grid = html.slice(html.indexOf('Entry Details'));
-    assert.ok(grid.indexOf('Exit Premium') < grid.indexOf('Entry Premium'), 'exit premium is not first');
-    assert.ok(grid.indexOf('Entry Premium') < grid.indexOf('Realized P&L'), 'realized P&L is not last');
+    assert.ok(grid.indexOf('Entry Premium') < grid.indexOf('Exit Premium'), 'entry premium is not first');
+    assert.ok(grid.indexOf('Exit Premium') < grid.indexOf('Realized P&L'), 'realized P&L is not last');
 });
 
 test('detail panel omits Realized P&L for a closed trade without recorded P&L', () => {

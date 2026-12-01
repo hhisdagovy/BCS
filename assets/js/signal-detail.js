@@ -314,13 +314,13 @@
          * dollar figure, so the row is omitted rather than faked. The row
          * carries the bare dollar figure: no source tag, no per-contract
          * qualifier, and the premiums are plain "Entry Premium" and
-         * "Exit Premium". Order is exit premium, entry premium, then
-         * the realized P&L. */
+         * "Exit Premium". Order is entry premium, exit premium, then
+         * the realized P&L: trade chronology, entry first. */
         var pnlSigned = fmtMoneySigned(s.realizedPnl);
         if (pnlSigned != null) {
             var pnlColor = Number(s.realizedPnl) >= 0 ? '#4ade80' : '#f87171';
-            rows.push(['Exit Premium', fmtMoney(s.exitPremiumReal)]);
             rows.push(['Entry Premium', fmtMoney(s.entryPremiumReal)]);
+            rows.push(['Exit Premium', fmtMoney(s.exitPremiumReal)]);
             rows.push(['Realized P&L',
                 '<span style="color:' + pnlColor + ';font-weight:700;">' + pnlSigned + '</span>']);
         }
