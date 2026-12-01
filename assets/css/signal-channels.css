@@ -377,17 +377,25 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* The expanded row reads as one card, not a row plus a box below it: the
- * row carries the shared surface, the detail flows out of it with no
- * border of its own, and a seam marks the two zones of the same card. */
+/* The expanded row reads as one region with the panel, not a row plus a
+ * box below it: the row and the detail share the panel background, and a
+ * seam marks the two zones. No separate card surface: a rounded
+ * highlighted block on the open ruins the flat look. */
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row {
     transition: background-color 0.25s ease, border-radius 0.25s ease, border-color 0.25s ease;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded {
-    background: #171b21;
+    background: transparent;
     border-radius: 12px;
     border-bottom-color: transparent;
+}
+
+/* The stat tiles sit on the same background as the row: no tile of their
+ * own, or the open reads as rounded highlighted boxes inside the row. */
+.card-stocks.sc2-panel.sc2-grid-mode .sc-stat {
+    background: transparent;
+    border-color: transparent;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-main {

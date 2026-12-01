@@ -67,11 +67,16 @@ test('channels cards: AI score on the face, badge on the row', () => {
     assert.match(cssSrc, /\.sc2-ai-detail-head \{/, 'AI detail heading styles present');
 });
 
-test('channels rows: mobile expand is one card, detail flows out of the row', () => {
-    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \{[^}]*background: #171b21;[^}]*border-radius: 12px;[^}]*border-bottom-color: transparent;/, 'expanded row carries the shared card surface');
+test('channels rows: mobile expand is one region, detail flows out of the row', () => {
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \{[^}]*background: transparent;[^}]*border-radius: 12px;[^}]*border-bottom-color: transparent;/, 'expanded row shares the panel background, no separate highlighted surface');
     assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-main \{[^}]*background: transparent;/, 'row-main goes transparent so the row surface shows through');
     assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*padding: 0\.75rem 0 0\.95rem;[^}]*border-width: 1px 0 0;[^}]*background: transparent;/, 'detail carries no side or bottom border or background of its own in grid mode');
     assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*border-color: rgba\(255, 255, 255, 0\.06\);/, 'detail zones are split by a top seam that appears with the open');
+});
+
+test('channels rows: stat tiles share the row background, no highlighted boxes', () => {
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.sc-stat \{[^}]*background: transparent;[^}]*border-color: transparent;/, 'grid-mode stat tiles carry no tile background or border of their own');
+    assert.match(dashCss, /\.sc-stat \{[^}]*background: rgba\(15,19,32,0\.6\);[^}]*border: 1px solid rgba\(255,255,255,0\.06\);[^}]*border-radius: 10px;/, 'desktop stat tiles keep their own surface (grid-mode rule overrides it)');
 });
 
 test('channels rows: pull-down animates the true content height', () => {
