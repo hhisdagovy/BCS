@@ -558,22 +558,6 @@
         return _pricingPromise;
     }
 
-    var QTY_KEY = 'bcs_live_contract_qty';
-
-    function _getQty() {
-        try {
-            var n = parseInt(localStorage.getItem(QTY_KEY), 10);
-            if (n >= 1 && n <= 999) return n;
-        } catch (_) { /* storage blocked — fall through to the default */ }
-        return 1;
-    }
-
-    function _setQty(n) {
-        var v = Math.max(1, Math.min(999, parseInt(n, 10) || 1));
-        try { localStorage.setItem(QTY_KEY, String(v)); } catch (_) { /* non-fatal */ }
-        return v;
-    }
-
     function _signalById(id) {
         for (var i = 0; i < _allSignals.length; i++) {
             if (String(_allSignals[i].id) === String(id)) return _allSignals[i];
@@ -588,8 +572,9 @@
 
     /* Shell only — numbers are painted in by _paintLiveReturns so a 60s quote
      * tick never has to re-render the card (which would reset the carousel). */
-    /* The contracts count lives in the card header now (see buildCard), so
-     * this block keeps only the value, the percent, and the Open P&L total. */
+    /* No contracts control (Hamza 2026-11-30): clients do not adjust a
+     * quantity, so this block keeps only the value, the percent, and the
+     * Open P&L total, all per contract. */
     function buildLiveReturnBlock(s) {
         if (signalIsClosed(s)) return '';
         var id = escapeHtml(s.id != null ? String(s.id) : '');
@@ -1086,23 +1071,9 @@
         var blocks = document.querySelectorAll('[data-live-for]');
         if (!blocks.length) return;
 
-        /* Two qty inputs per open card now (header for desktop, row B for
-         * phones). Sync every match up front, so the sync never depends
-         * on the pricing module loading. */
-        var qtyTop = _getQty();
-        Array.prototype.forEach.call(blocks, function (block) {
-            var cardElTop = block.closest ? block.closest('.sig-card') : null;
-            var scope = cardElTop || block;
-            var qtyEls = scope.querySelectorAll ? scope.querySelectorAll('[data-live-qty]') : [];
-            Array.prototype.forEach.call(qtyEls, function (qtyEl) {
-                if (qtyEl && document.activeElement !== qtyEl && String(qtyTop) !== qtyEl.value) qtyEl.value = String(qtyTop);
-            });
-        });
-
         _loadPricing().then(function (pricing) {
             if (!pricing) return;
             var quotes = window.bcsLiveQuotes || {};
-            var qty = _getQty();
 
             /* Fetch the stored quotes first so the first paint can already
              * be real, but never let a slow or dead backend hold the paint
@@ -1121,9 +1092,6 @@
                 var totalEl = block.querySelector('[data-live-total]');
                 var noteEl  = block.querySelector('[data-live-note]');
                 var explEl  = block.querySelector('[data-live-explain-text]');
-                /* Qty sync lives above the pricing load now (two inputs per
-                 * card); nothing to sync here. */
-
                 var s = _signalById(block.getAttribute('data-live-for'));
                 var contract = (s && s.contract) || {};
                 var spot = s ? quotes[stockUpper(s.stock)] : null;
@@ -1173,9 +1141,10 @@
                     pctEl.className = 'sig-live-pct ' + dir;
                 }
                 if (totalEl) {
-                    /* The stepper sits immediately left of this, so the count is
-                     * already on screen — the number alone is the clearer read. */
-                    totalEl.textContent = (isLowerBound ? '≥ ' : '') + _fmtSigned(res.perContract * qty, 0);
+                    /* Per contract, no quantity multiplier: there is no
+                     * contracts control anymore, so the total is the
+                     * per-contract P&L, the same basis as Realized P&L. */
+                    totalEl.textContent = (isLowerBound ? '≥ ' : '') + _fmtSigned(res.perContract, 0);
                     totalEl.className = 'sig-live-total ' + dir;
                 }
 
@@ -1221,13 +1190,6 @@
         _liveWired = true;
 
         container.addEventListener('click', function (e) {
-            var step = e.target.closest('[data-live-step]');
-            if (step) {
-                e.stopPropagation();
-                _setQty(_getQty() + parseInt(step.getAttribute('data-live-step'), 10));
-                _paintLiveReturns();
-                return;
-            }
             var explain = e.target.closest('[data-live-explain]');
             if (explain) {
                 e.stopPropagation();
@@ -1238,22 +1200,6 @@
                     explain.setAttribute('aria-expanded', text.hidden ? 'false' : 'true');
                 }
             }
-        });
-
-        container.addEventListener('input', function (e) {
-            var input = e.target.closest('[data-live-qty]');
-            if (!input) return;
-            if (input.value === '' || !input.validity.valid) return;
-            _setQty(input.value);
-            _paintLiveReturns();
-        });
-
-        container.addEventListener('focusout', function (e) {
-            var input = e.target.closest('[data-live-qty]');
-            if (!input) return;
-            _setQty(input.value === '' ? _getQty() : input.value);
-            input.value = _getQty();
-            _paintLiveReturns();
         });
 
         document.addEventListener('bcs:quotes', _paintLiveReturns);
@@ -1401,32 +1347,12 @@
             '</div>';
         }
 
-        /* Contracts row B, open trades only: its own full-width row under
-         * the merged dots, above the entry price, label left and a minus /
-         * quantity / plus stepper right. The header input stays for
-         * desktop; phones hide it and show this row instead. Both inputs
-         * share data-live-qty and _paintLiveReturns syncs every match in
-         * the card, so the two never drift apart. */
-        var qtyRow = '';
-        if (!isClosed) {
-            qtyRow = '<div class="sig-qty-row">' +
-                '<span class="sig-qty-row-label">Contracts</span>' +
-                '<span class="sig-qty-stepper">' +
-                    '<button type="button" class="sig-qty-step" data-live-step="-1" aria-label="Fewer contracts">−</button>' +
-                    '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + _getQty() + '" aria-label="Number of contracts">' +
-                    '<button type="button" class="sig-qty-step" data-live-step="1" aria-label="More contracts">+</button>' +
-                '</span>' +
-            '</div>';
-        }
-
         return '<div class="sig-card sig-featured-card" data-signal-id="' + escapeHtml(s.id != null ? String(s.id) : '') + '" data-status="' + statusMeta.dataStatus + '" style="--sig-top:' + style.top + ';">' +
 
             /* Merged mobile head (Hamza 2026-11-29): the ticker and the
              * left/right buttons sit at the top of the card again. Hidden
              * on desktop by CSS, so desktop is unaffected. */
             buildMergedHead(s, ownIndex, total) +
-
-            qtyRow +
 
             /* One column now: the timeline cards are gone, so there is no
              * tall left column for the right side to fall short of. DOM
@@ -1441,11 +1367,6 @@
                         '<span class="sig-detail-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
                         '<span class="sig-detail-dir ' + dir + '">' + dir.toUpperCase() + '</span>' +
                     '</div>' +
-                        (isClosed ? '' :
-                            '<div class="sig-qty-head">' +
-                                '<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="' + _getQty() + '" aria-label="Number of contracts">' +
-                                '<span class="sig-live-qty-unit">Contracts</span>' +
-                            '</div>') +
                     '</div>' +
                     '<div class="sig-price-row">' +
                         '<div class="sig-price-col">' +

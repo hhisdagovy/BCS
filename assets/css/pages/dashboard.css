@@ -2864,17 +2864,6 @@
         .sig-detail-dir.call { color: #4ade80; }
         .sig-detail-dir.put { color: #f87171; }
 
-        /* Contracts count, open states only: small "10 CONTRACTS" top right
-         * of the card, above the big entry price. The input stays editable
-         * and still drives the Open P&L total. */
-        .sig-qty-head {
-            display: flex;
-            align-items: baseline;
-            gap: 0.35rem;
-            flex-shrink: 0;
-            margin-left: auto;
-        }
-
         /* ── Trend spark, Minimal (Example 3) ──
          * The real underlying path over the contract life, beside the
          * entry/exit prices on desktop, stacked under the prices on
@@ -3130,40 +3119,6 @@
         .sig-live-pct.neg,
         .sig-live-total.neg { color: #f87171; }
 
-        .sig-live-qty-input {
-            width: 2.9rem;
-            padding: 0.22rem 0.3rem;
-            border-radius: 6px;
-            border: 1px solid rgba(255,255,255,0.12);
-            background: var(--field-bg);
-            color: var(--light-text);
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-align: center;
-            appearance: textfield;
-            -moz-appearance: textfield;
-        }
-
-        .sig-live-qty-input::-webkit-outer-spin-button,
-        .sig-live-qty-input::-webkit-inner-spin-button {
-            margin: 0;
-            -webkit-appearance: none;
-        }
-
-        .sig-live-qty-input:focus {
-            outline: none;
-            border-color: rgba(179,161,125,0.55);
-        }
-
-        .sig-live-qty-unit {
-            color: rgba(255,255,255,0.34);
-            font-size: 0.6rem;
-            font-weight: 800;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-        }
-
         .sig-live-total-wrap {
             display: flex;
             flex-direction: column;
@@ -3298,49 +3253,6 @@
         .sig-merged-head,
         .sig-merged-dots,
         .sig-merged-foot { display: none; }
-
-        /* Contracts row B: phone-only piece of the merged mobile card.
-         * Hidden on desktop; the 768px block turns it on. The progress
-         * dots are no longer in this group: they show on desktop too,
-         * top-right next to the prices. */
-        .sig-qty-row { display: none; }
-
-        /* Contracts row B: label left, stepper right. */
-        .sig-qty-row {
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid rgba(255,255,255,0.09);
-        }
-
-        .sig-qty-row-label {
-            font-size: 0.66rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.38);
-        }
-
-        .sig-qty-stepper {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .sig-qty-step {
-            width: 1.8rem;
-            height: 1.8rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            border: 1px solid rgba(255,255,255,0.12);
-            background: rgba(255,255,255,0.04);
-            color: rgba(255,255,255,0.7);
-            font-size: 1rem;
-            line-height: 1;
-            cursor: pointer;
-        }
 
         /* Progress dots 3A: four targets, TP1/TP2/TP3 green when hit,
          * STOP red only when the stop fired. Hollow until then. */
@@ -4128,12 +4040,6 @@
             .sig-live-block { padding: 0.75rem 0.8rem; }
             .sig-live-value { font-size: 1.35rem; }
 
-            .sig-live-qty-input {
-                width: 2.9rem;
-                height: 1.8rem;
-                font-size: 0.82rem;
-            }
-
             .sig-live-total-wrap {
                 flex-direction: column;
                 align-items: flex-end;
@@ -4227,14 +4133,10 @@
             }
 
             /* The merged header carries the ticker now, so the detail head
-             * is gone on phones; the contracts count lives in its own row
-             * under the dots instead (row B). */
+             * is gone on phones. */
             .sig-detail-col .sig-detail-title {
                 display: none;
             }
-
-            .sig-detail-col .sig-qty-head { display: none; }
-            .sig-qty-row { display: flex; }
 
             /* Progress dots: below the stat grid on phones, in DOM order,
              * with no desktop divider. Same specificity as the desktop

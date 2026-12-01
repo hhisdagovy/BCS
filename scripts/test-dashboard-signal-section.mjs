@@ -241,8 +241,8 @@ function buildDocument() {
 
 async function renderWith(payload, opts = {}) {
     const doc = buildDocument();
-    // Stateful localStorage: the contracts stepper writes the count here
-    // and _getQty reads it back, same as the browser.
+    // Stateful localStorage, same as the browser (the journal pending
+    // trade uses it; the contracts stepper is gone).
     const store = new Map();
     const sandbox = {
         console,
@@ -376,22 +376,21 @@ test('header icon buttons removed, open and closed states', () => {
     assert.doesNotMatch(jsSrc, /sig-action-btn/);
 });
 
-test('open AAPL card: contracts count sits above the entry price', () => {
+test('open AAPL card: no contracts control at all', () => {
     const html = openCtx.track.querySelector('.sig-card.active').innerHTML;
-    const qtyAt = html.indexOf('data-live-qty');
-    assert.ok(qtyAt !== -1, 'qty input present');
-    assert.ok(qtyAt < html.indexOf('sig-entry-price'), 'qty input comes before the entry price');
-    assert.match(html, /<div class="sig-qty-head">/);
-    assert.match(html, /<input type="number" class="sig-live-qty-input" data-live-qty min="1" max="999" step="1" value="1" aria-label="Number of contracts">/);
-    assert.match(html, /<span class="sig-live-qty-unit">Contracts<\/span>/);
-    assert.doesNotMatch(html, /sig-live-foot/);
-    assert.doesNotMatch(html, /sig-live-qty-box/);
+    assert.doesNotMatch(html, /data-live-qty/);
+    assert.doesNotMatch(html, /data-live-step/);
+    assert.doesNotMatch(html, /sig-qty-head/);
+    assert.doesNotMatch(html, /sig-qty-row/);
+    assert.doesNotMatch(html, /sig-live-qty-input/);
+    assert.doesNotMatch(html, /sig-live-qty-unit/);
     assert.match(html, /Contract Value Now/);
     assert.match(html, /Open P&amp;L/);
-    // Closed card has no contracts control at all.
+    // Closed card has no contracts control either.
     const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.doesNotMatch(closedHtml, /data-live-qty/);
     assert.doesNotMatch(closedHtml, /sig-qty-head/);
+    assert.doesNotMatch(closedHtml, /sig-qty-row/);
 });
 
 test('mobile: right-hand stat column right-aligns under the entry price', () => {
@@ -732,10 +731,10 @@ test('merged card: order is header, entry, exit, chart, story, stats, progress, 
     assert.ok(at('sig-stat-grid') < at('sig-progress-dots'), 'stats before dots in the DOM');
     assert.ok(at('sig-progress-dots') < at('sig-merged-foot'), 'dots before footer');
     assert.match(html, /<a href="signal-history" class="sig-merged-link">View All Signals &amp; History/);
-    // Open card: no exit row, contracts count still above the entry price.
+    // Open card: no exit row, no contracts control.
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
     assert.doesNotMatch(openHtml, /sig-exit-block/);
-    assert.ok(openHtml.indexOf('data-live-qty') < openHtml.indexOf('sig-entry-price'), 'qty above entry price');
+    assert.doesNotMatch(openHtml, /data-live-qty/);
 });
 
 test('merged footer arrow sits on the text line, never above it', () => {
@@ -863,48 +862,33 @@ test('spark percent reads on the right', () => {
     assert.match(cssSrc, /\.sig-spark-pct \{[^}]*text-align: right;/s);
 });
 
-// --- Contracts row B + progress dots 3A + CURRENT row ---
+// --- Progress dots 3A + CURRENT row (contracts control removed 2026-11-30) ---
 
-test('contracts row B: open card has its own row at the top, closed has none', () => {
-    const html = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
-    assert.match(html, /<div class="sig-qty-row">/);
-    assert.match(html, /<span class="sig-qty-row-label">Contracts<\/span>/);
-    assert.match(html, /data-live-step="-1"/);
-    assert.match(html, /data-live-step="1"/);
-    assert.equal(allMatches(html, /data-live-qty/g).length, 2, 'header input plus row input');
-    const at = (s) => { const i = html.indexOf(s); assert.ok(i !== -1, `${s} present`); return i; };
-    // The row sits at the top of the card now that the merged head (and its
-    // dots) moved to above the story; it still sits above the entry price.
-    assert.ok(at('sig-qty-row') < at('sig-detail-col'), 'row sits at the top of the card');
-    assert.ok(at('sig-qty-row') < at('sig-entry-price'), 'row sits above the entry price');
-    const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
-    assert.doesNotMatch(closedHtml, /sig-qty-row/);
-    assert.doesNotMatch(closedHtml, /data-live-qty/);
-    // Row hidden on desktop, shown on phones; header count hidden on phones.
-    // The dots are no longer in this group: they show on desktop too.
-    // The CURRENT row left the group (Hamza 2026-11-30): it shows at every
-    // width now, stacked under the entry price.
-    assert.match(cssSrc, /\.sig-qty-row \{ display: none; \}/);
-    assert.doesNotMatch(cssSrc, /\.sig-current-block \{ display: none; \}/);
-    assert.doesNotMatch(cssSrc, /\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
-    ruleIn768('.sig-qty-row { display: flex; }');
-    ruleIn768('.sig-detail-col .sig-qty-head { display: none; }');
+test('no contracts control: neither card carries a qty input', () => {
+    for (const ctx of [openCtx, closedCtx]) {
+        const html = ctx.track.querySelector('.sig-card.active').innerHTML;
+        assert.doesNotMatch(html, /sig-qty-row/);
+        assert.doesNotMatch(html, /sig-qty-head/);
+        assert.doesNotMatch(html, /data-live-qty/);
+        assert.doesNotMatch(html, /data-live-step/);
+        assert.doesNotMatch(html, /sig-live-qty-input/);
+    }
+    // No quantity machinery left in the sources either: the Open P&L
+    // total is per contract now (Hamza 2026-11-30).
+    assert.doesNotMatch(jsSrc, /_getQty|_setQty|QTY_KEY|data-live-qty|data-live-step|bcs_live_contract_qty/);
+    assert.ok(!jsSrc.includes('perContract * qty'), 'qty multiplier still in the total paint');
+    assert.doesNotMatch(cssSrc, /sig-qty-row|sig-qty-head|sig-live-qty-input|sig-qty-step|sig-qty-row-label|sig-live-qty-unit/);
+    // The CURRENT row is untouched by this removal: it still shows at
+    // every width, stacked under the entry price.
+    assert.ok(!cssSrc.includes('.sig-current-block { display: none; }'), 'current row back in the hide group');
 });
 
-test('contracts row B: stepper and both inputs stay in sync', () => {
+test('no contracts control: the open card carries no qty input to sync', () => {
     const card = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
-    const inputs = card.querySelectorAll('[data-live-qty]');
-    assert.equal(inputs.length, 2);
-    assert.equal(inputs[0].value, '1');
-    assert.equal(inputs[1].value, '1');
-    dispatchClick(openCtx.doc, card.querySelector('[data-live-step="1"]'));
-    assert.equal(openCtx.store.get('bcs_live_contract_qty'), '2');
-    assert.equal(inputs[0].value, '2');
-    assert.equal(inputs[1].value, '2');
-    dispatchClick(openCtx.doc, card.querySelector('[data-live-step="-1"]'));
-    assert.equal(openCtx.store.get('bcs_live_contract_qty'), '1');
-    assert.equal(inputs[0].value, '1');
-    assert.equal(inputs[1].value, '1');
+    assert.equal(card.querySelectorAll('[data-live-qty]').length, 0);
+    assert.equal(card.querySelectorAll('[data-live-step]').length, 0);
+    assert.equal(card.querySelector('.sig-qty-row'), null);
+    assert.equal(card.querySelector('.sig-qty-head'), null);
 });
 
 test('progress dots 3A: closed AMZN shows three green, one hollow red, TP3 detail', () => {

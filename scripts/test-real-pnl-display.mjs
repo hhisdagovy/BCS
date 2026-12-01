@@ -109,11 +109,11 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261130-spark-current'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261130-no-contracts'), 'backend-signals bust');
     assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-spark-current'), 'loader bust in dashboard');
-    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-spark-current'), 'dashboard CSS bust');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261130-no-contracts'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261130-no-contracts'), 'dashboard CSS bust');
     assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
     assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
 });
