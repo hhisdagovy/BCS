@@ -61,7 +61,7 @@
                 { src: 'assets/js/signal-detail.js?v=20261130-spark-current', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js?v=20261129-crisp-logos', type: 'module' },
-                { src: 'assets/js/backend-signals.js?v=20261130-no-contracts', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20261201-no-live-note', defer: true }
             ]
         }
     ];

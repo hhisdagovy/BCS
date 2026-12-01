@@ -1148,16 +1148,9 @@
                     totalEl.className = 'sig-live-total ' + dir;
                 }
 
-                /* The note carries only the stored-quote freshness. The
-                 * market-closed / expired / lower-bound notes were dead
-                 * code (the element did not exist) and the market-closed
-                 * wording was removed at Hamza's direction; they stay gone. */
-                if (noteEl) {
-                    var freshNote = (res.basis === 'stored' && res.quoteAgeMin != null)
-                        ? 'Stored quote from ' + Math.round(res.quoteAgeMin) + ' min ago.' : '';
-                    noteEl.textContent = freshNote;
-                    noteEl.hidden = !freshNote;
-                }
+                /* No freshness line (Hamza 2026-12-01): the "Stored quote
+                 * from N min ago." note is gone. The note element stays
+                 * for the unavailable messages only. */
 
                 if (explEl) {
                     explEl.textContent = isLowerBound
