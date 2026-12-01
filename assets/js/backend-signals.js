@@ -708,9 +708,11 @@
      * a gap where no trading happened, so a dead day is never bridged
      * by a line that was never traded.
      *
-     * Open trades show entry to now with a current dot; the quote tick
-     * repaints only the tail point and the percent from the cached
-     * bars, never a refetch, same as the CURRENT row. */
+     * Open trades show entry to the last traded bar with a current dot;
+     * the path ends at the last bar, never at now, so no flat line drags
+     * past the close into the night. The quote tick repaints only the
+     * tail point and the percent from the cached bars, never a refetch,
+     * same as the CURRENT row. */
 
     var SPARK_MAX_DAYS = 45;    // contract windows longer than this degrade to no spark
     var SPARK_MAX_POINTS = 64;  // downsampled path length
@@ -829,6 +831,15 @@
         });
         deduped.unshift({ t: fromMs, c: entry });
         deduped.push({ t: toMs, c: end });
+        /* The end anchor may land on the last bar's timestamp (the
+         * render caps the window at the last traded bar, so the anchor
+         * sits at that bar's time). A bar plus an anchor at one
+         * timestamp is one point, not a path: drop the bar and keep the
+         * anchor, which carries the true end price. Without this a lone
+         * bar plus its own end anchor would fake a drawable session. */
+        if (deduped.length >= 2 && deduped[deduped.length - 1].t === deduped[deduped.length - 2].t) {
+            deduped.splice(deduped.length - 2, 1);
+        }
         var segs = sparkSegments(deduped);
         var total = deduped.length;
         var budgets = segs.map(function (sg) {
@@ -939,7 +950,20 @@
     function _renderSpark(box, s, bars, win) {
         if (!box || !s || !win) return false;
         var endPrice = _sparkEndPrice(s, bars, win);
-        var points = sparkPoints(bars, win.fromMs, win.toMs, parseFloat(s.price), endPrice);
+        /* End the path at the last traded bar, never at now: after the
+         * close the window runs to Date.now() and the line from the
+         * 16:00 bar to now draws a flat overnight drag across half the
+         * spark. During the session the last bar is about a minute old
+         * and the end anchor carries the live spot at that time. */
+        var lastBarMs = null;
+        (bars || []).forEach(function (b) {
+            if (!b || b[0] == null || b[4] == null) return;
+            var t = Number(b[0]);
+            if (!isFinite(t) || t < win.fromMs || t > win.toMs) return;
+            if (lastBarMs == null || t > lastBarMs) lastBarMs = t;
+        });
+        var endMs = lastBarMs != null ? lastBarMs : win.toMs;
+        var points = sparkPoints(bars, win.fromMs, endMs, parseFloat(s.price), endPrice);
         if (!points) {
             /* Clear any earlier render: a stale path must never outlive
              * the bars that drew it. */
@@ -1372,7 +1396,7 @@
         var currentLine = '';
         if (!isClosed) {
             currentLine = '<div class="sig-entry-block sig-current-block" data-current-for="' + escapeHtml(s.id != null ? String(s.id) : '') + '">' +
-                '<span class="sig-entry-label">Current</span>' +
+                '<span class="sig-entry-label">Current stock price</span>' +
                 '<div class="sig-entry-price" data-current-price>—</div>' +
             '</div>';
         }

@@ -1237,3 +1237,7 @@
 {"from": "sg-pnl-exit-left-value-right-20261130", "rel": "refines", "to": "sg-remove-moomoo-labels-20261130"}
 {"from": "sg-live-value-real-quote-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
 {"from": "sg-live-value-real-quote-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
+{"from": "sg-spark-ends-at-last-bar-20261130", "rel": "refines", "to": "performance-numbers-must-be-fenced"}
+{"from": "sg-spark-ends-at-last-bar-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}
+{"from": "sg-detail-premium-rows-chronology-20261130", "rel": "refines", "to": "sg-spark-ends-at-last-bar-20261130"}
+{"from": "sg-detail-premium-rows-chronology-20261130", "rel": "refines", "to": "sg-real-pnl-display-20261130"}

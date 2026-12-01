@@ -311,20 +311,18 @@
         ];
         /* Realized P&L, closed trades only, and only when the engine
          * recorded both premium legs as real. A modeled trade carries no
-         * dollar figure, so the row is omitted rather than faked. The
-         * source (live vs stored quote) rides in the value so a
-         * member can see where the number came from. */
+         * dollar figure, so the row is omitted rather than faked. The row
+         * carries the bare dollar figure: no source tag, no per-contract
+         * qualifier, and the premiums are plain "Entry Premium" and
+         * "Exit Premium". Order is entry premium, exit premium, then
+         * the realized P&L: trade chronology, entry first. */
         var pnlSigned = fmtMoneySigned(s.realizedPnl);
         if (pnlSigned != null) {
             var pnlColor = Number(s.realizedPnl) >= 0 ? '#4ade80' : '#f87171';
-            var src = s.premiumSource === 'moomoo_live' ? 'Live quote'
-                : s.premiumSource === 'moomoo_store' ? 'Stored quote' : '';
+            rows.push(['Entry Premium', fmtMoney(s.entryPremiumReal)]);
+            rows.push(['Exit Premium', fmtMoney(s.exitPremiumReal)]);
             rows.push(['Realized P&L',
-                '<span style="color:' + pnlColor + ';font-weight:700;">' + pnlSigned + '</span>'
-                + (src ? ' <span class="muted" style="font-size:0.68rem;font-weight:500;">' + src + '</span>' : '')
-                + ' <span class="muted" style="font-size:0.68rem;font-weight:500;">per contract</span>']);
-            rows.push(['Entry Premium (real)', fmtMoney(s.entryPremiumReal)]);
-            rows.push(['Exit Premium (real)', fmtMoney(s.exitPremiumReal)]);
+                '<span style="color:' + pnlColor + ';font-weight:700;">' + pnlSigned + '</span>']);
         }
         return '<div class="sig-detail-section">'
             + '<h4>Entry Details</h4>'
