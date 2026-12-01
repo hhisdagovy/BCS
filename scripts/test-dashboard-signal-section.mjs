@@ -882,7 +882,10 @@ test('contracts row B: open card has its own row at the top, closed has none', (
     assert.doesNotMatch(closedHtml, /data-live-qty/);
     // Row hidden on desktop, shown on phones; header count hidden on phones.
     // The dots are no longer in this group: they show on desktop too.
-    assert.match(cssSrc, /\.sig-qty-row,\s*\.sig-current-block \{ display: none; \}/);
+    // The CURRENT row left the group (Hamza 2026-11-30): it shows at every
+    // width now, stacked under the entry price.
+    assert.match(cssSrc, /\.sig-qty-row \{ display: none; \}/);
+    assert.doesNotMatch(cssSrc, /\.sig-current-block \{ display: none; \}/);
     assert.doesNotMatch(cssSrc, /\.sig-progress-dots,\s*\.sig-current-block \{ display: none; \}/);
     ruleIn768('.sig-qty-row { display: flex; }');
     ruleIn768('.sig-detail-col .sig-qty-head { display: none; }');
@@ -967,7 +970,7 @@ test('progress dots 3A: timeline cards are gone, dots show on desktop and phones
 test('CURRENT row: open card shows CURRENT, closed shows EXITED', () => {
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
     assert.match(openHtml, /<div class="sig-entry-block sig-current-block" data-current-for="aapl-open">/);
-    assert.match(openHtml, /<span class="sig-entry-label">Current<\/span>/);
+    assert.match(openHtml, /<span class="sig-entry-label">Current stock price<\/span>/);
     assert.match(openHtml, /<div class="sig-entry-price" data-current-price>—<\/div>/);
     // In the exit row's slot: after entry, before stats.
     assert.ok(openHtml.indexOf('sig-current-block') > openHtml.indexOf('sig-entry-price'));
@@ -976,9 +979,11 @@ test('CURRENT row: open card shows CURRENT, closed shows EXITED', () => {
     const closedHtml = closedCtx.track.querySelector('.sig-card.active').innerHTML;
     assert.doesNotMatch(closedHtml, /sig-current-block/);
     assert.match(closedHtml, /sig-exit-block sig-exit-win/);
-    ruleIn768('.sig-current-block { display: flex; }');
-    ruleIn768('.sig-current-block.sig-current-win { background: rgba(74,222,128,0.04); }');
-    ruleIn768('.sig-current-block.sig-current-loss { background: rgba(248,113,113,0.04); }');
+    // The row shows at every width now (Hamza 2026-11-30): no hide rule
+    // anywhere, and the win/loss tint lives at base, not in the 768 block.
+    assert.doesNotMatch(cssSrc, /\.sig-current-block \{ display: none; \}/);
+    assert.match(cssSrc, /\.sig-current-block\.sig-current-win \{ background: rgba\(74,222,128,0\.04\); \}/);
+    assert.match(cssSrc, /\.sig-current-block\.sig-current-loss \{ background: rgba\(248,113,113,0\.04\); \}/);
     assert.match(cssSrc, /\.sig-current-block\.sig-current-win \.sig-entry-price,\s*\n\s*\.sig-current-block\.sig-current-win \.sig-entry-label \{ color: #4ade80; \}/);
     assert.match(cssSrc, /\.sig-current-block\.sig-current-loss \.sig-entry-price,\s*\n\s*\.sig-current-block\.sig-current-loss \.sig-entry-label \{ color: #f87171; \}/);
 });
@@ -1193,6 +1198,33 @@ test('spark: open tail repaints on the quote tick, percent follows the spot', ()
     openCtx.sandbox.window.bcsLiveQuotes = { AAPL: 350.0 };
     dispatchDocumentEvent(openCtx.doc, 'bcs:quotes');
     assert.match(box.innerHTML, /<div class="sig-spark-pct neg">-1\.55%<\/div>/, 'CALL below entry is losing');
+});
+
+test('spark: open path ends at the last traded bar, no flat line past the close', () => {
+    const Spark = openCtx.sandbox.window.BCSSignalSpark;
+    // The real META open trade, Nov 30 2026: entered 10:20 ET at $627.40,
+    // session bars to the 16:00 close. Hamza's screenshot showed the line
+    // dragging flat from the close to 21:08, because the window ran to now.
+    const metaOpen = { id: 'meta-open', stock: 'META', timestamp: '2026-11-30T15:20:27.959435+00:00', price: 627.4000244140625, status: 'Open', exit_reason: null, exit_price: null, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, vwap: 631.47, mfi: 59.0, closed_at: null, signal_title: 'Call Reversal', context_json: null, contract: { type: 'Call', strike: 625.0, premium: 15.55, expiration: '2026-12-04', volume: 155 } };
+    const META_BARS = [
+        [T('2026-11-30T15:30:00.000Z'), 630.90, 631.00, 626.47, 629.16, 805069],
+        [T('2026-11-30T17:00:00.000Z'), 629.00, 629.50, 627.00, 628.37, 120000],
+        [T('2026-11-30T18:30:00.000Z'), 633.00, 634.20, 632.50, 634.17, 150000],
+        [T('2026-11-30T20:00:00.000Z'), 632.50, 633.00, 632.00, 632.81, 110000],
+        [T('2026-11-30T21:00:00.000Z'), 633.47, 633.47, 633.47, 633.47, 0],
+    ];
+    const winNight = Spark.window(metaOpen, T('2026-12-01T02:08:00.000Z'));
+    assert.equal(winNight.closed, false);
+    const boxNight = new El('div');
+    assert.equal(Spark.render(boxNight, metaOpen, META_BARS, winNight), true);
+    assert.equal(boxNight.getAttribute('data-spark-state'), 'ready');
+    // The same trade rendered at the close must be identical: the night
+    // render ends at the last bar, it does not drag to now.
+    const winClose = Spark.window(metaOpen, T('2026-11-30T21:00:00.000Z'));
+    const boxClose = new El('div');
+    assert.equal(Spark.render(boxClose, metaOpen, META_BARS, winClose), true);
+    assert.equal(boxNight.innerHTML, boxClose.innerHTML, 'after-close render equals at-close render');
+    assert.match(boxNight.innerHTML, /<div class="sig-spark-pct pos">\+0\.97%<\/div>/);
 });
 
 test('spark: CSS rules, desktop beside the prices, stacked on phones', () => {

@@ -2948,6 +2948,23 @@
             white-space: nowrap;
         }
 
+        /* CURRENT row: the live underlying price, stacked right under
+         * the entry price at every width, in the same column. Same slot,
+         * size, and color rule as the exit row, on the live underlying
+         * vs entry. */
+        .sig-current-block.sig-current-win,
+        .sig-current-block.sig-current-loss {
+            margin: 0 -0.6rem;
+            padding: 0.5rem 0.6rem;
+            border-radius: 8px;
+        }
+        .sig-current-block.sig-current-win { background: rgba(74,222,128,0.04); }
+        .sig-current-block.sig-current-loss { background: rgba(248,113,113,0.04); }
+        .sig-current-block.sig-current-win .sig-entry-price,
+        .sig-current-block.sig-current-win .sig-entry-label { color: #4ade80; }
+        .sig-current-block.sig-current-loss .sig-entry-price,
+        .sig-current-block.sig-current-loss .sig-entry-label { color: #f87171; }
+
         .sig-stats-row {
             display: flex;
             gap: 1.1rem;
@@ -3282,12 +3299,11 @@
         .sig-merged-dots,
         .sig-merged-foot { display: none; }
 
-        /* Contracts row B and the CURRENT row: phone-only pieces of the
-         * merged mobile card. Hidden on desktop; the 768px block turns
-         * them on. The progress dots are no longer in this group: they
-         * show on desktop too, top-right next to the prices. */
-        .sig-qty-row,
-        .sig-current-block { display: none; }
+        /* Contracts row B: phone-only piece of the merged mobile card.
+         * Hidden on desktop; the 768px block turns it on. The progress
+         * dots are no longer in this group: they show on desktop too,
+         * top-right next to the prices. */
+        .sig-qty-row { display: none; }
 
         /* Contracts row B: label left, stepper right. */
         .sig-qty-row {
@@ -4284,23 +4300,6 @@
             .sig-exit-block.sig-exit-win .sig-entry-label { color: #4ade80; }
             .sig-exit-block.sig-exit-loss .sig-entry-price,
             .sig-exit-block.sig-exit-loss .sig-entry-label { color: #f87171; }
-
-            /* CURRENT row: same slot, size, and color rule as the exit
-             * row, on the live underlying vs entry. Phones only; desktop
-             * never renders it. */
-            .sig-current-block { display: flex; }
-            .sig-current-block.sig-current-win,
-            .sig-current-block.sig-current-loss {
-                margin: 0 -0.6rem;
-                padding: 0.5rem 0.6rem;
-                border-radius: 8px;
-            }
-            .sig-current-block.sig-current-win { background: rgba(74,222,128,0.04); }
-            .sig-current-block.sig-current-loss { background: rgba(248,113,113,0.04); }
-            .sig-current-block.sig-current-win .sig-entry-price,
-            .sig-current-block.sig-current-win .sig-entry-label { color: #4ade80; }
-            .sig-current-block.sig-current-loss .sig-entry-price,
-            .sig-current-block.sig-current-loss .sig-entry-label { color: #f87171; }
 
             .sig-bottom-controls {
                 align-items: stretch;
