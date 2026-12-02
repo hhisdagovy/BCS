@@ -1267,3 +1267,5 @@
 {"from": "sg-mobile-guide-button-follows-tapped-row-20261201", "rel": "applies", "to": "sg-same-row-switch-keeps-window-open-20261201"}
 {"from": "sg-detail-guide-button-lives-in-detail-20261201", "rel": "applies", "to": "sg-mobile-guide-button-follows-tapped-row-20261201"}
 {"from": "sg-detail-guide-button-lives-in-detail-20261201", "rel": "applies", "to": "sg-detail-slot-follows-selected-row-20261201"}
+{"from": "sg-header-button-hides-when-detail-has-one-20261201", "rel": "applies", "to": "sg-detail-guide-button-lives-in-detail-20261201"}
+{"from": "sg-header-button-hides-when-detail-has-one-20261201", "rel": "applies", "to": "sg-mobile-guide-button-follows-tapped-row-20261201"}
