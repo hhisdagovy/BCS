@@ -9,6 +9,10 @@
 // AI scores have a card to sit on. The track record, the signal history,
 // the backend feed, and the site copy stay at the ten listed tickers; the
 // shadow rows show no live trades, only their AI call.
+// (2026-11-30 / 2026-12-02) TSM went live Nov 30 and AMD Dec 2, so eleven
+// engines are live. The Finnhub quote list and the channel-availability
+// list carry both; the listed ten (track record, history, feed, copy) stay
+// at ten until the two get signal pages and track-record cards.
 // No network, no browser. Source assertions plus vm/import checks of the
 // pure modules.
 import test from 'node:test';
@@ -163,21 +167,23 @@ test('dashboard.html: twenty channel rows, ten shadow with name and icon', () =>
 test('dashboard-app.js: ticker bar and filter pills carry the four', () => {
     const src = read('assets/js/pages/dashboard-app.js');
     const bar = stringList(src, 'const TICKERS', 'dashboard ticker bar');
-    assert.equal(bar.length, 13, 'ticker bar is 13 (10 live + NVDA + AVGO + BRK.B)');
+    assert.equal(bar.length, 14, 'ticker bar is 14 (11 live + NVDA + AVGO + BRK.B)');
     for (const sym of NEW_FOUR) assert.ok(bar.includes(sym), 'ticker bar has ' + sym);
-    assertTen(src, 'const tickers =', 'dashboard filter pills');
+    assert.ok(bar.includes('AMD'), 'ticker bar has AMD');
+    assert.deepEqual(stringList(src, 'const tickers =', 'dashboard filter pills'), [...ALL_TEN, 'TSM', 'AMD'], 'dashboard filter pills');
 });
 
-test('dashboard-app.js: Finnhub quote list covers every live engine, TSM included', () => {
+test('dashboard-app.js: Finnhub quote list covers every live engine, AMD included', () => {
     /* TSM went live Nov 30 and fired its first live signal Dec 1, but the
      * Finnhub list still ended at SPCX, so window.bcsLiveQuotes never had
      * TSM: the card showed a dash for the current price and the contract
-     * value fell through to "Live quote unavailable". The list carries the
-     * ten live engines plus the shadow extras it already had. */
-    const LIVE_TEN = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM'];
+     * value fell through to "Live quote unavailable". AMD went live Dec 2
+     * with the same gap. The list carries the eleven live engines plus the
+     * shadow extras it already had. */
+    const LIVE_ELEVEN = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
     const src = read('assets/js/pages/dashboard-app.js');
     const bar = stringList(src, 'const TICKERS', 'dashboard Finnhub list');
-    for (const sym of LIVE_TEN) assert.ok(bar.includes(sym), 'Finnhub list has live engine ' + sym);
+    for (const sym of LIVE_ELEVEN) assert.ok(bar.includes(sym), 'Finnhub list has live engine ' + sym);
 });
 
 test('track-record: per-ticker cards carry all ten', () => {
