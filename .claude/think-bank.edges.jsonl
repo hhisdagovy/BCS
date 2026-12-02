@@ -1273,3 +1273,4 @@
 {"from": "sg-live-set-change-updates-test-counts-20261202", "rel": "applies", "to": "sg-new-engine-joins-every-list-20261201"}
 {"from": "sg-roster-change-grep-test-counts-first-20261202", "rel": "applies", "to": "sg-live-set-change-updates-test-counts-20261202"}
 {"from": "sg-verify-inventory-counts-on-live-clone-20261202", "rel": "applies", "to": "sg-new-page-needs-fallback-before-merge-20261202"}
+{"from": "sg-dot-level-price-reads-play-first-20261202", "rel": "applies", "to": "sg-tp3-is-the-close-itself-20261201"}
