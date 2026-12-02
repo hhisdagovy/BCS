@@ -1270,3 +1270,4 @@
 {"from": "sg-header-button-hides-when-detail-has-one-20261201", "rel": "applies", "to": "sg-detail-guide-button-lives-in-detail-20261201"}
 {"from": "sg-header-button-hides-when-detail-has-one-20261201", "rel": "applies", "to": "sg-mobile-guide-button-follows-tapped-row-20261201"}
 {"from": "sg-new-page-needs-fallback-before-merge-20261201", "rel": "applies", "to": "sg-detail-guide-button-lives-in-detail-20261201"}
+{"from": "sg-live-set-change-updates-test-counts-20261202", "rel": "applies", "to": "sg-new-engine-joins-every-list-20261201"}
