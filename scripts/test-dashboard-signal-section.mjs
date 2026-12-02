@@ -972,6 +972,45 @@ test('progress dots 3A: timeline cards are gone, dots show on desktop and phones
     assert.match(cssSrc, /\.sig-prog-dot\.sig-prog-stop\.done \.sig-prog-mark \{ background: #f87171; border-color: #f87171; \}/);
 });
 
+test('progress dots: planned play levels show above the dots on an open trade', async () => {
+    // Hamza 2026-12-02: the TP1/TP2/TP3/stop prices hover above their
+    // circles so the levels read without opening Telegram. The planned
+    // levels come from play_tp1/play_tp2/play_tp3/play_stop, the engine
+    // snapshot at signal time; they show even before anything hits.
+    const planned = [{ id: 'msft-plan', stock: 'MSFT', timestamp: '2026-12-02T15:30:00.000000+00:00', price: 469.23, status: 'Open', exit_reason: null, exit_price: null, tp1_at: null, tp1_price: null, tp2_at: null, tp2_price: null, play_tp1: 472.10, play_tp2: 474.50, play_tp3: 478.00, play_stop: 466.50, vwap: 468.00, mfi: 55, closed_at: null, signal_title: 'Call Momentum', context_json: null, contract: { type: 'Call', strike: 470.0, premium: 5.00, expiration: '2026-12-04', volume: 100 } }];
+    const ctx = await renderWith(planned);
+    const card = ctx.track.querySelector('[data-signal-id="msft-plan"]');
+    const prices = card.querySelectorAll('.sig-prog-price');
+    assert.equal(prices.length, 4);
+    // The stub never populates textContent from parsed HTML; read the
+    // price from innerHTML, which carries the parsed source slice.
+    assert.deepEqual(prices.map((p) => p.innerHTML), ['$472.10', '$474.50', '$478.00', '$466.50']);
+    // The price sits above the circle in the DOM: price, then mark, then label.
+    const dots = card.querySelectorAll('[data-prog-dot]');
+    for (const d of dots) {
+        const html = d.innerHTML;
+        assert.ok(html.indexOf('sig-prog-price') < html.indexOf('sig-prog-mark'), 'price above the mark');
+        assert.ok(html.indexOf('sig-prog-mark') < html.indexOf('sig-prog-label'), 'mark above the label');
+    }
+    // The planned level wins over a stamped touch price when both exist.
+    assert.match(cssSrc, /\.sig-prog-price \{[^}]*font-size: 0\.72rem;[^}]*font-weight: 600;[^}]*white-space: nowrap;/);
+});
+
+test('progress dots: hit levels fall back to stamped prices, unhit show a dash', () => {
+    // Closed AMZN TP3, no play snapshot (the engine never sent one): the
+    // hit levels read their stamped prices, the stop (never fired) is a dash.
+    const closedCard = closedCtx.track.querySelector('.sig-card.active');
+    const closedPrices = closedCard.querySelectorAll('.sig-prog-price');
+    assert.equal(closedPrices.length, 4);
+    assert.deepEqual(closedPrices.map((p) => p.innerHTML), ['$251.09', '$239.98', '$239.98', '—']);
+    // Open AAPL, nothing hit and no play snapshot: all four are dashes,
+    // never an invented level.
+    const openCard = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
+    const openPrices = openCard.querySelectorAll('.sig-prog-price');
+    assert.equal(openPrices.length, 4);
+    assert.deepEqual(openPrices.map((p) => p.innerHTML), ['—', '—', '—', '—']);
+});
+
 test('CURRENT row: open card shows CURRENT, closed shows EXITED', () => {
     const openHtml = openCtx.track.querySelector('[data-signal-id="aapl-open"]').innerHTML;
     assert.match(openHtml, /<div class="sig-entry-block sig-current-block" data-current-for="aapl-open">/);

@@ -472,7 +472,13 @@
      * unhit dot reads "TP1 · not hit yet", no target price is invented
      * for a step that has not happened. Default selection is the latest
      * reached step, else TP1. On desktop the dots sit top-right next to
-     * the entry/exit prices; on phones they sit below the stat grid. */
+     * the entry/exit prices; on phones they sit below the stat grid.
+     * Each dot carries its level price ABOVE the circle (Hamza 2026-12-02):
+     * the planned target from play_tp1/play_tp2/play_tp3/play_stop when
+     * the engine snapshotted it, else the actual touch/close price once
+     * the level hit, else an em dash. The planned level is the price
+     * members watch, so it wins over the touch price; a dash means the
+     * engine never sent the plan, never a reconstructed level. */
     function directionalPct(s, price) {
         var entry = parseFloat(s.price);
         var p = parseFloat(price);
@@ -498,10 +504,10 @@
     function buildProgressDots(s, statusMeta) {
         var flags = progressFlags(s, statusMeta);
         var dots = [
-            { key: 'TP1', price: s.tp1_price, at: s.tp1_at, done: flags.tp1Done },
-            { key: 'TP2', price: s.tp2_price, at: s.tp2_at, done: flags.tp2Done },
-            { key: 'TP3', price: s.tp3_price != null ? s.tp3_price : (flags.tp3Done ? s.exit_price : null), at: s.tp3_at || s.closed_at, done: flags.tp3Done },
-            { key: 'STOP', price: flags.stopDone ? s.exit_price : null, at: flags.stopDone ? s.closed_at : null, done: flags.stopDone, stop: true }
+            { key: 'TP1', price: s.tp1_price, at: s.tp1_at, done: flags.tp1Done, level: s.play_tp1 != null ? s.play_tp1 : s.tp1_price },
+            { key: 'TP2', price: s.tp2_price, at: s.tp2_at, done: flags.tp2Done, level: s.play_tp2 != null ? s.play_tp2 : s.tp2_price },
+            { key: 'TP3', price: s.tp3_price != null ? s.tp3_price : (flags.tp3Done ? s.exit_price : null), at: s.tp3_at || s.closed_at, done: flags.tp3Done, level: s.play_tp3 != null ? s.play_tp3 : (flags.tp3Done ? s.exit_price : null) },
+            { key: 'STOP', price: flags.stopDone ? s.exit_price : null, at: flags.stopDone ? s.closed_at : null, done: flags.stopDone, stop: true, level: s.play_stop != null ? s.play_stop : (flags.stopDone ? s.exit_price : null) }
         ];
         var selected = 0;
         dots.forEach(function (d, i) { if (d.done) selected = i; });
@@ -512,6 +518,7 @@
                     var detail = progDotDetail(s, d);
                     var cls = 'sig-prog-dot' + (d.stop ? ' sig-prog-stop' : '') + (d.done ? ' done' : ' pending') + (i === selected ? ' selected' : '');
                     var aria = detail.key + (detail.price ? ' ' + detail.price : '') + (detail.when ? ' ' + detail.when : '') + (detail.pct ? ' ' + detail.pct : '');
+                    var level = d.level != null ? fmtMoney(d.level) : '—';
                     return '<button type="button" class="' + cls + '" data-prog-dot="' + d.key + '"' +
                         ' data-prog-key="' + escapeHtml(detail.key) + '"' +
                         ' data-prog-price="' + escapeHtml(detail.price) + '"' +
@@ -519,6 +526,7 @@
                         ' data-prog-pct="' + escapeHtml(detail.pct) + '"' +
                         ' data-prog-pct-cls="' + detail.pctCls + '"' +
                         ' aria-label="' + escapeHtml(aria) + '">' +
+                        '<span class="sig-prog-price">' + level + '</span>' +
                         '<span class="sig-prog-mark"></span>' +
                         '<span class="sig-prog-label">' + d.key + '</span>' +
                     '</button>';
@@ -2065,6 +2073,16 @@
             tp2_at:       row.tp2_at  || null,
             tp1_price:    row.tp1_price != null ? row.tp1_price : null,
             tp2_price:    row.tp2_price != null ? row.tp2_price : null,
+            // Planned play levels at signal time (engine PR, bcs_signals
+            // play_tp1/play_tp2/play_tp3/play_stop). These are the TARGETS
+            // the dots show above each circle, distinct from tp1_price /
+            // tp2_price, which are the ACTUAL touch prices once a target
+            // hits. Past signals keep NULLs here; the dots show a dash
+            // rather than a reconstructed level, never an invented price.
+            play_tp1:     row.play_tp1 != null ? row.play_tp1 : null,
+            play_tp2:     row.play_tp2 != null ? row.play_tp2 : null,
+            play_tp3:     row.play_tp3 != null ? row.play_tp3 : null,
+            play_stop:    row.play_stop != null ? row.play_stop : null,
             exit_reason:  row.exit_reason || null,
             exit_price:   row.exit_price  != null ? row.exit_price : null,
             closed_at:    row.closed_at   || null,
