@@ -1263,3 +1263,5 @@
 {"from": "sg-same-animation-reuse-mobile-pull-down-20261201", "rel": "applies", "to": "sg-detail-slot-follows-selected-row-20261201"}
 {"from": "sg-same-row-switch-keeps-window-open-20261201", "rel": "applies", "to": "sg-detail-slot-follows-selected-row-20261201"}
 {"from": "sg-same-row-switch-keeps-window-open-20261201", "rel": "applies", "to": "sg-same-animation-reuse-mobile-pull-down-20261201"}
+{"from": "sg-mobile-guide-button-follows-tapped-row-20261201", "rel": "applies", "to": "sg-detail-slot-follows-selected-row-20261201"}
+{"from": "sg-mobile-guide-button-follows-tapped-row-20261201", "rel": "applies", "to": "sg-same-row-switch-keeps-window-open-20261201"}
