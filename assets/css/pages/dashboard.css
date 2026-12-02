@@ -3297,6 +3297,19 @@
         .sig-prog-dot.selected .sig-prog-mark { box-shadow: 0 0 0 4px rgba(74,222,128,0.2); }
         .sig-prog-dot.sig-prog-stop.selected .sig-prog-mark { box-shadow: 0 0 0 4px rgba(248,113,113,0.2); }
 
+        /* Level price above each dot (Hamza 2026-12-02): the TP1/TP2/TP3/
+         * stop price hovers over its circle so the levels read without
+         * opening Telegram. Same column as the mark and label, so it
+         * centers over its dot on desktop and phones alike. No wrap:
+         * four prices share a 280px row. */
+        .sig-prog-price {
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            color: rgba(255,255,255,0.85);
+        }
+
         .sig-prog-label {
             font-size: 0.62rem;
             letter-spacing: 0.06em;
