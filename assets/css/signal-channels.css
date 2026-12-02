@@ -315,6 +315,20 @@
     margin-top: 0.85rem;
 }
 
+/* Wide desktop: the slot moves into the track directly below the
+ * selected card's row, spanning the full width. The track gap spaces
+ * it from the row above, and a top seam ties it to that row. */
+.sc2-carousel-track > .sc2-detail-slot {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 0;
+}
+
+.sc2-carousel-track > .sc2-detail-slot .stock-row-detail {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 0.75rem;
+}
+
 .card-stocks.sc2-panel .stock-row-detail {
     max-height: none;
     overflow: visible;

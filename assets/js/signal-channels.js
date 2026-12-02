@@ -310,6 +310,50 @@
         });
     }
 
+    /* Wide desktop only: the track is a grid at min-width 1201px. Below
+     * that it is a horizontal carousel, where the detail belongs below
+     * the strip, not inside it. */
+    function detailSlotInTrack() {
+        return typeof global.matchMedia === 'function'
+            && global.matchMedia('(min-width: 1201px)').matches;
+    }
+
+    /* Desktop detail placement: the selected channel's detail lives in
+     * .sc2-detail-slot, and the slot moves into the track directly below
+     * the selected card's row, spanning the full width, instead of
+     * sitting at the bottom of the panel. Rows are found by measured
+     * top, so the placement stays right at any column count, and hidden
+     * rows (zero height) never count. Mobile never moves the slot: the
+     * detail lives in the row there. */
+    function placeDetailSlot(panel, row) {
+        var slot = panel.querySelector('.sc2-detail-slot');
+        var track = panel.querySelector('.sc2-carousel-track');
+        if (!slot || !track || !row) return;
+        if (panel.classList.contains('sc2-grid-mode') || !detailSlotInTrack()) {
+            restoreDetailSlotHome(panel);
+            return;
+        }
+        if (!slot._sc2Home) {
+            slot._sc2Home = { parent: slot.parentNode, next: slot.nextSibling };
+        }
+        var top = row.getBoundingClientRect().top;
+        var last = row;
+        Array.prototype.forEach.call(track.querySelectorAll('.stock-row'), function (card) {
+            var rect = card.getBoundingClientRect();
+            if (rect.height > 0 && Math.abs(rect.top - top) < 1) last = card;
+        });
+        if (slot.parentNode !== track || slot.previousElementSibling !== last) {
+            track.insertBefore(slot, last.nextSibling);
+        }
+    }
+
+    function restoreDetailSlotHome(panel) {
+        var slot = panel.querySelector('.sc2-detail-slot');
+        if (!slot || !slot._sc2Home) return;
+        slot._sc2Home.parent.insertBefore(slot, slot._sc2Home.next);
+        delete slot._sc2Home;
+    }
+
     function selectChannel(row, panel) {
         if (!row || row.classList.contains('row-locked') || row.classList.contains('row-blurred')) return;
         var guideBtn = panel.querySelector('#sc2-guide-btn');
@@ -339,6 +383,7 @@
             slot.innerHTML = '';
             slot.appendChild(detail);
         }
+        placeDetailSlot(panel, row);
 
         if (typeof global.renderHeroSignals === 'function' && global.BCSSignals
             && typeof global.BCSSignals.rerenderHero === 'function') {
@@ -448,6 +493,7 @@
                 });
                 var slot = panel.querySelector('.sc2-detail-slot');
                 if (slot) slot.innerHTML = '';
+                restoreDetailSlotHome(panel);
             } else if (first) {
                 selectChannel(panel.querySelector('.sc2-selected') || first, panel);
             }
@@ -456,6 +502,19 @@
         var channelMq = window.matchMedia('(max-width: 768px)');
         if (channelMq.addEventListener) channelMq.addEventListener('change', applyChannelMode);
         else if (channelMq.addListener) channelMq.addListener(applyChannelMode);
+
+        /* The track is a grid only at min-width 1201px; crossing that
+         * line turns it into a horizontal carousel, where the detail
+         * belongs below the strip. Re-place the slot for the current
+         * selection whenever the line is crossed. */
+        var wideMq = window.matchMedia('(min-width: 1201px)');
+        var applyDetailPlacement = function () {
+            if (panel.classList.contains('sc2-grid-mode')) return;
+            var selected = panel.querySelector('.stock-row.sc2-selected');
+            if (selected) placeDetailSlot(panel, selected);
+        };
+        if (wideMq.addEventListener) wideMq.addEventListener('change', applyDetailPlacement);
+        else if (wideMq.addListener) wideMq.addListener(applyDetailPlacement);
 
     }
 
