@@ -142,6 +142,27 @@ test('desktop detail: slot moves into the track below the selected row', () => {
     assert.ok(slot.classList.contains('sc2-slot-open'), 'slot did not reopen after moving to row 1');
 });
 
+test('desktop detail: same row keeps the window open and fades the new info in', () => {
+    const { panel, track, slot, cards } = buildPanel();
+    const { placeDetailSlot } = loadHelpers(true);
+    const detail = new El('stock-row-detail');
+    const inner = new El('sc-detail-inner');
+    detail.appendChild(inner);
+    slot.appendChild(detail);
+    placeDetailSlot(panel, cards[7]);
+    assert.equal(slot.previousElementSibling, cards[11], 'slot did not land under row 2');
+    placeDetailSlot(panel, cards[9]);
+    assert.equal(slot.previousElementSibling, cards[11], 'slot moved on a same-row switch');
+    assert.ok(slot.classList.contains('sc2-slot-open'), 'slot closed on a same-row switch');
+    assert.equal(inner.style.transition, '', 'fade did not hand the inner back to its CSS transition');
+    assert.equal(inner.style.opacity, '', 'fade left an inline opacity on the new info');
+    assert.equal(inner.style.transform, '', 'fade left an inline transform on the new info');
+    /* A different row still moves the window and reopens it. */
+    placeDetailSlot(panel, cards[2]);
+    assert.equal(slot.previousElementSibling, cards[5], 'slot did not follow the selection to row 1');
+    assert.ok(slot.classList.contains('sc2-slot-open'), 'slot did not reopen after moving to row 1');
+});
+
 test('desktop detail: hidden rows never count, narrow widths and mobile keep the slot home', () => {
     const { panel, track, slot, cards, hidden } = buildPanel();
     const { placeDetailSlot, restoreDetailSlotHome } = loadHelpers(true);

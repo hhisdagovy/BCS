@@ -342,6 +342,14 @@
             var rect = card.getBoundingClientRect();
             if (rect.height > 0 && Math.abs(rect.top - top) < 1) last = card;
         });
+        if (slot.parentNode === track && slot.previousElementSibling === last) {
+            /* Same row: the window is already open under this row. Keep
+             * it open and just fade the new info in; no move, no
+             * pull-down. */
+            slot.classList.add('sc2-slot-open');
+            fadeDetailContentIn(slot);
+            return;
+        }
         if (slot.parentNode !== track || slot.previousElementSibling !== last) {
             track.insertBefore(slot, last.nextSibling);
         }
@@ -358,6 +366,21 @@
         slot.style.transition = '';
         if (inner) inner.style.transition = '';
         slot.classList.add('sc2-slot-open');
+    }
+
+    /* Same-row swap: fade the new info in from just below, without
+     * touching the window's height. The transitions are held off while
+     * the content resets to its hidden state, so it fades in once. */
+    function fadeDetailContentIn(slot) {
+        var inner = slot.querySelector('.sc-detail-inner');
+        if (!inner) return;
+        inner.style.transition = 'none';
+        inner.style.opacity = '0';
+        inner.style.transform = 'translateY(8px)';
+        void inner.offsetHeight;
+        inner.style.transition = '';
+        inner.style.opacity = '';
+        inner.style.transform = '';
     }
 
     function restoreDetailSlotHome(panel) {
