@@ -1,6 +1,8 @@
 {
   "date": "2026-12-02",
   "thesis": "The S&P closes green Wednesday, holding Tuesday's gain, as the broad market absorbs the Nvidia drag and the Dow's strength carries the index.",
+  "thesis_grade": "Split. The S&P finished flat instead of green, while the Dow rose and breadth stayed strong.",
+  "thesis_verdict": "Split",
   "predictions": [
     {
       "symbol": "SPY",
