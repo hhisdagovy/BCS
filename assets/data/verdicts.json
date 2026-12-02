@@ -1,5 +1,5 @@
 {
-  "generated_at_et": "2026-12-02 06:30 ET",
+  "generated_at_et": "2026-12-02 16:35 ET",
   "engines": {
     "TSLA": {
       "verdict": "WATCH",
@@ -45,30 +45,30 @@
     },
     "AMZN": {
       "verdict": "WATCH",
-      "n": 60,
-      "window": "2026-03-25 to 2026-11-25",
-      "tp1_rate": 0.467,
-      "tp2_rate": 0.217,
-      "tp3_rate": 0.133,
-      "stop_rate": 0.25,
+      "n": 61,
+      "window": "2026-03-25 to 2026-12-02",
+      "tp1_rate": 0.475,
+      "tp2_rate": 0.23,
+      "tp3_rate": 0.148,
+      "stop_rate": 0.246,
       "last20_wins": 10,
       "streak": {
         "dir": "W",
-        "n": 1
+        "n": 2
       }
     },
     "META": {
       "verdict": "KEEP LIVE",
-      "n": 79,
-      "window": "2026-03-24 to 2026-12-01",
-      "tp1_rate": 0.57,
-      "tp2_rate": 0.392,
-      "tp3_rate": 0.241,
-      "stop_rate": 0.342,
-      "last20_wins": 9,
+      "n": 80,
+      "window": "2026-03-24 to 2026-12-02",
+      "tp1_rate": 0.575,
+      "tp2_rate": 0.388,
+      "tp3_rate": 0.237,
+      "stop_rate": 0.338,
+      "last20_wins": 10,
       "streak": {
         "dir": "W",
-        "n": 1
+        "n": 2
       }
     },
     "NVDA": {
