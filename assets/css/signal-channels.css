@@ -52,6 +52,13 @@
     cursor: pointer;
 }
 
+/* The detail carries its own View Guide button now, so the header one
+   only shows on mobile, where the header is the quick way in. Desktop
+   (carousel and grid, 769px and up) hides it. */
+@media (min-width: 769px) {
+    .sc2-header-actions #sc2-guide-btn { display: none; }
+}
+
 .sc2-user-chip {
     display: inline-flex;
     align-items: center;

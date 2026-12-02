@@ -167,3 +167,11 @@ test('guide button: wiring', () => {
     assert.match(DASH, /if \(typeof window\.sc2SelectChannel === 'function'\) window\.sc2SelectChannel\(row\.dataset\.ticker\);/, 'row handler does not route through sc2SelectChannel');
     assert.match(CH, /guideBtn\.dataset\.ticker = row\.dataset\.ticker;[\s\S]*?if \(panel\.classList\.contains\('sc2-grid-mode'\)\) \{/, 'selectChannel does not update the guide button before the grid-mode return');
 });
+
+test('guide button: the header button hides on desktop, stays on mobile', () => {
+    const css = fs.readFileSync(path.join(root, 'assets/css/signal-channels.css'), 'utf8');
+    assert.match(css, /@media \(min-width: 769px\) \{\s*\.sc2-header-actions #sc2-guide-btn \{ display: none; \}\s*\}/, 'no desktop hide rule for the header guide button');
+    assert.match(css, /\.sc2-header-actions \.signals-link \{[\s\S]*?display: inline-flex;/, 'header guide button lost its visible base style');
+    const hides = [...css.matchAll(/#sc2-guide-btn \{ display: none; \}/g)];
+    assert.equal(hides.length, 1, 'expected exactly one hide rule for the header guide button, inside the desktop media query');
+});
