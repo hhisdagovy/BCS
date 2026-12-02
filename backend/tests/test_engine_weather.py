@@ -190,11 +190,11 @@ class WeatherTests(unittest.TestCase):
         self.write("SPY", [self.row(r="-1")])
         self.assertEqual(self.report()["engines"][0]["total_r"], -1)
 
-    def test_configuration_validates_roster_and_has_ten_live_default(self):
+    def test_configuration_validates_roster_and_has_eleven_live_default(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(weather.configured_engines(), list(weather.LIVE_TICKERS))
         self.assertEqual(list(weather.LIVE_TICKERS),
-                         ["SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM"])
+                         ["SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM", "AMD"])
         self.assertEqual(weather.configured_engines("SPY, META,SPY"), ["SPY", "META"])
         for raw in ("TEST", "../SPY", "", "SPY,FAKE", "NVDA", "SPY,NVDA"):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
