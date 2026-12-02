@@ -322,8 +322,14 @@
             var label, cls;
             if (!terminal)        { label = 'Open';   cls = 'open'; }
             else if (win === true)  {
+                var reasonLower = String(s.exit_reason || '').toLowerCase();
+                /* TP3 is the close itself, so the engine never stamps a
+                 * tp3_at: the exit reason "TP3 Final Target" is the only
+                 * record of it. Without this branch every TP3 close
+                 * reads as TP2 Hit, because tp2_at is set. */
+                var tp3Confirmed = !scFailedSetupExit(s) && (reasonLower.indexOf('tp3') !== -1 || !!s.tp3_at);
                 var tp2Confirmed = !scFailedSetupExit(s) && !!s.tp2_at && s.tp2_price != null;
-                label = tp2Confirmed ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +');
+                label = tp3Confirmed ? 'TP3 Hit' : tp2Confirmed ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +');
                 cls = 'win';
             }
             else if (win === false) { label = stopped ? 'Stopped' : 'Closed −'; cls = 'loss'; }
@@ -466,13 +472,32 @@
             });
         };
 
-        /* Expand/collapse a channel row (ignore clicks on its action buttons) */
+        /* Expand/collapse a channel row (ignore clicks on its action buttons).
+           Routes through sc2SelectChannel so the View Guide button follows
+           the row that was just opened: on mobile the guide button otherwise
+           stays stuck on the first channel, since tapping a row never
+           selects it. Falls back to a plain toggle if the channels script
+           is not loaded. */
         document.addEventListener('click', function (e) {
             var main = e.target.closest('.stock-row-main');
             if (!main) return;
             if (e.target.closest('button, a, [data-telegram-button]')) return;
             var row = main.closest('.stock-row');
-            if (row && !row.classList.contains('row-locked')) row.classList.toggle('expanded');
+            if (row && !row.classList.contains('row-locked')) {
+                if (typeof window.sc2SelectChannel === 'function') window.sc2SelectChannel(row.dataset.ticker);
+                else row.classList.toggle('expanded');
+            }
+        });
+
+        /* View Guide button inside a channel's detail (under Recent Signals).
+           Delegated, so it works wherever the detail lives: in the row on
+           mobile, or reparented into the slot on desktop. The row handler
+           above already ignores clicks on buttons, so this never toggles
+           the row. */
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.sc-guide-btn');
+            if (!btn) return;
+            if (typeof window.openGuideModal === 'function') window.openGuideModal(btn.dataset.ticker);
         });
 
         /* Expand/collapse a recent-trade row (delegated: the detail panel is

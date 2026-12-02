@@ -67,6 +67,28 @@ test('channels cards: AI score on the face, badge on the row', () => {
     assert.match(cssSrc, /\.sc2-ai-detail-head \{/, 'AI detail heading styles present');
 });
 
+test('channels rows: mobile expand is one region, detail flows out of the row', () => {
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \{[^}]*background: transparent;[^}]*border-radius: 12px;[^}]*border-bottom-color: transparent;/, 'expanded row shares the panel background, no separate highlighted surface');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-main \{[^}]*background: transparent;/, 'row-main goes transparent so the row surface shows through');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*padding: 0\.75rem 0 0\.95rem;[^}]*border-width: 1px 0 0;[^}]*background: transparent;/, 'detail carries no side or bottom border or background of its own in grid mode');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*border-color: rgba\(255, 255, 255, 0\.06\);/, 'detail zones are split by a top seam that appears with the open');
+});
+
+test('channels rows: stat tiles share the row background, no highlighted boxes', () => {
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.sc-stat \{[^}]*background: transparent;[^}]*border-color: transparent;/, 'grid-mode stat tiles carry no tile background or border of their own');
+    assert.match(dashCss, /\.sc-stat \{[^}]*background: rgba\(15,19,32,0\.6\);[^}]*border: 1px solid rgba\(255,255,255,0\.06\);[^}]*border-radius: 10px;/, 'desktop stat tiles keep their own surface (grid-mode rule overrides it)');
+});
+
+test('channels rows: pull-down animates the true content height', () => {
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row-detail \{[^}]*display: grid;[^}]*grid-template-rows: 0fr;[^}]*transition: grid-template-rows 0\.45s cubic-bezier\(0\.4, 0, 0\.2, 1\), padding 0\.45s cubic-bezier\(0\.4, 0, 0\.2, 1\);/, 'collapsed detail is a 0fr grid row with a pull-down transition');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*display: grid;[^}]*grid-template-rows: 1fr;/, 'expanded detail stays a grid (the base expanded rule sets display:block)');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row:not\(\.expanded\) \.stock-row-detail \{[^}]*display: grid;/, 'grid-mode display outranks the base display:none so the open can animate');
+    assert.doesNotMatch(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \{[^}]*max-height: 1100px;/, 'no fixed max-height cap driving the timing');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row-detail \.sc-detail-inner \{[^}]*opacity: 0;[^}]*transform: translateY\(-8px\);/, 'content starts faded and risen inside the closed panel');
+    assert.match(cssSrc, /\.card-stocks\.sc2-panel\.sc2-grid-mode \.stock-row\.expanded \.stock-row-detail \.sc-detail-inner \{[^}]*opacity: 1;[^}]*transform: translateY\(0\);/, 'content settles as the panel opens');
+    assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.stock-row-detail[\s\S]*?transition: none;/, 'reduced motion disables the pull-down');
+});
+
 test('channels rows: mobile rows size to content, no carousel basis', () => {
     assert.match(cssSrc, /\.sc2-grid-mode \.stock-row \{[^}]*flex: 0 0 auto;/, 'grid-mode rows ignore the carousel flex basis');
     assert.match(dashCss, /@media \(max-width: 520px\)[\s\S]*?\.stock-info \.name \{ display: none; \}/, 'full company names are hidden in the mobile rows');

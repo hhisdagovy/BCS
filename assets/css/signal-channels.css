@@ -52,6 +52,13 @@
     cursor: pointer;
 }
 
+/* The detail carries its own View Guide button now, so the header one
+   only shows on mobile, where the header is the quick way in. Desktop
+   (carousel and grid, 769px and up) hides it. */
+@media (min-width: 769px) {
+    .sc2-header-actions #sc2-guide-btn { display: none; }
+}
+
 .sc2-user-chip {
     display: inline-flex;
     align-items: center;
@@ -315,6 +322,49 @@
     margin-top: 0.85rem;
 }
 
+/* Wide desktop: the slot moves into the track directly below the
+ * selected card's row, spanning the full width. The track gap spaces
+ * it from the row above, and a top seam ties it to that row. The slot
+ * opens with the same 0fr to 1fr pull-down the mobile rows use: the
+ * slot is a grid whose single row grows, and the detail inside is the
+ * collapsible item. */
+.sc2-carousel-track > .sc2-detail-slot {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 0;
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow-x: clip;
+    overflow-y: hidden;
+    transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sc2-carousel-track > .sc2-detail-slot.sc2-slot-open {
+    grid-template-rows: 1fr;
+}
+
+.sc2-carousel-track > .sc2-detail-slot .stock-row-detail {
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: hidden;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 0.75rem;
+}
+
+.sc2-carousel-track > .sc2-detail-slot .sc-detail-inner {
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.3s ease 0.08s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1) 0.02s;
+}
+
+.sc2-carousel-track > .sc2-detail-slot.sc2-slot-open .sc-detail-inner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
 .card-stocks.sc2-panel .stock-row-detail {
     max-height: none;
     overflow: visible;
@@ -377,20 +427,96 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-main {
-    background: rgba(255, 255, 255, 0.025);
+/* The expanded row reads as one region with the panel, not a row plus a
+ * box below it: the row and the detail share the panel background, and a
+ * seam marks the two zones. No separate card surface: a rounded
+ * highlighted block on the open ruins the flat look. */
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row {
+    transition: background-color 0.25s ease, border-radius 0.25s ease, border-color 0.25s ease;
 }
 
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded {
+    background: transparent;
+    border-radius: 12px;
+    border-bottom-color: transparent;
+}
+
+/* The stat tiles sit on the same background as the row: no tile of their
+ * own, or the open reads as rounded highlighted boxes inside the row. */
+.card-stocks.sc2-panel.sc2-grid-mode .sc-stat {
+    background: transparent;
+    border-color: transparent;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-main {
+    background: transparent;
+}
+
+/* The pull-down animates the detail's true content height (grid 0fr to
+ * 1fr), so short and tall channels open at the same speed, and the
+ * content slides down out of the row as it opens. The seam and the
+ * vertical spacing live ONLY on the expanded detail: padding or a
+ * border on the collapsed detail, or on the grid item, holds the
+ * collapsed track open at about 28px instead of closed, and
+ * minmax(0, ...) would close it but does not animate in Chrome. */
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail {
-    display: block;
-    max-height: 0;
+    display: grid;
+    grid-template-rows: 0fr;
+    max-height: none;
+    box-sizing: border-box;
     overflow-x: clip;
     overflow-y: hidden;
+    transition: grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), padding 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The base rule hides collapsed details with display:none; the grid-mode
+ * rule must outrank it or the open has nothing to animate from. */
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row:not(.expanded) .stock-row-detail {
+    display: grid;
 }
 
 .card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-detail {
-    /* Roomy cap: recent-trade rows expand entry/exit reason panels inside */
-    max-height: 1100px;
+    /* display:grid must be restated here: the base expanded rule sets
+     * display:block at five class selectors, which beats the collapsed
+     * grid-mode rule at four, and flipping to block on expand snaps the
+     * panel open with no transition at all. */
+    display: grid;
+    grid-template-rows: 1fr;
+    /* The detail is the lower zone of the row's card: no side or bottom
+     * border, no background, no radius of its own. The top seam and the
+     * breathing room appear here, with the open, so the closed row stays
+     * exactly zero tall. */
+    padding: 0.75rem 0 0.95rem;
+    border-style: solid;
+    border-width: 1px 0 0;
+    border-color: rgba(255, 255, 255, 0.06);
+    border-radius: 0;
+    background: transparent;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail .sc-detail-inner {
+    box-sizing: border-box;
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: hidden;
+    padding: 0 0.55rem;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.3s ease 0.08s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1) 0.02s;
+}
+
+.card-stocks.sc2-panel.sc2-grid-mode .stock-row.expanded .stock-row-detail .sc-detail-inner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail,
+    .card-stocks.sc2-panel.sc2-grid-mode .stock-row-detail .sc-detail-inner,
+    .sc2-carousel-track > .sc2-detail-slot,
+    .sc2-carousel-track > .sc2-detail-slot .sc-detail-inner {
+        transition: none;
+    }
 }
 
 @media (min-width: 1201px) {

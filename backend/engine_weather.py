@@ -12,7 +12,23 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
-LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN")
+LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM")
+
+# First live day per engine that flipped from shadow. The trade logs carry
+# no mode marker (the thesis live_entry field is never populated, and the
+# log has no shadow column), and the engine is live now, so without this
+# the pre-flip shadow paper trades would count as live. A trade counts
+# only when it was ENTERED on or after the engine's live date: an entry
+# before the flip is a shadow trade even if it closed after the flip.
+# Engines absent from this map were live before the window. Update this
+# map when an engine flips live, in the same change as the roster edit.
+LIVE_SINCE = {
+    "CRM": date(2026, 11, 26),
+    "SPCX": date(2026, 11, 26),
+    "MSFT": date(2026, 11, 26),
+    "GOOGL": date(2026, 11, 26),
+    "TSM": date(2026, 11, 30),
+}
 ET = ZoneInfo("America/New_York")
 REFRESH_SECONDS = 30
 WINDOW_SESSIONS = 20
@@ -20,8 +36,10 @@ METHODOLOGY = (
     "Ranked by total recorded closed R over the latest 20 NYSE trading sessions, "
     "using the exit date in Eastern Time. R is the engine's direction-adjusted "
     "underlying stock move divided by its original stop risk; it is not an options "
-    "fill or return. Open trades are excluded. Missing recorded R leaves an engine "
-    "unranked. Hot, cold and flat describe this window, not a forecast or sizing advice."
+    "fill or return. Open trades are excluded. Only trades entered on or after the "
+    "engine's live date count; earlier paper trades are excluded. Missing recorded "
+    "R leaves an engine unranked. Hot, cold and flat describe this window, not a "
+    "forecast or sizing advice."
 )
 
 
@@ -197,6 +215,11 @@ def _summarize_engine(ticker, log_dir, sessions, now):
             continue
         if exit_time > now or exit_time.astimezone(ET).date() not in session_set:
             continue
+        live_since = LIVE_SINCE.get(ticker)
+        if live_since is not None:
+            entry_time = _timestamp(row.get("entry_time_utc", ""))
+            if entry_time is not None and entry_time.astimezone(ET).date() < live_since:
+                continue  # Entered while the engine was still shadow paper.
         if not str(row.get("trade_id") or "").strip():
             invalid += 1
             continue
