@@ -345,11 +345,25 @@
         if (slot.parentNode !== track || slot.previousElementSibling !== last) {
             track.insertBefore(slot, last.nextSibling);
         }
+        /* Re-open the slot from 0 so the detail pulls down out of the
+         * row it just landed under, the same 0fr to 1fr pull-down the
+         * mobile rows use. The transitions are held off while the slot
+         * and its content reset to 0, so they grow and fade in once
+         * instead of collapsing and growing back. */
+        var inner = slot.querySelector('.sc-detail-inner');
+        if (inner) inner.style.transition = 'none';
+        slot.style.transition = 'none';
+        slot.classList.remove('sc2-slot-open');
+        void slot.offsetHeight;
+        slot.style.transition = '';
+        if (inner) inner.style.transition = '';
+        slot.classList.add('sc2-slot-open');
     }
 
     function restoreDetailSlotHome(panel) {
         var slot = panel.querySelector('.sc2-detail-slot');
         if (!slot || !slot._sc2Home) return;
+        slot.classList.remove('sc2-slot-open');
         slot._sc2Home.parent.insertBefore(slot, slot._sc2Home.next);
         delete slot._sc2Home;
     }

@@ -25,6 +25,10 @@ class El {
         this._top = 0;
         this._height = 80;
         this.dataset = {};
+        this.style = {};
+    }
+    get offsetHeight() {
+        return this._height;
     }
     get classList() {
         const self = this;
@@ -131,9 +135,11 @@ test('desktop detail: slot moves into the track below the selected row', () => {
     assert.equal(slot.parentNode, track, 'slot is not a child of the track');
     assert.equal(slot.previousElementSibling, cards[11], 'slot is not after the last card of row 2');
     assert.ok(slot._sc2Home, 'slot home was not recorded');
+    assert.ok(slot.classList.contains('sc2-slot-open'), 'slot did not open after landing under the row');
     placeDetailSlot(panel, cards[2]);
     assert.equal(slot.previousElementSibling, cards[5], 'slot did not follow the selection to row 1');
     assert.equal(slot._sc2Home.parent, panel, 'slot home parent changed after the second move');
+    assert.ok(slot.classList.contains('sc2-slot-open'), 'slot did not reopen after moving to row 1');
 });
 
 test('desktop detail: hidden rows never count, narrow widths and mobile keep the slot home', () => {
@@ -147,6 +153,7 @@ test('desktop detail: hidden rows never count, narrow widths and mobile keep the
     narrow.placeDetailSlot(panel, cards[7]);
     assert.equal(slot.parentNode, panel, 'slot was not restored home below 1201px');
     assert.equal(slot.nextSibling, null, 'slot is not back at the bottom of the panel');
+    assert.ok(!slot.classList.contains('sc2-slot-open'), 'slot kept its open class after going home');
     /* Mobile: the detail lives in the row, the slot never moves. */
     const { placeDetailSlot: placeMobile } = loadHelpers(true);
     panel.classList.add('sc2-grid-mode');
@@ -163,6 +170,11 @@ test('desktop detail: wiring and CSS', () => {
     assert.match(JS, /matchMedia\('\(min-width: 1201px\)'\)/, 'no wide-desktop breakpoint for the slot placement');
     assert.match(JS, /if \(wideMq\.addEventListener\) wideMq\.addEventListener\('change', applyDetailPlacement\);/, 'no re-placement when crossing the 1201px line');
     assert.match(JS, /restoreDetailSlotHome\(panel\);/, 'mobile flip does not restore the slot home');
-    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot \{[^}]*grid-column: 1 \/ -1;[^}]*margin-top: 0;/, 'slot in the track does not span the full width');
-    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot \.stock-row-detail \{[^}]*border-top: 1px solid rgba\(255, 255, 255, 0\.06\);/, 'slot detail carries no top seam tying it to the row above');
+    assert.match(JS, /var inner = slot\.querySelector\('\.sc-detail-inner'\);\s*\n\s*if \(inner\) inner\.style\.transition = 'none';\s*\n\s*slot\.style\.transition = 'none';\s*\n\s*slot\.classList\.remove\('sc2-slot-open'\);\s*\n\s*void slot\.offsetHeight;\s*\n\s*slot\.style\.transition = '';\s*\n\s*if \(inner\) inner\.style\.transition = '';\s*\n\s*slot\.classList\.add\('sc2-slot-open'\);/, 'slot does not hold the transitions off while resetting to 0 before reopening');
+    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot \{[^}]*grid-column: 1 \/ -1;[^}]*display: grid;[^}]*grid-template-rows: 0fr;[^}]*transition: grid-template-rows 0\.45s cubic-bezier\(0\.4, 0, 0\.2, 1\);/, 'slot in the track is not a 0fr grid that pulls down');
+    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot\.sc2-slot-open \{[^}]*grid-template-rows: 1fr;/, 'slot has no open state at 1fr');
+    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot \.stock-row-detail \{[^}]*min-height: 0;[^}]*overflow-x: clip;[^}]*overflow-y: hidden;[^}]*border-top: 1px solid rgba\(255, 255, 255, 0\.06\);/, 'slot detail cannot collapse to zero with its seam');
+    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot \.sc-detail-inner \{[^}]*opacity: 0;[^}]*transform: translateY\(-8px\);[^}]*transition: opacity 0\.3s ease 0\.08s, transform 0\.45s cubic-bezier\(0\.4, 0, 0\.2, 1\) 0\.02s;/, 'slot content does not fade and slide like the mobile detail');
+    assert.match(CSS, /\.sc2-carousel-track > \.sc2-detail-slot\.sc2-slot-open \.sc-detail-inner \{[^}]*opacity: 1;[^}]*transform: translateY\(0\);/, 'slot content does not settle when open');
+    assert.match(CSS, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.sc2-carousel-track > \.sc2-detail-slot,[\s\S]*?\.sc2-carousel-track > \.sc2-detail-slot \.sc-detail-inner \{[^}]*transition: none;/, 'reduced motion does not disable the slot pull-down');
 });
