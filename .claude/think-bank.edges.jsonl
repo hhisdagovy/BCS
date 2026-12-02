@@ -1258,3 +1258,4 @@
 {"from": "sg-new-engine-joins-every-list-20261201", "rel": "applies", "to": "sg-channel-weather-ten-live-20261201"}
 {"from": "sg-tp3-is-the-close-itself-20261201", "rel": "applies", "to": "sg-detail-premium-rows-chronology-20261130"}
 {"from": "sg-spark-render-resizes-card-20261201", "rel": "applies", "to": "sg-stable-card-tallest-height-20261201"}
+{"from": "sg-detail-slot-follows-selected-row-20261201", "rel": "applies", "to": "sg-grid-expand-display-block-trap-20261201"}
