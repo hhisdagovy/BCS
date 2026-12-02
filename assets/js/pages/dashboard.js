@@ -472,13 +472,21 @@
             });
         };
 
-        /* Expand/collapse a channel row (ignore clicks on its action buttons) */
+        /* Expand/collapse a channel row (ignore clicks on its action buttons).
+           Routes through sc2SelectChannel so the View Guide button follows
+           the row that was just opened: on mobile the guide button otherwise
+           stays stuck on the first channel, since tapping a row never
+           selects it. Falls back to a plain toggle if the channels script
+           is not loaded. */
         document.addEventListener('click', function (e) {
             var main = e.target.closest('.stock-row-main');
             if (!main) return;
             if (e.target.closest('button, a, [data-telegram-button]')) return;
             var row = main.closest('.stock-row');
-            if (row && !row.classList.contains('row-locked')) row.classList.toggle('expanded');
+            if (row && !row.classList.contains('row-locked')) {
+                if (typeof window.sc2SelectChannel === 'function') window.sc2SelectChannel(row.dataset.ticker);
+                else row.classList.toggle('expanded');
+            }
         });
 
         /* Expand/collapse a recent-trade row (delegated: the detail panel is
