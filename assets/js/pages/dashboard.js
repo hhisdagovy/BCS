@@ -322,8 +322,14 @@
             var label, cls;
             if (!terminal)        { label = 'Open';   cls = 'open'; }
             else if (win === true)  {
+                var reasonLower = String(s.exit_reason || '').toLowerCase();
+                /* TP3 is the close itself, so the engine never stamps a
+                 * tp3_at: the exit reason "TP3 Final Target" is the only
+                 * record of it. Without this branch every TP3 close
+                 * reads as TP2 Hit, because tp2_at is set. */
+                var tp3Confirmed = !scFailedSetupExit(s) && (reasonLower.indexOf('tp3') !== -1 || !!s.tp3_at);
                 var tp2Confirmed = !scFailedSetupExit(s) && !!s.tp2_at && s.tp2_price != null;
-                label = tp2Confirmed ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +');
+                label = tp3Confirmed ? 'TP3 Hit' : tp2Confirmed ? 'TP2 Hit' : (tpHit ? 'TP1 Hit' : 'Closed +');
                 cls = 'win';
             }
             else if (win === false) { label = stopped ? 'Stopped' : 'Closed −'; cls = 'loss'; }
