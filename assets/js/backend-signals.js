@@ -954,6 +954,9 @@
              * the bars that drew it. */
             box.innerHTML = '';
             box.setAttribute('data-spark-state', 'unavailable');
+            /* The spark box is display:none while empty, so clearing it
+             * shrinks the card: the list re-measures with it. */
+            _syncCommandFeaturedHeight();
             return false;
         }
         var pct = directionalPct(s, endPrice);
@@ -963,6 +966,10 @@
         box.setAttribute('data-spark-state', 'ready');
         var id = s.id != null ? String(s.id) : '';
         if (id) _sparkReady[id] = { s: s, bars: bars, win: win };
+        /* The spark box is display:none while empty, so a rendered spark
+         * adds height: the list re-measures with it instead of waiting
+         * for the next quote tick. */
+        _syncCommandFeaturedHeight();
         return true;
     }
 
