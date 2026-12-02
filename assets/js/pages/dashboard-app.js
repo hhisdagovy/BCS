@@ -209,7 +209,7 @@
             if (state.accessRevoked) {
                 row.classList.add('is-visible');
                 row.style.display = '';
-                row.innerHTML = '<span class="tg-status-chip tg-revoked"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Access revoked — <a href="mailto:support@bluechipsignals.online" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
+                row.innerHTML = '<span class="tg-status-chip tg-revoked"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Access revoked — <a href="mailto:support@bcs.ad" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
                 return;
             }
 

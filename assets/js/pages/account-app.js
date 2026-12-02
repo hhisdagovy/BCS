@@ -3,7 +3,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
 
-        const SUPPORT_EMAIL = 'support@bluechipsignals.online';
+        const SUPPORT_EMAIL = 'support@bcs.ad';
         const ACCOUNT_ISSUE_MESSAGE =
             `We couldn't verify your membership details. Please contact support at ${SUPPORT_EMAIL}.`;
 

@@ -135,7 +135,7 @@ export const RESET_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Tr
                   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAF6EC" style="background-color:#FAF6EC; border-left:3px solid #B3A17D; border-radius:5px;">
                     <tr>
                       <td class="ink" style="padding:14px 16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; color:#43484F; line-height:1.6;">
-                        Didn&rsquo;t request this? You can safely ignore this email, your password will stay the same. If you&rsquo;re concerned, contact <a href="mailto:support@bluechipsignals.online" style="color:#9C8A5F; text-decoration:underline;">support@bluechipsignals.online</a>.
+                        Didn&rsquo;t request this? You can safely ignore this email, your password will stay the same. If you&rsquo;re concerned, contact <a href="mailto:support@bcs.ad" style="color:#9C8A5F; text-decoration:underline;">support@bcs.ad</a>.
                       </td>
                     </tr>
                   </table>

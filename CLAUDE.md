@@ -9,8 +9,8 @@ Read this file fully before touching anything. It is the source of truth.
 **Blue Chip Signals** — premium algorithmic options trading signal service. Members get real-time alerts on large-cap tickers (AAPL, AMZN, META, NVDA, SPY, TSLA) via Telegram. The website is the sales funnel and member portal.
 
 **Domain:** `bluechipsignals.online`
-**Support:** `support@bluechipsignals.online`
-**Founder:** `hamza@bluechipsignals.online`
+**Support:** `support@bcs.ad`
+**Founder:** `hamza@bcs.ad`
 
 ---
 

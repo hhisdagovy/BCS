@@ -12,7 +12,7 @@
 // Payload: { "briefing_date": "YYYY-MM-DD", "briefing_type": "pre" | "post" }
 //          (date defaults to today UTC; type defaults to "pre")
 //
-// From: MORNING_BRIEF_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bluechipsignals.online
+// From: MORNING_BRIEF_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bcs.ad
 // To:   MORNING_BRIEF_NOTIFY_EMAIL || hamzahanifi20@gmail.com
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
@@ -35,7 +35,7 @@ function getFromEmail(): string {
   return (
     Deno.env.get("MORNING_BRIEF_FROM_EMAIL") ||
     Deno.env.get("FULFILLMENT_FROM_EMAIL") ||
-    "support@bluechipsignals.online"
+    "support@bcs.ad"
   );
 }
 

@@ -319,7 +319,7 @@ export const WELCOME_INVOICE_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XH
               <tr>
                 <td class="bcs-pad" align="center" style="padding:30px 44px 36px 44px;">
                   <p class="ink" style="margin:0 0 4px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:16px; color:#1C2128; font-weight:600;">Questions? We&rsquo;re one reply away.</p>
-                  <a href="mailto:support@bluechipsignals.online" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:14px; color:#9C8A5F; text-decoration:underline;">support@bluechipsignals.online</a>
+                  <a href="mailto:support@bcs.ad" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:14px; color:#9C8A5F; text-decoration:underline;">support@bcs.ad</a>
                 </td>
               </tr>
 
