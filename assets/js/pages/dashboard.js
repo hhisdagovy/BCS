@@ -489,6 +489,17 @@
             }
         });
 
+        /* View Guide button inside a channel's detail (under Recent Signals).
+           Delegated, so it works wherever the detail lives: in the row on
+           mobile, or reparented into the slot on desktop. The row handler
+           above already ignores clicks on buttons, so this never toggles
+           the row. */
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.sc-guide-btn');
+            if (!btn) return;
+            if (typeof window.openGuideModal === 'function') window.openGuideModal(btn.dataset.ticker);
+        });
+
         /* Expand/collapse a recent-trade row (delegated: the detail panel is
            reparented into .sc2-detail-slot when a channel is selected) */
         document.addEventListener('click', function (e) {
