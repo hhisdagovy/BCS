@@ -12,7 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
-LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM")
+LIVE_TICKERS = ("SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM", "AMD")
 
 # First live day per engine that flipped from shadow. The trade logs carry
 # no mode marker (the thesis live_entry field is never populated, and the
@@ -28,6 +28,7 @@ LIVE_SINCE = {
     "MSFT": date(2026, 11, 26),
     "GOOGL": date(2026, 11, 26),
     "TSM": date(2026, 11, 30),
+    "AMD": date(2026, 12, 2),
 }
 ET = ZoneInfo("America/New_York")
 REFRESH_SECONDS = 30
