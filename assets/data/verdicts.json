@@ -1,5 +1,5 @@
 {
-  "generated_at_et": "2026-12-01 16:35 ET",
+  "generated_at_et": "2026-12-02 06:30 ET",
   "engines": {
     "TSLA": {
       "verdict": "WATCH",
@@ -23,7 +23,7 @@
       "tp2_rate": 0.273,
       "tp3_rate": 0.132,
       "stop_rate": 0.438,
-      "last20_wins": 12,
+      "last20_wins": 13,
       "streak": {
         "dir": "W",
         "n": 1
