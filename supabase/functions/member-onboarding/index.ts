@@ -358,7 +358,7 @@ async function handleAction(
 
   if (action === "complete_setup") {
     if (isEntitlementBlocked(entitlement?.entitlement_status)) {
-      throw new Error("This account is inactive. Contact support@bluechipsignals.online if you need help.");
+      throw new Error("This account is inactive. Contact support@bcs.ad if you need help.");
     }
 
     const profileInput = body?.profile || {};

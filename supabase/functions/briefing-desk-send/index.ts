@@ -15,7 +15,7 @@
 //            "edition": "morning" | "postmarket" }      issue for a date+edition
 //          optional: { "force": true }                ← re-send even if already sent
 //
-// From: BRIEFING_DESK_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bluechipsignals.online
+// From: BRIEFING_DESK_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bcs.ad
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
@@ -69,7 +69,7 @@ function fromEmail(): string {
   return (
     Deno.env.get("BRIEFING_DESK_FROM_EMAIL") ||
     Deno.env.get("FULFILLMENT_FROM_EMAIL") ||
-    "support@bluechipsignals.online"
+    "support@bcs.ad"
   );
 }
 

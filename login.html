@@ -719,7 +719,7 @@
             try {
                 const reason = new URLSearchParams(window.location.search).get('reason') || '';
                 if (reason === INACTIVE_ACCOUNT_REASON) {
-                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                    showError('This account is inactive. Contact support@bcs.ad if you need help.');
                 }
             } catch (_e) {
                 // Ignore malformed query strings.
@@ -763,7 +763,7 @@
                 if (!destination) {
                     await supabase.auth.signOut();
                     clearStoredLoginState();
-                    showError('This account is inactive. Contact support@bluechipsignals.online if you need help.');
+                    showError('This account is inactive. Contact support@bcs.ad if you need help.');
                     return;
                 }
                 showSuccess('Welcome back! Redirecting...');

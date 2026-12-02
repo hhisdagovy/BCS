@@ -408,7 +408,7 @@ Deno.test("stripe-checkout-fulfillment webhook integration", async (t) => {
     STRIPE_SECRET_KEY: "sk_test_dummy",
     STRIPE_WEBHOOK_SECRET: CHECKOUT_SECRET,
     APP_LOGIN_URL: "https://bluechipsignals.online/login.html",
-    FULFILLMENT_FROM_EMAIL: "support@bluechipsignals.online",
+    FULFILLMENT_FROM_EMAIL: "support@bcs.ad",
   });
 
   try {

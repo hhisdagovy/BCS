@@ -526,7 +526,7 @@ function buildFulfillmentEmailText({
     "",
     "NEED HELP?",
     "─────────────",
-    "Email: support@bluechipsignals.online",
+    "Email: support@bcs.ad",
     "We typically respond within a few hours on market days.",
     "",
     "─────────────",

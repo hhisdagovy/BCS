@@ -10,7 +10,7 @@ function getFromEmail(): string {
   return (
     Deno.env.get('HYGIENE_FROM_EMAIL') ||
     Deno.env.get('FULFILLMENT_FROM_EMAIL') ||
-    'support@bluechipsignals.online'
+    'support@bcs.ad'
   )
 }
 const CORS_HEADERS = {

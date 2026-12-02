@@ -113,7 +113,7 @@ function buildTestText({ loginUrl }: { loginUrl: string }) {
     "If the HTML does not render, this plain-text fallback confirms the message was delivered correctly.",
     "",
     `Dashboard: ${loginUrl}`,
-    "Support: support@bluechipsignals.online",
+    "Support: support@bcs.ad",
   ].join("\n");
 }
 

@@ -40,7 +40,7 @@ function getFromEmail() {
   return (
     getOptionalEnv("PASSWORD_RESET_FROM_EMAIL") ||
     getOptionalEnv("FULFILLMENT_FROM_EMAIL") ||
-    "support@bluechipsignals.online"
+    "support@bcs.ad"
   );
 }
 
