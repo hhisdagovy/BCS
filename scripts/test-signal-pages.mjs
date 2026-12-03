@@ -1,12 +1,10 @@
 #!/usr/bin/env node
-/* test-signal-pages-verdicts.mjs — TSLA and SPY signal pages carry the
- * strategies sections, the live track-record strip, the FAQ, and no
- * ungrounded claims.
+/* test-signal-pages.mjs — TSLA and SPY signal pages carry the
+ * strategies sections, the FAQ, and no ungrounded claims.
  *
- * The strip numbers are baked in at build time from
- * assets/data/verdicts.json and refreshed at render time by
- * assets/js/signal-page-verdicts.js. The strip never shows a dollar
- * profit factor: the trade log records no option exit premium.
+ * The live track-record strip was removed 2026-12-03 (Hamza: the
+ * verdicts are internal info, not for clients or potential clients).
+ * These pages carry no trade-record numbers and no verdict loader.
  *
  * Nov 30, 2026 (revised draft): the strategies sections run at a high
  * level only. Strategy names and plain descriptions, contract shape,
@@ -26,8 +24,6 @@ const read = (p) => readFile(join(repoRoot, p), 'utf8');
 
 const TSLA = await read('pages/signals/tsla-signal.html');
 const SPY = await read('pages/signals/spy-signal.html');
-const VERDICTS = JSON.parse(await read('assets/data/verdicts.json'));
-const LOADER = await read('assets/js/signal-page-verdicts.js');
 
 // Strategies + FAQ slice: from the setups section to the end of main.
 // The hero phone mockups carry illustrative MFI/VWAP numbers and the
@@ -112,13 +108,11 @@ for (const [name, html] of [['TSLA', TSLA], ['SPY', SPY]]) {
         }
     });
 
-    test(`${name}: track-record strip is present and wired to verdicts`, () => {
-        assert.ok(html.includes(`data-verdict-symbol="${name}"`), 'strip symbol');
-        for (const field of ['n', 'tp1_rate', 'tp2_rate', 'tp3_rate', 'stop_rate', 'last20_wins', 'window', 'verdict', 'generated_at_et']) {
-            assert.ok(html.includes(`data-verdict-field="${field}"`), `strip field ${field}`);
-        }
-        assert.ok(html.includes('assets/js/signal-page-verdicts.js'), 'verdicts loader');
-        assert.ok(!html.toLowerCase().includes('profit factor') || html.includes('No dollar profit factor is shown'), 'no dollar profit factor shown as a number');
+    test(`${name}: no track-record strip or verdict loader survives`, () => {
+        assert.ok(!html.includes('data-verdict-symbol'), 'no strip symbol');
+        assert.ok(!html.includes('data-verdict-field'), 'no strip fields');
+        assert.ok(!html.includes('signal-page-verdicts.js'), 'no verdicts loader');
+        assert.ok(!html.includes('sp-record'), 'no strip markup');
     });
 
     test(`${name}: FAQ section with schema is present`, () => {
@@ -166,22 +160,4 @@ test('SPY: strategies section has three setups from the revised draft', () => {
     assert.ok(SPY.includes('The engine watches SPY through the session.'), 'draft FAQ');
     assert.ok(SPY.includes('Trend continuation, VWAP reclaim, range fade'), 'snapshot names the three setups');
     assert.ok(SPY.includes('55 of 119 trades'), 'FAQ trade count');
-});
-
-test('verdicts.json carries the strip fields for both symbols', () => {
-    for (const sym of ['TSLA', 'SPY']) {
-        const e = VERDICTS.engines[sym];
-        assert.ok(e, `${sym} present`);
-        assert.equal(typeof e.n, 'number', `${sym} n`);
-        assert.equal(typeof e.tp1_rate, 'number', `${sym} tp1_rate`);
-        assert.equal(typeof e.window, 'string', `${sym} window`);
-        assert.equal(e.verdict, 'WATCH', `${sym} verdict`);
-    }
-    assert.ok(VERDICTS.generated_at_et, 'generated_at_et present');
-});
-
-test('verdicts loader fetches the published file and never shows a profit factor', () => {
-    assert.ok(LOADER.includes('/assets/data/verdicts.json'), 'loader fetches verdicts.json');
-    assert.ok(LOADER.includes('data-verdict-field'), 'loader writes strip fields');
-    assert.ok(!LOADER.includes('profit_factor'), 'loader never touches profit factor');
 });
