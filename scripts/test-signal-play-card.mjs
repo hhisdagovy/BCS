@@ -22,6 +22,23 @@ const detailSrc = fs.readFileSync(path.join(root, 'assets/js/signal-detail.js'),
 const chartSrc = fs.readFileSync(path.join(root, 'assets/js/signal-play-chart.js'), 'utf8');
 const barsPayload = JSON.parse(fs.readFileSync(
     path.join(root, 'scripts/fixtures/spy-2026-10-06-bars.json'), 'utf8'));
+const amznDec1 = JSON.parse(fs.readFileSync(
+    path.join(root, 'scripts/fixtures/amzn-2026-12-01-bars.json'), 'utf8'));
+const amznDec2 = JSON.parse(fs.readFileSync(
+    path.join(root, 'scripts/fixtures/amzn-2026-12-02-bars.json'), 'utf8'));
+
+// Verbatim live trade: AMZN CALL 257.50, exp Dec 4, 2026. Entered Dec 1
+// 1:40 PM at $258.57, TP1 hit Dec 1 3:30 PM at $260.69, TP2 hit Dec 2
+// 9:40 AM at $263.71, closed Dec 2 9:50 AM at $265.90 on TP3 Final
+// Target. Levels from the play: E 258.57, TP1 261.07, TP2 263.07,
+// TP3 266.07, SL 256.57. Before this fix the chart fetched only the
+// entry day, so the Dec 2 action was cut off.
+const AMZN_DEC1_2 = {
+    stock: 'AMZN', direction: 'call',
+    timestamp: '2026-12-01T18:40:00.000000+00:00',
+    closedTimestamp: '2026-12-02T14:50:00.000000+00:00',
+    play: { entry: 258.57, tp1: 261.07, tp2: 263.07, tp3: 266.07, stop: 256.57 },
+};
 
 // Verbatim live row: SPY CALL, Oct 6 10:10 AM ET, strike 779, premium 1.35,
 // entry 780.62, Initial Stop Hit, TPs never logged (tp1_price/tp2_price null).
@@ -122,6 +139,7 @@ test('play chart renders real SPY Oct 6 candles with no levels grid', async () =
     sandbox.BCSPlayChart.mount(container, {
         stock: 'SPY', direction: 'call',
         timestamp: '2026-10-06T14:10:23.393192+00:00',
+        closedTimestamp: '2026-10-06T14:30:23.626906+00:00',
         play: { entry: 780.62, tp1: null, tp2: null, tp3: null, stop: null },
     });
     await new Promise((r) => setImmediate(r));
@@ -169,6 +187,7 @@ test('play chart candles stretch wall to wall on the history page', async () => 
     sandbox.BCSPlayChart.mount(container, {
         stock: 'SPY', direction: 'call',
         timestamp: '2026-10-06T14:10:23.393192+00:00',
+        closedTimestamp: '2026-10-06T14:30:23.626906+00:00',
         play: { entry: 780.62, tp1: null, tp2: null, tp3: null, stop: null },
         responsive: true,
     });
@@ -198,6 +217,100 @@ test('play chart candles stretch wall to wall on the history page', async () => 
     assert.ok(html.includes('E 780.62'), 'entry label still reads the real entry');
 });
 
+test('play chart spans the full trade across days, AMZN Dec 1-2', async () => {
+    // The chart fetches one date per ET day in the trade, entry through
+    // close, and concatenates the bars. Dec 1 has 391 bars, Dec 2 has
+    // 391, so the combined chart carries 782 candles.
+    const fetched = [];
+    const sandbox = makeSandbox((url) => {
+        fetched.push(url);
+        const payload = url.includes('date=2026-12-02') ? amznDec2 : amznDec1;
+        return Promise.resolve({
+            ok: true, status: 200, json: () => Promise.resolve(payload),
+        });
+    });
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let bodyEl;
+    const container = {
+        clientWidth: 360,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+            bodyEl = { hidden: true, innerHTML: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, AMZN_DEC1_2);
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(statusEl.hidden, true, 'status hides once bars load');
+    assert.equal(bodyEl.hidden, false, 'chart body shows');
+    assert.deepEqual(
+        fetched.map((u) => u.split('date=')[1]).sort(),
+        ['2026-12-01', '2026-12-02'],
+        'fetches both days, entry through close');
+    const html = bodyEl.innerHTML;
+    const rects = (html.match(/<rect/g) || []).length;
+    assert.equal(rects, 782, 'all 782 real candles render, both days');
+    // The axis names the days, so the Dec 2 close is not mistaken for Dec 1.
+    assert.ok(html.includes('Dec 1'), 'left axis names the entry day');
+    assert.ok(html.includes('Dec 2'), 'right axis names the close day');
+    // Level lines carry the planned levels across the full span.
+    for (const lbl of ['E 258.57', 'TP1 261.07', 'TP2 263.07', 'TP3 266.07', 'SL 256.57']) {
+        assert.ok(html.includes(lbl), 'level line ' + lbl);
+    }
+    // Both TP hits land on the chart: TP1 on Dec 1, TP2 on Dec 2.
+    const dots = (html.match(/<circle/g) || []).length;
+    assert.ok(dots >= 2, 'TP1 and TP2 hit markers render, got ' + dots);
+});
+
+test('play chart stays one day for a same-day trade', async () => {
+    const fetched = [];
+    const sandbox = makeSandbox((url) => {
+        fetched.push(url);
+        return Promise.resolve({
+            ok: true, status: 200, json: () => Promise.resolve(barsPayload),
+        });
+    });
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let bodyEl;
+    const container = {
+        clientWidth: 360,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+            bodyEl = { hidden: true, innerHTML: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, {
+        stock: 'SPY', direction: 'call',
+        timestamp: '2026-10-06T14:10:23.393192+00:00',
+        closedTimestamp: '2026-10-06T14:30:23.626906+00:00',
+        play: { entry: 780.62, tp1: null, tp2: null, tp3: null, stop: null },
+    });
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(fetched.length, 1, 'same-day trade fetches one date');
+    assert.ok(fetched[0].includes('date=2026-10-06'), 'fetches the entry day');
+    const html = bodyEl.innerHTML;
+    assert.ok(!html.includes('Dec '), 'no day labels on a same-day chart');
+});
+
 test('detail card for the SPY Oct 6 trade has no Replay button', () => {
     const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
     vm.runInContext(detailSrc, sandbox);
@@ -211,6 +324,22 @@ test('detail card for the SPY Oct 6 trade has no Replay button', () => {
     assert.ok(!html.includes('data-sig-replay'), 'no replay mount');
     assert.ok(!html.includes('class="sig-play-chart-toggle"'), 'no replay button class');
     assert.ok(!html.includes('data-sig-replay-toggle'), 'no replay toggle attr');
+});
+
+test('detail card passes the close date to the play chart', () => {
+    // The chart needs the close date to span entry through close. The
+    // SPY Oct 6 trade closed the same day, so the attribute carries the
+    // closed_at and the chart still fetches one date.
+    const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
+    vm.runInContext(detailSrc, sandbox);
+    const container = { querySelectorAll: () => [], querySelector: () => null };
+    const html = sandbox.buildSignalDetailHtml(SPY_OCT6, container, { playBreakdownFirst: true });
+    assert.ok(html.includes('data-closed-at="2026-10-06T14:30:23.626906+00:00"'),
+        'chart mount carries the close timestamp');
+    assert.ok(detailSrc.includes('closedTimestamp: el.getAttribute(\'data-closed-at\')'),
+        'wirePlayChart passes the close timestamp to mount');
+    assert.ok(chartSrc.includes('closedTimestamp'), 'chart reads closedTimestamp');
+    assert.ok(chartSrc.includes('etDatesBetween'), 'chart builds a date range');
 });
 
 test('detail card has no Track this signal button', () => {

@@ -446,6 +446,7 @@
             + ' data-stock="' + escapeHtml(String(s.stock || '')) + '"'
             + ' data-direction="' + escapeHtml(String(s.contractType || '')) + '"'
             + ' data-timestamp="' + escapeHtml(String(s.timestamp || '')) + '"'
+            + ' data-closed-at="' + escapeHtml(String(s.closedAt || '')) + '"'
             + ' data-play-entry="' + num(s.playEntry != null ? s.playEntry : s.price) + '"'
             + ' data-play-tp1="' + num(s.playTp1) + '"'
             + ' data-play-tp2="' + num(s.playTp2) + '"'
@@ -480,6 +481,7 @@
                     stock: el.getAttribute('data-stock'),
                     direction: el.getAttribute('data-direction'),
                     timestamp: el.getAttribute('data-timestamp'),
+                    closedTimestamp: el.getAttribute('data-closed-at'),
                     demoMode: el.getAttribute('data-demo') === '1',
                     responsive: !!el.closest('.sig-detail-history'),
                     play: {

@@ -3,15 +3,17 @@
  * THE PLAY chart for the signal detail/history view.
  *
  * window.BCSPlayChart.mount(containerEl, opts) renders an SVG:
- * 1-minute candlesticks for the signal's trading day, the planned play
- * levels as labeled horizontal lines (E entry dashed white, TP1/TP2 green,
- * X stop red dashed), expected-range shading between entry and the outer
+ * 1-minute candlesticks spanning the full trade, entry through close,
+ * across days when the trade runs multiple days (same-day trades are
+ * unchanged, one date only). The planned play levels as labeled
+ * horizontal lines (E entry dashed white, TP1/TP2 green, X stop red
+ * dashed), expected-range shading between entry and the outer
  * target, a marker where the signal fired, and dots where price actually
  * tagged a target or cracked the stop. Handles call and put direction.
- * Works for OPEN signals (bars run through now) and closed ones.
+ * Works for OPEN signals (bars run through today) and closed ones.
  *
  * opts: { stock, direction: 'call'|'put', timestamp (ISO),
- *         play: { entry, tp1, tp2, stop } | null, demoMode }
+ *         closedTimestamp (ISO, optional), play: { entry, tp1, tp2, stop } | null, demoMode }
  *
  * Real data only. Draws what exists; when a signal has no planned TPs the
  * chart shows price action plus the entry line, never invented levels.
@@ -55,6 +57,36 @@
         return new Date(tsMs).toLocaleTimeString('en-US', {
             hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York'
         });
+    }
+
+    /* "Dec 1, 9:30 AM" in ET, for the time axis on a multi-day chart. */
+    function fmtDateTimeET(tsMs) {
+        return new Date(tsMs).toLocaleString('en-US', {
+            timeZone: 'America/New_York',
+            month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+        });
+    }
+
+    /* "Dec 1" in ET, for the day-boundary label on a multi-day chart. */
+    function fmtDateET(tsMs) {
+        return new Date(tsMs).toLocaleString('en-US', {
+            timeZone: 'America/New_York', month: 'short', day: 'numeric'
+        });
+    }
+
+    /* ET calendar dates from start through end, inclusive, capped at 14
+     * so a long-running trade cannot fan out into dozens of fetches. */
+    function etDatesBetween(startStr, endStr) {
+        var out = [startStr];
+        if (!startStr || !endStr || startStr === endStr) return out;
+        var d = new Date(startStr + 'T12:00:00Z');
+        for (var i = 0; i < 13; i++) {
+            d = new Date(d.getTime() + 24 * 60 * 60 * 1000);
+            var s = d.toISOString().slice(0, 10);
+            out.push(s);
+            if (s === endStr) break;
+        }
+        return out;
     }
 
 
@@ -198,11 +230,30 @@
                 + '" r="3.2" fill="' + col + '" stroke="rgba(0,0,0,0.6)" stroke-width="1"/>';
         });
 
-        /* time axis */
+        /* time axis: dates ride along when the trade spans days, and a
+         * dashed line marks each new trading day so the overnight gap
+         * reads as a day change, not a data hole. */
+        var multiDay = etDateStr(t0) !== etDateStr(t1);
+        var fmtAxis = multiDay ? fmtDateTimeET : fmtTimeET;
+        if (multiDay) {
+            var prevDate = etDateStr(bars[0][0]);
+            for (var bi = 1; bi < bars.length; bi++) {
+                var bd = etDateStr(bars[bi][0]);
+                if (bd !== prevDate) {
+                    prevDate = bd;
+                    var bx = X(bars[bi][0]).toFixed(1);
+                    s += '<line x1="' + bx + '" y1="' + PT + '" x2="' + bx
+                        + '" y2="' + (H - PB) + '" stroke="rgba(255,255,255,0.18)"'
+                        + ' stroke-width="1" stroke-dasharray="3,3"/>'
+                        + '<text x="' + (+bx + 3) + '" y="' + (PT + 8) + '" fill="#8f8ba3"'
+                        + ' font-size="7">' + esc(fmtDateET(bars[bi][0])) + '</text>';
+                }
+            }
+        }
         s += '<text x="' + PL + '" y="' + (H - 6) + '" fill="#5c5a6e" font-size="8">'
-            + esc(fmtTimeET(t0)) + '</text>'
+            + esc(fmtAxis(t0)) + '</text>'
             + '<text x="' + xR + '" y="' + (H - 6) + '" fill="#5c5a6e" font-size="8" text-anchor="end">'
-            + esc(fmtTimeET(t1)) + '</text>';
+            + esc(fmtAxis(t1)) + '</text>';
 
         return s + '</svg>';
     }
@@ -217,6 +268,12 @@
         var dateStr = opts.timestamp ? etDateStr(opts.timestamp) : null;
         var signalTsMs = opts.timestamp ? new Date(opts.timestamp).getTime() : 0;
         if (!signalTsMs) signalTsMs = 0;
+        /* End of the trade: the close date for a closed signal, today
+         * for an open one. The chart spans entry through close, across
+         * days when the trade runs multiple days. */
+        var endStr = opts.closedTimestamp ? etDateStr(opts.closedTimestamp) : null;
+        if (!endStr) endStr = etDateStr(new Date().toISOString());
+        var dates = etDatesBetween(dateStr, endStr);
 
         containerEl.innerHTML = '<div class="sig-playc">'
             + '<div class="sig-playc-status" data-playc-status>Loading price data…</div>'
@@ -232,21 +289,26 @@
         if (!stock || !dateStr) { fail('Price data unavailable for this signal.'); return; }
         if (entry == null) { fail('No entry price for this signal.'); return; }
 
-        var url = FLASK_BASE + '/api/replay/bars?symbol=' + encodeURIComponent(stock)
-            + '&date=' + encodeURIComponent(dateStr);
-        fetch(url, { cache: 'no-store' }).then(function (res) {
-            return res.json().then(function (data) {
-                return { ok: res.ok, status: res.status, data: data };
+        /* One fetch per ET date in the trade, in parallel. A date with no
+         * bars (weekend, holiday, gap) is skipped, not fatal; the chart
+         * only fails when no date returns bars at all. */
+        Promise.all(dates.map(function (d) {
+            var url = FLASK_BASE + '/api/replay/bars?symbol=' + encodeURIComponent(stock)
+                + '&date=' + encodeURIComponent(d);
+            return fetch(url, { cache: 'no-store' }).then(function (res) {
+                return res.json().then(function (data) {
+                    return { ok: res.ok, status: res.status, data: data };
+                });
+            }).catch(function () { return { ok: false, status: 0, data: null }; });
+        })).then(function (results) {
+            var bars = [];
+            results.forEach(function (r) {
+                if (r.ok && r.data && r.data.bars && r.data.bars.length) {
+                    bars = bars.concat(r.data.bars);
+                }
             });
-        }).then(function (r) {
-            if (!r.ok) {
-                var msg = (r.data && r.data.error) || 'Price data unavailable.';
-                fail(r.status === 404 ? 'No 1-minute price data for this date.' : msg);
-                return;
-            }
-            var bars = (r.data && r.data.bars) || [];
             if (!bars.length) {
-                fail('No 1-minute price data for this date (market holiday or data gap).');
+                fail('No 1-minute price data for this trade (market holiday or data gap).');
                 return;
             }
             var tp1 = play.tp1 != null ? play.tp1 : null;
