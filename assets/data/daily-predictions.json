@@ -1,6 +1,8 @@
 {
   "date": "2026-12-03",
   "thesis": "The S&P closes red Thursday and the Dow's seven-day streak ends, as the Huang testimony and the crypto scare keep buyers on the sidelines until Friday's jobs report.",
+  "thesis_grade": "Broken. The S&P closed green, recovering from the morning drop.",
+  "thesis_verdict": "Broken",
   "predictions": [
     {
       "symbol": "SPY",
