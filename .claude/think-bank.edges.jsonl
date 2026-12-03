@@ -1282,3 +1282,4 @@
 {"from": "sg-serializer-must-carry-new-fields-20261203", "rel": "unblocks-the-dot-read-path", "to": "sg-dot-level-price-reads-play-first-20261202"}
 {"from": "sg-join-sessions-dont-time-space-them-20261203", "rel": "same-chart-continuous-view", "to": "sg-play-chart-spans-full-trade-20261203"}
 {"from": "sg-timeframe-picker-folds-the-same-bars-20261203", "rel": "same-chart-readable-view", "to": "sg-join-sessions-dont-time-space-them-20261203"}
+{"from": "sg-wheel-width-is-body-padding-not-max-width-20261203", "rel": "header-controls-share-one-row", "to": "compact-over-stacked"}

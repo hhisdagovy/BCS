@@ -1371,17 +1371,13 @@
         ================================================================ */
         /* Combined overview: activity wheel (left) + performance (right) in one card */
         .hist-overview {
-            display: grid;
-            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-            gap: 1.4rem;
-            align-items: stretch;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(201,176,55,0.1);
-            border-radius: 16px;
-            padding: 1.25rem 1.4rem;
+            display: block;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
             margin-bottom: 1.25rem;
         }
-        .hist-overview > .pa-panel { order: -1; }
         .hist-overview > .hist-stats-card,
         .hist-overview > .pa-panel {
             background: transparent;
@@ -1391,36 +1387,46 @@
             margin: 0;
             box-shadow: none;
         }
-        .hist-overview > .hist-stats-card {
-            border-left: 1px solid rgba(201,176,55,0.1);
-            padding-left: 1.4rem;
+        .hist-overview > .pa-panel {
+            max-width: 340px;
+            margin: 0 auto 1.1rem;
         }
-        .hist-overview .pa-header,
+        .hist-overview .pa-wheel-container { max-width: 340px; }
+        .hist-overview .pa-wheel-body { padding: 0; }
+        .hist-overview > .hist-stats-card {
+            border-left: 0;
+            padding-left: 0;
+        }
         .hist-overview .hist-stats-header {
             min-height: 34px;
             margin-bottom: 0.75rem;
-        }
-        .hist-overview .pa-header {
-            padding: 0;
-            border-bottom: 0;
-        }
-        .hist-overview .pa-header-label {
-            font-size: 0.86rem;
-            letter-spacing: 0.06em;
         }
         .hist-overview .hist-stats-title {
             font-size: 0.86rem;
             letter-spacing: 0.06em;
         }
         .hist-overview .hsh-kpis { margin-bottom: 1rem; }
-        .hist-overview .pa-wheel-container { max-width: 370px; }
+        /* Signal Activity controls row — period bar, label, year toggle, centered under the KPIs */
+        .hist-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+        .hist-activity-copy {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .hist-overview .pa-header-label {
+            font-size: 0.86rem;
+            letter-spacing: 0.06em;
+        }
         @media (max-width: 900px) {
-            .hist-overview { grid-template-columns: 1fr; padding: 1.1rem; }
-            .hist-overview > .hist-stats-card {
-                border-left: 0; padding-left: 0;
-                border-top: 1px solid rgba(201,176,55,0.1); padding-top: 1.25rem;
-            }
-            .hist-overview .pa-wheel-container { max-width: 560px; }
+            .hist-overview .pa-wheel-container { max-width: 340px; }
         }
 
         .hist-stats-card {
@@ -1455,7 +1461,7 @@
         /* Headline KPIs */
         .hsh-kpis {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 1px;
             background: rgba(201,176,55,0.08);
             border: 1px solid rgba(201,176,55,0.08);
