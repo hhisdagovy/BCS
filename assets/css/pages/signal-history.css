@@ -547,7 +547,7 @@
         }
         .hist-log-btn:hover { background: rgba(201,176,55,0.25); }
 
-        .hist-action-cell { display: flex; align-items: center; gap: 0.4rem; }
+        .hist-action-cell { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; }
 
         .hist-detail-actions { display: none; }
 
