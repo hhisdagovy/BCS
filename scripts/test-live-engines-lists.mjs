@@ -34,7 +34,7 @@ const SHADOW_TEN = ['TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN',
 const ALL_TWENTY = [...ALL_TEN, ...SHADOW_TEN];
 const NAMES = {
     CRM: 'Salesforce, Inc.',
-    SPCX: 'S&P 500 ETF',
+    SPCX: 'SpaceX',
     MSFT: 'Microsoft Corporation',
     GOOGL: 'Alphabet Inc.',
     TSM: 'Taiwan Semiconductor',

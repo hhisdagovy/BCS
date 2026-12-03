@@ -36,7 +36,7 @@
         NVDA: 'NVIDIA Corporation',
         AMZN: 'Amazon.com, Inc.',
         CRM: 'Salesforce, Inc.',
-        SPCX: 'S&P 500 ETF',
+        SPCX: 'SpaceX',
         MSFT: 'Microsoft Corporation',
         GOOGL: 'Alphabet Inc.',
         TSM: 'Taiwan Semiconductor',
