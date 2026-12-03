@@ -868,7 +868,6 @@
                 border-bottom: 1px solid rgba(255,255,255,0.06);
             }
 
-            .hist-detail-actions .sig-track-btn,
             .hist-detail-actions .hist-log-btn {
                 display: inline-flex;
                 flex: 1 1 0;
@@ -1938,6 +1937,30 @@ table.hist-table tbody tr.hist-expansion-row > td {
 .sig-detail-history .sig-detail-section + .sig-detail-section { padding-top: 14px; }
 .sig-detail-history .sig-step { padding-bottom: 10px; }
 .sig-detail-history .sig-step:last-child { padding-bottom: 0; }
+.sig-detail-history .sig-detail-lifecycle { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 901px) {
+    /* Lifecycle as a full-width horizontal strip below chart + details:
+     * the four steps spread across the row, so the wide screen leaves no
+     * empty space beside a narrow vertical timeline. */
+    .sig-detail-history .sig-detail-lifecycle .sig-detail-section { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; }
+    .sig-detail-history .sig-detail-lifecycle .sig-timeline {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0 1rem; padding: 0.2rem 0 0; position: relative;
+    }
+    .sig-detail-history .sig-detail-lifecycle .sig-timeline::before {
+        left: 12%; right: 12%; top: 0.55rem; bottom: auto; width: auto; height: 2px;
+    }
+    .sig-detail-history .sig-detail-lifecycle .sig-step,
+    .sig-detail-history .sig-detail-lifecycle .sig-step:last-child {
+        padding: 1.45rem 0.15rem 0; text-align: center; min-width: 0;
+    }
+    .sig-detail-history .sig-detail-lifecycle .sig-step::before {
+        left: 50%; top: 0.18rem; transform: translateX(-50%);
+    }
+    .sig-detail-history .sig-detail-lifecycle .sig-step-meta {
+        justify-content: center;
+    }
+}
 @media (min-width: 1100px) {
     .sig-detail-history .sig-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

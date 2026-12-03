@@ -895,10 +895,8 @@
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
                 const detailActions = document.createElement('div');
                 detailActions.className = 'hist-detail-actions';
-                const trackButton = expCell.querySelector('.sig-track-btn');
                 const logButton = tr.querySelector('.hist-log-btn');
                 const editButton = tr.querySelector('.hist-edit-btn');
-                if (trackButton) detailActions.appendChild(trackButton.cloneNode(true));
                 if (logButton) detailActions.appendChild(logButton.cloneNode(true));
                 if (editButton) detailActions.appendChild(editButton.cloneNode(true));
                 if (detailActions.children.length) expCell.appendChild(detailActions);
