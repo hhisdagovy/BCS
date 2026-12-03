@@ -996,30 +996,31 @@ test('progress dots: planned play levels show above the dots on an open trade', 
     assert.match(cssSrc, /\.sig-prog-price \{[^}]*font-size: 0\.72rem;[^}]*font-weight: 600;[^}]*white-space: nowrap;/);
 });
 
-test('progress dots: a hit level flips to the actual price, pending levels keep the plan', async () => {
-    // Hamza 2026-12-02: the dots show what the trade is TRYING to get to
-    // (the planned level) until the level hits, then they update to the
-    // price that actually happened. TP1 hit at $471.85 against a $472.10
-    // plan, so TP1 reads the actual; TP2/TP3/STOP are still pending, so
-    // they read their plans.
+test('progress dots: the price above a dot is always the planned level, hit or not', async () => {
+    // Hamza 2026-12-03: the dots show the level the trade is SUPPOSED to
+    // hit, always. The dot itself turns green to show the hit; the price
+    // above it never flips to the actual. TP1 hit at $471.85 against a
+    // $472.10 plan, so TP1 still reads the $472.10 plan.
     const flipped = [{ id: 'msft-flip', stock: 'MSFT', timestamp: '2026-12-02T15:30:00.000000+00:00', price: 469.23, status: 'Open', exit_reason: null, exit_price: null, tp1_at: '2026-12-02T16:00:00.000000+00:00', tp1_price: 471.85, tp2_at: null, tp2_price: null, play_tp1: 472.10, play_tp2: 474.50, play_tp3: 478.00, play_stop: 466.50, vwap: 468.00, mfi: 55, closed_at: null, signal_title: 'Call Momentum', context_json: null, contract: { type: 'Call', strike: 470.0, premium: 5.00, expiration: '2026-12-04', volume: 100 } }];
     const ctx = await renderWith(flipped);
     const card = ctx.track.querySelector('[data-signal-id="msft-flip"]');
     const prices = card.querySelectorAll('.sig-prog-price');
     assert.equal(prices.length, 4);
-    assert.deepEqual(prices.map((p) => p.innerHTML), ['$471.85', '$474.50', '$478.00', '$466.50']);
+    assert.deepEqual(prices.map((p) => p.innerHTML), ['$472.10', '$474.50', '$478.00', '$466.50']);
     const dots = card.querySelectorAll('[data-prog-dot]');
     assert.ok(dots[0].classList.contains('done'), 'TP1 filled green');
     assert.ok(!dots[1].classList.contains('done'), 'TP2 still pending');
 });
 
-test('progress dots: hit levels fall back to stamped prices, unhit show a dash', () => {
+test('progress dots: no play snapshot means dashes, hit or not', () => {
     // Closed AMZN TP3, no play snapshot (the engine never sent one): the
-    // hit levels read their stamped prices, the stop (never fired) is a dash.
+    // level is unknown, so all four dots read a dash, never a stamped
+    // price and never an invented level. The dots themselves still show
+    // which levels hit.
     const closedCard = closedCtx.track.querySelector('.sig-card.active');
     const closedPrices = closedCard.querySelectorAll('.sig-prog-price');
     assert.equal(closedPrices.length, 4);
-    assert.deepEqual(closedPrices.map((p) => p.innerHTML), ['$251.09', '$239.98', '$239.98', '—']);
+    assert.deepEqual(closedPrices.map((p) => p.innerHTML), ['—', '—', '—', '—']);
     // Open AAPL, nothing hit and no play snapshot: all four are dashes,
     // never an invented level.
     const openCard = openCtx.track.querySelector('[data-signal-id="aapl-open"]');
