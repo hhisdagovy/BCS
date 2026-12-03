@@ -1,5 +1,146 @@
 {
   "date": "2026-12-03",
   "thesis": "The S&P closes red Thursday and the Dow's seven-day streak ends, as the Huang testimony and the crypto scare keep buyers on the sidelines until Friday's jobs report.",
-  "predictions": []
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (734.43), trading +0.18% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.32% below its average for today (346.38), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (257.05), trading +0.06% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "META",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.64% below its average for today (632.54), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (421.9), trading +0.64% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (147.97), trading +0.51% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (171.39), trading +0.66% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (373.94), trading +0.06% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.00% below its average for today (87.01), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.06% below its average for today (290.19), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.28% below its average for today (138.99), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.00% below its average for today (468.41), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.64% below its average for today (59.35), and the morning brief expects a down day. The stock is down from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (473.12), trading +0.90% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (666.43), trading +0.16% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.35% below its average for today (341.71), and the morning brief expects a down day. The stock is still up from Wednesday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (182.61), trading +0.55% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (97.02), trading +0.77% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (319.14), trading +0.21% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (105.32), trading +0.09% above it, but the morning brief expects a down day, so the signals point in different directions, and confidence is 4 out of 10."
+    }
+  ]
 }
