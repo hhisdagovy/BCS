@@ -212,3 +212,58 @@ test('detail card for the SPY Oct 6 trade has no Replay button', () => {
     assert.ok(!html.includes('class="sig-play-chart-toggle"'), 'no replay button class');
     assert.ok(!html.includes('data-sig-replay-toggle'), 'no replay toggle attr');
 });
+
+test('detail card has no Track this signal button', () => {
+    // Hamza Dec 3: the button at the bottom left of the expanded detail
+    // goes. The trade planner itself is untouched; only the shortcut
+    // from the detail view is removed.
+    const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
+    vm.runInContext(detailSrc, sandbox);
+    const container = { querySelectorAll: () => [], querySelector: () => null };
+    const html = sandbox.buildSignalDetailHtml(SPY_OCT6, container, { playBreakdownFirst: true });
+    assert.ok(!html.includes('Track this signal'), 'no track button copy');
+    assert.ok(!html.includes('sig-track-btn'), 'no track button class');
+    assert.ok(!html.includes('sig-track-wrap'), 'no track button wrap');
+    assert.ok(!html.includes('trade-planner'), 'no trade-planner link from the detail');
+    assert.ok(!detailSrc.includes('buildTrackButton'), 'no track button builder');
+});
+
+test('history detail puts Lifecycle in its own full-width row', () => {
+    // Hamza Dec 3: the empty space beside the narrow vertical Lifecycle
+    // on a wide screen. The Lifecycle now sits in its own grid row
+    // spanning both columns, laid out horizontally by CSS, instead of
+    // stacked under Entry Details in the right column.
+    const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
+    vm.runInContext(detailSrc, sandbox);
+    const container = { querySelectorAll: () => [], querySelector: () => null };
+    const html = sandbox.buildSignalDetailHtml(SPY_OCT6, container, { playBreakdownFirst: true });
+    assert.ok(html.includes('sig-detail-lifecycle'), 'lifecycle has its own grid item');
+    assert.ok(html.includes('Lifecycle'), 'lifecycle section still renders');
+    assert.ok(html.includes('Signal Fired'), 'lifecycle steps still render');
+    assert.ok(html.includes('TP1 Hit'), 'TP1 step still renders');
+    // Entry Details stays in the right column on its own.
+    const infoIdx = html.indexOf('sig-detail-info');
+    const lifeIdx = html.indexOf('sig-detail-lifecycle');
+    const entryIdx = html.indexOf('Entry Details');
+    assert.ok(infoIdx !== -1 && lifeIdx !== -1, 'both wrappers present');
+    assert.ok(entryIdx > infoIdx && entryIdx < lifeIdx,
+        'entry details lives in the info column, lifecycle after it');
+    // The lifecycle wrapper holds the timeline, not the entry details.
+    const lifeHtml = html.slice(lifeIdx);
+    assert.ok(lifeHtml.includes('sig-timeline'), 'timeline inside the lifecycle row');
+    assert.ok(!lifeHtml.includes('Entry Details'), 'entry details not in the lifecycle row');
+});
+
+test('dashboard detail keeps the stacked layout', () => {
+    // The restructure is history-only. The dashboard (playFirst false)
+    // keeps stats + timeline stacked in one column as before.
+    const sandbox = makeSandbox(() => Promise.reject(new Error('no network in tests')));
+    vm.runInContext(detailSrc, sandbox);
+    const container = { querySelectorAll: () => [], querySelector: () => null };
+    const html = sandbox.buildSignalDetailHtml(SPY_OCT6, container, {});
+    assert.ok(!html.includes('sig-detail-lifecycle'), 'no lifecycle row on the dashboard');
+    assert.ok(!html.includes('sig-detail-history'), 'no history class on the dashboard');
+    assert.ok(html.includes('Entry Details'), 'entry details still render');
+    assert.ok(html.includes('Lifecycle'), 'lifecycle still renders');
+    assert.ok(!html.includes('Track this signal'), 'no track button on the dashboard either');
+});

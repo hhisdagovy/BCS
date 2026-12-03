@@ -78,3 +78,27 @@ test('keeps: the rest of the history page and the shared replay engine', () => {
     const trackJs = fs.readFileSync(path.join(root, 'assets/js/pages/track-record-app.js'), 'utf8');
     assert.ok(trackJs.includes('bcs-replay'), 'track record still uses the replay engine');
 });
+
+test('expanded detail spans all eight table columns', () => {
+    // Hamza Dec 3: the expanded detail box stopped right at the Log
+    // column. The table has eight columns (Date, Ticker, Direction,
+    // Outcome, Entry, Premium, P&L, Action) but the expansion cell
+    // spanned only seven, so the panel ended one column short and the
+    // wide screen sat empty to its right. Eight spans the table.
+    assert.ok(html.includes('<th>Action</th>'), 'table has an Action column');
+    const thCount = (html.match(/<th[\s>]/g) || []).length;
+    assert.equal(thCount, 8, 'table has eight columns, got ' + thCount);
+    assert.ok(appJs.includes('expCell.colSpan = 8;'), 'expansion cell spans eight');
+    assert.ok(!appJs.includes('expCell.colSpan = 7;'), 'no seven-column span survives');
+});
+
+test('row action icons align to the right edge', () => {
+    // Hamza Dec 3: keep the pencil, move it right. The Log button and
+    // the pencil sit in the Action column; they were left-aligned in a
+    // wide column, so they sat short of the widened panel edge. Right
+    // alignment puts them on the edge the detail panel now reaches.
+    assert.ok(css.includes('.hist-action-cell { display: flex; align-items: center; justify-content: flex-end;'),
+        'action cell right-aligns its buttons');
+    assert.ok(appJs.includes('hist-edit-btn'), 'pencil edit button still rendered');
+    assert.ok(appJs.includes('openEditSignal'), 'pencil still opens the edit modal');
+});

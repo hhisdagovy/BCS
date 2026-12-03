@@ -123,7 +123,6 @@
             +   '.sig-step::before{left:50%;top:0.18rem;transform:translateX(-50%);}'
             +   '.sig-step-title{font-size:0.62rem;line-height:1.25;}'
             +   '.sig-step-meta,.sig-step-reason{display:none;}'
-            +   '.sig-track-wrap{display:none;}'
             + '}'
             /* ── The Play chart (history: illustrated chart, live chart on demand) ── */
             + '.sig-play{margin:0 0 1.25rem;padding:1rem 1.1rem;background:rgba(255,255,255,0.03);'
@@ -529,21 +528,6 @@
         });
     }
 
-    function buildTrackButton(s, rawSignal) {
-        var params = new URLSearchParams();
-        if (rawSignal && rawSignal.id) params.set('from_signal', rawSignal.id);
-        if (s.stock)        params.set('ticker',    s.stock.toUpperCase());
-        if (s.contractType) params.set('direction', s.contractType.charAt(0).toUpperCase() + s.contractType.slice(1).toLowerCase());
-        if (s.premium != null) params.set('entry',  s.premium);
-        if (s.strike  != null) params.set('strike', s.strike);
-        if (s.expiration)      params.set('expiry', s.expiration);
-        var href = 'trade-planner?' + params.toString();
-        return '<div class="sig-track-wrap" style="padding:0.85rem 1.5rem 1rem;border-top:1px solid rgba(255,255,255,0.05);">'
-             + '<a href="' + escapeHtml(href) + '" class="sig-track-btn">'
-             + '<img class="bcs-icon" src="/assets/icons/crosshairs.svg" width="24" height="24" alt="" aria-hidden="true"> Track this signal →'
-             + '</a></div>';
-    }
-
     window.buildSignalDetailHtml = function (rawSignal, containerEl, opts) {
         injectStyle();
         if (containerEl) requestAnimationFrame(function () {
@@ -551,36 +535,26 @@
             wirePlayChart(containerEl);
             wirePlayChartToggle(containerEl);
         });
-        // Inject track-button style once
-        if (!document.querySelector('style[data-source="sig-track-btn"]')) {
-            var btnStyle = document.createElement('style');
-            btnStyle.setAttribute('data-source', 'sig-track-btn');
-            btnStyle.textContent = '.sig-track-btn{'
-                + 'display:inline-flex;align-items:center;gap:0.45rem;'
-                + 'font-size:0.72rem;font-weight:700;letter-spacing:0.04em;'
-                + 'color:#c9b037;text-decoration:none;'
-                + 'border:1px solid rgba(201,176,55,0.3);'
-                + 'background:rgba(201,176,55,0.07);'
-                + 'padding:0.38rem 0.9rem;border-radius:8px;'
-                + 'transition:background 0.2s,color 0.2s;}'
-                + '.sig-track-btn:hover{background:rgba(201,176,55,0.15);color:#e2c94a;}';
-            document.head.appendChild(btnStyle);
-        }
         var s = normalize(rawSignal || {});
         var playFirst = !!(opts && opts.playBreakdownFirst);
         var tvChart = (typeof window.bcsTVChartHtml === 'function')
             ? window.bcsTVChartHtml(s.stock) : '';
         /* History view: illustrated play chart first, live chart lazy behind a
-         * small link. Everything lives in one column wrapper so the 2-col
-         * grid never stretches an empty cell. Everywhere else: chart first. */
-        var topBlock = playFirst
-            ? '<div class="sig-play-col">' + buildPlayChart(s, opts) + '</div>'
-            : tvChart;
+         * small link. The Lifecycle sits in its own full-width row below,
+         * laid out horizontally, so the wide screen does not leave empty
+         * space beside a narrow vertical timeline. Everywhere else: chart
+         * first, details stacked as before. */
+        if (playFirst) {
+            return '<div class="sig-detail sig-detail-history">'
+                 + '<div class="sig-play-col">' + buildPlayChart(s, opts) + '</div>'
+                 + '<div class="sig-detail-info">' + buildStatsGrid(s) + '</div>'
+                 + '<div class="sig-detail-lifecycle">' + buildTimeline(s) + '</div>'
+                 + '</div>';
+        }
         var details = buildStatsGrid(s) + buildTimeline(s);
-        return '<div class="sig-detail' + (playFirst ? ' sig-detail-history' : '') + '">'
-             + topBlock
-             + (playFirst ? '<div class="sig-detail-info">' + details + '</div>' : details)
-             + '</div>'
-             + buildTrackButton(s, rawSignal);
+        return '<div class="sig-detail">'
+             + tvChart
+             + details
+             + '</div>';
     };
 })();
