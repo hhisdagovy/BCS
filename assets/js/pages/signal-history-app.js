@@ -21,6 +21,8 @@
             SPCX: { bg: 'rgba(167,139,250,0.14)',  color: '#a78bfa' },
             MSFT: { bg: 'rgba(0,164,239,0.14)',    color: '#00a4ef' },
             GOOGL:{ bg: 'rgba(251,188,4,0.14)',    color: '#fbbc04' },
+            TSM:  { bg: 'rgba(56,189,248,0.14)',   color: '#38bdf8' },
+            AMD:  { bg: 'rgba(244,63,94,0.14)',    color: '#f43f5e' },
         };
 
         const PAGE_SIZE   = 200;
@@ -400,7 +402,7 @@
         }
 
         function computeAndRenderStats() {
-            const ALL_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
+            const ALL_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
 
             const visibleTickers = _allowedTicker
                 ? [_allowedTicker]
