@@ -1276,3 +1276,4 @@
 {"from": "sg-dot-level-price-reads-play-first-20261202", "rel": "applies", "to": "sg-tp3-is-the-close-itself-20261201"}
 {"from": "sg-internal-data-stays-off-client-pages-20261203", "rel": "removes-internal-copy-from-client-surface", "to": "sg-no-stored-quote-freshness-note-20261201"}
 {"from": "sg-lifecycle-full-width-horizontal-20261203", "rel": "same-detail-view-cleanup", "to": "sg-play-chart-spans-full-trade-20261203"}
+{"from": "sg-colspan-must-match-column-count-20261203", "rel": "same-detail-width-fix", "to": "sg-lifecycle-full-width-horizontal-20261203"}
