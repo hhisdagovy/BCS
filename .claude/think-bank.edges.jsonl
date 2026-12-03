@@ -1279,3 +1279,4 @@
 {"from": "sg-colspan-must-match-column-count-20261203", "rel": "same-detail-width-fix", "to": "sg-lifecycle-full-width-horizontal-20261203"}
 {"from": "sg-play-chart-spans-full-trade-20261203", "rel": "same-trade-full-view", "to": "sg-dot-level-price-reads-play-first-20261202"}
 {"from": "sg-dot-price-is-the-trigger-level-always-20261203", "rel": "corrects-the-flip-rule", "to": "sg-dot-level-price-reads-play-first-20261202"}
+{"from": "sg-serializer-must-carry-new-fields-20261203", "rel": "unblocks-the-dot-read-path", "to": "sg-dot-level-price-reads-play-first-20261202"}
