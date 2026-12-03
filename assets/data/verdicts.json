@@ -1,5 +1,5 @@
 {
-  "generated_at_et": "2026-12-02 16:35 ET",
+  "generated_at_et": "2026-12-03 06:30 ET",
   "engines": {
     "TSLA": {
       "verdict": "WATCH",
@@ -45,16 +45,16 @@
     },
     "AMZN": {
       "verdict": "WATCH",
-      "n": 61,
+      "n": 62,
       "window": "2026-03-25 to 2026-12-02",
-      "tp1_rate": 0.475,
-      "tp2_rate": 0.23,
-      "tp3_rate": 0.148,
-      "stop_rate": 0.246,
-      "last20_wins": 10,
+      "tp1_rate": 0.468,
+      "tp2_rate": 0.226,
+      "tp3_rate": 0.145,
+      "stop_rate": 0.258,
+      "last20_wins": 9,
       "streak": {
-        "dir": "W",
-        "n": 2
+        "dir": "L",
+        "n": 1
       }
     },
     "META": {
