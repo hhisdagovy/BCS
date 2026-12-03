@@ -8,12 +8,15 @@
  * unchanged, one date only). Sessions are joined into one continuous
  * run: bars sit in index order with a small fixed gap between days,
  * so the overnight dead time does not open a hole in the middle of
- * the chart. The planned play levels as labeled horizontal lines
- * (E entry dashed white, TP1/TP2 green, X stop red dashed),
- * expected-range shading between entry and the outer target, a marker
- * where the signal fired, and dots where price actually tagged a
- * target or cracked the stop. Handles call and put direction.
- * Works for OPEN signals (bars run through today) and closed ones.
+ * the chart. A timeframe picker (1m, 5m, 15m, 1h) folds the same
+ * 1-minute bars into wider candles, no extra fetch; the chart opens
+ * on 15m because 1m reads crammed on a multi-day trade. The planned
+ * play levels as labeled horizontal lines (E entry dashed white,
+ * TP1/TP2 green, X stop red dashed), expected-range shading between
+ * entry and the outer target, a marker where the signal fired, and
+ * dots where price actually tagged a target or cracked the stop.
+ * Handles call and put direction. Works for OPEN signals (bars run
+ * through today) and closed ones.
  *
  * opts: { stock, direction: 'call'|'put', timestamp (ISO),
  *         closedTimestamp (ISO, optional), play: { entry, tp1, tp2, stop } | null, demoMode }
@@ -35,6 +38,11 @@
             + '.sig-playc-status{font-size:0.72rem;color:rgba(255,255,255,0.45);padding:0.8rem 0;}'
             + '.sig-playc-note{font-size:0.66rem;color:rgba(255,255,255,0.38);margin-top:0.45rem;}'
             + '.sig-playc svg{width:100%;height:auto;display:block;}'
+            + '.sig-playc-tf{display:flex;gap:0.3rem;justify-content:flex-end;margin-bottom:0.3rem;}'
+            + '.sig-playc-tf button{background:transparent;border:1px solid rgba(255,255,255,0.18);'
+            + 'color:rgba(255,255,255,0.55);font-size:0.66rem;font-weight:600;padding:0.15rem 0.5rem;'
+            + 'border-radius:999px;cursor:pointer;}'
+            + '.sig-playc-tf button.on{border-color:#c9b037;color:#c9b037;}'
             + '';
         var s = document.createElement('style');
         s.setAttribute('data-source', 'signal-play-chart.js');
@@ -92,6 +100,35 @@
         return out;
     }
 
+
+    /* Fold 1-minute bars into N-minute candles: open from the first
+     * bar in the bucket, high the max high, low the min low, close
+     * from the last bar. Buckets are consecutive bars within one ET
+     * day, never across days, so a session always starts a fresh
+     * bucket. minutes <= 1 returns the bars unchanged. */
+    function aggregateBars(bars, minutes) {
+        if (minutes <= 1) return bars.slice();
+        var out = [];
+        var cur = null;
+        var curDate = null;
+        var count = 0;
+        for (var i = 0; i < bars.length; i++) {
+            var b = bars[i];
+            var d = etDateStr(b[0]);
+            if (cur == null || d !== curDate || count >= minutes) {
+                cur = [b[0], b[1], b[2], b[3], b[4]];
+                out.push(cur);
+                curDate = d;
+                count = 1;
+            } else {
+                if (b[2] > cur[2]) cur[2] = b[2];
+                if (b[3] < cur[3]) cur[3] = b[3];
+                cur[4] = b[4];
+                count++;
+            }
+        }
+        return out;
+    }
 
     /* First touch of each planned level, in bar order. Guards null levels. */
     function detectEvents(bars, play, isCall, signalTsMs) {
@@ -350,19 +387,42 @@
             var tp2 = play.tp2 != null ? play.tp2 : null;
             var tp3 = play.tp3 != null ? play.tp3 : null;
             var stop = play.stop != null ? play.stop : null;
-            var events = detectEvents(bars, { tp1: tp1, tp2: tp2, stop: stop }, isCall, signalTsMs);
             statusEl.hidden = true;
             bodyEl.hidden = false;
+            /* Timeframe picker: 1m is the raw feed and reads crammed
+             * on a multi-day trade, so the chart opens on 15m. The
+             * buttons re-fold the same 1m bars, no extra fetch. */
+            var TIMEFRAMES = [1, 5, 15, 60];
+            var timeframe = 15;
+            function tfLabel(m) { return m >= 60 ? '1h' : m + 'm'; }
             function renderChart() {
+                var agg = aggregateBars(bars, timeframe);
+                var events = detectEvents(agg, { tp1: tp1, tp2: tp2, stop: stop }, isCall, signalTsMs);
                 var width = Math.max(280, containerEl.clientWidth);
                 var height = Math.min(280, Math.max(210, width * 0.34));
-                var svg = buildSVG(bars, {
+                var svg = buildSVG(agg, {
                     entry: entry, tp1: tp1, tp2: tp2, tp3: tp3, stop: stop,
                     isCall: isCall, signalTsMs: signalTsMs, events: events,
                     chartWidth: opts.responsive ? width / 1.35 : null,
                     chartHeight: opts.responsive ? height / 1.35 : null
                 });
-                bodyEl.innerHTML = svg;
+                var ctrl = '<div class="sig-playc-tf" data-playc-tf>'
+                    + TIMEFRAMES.map(function (m) {
+                        return '<button type="button" data-tf="' + m + '"'
+                            + (m === timeframe ? ' class="on"' : '') + '>'
+                            + tfLabel(m) + '</button>';
+                    }).join('') + '</div>';
+                bodyEl.innerHTML = ctrl + svg;
+            }
+            if (typeof bodyEl.addEventListener === 'function') {
+                bodyEl.addEventListener('click', function (ev) {
+                    var btn = ev.target.closest ? ev.target.closest('[data-tf]') : null;
+                    if (!btn) return;
+                    var m = parseInt(btn.getAttribute('data-tf'), 10);
+                    if (!m || m === timeframe) return;
+                    timeframe = m;
+                    renderChart();
+                });
             }
             renderChart();
             if (opts.responsive && typeof ResizeObserver === 'function') {

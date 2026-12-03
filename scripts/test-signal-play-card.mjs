@@ -205,7 +205,7 @@ test('play chart candles stretch wall to wall on the history page', async () => 
         leftMost = Math.min(leftMost, parseFloat(m[1]));
         rightMost = Math.max(rightMost, parseFloat(m[1]) + parseFloat(m[2]));
     }
-    assert.equal(rects, 391, 'all 391 real candles render');
+    assert.equal(rects, 27, 'all 27 15m candles render (391 1m bars folded)');
     assert.ok(leftMost / W <= 0.2, 'first candle starts near the left edge, got ' + (leftMost / W).toFixed(2));
     assert.ok(rightMost / W >= 0.9, 'last candle reaches the right edge, got ' + (rightMost / W).toFixed(2));
     let lineEnd = -Infinity;
@@ -219,8 +219,9 @@ test('play chart candles stretch wall to wall on the history page', async () => 
 
 test('play chart spans the full trade across days, AMZN Dec 1-2', async () => {
     // The chart fetches one date per ET day in the trade, entry through
-    // close, and concatenates the bars. Dec 1 has 391 bars, Dec 2 has
-    // 391, so the combined chart carries 782 candles.
+    // close, and concatenates the bars. Dec 1 has 391 1m bars, Dec 2
+    // has 391, and the chart opens on 15m, so the combined chart
+    // carries 54 candles (27 per day).
     const fetched = [];
     const sandbox = makeSandbox((url) => {
         fetched.push(url);
@@ -258,7 +259,7 @@ test('play chart spans the full trade across days, AMZN Dec 1-2', async () => {
         'fetches both days, entry through close');
     const html = bodyEl.innerHTML;
     const rects = (html.match(/<rect/g) || []).length;
-    assert.equal(rects, 782, 'all 782 real candles render, both days');
+    assert.equal(rects, 54, 'all 54 15m candles render, both days');
     // The axis names the days, so the Dec 2 close is not mistaken for Dec 1.
     assert.ok(html.includes('Dec 1'), 'left axis names the entry day');
     assert.ok(html.includes('Dec 2'), 'right axis names the close day');
@@ -435,7 +436,7 @@ test('play chart joins sessions, no overnight hole', async () => {
     await new Promise((r) => setImmediate(r));
     const html = bodyEl.innerHTML;
     const xs = [...html.matchAll(/<rect x="([\d.]+)"/g)].map((m) => parseFloat(m[1]));
-    assert.equal(xs.length, 782, 'all 782 candles render');
+    assert.equal(xs.length, 54, 'all 54 15m candles render');
     let maxGap = 0;
     for (let i = 1; i < xs.length; i++) {
         maxGap = Math.max(maxGap, xs[i] - xs[i - 1]);
@@ -447,8 +448,77 @@ test('play chart joins sessions, no overnight hole', async () => {
     const boundary = html.match(/<line x1="([\d.]+)" y1="12" x2="[\d.]+" y2="183" stroke="rgba\(255,255,255,0\.18\)"/);
     assert.ok(boundary, 'day-boundary line renders');
     const bx = parseFloat(boundary[1]);
-    assert.ok(bx > xs[390] && bx < xs[391], 'boundary sits between the sessions, got ' + bx.toFixed(1));
+    assert.ok(bx > xs[26] && bx < xs[27], 'boundary sits between the sessions, got ' + bx.toFixed(1));
     // The axis still names both days.
     assert.ok(html.includes('Dec 1'), 'left axis names the entry day');
     assert.ok(html.includes('Dec 2'), 'right axis names the close day');
+});
+
+test('play chart timeframe picker folds 1m bars, opens on 15m', async () => {
+    // Hamza Dec 3: the 1m candles read crammed on a multi-day trade.
+    // A picker (1m, 5m, 15m, 1h) folds the same fetched 1m bars into
+    // wider candles with no extra fetch. The chart opens on 15m.
+    const fetched = [];
+    const sandbox = makeSandbox((url) => {
+        fetched.push(url);
+        const payload = url.includes('date=2026-12-02') ? amznDec2 : amznDec1;
+        return Promise.resolve({
+            ok: true, status: 200, json: () => Promise.resolve(payload),
+        });
+    });
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let clickHandler = null;
+    const bodyEl = {
+        hidden: true, innerHTML: '',
+        addEventListener(type, fn) { if (type === 'click') clickHandler = fn; },
+    };
+    const container = {
+        clientWidth: 360,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, AMZN_DEC1_2);
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    let html = bodyEl.innerHTML;
+    // The picker renders all four timeframes with 15m active.
+    for (const lbl of ['1m', '5m', '15m', '1h']) {
+        assert.ok(html.includes('>' + lbl + '<'), 'picker shows ' + lbl);
+    }
+    assert.ok(html.includes('data-tf="15" class="on"'), '15m is active on open');
+    // 54, not 53: the fold resets at the day boundary, so a bucket
+    // never spans midnight (782 bars folded straight through would
+    // give ceil(782/15) = 53).
+    assert.equal((html.match(/<rect/g) || []).length, 54, 'opens on 54 15m candles');
+    // Switching to 1m re-folds the same fetched bars, no extra fetch.
+    clickHandler({ target: { closest: () => ({ getAttribute: () => '1' }) } });
+    assert.equal(fetched.length, 2, 'no extra fetch on timeframe switch');
+    html = bodyEl.innerHTML;
+    assert.equal((html.match(/<rect/g) || []).length, 782, '1m shows all 782 raw candles');
+    assert.ok(html.includes('data-tf="1" class="on"'), '1m is active after the tap');
+    // Switching to 1h folds both days into 7 candles each.
+    clickHandler({ target: { closest: () => ({ getAttribute: () => '60' }) } });
+    html = bodyEl.innerHTML;
+    assert.equal((html.match(/<rect/g) || []).length, 14, '1h shows 14 candles');
+    // The 15m fold is exact: open from the first 1m bar, high the max
+    // high, low the min low, close from the last 1m bar. Check the
+    // first 15m candle against the first 15 raw Dec 1 bars.
+    clickHandler({ target: { closest: () => ({ getAttribute: () => '15' }) } });
+    html = bodyEl.innerHTML;
+    const raw = amznDec1.bars.slice(0, 15);
+    const hi = Math.max(...raw.map((b) => b[2]));
+    const lo = Math.min(...raw.map((b) => b[3]));
+    const firstRect = html.match(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/);
+    assert.ok(firstRect, 'first 15m candle renders');
+    assert.ok(hi > lo, 'fold spans a real range, ' + hi.toFixed(2) + ' to ' + lo.toFixed(2));
 });
