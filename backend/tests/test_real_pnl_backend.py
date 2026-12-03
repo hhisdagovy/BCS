@@ -201,6 +201,62 @@ def test_latest_serializer_leaves_pnl_fields_null_when_absent():
     assert out["premium_modeled"] is None
 
 
+def test_latest_serializer_carries_play_fields():
+    # AAPL Nov 25 regression row (PR #156 backfill): the planned levels
+    # must survive the serializer or the dashboard dots stay starved.
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "aapl-1125",
+        "stock": "AAPL",
+        "price": 355.505,
+        "status": "Closed",
+        "tp1_at": "2026-11-27T14:30:00",
+        "tp1_price": 359.0,
+        "tp2_at": "2026-11-27T14:30:00",
+        "tp2_price": 359.0,
+        "exit_reason": "Thursday Force Close",
+        "exit_price": 356.2,
+        "closed_at": "2026-11-27T14:40:00",
+        "play_entry": 355.505,
+        "play_tp1": 357.505,
+        "play_tp2": 359.105,
+        "play_tp3": 361.505,
+        "play_stop": 353.905,
+        "play_logged_at": "2026-12-03T10:00:00",
+    }])
+    assert len(rows) == 1
+    out = rows[0]
+    assert out["play_entry"] == 355.505
+    assert out["play_tp1"] == 357.505
+    assert out["play_tp2"] == 359.105
+    assert out["play_tp3"] == 361.505
+    assert out["play_stop"] == 353.905
+    assert out["play_logged_at"] == "2026-12-03T10:00:00"
+    # The stamped touch prices still ride along for the tap detail line.
+    assert out["tp1_price"] == 359.0
+    assert out["tp2_price"] == 359.0
+
+
+def test_latest_serializer_leaves_play_fields_null_when_absent():
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "sig-3",
+        "stock": "SPY",
+        "price": 600.0,
+        "status": "Open",
+    }])
+    assert len(rows) == 1
+    out = rows[0]
+    assert out["play_entry"] is None
+    assert out["play_tp1"] is None
+    assert out["play_tp2"] is None
+    assert out["play_tp3"] is None
+    assert out["play_stop"] is None
+    assert out["play_logged_at"] is None
+
+
 def test_tp3_close_records_tp3_premium(client, fake_supabase):
     """TP3 Final Target close: the exit premium IS the TP3 premium.
 
