@@ -598,6 +598,17 @@ def _signals_json_from_supabase_rows(rows):
             # both to classify a win the same way the site does.
             'tp1_price':    row.get('tp1_price'),
             'tp2_price':    row.get('tp2_price'),
+            # Planned TP/stop levels (PR #155 engine side, PR #156
+            # backfill): the levels the trade is trying to get to. The
+            # dashboard dots read these, never the stamped touch prices.
+            # Null on rows the engine wrote before the play payload
+            # existed; the dots show a dash for those, never a guess.
+            'play_entry':   row.get('play_entry'),
+            'play_tp1':     row.get('play_tp1'),
+            'play_tp2':     row.get('play_tp2'),
+            'play_tp3':     row.get('play_tp3'),
+            'play_stop':    row.get('play_stop'),
+            'play_logged_at': row.get('play_logged_at'),
             'exit_reason':  row.get('exit_reason'),
             'exit_price':   row.get('exit_price'),
             'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
