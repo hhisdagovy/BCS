@@ -2410,16 +2410,6 @@ stripe-buy-button {
     .sp-phone-glow { animation: none; }
 }
 
-/* ── Live track-record strip (signal pages) ── */
-.sp-record { padding: 0 2rem; }
-.sp-record-note { text-align: center; font-size: 0.85rem; color: var(--gray-text); margin: -1rem 0 1.75rem; }
-.sp-record-grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid rgba(201,176,55,0.14); border-bottom: 1px solid rgba(201,176,55,0.14); padding: 1.75rem 0; }
-.sp-record-cell { display: flex; flex-direction: column; gap: 0.4rem; padding: 0 1rem; border-left: 1px solid rgba(201,176,55,0.14); }
-.sp-record-cell:first-child { border-left: none; }
-.sp-record-cell label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--primary-gold); }
-.sp-record-cell strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-.sp-record-foot { max-width: 720px; margin: 1.5rem auto 0; text-align: center; font-size: 0.8rem; line-height: 1.6; color: var(--gray-text); }
-
 /* ── Strategy setups (signal pages) ── */
 .sp-setups { padding: 0 2rem; }
 .sp-setups-intro { max-width: 720px; margin: -1rem auto 2.5rem; text-align: center; font-size: 0.95rem; line-height: 1.6; color: var(--gray-text); }
@@ -2441,8 +2431,6 @@ stripe-buy-button {
 .sp-faq-list details p { margin: 0.75rem 0 0; font-size: 0.9rem; line-height: 1.65; color: var(--gray-text); }
 
 @media (max-width: 768px) {
-    .sp-record, .sp-setups, .sp-faq { padding: 0 1.25rem; }
-    .sp-record-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0; }
-    .sp-record-cell:nth-child(odd) { border-left: none; }
+    .sp-setups, .sp-faq { padding: 0 1.25rem; }
     .sp-setup dl div { grid-template-columns: 1fr; gap: 0.25rem; }
 }
