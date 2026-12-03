@@ -21,8 +21,22 @@
     <!-- Main Content -->
     <div class="main-content">
 
-        <!-- Signal Performance + Activity — one combined overview card -->
-        <div class="hist-overview">
+        <!-- Signal Performance + Activity — stacked overview (C1d): wheel centered on top, stats under it, controls under the stats -->
+        <div class="hist-overview hist-overview-stacked">
+
+        <!-- Signal Activity Polar Year Clock — wheel centered on top -->
+        <div class="pa-panel">
+
+            <!-- Wheel body — SVG injected here by renderSignalHeatmap() -->
+            <div class="pa-wheel-body">
+                <div id="hist-hm-body" class="pa-wheel-container">
+                    <div class="pa-loading">
+                        <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
+                    </div>
+                </div>
+            </div>
+
+        </div>
 
         <!-- Signal Performance Stats -->
         <div class="hist-stats-card" id="hist-stats-card">
@@ -37,14 +51,6 @@
                         TP1 = +30–40% contract · TP2 = +60–70% · TP3 = +80%+ · Stop = −25 to −30%.
                         After TP1, stop ratchets to the TP1 stock price.
                     </div>
-                </div>
-                <div class="hsp-period-bar" id="hsp-period-bar">
-                    <button class="hsp-period-btn" data-period="1D">1D</button>
-                    <button class="hsp-period-btn" data-period="1W">1W</button>
-                    <button class="hsp-period-btn" data-period="1M">1M</button>
-                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
-                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
-                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
                 </div>
             </div>
             <!-- Headline KPIs -->
@@ -66,17 +72,17 @@
                     <div class="hsh-kpi-label">Realized P&amp;L · Nov 30+</div>
                 </div>
             </div>
-            <div class="hist-stats-body" id="hist-stats-body">
-                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
-            </div>
-        </div>
-
-        <!-- Signal Activity Polar Year Clock -->
-        <div class="pa-panel">
-
-            <!-- Header bar -->
-            <div class="pa-header">
-                <div class="pa-header-copy">
+            <!-- Signal Activity controls — period bar, label, year toggle -->
+            <div class="hist-controls-row">
+                <div class="hsp-period-bar" id="hsp-period-bar">
+                    <button class="hsp-period-btn" data-period="1D">1D</button>
+                    <button class="hsp-period-btn" data-period="1W">1W</button>
+                    <button class="hsp-period-btn" data-period="1M">1M</button>
+                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
+                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
+                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
+                </div>
+                <div class="hist-activity-copy">
                     <span class="pa-header-label">
                         <span id="pa-year-label">SIGNAL ACTIVITY</span>
                     </span>
@@ -89,16 +95,9 @@
                 </div>
                 <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
-
-            <!-- Wheel body — SVG injected here by renderSignalHeatmap() -->
-            <div class="pa-wheel-body">
-                <div id="hist-hm-body" class="pa-wheel-container">
-                    <div class="pa-loading">
-                        <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
-                    </div>
-                </div>
+            <div class="hist-stats-body" id="hist-stats-body">
+                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
             </div>
-
         </div>
         </div>
 

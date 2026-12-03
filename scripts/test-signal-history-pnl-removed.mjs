@@ -102,3 +102,30 @@ test('row action icons align to the right edge', () => {
     assert.ok(appJs.includes('hist-edit-btn'), 'pencil edit button still rendered');
     assert.ok(appJs.includes('openEditSignal'), 'pencil still opens the edit modal');
 });
+
+test('history header is stacked: wheel on top, stats under it, controls under the stats', () => {
+    // Hamza 2026-12-03 (C1d stacked): the circle sits in the middle, the
+    // four stats run right under it, and the Signal Activity controls sit
+    // under the stats. Frameless, no card border. The JS hooks stay put:
+    // period buttons still drive the stats, the year toggle still drives
+    // the wheel, the label and the info tooltip ride with the controls row.
+    const wheelPos = html.indexOf('id="hist-hm-body"');
+    const statsPos = html.indexOf('id="hist-stats-card"');
+    const kpisPos = html.indexOf('id="hsh-kpis"');
+    const controlsPos = html.indexOf('hist-controls-row');
+    const bodyPos = html.indexOf('id="hist-stats-body"');
+    assert.ok(wheelPos > 0 && statsPos > wheelPos, 'wheel panel must come before the stats card');
+    assert.ok(kpisPos > statsPos, 'KPIs live inside the stats card');
+    assert.ok(controlsPos > kpisPos, 'controls row sits under the KPIs');
+    assert.ok(bodyPos > controlsPos, 'per-ticker cards sit under the controls row');
+    assert.ok(html.includes('id="hist-hm-year-toggle"'), 'year toggle still in the page');
+    assert.ok(html.includes('id="pa-year-label"'), 'activity label still in the page');
+    assert.ok(html.includes('id="pa-info-tooltip"'), 'wheel info tooltip still in the page');
+    assert.equal((html.match(/class="hsp-period-btn/g) || []).length, 6, 'six period buttons');
+    // The old two-column split and the wheel-panel header are gone.
+    assert.ok(!html.includes('class="pa-header"'), 'wheel-panel header is gone, controls live in the row');
+    assert.ok(css.includes('grid-template-columns: repeat(4, 1fr)'), 'KPIs run four across, no fourth-item wrap');
+    assert.ok(!css.includes('grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr)'), 'two-column overview split is gone');
+    assert.ok(css.includes('.hist-overview {'), 'overview rule still in the stylesheet');
+    assert.ok(css.includes('.hist-controls-row'), 'controls-row rule still in the stylesheet');
+});
