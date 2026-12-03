@@ -24,7 +24,7 @@ const TICKERS = [
     { sym: 'META', name: 'Meta Platforms' },
     { sym: 'MSFT', name: 'Microsoft Corporation' },
     { sym: 'NVDA', name: 'NVIDIA Corporation' },
-    { sym: 'SPCX', name: 'S&P 500 ETF' },
+    { sym: 'SPCX', name: 'SpaceX' },
     { sym: 'SPY', name: 'S&P 500 ETF Trust' },
     { sym: 'TSLA', name: 'Tesla, Inc.' }
 ];

@@ -25,7 +25,7 @@
         NVDA: ['NVIDIA Corporation', 'NVIDIA Corp.'],
         AMZN: ['Amazon.com, Inc.', 'Amazon.com'],
         CRM:  ['Salesforce, Inc.', 'Salesforce'],
-        SPCX: ['S&P 500 ETF', 'SPCX S&P 500'],
+        SPCX: ['SpaceX', 'Space Exploration Technologies Corp'],
         MSFT: ['Microsoft Corporation', 'Microsoft Corp.'],
         GOOGL:['Alphabet Inc.', 'Alphabet'],
     };
