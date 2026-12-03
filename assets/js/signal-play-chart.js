@@ -5,11 +5,14 @@
  * window.BCSPlayChart.mount(containerEl, opts) renders an SVG:
  * 1-minute candlesticks spanning the full trade, entry through close,
  * across days when the trade runs multiple days (same-day trades are
- * unchanged, one date only). The planned play levels as labeled
- * horizontal lines (E entry dashed white, TP1/TP2 green, X stop red
- * dashed), expected-range shading between entry and the outer
- * target, a marker where the signal fired, and dots where price actually
- * tagged a target or cracked the stop. Handles call and put direction.
+ * unchanged, one date only). Sessions are joined into one continuous
+ * run: bars sit in index order with a small fixed gap between days,
+ * so the overnight dead time does not open a hole in the middle of
+ * the chart. The planned play levels as labeled horizontal lines
+ * (E entry dashed white, TP1/TP2 green, X stop red dashed),
+ * expected-range shading between entry and the outer target, a marker
+ * where the signal fired, and dots where price actually tagged a
+ * target or cracked the stop. Handles call and put direction.
  * Works for OPEN signals (bars run through today) and closed ones.
  *
  * opts: { stock, direction: 'call'|'put', timestamp (ISO),
@@ -143,8 +146,39 @@
         lo -= pad; hi += pad;
 
         var t0 = bars[0][0], t1 = bars[bars.length - 1][0];
-        var span = Math.max(1, t1 - t0);
-        function X(t) { return PL + iw * (t - t0) / span; }
+        /* Sessions are joined, not time-spaced: on a time-proportional
+         * axis the overnight dead time (17+ hours with no bars) eats
+         * most of the width and the chart reads as two islands with a
+         * hole between them. Bars sit in index order with a small fixed
+         * gap between days, so the chart reads as one continuous run
+         * and the day change is marked by the dashed line, not by
+         * empty space. A single-day trade has one session, so its
+         * layout is byte-identical to before. */
+        var GAP_PX = 12;
+        var sessionCount = 1;
+        for (var si = 1; si < bars.length; si++) {
+            if (etDateStr(bars[si][0]) !== etDateStr(bars[si - 1][0])) sessionCount++;
+        }
+        var barW = (iw - GAP_PX * (sessionCount - 1)) / bars.length;
+        var xs = [];
+        var gapBefore = 0;
+        for (var xi = 0; xi < bars.length; xi++) {
+            if (xi > 0 && etDateStr(bars[xi][0]) !== etDateStr(bars[xi - 1][0])) gapBefore++;
+            xs.push(PL + (xi * barW) + (gapBefore * GAP_PX) + barW / 2);
+        }
+        /* Bar timestamps map to their precomputed center. The signal
+         * time is not a bar timestamp, so it maps to the first bar at
+         * or after it. */
+        function X(t) {
+            if (t <= bars[0][0]) return xs[0];
+            if (t >= bars[bars.length - 1][0]) return xs[bars.length - 1];
+            var lo = 0, hi = bars.length - 1;
+            while (lo < hi) {
+                var mid = (lo + hi) >> 1;
+                if (bars[mid][0] < t) lo = mid + 1; else hi = mid;
+            }
+            return xs[lo];
+        }
         function Y(p) { return PT + ih * (1 - (p - lo) / (hi - lo)); }
         function pf(p) { return p >= 100 ? String(Math.round(p)) : p.toFixed(2); }
 
@@ -165,7 +199,7 @@
         }
 
         /* candles */
-        var cw = Math.max(2, Math.min(10, iw / bars.length * 0.6));
+        var cw = Math.max(2, Math.min(10, barW * 0.6));
         bars.forEach(function (b) {
             var col = b[4] >= b[1] ? '#3ddc84' : '#ff5c7a';
             var x = X(b[0]).toFixed(1);
@@ -231,8 +265,9 @@
         });
 
         /* time axis: dates ride along when the trade spans days, and a
-         * dashed line marks each new trading day so the overnight gap
-         * reads as a day change, not a data hole. */
+         * dashed line marks each new trading day in the middle of the
+         * fixed gap between sessions, so the day change reads as a
+         * seam in one continuous chart, not a data hole. */
         var multiDay = etDateStr(t0) !== etDateStr(t1);
         var fmtAxis = multiDay ? fmtDateTimeET : fmtTimeET;
         if (multiDay) {
@@ -241,7 +276,7 @@
                 var bd = etDateStr(bars[bi][0]);
                 if (bd !== prevDate) {
                     prevDate = bd;
-                    var bx = X(bars[bi][0]).toFixed(1);
+                    var bx = ((xs[bi - 1] + xs[bi]) / 2).toFixed(1);
                     s += '<line x1="' + bx + '" y1="' + PT + '" x2="' + bx
                         + '" y2="' + (H - PB) + '" stroke="rgba(255,255,255,0.18)"'
                         + ' stroke-width="1" stroke-dasharray="3,3"/>'

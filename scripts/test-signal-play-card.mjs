@@ -396,3 +396,59 @@ test('dashboard detail keeps the stacked layout', () => {
     assert.ok(html.includes('Lifecycle'), 'lifecycle still renders');
     assert.ok(!html.includes('Track this signal'), 'no track button on the dashboard either');
 });
+
+test('play chart joins sessions, no overnight hole', async () => {
+    // Hamza Dec 3, SPCX screenshot: on a time-proportional axis the
+    // overnight dead time (Dec 2 4:00 PM to Dec 3 9:30 AM, 17+ hours)
+    // eats most of the width, so the chart reads as two islands with
+    // a hole between them. Bars now sit in index order with a small
+    // fixed gap between days, so the run reads as one continuous
+    // chart. The largest jump between consecutive candles must be the
+    // fixed session gap (~12px), not the overnight hours (~185px on
+    // a time-proportional axis at this width).
+    const sandbox = makeSandbox((url) => {
+        const payload = url.includes('date=2026-12-02') ? amznDec2 : amznDec1;
+        return Promise.resolve({
+            ok: true, status: 200, json: () => Promise.resolve(payload),
+        });
+    });
+    vm.runInContext(chartSrc, sandbox);
+    let statusEl;
+    let bodyEl;
+    const container = {
+        clientWidth: 360,
+        dataset: {},
+        set innerHTML(html) {
+            statusEl = { hidden: false, textContent: '' };
+            bodyEl = { hidden: true, innerHTML: '' };
+        },
+        get innerHTML() { return ''; },
+        querySelector(sel) {
+            if (sel === '[data-playc-status]') return statusEl;
+            if (sel === '[data-playc-body]') return bodyEl;
+            return null;
+        },
+    };
+    sandbox.BCSPlayChart.mount(container, AMZN_DEC1_2);
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+    const html = bodyEl.innerHTML;
+    const xs = [...html.matchAll(/<rect x="([\d.]+)"/g)].map((m) => parseFloat(m[1]));
+    assert.equal(xs.length, 782, 'all 782 candles render');
+    let maxGap = 0;
+    for (let i = 1; i < xs.length; i++) {
+        maxGap = Math.max(maxGap, xs[i] - xs[i - 1]);
+    }
+    assert.ok(maxGap < 30, 'largest candle-to-candle jump is the fixed session gap, got ' + maxGap.toFixed(1) + 'px');
+    assert.ok(maxGap > 5, 'the session gap is visible, not zero, got ' + maxGap.toFixed(1) + 'px');
+    // The day-boundary dashed line sits inside that gap, between the
+    // last Dec 1 candle and the first Dec 2 candle.
+    const boundary = html.match(/<line x1="([\d.]+)" y1="12" x2="[\d.]+" y2="183" stroke="rgba\(255,255,255,0\.18\)"/);
+    assert.ok(boundary, 'day-boundary line renders');
+    const bx = parseFloat(boundary[1]);
+    assert.ok(bx > xs[390] && bx < xs[391], 'boundary sits between the sessions, got ' + bx.toFixed(1));
+    // The axis still names both days.
+    assert.ok(html.includes('Dec 1'), 'left axis names the entry day');
+    assert.ok(html.includes('Dec 2'), 'right axis names the close day');
+});
