@@ -22,6 +22,7 @@ for (const rel of PAGES) {
         const src = read(rel);
         assert.ok(src.includes('11 live names'), rel + ' fact says 11 live names');
         assert.ok(src.includes('11 live large-cap names'), rel + ' section 01 says 11 live large-cap names');
+        assert.ok(src.includes('11 live names: ' + LIVE_LIST_COMMA), rel + ' snapshot coverage says 11 live names');
         assert.ok(src.includes(LIVE_LIST_COMMA), rel + ' snapshot coverage lists all 11');
         assert.ok(src.includes(LIVE_LIST), rel + ' alert coverage lists all 11');
         assert.ok(
@@ -74,6 +75,8 @@ for (const rel of PAGES) {
         assert.ok(src.includes('next 10-minute candle close decides'), rel + ' states the hard stop rule');
         assert.ok(src.includes('fleet-wide since Dec 2, 2026'), rel + ' dates the hard stop rule');
         assert.ok(src.includes('removed from the public signal pages on Dec 3, 2026'), rel + ' states verdicts removal');
+        assert.ok(src.includes('Internal assessments are not part of the public record.'), rel + ' states internal assessments are not public');
+        assert.ok(!src.includes('WATCH, KEEP LIVE, STAY SHADOW'), rel + ' never names the internal verdict labels');
     });
 
     test(`due diligence: ${rel} has the status line and no prices or win rate`, () => {
@@ -85,7 +88,21 @@ for (const rel of PAGES) {
         assert.ok(!src.includes('$2,995'), rel + ' no dollar price 2995');
         assert.ok(!src.includes('$9,995'), rel + ' no dollar price 9995');
         assert.ok(!src.toLowerCase().includes('win rate'), rel + ' no win rate claimed');
-        assert.ok(src.includes('AMD and SpaceX (SPCX) are live engines that had not yet produced a live signal as of Dec 3, 2026'), rel + ' notes AMD and SPCX have no live signal yet');
+        assert.ok(src.includes('AMD is a live engine that had not yet produced a live signal as of Dec 3, 2026'), rel + ' notes AMD has no live signal yet');
+        assert.ok(src.includes('SpaceX (SPCX) produced its first live signal on Dec 2, 2026'), rel + ' notes SPCX first live signal Dec 2');
+        assert.ok(!src.includes('AMD and SpaceX (SPCX) are live engines that had not yet produced a live signal'), rel + ' no stale SPCX no-signal line');
+    });
+
+    test(`due diligence: ${rel} carries the PDF v7 gold lily ornaments`, () => {
+        const src = read(rel);
+        // One lazy-loaded lily asset, used twice: a band under the hero and a
+        // mark above the Data basis panel. Same URL both times, one download.
+        assert.ok(src.includes('dd-floral-divider'), rel + ' has the hero lily band');
+        assert.ok(src.includes('dd-floral-mark'), rel + ' has the data basis lily mark');
+        assert.ok(src.includes('assets/images/ornaments/lily.webp'), rel + ' references the lily webp');
+        assert.ok(!src.includes('assets/images/ornaments/lily.png'), rel + ' no png fallback, matches the footer pattern');
+        const uses = src.split('assets/images/ornaments/lily.webp').length - 1;
+        assert.ok(uses >= 2, rel + ' lily appears in both placements, got ' + uses);
     });
 
     test(`due diligence: ${rel} keeps the alert sample and founder story`, () => {
@@ -104,12 +121,18 @@ test('due diligence: mirror matches the source page', () => {
         '11 live large-cap names',
         LIVE_LIST_COMMA,
         'NVDA is not a live channel',
+        'SpaceX (SPCX) produced its first live signal on Dec 2, 2026',
+        'AMD is a live engine that had not yet produced a live signal as of Dec 3, 2026',
+        'Internal assessments are not part of the public record.',
         'Quotes come from live market data since Nov 30, 2026',
         'next 10-minute candle close decides',
         'Last updated Dec 3, 2026',
         'href="mailto:hamza@bcs.ad"',
         'SpaceX (SPCX)',
         'AMZN_ALERT.png',
+        'dd-floral-divider',
+        'dd-floral-mark',
+        'assets/images/ornaments/lily.webp',
     ]) {
         assert.ok(mirror.includes(needle), 'mirror carries: ' + needle);
         assert.ok(src.includes(needle), 'source carries: ' + needle);
