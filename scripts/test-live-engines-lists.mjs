@@ -262,7 +262,7 @@ test('planner and journal: ticker colors carry the four', () => {
 test('site copy: coverage lists name all ten', () => {
     assert.match(read('about.html'), /Scheduled alerts expand across SPY, TSLA, NVDA, META, AMZN, AAPL, CRM, SPCX, MSFT, and GOOGL\./, 'about page lists all ten');
     for (const rel of ['about/due-diligence.html', 'about/due-diligence/index.html']) {
-        assert.match(read(rel), /for SPY, TSLA, META, NVDA, AAPL, AMZN, CRM, SPCX, MSFT, and GOOGL with contract details/, rel + ' JSON-LD lists all ten');
+        assert.match(read(rel), /for SPY, AAPL, AMZN, META, TSLA, MSFT, CRM, TSM, GOOGL, AMD, and SpaceX \(SPCX\) with contract details/, rel + ' JSON-LD lists all eleven live');
     }
     const admin = read('assets/js/pages/admin-app.js');
     assert.match(admin, /including SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL\./, 'FAQ intro lists all ten');

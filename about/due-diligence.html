@@ -52,7 +52,7 @@
       },
       "areaServed": "US",
       "url": "https://bcs.ad/about/due-diligence",
-      "description": "A decision-support service that delivers structured options trade ideas for SPY, TSLA, META, NVDA, AAPL, AMZN, CRM, SPCX, MSFT, and GOOGL with contract details and risk parameters."
+      "description": "A decision-support service that delivers structured options trade ideas for SPY, AAPL, AMZN, META, TSLA, MSFT, CRM, TSM, GOOGL, AMD, and SpaceX (SPCX) with contract details and risk parameters."
     },
     {
       "@type": "AboutPage",
@@ -408,6 +408,7 @@ body > nav.nav-premium { position: absolute; }
 .dd-process-step span { color: var(--primary-gold); font-size: 0.62rem; font-weight: 850; letter-spacing: 0.12em; }
 .dd-process-step strong { display: block; margin: 0.38rem 0 0.3rem; color: #fff; font-size: 0.82rem; }
 .dd-process-step p { margin: 0; color: var(--dd-soft); font-size: 0.73rem; line-height: 1.55; }
+.dd-coverage-note { margin: 1.25rem 0 0; color: var(--dd-muted); font-size: 0.8rem; line-height: 1.65; }
 
 .dd-alert-grid {
   display: grid;
@@ -511,6 +512,10 @@ body > nav.nav-premium { position: absolute; }
 .dd-register-row strong { color: #fff; font-size: 0.8rem; }
 .dd-register-row p { margin: 0; color: var(--dd-muted); font-size: 0.75rem; line-height: 1.55; }
 .dd-register-row a { color: var(--secondary-gold); text-underline-offset: 3px; }
+.dd-data-basis { margin-top: 0.8rem; padding: 1.25rem 1.45rem; }
+.dd-data-basis ul { margin: 0.65rem 0 0; padding-left: 1.1rem; }
+.dd-data-basis li { margin: 0 0 0.6rem; color: var(--dd-muted); font-size: 0.8rem; line-height: 1.62; }
+.dd-data-basis li:last-child { margin-bottom: 0; }
 
 .dd-founder-grid {
   display: grid;
@@ -573,6 +578,8 @@ body > nav.nav-premium { position: absolute; }
   text-decoration: none;
 }
 .dd-policy-links a:hover { border-bottom-color: var(--secondary-gold); color: #fff; }
+.dd-policy-note { margin: 1.1rem 0 0; color: var(--dd-muted); font-size: 0.8rem; line-height: 1.65; }
+.dd-policy-note a { color: var(--secondary-gold); text-underline-offset: 3px; }
 
 .dd-risk {
   padding: 1.55rem;
@@ -684,11 +691,11 @@ body > nav.nav-premium { position: absolute; }
         </div>
 
         <aside class="dd-snapshot" aria-label="Service snapshot">
-          <div class="dd-snapshot-head"><span>Service snapshot</span><span>Public brief</span></div>
+          <div class="dd-snapshot-head"><span>Service snapshot</span><span>Last updated Dec 3, 2026</span></div>
           <dl>
             <div class="dd-snapshot-row"><dt>Service</dt><dd>Algorithmic options alerts</dd></div>
-            <div class="dd-snapshot-row"><dt>Coverage</dt><dd>AAPL, AMZN, META, NVDA, SPY, TSLA</dd></div>
-            <div class="dd-snapshot-row"><dt>Delivery</dt><dd>Private Telegram channels</dd></div>
+            <div class="dd-snapshot-row"><dt>Coverage</dt><dd>SPY, AAPL, AMZN, META, TSLA, MSFT, CRM, TSM, GOOGL, AMD, SpaceX (SPCX)</dd></div>
+            <div class="dd-snapshot-row"><dt>Delivery</dt><dd>Private Telegram channels and the website signal chat</dd></div>
             <div class="dd-snapshot-row"><dt>Execution</dt><dd>Your brokerage, your capital, your decision</dd></div>
             <div class="dd-snapshot-row"><dt>Operator</dt><dd>Founder-led service and platform</dd></div>
           </dl>
@@ -696,7 +703,7 @@ body > nav.nav-premium { position: absolute; }
       </div>
 
       <div class="dd-facts" aria-label="Core operating facts">
-        <div class="dd-fact"><strong>6 liquid names</strong><span>Focused coverage, not an open-ended watchlist.</span></div>
+        <div class="dd-fact"><strong>11 live names</strong><span>Focused coverage, not an open-ended watchlist.</span></div>
         <div class="dd-fact"><strong>Structured alerts</strong><span>Contract details, entry context, and chart support.</span></div>
         <div class="dd-fact"><strong>Public closed record</strong><span>Wins, losses, stop-outs, and methodology.</span></div>
         <div class="dd-fact"><strong>Self-directed execution</strong><span>No custody, account access, or managed trading.</span></div>
@@ -721,14 +728,14 @@ body > nav.nav-premium { position: absolute; }
       <div class="dd-section-body">
         <div class="dd-section-head">
           <h2>Decision support, not direction.</h2>
-          <p>Blue Chip Signals identifies options setups on 6 liquid large-cap names and publishes a consistent alert format. It does not know your finances, choose your size, place trades, or manage positions for you.</p>
+          <p>Blue Chip Signals identifies options setups on 11 live large-cap names and publishes a consistent alert format. It does not know your finances, choose your size, place trades, or manage positions for you.</p>
         </div>
 
         <div class="dd-panel dd-truth-grid">
           <article class="dd-truth">
             <span class="dd-truth-tag">What it is</span>
             <h3>A structured alert service</h3>
-            <p>Rules-based options setups delivered to Telegram with ticker, direction, contract details, entry context, and supporting chart information.</p>
+            <p>Rules-based options setups delivered to Telegram and the website signal chat with ticker, direction, contract details, entry context, and supporting chart information.</p>
           </article>
           <article class="dd-truth">
             <span class="dd-truth-tag">What it is not</span>
@@ -742,6 +749,8 @@ body > nav.nav-premium { position: absolute; }
           <div class="dd-process-step"><span>02 / Review</span><strong>Receive the structured alert</strong><p>Evaluate the setup, contract, chart, and risk in real time.</p></div>
           <div class="dd-process-step"><span>03 / Decide</span><strong>Execute at your discretion</strong><p>Choose whether to act, how much to risk, and when to exit.</p></div>
         </div>
+
+        <p class="dd-coverage-note">NVDA is not a live channel. NVDA moved to shadow after its resolved live trades were unprofitable, and it stays shadow-only while it is tested there. AMD and SpaceX (SPCX) are live engines that had not yet produced a live signal as of Dec 3, 2026. The full engine universe is 20 symbols: 11 live and 9 in shadow testing.</p>
       </div>
     </section>
 
@@ -762,8 +771,9 @@ body > nav.nav-premium { position: absolute; }
             <div class="dd-evidence-row"><dt>Contract</dt><dd>Strike, expiration, premium, and relevant contract activity are presented in one consistent block.</dd></div>
             <div class="dd-evidence-row"><dt>Context</dt><dd>Price position, VWAP context, and momentum readings explain why the setup is active.</dd></div>
             <div class="dd-evidence-row"><dt>Chart</dt><dd>A branded 10-minute chart provides visual context next to the written alert.</dd></div>
-            <div class="dd-evidence-row"><dt>Delivery</dt><dd>Telegram push delivery makes the alert available when it is published. Individual fills still depend on timing and execution.</dd></div>
-            <div class="dd-evidence-row"><dt>Coverage</dt><dd>AAPL, AMZN, META, NVDA, SPY, and TSLA. The limited universe favors liquid options chains and repeatable monitoring.</dd></div>
+            <div class="dd-evidence-row"><dt>Delivery</dt><dd>Telegram push delivery and the website signal chat make the alert available when it is published. Individual fills still depend on timing and execution.</dd></div>
+            <div class="dd-evidence-row"><dt>Coverage</dt><dd>SPY, AAPL, AMZN, META, TSLA, MSFT, CRM, TSM, GOOGL, AMD, and SpaceX (SPCX). The limited universe favors liquid options chains and repeatable monitoring.</dd></div>
+            <div class="dd-evidence-row"><dt>Stops</dt><dd>Once a stop or trailing stop is breached, the next 10-minute candle close decides. Below the stop closes the position, above it clears the breach. This rule has applied fleet-wide since Dec 2, 2026.</dd></div>
           </dl>
         </div>
       </div>
@@ -788,6 +798,16 @@ body > nav.nav-premium { position: absolute; }
             <h3>Chronological risk replay</h3>
             <p>The Risk Simulator applies stated sizing and exit assumptions to resolved signals. It is not a real account, not a measured fill, and not a guarantee of future performance.</p>
           </article>
+        </div>
+
+        <div class="dd-panel dd-data-basis" aria-label="Data basis">
+          <span class="dd-truth-tag">Data basis</span>
+          <ul>
+            <li>Live quotes come from Moomoo since Nov 30, 2026, with a stored-quote fallback. Real entry and exit premiums and realized P and L have been recorded since Nov 30, 2026.</li>
+            <li>Premiums before Nov 30, 2026 were modeled from Yahoo data. The dashboard shows a dash, not a modeled figure, for closed trades with no recorded premium.</li>
+            <li>The price shown above a trigger dot on the dashboard is always the planned trigger level, never the actual price after a hit. The dot turns green to show the hit. The actual price is in the tap detail.</li>
+            <li>Engine verdicts (WATCH, KEEP LIVE, STAY SHADOW) are internal. They were removed from the public signal pages on Dec 3, 2026 and are not part of the public record.</li>
+          </ul>
         </div>
 
         <div class="dd-panel dd-register" aria-label="Evidence register">
@@ -819,7 +839,7 @@ body > nav.nav-premium { position: absolute; }
             <div class="dd-founder-links">
               <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
               <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer">Telegram</a>
-              <a href="mailto:hamza@bcs.ad">Email</a>
+              <a href="mailto:hamza@bcs.ad">hamza@bcs.ad</a>
             </div>
           </div>
         </div>
@@ -864,6 +884,8 @@ body > nav.nav-premium { position: absolute; }
             <a href="../faq#cat-duediligence">Due Diligence FAQ</a>
           </div>
         </div>
+
+        <p class="dd-policy-note">Membership: Founding lifetime access is capped at 100 members. The bundle covers all live channels. Current prices are on the pricing page, not repeated here, so this page cannot go stale on price. Support: <a href="mailto:support@bcs.ad">support@bcs.ad</a>.</p>
       </div>
     </section>
 
