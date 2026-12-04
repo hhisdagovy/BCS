@@ -1,0 +1,20 @@
+# Pages-artifact CI test files, one per line.
+# The pages-artifact job in .github/workflows/test.yml runs every file
+# listed here through scripts/run-ci-pages-artifact-tests.mjs.
+# Adding a test file means appending one line here, never editing test.yml,
+# so two PRs that each add a test no longer collide on the same step list
+# in test.yml. This file merges with `merge=union` (see .gitattributes):
+# each line is an independent test file, order does not matter, and a
+# duplicate line is harmless (the runner dedupes).
+
+scripts/test-backend-signals-split.mjs
+scripts/test-bcs-icons.mjs
+scripts/test-build-briefings.mjs
+scripts/test-ci-pages-artifact-tests.mjs
+scripts/test-darkpool-sweep.mjs
+scripts/test-dashboard-signal-section.mjs
+scripts/test-footer-markup-parity.mjs
+scripts/test-live-engines-lists.mjs
+scripts/test-nav-footer-fallback.mjs
+scripts/test-signal-channels-toggle.mjs
+scripts/test-trailing-slash-mirrors.mjs

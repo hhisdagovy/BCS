@@ -61,7 +61,9 @@
                 { src: 'assets/js/signal-detail.js?v=20261130-spark-current', defer: true },
                 { src: 'assets/js/signal-chart.js', defer: true },
                 { src: 'assets/js/signal-channels.js?v=20261129-crisp-logos', type: 'module' },
-                { src: 'assets/js/backend-signals.js?v=20261202-dot-level-prices', defer: true }
+                { src: 'assets/js/backend-signals-dots.js?v=20261203-merge-split', defer: true },
+                { src: 'assets/js/backend-signals-pnl.js?v=20261203-merge-split', defer: true },
+                { src: 'assets/js/backend-signals.js?v=20261203-merge-split', defer: true }
             ]
         }
     ];

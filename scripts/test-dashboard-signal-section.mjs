@@ -43,6 +43,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const jsSrc = fs.readFileSync(path.join(root, 'assets/js/backend-signals.js'), 'utf8');
+const dotsSrc = fs.readFileSync(path.join(root, 'assets/js/backend-signals-dots.js'), 'utf8');
+const pnlSrc = fs.readFileSync(path.join(root, 'assets/js/backend-signals-pnl.js'), 'utf8');
 const cssSrc = fs.readFileSync(path.join(root, 'assets/css/pages/dashboard.css'), 'utf8');
 const htmlSrc = fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8');
 
@@ -276,6 +278,10 @@ async function renderWith(payload, opts = {}) {
     sandbox.window = sandbox;
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
+    // The dots and P&L blocks are split modules, loaded before the main
+    // file exactly as lazy-widget-loader.js loads them in the browser.
+    vm.runInContext(dotsSrc, sandbox, { filename: 'backend-signals-dots.js' });
+    vm.runInContext(pnlSrc, sandbox, { filename: 'backend-signals-pnl.js' });
     vm.runInContext(jsSrc, sandbox, {
         filename: 'backend-signals.js',
         importModuleDynamically: async () => { throw new Error('module imports disabled in test'); },

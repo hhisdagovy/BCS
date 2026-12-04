@@ -15,6 +15,13 @@
 .claude/grok/grok-self-grades.md    merge=union
 .claude/codex/codex-self-grades.md  merge=union
 
+# CI test manifest — one test file per line, order does not matter.
+# `union` is safe here for the same reason as the think-bank JSONL: each
+# line is an independent record, so two PRs appending different test files
+# merge cleanly instead of colliding on the same step list in test.yml.
+# A duplicate line is harmless (the runner dedupes before invoking node).
+scripts/ci-pages-artifact-tests.txt merge=union
+
 # Generated Think Bank context card — never hand-merge. `ours` keeps the current
 # branch copy on conflict; always regenerate after merge/rebase with:
 #   bash .claude/hooks/think-bank.sh build

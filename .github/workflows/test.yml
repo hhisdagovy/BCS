@@ -172,42 +172,21 @@ jobs:
           node scripts/build-pages-artifact.mjs
           node scripts/build-pages-artifact.mjs --verify-only
 
-      - name: Test briefing static generator
-        run: |
-          node --test scripts/test-build-briefings.mjs
-          node scripts/build-briefings.mjs --check
+      - name: Run pages-artifact unit tests
+        run: node scripts/run-ci-pages-artifact-tests.mjs
 
-      - name: Test nav/footer raw-HTML fallback
-        run: |
-          node --test scripts/test-nav-footer-fallback.mjs
-          node --test scripts/test-footer-markup-parity.mjs
-          node scripts/inject-nav-footer-fallback.mjs --check
+      - name: Verify briefing static generator
+        run: node scripts/build-briefings.mjs --check
 
-      - name: Test trailing-slash mirrors
-        run: |
-          node --test scripts/test-trailing-slash-mirrors.mjs
-          node scripts/build-trailing-slash-mirrors.mjs --check
+      - name: Verify nav/footer raw-HTML fallback
+        run: node scripts/inject-nav-footer-fallback.mjs --check
 
-      - name: Test dark pool sweep page
-        run: |
-          node --test scripts/test-darkpool-sweep.mjs
-          python3 scripts/test-build-darkpool-sweep-history.py
+      - name: Verify trailing-slash mirrors
+        run: node scripts/build-trailing-slash-mirrors.mjs --check
 
-      - name: Test dashboard signal section
-        run: |
-          node --test scripts/test-dashboard-signal-section.mjs
+      - name: Test dark pool sweep history
+        run: python3 scripts/test-build-darkpool-sweep-history.py
 
-      - name: Test signal channels view toggle
-        run: |
-          node --test scripts/test-signal-channels-toggle.mjs
-
-      - name: Test live engines site representation
-        run: |
-          node --test scripts/test-live-engines-lists.mjs
-
-      - name: Test BCS icon system
-        run: |
-          node --test scripts/test-bcs-icons.mjs
       - name: Verify missing deploy values fail closed
         run: |
           if node scripts/inject-config.mjs --write --root _site --strict; then
