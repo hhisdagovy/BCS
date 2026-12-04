@@ -1,5 +1,5 @@
 // Due diligence page rebuild (2026-12-03): the page now carries the 11 live
-// names, the website signal chat, the Moomoo data basis, the hard stop rule,
+// names, the website signal chat, the data basis, the hard stop rule,
 // bcs.ad emails only, and a visible last-updated date. No dollar figures,
 // no member count, no win rate. SPCX reads SpaceX everywhere, NVDA is
 // shadow-only and appears only in the coverage note. No network, no browser.
@@ -62,9 +62,13 @@ for (const rel of PAGES) {
 
     test(`due diligence: ${rel} states the data basis and hard stop rule`, () => {
         const src = read(rel);
-        assert.ok(src.includes('Moomoo since Nov 30, 2026'), rel + ' states Moomoo live quotes');
+        assert.ok(src.includes('Quotes come from live market data since Nov 30, 2026'), rel + ' states live market data quotes');
         assert.ok(src.includes('Real entry and exit premiums and realized P and L have been recorded since Nov 30, 2026'), rel + ' states real P and L since Nov 30');
-        assert.ok(src.includes('modeled from Yahoo data'), rel + ' states Yahoo-modeled premiums before Nov 30');
+        assert.ok(src.includes('Premiums before Nov 30, 2026 were modeled.'), rel + ' states premiums before Nov 30 were modeled');
+        // Public copy never names a data vendor or a pipeline internal.
+        for (const vendor of ['Moomoo', 'Yahoo', 'Finnhub', 'Alpaca', 'Supabase', 'quote store', 'stored-quote']) {
+            assert.ok(!src.includes(vendor), rel + ' no vendor or pipeline name: ' + vendor);
+        }
         assert.ok(src.includes('shows a dash, not a modeled figure'), rel + ' states dash for unrecorded premiums');
         assert.ok(src.includes('planned trigger level'), rel + ' states dot is the planned trigger level');
         assert.ok(src.includes('next 10-minute candle close decides'), rel + ' states the hard stop rule');
@@ -100,7 +104,7 @@ test('due diligence: mirror matches the source page', () => {
         '11 live large-cap names',
         LIVE_LIST_COMMA,
         'NVDA is not a live channel',
-        'Moomoo since Nov 30, 2026',
+        'Quotes come from live market data since Nov 30, 2026',
         'next 10-minute candle close decides',
         'Last updated Dec 3, 2026',
         'href="mailto:hamza@bcs.ad"',
