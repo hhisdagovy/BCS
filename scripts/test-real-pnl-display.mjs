@@ -30,6 +30,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const BACKEND_SIGNALS = read('assets/js/backend-signals.js');
+const BACKEND_SIGNALS_DOTS = read('assets/js/backend-signals-dots.js');
+const BACKEND_SIGNALS_PNL = read('assets/js/backend-signals-pnl.js');
 const HISTORY_APP = read('assets/js/pages/signal-history-app.js');
 const DETAIL = read('assets/js/signal-detail.js');
 const HISTORY_HTML = read('signal-history.html');
@@ -68,27 +70,36 @@ test('history stats query selects realized_pnl', () => {
 /* ── Dashboard card block: wiring ── */
 
 test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
-    assert.ok(BACKEND_SIGNALS.includes('function buildRealizedPnlBlock(s)'), 'block missing');
-    assert.ok(BACKEND_SIGNALS.includes('buildLiveReturnBlock(s) +\n                buildRealizedPnlBlock(s) +'),
-        'block not wired after the live return block');
-    assert.ok(BACKEND_SIGNALS.includes("if (!signalIsClosed(s)) return '';"),
+    // The P&L blocks live in backend-signals-pnl.js (merge-collision split);
+    // buildCard in backend-signals.js calls them through window.BCSPnlBlocks.
+    assert.ok(BACKEND_SIGNALS_PNL.includes('function buildRealizedPnlBlock(s, h)'), 'block missing from pnl file');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('function buildLiveReturnBlock(s, h)'), 'live block missing from pnl file');
+    assert.ok(!BACKEND_SIGNALS.includes('function buildRealizedPnlBlock'), 'block still defined in backend-signals.js');
+    assert.ok(!BACKEND_SIGNALS.includes('function buildLiveReturnBlock'), 'live block still defined in backend-signals.js');
+    assert.ok(BACKEND_SIGNALS.includes('window.BCSPnlBlocks.buildLiveReturnBlock(s, _pnlHelpers) +'),
+        'live block not wired through BCSPnlBlocks');
+    assert.ok(BACKEND_SIGNALS.includes('window.BCSPnlBlocks.buildRealizedPnlBlock(s, _pnlHelpers) +'),
+        'block not wired through BCSPnlBlocks');
+    assert.ok(BACKEND_SIGNALS.includes('window.BCSProgressDots.buildProgressDots(s, statusMeta, _dotsHelpers) +'),
+        'dots not wired through BCSProgressDots');
+    assert.ok(BACKEND_SIGNALS_PNL.includes("if (!h.signalIsClosed(s)) return '';"),
         'block must only render for closed trades');
-    assert.ok(BACKEND_SIGNALS.includes("if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';"),
+    assert.ok(BACKEND_SIGNALS_PNL.includes("if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';"),
         'block must render nothing without a recorded P&L');
-    assert.ok(BACKEND_SIGNALS.includes('Realized P&amp;L'), 'block label missing');
-    assert.ok(BACKEND_SIGNALS.includes('sig-realized-col'), 'block missing its two-column layout');
-    assert.ok(BACKEND_SIGNALS.includes('Exit Premium'), 'exit premium needs its own label');
-    assert.ok(BACKEND_SIGNALS.includes('sig-realized-col-right'), 'P&L column missing');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('Realized P&amp;L'), 'block label missing');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('sig-realized-col'), 'block missing its two-column layout');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('Exit Premium'), 'exit premium needs its own label');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('sig-realized-col-right'), 'P&L column missing');
     // Scoped to the block function: 'per contract' still lives in the
-    // live-return explain text elsewhere in this file, which is fine.
-    const blockFn = BACKEND_SIGNALS.slice(BACKEND_SIGNALS.indexOf('function buildRealizedPnlBlock(s)'));
+    // live-return explain text elsewhere, which is fine.
+    const blockFn = BACKEND_SIGNALS_PNL.slice(BACKEND_SIGNALS_PNL.indexOf('function buildRealizedPnlBlock(s, h)'));
     const blockBody = blockFn.slice(0, blockFn.indexOf('\n    }\n') + 6);
     assert.ok(!blockBody.includes('per contract'), 'card block still says per contract');
     assert.ok(!blockBody.includes('sig-live-total-wrap'), 'card block still renders the old footer');
     assert.ok(!blockBody.includes('Exit $'), 'exit number still carries the Exit prefix');
     assert.ok(!blockBody.includes('sig-live-source'), 'card block still shows a source label');
-    assert.ok(BACKEND_SIGNALS.includes('sig-live-exit'), 'exit premium needs its own span');
-    assert.ok(BACKEND_SIGNALS.includes("(n >= 0 ? '+' : '−')"), 'loss must use the U+2212 minus like the other P&L surfaces');
+    assert.ok(BACKEND_SIGNALS_PNL.includes('sig-live-exit'), 'exit premium needs its own span');
+    assert.ok(BACKEND_SIGNALS_PNL.includes("(n >= 0 ? '+' : '−')"), 'loss must use the U+2212 minus like the other P&L surfaces');
 });
 
 /* ── History table + KPIs: wiring ── */
@@ -109,7 +120,9 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 /* ── Cache busts: every changed link in the chain ── */
 
 test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261202-dot-level-prices'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals.js?v=20261203-merge-split'), 'backend-signals bust');
+    assert.ok(LOADER.includes('backend-signals-dots.js?v=20261203-merge-split'), 'dots bust');
+    assert.ok(LOADER.includes('backend-signals-pnl.js?v=20261203-merge-split'), 'pnl bust');
     assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
     assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261201-tsm-quote-stable-card'), 'loader bust in dashboard');
@@ -141,12 +154,16 @@ test('realized block puts each label above its own number', () => {
 test('no Moomoo display string in the P&L renderers', () => {
     for (const bad of ['Moomoo live', 'Moomoo stored', 'Live Moomoo', 'Moomoo stored quote']) {
         assert.ok(!BACKEND_SIGNALS.includes(bad), `backend-signals.js still says "${bad}"`);
+        assert.ok(!BACKEND_SIGNALS_DOTS.includes(bad), `backend-signals-dots.js still says "${bad}"`);
+        assert.ok(!BACKEND_SIGNALS_PNL.includes(bad), `backend-signals-pnl.js still says "${bad}"`);
         assert.ok(!DETAIL.includes(bad), `signal-detail.js still says "${bad}"`);
     }
     assert.ok(!DETAIL.includes("'Live quote'"), 'detail panel still shows a source label');
     assert.ok(!DETAIL.includes("'Stored quote'"), 'detail panel still shows a source label');
     assert.ok(!BACKEND_SIGNALS.includes("'Live quote'"), 'card block still shows a source label');
     assert.ok(!BACKEND_SIGNALS.includes("'Stored quote'"), 'card block still shows a source label');
+    assert.ok(!BACKEND_SIGNALS_PNL.includes("'Live quote'"), 'pnl block still shows a source label');
+    assert.ok(!BACKEND_SIGNALS_PNL.includes("'Stored quote'"), 'pnl block still shows a source label');
 });
 
 /* ── No stored-quote freshness line (Hamza 2026-12-01): the "Stored

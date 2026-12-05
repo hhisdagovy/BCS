@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname);
 const html = readFileSync(resolve(root, 'dashboard.html'), 'utf8')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<\/body>/i, '<script src="/assets/js/backend-signals.js"></script><script src="/assets/js/pages/dashboard.js"></script><script type="module" src="/assets/js/signal-channels.js"></script></body>');
+    .replace(/<\/body>/i, '<script src="/assets/js/backend-signals-dots.js"></script><script src="/assets/js/backend-signals-pnl.js"></script><script src="/assets/js/backend-signals.js"></script><script src="/assets/js/pages/dashboard.js"></script><script type="module" src="/assets/js/signal-channels.js"></script></body>');
 const server = createServer((req, res) => {
     if (req.url === '/') { res.setHeader('Content-Type', 'text/html'); res.end(html); return; }
     const path = resolve(root, '.' + req.url.split('?')[0]);

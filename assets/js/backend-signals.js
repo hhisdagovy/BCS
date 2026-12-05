@@ -448,38 +448,7 @@
         '</div>';
     }
 
-    /* Shared progress flags: which targets hit, whether the stop fired,
-     * whether the trade reached a terminal state. buildProgressDots reads
-     * these flags, so the dots never disagree with the story. */
-    function progressFlags(s, statusMeta) {
-        var statusLower = String(s.status || '').toLowerCase();
-        var reason = String(s.exit_reason || '').toLowerCase();
-        return {
-            tp1Done: !!s.tp1_at || statusLower.indexOf('tp1') !== -1 || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp1') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1,
-            tp2Done: !!s.tp2_at || statusLower.indexOf('tp2') !== -1 || reason.indexOf('tp2') !== -1 || reason.indexOf('tp3') !== -1,
-            tp3Done: reason.indexOf('tp3') !== -1 || !!s.tp3_at,
-            stopDone: statusMeta.dataStatus === 'stopped',
-            terminalDone: !!s.closed_at || s.exit_price != null || statusMeta.dataStatus === 'closed' || statusMeta.dataStatus === 'stopped' || !!s.exit_reason
-        };
-    }
 
-    /* ── Progress dots ────────────────────────────────────────────────
-     * Four dots: TP1, TP2, TP3, STOP. A TP dot fills green when its
-     * target hit and stays a hollow outline until then; the stop dot
-     * fills red only when the stop actually fired, so a TP3 close still
-     * shows a hollow red stop. Tapping a dot shows one detail line under
-     * the dots: step, price, time, and the signed percent vs entry. An
-     * unhit dot reads "TP1 · not hit yet", no target price is invented
-     * for a step that has not happened. Default selection is the latest
-     * reached step, else TP1. On desktop the dots sit top-right next to
-     * the entry/exit prices; on phones they sit below the stat grid.
-     * Each dot carries its level price ABOVE the circle (Hamza 2026-12-02,
-     * corrected 2026-12-03): the price is ALWAYS the PLANNED target from
-     * play_tp1/play_tp2/play_tp3/play_stop, the level the trade is trying
-     * to get to. It never flips to the actual price after a hit; the dot
-     * itself turns green to show the hit, and the tap detail line carries
-     * the actual price that happened. A dash means the engine never sent
-     * the plan, never a reconstructed level. */
     function directionalPct(s, price) {
         var entry = parseFloat(s.price);
         var p = parseFloat(price);
@@ -488,53 +457,7 @@
         return (dir === 'put' ? (entry - p) : (p - entry)) / entry * 100;
     }
 
-    function progDotDetail(s, dot) {
-        if (!dot.done) return { key: dot.key + ' · not hit yet', price: '', when: '', pct: '', pctCls: '' };
-        var parts = formatSignalDateParts(dot.at);
-        var when = parts ? parts.date.replace(/, \d{4}$/, '') + ', ' + parts.time : '';
-        var pct = directionalPct(s, dot.price);
-        return {
-            key: dot.key,
-            price: fmtMoney(dot.price),
-            when: when,
-            pct: pct == null ? '' : (pct >= 0 ? '+' : '-') + Math.abs(pct).toFixed(2) + '%',
-            pctCls: pct == null ? '' : (pct >= 0 ? 'pos' : 'neg')
-        };
-    }
 
-    function buildProgressDots(s, statusMeta) {
-        var flags = progressFlags(s, statusMeta);
-        var dots = [
-            { key: 'TP1', price: s.tp1_price, at: s.tp1_at, done: flags.tp1Done, level: s.play_tp1 },
-            { key: 'TP2', price: s.tp2_price, at: s.tp2_at, done: flags.tp2Done, level: s.play_tp2 },
-            { key: 'TP3', price: s.tp3_price != null ? s.tp3_price : (flags.tp3Done ? s.exit_price : null), at: s.tp3_at || s.closed_at, done: flags.tp3Done, level: s.play_tp3 },
-            { key: 'STOP', price: flags.stopDone ? s.exit_price : null, at: flags.stopDone ? s.closed_at : null, done: flags.stopDone, stop: true, level: s.play_stop }
-        ];
-        var selected = 0;
-        dots.forEach(function (d, i) { if (d.done) selected = i; });
-        var id = escapeHtml(s.id != null ? String(s.id) : '');
-        return '<div class="sig-progress-dots" data-prog-for="' + id + '">' +
-            '<div class="sig-progress-dotrow">' +
-                dots.map(function (d, i) {
-                    var detail = progDotDetail(s, d);
-                    var cls = 'sig-prog-dot' + (d.stop ? ' sig-prog-stop' : '') + (d.done ? ' done' : ' pending') + (i === selected ? ' selected' : '');
-                    var aria = detail.key + (detail.price ? ' ' + detail.price : '') + (detail.when ? ' ' + detail.when : '') + (detail.pct ? ' ' + detail.pct : '');
-                    var level = d.level != null ? fmtMoney(d.level) : '—';
-                    return '<button type="button" class="' + cls + '" data-prog-dot="' + d.key + '"' +
-                        ' data-prog-key="' + escapeHtml(detail.key) + '"' +
-                        ' data-prog-price="' + escapeHtml(detail.price) + '"' +
-                        ' data-prog-when="' + escapeHtml(detail.when) + '"' +
-                        ' data-prog-pct="' + escapeHtml(detail.pct) + '"' +
-                        ' data-prog-pct-cls="' + detail.pctCls + '"' +
-                        ' aria-label="' + escapeHtml(aria) + '">' +
-                        '<span class="sig-prog-price">' + level + '</span>' +
-                        '<span class="sig-prog-mark"></span>' +
-                        '<span class="sig-prog-label">' + d.key + '</span>' +
-                    '</button>';
-                }).join('') +
-            '</div>' +
-        '</div>';
-    }
 
     /* ── Live position value ──────────────────────────────────────────────
      * An open card shows what the CONTRACT is worth now, not just what the
@@ -579,74 +502,7 @@
         return (n >= 0 ? '+' : '-') + '$' + Math.abs(n).toFixed(d);
     }
 
-    /* Shell only — numbers are painted in by _paintLiveReturns so a 60s quote
-     * tick never has to re-render the card (which would reset the carousel). */
-    /* No contracts control (Hamza 2026-11-30): clients do not adjust a
-     * quantity, so this block keeps only the value, the percent, and the
-     * Open P&L total, all per contract. */
-    function buildLiveReturnBlock(s) {
-        if (signalIsClosed(s)) return '';
-        var id = escapeHtml(s.id != null ? String(s.id) : '');
 
-        return '<div class="sig-live-block" data-live-for="' + id + '">' +
-            '<div class="sig-live-head">' +
-                '<span class="sig-live-label">Contract Value Now</span>' +
-                '<button type="button" class="sig-live-tag" data-live-explain aria-expanded="false" title="How this is calculated">' +
-                    'Modeled <img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true">' +
-                '</button>' +
-            '</div>' +
-            '<div class="sig-live-main">' +
-                '<span class="sig-live-value" data-live-value>—</span>' +
-                '<span class="sig-live-pct" data-live-pct></span>' +
-            '</div>' +
-            '<div class="sig-live-total-wrap">' +
-                '<span class="sig-live-total-label">Open P&amp;L</span>' +
-                '<span class="sig-live-total" data-live-total></span>' +
-            '</div>' +
-            '<p class="sig-live-note" data-live-note hidden></p>' +
-            '<p class="sig-live-explain" data-live-explain-text hidden></p>' +
-        '</div>';
-    }
-
-    /* ── Realized P&L block (closed trades) ─────────────────────────────
-     * The closed-trade counterpart of buildLiveReturnBlock, which returns
-     * '' for closed signals. Shows the engine's realized P&L, dollars per
-     * contract, straight from the row. realized_pnl exists only when both
-     * premium legs are real (engine PR #131), so a number here is always
-     * a real number; a modeled trade carries null and gets no block.
-     * Layout (Hamza 2026-11-30): two columns, each number with its
-     * label directly above it: "Exit Premium" over the exit premium
-     * on the left, "Realized P&L" over the P&L on the right. The
-     * numbers never move; only the labels sit above their own number.
-     * No source line in the card; the detail panel still shows it.
-     * Static at build time, no quote tick involved. */
-    function buildRealizedPnlBlock(s) {
-        if (!signalIsClosed(s)) return '';
-        var pnl = s.realized_pnl;
-        if (pnl == null || pnl === '' || isNaN(Number(pnl))) return '';
-        var n = Number(pnl);
-        var color = n > 0 ? '#4ade80' : (n < 0 ? '#f87171' : 'rgba(255,255,255,0.85)');
-        // Same minus sign (U+2212) as the dashboard journal P&L and the
-        // history KPI, so a loss reads the same on every surface.
-        var signed = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
-        // The exit premium is real whenever realized_pnl is (engine
-        // invariant), but guard anyway: without it the block shows
-        // only the P&L column, still on the right.
-        var exit = s.exit_premium_real;
-        var exitCol = (exit != null && exit !== '' && !isNaN(Number(exit)))
-            ? '<div class="sig-realized-col">' +
-                '<span class="sig-live-label">Exit Premium</span>' +
-                '<span class="sig-live-exit">$' + Number(exit).toFixed(2) + '</span>' +
-            '</div>'
-            : '';
-        return '<div class="sig-live-block sig-realized">' +
-            exitCol +
-            '<div class="sig-realized-col sig-realized-col-right">' +
-                '<span class="sig-live-label">Realized P&amp;L</span>' +
-                '<span class="sig-live-value" style="color:' + color + '">' + signed + '</span>' +
-            '</div>' +
-        '</div>';
-    }
 
     /* ── CURRENT price row (open trades, phones) ────────────────────────
      * The live underlying price in the exit row's slot. Painted from the
@@ -1274,6 +1130,14 @@
      * The footer closes the card with the View All link and the position
      * count ("4 of 9"). index/all come from Array.map; a direct call
      * without them falls back to the live carousel state. */
+    /* Helpers for the split modules (backend-signals-dots.js,
+     * backend-signals-pnl.js). Those files are loaded before this one
+     * and expose window.BCSProgressDots / window.BCSPnlBlocks; the
+     * helpers are passed in so the modules stay pure functions of
+     * their arguments and never reach back into this IIFE. */
+    var _dotsHelpers = { escapeHtml: escapeHtml, fmtMoney: fmtMoney, formatSignalDateParts: formatSignalDateParts, directionalPct: directionalPct };
+    var _pnlHelpers = { escapeHtml: escapeHtml, signalIsClosed: signalIsClosed };
+
     function buildMergedHead(s, index, total) {
         var statusMeta = getStatusMeta(s);
         var statusTime = timeAgo(s.timestamp);
@@ -1420,9 +1284,9 @@
                 '<div class="sig-story-rule" aria-hidden="true"></div>';
             })() : '') +
                 (statCells ? '<div class="sig-stat-grid">' + statCells + '</div>' : '') +
-                buildLiveReturnBlock(s) +
-                buildRealizedPnlBlock(s) +
-                buildProgressDots(s, statusMeta) +
+                window.BCSPnlBlocks.buildLiveReturnBlock(s, _pnlHelpers) +
+                window.BCSPnlBlocks.buildRealizedPnlBlock(s, _pnlHelpers) +
+                window.BCSProgressDots.buildProgressDots(s, statusMeta, _dotsHelpers) +
             '</div>' +
 
             buildMergedFoot(ownIndex, total) +
