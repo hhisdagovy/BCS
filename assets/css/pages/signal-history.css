@@ -226,6 +226,12 @@
         .hfc-dot.aapl { background: #b3b3b3; }
         .hfc-dot.nvda { background: #8fdb2f; }
         .hfc-dot.amzn { background: #ffaa33; }
+        .hfc-dot.crm  { background: #0176d3; }
+        .hfc-dot.spcx { background: #a78bfa; }
+        .hfc-dot.msft { background: #00a4ef; }
+        .hfc-dot.googl{ background: #fbbc04; }
+        .hfc-dot.tsm  { background: #38bdf8; }
+        .hfc-dot.amd  { background: #f43f5e; }
 
         /* Ticker active — each uses its own color */
         .hfc-pill.t-spy.active  { background: rgba(201,176,55,0.12); border-color: rgba(201,176,55,0.45); color: #c9b037; }
@@ -234,6 +240,12 @@
         .hfc-pill.t-aapl.active { background: rgba(179,179,179,0.1); border-color: rgba(179,179,179,0.4); color: #b3b3b3; }
         .hfc-pill.t-nvda.active { background: rgba(143,219,47,0.1);  border-color: rgba(143,219,47,0.4);  color: #8fdb2f; }
         .hfc-pill.t-amzn.active { background: rgba(255,170,51,0.1);  border-color: rgba(255,170,51,0.4);  color: #ffaa33; }
+        .hfc-pill.t-crm.active  { background: rgba(1,118,211,0.1);   border-color: rgba(1,118,211,0.4);   color: #0176d3; }
+        .hfc-pill.t-spcx.active { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.4); color: #a78bfa; }
+        .hfc-pill.t-msft.active { background: rgba(0,164,239,0.1);   border-color: rgba(0,164,239,0.4);   color: #00a4ef; }
+        .hfc-pill.t-googl.active{ background: rgba(251,188,4,0.1);   border-color: rgba(251,188,4,0.4);   color: #fbbc04; }
+        .hfc-pill.t-tsm.active  { background: rgba(56,189,248,0.1);  border-color: rgba(56,189,248,0.4);  color: #38bdf8; }
+        .hfc-pill.t-amd.active  { background: rgba(244,63,94,0.1);   border-color: rgba(244,63,94,0.4);   color: #f43f5e; }
 
         /* Direction */
         .hfc-pill.call.active { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.4); color: #4ade80; }

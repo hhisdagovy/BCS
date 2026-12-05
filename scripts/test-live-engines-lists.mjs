@@ -13,6 +13,10 @@
 // engines are live. The Finnhub quote list and the channel-availability
 // list carry both; the listed ten (track record, history, feed, copy) stay
 // at ten until the two get signal pages and track-record cards.
+// (2026-12-03) Hamza asked for the HISTORY filter to carry all the live
+// ones: the history ALL_TICKERS and the ticker filter (select + pills)
+// now carry all eleven live plus NVDA (twelve), matching the dashboard
+// filter pills. The track record, feed, and copy stay at ten.
 // No network, no browser. Source assertions plus vm/import checks of the
 // pure modules.
 import test from 'node:test';
@@ -190,10 +194,20 @@ test('track-record: per-ticker cards carry all ten', () => {
     assertTen(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER');
 });
 
-test('signal-history: filter and styles carry all ten', () => {
+test('signal-history: filter and styles carry all live', () => {
     const src = read('assets/js/pages/signal-history-app.js');
-    assertTen(src, 'const ALL_TICKERS =', 'history ALL_TICKERS');
-    for (const sym of NEW_FOUR) assert.match(src, new RegExp(sym + ':\\s*\\{ bg:'), 'history STOCK_STYLES has ' + sym);
+    assert.deepEqual(stringList(src, 'const ALL_TICKERS =', 'history ALL_TICKERS'), [...ALL_TEN, 'TSM', 'AMD'], 'history ALL_TICKERS');
+    for (const sym of [...NEW_FOUR, 'TSM', 'AMD']) assert.match(src, new RegExp(sym + ':\\s*\\{ bg:'), 'history STOCK_STYLES has ' + sym);
+    const html = read('signal-history.html');
+    for (const sym of [...ALL_TEN, 'TSM', 'AMD']) {
+        assert.ok(html.includes('<option value="' + sym + '">' + sym + '</option>'), 'history filter select has ' + sym);
+        assert.ok(html.includes('data-ticker="' + sym + '"'), 'history filter pill has ' + sym);
+    }
+    const css = read('assets/css/pages/signal-history.css');
+    for (const sym of [...NEW_FOUR, 'TSM', 'AMD']) {
+        assert.ok(css.includes('.hfc-dot.' + sym.toLowerCase()), 'history filter dot has ' + sym);
+        assert.ok(css.includes('.hfc-pill.t-' + sym.toLowerCase() + '.active'), 'history filter pill active has ' + sym);
+    }
 });
 
 test('backend-signals: feed list, styles, and search names carry all ten', () => {
