@@ -1283,3 +1283,6 @@
 {"from": "sg-join-sessions-dont-time-space-them-20261203", "rel": "same-chart-continuous-view", "to": "sg-play-chart-spans-full-trade-20261203"}
 {"from": "sg-timeframe-picker-folds-the-same-bars-20261203", "rel": "same-chart-readable-view", "to": "sg-join-sessions-dont-time-space-them-20261203"}
 {"from": "sg-wheel-width-is-body-padding-not-max-width-20261203", "rel": "header-controls-share-one-row", "to": "compact-over-stacked"}
+{"from": "sg-innertext-hides-collapsed-details-20261203", "rel": "same-verify-in-real-browser", "to": "sg-wheel-width-is-body-padding-not-max-width-20261203"}
+{"from": "sg-draft-asof-claims-need-live-recheck-20261203", "rel": "same-derive-from-live-rows", "to": "derive-published-stats-from-live-rows"}
+{"from": "sg-draft-asof-claims-need-live-recheck-20261203", "rel": "applies-to-due-diligence-page", "to": "due-diligence-trust-builder"}
