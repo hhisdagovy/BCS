@@ -303,7 +303,7 @@ export function formatPct(n, digits = 1) {
 export function plannerHref(ticker, direction) {
   const dir = direction === 'Short' || direction === 'bearish' ? 'Short' : 'Long';
   return (
-    'trade-planner.html?from_signal=1&ticker=' +
+    '/trade-desk.html?from_signal=1&ticker=' +
     encodeURIComponent(ticker) +
     '&direction=' +
     encodeURIComponent(dir)

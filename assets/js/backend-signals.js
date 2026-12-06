@@ -1870,7 +1870,7 @@
             notes:          'Signal: ' + s.stock + ' ' + contractType.toUpperCase() +
                             ' $' + s.contract.strike + ' — Stock entry: $' + s.price
         }));
-        window.location.href = 'trading-journal';
+        window.location.href = '/trade-desk.html';
     };
 
     /* ── Filter bar (injected for bundle users only) ── */

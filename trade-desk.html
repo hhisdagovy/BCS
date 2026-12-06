@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Trading Journal Preview | Blue Chip Signals</title>
+    <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <script>document.documentElement.classList.add('bcs-auth-pending');</script>
+    <link rel="stylesheet" href="/assets/css/signal-style.css?v=20261129-footer-network-links">
+    <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
+    <!-- Chart libs (chart.js + adapter + lightweight-charts) and flatpickr are lazy-loaded
+         on demand (chart in view / date field focus) by the loaders in the module below.
+         They are heavy and below the fold, so eager loading wasted mobile parse/compile time. -->
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"></noscript>
+    <link rel="stylesheet" href="/assets/css/pages/trading-journal.css">
+    <link rel="stylesheet" href="/assets/css/pages/trading-journal-ledger.css">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk.css">
+</head>
+<body class="jn-ledger">
+    <!-- Navigation -->
+    <div id="nav-placeholder" data-nav-type="internal"></div>
+    <script src="/assets/js/nav-component.js"></script>
+
+    <main class="container jn-shell" id="journal-main">
+        <header class="jn-masthead">
+            <h1>Trade <em>Desk</em></h1>
+            <button class="jn-add-btn" type="button" onclick="openTradeModal()">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add Trade
+            </button>
+            <button class="jn-add-btn" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
+                <i class="fas fa-plus" aria-hidden="true"></i> New Plan
+            </button>
+        </header>
+
+        <!-- Trade Desk views -->
+        <div class="tab-bar-row desk-nav">
+            <div class="tab-bar" role="group" aria-label="Trade Desk views">
+                <button class="tab-btn active" data-journal-tab="overview" aria-controls="tab-overview" aria-pressed="true" onclick="switchTab('overview', this)">Overview</button>
+                <button type="button" class="tab-btn" data-journal-tab="plan" aria-controls="desk-planner" aria-pressed="false" onclick="switchTab('plan',this)">Plan</button>
+                <button class="tab-btn" data-journal-tab="trades" aria-controls="tab-trades" aria-pressed="false" onclick="switchTab('trades', this)">Trades</button>
+                <button class="tab-btn" data-journal-tab="analytics" aria-controls="tab-analytics" aria-pressed="false" onclick="switchTab('analytics', this)">Analytics</button>
+            </div>
+        </div>
+
+
+        <!-- Stat Tiles -->
+        <section class="jn-stat-grid desk-journal-stats" aria-label="Journal at a glance">
+            <div class="jn-stat-tile jn-stat-balance">
+                <div class="jn-stat-tile-label">Realized P&amp;L</div>
+                <div class="hero-pnl-number" id="heroPnL">+$0.00</div>
+            </div>
+            <div class="jn-stat-tile" id="jst-pnl">
+                <div class="jn-stat-tile-label">Total trades</div>
+                <div class="jn-stat-tile-value" id="totalTrades">0</div>
+            </div>
+            <div class="jn-stat-tile" id="jst-winrate">
+                <div class="jn-stat-tile-label">Win rate</div>
+                <div class="jn-stat-tile-value" id="winRate">0%</div>
+            </div>
+            <div class="jn-stat-tile" id="jst-best">
+                <div class="jn-stat-tile-label">Best trade</div>
+                <div class="jn-stat-tile-value" id="bestTrade">$0.00</div>
+            </div>
+            <div class="jn-stat-tile" id="jst-open">
+                <div class="jn-stat-tile-label">Open positions</div>
+                <div class="jn-stat-tile-value" id="openPositions">0</div>
+            </div>
+        </section>
+
+        <section id="desk-planner" aria-label="Trade planner" hidden>
+        <!-- Stat Tiles -->
+        <div class="tp-stat-grid">
+            <div class="tp-stat-tile" id="tpst-plans">
+                <div class="tp-stat-tile-label">Total Plans</div>
+                <div class="tp-stat-tile-value" id="totalPlans">0</div>
+                <div class="tp-stat-tile-sub">All time</div>
+            </div>
+            <div class="tp-stat-tile" id="tpst-active">
+                <div class="tp-stat-tile-label">Active</div>
+                <div class="tp-stat-tile-value" id="activePlansCount">0</div>
+                <div class="tp-stat-tile-sub">In play now</div>
+            </div>
+            <div class="tp-stat-tile" id="tpst-target">
+                <div class="tp-stat-tile-label">Hit Target</div>
+                <div class="tp-stat-tile-value" id="hitTargetPct">-</div>
+                <div class="tp-stat-tile-sub">Closed plans</div>
+            </div>
+            <div class="tp-stat-tile" id="tpst-rr">
+                <div class="tp-stat-tile-label">Avg R:R</div>
+                <div class="tp-stat-tile-value" id="avgRR">-</div>
+                <div class="tp-stat-tile-sub">Risk / reward</div>
+            </div>
+        </div>
+
+        <!-- Tab Bar + New Plan -->
+        <div class="desk-plan-tab-bar-row">
+            <div class="desk-plan-tab-bar">
+                <button type="button" class="desk-plan-tab-btn active" aria-pressed="true" onclick="switchPlanStatus('active', this)">Active</button>
+                <button type="button" class="desk-plan-tab-btn" aria-pressed="false" onclick="switchPlanStatus('watching', this)">Watching</button>
+                <button type="button" class="desk-plan-tab-btn" aria-pressed="false" onclick="switchPlanStatus('closed', this)">Closed</button>
+            </div>
+        </div>
+
+        <!-- Active Tab -->
+        <div class="desk-plan-tab-panel active" id="desk-plan-status-active">
+            <div id="activePlansContainer"></div>
+        </div>
+
+        <!-- Watching Tab -->
+        <div class="desk-plan-tab-panel" id="desk-plan-status-watching">
+            <div id="watchingPlansContainer"></div>
+        </div>
+
+        <!-- Closed Tab -->
+        <div class="desk-plan-tab-panel" id="desk-plan-status-closed">
+            <div id="closedPlansContainer"></div>
+        </div>
+
+    <!-- Create / Edit Plan Modal -->
+    <div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="deskPlanModalTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-crosshairs"></i>
+                    <span id="deskPlanModalTitle">New Trade Plan</span>
+                </h2>
+                <button class="close-modal" type="button" aria-label="Close plan form" onclick="closePlanModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="planForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="planTradeType">Trade Type</label>
+                        <select id="planTradeType" required onchange="togglePlanTradeType()">
+                            <option value="Stock">Stock</option>
+                            <option value="Option">Option</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="planTicker">Ticker</label>
+                        <select id="planTicker" required>
+                            <option value="">Select Ticker</option>
+                            <option value="SPY">SPY</option>
+                            <option value="AAPL">AAPL</option>
+                            <option value="TSLA">TSLA</option>
+                            <option value="META">META</option>
+                            <option value="NVDA">NVDA</option>
+                            <option value="AMZN">AMZN</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="planDirection">Direction</label>
+                        <select id="planDirection" required>
+                            <option value="">Select Direction</option>
+                            <option value="Long">Long</option>
+                            <option value="Short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="planStatus">Status</label>
+                        <select id="planStatus" required>
+                            <option value="Watching">Watching</option>
+                            <option value="Active">Active</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <!-- Option-specific fields (hidden for stocks) -->
+                    <div class="form-group option-only" style="display:none;">
+                        <label for="planOptionType">Option Type</label>
+                        <select id="planOptionType">
+                            <option value="">Select Type</option>
+                            <option value="Call">Call</option>
+                            <option value="Put">Put</option>
+                        </select>
+                    </div>
+                    <div class="form-group option-only" style="display:none;">
+                        <label for="planStrike">Strike Price ($)</label>
+                        <input type="number" id="planStrike" step="0.50" min="0" placeholder="e.g. 200">
+                    </div>
+                    <div class="form-group option-only" style="display:none;">
+                        <label for="planExpiry">Expiry Date</label>
+                        <input type="date" id="planExpiry">
+                    </div>
+                    <div class="form-group option-only" style="display:none;">
+                        <label for="planContracts">Contracts</label>
+                        <input type="number" id="planContracts" step="1" min="1" placeholder="e.g. 2" oninput="updateLiveCalc()">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="planEntry" id="planEntryLabel">Entry Price ($)</label>
+                        <input type="number" id="planEntry" step="0.01" min="0" required oninput="updateLiveCalc()">
+                    </div>
+                    <div class="form-group">
+                        <label for="planTarget" id="planTargetLabel">Target Price ($)</label>
+                        <input type="number" id="planTarget" step="0.01" min="0" required oninput="updateLiveCalc()">
+                    </div>
+                    <div class="form-group">
+                        <label for="planStop" id="planStopLabel">Stop Loss ($)</label>
+                        <input type="number" id="planStop" step="0.01" min="0" required oninput="updateLiveCalc()">
+                    </div>
+                    <div class="form-group">
+                        <label for="planOutcome">Outcome (if Closed)</label>
+                        <select id="planOutcome">
+                            <option value="">N/A</option>
+                            <option value="Hit Target">Hit Target</option>
+                            <option value="Stopped Out">Stopped Out</option>
+                            <option value="Manually Closed">Manually Closed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="planAccountSize">Account Size ($)</label>
+                        <input type="number" id="planAccountSize" step="100" min="0" placeholder="e.g. 10000" oninput="updateLiveCalc()">
+                    </div>
+                    <div class="form-group">
+                        <label for="planRiskPct">Risk % (default 1%)</label>
+                        <input type="number" id="planRiskPct" step="0.1" min="0.1" max="100" value="1" oninput="updateLiveCalc()">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="planNotes">Notes / Thesis</label>
+                        <textarea id="planNotes" placeholder="Why are you taking this trade? What's your thesis?"></textarea>
+                    </div>
+                </div>
+
+                <!-- Live Calculations -->
+                <div class="calc-preview">
+                    <div class="calc-preview-title"><i class="fas fa-calculator"></i> Live Calculations</div>
+                    <div class="calc-grid">
+                        <div class="calc-item">
+                            <div class="calc-label">R:R Ratio</div>
+                            <div class="calc-value" id="calcRR">-</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">Max Risk</div>
+                            <div class="calc-value" id="calcMaxRisk">-</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label" id="calcPosLabel">Position Size</div>
+                            <div class="calc-value" id="calcPositionSize">-</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">Potential Profit</div>
+                            <div class="calc-value" id="calcPotentialProfit">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bcs-legal-note">
+                    The planner is an educational convenience tool, not financial, tax, brokerage, or accounting advice. You are responsible for verifying all order details and preserving your own records. Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
+                </div>
+
+                <div style="display:flex;gap:0.75rem;align-items:center;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save" aria-hidden="true"></i> <span id="deskPlanSubmitText">Save Plan</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetPlanForm()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+</section>
+
+        <!-- Overview Tab -->
+        <div class="tab-panel active" id="tab-overview">
+            <div class="jn-overview-board">
+            <section class="chart-container jn-equity-card" aria-labelledby="jn-equity-title">
+                <div class="equity-card-header">
+                    <div><h2 class="chart-title" id="jn-equity-title">Equity curve</h2><p class="jn-chart-caption">Cumulative P&amp;L from closed trades</p></div>
+                    <div id="equityDayPickerWrap" class="equity-day-picker-wrap" style="display:none;">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="text" id="equityDayInput" class="equity-day-input" readonly>
+                    </div>
+                </div>
+                <div class="equity-period-bar">
+                    <button class="equity-period-btn" data-period="1D">1D</button>
+                    <button class="equity-period-btn" data-period="1W">1W</button>
+                    <button class="equity-period-btn" data-period="1M">1M</button>
+                    <button class="equity-period-btn" data-period="3M">3M</button>
+                    <button class="equity-period-btn" data-period="YTD">YTD</button>
+                    <button class="equity-period-btn" data-period="1Y">1Y</button>
+                    <button class="equity-period-btn active" data-period="ALL">ALL</button>
+                </div>
+                <div class="jn-equity-plot">
+                    <canvas id="equityCurveChart" role="img" aria-label="Cumulative realized profit and loss over time"></canvas>
+                    <div id="equityCurveEmpty" class="chart-empty-state" style="display:none;">
+                        <i class="fas fa-chart-line" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
+                        <p>Add closed trades to see your equity curve</p>
+                    </div>
+                </div>
+            </section>
+            <aside class="jn-recent" aria-labelledby="jn-recent-title">
+                <div class="jn-recent-head"><h2 id="jn-recent-title">Recent trades</h2>
+                    <button class="jn-text-btn" type="button" id="jn-view-trades">View all</button></div>
+                <div id="jn-recent-list" class="jn-recent-list">
+                    <p class="jn-recent-empty">Add a trade to start your ledger.</p>
+                </div>
+            </aside>
+            </div>
+            <section class="desk-positions jn-recent" aria-labelledby="desk-positions-heading">
+                <div class="jn-recent-head"><h2 id="desk-positions-heading">Open positions</h2></div>
+                <div id="desk-positions-list"></div>
+            </section>
+            <!-- Trading Activity Heatmap -->
+            <div class="jn-heatmap-card">
+                <div class="heatmap-header">
+                    <div class="heatmap-header-title">
+                        Trading activity
+                    </div>
+                    <span class="heatmap-year-badge" id="hm-year-badge"></span>
+                </div>
+                <div id="jn-heatmap-body">
+                    <!-- populated by renderHeatmap() -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Trades Tab -->
+        <div class="tab-panel" id="tab-trades">
+            <div class="trades-tab-header">
+                <div class="filter-bar">
+                    <select id="filterTradeType" onchange="filterTrades()">
+                        <option value="">All Types</option>
+                        <option value="Stock">Stocks</option>
+                        <option value="Option">Options</option>
+                    </select>
+                    <input type="text" id="filterTicker" placeholder="Filter by ticker…" oninput="filterTrades()" autocomplete="off" style="padding:0.38rem 0.75rem;background:rgba(10,14,22,0.8);border:1px solid rgba(201,176,55,0.18);border-radius:8px;color:var(--light-text);font-size:0.8rem;font-family:inherit;transition:border-color 0.2s;text-transform:uppercase;width:130px;" onfocus="this.style.borderColor='var(--primary-gold)';this.style.outline='none'" onblur="this.style.borderColor='rgba(201,176,55,0.18)'">
+                    <select id="filterStatus" onchange="filterTrades()">
+                        <option value="">All Status</option>
+                        <option value="Open">Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                    <select id="filterStrategy" onchange="filterTrades()">
+                        <option value="">All Setups</option>
+                        <option value="Breakout">Breakout</option>
+                        <option value="Pullback">Pullback</option>
+                        <option value="Gap Fill">Gap Fill</option>
+                        <option value="Reversal">Reversal</option>
+                        <option value="Momentum">Momentum</option>
+                        <option value="News Play">News Play</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="trades-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="exportTrades()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="clearAllTrades()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+            </div>
+            <div id="tradesListContainer"></div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-panel" id="tab-analytics">
+
+            <!-- KPI Metrics Row -->
+            <div class="analytics-kpi-row">
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Avg Win</div>
+                    <div class="analytics-kpi-value kpi-pos" id="kpiAvgWin">—</div>
+                    <div class="analytics-kpi-sub">per winning trade</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Avg Loss</div>
+                    <div class="analytics-kpi-value kpi-neg" id="kpiAvgLoss">—</div>
+                    <div class="analytics-kpi-sub">per losing trade</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Profit Factor</div>
+                    <div class="analytics-kpi-value kpi-gold" id="kpiProfitFactor">—</div>
+                    <div class="analytics-kpi-sub">gains ÷ losses</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Winning Trades</div>
+                    <div class="analytics-kpi-value kpi-pos" id="kpiWins">—</div>
+                    <div class="analytics-kpi-sub">closed trades</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Losing Trades</div>
+                    <div class="analytics-kpi-value kpi-neg" id="kpiLosses">—</div>
+                    <div class="analytics-kpi-sub">closed trades</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Best Ticker</div>
+                    <div class="analytics-kpi-value kpi-gold" id="kpiBestTicker">—</div>
+                    <div class="analytics-kpi-sub">by total P&amp;L</div>
+                </div>
+                <div class="analytics-kpi-tile">
+                    <div class="analytics-kpi-label">Current Streak</div>
+                    <div class="analytics-kpi-value" id="kpiStreak">—</div>
+                    <div class="analytics-kpi-sub">consecutive trades</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-container card-champagne">
+                    <div class="chart-head">
+                        <h3 class="chart-title">P&amp;L by Ticker</h3>
+                        <span class="chart-badge" id="badgeTicker">—</span>
+                    </div>
+                    <div style="position:relative;height:264px;">
+                        <div id="pnlByTickerChart" class="lwc-host"></div>
+                        <div id="pnlByTickerEmpty" class="chart-empty-state" style="display:none;">
+                            <i class="fas fa-chart-bar" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
+                            <p>No closed trades yet</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container card-gold">
+                    <div class="chart-head">
+                        <h3 class="chart-title">Win / Loss Breakdown</h3>
+                        <span class="chart-badge" id="badgeWin">—</span>
+                    </div>
+                    <div id="winSplitPanel" class="win-split-panel">
+                        <!-- populated entirely by renderWinRate() -->
+                    </div>
+                    <div id="winRateEmpty" class="win-split-empty" style="display:none;">
+                        <i class="fas fa-circle-half-stroke" style="font-size:2rem;opacity:0.2;"></i>
+                        <span>No closed trades yet</span>
+                    </div>
+                </div>
+                <div class="chart-container card-copper">
+                    <div class="chart-head">
+                        <h3 class="chart-title">Monthly Performance</h3>
+                        <span class="chart-badge" id="badgeMonthly">—</span>
+                    </div>
+                    <div style="position:relative;height:264px;">
+                        <div id="monthlyPnLChart" class="lwc-host"></div>
+                        <div id="monthlyPnLEmpty" class="chart-empty-state" style="display:none;">
+                            <i class="fas fa-calendar-alt" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
+                            <p>No closed trades yet</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container card-bronze">
+                    <div class="chart-head">
+                        <h3 class="chart-title">P&amp;L by Strategy</h3>
+                        <span class="chart-badge" id="badgeStrategy">—</span>
+                    </div>
+                    <div style="position:relative;">
+                        <div id="strategyEdge" class="edge-wrap"></div>
+                        <div id="strategyPnLEmpty" class="chart-empty-state" style="display:none;position:static;padding:2rem 0;">
+                            <i class="fas fa-layer-group" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
+                            <p>No closed trades with strategies yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bcs-legal-note">
+            Trade Desk is an educational planning and recordkeeping tool. It is not a brokerage statement, tax record, audited performance report, or investment advice. Verify records against your broker and review the <a href="/disclaimer">Risk Disclaimer</a> and <a href="/privacy">Privacy Policy</a>.
+        </div>
+    </main>
+
+    <!-- Add / Edit Trade Modal -->
+    <div class="modal" id="tradeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" inert>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-accent-bar"></div>
+            <div class="modal-header">
+                <div>
+                    <span class="trade-modal-eyebrow">TRADING JOURNAL</span>
+                    <h2 class="modal-title"><span id="modalTitle">Add New Trade</span></h2>
+                    <p class="modal-subtitle">Capture the position, execution, and reasoning.</p>
+                </div>
+                <button type="button" class="close-modal" aria-label="Close trade form" onclick="closeTradeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="tradeForm">
+                <p id="desk-plan-context" role="status" class="desk-plan-context" hidden></p>
+                <div class="trade-form-body">
+
+                <!-- Section: Trade Info -->
+                <div class="form-section-header">
+                    <span>01 / POSITION</span>
+                    <div class="form-section-line"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="tradeType">Trade Type</label>
+                        <select id="tradeType" required onchange="toggleTradeTypeFields()">
+                            <option value="Stock">Stock</option>
+                            <option value="Option">Option</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tradeDate">Open (Entry) Time</label>
+                        <input type="text" id="tradeDate" placeholder="Select date &amp; time…" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="closedDate">Closed (Exit) Time</label>
+                        <input type="text" id="closedDate" placeholder="Optional — select when exited" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="ticker">Ticker</label>
+                        <input type="text" id="ticker" placeholder="e.g. SPY, AAPL, TSLA…" required autocomplete="off" style="text-transform:uppercase;">
+                    </div>
+                </div>
+
+                <!-- Direction toggle (stock only) -->
+                <div class="form-grid">
+                    <div class="form-group direction-field">
+                        <label>Direction</label>
+                        <div class="toggle-group" data-field="direction">
+                            <button type="button" class="toggle-btn" data-value="Long" onclick="setToggle('direction','Long',this)"><i class="fas fa-arrow-trend-up" style="margin-right:0.4rem;font-size:0.8rem;"></i>Long</button>
+                            <button type="button" class="toggle-btn" data-value="Short" onclick="setToggle('direction','Short',this)"><i class="fas fa-arrow-trend-down" style="margin-right:0.4rem;font-size:0.8rem;"></i>Short</button>
+                        </div>
+                        <select id="direction" style="display:none;">
+                            <option value="">Select Direction</option>
+                            <option value="Long">Long</option>
+                            <option value="Short">Short</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="strategy">Setup Type</label>
+                        <select id="strategy" required>
+                            <option value="">Select Setup</option>
+                            <option value="Breakout">Breakout</option>
+                            <option value="Pullback">Pullback</option>
+                            <option value="Gap Fill">Gap Fill</option>
+                            <option value="Reversal">Reversal</option>
+                            <option value="Momentum">Momentum</option>
+                            <option value="News Play">News Play</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section: Pricing -->
+                <div class="form-section-header">
+                    <span>02 / EXECUTION</span>
+                    <div class="form-section-line"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="entryPrice" id="entryPriceLabel">Entry Price ($)</label>
+                        <input type="number" id="entryPrice" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    <!-- Stock-specific -->
+                    <div class="form-group stock-field">
+                        <label for="shares">Shares / Position Size</label>
+                        <input type="number" id="shares" step="1" min="1" required placeholder="0">
+                    </div>
+                    <!-- Option-specific -->
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="contracts">Contracts</label>
+                        <input type="number" id="contracts" step="1" min="1" placeholder="1">
+                    </div>
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="strikePrice">Strike Price ($)</label>
+                        <input type="number" id="strikePrice" step="0.50" min="0" placeholder="0.00">
+                    </div>
+                    <div class="form-group option-field" style="display:none;">
+                        <label for="expirationDate">Expiration Date</label>
+                        <input type="text" id="expirationDate" placeholder="Select expiry date…" autocomplete="off">
+                    </div>
+                    <!-- Hidden legacy field — set programmatically to weighted avg for compat -->
+                    <input type="hidden" id="exitPrice">
+                </div>
+
+                <!-- Exit Levels -->
+                <div class="form-group full-width" id="exitsSection" style="margin-bottom:1rem;">
+                    <label>Exit Levels <span class="exits-hint">— one row per take-profit or stop</span></label>
+                    <div id="exitRowsContainer"></div>
+                    <button type="button" class="btn-add-exit" onclick="addExitRow()">
+                        <i class="fas fa-plus"></i> Add Exit Level
+                    </button>
+                    <div class="live-return-wrap">
+                        <span class="live-return-label">Est. Return</span>
+                        <span id="liveReturn" class="live-return-val">—</span>
+                    </div>
+                </div>
+
+                <!-- Option Type toggle (options only) -->
+                <div class="form-group option-field" style="display:none; margin-bottom:1rem;">
+                    <label>Option Type</label>
+                    <div class="toggle-group" data-field="optionType">
+                        <button type="button" class="toggle-btn" data-value="Call" onclick="setToggle('optionType','Call',this)">Call</button>
+                        <button type="button" class="toggle-btn" data-value="Put" onclick="setToggle('optionType','Put',this)">Put</button>
+                    </div>
+                    <select id="optionType" style="display:none;">
+                        <option value="">Select Type</option>
+                        <option value="Call">Call</option>
+                        <option value="Put">Put</option>
+                    </select>
+                </div>
+
+                <!-- Status toggle -->
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label>Status</label>
+                    <div class="toggle-group" data-field="status">
+                        <button type="button" class="toggle-btn active" data-value="Open" onclick="setToggle('status','Open',this)">Open</button>
+                        <button type="button" class="toggle-btn" data-value="Closed" onclick="setToggle('status','Closed',this)">Closed</button>
+                    </div>
+                    <select id="status" style="display:none;" required>
+                        <option value="Open" selected>Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <!-- Section: Journal Notes -->
+                <div class="form-section-header">
+                    <span>03 / REVIEW</span>
+                    <div class="form-section-line"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width" id="desk-adherence-group" hidden>
+                        <label for="desk-adherence">Did you follow the plan?</label>
+                        <select id="desk-adherence">
+                            <option value="">Not reviewed</option><option value="yes">Yes</option>
+                            <option value="partly">Partly</option><option value="no">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="entryReason">Entry Reason</label>
+                        <textarea id="entryReason" placeholder="Why did you enter this trade?"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="exitReason">Exit Reason</label>
+                        <textarea id="exitReason" placeholder="Why did you exit this trade?"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="notes">Additional Notes</label>
+                        <textarea id="notes" placeholder="Any additional observations or lessons learned"></textarea>
+                    </div>
+                </div>
+
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-save">
+                        <i class="fas fa-save"></i> <span id="submitBtnText">Save Trade</span>
+                    </button>
+                    <button type="button" class="btn-reset-link" onclick="resetForm()">
+                        <i class="fas fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
+    <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js"></script>
+</body>
+</html>
