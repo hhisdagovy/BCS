@@ -560,6 +560,12 @@
         .hist-log-btn:hover { background: rgba(201,176,55,0.25); }
 
         .hist-action-cell { display: flex; align-items: center; justify-content: flex-end; gap: 0.4rem; }
+        /* Row trendline (sparkline) column */
+        .hist-trend-cell { width: 104px; min-width: 104px; text-align: center; vertical-align: middle; }
+        .hist-trend { display: inline-block; width: 96px; height: 30px; }
+        .hist-trend svg { display: block; width: 96px; height: 30px; }
+        .hist-trend-empty { display: inline-block; width: 96px; height: 30px; }
+
 
         .hist-detail-actions { display: none; }
 
