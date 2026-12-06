@@ -26,6 +26,11 @@
         };
 
         const PAGE_SIZE   = 200;
+        /* PostgREST caps a single response at 1,000 rows. HIST_PAGE_SIZE
+         * matches that cap; HIST_MAX_PAGES stops a runaway if the table
+         * ever grows past what the browser should pull in one load. */
+        const HIST_PAGE_SIZE = 1000;
+        const HIST_MAX_PAGES = 12;
         let _lastTsIso    = null;
         let _hasMore      = false;
         let _userPlan     = 'bundle';
@@ -452,6 +457,29 @@
             });
         }
 
+        /**
+         * Reads every row for a filtered query, page by page.
+         *
+         * PostgREST caps a single response at 1,000 rows, so a single
+         * .limit(2000) silently drops the oldest signals and the Signals
+         * KPI sticks at 1,000. Paging keeps the count honest. Every caller
+         * must supply a total ordering (ORDER BY timestamp); paging an
+         * unordered query can repeat rows on one page and drop them from
+         * another. Same shape as fetchAllRows in sector-flow-app.js.
+         */
+        async function fetchAllHistoryRows(build) {
+            const rows = [];
+            for (let page = 0; page < HIST_MAX_PAGES; page += 1) {
+                const from = page * HIST_PAGE_SIZE;
+                const result = await build().range(from, from + HIST_PAGE_SIZE - 1);
+                if (result.error) throw result.error;
+                const batch = result.data || [];
+                rows.push(...batch);
+                if (batch.length < HIST_PAGE_SIZE) return { rows, truncated: false };
+            }
+            return { rows, truncated: true };
+        }
+
         async function fetchStatsDataset() {
             renderStatsLoading();
 
@@ -465,19 +493,17 @@
                 if (!_supabase) return;
                 const { from: statsFrom, to: statsTo } = statsPeriodToDates(_statsPeriod);
 
-                let q = _supabase
-                    .from('bcs_signals')
-                    .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl')
-                    .order('timestamp', { ascending: false })
-                    .limit(2000);
-
-                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
-                if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
-                if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
-
-                const { data, error } = await q;
-                if (error) throw error;
-                _statsDataset = data || [];
+                const { rows } = await fetchAllHistoryRows(() => {
+                    let q = _supabase
+                        .from('bcs_signals')
+                        .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl')
+                        .order('timestamp', { ascending: false });
+                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                    if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
+                    if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
+                    return q;
+                });
+                _statsDataset = rows;
             } catch (err) {
                 console.error('[BCS Stats]', err);
                 _statsDataset = [];
@@ -1471,15 +1497,20 @@
                 if (!_supabase) return;
                 const from = _hmYear + '-01-01T00:00:00Z';
                 const to   = (_hmYear + 1) + '-01-01T00:00:00Z';
-                let q = _supabase
-                    .from('bcs_signals')
-                    .select('timestamp, status')
-                    .gte('timestamp', from)
-                    .lt('timestamp', to)
-                    .limit(2000);
-                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
-                const { data } = await q;
-                renderSignalHeatmap(data || []);
+                /* Same 1,000-row PostgREST cap as the stats fetch: page
+                 * through .range() so a year with more than 1,000 signals
+                 * still renders. The ORDER BY is required for stable paging. */
+                const { rows } = await fetchAllHistoryRows(() => {
+                    let q = _supabase
+                        .from('bcs_signals')
+                        .select('timestamp, status')
+                        .order('timestamp', { ascending: false })
+                        .gte('timestamp', from)
+                        .lt('timestamp', to);
+                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                    return q;
+                });
+                renderSignalHeatmap(rows);
             } catch (_) {
                 const b = document.getElementById('hist-hm-body');
                 if (b) b.innerHTML = '<div class="pa-loading" style="color:rgba(255,100,100,0.5)"><i class="fas fa-circle-exclamation"></i> Could not load activity</div>';

@@ -103,6 +103,27 @@ test('row action icons align to the right edge', () => {
     assert.ok(appJs.includes('openEditSignal'), 'pencil still opens the edit modal');
 });
 
+test('stats and wheel page past the 1,000-row PostgREST cap', () => {
+    // Hamza 2026-12-05: the Signals KPI stuck at 1,000. The page asked for
+    // .limit(2000) but PostgREST caps every response at 1,000 rows, so the
+    // oldest signals were silently dropped and the count could never move.
+    // Both the stats dataset and the activity wheel now read every row
+    // through a paged .range() helper with a page cap.
+    assert.ok(appJs.includes('fetchAllHistoryRows'), 'paged fetch helper exists');
+    assert.ok(appJs.includes('.range(from, from + HIST_PAGE_SIZE - 1)'), 'helper pages with .range()');
+    assert.ok(!appJs.includes('.limit(2000);'), 'no single-request 2000 cap survives');
+    assert.ok(appJs.includes('HIST_PAGE_SIZE = 1000'), 'page size matches the PostgREST cap');
+    assert.ok(appJs.includes('HIST_MAX_PAGES = 12'), 'page cap stops a runaway');
+    // Both callers use the helper.
+    const uses = (appJs.match(/fetchAllHistoryRows\(\(\) => \{/g) || []).length;
+    assert.equal(uses, 2, 'stats dataset and wheel both page, got ' + uses);
+    // The wheel query carries an ORDER BY so paging is stable.
+    const heatStart = appJs.indexOf('async function fetchSignalHeatmap');
+    const heatEnd = appJs.indexOf('async function fetchTotalSignalCount', heatStart);
+    const heatmap = appJs.slice(heatStart, heatEnd);
+    assert.ok(heatmap.includes(".order('timestamp'"), 'wheel query orders by timestamp for stable paging');
+});
+
 test('history header is stacked: wheel on top, stats under it, controls under the stats', () => {
     // Hamza 2026-12-03 (C1d stacked): the circle sits in the middle, the
     // four stats run right under it, and the Signal Activity controls sit
