@@ -33,8 +33,7 @@ const memberPages = [
   'account.html',
   'signal-history.html',
   'sector-flow.html',
-  'trade-planner.html',
-  'trading-journal.html',
+  'trade-desk.html',
   'upgrade.html',
 ];
 

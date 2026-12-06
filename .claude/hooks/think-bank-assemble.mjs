@@ -207,11 +207,11 @@ function buildInventory() {
   // Public/marketing pages at repo root
   const PUBLIC_SKIP = new Set([
     'account.html','admin.html','dashboard.html','signal-history.html',
-    'trade-planner.html','trading-journal.html','upgrade.html','welcome-setup.html',
+    'trade-planner.html','trading-journal.html','trade-desk.html','upgrade.html','welcome-setup.html',
     'login.html','reset-password.html','maintenance.html','think-bank.html',
   ]);
   const AUTH_PAGES   = new Set(['login.html','reset-password.html','welcome-setup.html']);
-  const MEMBER_PAGES = new Set(['dashboard.html','signal-history.html','account.html','upgrade.html','trade-planner.html','trading-journal.html']);
+  const MEMBER_PAGES = new Set(['dashboard.html','signal-history.html','account.html','upgrade.html','trade-desk.html']);
   const ADMIN_PAGES  = new Set(['admin.html']);
 
   const allRoot = ls('', '.html');
