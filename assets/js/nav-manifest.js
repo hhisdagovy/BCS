@@ -71,12 +71,8 @@ window.BCS_NAV_MANIFEST = {
     ],
     "toolsLinks": [
         {
-            "label": "Journal",
-            "href": "trading-journal"
-        },
-        {
-            "label": "Planner",
-            "href": "trade-planner"
+            "label": "Trade Desk",
+            "href": "trade-desk.html"
         },
         {
             "label": "Sector Rotation",

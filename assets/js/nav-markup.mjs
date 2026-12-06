@@ -138,8 +138,7 @@ export function internalNav(base, opts) {
         return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
     }).join('');
     var toolsLinks = [
-        { label: 'Journal', href: 'trading-journal' },
-        { label: 'Planner', href: 'trade-planner' },
+        { label: 'Trade Desk', href: 'trade-desk.html' },
         { label: 'Sector Rotation', href: 'sector-flow' }
     ];
     var toolsDesktopItems = toolsLinks.map(function (link) {

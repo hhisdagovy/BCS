@@ -885,7 +885,7 @@
             };
 
             localStorage.setItem('bcs_pending_journal_trade', JSON.stringify(pending));
-            window.location.href = 'trading-journal.html';
+            window.location.href = '/trade-desk.html';
         };
 
         /* ── Signal edit modal (admin only) ── */

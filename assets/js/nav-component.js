@@ -104,8 +104,7 @@ function getNavManifest() {
             { label: 'BRIEFINGS', href: 'briefings' }
         ],
         toolsLinks: [
-            { label: 'Journal', href: 'trading-journal' },
-            { label: 'Planner', href: 'trade-planner' },
+            { label: 'Trade Desk', href: 'trade-desk.html' },
             { label: 'Sector Rotation', href: 'sector-flow' },
             { label: 'Unusual Activity', href: 'dark-pool' }
         ],
