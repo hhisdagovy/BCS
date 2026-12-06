@@ -636,12 +636,117 @@
         }
 
         /* ── Render rows ── */
+
+        /* ── Row trendline (sparkline) ──
+         * Small price-path line per signal row, from the same replay bars
+         * the Play chart uses (entry date through close date, max 2 dates).
+         * Lazy via IntersectionObserver so only visible rows fetch; bars are
+         * cached by symbol+date. Green when the path ends up, red when down.
+         * Replay bars are arrays [t, o, h, l, c, v]: close is index 4. */
+        const TREND_BASE = 'https://api.bluechipsignals.online';
+        const _trendCache = new Map();
+        const _trendInFlight = new Set();
+        let _trendObserver = null;
+
+        function etDateStr(ts) {
+            if (!ts) return '';
+            let d = null;
+            try {
+                if (ts.toDate) d = ts.toDate();
+                else if (ts.seconds) d = new Date(ts.seconds * 1000);
+                else d = new Date(ts);
+            } catch (_) { return ''; }
+            if (!d || isNaN(d)) return '';
+            return d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        }
+
+        function fetchTrendBars(stock, dateStr) {
+            const key = stock + '|' + dateStr;
+            if (_trendCache.has(key)) return Promise.resolve(_trendCache.get(key));
+            if (_trendInFlight.has(key)) return Promise.resolve(null);
+            _trendInFlight.add(key);
+            return fetch(TREND_BASE + '/api/replay/bars?symbol=' + encodeURIComponent(stock)
+                + '&date=' + encodeURIComponent(dateStr), { cache: 'no-store' })
+                .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+                .catch(function () { return { ok: false, data: null }; })
+                .then(function (res) {
+                    _trendInFlight.delete(key);
+                    let closes = null;
+                    if (res.ok && res.data && Array.isArray(res.data.bars) && res.data.bars.length) {
+                        closes = res.data.bars.map(function (b) {
+                            if (Array.isArray(b)) return b[4];
+                            return b.c != null ? b.c : b.close;
+                        }).filter(function (v) { return v != null && !isNaN(v); });
+                        if (!closes.length) closes = null;
+                    }
+                    _trendCache.set(key, closes);
+                    return closes;
+                });
+        }
+
+        function drawTrendSparkline(el) {
+            if (!el || el.dataset.trendDone === '1') return;
+            el.dataset.trendDone = '1';
+            const stock = el.dataset.stock || '';
+            const entryDate = el.dataset.entryDate || '';
+            const closeDate = el.dataset.closeDate || '';
+            if (!stock || !entryDate) return;
+            const dates = [entryDate];
+            if (closeDate && closeDate !== entryDate) dates.push(closeDate);
+            Promise.all(dates.map(function (d) { return fetchTrendBars(stock, d); })).then(function (parts) {
+                let closes = [];
+                parts.forEach(function (p) { if (p) closes = closes.concat(p); });
+                if (!closes.length) return;
+                const MAX_PTS = 48;
+                if (closes.length > MAX_PTS) {
+                    const step = closes.length / MAX_PTS;
+                    const sampled = [];
+                    for (let i = 0; i < MAX_PTS; i++) sampled.push(closes[Math.floor(i * step)]);
+                    closes = sampled;
+                }
+                const W = 96, H = 30, PAD = 3;
+                let lo = closes[0], hi = closes[0];
+                closes.forEach(function (v) { if (v < lo) lo = v; if (v > hi) hi = v; });
+                if (hi === lo) hi = lo + 1e-9;
+                const pts = closes.map(function (v, i) {
+                    const x = PAD + (i / (closes.length - 1 || 1)) * (W - PAD * 2);
+                    const y = PAD + (1 - (v - lo) / (hi - lo)) * (H - PAD * 2);
+                    return x.toFixed(1) + ',' + y.toFixed(1);
+                }).join(' ');
+                const up = closes[closes.length - 1] >= closes[0];
+                const color = up ? '#22c55e' : '#ef4444';
+                el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'
+                    + '<polyline points="' + pts + '" fill="none" stroke="' + color
+                    + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+            });
+        }
+
+        function observeTrendSparklines(root) {
+            if (!('IntersectionObserver' in window)) {
+                (root || document).querySelectorAll('.hist-trend').forEach(drawTrendSparkline);
+                return;
+            }
+            if (!_trendObserver) {
+                _trendObserver = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) {
+                            _trendObserver.unobserve(en.target);
+                            drawTrendSparkline(en.target);
+                        }
+                    });
+                }, { rootMargin: '200px' });
+            }
+            (root || document).querySelectorAll('.hist-trend').forEach(function (el) {
+                if (el.dataset.trendDone !== '1') _trendObserver.observe(el);
+            });
+        }
+
         function renderRows(signals, replace) {
             const tbody = document.getElementById('hist-tbody');
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 return;
             }
@@ -655,6 +760,8 @@
 
                 let dateStr = '—';
                 let timeStr = '';
+                const entryDate = etDateStr(s.timestamp);
+                const closeDate = etDateStr(s.closedAt);
                 if (s.timestamp) {
                     try {
                         const d = s.timestamp.toDate ? s.timestamp.toDate() : new Date(s.timestamp);
@@ -717,6 +824,7 @@
                     <td class="hist-num-cell">${priceStr}</td>
                     <td class="hist-num-cell">${premiumStr}</td>
                     <td class="hist-num-cell"${pnlStyle}>${pnlStr}</td>
+                    <td class="hist-trend-cell"><span class="hist-trend" data-stock="${s.stock || ''}" data-entry-date="${entryDate}" data-close-date="${closeDate}"></span></td>
                     <td class="hist-action-cell">
                         <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log</button>
                         ${_isAdmin ? `<button class="hist-edit-btn" onclick="event.stopPropagation();openEditSignal(this)" title="Edit"><i class="fas fa-pen"></i></button>` : ''}
@@ -739,6 +847,9 @@
                 const current = parseInt(countEl.textContent) || 0;
                 countEl.textContent = replace ? signals.length : current + signals.length;
             }
+
+            /* Lazy-load the row trendlines now that the rows are in the DOM. */
+            observeTrendSparklines(tbody);
         }
 
         /* ── Log signal to trading journal ── */
@@ -917,7 +1028,7 @@
                 expRow.className = 'hist-expansion-row';
                 expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
-                expCell.colSpan = 8;
+                expCell.colSpan = 9;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true, demoMode: _demoMode })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';

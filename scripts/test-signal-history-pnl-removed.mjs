@@ -79,17 +79,17 @@ test('keeps: the rest of the history page and the shared replay engine', () => {
     assert.ok(trackJs.includes('bcs-replay'), 'track record still uses the replay engine');
 });
 
-test('expanded detail spans all eight table columns', () => {
+test('expanded detail spans all nine table columns', () => {
     // Hamza Dec 3: the expanded detail box stopped right at the Log
-    // column. The table has eight columns (Date, Ticker, Direction,
-    // Outcome, Entry, Premium, P&L, Action) but the expansion cell
-    // spanned only seven, so the panel ended one column short and the
-    // wide screen sat empty to its right. Eight spans the table.
-    assert.ok(html.includes('<th>Action</th>'), 'table has an Action column');
+    // column. The table has nine columns (Date, Ticker, Direction,
+    // Outcome, Entry, Premium, P&L, Trend, Action) but the expansion cell
+    // spanned only eight, so the panel ended one column short and the
+    // wide screen sat empty to its right. Nine spans the table.
+    assert.ok(html.includes('>Action</th>'), 'table has an Action column');
     const thCount = (html.match(/<th[\s>]/g) || []).length;
-    assert.equal(thCount, 8, 'table has eight columns, got ' + thCount);
-    assert.ok(appJs.includes('expCell.colSpan = 8;'), 'expansion cell spans eight');
-    assert.ok(!appJs.includes('expCell.colSpan = 7;'), 'no seven-column span survives');
+    assert.equal(thCount, 9, 'table has nine columns, got ' + thCount);
+    assert.ok(appJs.includes('expCell.colSpan = 9;'), 'expansion cell spans nine');
+    assert.ok(!appJs.includes('expCell.colSpan = 8;'), 'no eight-column span survives');
 });
 
 test('row action icons align to the right edge', () => {
@@ -149,4 +149,35 @@ test('history header is stacked: wheel on top, stats under it, controls under th
     assert.ok(!css.includes('grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr)'), 'two-column overview split is gone');
     assert.ok(css.includes('.hist-overview {'), 'overview rule still in the stylesheet');
     assert.ok(css.includes('.hist-controls-row'), 'controls-row rule still in the stylesheet');
+});
+
+test('history table has a Trend column and the Action header sits above the action buttons', () => {
+    // Hamza Dec 6: a trendline per row, and the Action header moved so it
+    // sits above the Log/pencil buttons. The Trend column sits between
+    // P&L and Action, so Action shifts to the far right edge.
+    const pnlPos = html.indexOf('<th>P&amp;L</th>');
+    const trendPos = html.indexOf('<th>Trend</th>');
+    const actionPos = html.indexOf('>Action</th>');
+    assert.ok(pnlPos > 0 && trendPos > pnlPos, 'Trend header follows the P&L header');
+    assert.ok(actionPos > trendPos, 'Action header follows the Trend header');
+    assert.ok(html.includes('<th style="text-align:right">Action</th>'),
+        'Action header is right-aligned, above the right-aligned buttons');
+    // The loading and empty states span all nine columns.
+    assert.ok(!html.includes('colspan="7"'), 'no seven-column loading row survives');
+    assert.ok(!html.includes('colspan="8"'), 'no eight-column loading row survives');
+    assert.ok(appJs.includes('colspan="9"'), 'empty state spans nine columns');
+    // Each row carries a trend cell with the data the sparkline needs.
+    assert.ok(appJs.includes('hist-trend-cell'), 'rows render a trend cell');
+    assert.ok(appJs.includes('data-entry-date'), 'trend cell carries the entry date');
+    assert.ok(appJs.includes('data-close-date'), 'trend cell carries the close date');
+    // The sparkline loads lazily from the same replay bars as the Play
+    // chart, cached by symbol+date, and draws an SVG polyline.
+    assert.ok(appJs.includes('fetchTrendBars'), 'trend bars fetch exists');
+    assert.ok(appJs.includes('observeTrendSparklines'), 'trend observer exists');
+    assert.ok(appJs.includes('IntersectionObserver'), 'trendlines load lazily on scroll');
+    assert.ok(appJs.includes("if (Array.isArray(b)) return b[4];"),
+        'replay bars are arrays [t,o,h,l,c,v], close is index 4');
+    assert.ok(appJs.includes('<polyline points="'), 'sparkline draws an SVG polyline');
+    assert.ok(css.includes('.hist-trend-cell'), 'trend cell has a style rule');
+    assert.ok(css.includes('.hist-trend svg'), 'trend svg has a style rule');
 });

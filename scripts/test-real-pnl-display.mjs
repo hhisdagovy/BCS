@@ -104,9 +104,9 @@ test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
 
 /* ── History table + KPIs: wiring ── */
 
-test('history table has a P&L column and the empty state spans 8 columns', () => {
+test('history table has a P&L column and the empty state spans 9 columns', () => {
     assert.ok(HISTORY_HTML.includes('<th>P&amp;L</th>'), 'no P&L header cell');
-    assert.ok(HISTORY_APP.includes('colspan="8"'), 'empty state still spans 7');
+    assert.ok(HISTORY_APP.includes('colspan="9"'), 'empty state still spans 8');
     assert.ok(HISTORY_APP.includes('const pnlVal'), 'row render has no P&L value');
 });
 
