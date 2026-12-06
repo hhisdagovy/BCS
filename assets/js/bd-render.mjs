@@ -21,18 +21,25 @@ function tickerChipHtml(t) {
                 {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
             ));
         }
+        function ordinal(n) {
+            const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+            return n + (s[(v - 20) % 10] || s[v] || s[0]);
+        }
         function fmtDate(iso) {
             if (!iso) return '';
             try {
-                return new Date(iso).toLocaleDateString('en-US', {
-                    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
-                });
+                const d = new Date(iso);
+                const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+                const month = d.toLocaleDateString('en-US', { month: 'long' });
+                return weekday + ', ' + month + ' ' + ordinal(d.getDate()) + ', ' + d.getFullYear();
             } catch (_) { return ''; }
         }
         function fmtShortDate(iso) {
             if (!iso) return '';
             try {
-                return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const d = new Date(iso);
+                const month = d.toLocaleDateString('en-US', { month: 'short' });
+                return month + ' ' + ordinal(d.getDate()) + ', ' + d.getFullYear();
             } catch (_) { return ''; }
         }
 
@@ -712,7 +719,8 @@ function tickerChipHtml(t) {
             if (!iso) return '';
             try {
                 const d = new Date(iso);
-                const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const month = d.toLocaleDateString('en-US', { month: 'short' });
+                const day = month + ' ' + ordinal(d.getDate()) + ', ' + d.getFullYear();
                 const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
                 return 'Published ' + day + ', ' + time + ' ET';
             } catch (_) { return ''; }
