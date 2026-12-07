@@ -1,11 +1,15 @@
-// Roadmap rebaseline (2026-12-07, corrected): the Q3 2026 onward cards
-// carry the real quarters from Arc's sourced rundown, while the Q4 2025
-// and Q1 2026 cards are left exactly as they were. Arc first said BCS
-// started September 9, 2026, then corrected it: BCS started March 2025,
-// September 9, 2026 is the current-phase start. The Q4 2025 and Q1 2026
-// quarters may be real, so they are not removed. Q2 2026 is absent
-// pending Arc's March 2025 to August 2026 history gather. No network,
-// no browser. Source assertions only, using String.includes (no regex escapes).
+// Roadmap rebaseline (2026-12-07, corrected twice): the Q4 2025 and Q1
+// 2026 cards carry evidence-based content from Arc's early-history
+// research, and the Q3 2026 onward cards carry the real quarters from
+// Arc's sourced rundown. Arc first said BCS started September 9, 2026,
+// then corrected it to March 2025 (September 9, 2026 is the
+// current-phase start). The early history then showed the old Q4 2025
+// and Q1 2026 claims were wrong: the track record page first appears
+// May 14, 2026, six-name coverage is not supported (NVDA only in the
+// Dec 31, 2025 tree), and the risk simulator and audit tool have no
+// dated artifact. Q2 2026 is absent pending a 6-stage journey layout.
+// No network, no browser. Source assertions only, using String.includes
+// (no regex escapes).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,26 +22,38 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const PAGES = ['roadmap.html', 'roadmap/index.html'];
 
 for (const rel of PAGES) {
-    test(`roadmap: ${rel} carries five quarters, Q2 2026 pending early history`, () => {
+    test(`roadmap: ${rel} carries five quarters, Q2 2026 pending`, () => {
         const src = read(rel);
         const stages = src.split('data-roadmap-stage').length - 1;
         assert.equal(stages, 5, rel + ' has exactly 5 roadmap stages');
-        assert.ok(src.includes('Q4 2025'), rel + ' has Q4 2025 (left as-is)');
-        assert.ok(src.includes('Q1 2026'), rel + ' has Q1 2026 (left as-is)');
+        assert.ok(src.includes('Q4 2025'), rel + ' has Q4 2025');
+        assert.ok(src.includes('Q1 2026'), rel + ' has Q1 2026');
         assert.ok(src.includes('Q3 2026'), rel + ' has Q3 2026');
         assert.ok(src.includes('Q4 2026'), rel + ' has Q4 2026');
         assert.ok(src.includes('Q1 2027'), rel + ' has Q1 2027');
-        assert.ok(!src.includes('Q2 2026'), rel + ' no Q2 2026 (pending early history)');
+        assert.ok(!src.includes('Q2 2026'), rel + ' no Q2 2026 (pending 6-stage layout)');
     });
 
-    test(`roadmap: ${rel} Q4 2025 and Q1 2026 cards are untouched`, () => {
+    test(`roadmap: ${rel} Q4 2025 card is evidence-based`, () => {
         const src = read(rel);
-        assert.ok(src.includes('Public track record goes live'), rel + ' Q4 2025 track record bullet');
-        assert.ok(src.includes('Blue-chip coverage: AAPL, AMZN, META, NVDA, SPY, TSLA'), rel + ' Q4 2025 six-name list as-is');
-        assert.ok(src.includes('Risk simulator with modeled replay'), rel + ' Q1 2026 risk simulator bullet as-is');
-        assert.ok(src.includes('Closed signal audit tool'), rel + ' Q1 2026 audit tool bullet as-is');
-        assert.ok(src.includes('Per-ticker equity pages'), rel + ' Q1 2026 equity pages bullet');
-        assert.ok(src.includes('Scaled TP1 / TP2 / TP3 tracking'), rel + ' Q1 2026 TP tracking bullet');
+        assert.ok(src.includes('First signal November 17, 2025, AMZN Call'), rel + ' Q4 2025 first signal');
+        assert.ok(src.includes('Telegram alerts live'), rel + ' Q4 2025 Telegram alerts');
+        assert.ok(src.includes('NVDA screener running, 31 logged entries'), rel + ' Q4 2025 NVDA screener');
+        assert.ok(src.includes('Website and engine repos live'), rel + ' Q4 2025 repos live');
+        assert.ok(!src.includes('Public track record goes live'), rel + ' no false track record claim (page first appears May 14, 2026)');
+        assert.ok(!src.includes('Blue-chip coverage: AAPL, AMZN, META, NVDA, SPY, TSLA'), rel + ' no unsupported six-name coverage');
+        assert.ok(!src.includes('Algo-based entry confirmation'), rel + ' no unproven entry confirmation');
+    });
+
+    test(`roadmap: ${rel} Q1 2026 card is evidence-based`, () => {
+        const src = read(rel);
+        assert.ok(src.includes('Roadmap and pricing pages launch March 2'), rel + ' Q1 2026 roadmap and pricing pages');
+        assert.ok(src.includes('First engine PRs March 8'), rel + ' Q1 2026 first engine PRs');
+        assert.ok(src.includes('March rebuild: TP1 / TP2 / TP3, close signals, puts'), rel + ' Q1 2026 March rebuild');
+        assert.ok(src.includes('510 long-call signals, November to February'), rel + ' Q1 2026 calls-only signals');
+        assert.ok(!src.includes('Risk simulator with modeled replay'), rel + ' no risk simulator (no dated artifact)');
+        assert.ok(!src.includes('Closed signal audit tool'), rel + ' no audit tool (no dated artifact)');
+        assert.ok(!src.includes('Per-ticker equity pages'), rel + ' no per-ticker pages claim (they predate Q1)');
     });
 
     test(`roadmap: ${rel} Q3 2026 onward cards carry the real content`, () => {
