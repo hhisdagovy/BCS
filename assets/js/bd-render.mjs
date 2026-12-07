@@ -737,6 +737,13 @@ function tickerChipHtml(t) {
         }
 
         function buildHeroHtml(b) {
+            if (b.hero_image) {
+                const credit = b.hero_credit || 'Briefing Desk photo';
+                const alt = b.hero_alt || credit;
+                return '<figure class="bd-hero"><img src="' + esc(b.hero_image)
+                    + '" alt="' + esc(alt) + '" loading="eager"></figure>'
+                    + '<div class="bd-hero-caption">' + esc(credit) + '</div>';
+            }
             const tk = leadTicker(b);
             return '<figure class="bd-hero">' + heroSvg(b, { height: 400 }) + '</figure>'
                 + '<div class="bd-hero-caption">' + esc(tk)

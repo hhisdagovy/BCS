@@ -40,6 +40,7 @@ import { navFallbackHtml, footerFallbackHtml } from './nav-footer-fallback.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BRIEFINGS_DIR = join(repoRoot, 'briefings');
+const HERO_DIR = join(repoRoot, 'assets/images/brief-heroes');
 const ARCHIVE_PATH = join(repoRoot, 'briefings.html');
 const SITEMAP_PATH = join(repoRoot, 'sitemap.xml');
 const SITE_ORIGIN = 'https://bcs.ad';
@@ -292,12 +293,41 @@ function assertPageSeo(b, html) {
     if (/Loading briefing/.test(html)) fail(`generated page ${b.slug} still contains the loading shell`);
 }
 
+/* Hero photo for a briefing, when the brief job has pushed one.
+   Convention: assets/images/brief-heroes/<slug>.jpg plus an optional
+   <slug>.json sidecar {"credit": "...", "alt": "...", "source_url": "..."}.
+   No Supabase column: the photo is a repo asset, so the static build picks
+   it up from the checkout and the page falls back to the generated SVG
+   artwork when no photo exists for that issue. */
+async function heroFor(slug) {
+    const base = join(HERO_DIR, slug);
+    try {
+        await stat(base + '.jpg');
+    } catch (_) {
+        return null;
+    }
+    let credit = 'Briefing Desk photo';
+    let alt = '';
+    try {
+        const sidecar = JSON.parse(await readFile(base + '.json', 'utf8'));
+        if (sidecar.credit) credit = sidecar.credit;
+        if (sidecar.alt) alt = sidecar.alt;
+    } catch (_) { /* sidecar optional; caption falls back to a plain credit */ }
+    return { image: '/assets/images/brief-heroes/' + slug + '.jpg', credit, alt };
+}
+
 async function run() {
     const rows = await fetchPublished();
     console.log(`build-briefings: ${rows.length} published briefings`);
     const publishedSlugs = new Set(rows.map(r => r.slug));
     let written = 0;
     for (const b of rows) {
+        const hero = await heroFor(b.slug);
+        if (hero) {
+            b.hero_image = hero.image;
+            b.hero_credit = hero.credit;
+            if (hero.alt) b.hero_alt = hero.alt;
+        }
         const articleHtml = composeBriefingHtml(b, relatedFor(b, rows));
         const html = pageHtml(b, articleHtml);
         assertPageSeo(b, html);
