@@ -31,8 +31,6 @@ expect(!/Signals Delivered<\/strong>\s*·\s*Since\s+[A-Z][a-z]+\s+\d{4}/.test(tr
 const memberPages = [
   'dashboard.html',
   'account.html',
-  'signal-history.html',
-  'sector-flow.html',
   'trade-desk.html',
   'upgrade.html',
 ];
@@ -46,7 +44,23 @@ for (const page of memberPages) {
 
 // Sector Rotation Flow: the model-estimate disclosure must stay verbatim on
 // the page — rotation output must never read as observed capital transfers.
-const sectorFlow = read('sector-flow.html');
+const desk = read('trade-desk.html');
+for (const [file,tab,app] of [
+  ['sector-flow.html','sectors','sector-flow-app.js'],
+  ['dark-pool.html','activity','dark-pool-app.js'],
+  ['signal-history.html','history','signal-history-app.js'],
+]) {
+  const redirect = read(file);
+  const appSource = read('assets/js/pages/' + app);
+  expect(redirect.includes('/assets/js/trade-desk-redirect.js') && redirect.includes('data-tab="' + tab + '"'),
+    file + ' must redirect to its gated Trade Desk tab');
+  expect(desk.includes('id="tab-' + tab + '"') && appSource.includes('evaluateMemberStateAccess'),
+    file + ' replacement lost member access checks');
+}
+const sectorStart = desk.indexOf('id="tab-sectors"');
+const sectorEnd = desk.indexOf('id="tab-history"', sectorStart);
+const sectorFlow = sectorStart >= 0 && sectorEnd > sectorStart ? desk.slice(sectorStart, sectorEnd) : '';
+expect(sectorFlow.length > 0, 'missing Sector Rotation workspace');
 expect(
   sectorFlow.includes('Rotation relationships are model generated estimates'),
   'sector-flow missing model-estimate disclosure'
