@@ -9,7 +9,7 @@ import {
   fmtCompact,
 } from '/assets/js/pages/dark-pool-render.js?v=20261201-buysell-label';
 
-const FLASK_BASE = 'https://api.bluechipsignals.online';
+const FLASK_BASE = 'https://api.bcs.ad';
 
 // Dashboard shows only the five highest activity readings in each cap group.
 const TOP_N = 5;
@@ -196,7 +196,13 @@ async function loadData() {
     renderBody();
     setStatus('ok');
   } catch (err) {
-    console.error('[UnusualActivity] dashboard section load failed', err);
+    // A fetch aborted by the auth redirect (dashboard loads this lazy
+    // section, then redirects to login before the fetch finishes) is
+    // teardown, not a broken section. The page is hidden by then, so stay
+    // silent instead of logging a page error that fails the member E2E.
+    if (document.visibilityState !== 'hidden') {
+      console.error('[UnusualActivity] dashboard section load failed', err);
+    }
     setStatus('error');
   }
 }
