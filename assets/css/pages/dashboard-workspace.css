@@ -1,0 +1,28 @@
+.dashboard-market-read { max-width:1500px; margin:8px auto 20px; padding:4px 14px 14px; border-bottom:1px solid rgba(179,161,125,.23); }
+.dashboard-market-meta { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#e2cfb5; font-size:.79rem; font-weight:650; }
+.dashboard-market-meta time { color:#aaa9a5; font-size:.74rem; margin-inline-start:5px; }
+#dashboard-market-spy { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:#e2cfb5; white-space:nowrap; }
+#dashboard-market-spy [data-side=positive] { color:#72d9a3; }
+#dashboard-market-spy [data-side=negative] { color:#ff9191; }
+#dashboard-market-title { margin:4px 0; text-align:center; text-wrap:balance; font-size:clamp(1.38rem,3vw,1.95rem); letter-spacing:-.026em; }
+#dashboard-market-summary { max-width:66ch; margin:6px auto 0; text-align:center; text-wrap:pretty; color:#bcbbb8; font-size:.86rem; line-height:1.45; }
+#dashboard-market-summary:empty { display:none; }
+#dashboard-market-sources { display:flex; justify-content:center; flex-wrap:wrap; gap:0 16px; margin-top:4px; }
+#dashboard-market-sources a { display:inline-flex; align-items:center; min-height:32px; color:#e2cfb5; font-size:.79rem; font-weight:650; }
+#tv-spy-chart { scroll-margin-top:100px; }
+.ddp-mobile-filter { display:none; }
+[data-dashboard-workspace] #dash-darkpool { margin-bottom:14px; }
+[data-dashboard-workspace] .ddp-title-wrap .section-title-premium { letter-spacing:0; }
+@media(max-width:768px) {
+    [data-dashboard-workspace] .dmc-greeting-top { text-align:center; justify-content:center; }
+    [data-dashboard-workspace] #dash-darkpool > .dp-bucket-seg { display:none; }
+    .dashboard-market-read { margin-block:6px 14px; padding-bottom:7px; }
+    #dashboard-market-sources a { min-height:44px; font-size:.75rem; }
+    .ddp-mobile-filter { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 4px; color:#bcbbb8; font-size:.78rem; }
+    .ddp-cap { position:relative; }
+    .ddp-cap summary { min-height:44px; display:flex; align-items:center; list-style:none; cursor:pointer; }
+    .ddp-cap summary::-webkit-details-marker { display:none; }
+    .ddp-cap-face { min-width:94px; min-height:28px; padding:2px 8px; display:inline-flex; justify-content:space-between; align-items:center; gap:7px; color:#fff; border:1px solid #514737; border-radius:5px; background:#121722; }
+    .ddp-cap-options { position:absolute; z-index:9; inset-inline-end:0; top:100%; min-width:155px; border:1px solid #625543; border-radius:7px; background:#151a23; padding:4px; }
+    .ddp-cap-options .dp-bucket-btn { min-height:44px; width:100%; text-align:left; white-space:nowrap; }
+}

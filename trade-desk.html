@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Trading Journal Preview | Blue Chip Signals</title>
+    <title>Trade Desk | Blue Chip Signals</title>
     <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
     <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
@@ -18,6 +18,13 @@
     <link rel="stylesheet" href="/assets/css/pages/trading-journal.css">
     <link rel="stylesheet" href="/assets/css/pages/trading-journal-ledger.css">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk.css">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-mobile.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-workspace-header.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-calendar.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=workspace-1">
 </head>
 <body class="jn-ledger">
     <!-- Navigation -->
@@ -27,11 +34,11 @@
     <main class="container jn-shell" id="journal-main">
         <header class="jn-masthead">
             <h1>Trade <em>Desk</em></h1>
-            <button class="jn-add-btn" type="button" onclick="openTradeModal()">
-                <i class="fas fa-plus" aria-hidden="true"></i> Add Trade
+            <button class="jn-add-btn" id="desk-log-trade" type="button" onclick="openTradeModal()">
+                <span>Log Trade</span>
             </button>
             <button class="jn-add-btn" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
-                <i class="fas fa-plus" aria-hidden="true"></i> New Plan
+                New Plan
             </button>
         </header>
 
@@ -39,6 +46,9 @@
         <div class="tab-bar-row desk-nav">
             <div class="tab-bar" role="group" aria-label="Trade Desk views">
                 <button class="tab-btn active" data-journal-tab="overview" aria-controls="tab-overview" aria-pressed="true" onclick="switchTab('overview', this)">Overview</button>
+                <button type="button" class="tab-btn" data-journal-tab="activity" aria-controls="tab-activity" aria-pressed="false" onclick="switchTab('activity',this)">Activity</button>
+                <button type="button" class="tab-btn" data-journal-tab="sectors" aria-controls="tab-sectors" aria-pressed="false" onclick="switchTab('sectors',this)">Sectors</button>
+                <button type="button" class="tab-btn" data-journal-tab="history" aria-controls="tab-history" aria-pressed="false" onclick="switchTab('history',this)">History</button>
                 <button type="button" class="tab-btn" data-journal-tab="plan" aria-controls="desk-planner" aria-pressed="false" onclick="switchTab('plan',this)">Plan</button>
                 <button class="tab-btn" data-journal-tab="trades" aria-controls="tab-trades" aria-pressed="false" onclick="switchTab('trades', this)">Trades</button>
                 <button class="tab-btn" data-journal-tab="analytics" aria-controls="tab-analytics" aria-pressed="false" onclick="switchTab('analytics', this)">Analytics</button>
@@ -288,7 +298,7 @@
                     <button class="equity-period-btn active" data-period="ALL">ALL</button>
                 </div>
                 <div class="jn-equity-plot">
-                    <canvas id="equityCurveChart" role="img" aria-label="Cumulative realized profit and loss over time"></canvas>
+                    <canvas id="equityCurveChart" role="img" aria-label="Cumulative profit and loss on closed trades"></canvas>
                     <div id="equityCurveEmpty" class="chart-empty-state" style="display:none;">
                         <i class="fas fa-chart-line" style="font-size:2.5rem;color:rgba(201,176,55,0.25);margin-bottom:0.75rem;"></i>
                         <p>Add closed trades to see your equity curve</p>
@@ -307,24 +317,719 @@
                 <div class="jn-recent-head"><h2 id="desk-positions-heading">Open positions</h2></div>
                 <div id="desk-positions-list"></div>
             </section>
-            <!-- Trading Activity Heatmap -->
-            <div class="jn-heatmap-card">
+            <section class="jn-heatmap-card desk-calendar" aria-labelledby="desk-calendar-title" id="trading-activity">
                 <div class="heatmap-header">
-                    <div class="heatmap-header-title">
-                        Trading activity
-                    </div>
+                    <h2 class="heatmap-header-title" id="desk-calendar-title">Trading activity</h2>
                     <span class="heatmap-year-badge" id="hm-year-badge"></span>
                 </div>
-                <div id="jn-heatmap-body">
-                    <!-- populated by renderHeatmap() -->
+                <div id="jn-heatmap-body"></div>
+            </section>
+            <dialog class="desk-calendar-dialog" id="desk-calendar-dialog" aria-labelledby="desk-calendar-detail-title">
+                <div class="desk-calendar-dialog-head">
+                    <div><h2 id="desk-calendar-detail-title"></h2><p id="desk-calendar-detail-count"></p></div>
+                    <button type="button" class="jn-text-btn" id="desk-calendar-close" aria-label="Close activity details" autofocus>Close</button>
+                </div>
+                <div class="desk-calendar-trades" id="desk-calendar-trades"></div>
+            </dialog>
+        </div>
+
+        <section class="tab-panel" id="tab-activity" aria-label="Unusual Activity"><a id="desk-sector-summary-link" class="sdr-activity-back" hidden>← Back to Sector Rotation</a>    <div class="dp-wrap">
+        <header class="dp-head">
+            <div>
+                <p class="dp-kicker">Market Intelligence</p>
+                <h2>Unusual Activity</h2>
+                <p class="dp-sub">Off-exchange volume, ranked. The tape shows the spike before the story.</p>
+            </div>
+            <div class="dp-update"><p id="dp-asof">Checking data</p></div>
+        </header>
+
+        <section class="dp-trend" id="dp-trend" aria-label="Top mover dark volume trend" hidden>
+            <div class="dp-trend-chart" id="dp-trend-chart" role="img" aria-label="Dark shares trend"></div>
+            <div class="dp-trend-caption"><span id="dp-trend-caption-left">Dark shares, 30 sessions</span><span id="dp-trend-caption-right"></span></div>
+        </section>
+
+        <section class="dp-summary" id="dp-summary" aria-label="Snapshot overview" hidden>
+            <div><span class="dp-label">Symbols tracked</span><strong id="dp-total">—</strong></div>
+            <div><span class="dp-label">Off-exchange shares</span><strong id="dp-volume">—</strong></div>
+            <div><span class="dp-label">Highest activity</span><strong id="dp-leader">—</strong></div>
+            <div><span class="dp-label">Advancing / declining</span><strong id="dp-breadth">—</strong></div>
+        </section>
+
+        <section class="dp-workspace" aria-label="Activity screener">
+            <div class="dp-tabs" role="tablist" aria-label="Activity period">
+                <button id="dp-daily-tab" class="dp-tab" role="tab" aria-selected="true" aria-controls="dp-daily-panel" data-tab="daily">Daily activity</button>
+                <button id="dp-weekly-tab" class="dp-tab" role="tab" aria-selected="false" aria-controls="dp-weekly-panel" tabindex="-1" data-tab="weekly">Weekly history</button>
+            </div>
+
+            <div id="dp-daily-panel" role="tabpanel" aria-labelledby="dp-daily-tab">
+                <div class="dp-toolbar">
+                    <div class="dp-cap-filters" role="group" aria-label="Market capitalization">
+                        <button type="button" class="dp-filter" data-cap="all" aria-pressed="true">All caps</button>
+                        <button type="button" class="dp-filter" data-cap="large" aria-pressed="false" title="Market cap of $10B or more">Large</button>
+                        <button type="button" class="dp-filter" data-cap="mid" aria-pressed="false" title="Market cap from $2B to under $10B">Mid</button>
+                        <button type="button" class="dp-filter" data-cap="small" aria-pressed="false" title="Market cap under $2B">Small</button>
+                    </div>
+                    <div class="dp-tools">
+                        <label class="dp-search"><span class="dp-sr-only">Search ticker</span><input id="dp-search" type="search" placeholder="Search ticker" autocomplete="off" spellcheck="false"></label>
+                        <label><span class="dp-sr-only">Price direction</span><select id="dp-direction"><option value="all">All moves</option><option value="gainers">Gainers</option><option value="losers">Losers</option></select></label>
+                    </div>
+                </div>
+                <div class="dp-table-meta"><h2>Activity rankings</h2><span id="dp-count" role="status" aria-live="polite">Latest daily snapshot</span></div>
+                <div class="dp-loading" id="dp-loading" role="status">Loading unusual activity data.</div>
+                <div class="dp-error-card" id="dp-error" role="status" hidden>
+                    <strong>Unusual activity data is unavailable right now.</strong>
+                    <p>The latest snapshot could not be loaded. Try again shortly.</p>
+                    <button type="button" class="dp-retry" id="dp-retry">Retry</button>
+                </div>
+                <div class="dp-note" id="dp-empty" role="status" hidden>
+                    <strong id="dp-empty-title">No activity to display.</strong>
+                    <p id="dp-empty-copy">The latest snapshot does not contain any symbols.</p>
+                    <button type="button" class="dp-retry" id="dp-clear" hidden>Clear filters</button>
+                </div>
+                <div class="dp-card" id="dp-table-card" role="region" aria-label="Scrollable activity rankings" tabindex="0" hidden>
+                    <table class="dp-table" aria-label="Unusual activity by symbol">
+                        <thead><tr id="dp-head-row"></tr></thead>
+                        <tbody id="dp-body"></tbody>
+                    </table>
+                </div>
+                <div class="dp-pager" id="dp-pager" hidden>
+                    <label class="dp-page-size">Rows per page
+                        <select id="dp-page-size" aria-label="Rows per page">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <div class="dp-page-controls">
+                        <button type="button" class="dp-page-btn" id="dp-prev-page">Previous</button>
+                        <span class="dp-page-label" id="dp-page-label" role="status">Page 1 of 1</span>
+                        <button type="button" class="dp-page-btn" id="dp-next-page">Next</button>
+                    </div>
+                </div>
+                <div class="dp-table-footer"><span>Daily snapshot · Select a column to sort</span><span>Cap: Large $10B+, Mid $2B-$10B, Small under $2B</span></div>
+            </div>
+            <div id="dp-weekly-panel" role="tabpanel" aria-labelledby="dp-weekly-tab" hidden>
+                <div class="dp-table-meta dp-weekly-meta"><h2>Latest 5 trading sessions</h2><span id="dp-weekly-count" role="status"></span></div>
+                <div class="dp-date-row">
+                    <label class="dp-date-label" for="dp-history-date">Pick a date</label>
+                    <input id="dp-history-date" type="date" disabled>
+                    <button type="button" class="dp-date-clear" id="dp-date-clear" hidden>Back to 5-day recap</button>
+                    <span id="dp-date-count" role="status" aria-live="polite"></span>
+                </div>
+                <div class="dp-card" id="dp-date-card" role="region" aria-label="Activity on the selected date" tabindex="0" hidden>
+                    <table class="dp-table dp-date-table" aria-label="Off-exchange activity on the selected date">
+                        <thead><tr><th scope="col">Ticker</th><th scope="col">Cap</th><th scope="col" class="dp-num">Off-exchange shares</th><th scope="col" class="dp-num">Activity</th></tr></thead>
+                        <tbody id="dp-date-body"></tbody>
+                    </table>
+                </div>
+                <div class="dp-pager" id="dp-date-pager" hidden>
+                    <label class="dp-page-size">Rows per page
+                        <select id="dp-date-page-size" aria-label="Rows per page">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <div class="dp-page-controls">
+                        <button type="button" class="dp-page-btn" id="dp-date-prev-page">Previous</button>
+                        <span class="dp-page-label" id="dp-date-page-label" role="status">Page 1 of 1</span>
+                        <button type="button" class="dp-page-btn" id="dp-date-next-page">Next</button>
+                    </div>
+                </div>
+                <div class="dp-note" id="dp-date-empty" role="status" hidden>
+                    <strong>No activity recorded for this date.</strong>
+                    <p>Try another trading date. Weekends and holidays have no session.</p>
+                </div>
+                <div class="dp-card" id="dp-weekly-card" role="region" aria-label="Scrollable historical activity" tabindex="0" hidden>
+                    <table class="dp-table dp-weekly-table" aria-label="Historical off-exchange activity">
+                        <thead><tr><th scope="col">Ticker</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="dp-num">Off-exchange shares</th><th scope="col" class="dp-num">Average activity</th><th scope="col" class="dp-num">Sessions</th></tr></thead>
+                        <tbody id="dp-weekly-body"></tbody>
+                    </table>
+                </div>
+                <div class="dp-note dp-history-note" id="dp-weekly-note">
+                    <span class="dp-label">Weekly activity</span>
+                    <h2>History is not available yet.</h2>
+                    <p>Historical comparisons require 5 trading sessions per symbol. They will appear when the feed includes enough records.</p>
+                </div>
+            </div>
+        </section>
+        <p class="dp-footnote" id="dp-method">Estimated from public trade prints. Venue attribution is unavailable. Buy share is a tick-rule estimate of the buy/sell lean in dark prints. It shows a lean, not proof of accumulation or distribution.</p>
+</div></section>
+        <section class="tab-panel" id="tab-sectors" aria-labelledby="desk-sectors-title">
+            <div class="desk-tool-heading"><h2 id="desk-sectors-title">Sector Rotation</h2></div>
+            <div id="desk-sector-research" hidden></div>
+            <details class="sdr-analysis" id="sdr-analysis">
+                <summary>Explore all sectors <span aria-hidden="true">⌄</span></summary>
+            <div class="sf-status-block">
+                <span class="sf-market-chip" id="sf-market-chip" data-state="closed">—</span>
+                <span class="sf-updated" id="sf-updated"></span>
+            </div>
+    <div class="sf-main">
+        <!-- One command bar owns the analysis state. -->
+        <section class="sf-controls" aria-label="Sector flow controls">
+            <div class="sf-control-cluster">
+                <span class="sf-control-label">Horizon</span>
+                <div class="sf-tf-bar" role="group" aria-label="Time horizon">
+                    <button type="button" class="sf-tf-btn" data-tf="5m" aria-pressed="false">5M</button>
+                    <button type="button" class="sf-tf-btn" data-tf="30m" aria-pressed="false">30M</button>
+                    <button type="button" class="sf-tf-btn" data-tf="1h" aria-pressed="false">1H</button>
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-tf="session" aria-pressed="true">Today</button>
+                </div>
+            </div>
+            <div class="sf-control-cluster">
+                <span class="sf-control-label">Analysis</span>
+                <div class="sf-tf-bar sf-view-bar" role="group" aria-label="Analysis view">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-view="map" aria-pressed="true">Flow Map</button>
+                    <button type="button" class="sf-tf-btn" data-view="atlas" aria-pressed="false">History</button>
+                </div>
+            </div>
+            <div class="sf-control-cluster" id="sf-compare-control">
+                <span class="sf-control-label">Node metric</span>
+                <div class="sf-tf-bar" role="group" aria-label="Node comparison metric">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-compare="relative" aria-pressed="true">Vs SPY</button>
+                    <button type="button" class="sf-tf-btn" data-compare="absolute" aria-pressed="false">Sector return</button>
+                </div>
+            </div>
+            <p class="sf-state-note" id="sf-state-note" role="status" aria-live="polite"></p>
+        </section>
+
+      <div id="sf-live-view">
+        <section class="sf-snapshot-strip" id="sf-snapshot-summary" aria-label="Current rotation summary"></section>
+
+        <section class="sf-mobile-index" aria-label="Mobile sector index">
+            <div class="sf-panel-head">
+                <div>
+                    <p class="sf-panel-kicker">All Sectors</p>
+                    <h2 class="sf-panel-title">Select a Sector</h2>
+                </div>
+            </div>
+            <ol class="sf-rank-list" id="sf-rank-list"></ol>
+        </section>
+
+        <div class="sf-layout sf-workspace">
+            <section class="sf-map-panel" aria-label="Sector rotation map">
+                <div class="sf-panel-head">
+                    <div>
+                        <p class="sf-panel-kicker">Current Snapshot</p>
+                        <h2 class="sf-panel-title">Capital Rotation Map</h2>
+                        <p class="sf-panel-sub">Sectors are grouped by pressure. Higher rows lead SPY within each group.</p>
+                    </div>
+                    <label class="sf-select-control" for="sf-flow-filter">
+                        <span>Flow paths</span>
+                        <select id="sf-flow-filter">
+                            <option value="top3">Strongest 3</option>
+                            <option value="all">All routes</option>
+                            <option value="selected">Selected sector</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="sf-map-wrap" id="sf-map-wrap">
+                    <svg id="sf-map" viewBox="0 0 1120 520" role="group"
+                         aria-label="Sector rotation map with explicit outflow, balanced, and inflow lanes. Arrows point from estimated source sectors toward destination sectors."></svg>
+                    <div class="sf-tooltip" id="sf-tooltip" role="tooltip" hidden></div>
+                    <div class="sf-overlay" id="sf-overlay" hidden></div>
+                </div>
+                <div class="sf-map-legend" aria-label="Map encoding">
+                    <span><b>▲ / ▼</b> Estimated direction</span>
+                    <span><i class="sf-legend-line sf-legend-line-thin"></i><i class="sf-legend-line sf-legend-line-thick"></i> Rotation magnitude</span>
+                    <span><i class="sf-legend-confidence"></i> Model confidence</span>
+                    <span>Select or focus a sector to isolate related routes.</span>
+                </div>
+            </section>
+
+            <aside class="sf-side sf-detail-rail">
+                <section class="sf-side-card sf-detail-card" aria-label="Selected sector detail">
+                    <div class="sf-panel-head sf-detail-panel-head">
+                        <div>
+                            <p class="sf-panel-kicker">Sector Focus</p>
+                            <h2 class="sf-panel-title">Decision Context</h2>
+                        </div>
+                    </div>
+                    <div id="sf-detail"></div>
+                    <div class="sf-constituents" id="sf-constituents"></div>
+                </section>
+            </aside>
+        </div>
+
+        <section class="sf-rankings-card" aria-label="Sortable sector pressure rankings">
+            <div class="sf-panel-head sf-ranking-head">
+                <div>
+                    <p class="sf-panel-kicker">Cross-Section</p>
+                    <h2 class="sf-panel-title">Pressure Rankings</h2>
+                    <p class="sf-panel-sub">Compare leadership, weakness, and the routes connecting them.</p>
+                </div>
+                <label class="sf-select-control" for="sf-rank-sort">
+                    <span>Rank by</span>
+                    <select id="sf-rank-sort">
+                        <option value="pressure">Rotation momentum</option>
+                        <option value="relative">Vs SPY</option>
+                        <option value="confidence">Confidence</option>
+                    </select>
+                </label>
+            </div>
+            <div class="sf-ranking-grid">
+                <section class="sf-ranking-column" aria-label="Strongest inflow pressure">
+                    <h3 class="sf-ranking-title"><span aria-hidden="true">▲</span> Inflow Leaders</h3>
+                    <div class="sf-ranking-columns" aria-hidden="true"><span>Sector</span><span>Momentum</span><span>Vs SPY</span><span>Conf.</span></div>
+                    <ol class="sf-flow-list" id="sf-inflows"></ol>
+                </section>
+                <section class="sf-ranking-column" aria-label="Strongest outflow pressure">
+                    <h3 class="sf-ranking-title"><span aria-hidden="true">▼</span> Outflow Leaders</h3>
+                    <div class="sf-ranking-columns" aria-hidden="true"><span>Sector</span><span>Momentum</span><span>Vs SPY</span><span>Conf.</span></div>
+                    <ol class="sf-flow-list" id="sf-outflows"></ol>
+                </section>
+                <section class="sf-ranking-column sf-route-ledger" aria-label="Strongest directional routes">
+                    <h3 class="sf-ranking-title">Directional Routes</h3>
+                    <p class="sf-route-help">Magnitude and confidence are stated on every route.</p>
+                    <ol class="sf-mobile-edge-list" id="sf-mobile-edges"></ol>
+                </section>
+            </div>
+        </section>
+      </div>
+
+        <!-- Rotation Atlas: the same feed read across a window instead of one capture -->
+        <div class="sf-atlas" id="sf-atlas" hidden>
+            <div class="sf-atlas-bar">
+                <div class="sf-tf-bar" role="group" aria-label="Atlas window">
+                    <button type="button" class="sf-tf-btn sf-tf-active" data-range="1d" aria-pressed="true">Today</button>
+                    <button type="button" class="sf-tf-btn" data-range="5d" aria-pressed="false">5 Days</button>
+                    <button type="button" class="sf-tf-btn" data-range="2w" aria-pressed="false">2 Weeks</button>
+                </div>
+                <label class="sf-check">
+                    <input type="checkbox" id="sf-show-signals" checked>
+                    <span>Mark Algo alerts</span>
+                </label>
+            </div>
+
+            <div class="sf-atlas-summary" id="sf-atlas-summary"></div>
+
+            <section class="sf-atlas-card" aria-label="Sector heat tape">
+                <div class="sf-atlas-head">
+                    <h2 class="sf-side-title">Historical Momentum Tape</h2>
+                    <p class="sf-atlas-hint">Every sector and capture in the window. Rows are ranked by the newest reading. The strip underneath shows dispersion. Taller bars mean sharper leadership.</p>
+                </div>
+                <div class="sf-tape-wrap" id="sf-tape-wrap">
+                    <svg id="sf-tape" role="group" aria-label="Sector heat tape: one row per sector, one column per capture, colored by heat score"></svg>
+                    <div class="sf-tooltip" id="sf-atlas-tooltip" role="tooltip" hidden></div>
+                    <div class="sf-overlay" id="sf-atlas-overlay" hidden></div>
+                </div>
+                <div class="sf-legend" id="sf-tape-legend" aria-label="Heat scale"></div>
+                <details class="sf-table-details">
+                    <summary>Table view</summary>
+                    <div id="sf-atlas-table"></div>
+                </details>
+            </section>
+
+            <div class="sf-atlas-grid">
+                <section class="sf-atlas-card" aria-label="Rotation persistence matrix">
+                    <div class="sf-atlas-head">
+                        <h2 class="sf-side-title">Rotation Persistence</h2>
+                        <p class="sf-atlas-hint">How often the model drew each pair in this window, as a share of captures. Brighter means the relationship kept reappearing rather than showing up once.</p>
+                    </div>
+                    <div class="sf-matrix-wrap" id="sf-matrix-wrap">
+                        <svg id="sf-matrix" role="group" aria-label="Rotation persistence matrix: source sector by destination sector"></svg>
+                        <div class="sf-tooltip" id="sf-matrix-tooltip" role="tooltip" hidden></div>
+                    </div>
+                    <div class="sf-legend" id="sf-matrix-legend" aria-label="Persistence scale"></div>
+                </section>
+
+                <section class="sf-atlas-card" aria-label="Most persistent rotation pairs">
+                    <div class="sf-atlas-head">
+                        <h2 class="sf-side-title">Most Persistent Pairs</h2>
+                        <p class="sf-atlas-hint">Ranked by how many captures drew the pair, not by peak strength.</p>
+                    </div>
+                    <ol class="sf-pair-list" id="sf-pair-list"></ol>
+                </section>
+            </div>
+
+            <section class="sf-atlas-card" aria-label="Timeframe agreement">
+                <div class="sf-atlas-head">
+                    <h2 class="sf-side-title">Timeframe Agreement</h2>
+                    <p class="sf-atlas-hint" id="sf-tf-hint">Select a sector in the tape to compare its four timeframes. When all four point the same way the estimate has held; when only 5M is hot it is a blip.</p>
+                </div>
+                <div class="sf-tape-wrap" id="sf-tf-wrap">
+                    <svg id="sf-tf-strip" role="group" aria-label="Timeframe agreement strip: one lane per timeframe for the selected sector"></svg>
+                    <div class="sf-tooltip" id="sf-tf-tooltip" role="tooltip" hidden></div>
+                </div>
+                <p class="sf-atlas-note" id="sf-tf-note"></p>
+            </section>
+
+            <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors. Aggregating captures across a window does not turn these estimates into measurements.</p>
+            <p class="sf-disclosure">Alert markers show what the sector estimate was at the nearest capture before an alert fired. They are context only, not a claim that rotation caused the alert or that any heat level predicts an outcome. The number of alerts in any window is far too small to support a performance conclusion.</p>
+        </div>
+
+        <!-- Methodology + disclosure -->
+        <details class="sf-method" aria-label="Methodology and disclosure">
+            <summary>Methodology and data notes</summary>
+            <div class="sf-method-body">
+                <p>Each sector's heat score combines three measurements over the selected window: return relative to SPY (50%), volume versus the typical volume for the same point in the session (30%), and directional pressure from where prices close within their ranges (20%). The blend is scored across all eleven sectors and bounded between -100 and +100. Positive scores indicate inflow pressure, negative scores indicate outflow pressure, and values near zero are neutral. Rotation arrows are drawn only between sectors with meaningful opposite pressure, capped at six, and each carries a Model Confidence value built from data completeness, sample quality, timeframe agreement, signal strength, and freshness. Methodology version: sector_rotation_v1. Data source: delayed consolidated market data.</p>
+                <p class="sf-disclosure">Rotation relationships are model generated estimates based on relative performance, volume, liquidity, and directional market pressure. They do not represent directly observed transfers of capital between sectors.</p>
+                <p class="sf-method-links">This tool is market information, not trading advice. Read the <a href="disclaimer">Risk Disclaimer</a>.</p>
+            </div>
+        </details>
+</div></details>
+        </section>
+        <section class="tab-panel" id="tab-history" aria-labelledby="desk-history-title">
+            <header class="desk-history-head"><h2 id="desk-history-title">Signal History</h2></header>
+    <div class="main-content">
+
+        <!-- Signal Performance + Activity — stacked overview (C1d): wheel centered on top, stats under it, controls under the stats -->
+        <details class="desk-history-insights" id="desk-history-insights" open>
+        <summary>Performance &amp; activity <span aria-hidden="true">⌄</span></summary>
+        <div class="hist-overview">
+
+        <!-- Signal Activity Polar Year Clock — wheel centered on top -->
+        <div class="pa-panel">
+
+            <div class="pa-header">
+                <div class="pa-header-copy">
+                    <span class="pa-header-label">
+                        <span id="pa-year-label">SIGNAL ACTIVITY</span>
+                    </span>
+                    <button class="pa-info-btn" type="button" aria-label="How to read Signal Activity" aria-describedby="pa-info-tooltip">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    </button>
+                    <div class="pa-info-tooltip" id="pa-info-tooltip" role="tooltip">
+                        Inner ring is Friday. Outer ring is Monday. Brighter cells mean more signals. Select any week to filter the table.
+                    </div>
+                </div>
+                <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
+            </div>
+            <!-- Wheel body — SVG injected here by renderSignalHeatmap() -->
+            <div class="pa-wheel-body">
+                <div id="hist-hm-body" class="pa-wheel-container">
+                    <div class="pa-loading">
+                        <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Signal Performance Stats -->
+        <div class="hist-stats-card" id="hist-stats-card">
+            <div class="hist-stats-header">
+                <div class="hist-stats-title">
+                    Signal Performance
+                    <button class="hsp-method-btn" id="hsp-method-btn" aria-label="How stats are calculated" title="">
+                        <i class="fas fa-circle-question"></i>
+                    </button>
+                    <div class="hsp-method-tooltip" id="hsp-method-tooltip">
+                        <strong>Stats track the underlying stock, not premium.</strong>
+                        TP1 = +30–40% contract · TP2 = +60–70% · TP3 = +80%+ · Stop = −25 to −30%.
+                        After TP1, stop ratchets to the TP1 stock price.
+                    </div>
+                </div>
+            </div>
+                <div class="hsp-period-bar" id="hsp-period-bar">
+                    <button class="hsp-period-btn" data-period="1D">1D</button>
+                    <button class="hsp-period-btn" data-period="1W">1W</button>
+                    <button class="hsp-period-btn" data-period="1M">1M</button>
+                    <button class="hsp-period-btn" data-period="YTD">YTD</button>
+                    <button class="hsp-period-btn" data-period="1Y">1Y</button>
+                    <button class="hsp-period-btn active" data-period="ALL">ALL</button>
+                </div>
+            <!-- Headline KPIs -->
+            <div class="hsh-kpis" id="hsh-kpis" data-bcs-animate="stagger">
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-total-signals">—</div>
+                    <div class="hsh-kpi-label">Signals</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-win-rate">—</div>
+                    <div class="hsh-kpi-label">Win Rate</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-avg-move">—</div>
+                    <div class="hsh-kpi-label">Avg Move to TP1</div>
+                </div>
+                <div class="hsh-kpi">
+                    <div class="hsh-kpi-val" id="hsh-realized-pnl">—</div>
+                    <div class="hsh-kpi-label">Realized P&amp;L · Nov 30+</div>
+                </div>
+            </div>
+            <div class="hist-stats-body" id="hist-stats-body">
+                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
+            </div>
+        </div>
+        </div>
+
+        </details>
+
+        <!-- Filters -->
+        <div class="hist-filter-card" id="hist-filters" hidden>
+            <div class="hfc-header">
+                <div class="hfc-title">
+                    <i class="fas fa-sliders"></i> Filters
+                </div>
+                <button class="hfc-clear-btn" id="hist-clear-btn">
+                    <i class="fas fa-xmark"></i> Clear
+                </button>
+            </div>
+            <div class="hfc-body">
+                <!-- Ticker -->
+                <div class="hfc-group" id="hist-ticker-group">
+                    <label class="hfc-group-label" for="hist-ticker-select">Tickers</label>
+                    <select class="hfc-select" id="hist-ticker-select" aria-label="Ticker filter">
+                        <option value="ALL">All tickers</option>
+                        <option value="SPY">SPY</option>
+                        <option value="TSLA">TSLA</option>
+                        <option value="META">META</option>
+                        <option value="AAPL">AAPL</option>
+                        <option value="NVDA">NVDA</option>
+                        <option value="AMZN">AMZN</option>
+                        <option value="CRM">CRM</option>
+                        <option value="SPCX">SPCX</option>
+                        <option value="MSFT">MSFT</option>
+                        <option value="GOOGL">GOOGL</option>
+                        <option value="TSM">TSM</option>
+                        <option value="AMD">AMD</option>
+                    </select>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-ticker="ALL">All</button>
+                        <button class="hfc-pill t-spy" data-ticker="SPY"><span class="hfc-dot spy"></span>SPY</button>
+                        <button class="hfc-pill t-tsla" data-ticker="TSLA"><span class="hfc-dot tsla"></span>TSLA</button>
+                        <button class="hfc-pill t-meta" data-ticker="META"><span class="hfc-dot meta"></span>META</button>
+                        <button class="hfc-pill t-aapl" data-ticker="AAPL"><span class="hfc-dot aapl"></span>AAPL</button>
+                        <button class="hfc-pill t-nvda" data-ticker="NVDA"><span class="hfc-dot nvda"></span>NVDA</button>
+                        <button class="hfc-pill t-amzn" data-ticker="AMZN"><span class="hfc-dot amzn"></span>AMZN</button>
+                        <button class="hfc-pill t-crm" data-ticker="CRM"><span class="hfc-dot crm"></span>CRM</button>
+                        <button class="hfc-pill t-spcx" data-ticker="SPCX"><span class="hfc-dot spcx"></span>SPCX</button>
+                        <button class="hfc-pill t-msft" data-ticker="MSFT"><span class="hfc-dot msft"></span>MSFT</button>
+                        <button class="hfc-pill t-googl" data-ticker="GOOGL"><span class="hfc-dot googl"></span>GOOGL</button>
+                        <button class="hfc-pill t-tsm" data-ticker="TSM"><span class="hfc-dot tsm"></span>TSM</button>
+                        <button class="hfc-pill t-amd" data-ticker="AMD"><span class="hfc-dot amd"></span>AMD</button>
+                    </div>
+                </div>
+
+                <div class="hfc-divider" id="hist-ticker-divider"></div>
+
+                <!-- Direction -->
+                <div class="hfc-group" id="hist-direction-group">
+                    <label class="hfc-group-label" for="hist-direction-select">Direction</label>
+                    <select class="hfc-select" id="hist-direction-select" aria-label="Direction filter">
+                        <option value="ALL">All directions</option>
+                        <option value="CALL">Calls</option>
+                        <option value="PUT">Puts</option>
+                    </select>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-dir="ALL">All</button>
+                        <button class="hfc-pill call" data-dir="CALL"><i class="fas fa-arrow-trend-up"></i> Calls</button>
+                        <button class="hfc-pill put"  data-dir="PUT"><i class="fas fa-arrow-trend-down"></i> Puts</button>
+                    </div>
+                </div>
+
+                <div class="hfc-divider"></div>
+
+                <!-- Status -->
+                <div class="hfc-group" id="hist-status-group">
+                    <label class="hfc-group-label" for="hist-status-select">Status</label>
+                    <select class="hfc-select" id="hist-status-select" aria-label="Status filter">
+                        <option value="ALL">All statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                    <div class="hfc-pills">
+                        <button class="hfc-pill active" data-status="ALL">All</button>
+                        <button class="hfc-pill" data-status="Open">Open</button>
+                        <button class="hfc-pill" data-status="Closed">Closed</button>
+                    </div>
+                </div>
+
+                <div class="hfc-divider"></div>
+
+                <!-- Date Range -->
+                <div class="hfc-group hfc-date-group">
+                    <label class="hfc-group-label" for="hist-date-preset">Date Range</label>
+                    <select class="hfc-select hfc-date-select" id="hist-date-preset" aria-label="Date range filter">
+                        <option value="ALL">All dates</option>
+                        <option value="TODAY">Today</option>
+                        <option value="WEEK">This week</option>
+                        <option value="MONTH">This month</option>
+                        <option value="CUSTOM">Custom range</option>
+                    </select>
+                    <div class="hfc-date-custom" id="hist-date-custom">
+                        <div class="hfc-date-row">
+                            <input type="date" class="hfc-date-input" id="hist-date-from" aria-label="Start date">
+                            <span class="hfc-date-arrow">→</span>
+                            <input type="date" class="hfc-date-input" id="hist-date-to" aria-label="End date">
+                        </div>
+                        <div class="hfc-presets">
+                            <button class="hfc-preset" data-preset="today">Today</button>
+                            <button class="hfc-preset" data-preset="week">This Week</button>
+                            <button class="hfc-preset" data-preset="month">This Month</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <!-- Table -->
+        <div class="hist-table-card">
+            <div class="hist-table-meta">
+                <div class="hist-table-meta-left">
+                    <h3 class="hist-table-title">Signal archive</h3>
+                    <span class="hist-count-badge" id="hist-row-count">—</span>
+                </div>
+                <div class="hist-table-actions">
+                    <button class="hist-filter-toggle" id="hist-filter-toggle" type="button" aria-controls="hist-filters" aria-expanded="false">
+                        <i class="fas fa-sliders"></i> Filter
+                        <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
+                    </button>
+                    <button class="hist-export-btn" id="hist-export-btn" title="Export loaded rows to CSV">
+                        <i class="fas fa-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="hist-table-scroll">
+                <table class="hist-table" id="hist-table">
+                    <thead>
+                        <tr>
+                            <th data-col="timestamp">Date <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="stock">Ticker <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="contractType">Direction <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="status">Outcome <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
+                            <th>P&amp;L</th>
+                            <th>Trend</th>
+                            <th style="text-align:right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hist-tbody">
+                        <tr><td colspan="9" class="hist-state">
+                            <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="hist-load-more" id="hist-load-more" style="display:none;">
+                <button class="hist-load-btn" id="hist-load-btn">
+                    <i class="fas fa-chevron-down"></i> Load More
+                </button>
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+
+    <!-- Signal Edit Modal (admin only) -->
+    <div id="se-backdrop" class="se-backdrop"></div>
+    <div id="se-panel" class="se-panel" role="dialog" aria-modal="true" aria-labelledby="se-title-text">
+        <div class="se-header">
+            <div class="se-title"><i class="fas fa-pen"></i> <span id="se-title-text">Edit Signal</span></div>
+            <button class="se-close" id="se-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <input type="hidden" id="se-signal-id">
+        <div class="se-grid">
+            <div class="se-field">
+                <label class="se-label" for="se-stock">Stock</label>
+                <select class="se-select" id="se-stock">
+                    <option>SPY</option><option>TSLA</option><option>META</option>
+                    <option>AAPL</option><option>NVDA</option><option>AMZN</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-contract-type">Contract Type</label>
+                <select class="se-select" id="se-contract-type">
+                    <option value="Call">Call</option>
+                    <option value="Put">Put</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-status">Status</label>
+                <select class="se-select" id="se-status">
+                    <option value="Open">Open</option>
+                    <option value="TP1">TP1</option>
+                    <option value="TP2">TP2</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+            <div class="se-field full">
+                <label class="se-label" for="se-signal-title">Signal Type</label>
+                <input class="se-input" type="text" id="se-signal-title" placeholder="e.g. Momentum Breakout">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-price">Entry Price ($)</label>
+                <input class="se-input" type="number" id="se-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-strike">Strike ($)</label>
+                <input class="se-input" type="number" id="se-strike" step="0.5" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-expiration">Expiration</label>
+                <input class="se-input" type="date" id="se-expiration">
+            </div>
+            <hr class="se-divider">
+            <span class="se-section-label">TP Levels</span>
+            <div class="se-field">
+                <label class="se-label" for="se-tp1-price">TP1 Price ($)</label>
+                <input class="se-input" type="number" id="se-tp1-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp1-at">TP1 Hit At</label>
+                <input class="se-input" type="datetime-local" id="se-tp1-at">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp2-price">TP2 Price ($)</label>
+                <input class="se-input" type="number" id="se-tp2-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-tp2-at">TP2 Hit At</label>
+                <input class="se-input" type="datetime-local" id="se-tp2-at">
+            </div>
+            <hr class="se-divider">
+            <span class="se-section-label">Close</span>
+            <div class="se-field">
+                <label class="se-label" for="se-exit-reason">Exit Reason</label>
+                <select class="se-select" id="se-exit-reason">
+                    <option value="">— None —</option>
+                    <option value="TP3 Final Target">TP3 Final Target</option>
+                    <option value="Initial Stop Hit">Initial Stop Hit</option>
+                    <option value="Next-Day Continuation Failed">Next-Day Continuation Failed</option>
+                    <option value="Thursday Force Close">Thursday Force Close</option>
+                    <option value="SPY end of day close">SPY end of day close</option>
+                    <option value="Trailing Stop Hit">Trailing Stop Hit</option>
+                </select>
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-exit-price">Exit Price ($)</label>
+                <input class="se-input" type="number" id="se-exit-price" step="0.01" min="0">
+            </div>
+            <div class="se-field">
+                <label class="se-label" for="se-closed-at">Closed At</label>
+                <input class="se-input" type="datetime-local" id="se-closed-at">
+            </div>
+            <div class="se-error" id="se-error"></div>
+        </div>
+        <div class="se-footer">
+            <button class="se-btn-cancel" id="se-cancel-btn">Cancel</button>
+            <button class="se-btn-save" id="se-save-btn"><i class="fas fa-check"></i> Save Changes</button>
+        </div>
+    </div>
+
+    <!-- Signal Performance popup -->
+    <div id="hsp-popup-backdrop" class="hsp-popup-backdrop"></div>
+    <div id="hsp-popup-panel" class="hsp-popup-panel">
+        <div class="hsp-popup-header">
+            <div class="hsp-popup-title">
+                <span id="hsp-popup-badge" class="hsp-ticker-badge"></span>
+                <span class="hsp-popup-subtitle">Signal Performance</span>
+            </div>
+            <button id="hsp-popup-close" class="hsp-popup-close" aria-label="Close">&times;</button>
+        </div>
+        <div id="hsp-popup-summary" class="hsp-popup-summary"></div>
+        <div id="hsp-popup-body" class="hsp-popup-body"></div>
+    </div>
+        </section>
 
         <!-- Trades Tab -->
         <div class="tab-panel" id="tab-trades">
             <div class="trades-tab-header">
                 <div class="filter-bar">
+                    <button id="desk-filter-toggle" type="button" class="desk-phone-only" aria-expanded="false" aria-controls="filterTradeType filterStatus filterStrategy">Filters</button>
                     <select id="filterTradeType" onchange="filterTrades()">
                         <option value="">All Types</option>
                         <option value="Stock">Stocks</option>
@@ -650,6 +1355,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=20261207-workspace"></script>
 </body>
 </html>

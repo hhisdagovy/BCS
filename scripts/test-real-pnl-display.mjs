@@ -34,7 +34,8 @@ const BACKEND_SIGNALS_DOTS = read('assets/js/backend-signals-dots.js');
 const BACKEND_SIGNALS_PNL = read('assets/js/backend-signals-pnl.js');
 const HISTORY_APP = read('assets/js/pages/signal-history-app.js');
 const DETAIL = read('assets/js/signal-detail.js');
-const HISTORY_HTML = read('signal-history.html');
+const HISTORY_HTML = read('trade-desk.html');
+const DESK_APP = read('assets/js/pages/trade-desk-journal.js');
 const DASHBOARD_HTML = read('dashboard.html');
 const DASHBOARD_CSS = read('assets/css/pages/dashboard.css');
 const LOADER = read('assets/js/lazy-widget-loader.js');
@@ -125,10 +126,10 @@ test('changed scripts carry a fresh bust', () => {
     assert.ok(LOADER.includes('backend-signals-pnl.js?v=20261203-merge-split'), 'pnl bust');
     assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
     assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261201-tsm-quote-stable-card'), 'loader bust in dashboard');
+    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261207-workspace'), 'loader bust in dashboard');
     assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261202-dot-level-prices'), 'dashboard CSS bust');
-    assert.ok(HISTORY_HTML.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
-    assert.ok(HISTORY_HTML.includes('signal-history-app.js?v=20261130-real-pnl'), 'history app bust');
+    assert.ok(DESK_APP.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
+    assert.ok(DESK_APP.includes('signal-history-app.js?v=20261207-workspace') && HISTORY_HTML.includes('trade-desk-journal.js?v=20261207-workspace'), 'history app bust');
 });
 
 /* ── Realized block layout: each label above its own number ── */

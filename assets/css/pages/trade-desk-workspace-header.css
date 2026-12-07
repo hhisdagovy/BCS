@@ -1,0 +1,54 @@
+/* A workspace masthead, not a marketing hero. */
+.jn-ledger .jn-shell { padding-top:103px; }
+.jn-ledger .jn-masthead {
+    display:flex; flex-wrap:nowrap; justify-content:space-between; align-items:center;
+    gap:8px 16px; min-height:42px; margin:0 0 5px;
+}
+.jn-ledger .jn-masthead h1 {
+    margin:0; color:var(--ledger-text); font-size:clamp(1.76rem,2.6vw,2.04rem);
+    line-height:1.13; font-weight:775; letter-spacing:-.037em;
+}
+.jn-ledger .jn-masthead h1 em {
+    padding:0; margin:0; font-style:normal; color:var(--ledger-chart);
+    background:none; -webkit-text-fill-color:currentColor;
+}
+.jn-ledger .jn-masthead .jn-add-btn {
+    flex:none; min-height:36px; width:auto; padding:0 13px; border-radius:6px;
+    color:#17130e; background:var(--ledger-chart); font-size:.78rem; font-weight:700; box-shadow:none;
+}
+.jn-ledger .jn-masthead .jn-add-btn:hover { background:#f0dec5; }
+.jn-ledger .desk-nav { margin-bottom:14px; }
+.jn-ledger .desk-nav .tab-btn { font-size:.82rem; }
+.desk-data-note { color:var(--ledger-muted); font-size:.68rem; font-weight:500; white-space:nowrap; }
+#desk-planner .desk-plan-tab-bar-row > .desk-data-note { order:1; }
+.desk-trades-data { align-self:center; margin-inline-end:3px; }
+.desk-analytics-data { margin:0 0 7px; }
+@media(max-width:760px) {
+    .jn-ledger .jn-shell { padding-top:72px; }
+    .jn-ledger .jn-masthead { min-height:44px; margin-bottom:1px; }
+    .jn-ledger .jn-masthead h1 { font-size:clamp(1.53rem,6.7vw,1.85rem); white-space:nowrap; }
+    .jn-ledger .jn-masthead .jn-add-btn { min-height:44px; padding:0 11px; }
+    .jn-ledger .desk-nav { margin-bottom:10px; }
+    .jn-ledger .desk-nav .tab-btn { font-size:clamp(.7rem,2.9vw,.82rem); }
+    #desk-planner .desk-plan-tab-bar-row > .desk-data-note { margin-top:2px; align-self:flex-end; }
+    #desk-planner .desk-plan-tab-bar-row { gap:1px; }
+}
+
+.jn-ledger .jn-masthead #desk-log-trade { padding:0; background:none; }
+.jn-ledger .jn-masthead #desk-log-trade span {
+    display:inline-flex; align-items:center; justify-content:center; min-height:30px;
+    padding:0 10px; border-radius:5px; background:var(--ledger-chart);
+}
+.jn-ledger .jn-masthead #desk-log-trade:hover span { background:#f0dec5; }
+.jn-ledger .jn-masthead #desk-log-trade:focus-visible { outline:2px solid var(--ledger-chart); outline-offset:2px; }
+@media(max-width:760px) {
+    .jn-ledger .jn-masthead #desk-log-trade span { min-height:28px; }
+    .jn-ledger .desk-journal-stats .jn-stat-balance { text-align:center; }
+    .jn-ledger .desk-journal-stats .jn-stat-balance .jn-stat-tile-label { justify-content:center; }
+}
+
+.jn-ledger .desk-nav [hidden],.jn-ledger .jn-masthead [hidden] { display:none !important; }
+.jn-ledger.desk-research-only .desk-journal-stats { display:none; }
+.desk-tool-heading h2 { margin:0 0 8px; font-size:clamp(1.28rem,3.1vw,1.72rem); }
+.desk-load-error { color:var(--ledger-muted); }
+.desk-activity-plan { margin-inline-start:6px; border:0; background:none; color:var(--ledger-chart); min-height:32px; cursor:pointer; }

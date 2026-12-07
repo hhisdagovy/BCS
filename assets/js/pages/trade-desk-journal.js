@@ -7,6 +7,7 @@
             evaluateMemberStateAccess,
             isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { initDeskPlanner, prefillDeskPlanFromSignal } from './trade-desk-planner.js';
+        import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs';
 
         // Trading Journal Application
         let trades = [];
@@ -315,7 +316,7 @@
 
                 // Switch to the Trades tab so it's visible when the modal closes
                 const tradesTabBtn = document.querySelector('[data-journal-tab=trades]');
-                if (tradesTabBtn) switchTab('trades', tradesTabBtn);
+                if (tradesTabBtn && !(pending.source === 'signal' && document.body.dataset.deskView === 'history')) switchTab('trades', tradesTabBtn);
             } catch (err) {
                 console.error('Error prefilling from planner:', err);
                 return false;
@@ -770,7 +771,21 @@
         };
 
         // Filter trades
+        const mobileFilters = document.getElementById('desk-filter-toggle');
+        const filterFields = ['filterTradeType','filterStatus','filterStrategy'];
+        const syncMobileFiltersLabel = () => {
+            if (!mobileFilters) return;
+            const count = filterFields.filter(id => document.getElementById(id).value).length;
+            mobileFilters.textContent = count ? `Filters (${count})` : 'Filters';
+        };
+        mobileFilters?.addEventListener('click', () => {
+            const open = mobileFilters.getAttribute('aria-expanded') !== 'true';
+            mobileFilters.setAttribute('aria-expanded',String(open));
+            mobileFilters.closest('.filter-bar').classList.toggle('desk-filters-open', open);
+        });
+
         window.filterTrades = function() {
+            syncMobileFiltersLabel();
             const tradeType = document.getElementById('filterTradeType').value;
             const ticker = document.getElementById('filterTicker').value;
             const status = document.getElementById('filterStatus').value;
@@ -834,6 +849,7 @@
                             <div class="trade-ticker-name">${deskText(trade.ticker)}</div>
                             <div class="trade-datetimes">
                                 <div class="trade-date">Open: ${openTimeStr}</div>
+                                <div class="trade-date desk-phone-only">${trade.date && Number.isFinite(Date.parse(trade.date)) ? journalDate.format(new Date(trade.date)) : "—"}</div>
                                 ${trade.status === 'Closed' ? `<div class="trade-date trade-date-closed">Closed: ${formatTradeDateTime(trade.closedDate)}</div>` : ''}
                             </div>
                         </div>
@@ -1069,7 +1085,12 @@
             renderDeskPositions();
             window.dispatchEvent(new Event('trade-desk-trades-changed'));
             const closedTrades = trades.filter(t => t.status === 'Closed' && t.exitPrice);
-            const totalPnL = closedTrades.reduce((sum, t) => sum + t.pnl, 0);
+            const totalPnL = trades.reduce((sum, t) => {
+                if (t.status === 'Closed' && t.exitPrice) return sum + (Number(t.pnl) || 0);
+                const entry = Number(t.entryPrice);
+                const exits = normalizeExitRows(t);
+                return sum + (entry > 0 && exits.length ? calculateTradePnl(t.tradeType, t.direction, entry, exits) : 0);
+            }, 0);
             const winningTrades = closedTrades.filter(t => t.pnl > 0);
             const winRate = closedTrades.length > 0 ? (winningTrades.length / closedTrades.length * 100) : 0;
             const bestTrade = closedTrades.length > 0 ? Math.max(...closedTrades.map(t => t.pnl)) : 0;
@@ -1148,6 +1169,58 @@
         }
 
         // Trading Activity Heatmap
+        const calendarDialog = document.getElementById('desk-calendar-dialog');
+        let calendarOpener, calendarBackdropDown = false;
+        function isCalendarBackdrop(e) {
+            if (e.target !== calendarDialog) return false;
+            const {left,right,top,bottom} = calendarDialog.getBoundingClientRect();
+            return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+        }
+        calendarDialog?.addEventListener('pointerdown', e => { calendarBackdropDown = isCalendarBackdrop(e); });
+        calendarDialog?.addEventListener('click', e => {
+            if (calendarBackdropDown && isCalendarBackdrop(e)) calendarDialog.close();
+            calendarBackdropDown = false;
+        });
+        document.getElementById('desk-calendar-close')?.addEventListener('click', () => calendarDialog.close());
+        calendarDialog?.addEventListener('close', () => {
+            calendarBackdropDown = false;
+            const active = document.activeElement;
+            if ((active === document.body || calendarDialog.contains(active)) && calendarOpener?.isConnected) calendarOpener.focus();
+        });
+        const calendarDate = key => new Date(key + 'T12:00:00Z');
+        const calendarDay = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', weekday:'short', month:'short', day:'numeric'});
+        const calendarShort = new Intl.DateTimeFormat('en-US', {timeZone:'UTC', month:'short', day:'numeric'});
+        const countLabel = count => count + (count === 1 ? ' trade' : ' trades');
+
+        function openCalendarTrades(title, days, tradesByDate, opener) {
+            if (!calendarDialog) return;
+            calendarOpener = opener;
+            document.getElementById('hm-tooltip')?.classList.remove('visible');
+            document.getElementById('desk-calendar-detail-title').textContent = title;
+            const list = document.getElementById('desk-calendar-trades');
+            const rows = days.flatMap(day => (tradesByDate[day] || []).map(trade => {
+                const button = document.createElement('button');
+                const ticker = document.createElement('strong');
+                const meta = document.createElement('span');
+                const arrow = document.createElement('span');
+                button.type = 'button';
+                ticker.textContent = trade.ticker;
+                meta.textContent = [days.length > 1 ? calendarShort.format(calendarDate(day)) : '', trade.tradeType, trade.status].filter(Boolean).join(' · ');
+                arrow.textContent = '›';
+                arrow.setAttribute('aria-hidden','true');
+                button.append(ticker,meta,arrow);
+                button.addEventListener('click', () => {
+                    calendarDialog.close();
+                    openJournalTrades(trade.id);
+                });
+                return button;
+            }));
+            list.replaceChildren(...rows);
+            list.scrollTop = 0;
+            document.getElementById('desk-calendar-detail-count').textContent = countLabel(rows.length);
+            calendarDialog.showModal();
+        }
+
         function renderHeatmap() {
             const body   = document.getElementById('jn-heatmap-body');
             const yrBadge = document.getElementById('hm-year-badge');
@@ -1172,7 +1245,7 @@
                 const raw = t.date || t.closedDate || t.entryDate;
                 if (!raw) return;
                 const d = new Date(raw);
-                if (isNaN(d)) return;
+                if (isNaN(d) || d.getUTCFullYear() !== year) return;
                 const key = d.toISOString().slice(0, 10);
                 counts[key] = (counts[key] || 0) + 1;
                 if (!tradesByDate[key]) tradesByDate[key] = [];
@@ -1189,12 +1262,14 @@
             }
 
             // SVG GitHub-style grid — matches signal-history sizing
-            const CELL = 13, GAP = 3, STEP = CELL + GAP;
-            const jan1  = new Date(year, 0, 1);
-            const startDow = jan1.getDay(); // 0=Sun
-            const cols  = Math.ceil((365 + startDow) / 7);
+            const CELL = 13, GAP = 3, STEP = CELL + GAP, TOP = 18;
+            const jan1 = Date.UTC(year, 0, 1);
+            const startDow = new Date(jan1).getUTCDay();
+            const daysInYear = (Date.UTC(year + 1, 0, 1) - jan1) / 86400000;
+            const cols = Math.ceil((daysInYear + startDow) / 7);
+            const activeCells = [];
             const W     = cols * STEP + 28; // +28 for day-label left margin
-            const H     = 7 * STEP + 28;   // +28 for month labels top margin
+            const H     = 7 * STEP + TOP - GAP;
 
             const COLORS = ['#20232a', '#665941', '#9f8760', '#cbb491', '#ead9bd'];
             const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1210,10 +1285,10 @@
             [1,3,5].forEach(function(d) {
                 const t = document.createElementNS(NS, 'text');
                 t.setAttribute('x', 0);
-                t.setAttribute('y', 24 + d * STEP + Math.floor(CELL / 2));
+                t.setAttribute('y', TOP + d * STEP + Math.floor(CELL / 2));
                 t.setAttribute('dominant-baseline', 'central');
                 t.setAttribute('font-size', '9');
-                t.setAttribute('fill', 'rgba(255,255,255,0.3)');
+                t.setAttribute('fill', '#a0a0a0');
                 t.setAttribute('font-family', 'monospace');
                 t.textContent = DAYS[d];
                 svg.appendChild(t);
@@ -1224,9 +1299,8 @@
             for (let col = 0; col < cols; col++) {
                 for (let dow = 0; dow < 7; dow++) {
                     const dayOffset = col * 7 + dow - startDow;
-                    if (dayOffset < 0 || dayOffset >= 365) continue;
-                    const date = new Date(year, 0, 1 + dayOffset);
-                    if (date.getFullYear() !== year) continue;
+                    if (dayOffset < 0 || dayOffset >= daysInYear) continue;
+                    const date = new Date(jan1 + dayOffset * 86400000);
 
                     const key  = date.toISOString().slice(0, 10);
                     const cnt  = counts[key] || 0;
@@ -1234,7 +1308,7 @@
 
                     const rect = document.createElementNS(NS, 'rect');
                     rect.setAttribute('x',      28 + col * STEP);
-                    rect.setAttribute('y',      24 + dow * STEP);
+                    rect.setAttribute('y',      TOP + dow * STEP);
                     rect.setAttribute('width',  CELL);
                     rect.setAttribute('height', CELL);
                     rect.setAttribute('rx',     3);
@@ -1245,49 +1319,48 @@
                     rect.style.cursor = cnt > 0 ? 'pointer' : 'default';
 
                     if (cnt > 0) {
-                        rect.addEventListener('mouseover', function(e) {
-                            const dayTrades = tradesByDate[key] || [];
-                            const netPnl = dayTrades.reduce((s, t) => s + (t.pnl || 0), 0);
-                            const fmt = new Date(key + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-                            const tradeRows = dayTrades.map(function(t) {
-                                const pnlColor = t.pnl > 0 ? '#4ade80' : t.pnl < 0 ? '#ef4444' : '#9ca3af';
-                                const pnlStr = (t.pnl >= 0 ? '+' : '') + '$' + (t.pnl || 0).toFixed(0);
-                                const dir = (t.direction || '').toUpperCase().slice(0, 1);
-                                return '<div class="hm-tt-row"><span class="hm-tt-ticker">' + t.ticker + '</span>'
-                                    + '<span class="hm-tt-dir">' + dir + '</span>'
-                                    + '<span class="hm-tt-pnl" style="color:' + pnlColor + '">' + pnlStr + '</span></div>';
-                            }).join('');
-                            const netColor = netPnl >= 0 ? '#4ade80' : '#ef4444';
-                            hmTip.innerHTML = '<div class="hm-tt-header"><span class="hm-tt-date">' + fmt + '</span>'
-                                + '<span class="hm-tt-count">' + cnt + ' trade' + (cnt > 1 ? 's' : '') + '</span></div>'
-                                + tradeRows
-                                + '<div class="hm-tt-net">Net P&L: <span style="color:' + netColor + ';font-weight:700">'
-                                + (netPnl >= 0 ? '+' : '') + '$' + netPnl.toFixed(0) + '</span></div>';
-
-                            const vw = window.innerWidth, vh = window.innerHeight;
-                            let x = e.pageX + 14, y = e.pageY - 10;
-                            const tw = 220, th = 40 + dayTrades.length * 26;
-                            if (x + tw > vw - 10) x = e.pageX - tw - 14;
-                            if (y + th > vh - 10) y = e.pageY - th - 10;
-                            hmTip.style.left = x + 'px';
-                            hmTip.style.top  = y + 'px';
+                        const label = calendarDay.format(date);
+                        activeCells.push(rect);
+                        rect.setAttribute('role','button');
+                        rect.setAttribute('tabindex','-1');
+                        rect.setAttribute('aria-label',label + ', ' + countLabel(cnt));
+                        const open = () => openCalendarTrades(label, [key], tradesByDate, rect);
+                        rect.addEventListener('click',open);
+                        rect.addEventListener('focus',() => {
+                            activeCells.forEach(cell => cell.setAttribute('tabindex',cell === rect ? '0' : '-1'));
+                            rect.scrollIntoView({block:'nearest',inline:'nearest'});
+                        });
+                        rect.addEventListener('keydown', e => {
+                            const i = activeCells.indexOf(rect);
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); return; }
+                            const next = {ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:activeCells.length-1}[e.key];
+                            if (next !== undefined) {
+                                e.preventDefault();
+                                activeCells[Math.min(activeCells.length-1,Math.max(0,next))]?.focus();
+                            }
+                        });
+                        rect.addEventListener('mouseover', e => {
+                            const header = document.createElement('div');
+                            header.className = 'hm-tt-header';
+                            header.textContent = label + ' · ' + countLabel(cnt);
+                            hmTip.replaceChildren(header);
+                            hmTip.style.left = Math.max(8,Math.min(e.clientX+9,window.innerWidth-200)) + 'px';
+                            hmTip.style.top = Math.max(8,e.clientY-46) + 'px';
                             hmTip.classList.add('visible');
                         });
-                        rect.addEventListener('mouseleave', function() {
-                            hmTip.classList.remove('visible');
-                        });
+                        rect.addEventListener('mouseleave',() => hmTip.classList.remove('visible'));
                     }
                     svg.appendChild(rect);
 
                     // Month label at first cell of each month
-                    const mo = date.getMonth();
+                    const mo = date.getUTCMonth();
                     if (dow === 0 && mo !== lastMonth) {
                         lastMonth = mo;
                         const ml = document.createElementNS(NS, 'text');
                         ml.setAttribute('x',         28 + col * STEP);
-                        ml.setAttribute('y',         14);
+                        ml.setAttribute('y',         10);
                         ml.setAttribute('font-size', '9.5');
-                        ml.setAttribute('fill',      'rgba(255,255,255,0.4)');
+                        ml.setAttribute('fill',      '#a0a0a0');
                         ml.setAttribute('font-family', 'sans-serif');
                         ml.textContent = MONTHS[mo];
                         svg.appendChild(ml);
@@ -1295,26 +1368,33 @@
                 }
             }
 
-            // Footer stats
+            activeCells.at(-1)?.setAttribute('tabindex','0');
             const tradingDays = Object.keys(counts).length;
             const maxDay = Object.entries(counts).sort((a,b) => b[1]-a[1])[0];
-            const weekMap = {};
-            Object.entries(counts).forEach(function([k,v]) {
-                const d = new Date(k);
-                const wy = d.getFullYear();
-                const jan = new Date(wy, 0, 1);
-                const wk  = Math.ceil(((d - jan) / 86400000 + jan.getDay() + 1) / 7);
-                const wkey = wy + '-W' + wk;
-                weekMap[wkey] = (weekMap[wkey] || 0) + v;
-            });
-            const busiestWk = Object.entries(weekMap).sort((a,b) => b[1]-a[1])[0];
+            const weeks = new Map();
+            for (const [key,count] of Object.entries(counts).sort((a,b) => a[0].localeCompare(b[0]))) {
+                const offset = (Date.parse(key) - jan1) / 86400000;
+                const week = Math.floor((offset + startDow) / 7);
+                if (!weeks.has(week)) weeks.set(week,{count:0,days:[]});
+                const group = weeks.get(week);
+                group.count += count;
+                group.days.push(key);
+            }
+            const busiestWeek = [...weeks.entries()].sort((a,b) => b[1].count-a[1].count)[0];
 
             const wrap = document.createElement('div');
+            wrap.className = 'desk-calendar-layout';
+            const graphic = document.createElement('div');
+            graphic.className = 'desk-calendar-graphic';
+            wrap.appendChild(graphic);
 
             const scrollDiv = document.createElement('div');
             scrollDiv.className = 'heatmap-scroll';
+            scrollDiv.tabIndex = 0;
+            scrollDiv.setAttribute('role','region');
+            scrollDiv.setAttribute('aria-label','Trading activity by date. Select a highlighted day to see its trades.');
             scrollDiv.appendChild(svg);
-            wrap.appendChild(scrollDiv);
+            graphic.appendChild(scrollDiv);
 
             // Legend
             const leg = document.createElement('div');
@@ -1325,14 +1405,39 @@
                     return '<div class="hm-legend-cell" style="background:' + c + '"></div>';
                 }).join('')
                 + '</div> More';
-            wrap.appendChild(leg);
+            graphic.appendChild(leg);
 
             // Footer
             const footer = document.createElement('div');
             footer.className = 'heatmap-footer';
-            footer.innerHTML = '<div class="hm-stat"><div class="hm-stat-label">Trading Days</div><div class="hm-stat-value hm-highlight">' + tradingDays + '</div></div>'
-                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Day</div><div class="hm-stat-value">' + (maxDay ? maxDay[1] + (maxDay[1] === 1 ? ' trade' : ' trades') : '—') + '</div></div>'
-                + '<div class="hm-stat"><div class="hm-stat-label">Busiest Week</div><div class="hm-stat-value">' + (busiestWk ? busiestWk[1] + (busiestWk[1] === 1 ? ' trade' : ' trades') : '—') + '</div></div>';
+            function metric(label, value, action) {
+                const node = document.createElement(action ? 'button' : 'div');
+                node.className = 'hm-stat';
+                const heading = document.createElement('span');
+                heading.className = 'hm-stat-label';
+                heading.textContent = label;
+                const total = document.createElement('span');
+                total.className = 'hm-stat-value' + (action ? '' : ' hm-highlight');
+                total.textContent = value;
+                node.append(heading,total);
+                if (action) {
+                    node.type = 'button';
+                    node.setAttribute('aria-haspopup','dialog');
+                    const arrow = document.createElement('span');
+                    arrow.textContent = ' ›';
+                    arrow.setAttribute('aria-hidden','true');
+                    total.append(arrow);
+                    node.addEventListener('click',() => action(node));
+                }
+                return node;
+            }
+            const [weekIndex, week] = busiestWeek;
+            const weekStart = new Date(jan1 + (weekIndex * 7 - startDow) * 86400000);
+            footer.append(
+                metric('Trading Days',tradingDays),
+                metric('Busiest Day',countLabel(maxDay[1]),node => openCalendarTrades(calendarDay.format(calendarDate(maxDay[0])),[maxDay[0]],tradesByDate,node)),
+                metric('Busiest Week',countLabel(week.count),node => openCalendarTrades('Week of ' + calendarShort.format(weekStart),week.days,tradesByDate,node))
+            );
             wrap.appendChild(footer);
 
             const previousScroll = body.querySelector('.heatmap-scroll')?.scrollLeft;
@@ -2040,22 +2145,115 @@
             if (e.target === this) closeTradeModal();
         });
 
+        let workspaceAccess = null;
+        const workspaces = new Map();
+        const loadScript = src => new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+        });
+        async function mountWorkspace(view) {
+            if (view === 'activity') {
+                const app = await import('./dark-pool-app.js?v=20261207-workspace');
+                const params = new URLSearchParams(location.search);
+                const etf = params.get('fromSector'), ticker = params.get('activity');
+                const back = document.getElementById('desk-sector-summary-link');
+                if (etf && ticker) {
+                    back.href = '/trade-desk.html?' + new URLSearchParams({researchSector:etf,researchTicker:ticker}) + '#sectors';
+                    back.hidden = false;
+                }
+                await app.initDarkPool({ onPlan: workspaceAccess.journal ? window.openDeskResearchPlan : null });
+            } else if (view === 'sectors') {
+                const app = await import('./sector-flow-app.js?v=20261207-workspace');
+                if (await app.initSectorFlow()) {
+                    const research = await import('./trade-desk-sector-research.js');
+                    await research.mountSectorResearch({ canPlan: workspaceAccess.journal });
+                }
+            } else if (view === 'history') {
+                await loadScript('/assets/js/tv-chart.js');
+                await loadScript('/assets/js/signal-replay.js');
+                await loadScript('/assets/js/signal-play-chart.js?v=20261002-play-levels');
+                await loadScript('/assets/js/signal-detail.js?v=20261130-spark-current');
+                const app = await import('./signal-history-app.js?v=20261207-workspace');
+                await app.initSignalHistory();
+            }
+        }
+        function startWorkspace(view) {
+            if (!['activity','sectors','history'].includes(view) || workspaces.has(view)) return;
+            const task = mountWorkspace(view).catch(error => {
+                workspaces.delete(view);
+                console.error('Trade Desk could not load ' + view, error);
+                const panel = document.getElementById('tab-' + view);
+                if (panel && !panel.querySelector('.desk-load-error')) {
+                    const errorText = document.createElement('p');
+                    errorText.className = 'desk-load-error';
+                    errorText.setAttribute('role', 'status');
+                    errorText.textContent = 'This tab could not load. Reopen the tab or refresh to try again.';
+                    panel.prepend(errorText);
+                }
+            });
+            workspaces.set(view, task);
+        }
+        let privateDeskReady;
+        async function ensurePrivateDesk() {
+            if (!workspaceAccess?.journal) return false;
+            if (!privateDeskReady) privateDeskReady = (async () => {
+                if (!workspaceAccess.demo && await deskInMaintenance(workspaceAccess.staff)) return false;
+                currentUserId = workspaceAccess.user.id;
+                if (!workspaceAccess.demo) await loadTrades();
+                await initDeskPlanner(workspaceAccess.user);
+                return true;
+            })().catch(error => {
+                privateDeskReady = null;
+                throw error;
+            });
+            return privateDeskReady;
+        }
+        window.openDeskTradeFromSignal = async pending => {
+            if (await ensurePrivateDesk()) return prefillFromPlanner(pending);
+        };
+        window.openDeskResearchPlan = async (ticker, notes = '') => {
+            if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker) || !await ensurePrivateDesk()) return;
+            window.switchTab('plan', document.querySelector('[data-journal-tab=plan]'));
+            window.resetPlanForm();
+            const picker = document.getElementById('planTicker');
+            if (![...picker.options].some(o => o.value === ticker)) {
+                picker.add(new Option(ticker, ticker));
+            }
+            picker.value = ticker;
+            document.getElementById('planNotes').value = notes;
+            document.getElementById('deskPlanModalTitle').textContent = 'New Trade Plan';
+            window.togglePlanTradeType();
+            window.openPlanModal();
+        };
+
         // Tab switching
         window.switchTab = function(tabName, btnEl) {
+            if (!workspaceAccess?.views.includes(tabName)) return;
             const isPlan = tabName === 'plan';
             const planner = document.getElementById('desk-planner');
             const panel = isPlan ? planner : document.getElementById('tab-' + tabName);
             document.body.dataset.deskView = tabName;
             planner.hidden = !isPlan;
             document.getElementById('desk-new-plan').hidden = !isPlan;
-            document.querySelector('.jn-masthead .jn-add-btn:not(#desk-new-plan)').hidden = isPlan;
+            document.getElementById('desk-log-trade').hidden = !['overview','trades'].includes(tabName);
             if (!panel) return;
             const changed = isPlan || !panel.classList.contains('active');
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
             panel.classList.add('active');
             const bar = document.querySelector('.tab-bar');
-            if (bar) bar.style.setProperty('--ledger-tab-index', Math.max(0, ['overview','plan','trades','analytics'].indexOf(tabName)));
+            if (bar) {
+                const tabs = [...bar.querySelectorAll('[data-journal-tab]:not([hidden])')];
+                bar.style.setProperty('--ledger-tab-index', Math.max(0,tabs.findIndex(tab => tab.dataset.journalTab === tabName)));
+            }
+            if (location.hash !== '#' + tabName) history.replaceState(null, '', location.pathname + location.search + '#' + tabName);
+            startWorkspace(tabName);
+            if (['overview','plan','trades','analytics'].includes(tabName)) {
+                void ensurePrivateDesk().catch(error => console.error('Journal data unavailable',error));
+            }
             if (changed) animateJournal(panel, 'journal-tab', [
                 { opacity: 0.33, transform: 'translateY(8px)' },
                 { opacity: 1, transform: 'translateY(0)' }
@@ -2087,13 +2285,22 @@
             return await checkPageMaintenance('trading-journal', '/maintenance.html', staff) ||
                    await checkPageMaintenance('trade-planner', '/maintenance.html', staff);
         }
-        async function enableDesk(user, demo = false) {
-            currentUserId = user.id;
-            if (!demo) await loadTrades();
-            await initDeskPlanner(user);
-            if (location.hash === '#plan') window.switchTab('plan', document.querySelector('[data-journal-tab=plan]'));
+        async function enableDesk(user, { demo = false, journal = true, staff = false } = {}) {
+            const access = deskViewAccess(journal);
+            const requested = location.hash.slice(1);
+            const selected = initialDeskView(requested, access);
+            if (!selected) { location.href = '/upgrade.html'; return; }
+            workspaceAccess = { ...access, staff, demo, user };
+            if (['overview','plan','trades','analytics'].includes(selected) && !await ensurePrivateDesk()) return;
+            const bar = document.querySelector('.desk-nav .tab-bar');
+            const tabs = [...bar.querySelectorAll('[data-journal-tab]')];
+            for (const button of tabs) button.hidden = !access.views.includes(button.dataset.journalTab);
+            bar.style.setProperty('--desk-tabs', tabs.filter(button => !button.hidden).length);
+            document.body.classList.toggle('desk-research-only', !journal);
+            window.switchTab(selected, tabs.find(button => button.dataset.journalTab === selected));
             updateAuthButton();
             document.documentElement.classList.remove('bcs-auth-pending');
+            if (!journal || !['overview','plan','trades'].includes(selected)) return;
             if (prefillDeskPlanFromSignal()) return;
             try {
                 const raw = localStorage.getItem('bcs_pending_journal_trade');
@@ -2135,13 +2342,13 @@
                     updateStats();
                     requestChartRender(); renderHeatmap();
                     window.BCS_DEMO.injectBanner();
-                    await enableDesk(user, true);
+                    await enableDesk(user, { demo:true });
                     return;
                 }
 
                 if (staff) {
-                    if (await deskInMaintenance(true)) return;
-                    await enableDesk(user);
+                    if (!['activity','sectors','history'].includes(location.hash.slice(1)) && await deskInMaintenance(true)) return;
+                    await enableDesk(user, { staff:true });
                     return;
                 }
 
@@ -2151,7 +2358,7 @@
                     planType: 'bundle'
                 });
 
-                if (accessResult.status === 'setup_incomplete') {
+                if (['setup_incomplete','pending_channel_selection'].includes(accessResult.status)) {
                     window.location.href = '/welcome-setup.html';
                     return;
                 }
@@ -2161,7 +2368,9 @@
                     return;
                 }
                 if (accessResult.status === 'plan_mismatch') {
-                    window.location.href = '/upgrade.html';
+                    const researchAccess = evaluateMemberStateAccess(state, { requireSetup:true });
+                    if (researchAccess.status !== 'ok') { window.location.href='/upgrade.html'; return; }
+                    await enableDesk(user, { journal:false });
                     return;
                 }
 
@@ -2170,7 +2379,7 @@
                     return;
                 }
 
-                if (await deskInMaintenance(false)) return;
+                if (!['activity','sectors','history'].includes(location.hash.slice(1)) && await deskInMaintenance(false)) return;
                 if (accessResult.status !== 'ok') {
                     await redirectToAccountIssue('/login.html');
                     return;

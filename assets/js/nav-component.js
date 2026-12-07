@@ -100,7 +100,6 @@ function getNavManifest() {
             { label: 'Contact', href: 'contact' }
         ],
         memberLinks: [
-            { label: 'HISTORY', href: 'signal-history', hideWhenPlan: 'single' },
             { label: 'BRIEFINGS', href: 'briefings' }
         ],
         toolsLinks: [
@@ -187,14 +186,6 @@ function internalNav(base, opts) {
         return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
     }).join('');
 
-    var toolsLinks = manifest.toolsLinks || [];
-    var toolsDesktopItems = toolsLinks.map(function (link) {
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-    var toolsMobileItems = toolsLinks.map(function (link) {
-        return '<li role="none"><a href="' + base + link.href + '" class="magnetic-dropdown__link sub-panel-link" role="menuitem">' + link.label + '</a></li>';
-    }).join('');
-
     return wrapNavShell(
         '<div class="nav-container">' +
             '<div class="logo">' + buildBrandLockup(base + 'dashboard', base) + '</div>' +
@@ -203,18 +194,10 @@ function internalNav(base, opts) {
             '</button>' +
             '<ul class="nav-links">' +
                 memberLinks +
-                '<li class="nav-about-item magnetic-dropdown">' +
-                    '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">TOOLS <span class="stocks-caret">&#9660;</span></a>' +
-                    '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' + toolsDesktopItems + '</ul>' +
-                '</li>' +
-                '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">TOOLS <span>&#8250;</span></button></li>' +
+                '<li><a href="' + base + 'trade-desk.html">TRADE DESK</a></li>' +
                 '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
             '</ul>' +
             buildMemberMenu(base, opts) +
-            '<div class="nav-sub-panel nav-about-sub-panel">' +
-                '<button class="sub-panel-back sub-panel-about-back">&#8592; Back</button>' +
-                '<ul class="sub-panel-list">' + toolsMobileItems + '</ul>' +
-            '</div>' +
         '</div>'
     );
 }

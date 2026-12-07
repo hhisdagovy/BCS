@@ -276,10 +276,10 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!jsSrc.includes('getMode'), 'getMode still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('readLiveCalls'), 'Live reader still in dashboard-overview.js');
     assert.ok(htmlSrc.includes('Dashboard Overview'), 'Dashboard Overview title missing');
-    assert.ok(htmlSrc.includes('id="ov-read"'), 'market-read line missing from the panel');
+    assert.ok(htmlSrc.includes('id="dashboard-market-title"'), 'market-read line missing from the panel');
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
-    assert.ok(htmlSrc.includes('assets/js/pages/dashboard-overview.js?v=20261128-brief-layout'), 'overview script tag missing or not re-busted');
+    assert.ok(htmlSrc.includes('/assets/js/pages/dashboard-market-read.mjs'), 'overview script tag missing or not re-busted');
     assert.ok(htmlSrc.includes('dashboard.css?v=20261202-dot-level-prices'), 'dashboard CSS version not bumped for the channel blur styles');
 });
 
@@ -321,7 +321,7 @@ test('signals header is hidden on phones, desktop keeps it', () => {
 });
 
 test('market-read line sits above the chart', () => {
-    var readAt = htmlSrc.indexOf('id="ov-read"');
+    var readAt = htmlSrc.indexOf('id="dashboard-market-title"');
     var chartAt = htmlSrc.indexOf('id="tv-spy-chart"');
     assert.ok(readAt !== -1 && chartAt !== -1, 'read line or chart mount missing');
     assert.ok(readAt < chartAt, 'market-read line is not above the chart');

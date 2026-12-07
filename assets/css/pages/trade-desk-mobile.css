@@ -1,0 +1,233 @@
+/* The phone layout is a separate composition. Keep desktop widths and density unchanged. */
+.desk-phone-only { display:none; }
+@media (max-width:760px) {
+    body.jn-ledger { --desk-mobile-surface:#10151d; --desk-mobile-line:#38352f; }
+    .jn-ledger .jn-shell { padding:82px max(14px,env(safe-area-inset-left)) 34px max(14px,env(safe-area-inset-right)); }
+    .jn-ledger .jn-masthead { gap:8px; margin-bottom:12px; flex-wrap:nowrap; }
+    .jn-ledger .jn-masthead h1 { font-size:clamp(1.95rem,8.1vw,2.65rem); white-space:nowrap; }
+    .jn-ledger .jn-add-btn { padding-inline:11px; font-size:.81rem; flex:none; }
+
+    .jn-ledger .desk-nav {
+        position:sticky; top:67px; z-index:20; display:block; margin:0 0 12px; padding:5px 0;
+        background:var(--ledger-ink); border:0;
+    }
+    .jn-ledger .desk-nav .tab-bar {
+        width:100%; border:1px solid var(--desk-mobile-line); border-radius:10px; background:var(--desk-mobile-surface); padding:3px;
+    }
+    .jn-ledger .desk-nav .tab-bar::after { display:none; }
+    .jn-ledger .desk-nav .tab-btn { border-radius:7px; padding:0 2px; font-size:.8rem; font-weight:650; }
+    .jn-ledger .desk-nav .tab-btn.active { background:#312b21; color:#f1e1cb; }
+    .jn-ledger .desk-nav .jn-sample-label { display:block; text-align:right; margin-top:3px; }
+    .jn-ledger :is(.trade-row,.plan-row,.desk-positions,.jn-recent-row) { scroll-margin-block:130px 20px; }
+
+    .jn-ledger:not([data-desk-view=overview]):is([data-desk-view=trades],[data-desk-view=analytics]) .desk-journal-stats { display:none; }
+    .jn-ledger .desk-journal-stats {
+        grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; padding:0; margin:0 0 12px;
+        background:var(--desk-mobile-surface); border:1px solid var(--desk-mobile-line); border-radius:12px; overflow:hidden;
+    }
+    .jn-ledger .desk-journal-stats .jn-stat-tile { padding:9px 7px; border-right:1px solid var(--desk-mobile-line); }
+    .jn-ledger .desk-journal-stats .jn-stat-tile:last-child { border-right:0; }
+    .jn-ledger .desk-journal-stats .jn-stat-balance { padding:12px 13px; border-bottom:1px solid var(--desk-mobile-line); border-right:0; }
+    .jn-ledger .desk-journal-stats .jn-stat-tile-label { font-size:.69rem; }
+    .jn-ledger .desk-journal-stats .jn-stat-tile-value { font-size:clamp(.84rem,3.3vw,1.18rem); }
+    .jn-ledger .desk-journal-stats .hero-pnl-number { font-size:clamp(1.7rem,7.6vw,2.25rem); }
+    .jn-ledger #tab-overview.active { display:flex; flex-direction:column; }
+    .jn-ledger .desk-positions { order:-1; margin:0 0 12px; padding:10px 12px 4px; }
+    .jn-ledger .desk-positions .jn-recent-head { margin-bottom:5px; }
+    .desk-position-line { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"ticker action" "size action" "risk risk"; gap:0 7px; padding:7px 0; }
+    .desk-position-ticker { grid-area:ticker; font-size:.91rem; }
+    .desk-position-size { grid-area:size; font-size:.75rem; }
+    .desk-position-risk { grid-area:risk; color:var(--ledger-muted); font-size:.7rem; margin-top:2px; }
+    .desk-position-line button { grid-area:action; min-height:44px; min-width:90px; padding:0 8px; border:1px solid #5d513f; border-radius:7px; background:#211e19; }
+    .jn-ledger .jn-overview-board { gap:12px; margin-bottom:0; }
+    .jn-ledger .jn-equity-card,.jn-ledger .jn-recent { padding-inline:12px; }
+    .jn-ledger .jn-equity-card { margin-bottom:0; }
+    .jn-ledger .equity-period-bar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; }
+    .jn-ledger .equity-period-btn { min-width:0; min-height:40px; padding-inline:1px; font-size:.7rem; }
+    .jn-ledger .jn-equity-plot { height:clamp(172px,46vw,232px); }
+    .jn-ledger .jn-heatmap-card { margin-top:12px; padding:12px; }
+    .jn-ledger .heatmap-scroll { scrollbar-width:thin; scrollbar-color:#76654c #13171f; }
+    .jn-ledger .heatmap-footer { flex-wrap:wrap; gap:8px 12px; }
+
+    #desk-planner .tp-stat-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; padding:0; margin-bottom:10px; border:1px solid var(--desk-mobile-line); background:var(--desk-mobile-surface); border-radius:10px; }
+    #desk-planner .tp-stat-tile { padding:8px 6px; border-right:1px solid var(--desk-mobile-line); }
+    #desk-planner .tp-stat-tile:last-child { border:0; }
+    #desk-planner .tp-stat-tile-label { font-size:.69rem; }
+    #desk-planner .tp-stat-tile-value { font-size:1.08rem; overflow-wrap:anywhere; }
+    #desk-planner .desk-plan-tab-bar-row { margin-bottom:10px; }
+    #desk-planner .desk-plan-tab-bar { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #desk-planner .desk-plan-tab-btn { min-height:44px; padding-inline:2px; color:var(--ledger-muted); }
+    #desk-planner .desk-plan-tab-btn.active { color:var(--ledger-chart); }
+    #desk-planner .plan-row-main { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto auto; gap:6px; padding:10px; }
+    #desk-planner .plan-info { min-width:0; overflow-wrap:anywhere; }
+    #desk-planner :is(.plan-status-badge,.plan-badge,.rr-badge) { font-size:.63rem; padding:3px 5px; }
+    #desk-planner .plan-prices { display:grid; grid-row:2; grid-column:1/4; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:2px; padding-top:6px; border-top:1px solid var(--desk-mobile-line); overflow:visible; }
+    #desk-planner .plan-prices > span { white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    #desk-planner .plan-price-arrow { display:none; }
+    #desk-planner .plan-prices .desk-phone-only { display:block; color:var(--ledger-muted); font-weight:500; font-size:.66rem; }
+    #desk-planner .rr-badge { grid-column:4/6; grid-row:2; justify-self:end; }
+    #desk-planner .plan-chevron { grid-column:5; grid-row:1; }
+    #desk-planner .plan-status-badge { grid-column:4; grid-row:1; }
+    #desk-planner .plan-detail-grid,.jn-ledger .trade-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #desk-planner .plan-detail-actions .btn,.jn-ledger .trade-detail-actions .btn { min-height:44px; }
+
+    .jn-ledger .trades-tab-header { gap:7px; margin-bottom:8px; }
+    .jn-ledger .filter-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%; }
+    .jn-ledger .filter-bar #filterTicker { grid-column:1/-1; grid-row:1; width:100% !important; }
+    .jn-ledger .filter-bar :is(input,select) { min-width:0; min-height:44px; color-scheme:dark; }
+    .jn-ledger .filter-bar input { font-size:16px !important; }
+    .jn-ledger .filter-bar select { font-size:16px; padding:5px 3px; }
+    .jn-ledger .trades-actions { align-self:end; gap:6px; }
+    .jn-ledger .trades-actions button { min-height:44px; }
+    .jn-ledger .trade-row-main { display:grid; grid-template-columns:32px minmax(0,1fr) auto 9px; grid-template-areas:"logo info pnl chev" ". dir status ."; gap:3px 8px; padding:9px; }
+    .jn-ledger .trade-ticker-icon { grid-area:logo; width:32px; height:32px; }
+    .jn-ledger .trade-info { grid-area:info; overflow-wrap:anywhere; }
+    .jn-ledger .trade-datetimes .trade-date:not(.trade-date-closed) { font-size:.66rem; }
+    .jn-ledger .trade-date-closed { display:none; }
+    .jn-ledger .trade-badge:not(.stock,.option) { grid-area:dir; justify-self:start; }
+    .jn-ledger .trade-pnl { grid-area:pnl; min-width:0; font-variant-numeric:tabular-nums; }
+    .jn-ledger .trade-pnl-amount { font-size:.95rem; }
+    .jn-ledger .trade-status-badge { grid-area:status; justify-self:end; }
+    .jn-ledger .trade-chevron { grid-area:chev; }
+    .jn-ledger .analytics-kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .jn-ledger .analytics-kpi-tile:nth-child(even) { border-inline-end:0; }
+    .jn-ledger .analytics-kpi-tile:last-child { grid-column:1/-1; }
+    .jn-ledger .analytics-kpi-value,.jn-ledger .desk-review dd { overflow-wrap:anywhere; }
+    .jn-ledger .charts-grid { grid-template-columns:minmax(0,1fr); }
+
+    /* Two full-height workspaces: only fields scroll, so actions don't disappear. */
+    .jn-ledger #tradeModal,#desk-planner #planModal { padding:0; align-items:stretch; }
+    .jn-ledger #tradeModal .modal-content,#desk-planner #planModal .modal-content {
+        display:flex; flex-direction:column; box-sizing:border-box; width:100%; max-width:none;
+        height:100dvh; max-height:100dvh; min-height:0; padding:0; border:0; border-radius:0;
+    }
+    .jn-ledger #tradeModal .modal-header,#desk-planner #planModal .modal-header {
+        margin:0; padding:max(10px,env(safe-area-inset-top)) 14px 10px; flex:none; border-bottom:1px solid var(--desk-mobile-line);
+    }
+    .jn-ledger #tradeModal .trade-modal-eyebrow { margin-bottom:3px; }
+    .jn-ledger #tradeModal .close-modal,#desk-planner #planModal .close-modal { width:44px; height:44px; flex:none; }
+    .jn-ledger #tradeForm,#desk-planner #planForm { flex:1; display:flex; flex-direction:column; min-height:0; }
+    .jn-ledger #tradeModal .trade-form-body,#desk-planner .desk-plan-fields { min-height:0; padding:12px 14px 20px; flex:1; overflow:auto; overscroll-behavior:contain; }
+    .jn-ledger #tradeModal .form-actions,#desk-planner .desk-plan-form-actions {
+        flex:none; padding:8px 14px max(10px,env(safe-area-inset-bottom)); background:var(--desk-mobile-surface); border-top:1px solid var(--desk-mobile-line);
+    }
+    #desk-planner .desk-plan-form-actions .btn-primary { flex:1; justify-content:center; min-height:44px; }
+    #desk-planner .desk-plan-form-actions .btn-secondary { min-height:44px; }
+    .jn-ledger #tradeModal .form-grid,#desk-planner #planForm .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .jn-ledger #tradeModal .form-group:has(#tradeDate,#closedDate,#expirationDate),#desk-planner .form-group:has(#planExpiry) { grid-column:1/-1; }
+    .jn-ledger #tradeModal .form-group :is(input,select,textarea),#desk-planner #planForm .form-group :is(input,select,textarea) {
+        min-width:0; min-height:44px; font-size:16px; padding:8px; color-scheme:dark;
+    }
+    .jn-ledger #tradeModal :is(.toggle-btn,.btn-add-exit,.btn-save,.btn-reset-link,.exit-remove-btn,.desk-exit-apply) { min-height:44px; }
+    .jn-ledger #tradeModal .exit-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; gap:5px; }
+    .jn-ledger #tradeModal .exit-remove-btn { padding:0; }
+    .jn-ledger #tradeModal .form-section-header { margin:17px 0 10px; }
+}
+@media (max-width:350px) {
+    .jn-ledger .jn-masthead h1 { font-size:1.91rem; }
+    .jn-ledger .filter-bar select { padding-inline:0; font-size:16px; }
+    .jn-ledger .desk-journal-stats .jn-stat-tile { padding-inline:4px; }
+    .jn-ledger .desk-journal-stats .jn-stat-balance { padding-inline:11px; }
+    #desk-planner .plan-row-main { gap:4px; }
+    #desk-planner .plan-ticker-icon { width:29px; height:29px; }
+}
+@media (max-width:760px) {
+    .jn-ledger .trade-badge.bullish { color:#74dca0; background:#142720; }
+    .jn-ledger .trade-badge.bearish { color:#f48b8b; background:#2d1c22; }
+}
+
+/* Read a phone as a ledger: one hierarchy, separators instead of nested cards. */
+@media (max-width:760px) {
+    .jn-ledger .jn-shell { padding-top:73px; }
+    .jn-ledger .jn-masthead { margin-bottom:3px; }
+    .jn-ledger .jn-masthead h1 { font-size:clamp(1.7rem,7.15vw,2.4rem); }
+    .jn-ledger .jn-add-btn { margin-left:auto; padding-inline:10px; }
+    .jn-ledger .desk-mobile-sample { display:block; color:var(--ledger-muted); font-size:.62rem; line-height:1.15; max-width:40px; }
+    .jn-ledger .desk-nav { padding:0; margin-bottom:9px; border-bottom:1px solid var(--desk-mobile-line); }
+    .jn-ledger .desk-nav .jn-sample-label { display:none; }
+    .jn-ledger .desk-nav .tab-bar { border:0; border-radius:0; background:none; padding:0; }
+    .jn-ledger .desk-nav .tab-bar::after { display:block; }
+    .jn-ledger .desk-nav .tab-btn.active { background:none; color:var(--ledger-chart); }
+    .jn-ledger .desk-journal-stats { display:block; background:none; border:0; border-radius:0; margin:0; }
+    .jn-ledger .desk-journal-stats .jn-stat-tile:not(.jn-stat-balance) { display:none; }
+    .jn-ledger .desk-journal-stats .jn-stat-balance { padding:7px 0 10px; border:0; }
+    .jn-ledger .desk-journal-stats .hero-pnl-number { margin-top:2px; }
+    .jn-ledger .desk-journal-stats .jn-stat-tile-label { font-size:.75rem; }
+
+    .jn-ledger .desk-positions,.jn-ledger .jn-equity-card,.jn-ledger .jn-recent,.jn-ledger .jn-heatmap-card {
+        background:none; border:0; border-top:1px solid var(--desk-mobile-line); border-radius:0; padding:9px 0 0;
+    }
+    .jn-ledger .desk-positions { margin-bottom:10px; }
+    .jn-ledger .desk-positions:has(#desk-positions-list:not(:has(.desk-position-line))) { display:none; }
+    .jn-ledger .jn-recent-head { margin-bottom:0; }
+    .jn-ledger .desk-position-line {
+        grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"ticker size action" "risk risk action"; gap:0 7px;
+        align-items:center; padding:0; border:0; min-height:46px;
+    }
+    .jn-ledger .desk-position-line + .desk-position-line { border-top:1px solid #292724; }
+    .jn-ledger .desk-position-risk { font-size:.69rem; }
+    .jn-ledger .desk-position-risk.desk-unknown { display:none; }
+    .jn-ledger .desk-position-line button { padding-inline:0; border:0; border-radius:0; min-width:0; background:none; text-align:right; }
+    .jn-ledger .desk-position-size { font-size:.78rem; }
+    .jn-ledger :is(.jn-recent h2,.chart-title,.heatmap-header-title) { font-weight:690; font-size:1rem; }
+    .jn-ledger .equity-card-header { margin-bottom:0; }
+    .jn-ledger .jn-chart-caption { display:none; }
+    .jn-ledger .equity-period-bar { margin-bottom:2px; }
+    .jn-ledger .equity-period-btn { min-height:44px; }
+    .jn-ledger .equity-period-btn.active { background:none; color:var(--ledger-chart); border-color:transparent; text-decoration:underline; text-underline-offset:4px; }
+    .jn-ledger .jn-equity-plot { height:clamp(145px,39vw,200px); }
+    .jn-ledger .jn-overview-board { gap:10px; }
+    .jn-ledger .jn-overview-board .jn-equity-card { margin-top:0; }
+    .jn-ledger .jn-recent-row:first-child { border-top:0; }
+    .jn-ledger .heatmap-header { margin-bottom:5px; }
+
+    #desk-planner .tp-stat-grid { display:none; }
+    #desk-planner .desk-plan-tab-bar { padding:0; border:0; border-radius:0; background:none; margin-bottom:0; }
+    #desk-planner .desk-plan-tab-btn { border-radius:0; }
+    #desk-planner .desk-plan-tab-btn.active { background:none; color:var(--ledger-chart); border-bottom:1px solid var(--ledger-chart); }
+    #desk-planner .desk-plan-tab-bar-row { margin-bottom:3px; }
+    #desk-planner .plan-row,.jn-ledger .trade-row { background:none; border:0; border-top:1px solid var(--desk-mobile-line); border-radius:0; margin:0; }
+    #desk-planner .plan-row-main { padding:7px 2px; grid-template-columns:auto minmax(0,1fr) auto 13px; }
+    #desk-planner .plan-status-badge,#desk-planner .rr-badge { display:none; }
+    #desk-planner .plan-chevron { grid-column:4; }
+    #desk-planner .plan-prices { grid-column:2/-1; border:0; margin:0; padding:0 0 3px; gap:6px; }
+    #desk-planner .plan-date { display:none; }
+    #desk-planner .plan-row-detail,.jn-ledger .trade-row-detail { padding-inline:4px; }
+
+    .jn-ledger .filter-bar { grid-template-columns:repeat(3,minmax(0,1fr)) auto; }
+    .jn-ledger .filter-bar #filterTicker { grid-column:1/4; }
+    .jn-ledger .filter-bar #desk-filter-toggle {
+        display:block; grid-column:4; grid-row:1; min-height:44px; padding:0 8px;
+        color:var(--ledger-chart); background:none; border:1px solid var(--desk-mobile-line); border-radius:7px;
+        font:inherit; font-size:.77rem;
+    }
+    .jn-ledger .filter-bar:not(.desk-filters-open) select { display:none; }
+    .jn-ledger .trades-actions { margin-top:-2px; }
+    .jn-ledger .trades-actions button { border:0; background:none; padding-inline:3px; }
+    .jn-ledger .trade-row-main { min-height:54px; padding:6px 2px; grid-template-areas:"logo info pnl chev"; }
+    .jn-ledger .trade-row-main .trade-badge:not(.option,.stock),.jn-ledger .trade-datetimes :not(.desk-phone-only) { display:none; }
+    .jn-ledger .trade-datetimes .desk-phone-only { display:block; }
+    .jn-ledger .trade-status-badge { grid-area:pnl; align-self:end; justify-self:end; padding:0; border-radius:0; background:none; }
+    .jn-ledger .trade-status-badge.closed { display:none; }
+    .jn-ledger .trade-pnl:has(+.trade-status-badge.open) { align-self:start; }
+    .jn-ledger .trade-pnl:has(+.trade-status-badge.open) > * { display:none; }
+    .jn-ledger .trade-status-badge.open { align-self:center; font-size:.72rem; }
+
+    .jn-ledger .analytics-kpi-row { background:none; border:0; border-radius:0; }
+    .jn-ledger .analytics-kpi-tile { background:none; padding:8px 4px; }
+    .jn-ledger .analytics-kpi-tile :is(.analytics-kpi-sub) { display:none; }
+    .jn-ledger .analytics-kpi-tile:last-child { grid-column:auto; }
+    .jn-ledger #tab-analytics .chart-container { background:none; border:0; border-top:1px solid var(--desk-mobile-line); border-radius:0; padding:12px 0 0; margin:0; }
+    .jn-ledger #tradeModal :is(.trade-modal-eyebrow,.modal-subtitle) { display:none; }
+}
+@media (max-width:760px) {
+    .jn-ledger .trade-detail-grid > .desk-phone-only { display:block; }
+    .jn-ledger .trade-pnl:has(.trade-pnl-amount:not(.neutral)):has(+.trade-status-badge.open) .trade-pnl-amount { display:block; }
+    .jn-ledger .trade-pnl:has(.trade-pnl-amount:not(.neutral)) + .trade-status-badge.open { align-self:end; }
+}
+@media (max-width:760px) {
+    .jn-ledger .desk-position-line { grid-template-rows:minmax(44px,auto) auto; }
+    .jn-ledger .desk-position-line:has(.desk-position-risk.desk-unknown) {
+        grid-template-areas:"ticker size action"; grid-template-rows:minmax(44px,auto);
+    }
+}

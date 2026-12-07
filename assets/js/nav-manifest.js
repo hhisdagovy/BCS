@@ -60,27 +60,8 @@ window.BCS_NAV_MANIFEST = {
             "href": "dashboard"
         },
         {
-            "label": "HISTORY",
-            "href": "signal-history",
-            "hideWhenPlan": "single"
-        },
-        {
             "label": "BRIEFINGS",
             "href": "briefings"
-        }
-    ],
-    "toolsLinks": [
-        {
-            "label": "Trade Desk",
-            "href": "trade-desk.html"
-        },
-        {
-            "label": "Sector Rotation",
-            "href": "sector-flow"
-        },
-        {
-            "label": "Unusual Activity",
-            "href": "dark-pool"
         }
     ],
     "adminLinks": [

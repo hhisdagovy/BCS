@@ -1,0 +1,143 @@
+import { getSupabase } from '/src/lib/supabase-browser.js';
+import { validateSnapshotRows } from './sector-flow-core.mjs';
+
+const tickerSector = { AAPL:'XLK', MSFT:'XLK', NVDA:'XLK', CRM:'XLK', AMD:'XLK',
+    META:'XLC', GOOGL:'XLC', AMZN:'XLY', TSLA:'XLY', JPM:'XLF' };
+const api = 'https://api.bluechipsignals.online/api/darkpool/sweep';
+const dateET = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+const stampET = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+const pct = n => (Number(n)>0?'+':'') + Number(n).toFixed(2) + '%';
+const presentNumber = n => n !== null && n !== undefined && n !== '' && Number.isFinite(Number(n));
+const node = (tag,text,cls) => {
+    const el=document.createElement(tag);
+    if (text) el.textContent=text;
+    if (cls) el.className=cls;
+    return el;
+};
+function marketDay(value) {
+    if (typeof value !== 'string') return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const date=new Date(value);
+    return Number.isFinite(date.valueOf()) ? dateET.format(date) : null;
+}
+async function snapshot(client,timeframe) {
+    const latest = await client.from('sector_flow_snapshots').select('captured_at')
+        .eq('timeframe',timeframe).order('captured_at',{ascending:false}).limit(1).maybeSingle();
+    if (latest.error || !latest.data?.captured_at) return [];
+    const {data,error}=await client.from('sector_flow_snapshots')
+        .select('captured_at,market_date,timeframe,etf,sector_name,relative_return_pct,heat_score,confidence,data_status')
+        .eq('timeframe',timeframe).eq('captured_at',latest.data.captured_at);
+    return !error && validateSnapshotRows(data,timeframe).ok ? data : [];
+}
+export function comparableSectorRows(short,long) {
+    if (!short.length || !long.length) return [];
+    const start = short[0], end = long[0];
+    const dates = [marketDay(start.market_date || start.captured_at),marketDay(end.market_date || end.captured_at)];
+    const interval = Math.abs(Date.parse(start.captured_at)-Date.parse(end.captured_at));
+    if (!dates[0] || dates[0]!==dates[1] || !Number.isFinite(interval) || interval>10*60000) return [];
+    const shortMap=new Map(short.map(row=>[row.etf,row]));
+    return long.filter(row=>presentNumber(shortMap.get(row.etf)?.relative_return_pct)&&presentNumber(row.relative_return_pct)
+        && shortMap.get(row.etf)?.data_status!=='missing' && row.data_status!=='missing')
+        .map(row=>({...row,short:shortMap.get(row.etf).relative_return_pct}))
+        .sort((a,b)=>b.relative_return_pct-a.relative_return_pct);
+}
+async function readActivity(day) {
+    try {
+        const response=await fetch(api,{signal:AbortSignal.timeout(9000)});
+        if (!response.ok) return null;
+        const result=await response.json();
+        if (!result.symbols || Array.isArray(result.symbols) || typeof result.symbols !== 'object') return null;
+        const fallback = result.market_date || result.session_date || result.as_of || result.date;
+        return Object.fromEntries(Object.entries(result.symbols)
+            .filter(([,row]) => row && marketDay(row.as_of || fallback)===day));
+    } catch { return null; }
+}
+async function readAlerts(client,day,through,canPlan) {
+    if (!canPlan) return null;
+    try {
+        const at = Date.parse(through);
+        const {data,error}=await client.from('bcs_signals').select('stock,timestamp,signal_title')
+            .in('stock',Object.keys(tickerSector)).gte('timestamp',new Date(at-6*3600000).toISOString()).lte('timestamp',through)
+            .order('timestamp',{ascending:false}).limit(200);
+        return !error && Array.isArray(data) ? data.filter(row=>marketDay(row.timestamp)===day) : null;
+    } catch {return null;}
+}
+function bridge(params,tab) {
+    const url=new URL('/trade-desk.html',location.origin);
+    for (const [key,value] of Object.entries(params)) url.searchParams.set(key,value);
+    url.hash=tab;
+    return url.pathname+url.search+url.hash;
+}
+export async function mountSectorResearch({canPlan}) {
+    const root=document.getElementById('desk-sector-research');
+    if (!root) return;
+    const full=document.getElementById('sdr-analysis');
+    root.hidden=false; root.textContent='Loading sector evidence…';
+    try {
+        const client = await getSupabase();
+        const [short,long]=await Promise.all([snapshot(client,'30m'),snapshot(client,'1h')]);
+        const rows=comparableSectorRows(short,long);
+        if (!rows.length) { root.textContent='No comparable 30-minute and 1-hour captures yet.'; full.open=true; return; }
+        const captured=rows[0].captured_at, day=marketDay(rows[0].market_date || captured);
+        const [activity,alerts]=await Promise.all([readActivity(day),readAlerts(client,day,captured,canPlan)]);
+        const params=new URLSearchParams(location.search);
+        let active=rows.find(row=>row.etf===params.get('researchSector')) || rows[0];
+        let selected=params.get('researchTicker');
+        const title=node('h3','Sector watch');
+        const list=node('div','','sdr-research-list');
+        const panel=node('div','','sdr-research-evidence');
+        const render = () => {
+            for (const row of list.children) row.setAttribute('aria-pressed',String(row.dataset.etf===active.etf));
+            panel.replaceChildren(node('h3',active.sector_name),node('p','30M '+pct(active.short)+' · 1H '+pct(active.relative_return_pct)+' vs SPY'));
+            const names=Object.keys(tickerSector).filter(ticker=>tickerSector[ticker]===active.etf);
+            if (!names.length) {panel.append(node('p','Sector context only. No covered tickers in this group.'));return;}
+            const labels=node('div','','sdr-research-line sdr-research-columns');
+            labels.append(node('span','Ticker'),node('span','Unusual activity'),node('span','BCS alerts'));
+            panel.append(labels);
+            names.forEach(ticker=>{
+                const match=activity?.[ticker]?.dark_pool_activity_pct;
+                const signals=alerts?.filter(row=>row.stock===ticker) || [];
+                const parts=[ticker, presentNumber(match)?pct(match):'—',alerts?String(signals.length):'—'];
+                const item=node('details','','sdr-research-item');
+                item.open=ticker===selected;
+                const summary=node('summary','','sdr-research-line');
+                parts.forEach(part=>summary.append(node('span',part)));
+                item.append(summary);
+                const detail=node('div','','sdr-research-actions');
+                if (presentNumber(match)) {
+                    const link=node('a','Open Activity ↗');
+                    link.href=bridge({activity:ticker,fromSector:active.etf},'activity'); detail.append(link);
+                }
+                if (signals.length) {
+                    const link=node('a','Open History ↗');
+                    link.href=bridge({historyTicker:ticker},'history');detail.append(link);
+                }
+                if (canPlan && (presentNumber(match) || signals.length)) {
+                    const plan=node('button','Start plan');
+                    plan.type='button';plan.addEventListener('click',()=>{
+                        const notes=[active.sector_name+' ('+active.etf+') · '+stampET.format(new Date(captured)),
+                            'vs SPY: 30M '+pct(active.short)+' · 1H '+pct(active.relative_return_pct)];
+                        if (presentNumber(match)) notes.push('Unusual Activity: '+pct(match)+' vs typical volume.');
+                        if (signals.length) notes.push('Matching BCS alerts: '+signals.length+'.');
+                        window.openDeskResearchPlan(ticker,notes.join('\n'));
+                    });detail.append(plan);
+                }
+                if (!detail.childElementCount) detail.append(node('span','No matching evidence in this capture.'));
+                item.append(detail);panel.append(item);
+            });
+        };
+        for (const row of rows) {
+            const button=node('button');button.type='button';button.dataset.etf=row.etf;
+            button.append(node('strong',row.sector_name),node('span',pct(row.relative_return_pct)));
+            button.addEventListener('click',()=>{active=row;selected=null;render();});
+            list.append(button);
+        }
+        render();
+        const layout=node('div','','sdr-research-grid');layout.append(list,panel);
+        const info=node('p',stampET.format(new Date(captured))+' capture. Dashes mean no matching data.','sdr-research-time');
+        root.replaceChildren(title,info,layout);
+    } catch {
+        root.textContent='Sector evidence is unavailable. The full analysis is below.';
+        full.open=true;
+    }
+}
