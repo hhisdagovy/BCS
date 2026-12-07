@@ -90,4 +90,5 @@
     }
 
     window.BCSProgressDots = { buildProgressDots: buildProgressDots };
+    window.BCSProgressDots.progressFlags = progressFlags;
 })();

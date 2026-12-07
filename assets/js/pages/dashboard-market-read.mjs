@@ -21,34 +21,106 @@ function findLeadSources(body) {
     }
     return links;
 }
+const briefingDate = new Intl.DateTimeFormat('en-US',{
+    timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
+});
+
 async function marketRead() {
     const title=document.getElementById('dashboard-market-title');
     if (!title) return;
+    const slide=document.getElementById('dashboard-market-story');
+    const summary=document.getElementById('dashboard-market-summary');
+    const time=document.getElementById('dashboard-market-time');
+    const sources=document.getElementById('dashboard-market-sources');
+    const controls=document.getElementById('dashboard-market-controls');
+    const [newer,older]=controls.querySelectorAll('button');
+    const position=document.getElementById('dashboard-market-position');
+    const announcement=document.getElementById('dashboard-market-announcement');
     try {
         const client=await getSupabase();
-        const {data,error}=await client.from('editorial_briefings').select('slug,title,dek,body,published_at')
-            .eq('status','published').eq('edition','morning').lte('published_at',new Date().toISOString())
-            .order('published_at',{ascending:false}).limit(1).maybeSingle();
-        if (error || !data?.title || !data.slug) throw Error('No published morning briefing');
-        const ts=new Date(data.published_at);
-        if (!Number.isFinite(ts.valueOf())) throw Error('Invalid published date');
-        title.textContent=stripMarkup(data.title).replace(/^[A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?\s*[:–—-]\s*/,'');
-        const summary=document.getElementById('dashboard-market-summary');
-        summary.textContent=stripMarkup(data.dek);
-        const time=document.getElementById('dashboard-market-time');
-        time.dateTime=ts.toISOString();
-        time.textContent=new Intl.DateTimeFormat('en-US',{
-            timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'
-        }).format(ts);
-        const sources=document.getElementById('dashboard-market-sources');
-        sources.append(newLink('Full morning briefing','/briefing?slug='+encodeURIComponent(data.slug)));
-        for (const l of findLeadSources(data.body)) {
-            if (l.label==='Reuters') summary.append(' ',newLink(l.label,l.href));
-            else sources.append(newLink(l.label,l.href));
+        const {data,error}=await client.from('editorial_briefings').select('slug,edition,title,dek,body,published_at')
+            .eq('status','published').in('edition',['morning','postmarket']).lte('published_at',new Date().toISOString())
+            .order('published_at',{ascending:false}).limit(6);
+        if (error) throw error;
+        const issues=(data || []).map(row=>({
+            ...row,
+            headline:stripMarkup(row.title).replace(/^[A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?\s*[:–—-]\s*/,''),
+            date:new Date(row.published_at)
+        })).filter(row=>row.slug && row.headline && Number.isFinite(row.date.valueOf()));
+        if (!issues.length) throw Error('No published briefings');
+
+        let current=0;
+        let animation;
+        function paint(interactive=false) {
+            const issue=issues[current];
+            title.textContent=issue.headline;
+            summary.textContent=stripMarkup(issue.dek);
+            time.dateTime=issue.date.toISOString();
+            time.textContent=briefingDate.format(issue.date);
+            const label=issue.edition==='postmarket' ? 'Full post-market briefing' : 'Full morning briefing';
+            sources.replaceChildren(newLink(label,'/briefing?slug='+encodeURIComponent(issue.slug)));
+            for (const link of findLeadSources(issue.body)) {
+                if (link.label==='Reuters') summary.append(' ',newLink(link.label,link.href));
+                else sources.append(newLink(link.label,link.href));
+            }
+            newer.setAttribute('aria-disabled',String(current===0));
+            older.setAttribute('aria-disabled',String(current===issues.length-1));
+            position.textContent=(current+1)+' / '+issues.length;
+            if (interactive) {
+                announcement.textContent='Headline '+(current+1)+' of '+issues.length+': '+issue.headline;
+                animation?.cancel();
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    animation=slide.animate([{opacity:.48},{opacity:1}],{duration:160,easing:'ease-out'});
+                }
+            }
         }
+        function step(delta) {
+            const next=current+delta;
+            if (next<0 || next>=issues.length) return false;
+            current=next;
+            paint(true);
+            return true;
+        }
+        paint();
+        if (issues.length<2) return;
+        controls.hidden=false;
+        controls.addEventListener('click',event=>{
+            const button=event.target.closest('[data-briefing-step]');
+            if (button) step(Number(button.dataset.briefingStep));
+        });
+        controls.addEventListener('keydown',event=>{
+            if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+            event.preventDefault();
+            step(event.key==='ArrowLeft' ? -1 : 1);
+        });
+
+        // Leave vertical scrolling and pinch zoom to the browser.
+        let swipe;
+        let suppressClickUntil=0;
+        slide.classList.add('has-briefing-swipe');
+        slide.addEventListener('pointerdown',event=>{
+            if (event.pointerType!=='touch') return;
+            swipe=event.isPrimary ? {id:event.pointerId,x:event.clientX,y:event.clientY} : null;
+            suppressClickUntil=0;
+        });
+        slide.addEventListener('pointercancel',()=>{swipe=null;});
+        slide.addEventListener('pointerup',event=>{
+            if (swipe?.id!==event.pointerId) return;
+            const x=event.clientX-swipe.x;
+            const y=event.clientY-swipe.y;
+            swipe=null;
+            if (Math.abs(x)<45 || Math.abs(x)<1.4*Math.abs(y)) return;
+            suppressClickUntil=performance.now()+350;
+            step(x<0 ? 1 : -1);
+        });
+        slide.addEventListener('click',event=>{
+            if (!event.detail || performance.now()>=suppressClickUntil) return;
+            event.preventDefault();
+            event.stopPropagation();
+        },true);
     } catch {
-        title.textContent='Morning briefing unavailable';
-        document.getElementById('dashboard-market-sources').append(newLink('Browse briefings','/briefings'));
+        title.textContent='Briefings unavailable';
+        sources.replaceChildren(newLink('Browse briefings','/briefings'));
     }
 }
 const marketQuote=document.getElementById('dashboard-market-spy');

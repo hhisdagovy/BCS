@@ -18,7 +18,7 @@ const dims={left:7,right:571,top:18,bottom:184,width:578,height:200};
 const cache=new Map();
 let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day', status='all', requestId=0, started=false;
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
-let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', sentiment=[];
+let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', alertPnlRefresh=[], sentiment=[];
 
 function make(tag,text){
     const el=document.createElement(tag);if(text)el.textContent=text;return el;
@@ -158,6 +158,14 @@ async function loadChart(motion=false){
     }
 }
 
+const pnlDollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
+
+function setAlertPnl(value,dollars){
+    if(dollars!=null)dollars=Math.round(dollars*100)/100;
+    value.textContent=dollars==null?'—':(dollars>0?'+':dollars<0?'−':'')+(Number.isInteger(dollars)?pnlDollars:currency).format(Math.abs(dollars));
+    value.dataset.tone=dollars==null?'':priceTone(dollars);
+}
+
 function filterAlerts(motion=false){
     if(!alerts)return;
     const root=$('dd-alert-list');
@@ -166,29 +174,58 @@ function filterAlerts(motion=false){
     $('dd-open-alerts').textContent=open?String(open):'';
     const rows=matching.filter(row=>status==='all'||(status==='closed')===!!row.closed).slice(0,6);
     const signature=JSON.stringify([alerts.unavailable,alerts.filtered,rows]);
-    if(signature===alertSignature)return;
-    alertSignature=signature;
+    if(signature===alertSignature){alertPnlRefresh.forEach(refresh=>refresh());return;}
+    alertSignature=signature;alertPnlRefresh=[];
+    const openDetails=new Set([...root.querySelectorAll('details[open]')].map(item=>item.dataset.alertKey));
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
-        const item=make('details');item.className='dd-alert';
+        const item=make('details');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('summary'), text=make('span');
         const direction=String(row.direction||'').toUpperCase();
         text.append(make('strong',row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'')));
-        const ts=Date.parse(row.timestamp);
-        text.append(make('small',[row.name,Number.isFinite(ts)?etClock.format(ts)+' ET':''].filter(Boolean).join(' · ')));
-        const badge=make('span',row.closed?'Closed':'Open');badge.className='dd-alert-state';badge.dataset.state=badge.textContent;
+        const targets=make('span');targets.className='dd-alert-targets';targets.setAttribute('aria-label','Planned take-profit prices');
+        if(!row.levels.some(({level,hit})=>level!=null||hit))targets.textContent='Targets not recorded';
+        else row.levels.forEach(({level,hit},i)=>{
+            const label='TP'+(i+1);
+            const target=make('span');target.className='dd-alert-target';
+            target.dataset.hit=String(hit);
+            target.append(make('span',label),make('b',(level==null?'—':currency.format(level))+(hit?' ✓':'')));
+            if(hit)target.title=label+' reached';
+            targets.append(target);
+        });
+        text.append(targets);
+        const badge=make('span');badge.className='dd-alert-pnl';
+        const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
+        badge.append(value,pnlLabel);
+        setAlertPnl(value,row.pnl);
+        if(row.readOpenPnl){
+            let pending=false;
+            const refresh=async()=>{
+                if(!item.isConnected||pending)return;
+                pending=true;
+                try{const estimate=await row.readOpenPnl();if(item.isConnected)setAlertPnl(value,estimate);}
+                catch{if(item.isConnected)setAlertPnl(value,null);}
+                finally{pending=false;}
+            };
+            alertPnlRefresh.push(refresh);
+        }
         const arrow=make('span','›');arrow.className='dd-alert-chevron';arrow.setAttribute('aria-hidden','true');
         summary.append(tickerLogo(row.symbol),text,badge,arrow);
+        const ts=Date.parse(row.timestamp);
+        const meta=[row.label,row.name,Number.isFinite(ts)?etClock.format(ts)+' ET':''].filter(Boolean).join(' · ');
         const detail=make('div');detail.className='dd-alert-detail';
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
             link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
-        detail.append(make('p',row.label),link);item.append(summary,detail);
-        item.addEventListener('toggle',()=>{if(item.open)playDashboardMotion(detail);});
+        detail.append(make('p',meta),make('p',row.closed?'Realized P&L per contract when recorded.':'Open P&L uses a recent option quote and the recorded entry premium, per contract. A dash means no estimate is available.'),link);
+        item.append(summary,detail);item.open=openDetails.has(row.key);
+        let initialToggle=item.open;
+        item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});
         return item;
     }));
+    alertPnlRefresh.forEach(refresh=>refresh());
     if(motion)playDashboardMotion(root);
 }
 function selectSymbol(symbol,scroll=false){

@@ -369,10 +369,6 @@ function buildNav(navType, base, opts) {
             if (/dashboard/i.test(href)) brandHomeLabel = 'Blue Chip Signals dashboard';
         } catch (_) {}
 
-        brand.setAttribute('aria-expanded', 'false');
-        brand.setAttribute('aria-controls', 'bcs-nav-expand-tray');
-        brand.setAttribute('aria-label', 'Open navigation');
-
         var linksEl = rootNav.querySelector('.nav-links');
         if (linksEl && !linksEl.id) {
             linksEl.id = 'bcs-nav-expand-tray';
@@ -394,7 +390,7 @@ function buildNav(navType, base, opts) {
             return Math.min(1120, Math.max(320, window.innerWidth - 32));
         }
 
-        /** Brand lockup + tight shell pad — no extra black filler past the wordmark. */
+        /** Brand, disclosure chevron and tight shell padding. */
         function measureCollapsedWidthPx() {
             var shell = rootNav.querySelector('.nav-shell-inner');
             var brandRect = brand.getBoundingClientRect();
@@ -446,6 +442,20 @@ function buildNav(navType, base, opts) {
             animTimer = setTimeout(finishWidthAnim, ANIM_MS + 16);
         }
 
+        function syncBrandDisclosure(expanded) {
+            if (!isDesktopCollapsible() || expanded) {
+                brand.removeAttribute('role');
+                brand.removeAttribute('aria-controls');
+                brand.removeAttribute('aria-expanded');
+                brand.setAttribute('aria-label', brandHomeLabel);
+                return;
+            }
+            brand.setAttribute('role', 'button');
+            brand.setAttribute('aria-controls', linksEl.id);
+            brand.setAttribute('aria-expanded', 'false');
+            brand.setAttribute('aria-label', 'Open navigation');
+        }
+
         function setNavExpanded(open) {
             var next = !!open && isDesktopCollapsible();
             var wasExpanded = rootNav.classList.contains('is-nav-expanded');
@@ -456,19 +466,19 @@ function buildNav(navType, base, opts) {
                 rootNav.style.width = '';
                 rootNav.style.transition = '';
                 rootNav.setAttribute('data-nav-expanded', 'false');
-                brand.setAttribute('aria-expanded', 'false');
-                brand.setAttribute('aria-label', 'Open navigation');
+                syncBrandDisclosure(false);
                 return;
             }
 
             if (next === wasExpanded) {
                 if (!next) rootNav.style.width = measureCollapsedWidthPx() + 'px';
+                rootNav.setAttribute('data-nav-expanded', next ? 'true' : 'false');
+                syncBrandDisclosure(next);
                 return;
             }
 
             rootNav.setAttribute('data-nav-expanded', next ? 'true' : 'false');
-            brand.setAttribute('aria-expanded', next ? 'true' : 'false');
-            brand.setAttribute('aria-label', next ? brandHomeLabel : 'Open navigation');
+            syncBrandDisclosure(next);
 
             if (next) {
                 var fromOpen = rootNav.getBoundingClientRect().width;
@@ -494,97 +504,34 @@ function buildNav(navType, base, opts) {
             }
         }
 
-        /*
-         * Scroll position owns the desktop state: full bar at the very top of the page,
-         * brand pill once the page moves, full bar again on the way back up.
-         * A brand click away from the top is a manual open and survives further scrolling.
-         */
-        var TOP_EXPAND_PX = 4;
-        var TOP_COLLAPSE_PX = 24;
-        var heldOpenByUser = false;
-        var scrollQueued = false;
+        // Each page starts compact. Only an explicit action opens the desktop
+        // tray, so scroll restoration cannot expand it during navigation.
+        setNavExpanded(false);
 
-        function scrollTopPx() {
-            return window.scrollY || window.pageYOffset || 0;
-        }
-
-        function isAtPageTop() {
-            return scrollTopPx() <= TOP_EXPAND_PX;
-        }
-
-        /* First paint at the top is already open — no expand animation on load. */
-        function applyExpandedNoAnim() {
-            clearAnimTimer();
-            rootNav.classList.add('is-nav-expanded');
-            rootNav.classList.remove('is-nav-animating');
-            rootNav.style.transition = '';
-            rootNav.style.width = '';
-            rootNav.setAttribute('data-nav-expanded', 'true');
-            brand.setAttribute('aria-expanded', 'true');
-            brand.setAttribute('aria-label', brandHomeLabel);
-        }
-
-        function syncNavToScroll() {
-            if (!isDesktopCollapsible()) return;
-            var y = scrollTopPx();
-            if (y <= TOP_EXPAND_PX) {
-                heldOpenByUser = false;
-                if (!rootNav.classList.contains('is-nav-expanded')) setNavExpanded(true);
-            } else if (y > TOP_COLLAPSE_PX && !heldOpenByUser) {
-                if (rootNav.classList.contains('is-nav-expanded')) setNavExpanded(false);
-            }
-        }
-
-        /* Initial state: expanded at the top, otherwise resting width hugs the brand */
-        if (isDesktopCollapsible()) {
-            if (isAtPageTop()) {
-                applyExpandedNoAnim();
-            } else {
-                rootNav.classList.remove('is-nav-expanded');
-                rootNav.style.width = measureCollapsedWidthPx() + 'px';
-                brand.setAttribute('aria-expanded', 'false');
-                rootNav.setAttribute('data-nav-expanded', 'false');
-            }
-        } else {
-            setNavExpanded(false);
-        }
-
-        window.addEventListener('scroll', function () {
-            if (scrollQueued) return;
-            scrollQueued = true;
-            window.requestAnimationFrame(function () {
-                scrollQueued = false;
-                syncNavToScroll();
-            });
-        }, { passive: true });
-
-        /* Capture phase so expand wins over page-transition / default navigation. */
         brand.addEventListener('click', function (event) {
-            if (!isDesktopCollapsible()) return;
-            if (!rootNav.classList.contains('is-nav-expanded')) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                heldOpenByUser = !isAtPageTop();
-                setNavExpanded(true);
-            }
-            /* Expanded: allow brand href (home / dashboard) */
+            if (!isDesktopCollapsible() || rootNav.classList.contains('is-nav-expanded')) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            setNavExpanded(true);
+            linksEl.querySelector('a, button')?.focus({ preventScroll: true });
         }, true);
+
+        brand.addEventListener('keydown', function (event) {
+            if (event.key !== ' ' || !isDesktopCollapsible() || rootNav.classList.contains('is-nav-expanded')) return;
+            event.preventDefault();
+            brand.click();
+        });
 
         document.addEventListener('click', function (event) {
             if (!rootNav.classList.contains('is-nav-expanded')) return;
             if (!isDesktopCollapsible()) return;
             if (rootNav.contains(event.target)) return;
-            /* At the top the open state belongs to the scroll position, not the pointer */
-            if (isAtPageTop()) return;
-            heldOpenByUser = false;
             setNavExpanded(false);
         });
 
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Escape') return;
             if (!rootNav.classList.contains('is-nav-expanded')) return;
-            if (isDesktopCollapsible() && isAtPageTop()) return;
-            heldOpenByUser = false;
             setNavExpanded(false);
             brand.focus();
         });
@@ -594,14 +541,8 @@ function buildNav(navType, base, opts) {
                 setNavExpanded(false);
                 return;
             }
-            syncNavToScroll();
-            if (rootNav.classList.contains('is-nav-expanded')) {
-                if (!rootNav.classList.contains('is-nav-animating')) {
-                    rootNav.style.width = '';
-                }
-            } else {
-                rootNav.style.width = measureCollapsedWidthPx() + 'px';
-            }
+            if (!rootNav.classList.contains('is-nav-expanded') &&
+                !rootNav.classList.contains('is-nav-animating')) setNavExpanded(false);
         });
 
         window.__bcsSetNavExpanded = setNavExpanded;

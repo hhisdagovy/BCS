@@ -119,6 +119,8 @@
                 tp2Price:     row.tp2_price != null ? row.tp2_price : null,
                 exitReason:   row.exit_reason || null,
                 exitPrice:    row.exit_price  != null ? row.exit_price : null,
+                exitPremium:  row.exit_premium ?? null,
+                exitPremiumSource: row.exit_premium_source || null,
                 closedAt:     row.closed_at   || null,
                 price:        row.price,
                 premium:      row.premium,
@@ -149,7 +151,40 @@
             };
         }
 
+        function premiumNumber(value) {
+            if (typeof value !== 'number' && typeof value !== 'string') return null;
+            if (typeof value === 'string' && !value.trim()) return null;
+            const number = Number(value);
+            return Number.isFinite(number) && number >= 0 ? number : null;
+        }
+
+        function archivePremiums(signal) {
+            const realEntry = premiumNumber(signal.entryPremiumReal);
+            const realExit = premiumNumber(signal.exitPremiumReal);
+            const modeled = signal.premiumModeled === true || signal.premiumSource === 'modeled';
+            const estimated = (...sources) => sources.some(source => /^(modeled|bs_model)$/i.test(source || ''));
+            return {
+                archiveEntryPremium: realEntry ?? premiumNumber(signal.premium),
+                archiveExitPremium: signal.status === 'Closed' ? realExit ?? premiumNumber(signal.exitPremium) : null,
+                estimatedEntry: realEntry == null && (modeled || estimated(signal.entryPremiumOrigin, signal.entryPremiumSource)),
+                estimatedExit: realExit == null && (modeled || estimated(signal.exitPremiumOrigin, signal.exitPremiumSource)),
+            };
+        }
+
+        function isArchivePremiumColumn() {
+            return _sortCol === 'archiveEntryPremium' || _sortCol === 'archiveExitPremium';
+        }
+
+        function compareArchivePremiums(a, b) {
+            const av = archivePremiums(a)[_sortCol];
+            const bv = archivePremiums(b)[_sortCol];
+            if (av == null) return bv == null ? 0 : 1;
+            if (bv == null) return -1;
+            return _sortDir === 'desc' ? bv - av : av - bv;
+        }
+
         function sortSignalsClient(signals) {
+            if (isArchivePremiumColumn()) return signals.slice().sort(compareArchivePremiums);
             const mul = _sortDir === 'desc' ? -1 : 1;
             return signals.slice().sort((a, b) => {
                 const av = a[_sortCol];
@@ -551,6 +586,7 @@
                     if (_filterStatus === 'Closed') filtered = filtered.filter(s => s.status === 'Closed');
                 }
                 filtered.sort(function (a, b) {
+                    if (isArchivePremiumColumn()) return compareArchivePremiums(a, b);
                     var av = a[_sortCol], bv = b[_sortCol];
                     if (typeof av === 'number' && typeof bv === 'number')
                         return _sortDir === 'desc' ? bv - av : av - bv;
@@ -566,7 +602,7 @@
             if (reset) {
                 _lastTsIso = null;
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
             }
 
             const btn = document.getElementById('hist-load-btn');
@@ -623,7 +659,7 @@
             } catch (err) {
                 console.error('[BCS History]', err);
                 document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="7" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
             }
         }
 
@@ -747,7 +783,7 @@
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 updateLoadedExportCount(0);
                 return;
@@ -790,7 +826,18 @@
                 })();
 
                 const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
-                const premiumStr = s.premium != null ? '$' + parseFloat(s.premium).toFixed(2) : '—';
+                const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit} = archivePremiums(s);
+                const entryPremStr = archiveEntryPremium == null ? '—'
+                    : (estimatedEntry ? '~' : '') + '$' + archiveEntryPremium.toFixed(2);
+                const exitPremStr = archiveExitPremium == null ? '—'
+                    : (estimatedExit ? '~' : '') + '$' + archiveExitPremium.toFixed(2);
+                // Compare at the precision the archive displays. A dash or
+                // a flat exit has no direction and keeps the neutral color.
+                const premiumDelta = archiveEntryPremium == null || archiveExitPremium == null ? 0
+                    : Math.round(archiveExitPremium * 100) - Math.round(archiveEntryPremium * 100);
+                const exitTone = premiumDelta > 0 ? ' hist-prem-up' : premiumDelta < 0 ? ' hist-prem-down' : '';
+                const entryPremTitle = estimatedEntry && archiveEntryPremium != null ? ' title="Estimated entry premium"' : '';
+                const exitPremTitle = estimatedExit && archiveExitPremium != null ? ' title="Estimated exit premium"' : '';
                 /* Realized P&L: dollars per contract, only when the engine
                  * recorded both premium legs as real. Anything else is "—":
                  * a modeled trade never carries a dollar figure. */
@@ -822,9 +869,13 @@
                         ${s.signalTitle ? '<div class="hist-signal-type">' + s.signalTitle + '</div>' : ''}
                     </td>
                     <td><span class="hist-dir-badge ${dirClass}"><i class="fas ${dirIcon}"></i> ${dirLabel}</span></td>
-                    <td>${statusHtml}</td>
+                    <td>${statusHtml}<div class="hist-premiums-mobile">
+                        <span${entryPremTitle}>Entry <b>${entryPremStr}</b></span>
+                        <span${exitPremTitle}>Exit <b class="hist-prem-value${exitTone}">${exitPremStr}</b></span>
+                    </div></td>
                     <td class="hist-num-cell">${priceStr}</td>
-                    <td class="hist-num-cell">${premiumStr}</td>
+                    <td class="hist-num-cell hist-entry-prem"${entryPremTitle}>${entryPremStr}</td>
+                    <td class="hist-num-cell hist-exit-prem${exitTone}"${exitPremTitle}>${exitPremStr}</td>
                     <td class="hist-num-cell"${pnlStyle}>${pnlStr}</td>
                     <td class="hist-trend-cell"><span class="hist-trend" data-stock="${s.stock || ''}" data-entry-date="${entryDate}" data-close-date="${closeDate}"></span></td>
                     <td class="hist-action-cell">
@@ -1037,7 +1088,7 @@
                 expRow.className = 'hist-expansion-row';
                 expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
-                expCell.colSpan = 9;
+                expCell.colSpan = 10;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true, demoMode: _demoMode })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
@@ -1268,11 +1319,13 @@
             document.getElementById('hist-export-btn')?.addEventListener('click', () => {
                 const rows = Array.from(document.querySelectorAll('#hist-tbody tr.hist-data-row'));
                 if (!rows.length) return;
-                const cols = ['Date', 'Ticker', 'Direction', 'Outcome', 'Entry', 'Premium', 'Signal Type'];
+                const cols = ['Date', 'Ticker', 'Direction', 'Outcome', 'Entry', 'Entry Prem', 'Exit Prem', 'Signal Type'];
                 const lines = [cols.join(',')];
                 rows.forEach(tr => {
                     let sig = {};
                     try { sig = JSON.parse(tr.dataset.fullSignal || '{}'); } catch(_) {}
+                    const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit} = archivePremiums(sig);
+                    const csvPremium = (value, estimated) => value == null ? '' : (estimated ? '~' : '') + value;
                     const d = sig.timestamp ? new Date(sig.timestamp) : null;
                     const date = d && !isNaN(d) ? d.toLocaleDateString('en-US') : '';
                     const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -1283,7 +1336,8 @@
                         esc(sig.contractType || ''),
                         esc(sig.status || 'Open'),
                         esc(sig.price != null ? sig.price : ''),
-                        esc(sig.premium != null ? sig.premium : ''),
+                        esc(csvPremium(archiveEntryPremium, estimatedEntry)),
+                        esc(csvPremium(archiveExitPremium, estimatedExit)),
                         esc(sig.signalTitle || ''),
                     ].join(','));
                 });

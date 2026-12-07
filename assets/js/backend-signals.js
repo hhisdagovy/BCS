@@ -1762,6 +1762,52 @@
         }
     }
 
+    function finiteAlertNumber(value) {
+        if (value == null || !['string','number'].includes(typeof value) || String(value).trim() === '') return null;
+        const n = Number(value);
+        return Number.isFinite(n) ? n : null;
+    }
+
+    async function readCompactOpenPnl(s) {
+        const entry = finiteAlertNumber(s.entry_premium_real), c = s.contract || {};
+        if (signalIsClosed(s) || s.closedAt || !(entry > 0) || !(finiteAlertNumber(c.strike) > 0) ||
+            !/^(call|put)$/i.test(c.type || '') || !c.expiration) return null;
+        const pricing = await _loadPricing();
+        if (!pricing || !(pricing.yearsToExpiry(Date.now(), c.expiration) > 0)) return null;
+        const quote = await _storedQuoteFor(s);
+        // Never display a modeled or stale mark as a real result. The
+        // stored age needs to grow while the quote is held in the cache.
+        const age = finiteAlertNumber(quote?.age_min);
+        const cached = _liveQuoteCache[String(s.id)];
+        const cacheAge = cached ? Math.max(0, Date.now() - cached.fetchedAt) / 60000 : 0;
+        const bid = finiteAlertNumber(quote?.bid), ask = finiteAlertNumber(quote?.ask);
+        if (age === null || age < 0 || age + cacheAge > pricing.STORED_QUOTE_MAX_AGE_MIN ||
+            (bid > 0 && ask > 0 && bid > ask)) return null;
+        const mark = pricing.storedQuoteMid(quote);
+        return mark == null ? null : (mark - entry) * pricing.CONTRACT_MULTIPLIER;
+    }
+
+    function compactAlertRow(s) {
+        const status = getStatusMeta(s);
+        const flags = window.BCSProgressDots?.progressFlags?.(s, status);
+        const closed = signalIsClosed(s) || !!s.closedAt;
+        return {
+            key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
+            symbol: stockUpper(s.stock),
+            direction: s.contract?.type,
+            name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
+            timestamp: parseSignalDate(s.timestamp)?.toISOString(),
+            closed,
+            label: status.label,
+            levels: [s.play_tp1,s.play_tp2,s.play_tp3].map((value,i)=>{
+                const level = finiteAlertNumber(value);
+                return {level:level > 0 ? level : null,hit:!!flags?.['tp'+(i+1)+'Done']};
+            }),
+            pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
+            readOpenPnl: !closed && finiteAlertNumber(s.entry_premium_real)>0 ? () => readCompactOpenPnl(s) : null
+        };
+    }
+
     /* ── Render (applies active filter on top of _allSignals) ── */
     function renderSignals(signals) {
         var container = document.getElementById('latest-signals-list');
@@ -1770,14 +1816,7 @@
         if (!container && !compact) return;
         const emitCompact = (rows, unavailable=false) => {
             document.dispatchEvent(new CustomEvent('bcs:dashboard-alerts',{
-                detail:{unavailable,filtered:!!_tickerFilter,rows:rows.map(s=>({
-                    symbol:stockUpper(s.stock),
-                    direction:s.contract?.type,
-                    name:s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
-                    timestamp:parseSignalDate(s.timestamp)?.toISOString(),
-                    closed:signalIsClosed(s) || !!s.closedAt,
-                    label:getStatusMeta(s).label
-                }))}
+                detail:{unavailable,filtered:!!_tickerFilter,rows:rows.map(compactAlertRow)}
             }));
         };
         if (compact && signals === null) {emitCompact([],true);return;}
@@ -1971,6 +2010,7 @@
             signal_title: row.signal_title || null,
             tp1_at:       row.tp1_at  || null,
             tp2_at:       row.tp2_at  || null,
+            tp3_at:       row.tp3_at  || null,
             tp1_price:    row.tp1_price != null ? row.tp1_price : null,
             tp2_price:    row.tp2_price != null ? row.tp2_price : null,
             // Planned play levels at signal time (engine PR, bcs_signals

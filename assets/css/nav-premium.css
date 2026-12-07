@@ -533,6 +533,21 @@ body:has(nav.nav-premium) .tape-pane-label {
         gap: 0.715rem;
     }
 
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-lockup::after {
+        content: "";
+        flex: 0 0 0.42rem;
+        height: 0.42rem;
+        margin-inline-end: 0.22rem;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        color: #b3a17d;
+        transform: rotate(-45deg);
+    }
+
+    nav.nav-premium.nav-collapsible:not(.is-nav-expanded) .nav-brand-lockup:is(:hover, :focus-visible)::after {
+        color: #e2cfb5;
+    }
+
     nav.nav-premium.nav-collapsible .logo {
         flex-shrink: 0;
     }

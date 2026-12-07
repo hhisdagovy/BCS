@@ -51,7 +51,7 @@ test('loader loads dots, then pnl, then the main file, in order', () => {
     assert.ok(dotsAt !== -1 && pnlAt !== -1 && mainAt !== -1, 'a split file is missing from the loader');
     assert.ok(dotsAt < pnlAt && pnlAt < mainAt, 'split files load out of order');
     // All three are defer scripts in the same group, so they execute in order.
-    assert.ok(loaderSrc.includes("assets/js/backend-signals-dots.js?v=20261203-merge-split', defer: true"), 'dots not a defer script');
+    assert.ok(loaderSrc.includes("assets/js/backend-signals-dots.js?v=20261207-alert-targets', defer: true"), 'dots not a defer script');
     assert.ok(loaderSrc.includes("assets/js/backend-signals-pnl.js?v=20261203-merge-split', defer: true"), 'pnl not a defer script');
 });
 

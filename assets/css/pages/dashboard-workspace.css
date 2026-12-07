@@ -683,6 +683,21 @@
     .dd-dispatch-sources a { min-height:44px; font-size:.75rem; }
 }
 
+.dd-briefing-slide.has-briefing-swipe { touch-action:pan-y pinch-zoom; }
+.dd-briefing-controls:not([hidden]) { display:flex; justify-content:center; align-items:center; gap:6px; }
+.dd-briefing-controls button {
+    display:grid; place-items:center; width:36px; height:30px; padding:0;
+    border:1px solid transparent; border-radius:5px; background:none; color:var(--dd-flax);
+    cursor:pointer;
+}
+.dd-briefing-controls button:not([aria-disabled=true]):hover { border-color:var(--dd-rule); }
+.dd-briefing-controls button[aria-disabled=true] { color:var(--dd-muted); opacity:.42; cursor:default; }
+.dd-briefing-controls button:focus-visible { outline:1px solid var(--dd-flax); outline-offset:-3px; }
+#dashboard-market-position { color:var(--dd-muted); font-size:.68rem; font-variant-numeric:tabular-nums; }
+@media (max-width:700px) {
+    .dd-briefing-controls button { width:44px; height:44px; }
+}
+
 .dd-chart-caption { display:flex; justify-content:space-between; align-items:center; gap:5px; min-height:24px; color:var(--dd-muted); font-size:.69rem; }
 #db-chart-readout { position:static; padding:0; border:0; background:none; text-align:right; }
 .dd-chart-frame { display:grid; grid-template-columns:minmax(0,1fr) 58px; column-gap:6px; }
@@ -733,3 +748,16 @@
     position:absolute; right:0; top:0; margin:0; background:var(--dd-ink); padding:2px 4px;
 }
 #dash-darkpool { position:relative; }
+
+/* Two-line watchlist: targets sit below the ticker and P&L stays right aligned. */
+.dd-alert-targets {display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:3px; color:var(--dd-muted); line-height:1.2; font-size:.66rem;}
+.dd-alert-target {display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap; font-size:.66rem;}
+.dd-alert-target b {color:var(--dd-flax); font-variant-numeric:tabular-nums; font-weight:650;}
+.dd-alert-target[data-hit=true] b {color:var(--dd-up);}
+.dd-alert-pnl {min-width:4.4rem; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.dd-alert .dd-alert-pnl small {font-size:.65rem;}
+@media(max-width:380px){
+    .dd-alert summary {gap:5px;}
+    .dd-alert-targets {column-gap:5px;}
+    .dd-alert-target {font-size:.61rem; gap:2px;}
+}

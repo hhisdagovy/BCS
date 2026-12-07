@@ -58,9 +58,9 @@
             root: '#dd-alert-list, .sig-command-center',
             group: 'signal-stack',
             scripts: [
-                { src: 'assets/js/backend-signals-dots.js?v=20261203-merge-split', defer: true },
+                { src: 'assets/js/backend-signals-dots.js?v=20261207-alert-targets', defer: true },
                 { src: 'assets/js/backend-signals-pnl.js?v=20261203-merge-split', defer: true },
-                { src: 'assets/js/backend-signals.js?v=20261207-full-dashboard', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20261207-alert-targets', defer: true }
             ]
         }
     ];
