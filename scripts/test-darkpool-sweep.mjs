@@ -258,7 +258,7 @@ test('dashboard activity headers match its three compact data cells', () => {
   const columns = [...block[1].matchAll(/key:\s*'([^']+)', label:\s*'([^']+)'/g)]
     .map(([, key, label]) => [key, label]);
   assert.deepEqual(columns, [['symbol', 'Ticker'], ['dark_pool_activity_pct', 'Activity'], ['change_pct', 'Day %']]);
-  assert.match(section, /pick\.textContent\s*=\s*symbol/);
+  assert.match(section, /label\.textContent\s*=\s*symbol/);
   assert.match(section, /\[d\.dark_pool_activity_pct,\s*d\.change_pct\]/);
 });
 
@@ -384,28 +384,15 @@ test('dashboard activity shows five rows and puts buy/sell estimates in the expa
   assert.match(section, /d\.dark_buy_pct/);
   assert.match(section, /bcs:dashboard-symbol/);
 });
-test('fill CSS: compact header on phones, edge marker and sign colors present', () => {
-  const css = readFileSync(
-    new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8',
-  );
-  // The header is back on phones with short labels; it must NOT be hidden.
-  assert.ok(!css.includes('#dash-darkpool thead { display: none; }'), 'thead no longer hidden on phones');
-  const shortRule = '#dash-darkpool .dp-th-short { display: inline; }';
-  const shortAt = css.indexOf(shortRule);
-  assert.ok(shortAt !== -1, 'short labels shown on phones');
-  const mediaAt = css.lastIndexOf('@media', shortAt);
-  assert.ok(mediaAt !== -1 && css.slice(mediaAt, shortAt).includes('768px'), 'short-label rule sits inside the 768px block');
-  assert.ok(css.includes('.dash-darkpool .dp-th-short { display: none; }'), 'short labels hidden above 768px');
-  assert.ok(css.includes('#dash-darkpool .dp-th-full { display: none; }'), 'full labels hidden on phones');
-  assert.ok(css.includes('rgba(74,222,128,0.14)'), 'up wash present');
-  assert.ok(css.includes('rgba(248,113,113,0.14)'), 'down wash present');
-  assert.ok(css.includes('rgba(74,222,128,0.55)'), 'up edge marker present');
-  assert.ok(css.includes('rgba(248,113,113,0.55)'), 'down edge marker present');
-  assert.ok(css.includes('tr.dp-fill-up .dp-act span'), 'up activity color rule present');
-  assert.ok(css.includes('tr.dp-fill-down .dp-act span'), 'down activity color rule present');
-  assert.ok(css.includes('.dash-darkpool .dp-table th:nth-child(n+5)'), 'Change column hidden on phones');
+test('approved compact monitor keeps its labeled table and Trade Desk link', () => {
+  const css = readFileSync(new URL('../assets/css/pages/dashboard-workspace.css', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
-  assert.match(html, /<a class="ddp-view-all" href="\/trade-desk\.html#activity">Full monitor ↗<\/a>/);
+  assert.match(css, /--flow-tint/);
+  assert.match(css, /--flow-reach/);
+  assert.match(css, /#dd-cap-options/);
+  assert.match(html, /href="\/trade-desk\.html#activity">Full monitor/);
+  assert.match(html, /aria-label="Unusual activity by ticker"/);
+  assert.doesNotMatch(html, /dp-th-short|dp-th-full/);
 });
 
 test('buy/sell cell renders the bar and the lean, never a fake number', () => {
@@ -490,13 +477,13 @@ test('bucket top 10: bluechip passes through, caps rank by activity', () => {
 
 test('monitor bucket selector is wired: four segments, sweep fetched lazily', () => {
   const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
-  const seg = html.match(/<div class="dp-bucket-seg"[^>]*>([\s\S]*?)<\/div>/);
+  const seg = html.match(/<div class="dd-switch dd-activity-buckets"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(seg, 'bucket segment present in dashboard.html');
   for (const b of ['bluechip', 'large', 'mid', 'small']) {
     assert.match(seg[1], new RegExp('data-bucket="' + b + '"'), b + ' segment present');
   }
   assert.match(seg[1], /data-bucket="bluechip"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-bucket="bluechip"/);
-  assert.match(seg[1], /class="dp-bucket-btn is-active"[^>]*data-bucket="bluechip"/);
+  assert.match(html, /aria-controls="dd-cap-options"/);
   const section = readFileSync(
     new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
   );

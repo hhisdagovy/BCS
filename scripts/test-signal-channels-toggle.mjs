@@ -22,8 +22,9 @@ test('channels view: no toggle button, mode follows the 768px breakpoint', () =>
     assert.match(jsSrc, /addEventListener\('change', applyChannelMode\)/, 'mode flips on resize');
 });
 
-test('channels view: View Guide stays with its gold focus ring', () => {
-    assert.match(htmlSrc, /id="sc2-guide-btn"/, 'View Guide button still in the header');
+test('replacement dashboard uses the compact ticker tape instead of the legacy header', () => {
+    assert.doesNotMatch(htmlSrc, /id="sc2-guide-btn"/);
+    assert.match(htmlSrc, /id="db-watch-list"/);
     assert.match(cssSrc, /\.sc2-header-actions \.signals-link:focus-visible \{\s*outline: 2px solid var\(--primary-gold\);/, 'gold focus ring on View Guide, no browser blue');
 });
 
