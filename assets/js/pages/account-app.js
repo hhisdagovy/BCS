@@ -319,13 +319,10 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 posY
             );
 
-            const heroDesc = document.getElementById('heroDesc');
-            const greetName = profile.firstName || (authUser?.email ? authUser.email.split('@')[0] : '');
-            if (heroDesc && hasAccountIssue) {
-                heroDesc.textContent = `We need to review your membership details. Please contact support at ${SUPPORT_EMAIL}.`;
-            } else if (heroDesc && greetName) {
-                heroDesc.textContent =
-                    'Welcome back, ' + greetName + '. Manage your profile, security, and subscription.';
+            const issue = document.getElementById('accountIssue');
+            if (issue) {
+                issue.hidden = !hasAccountIssue;
+                issue.textContent = hasAccountIssue ? ACCOUNT_ISSUE_MESSAGE : '';
             }
 
             let planText;
@@ -343,8 +340,6 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
             const subPlanEl = document.getElementById('subPlan');
             if (subPlanEl) subPlanEl.textContent = planText;
-            const heroPlanEl = document.getElementById('heroPlan');
-            if (heroPlanEl) heroPlanEl.textContent = planText;
 
             const statusRaw = hasAccountIssue
                 ? 'needs review'
@@ -357,24 +352,15 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
             const statusPill = document.getElementById('statusPill');
             const statusText = document.getElementById('statusText');
-            const heroChip = document.getElementById('heroStatusChip');
-            const heroChipText = document.getElementById('heroStatusText');
             const statusLabel = hasAccountIssue ? 'Needs review' : isActive ? 'Active' : 'Pending review';
             const statusIcon = hasAccountIssue ? 'fa-triangle-exclamation' : isActive ? 'fa-check-circle' : 'fa-hourglass-half';
 
             if (statusText) statusText.textContent = statusLabel;
-            if (heroChipText) heroChipText.textContent = statusLabel;
             if (statusPill) {
                 const icon = statusPill.querySelector('i');
                 if (icon) icon.className = 'fas ' + statusIcon;
                 statusPill.classList.toggle('status-inactive', hasAccountIssue || !isActive);
             }
-            if (heroChip) {
-                const icon = heroChip.querySelector('i');
-                if (icon) icon.className = 'fas ' + statusIcon;
-                heroChip.classList.toggle('status-inactive', hasAccountIssue || !isActive);
-            }
-
             /* Prefer entitlement dates (real membership), not another user's row (email fallback bug fixed server-side). */
             const rawSince =
                 ent?.created_at ||
@@ -386,8 +372,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             const sinceText = formatMemberDate(rawSince);
             const memberSinceEl = document.getElementById('memberSince');
             if (memberSinceEl) memberSinceEl.textContent = sinceText;
-            const heroSinceEl = document.getElementById('heroSince');
-            if (heroSinceEl) heroSinceEl.textContent = sinceText;
+            document.dispatchEvent(new Event('bcs:account-profile-loaded'));
 
             return { hasAccountIssue };
         }
@@ -415,14 +400,12 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 const { hasAccountIssue } = populatePage(state, sessionUser);
 
                 canSaveProfile = true;
-                if (hasAccountIssue) {
-                    showAlert('profileError', ACCOUNT_ISSUE_MESSAGE);
-                } else {
-                    hideAlert('profileError');
-                }
+                if (!hasAccountIssue) hideAlert('profileError');
             } catch (err) {
                 document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('Error loading account:', err);
+                const issue = document.getElementById('accountIssue');
+                if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
                 showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
             }
         }
@@ -453,7 +436,8 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
             const btn = document.getElementById('profileSaveBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+            btn.setAttribute('aria-busy','true');
+            btn.textContent = 'Saving…';
 
             try {
                 const { error } = await supabase.auth.updateUser({
@@ -471,7 +455,9 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 showAlert('profileError', 'Failed to save: ' + (err.message || 'Unknown error'));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                btn.removeAttribute('aria-busy');
+                btn.textContent = 'Save changes';
+                document.dispatchEvent(new Event('bcs:account-profile-finished'));
             }
         });
 
@@ -506,7 +492,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
             const btn = document.getElementById('passwordSaveBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating…';
+            btn.textContent = 'Updating…';
 
             try {
                 const { error: verifyErr } = await supabase.auth.signInWithPassword({
@@ -532,6 +518,6 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 showAlert('passwordError', friendly);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-key"></i> Change Password';
+                btn.textContent = 'Update password';
             }
         });
