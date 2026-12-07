@@ -326,7 +326,7 @@ test('summary leader is the ticker only, never a percentage', () => {
 
 test('dark-pool page carries the chart band markup and the new sub copy', () => {
   const html = readFileSync(
-    new URL('../dark-pool.html', import.meta.url), 'utf8',
+    new URL('../trade-desk.html', import.meta.url), 'utf8',
   );
   for (const id of ['dp-trend', 'dp-trend-chart', 'dp-trend-caption-left', 'dp-trend-caption-right']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing #' + id);
@@ -434,7 +434,7 @@ test('fill CSS: compact header on phones, edge marker and sign colors present', 
   assert.ok(css.includes('tr.dp-fill-down .dp-act span'), 'down activity color rule present');
   assert.ok(css.includes('.dash-darkpool .dp-table th:nth-child(n+5)'), 'Change column hidden on phones');
   const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
-  assert.match(html, /<a class="ddp-view-all" href="dark-pool\.html">View all →<\/a>/);
+  assert.match(html, /<a class="ddp-view-all" href="\/trade-desk\.html#activity">Full monitor ↗<\/a>/);
 });
 
 test('buy/sell cell renders the bar and the lean, never a fake number', () => {

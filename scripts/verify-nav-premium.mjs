@@ -74,7 +74,7 @@ function assertNavTypeDeltas(pub, internal, run) {
     assert(pub.includes('magnetic-dropdown'), 'run ' + run + ' public missing magnetic-dropdown');
     assert(pub.includes('href="index"') || pub.includes("href='index'"), 'run ' + run + ' public brand must href index');
     assert(pub.includes('SUPPORTED EQUITIES'), 'run ' + run + ' public missing SUPPORTED EQUITIES');
-    assert(internal.includes('HISTORY'), 'run ' + run + ' internal missing HISTORY');
+    assert(internal.includes('TRADE DESK') && !internal.includes('>TOOLS'), 'run ' + run + ' incorrect member workspace link');
     assert(internal.includes('dashboard'), 'run ' + run + ' internal brand must href dashboard');
     assert(internal.includes('class="nav-member-menu"'), 'run ' + run + ' internal member menu');
     assert(internal.includes('Sign out'), 'run ' + run + ' internal sign out action');
@@ -301,7 +301,7 @@ async function probeLiveNav(page) {
             brandHref: brand ? brand.getAttribute('href') : '',
             hasShimmer: !!(nav && nav.querySelector('.nav-shimmer-ring')),
             hasSupportedEquities: nav ? nav.innerHTML.includes('SUPPORTED EQUITIES') : false,
-            hasHistory: nav ? nav.innerHTML.includes('HISTORY') : false,
+            hasDesk: nav ? nav.innerHTML.includes('TRADE DESK') : false,
             authTag: chip ? chip.tagName.toLowerCase() : '',
             authLabel: chip ? (chip.querySelector('span')?.textContent || '') : '',
             hasMemberMenu: !!memberMenu,
@@ -380,7 +380,7 @@ async function step3PlaywrightPageLoads(server, chromium) {
                 assert(probe.authTag === 'a' && probe.authLabel === 'Login', 'public login chip');
             } else {
                 assert(probe.brandHref.includes('dashboard'), 'internal brand href');
-                assert(probe.hasHistory, 'internal missing HISTORY');
+                assert(probe.hasDesk, 'internal missing TRADE DESK');
                 assert(probe.hasMemberMenu && probe.hasSignOut && probe.hasMenuSettings, 'internal member menu');
                 assert(probe.hasMemberAdmin && probe.memberAdminHidden, 'internal member Admin starts safely hidden');
                 assert(!probe.hasTopLevelAdmin, 'internal top-level Admin removed');

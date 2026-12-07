@@ -198,7 +198,7 @@ test('signal-history: filter and styles carry all live', () => {
     const src = read('assets/js/pages/signal-history-app.js');
     assert.deepEqual(stringList(src, 'const ALL_TICKERS =', 'history ALL_TICKERS'), [...ALL_TEN, 'TSM', 'AMD'], 'history ALL_TICKERS');
     for (const sym of [...NEW_FOUR, 'TSM', 'AMD']) assert.match(src, new RegExp(sym + ':\\s*\\{ bg:'), 'history STOCK_STYLES has ' + sym);
-    const html = read('signal-history.html');
+    const html = read('trade-desk.html');
     for (const sym of [...ALL_TEN, 'TSM', 'AMD']) {
         assert.ok(html.includes('<option value="' + sym + '">' + sym + '</option>'), 'history filter select has ' + sym);
         assert.ok(html.includes('data-ticker="' + sym + '"'), 'history filter pill has ' + sym);

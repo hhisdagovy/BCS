@@ -1,0 +1,66 @@
+/* The calendar and its stats share one surface, without an extra footer row on desktop. */
+.jn-ledger .desk-calendar { container-type:inline-size; scroll-margin-top:85px; }
+.jn-ledger .desk-calendar .heatmap-header { justify-content:flex-start; gap:10px; margin-bottom:10px; }
+.jn-ledger .desk-calendar .heatmap-year-badge { padding:0; border:0; font-variant-numeric:tabular-nums; }
+.desk-calendar-graphic { min-width:0; }
+.desk-calendar .heatmap-scroll { padding-bottom:0; }
+.desk-calendar .heatmap-scroll svg { width:100%; min-width:710px; height:auto; }
+.desk-calendar .heatmap-legend { justify-content:flex-end; margin-top:7px; gap:5px; }
+.desk-calendar .heatmap-legend-cells { margin-left:0; gap:2px; }
+.desk-calendar .hm-legend-cell { width:9px; height:9px; }
+.desk-calendar .heatmap-footer {
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 10px;
+    margin-top:8px; padding-top:8px; border-color:var(--ledger-rule);
+}
+.desk-calendar .hm-stat { gap:1px; }
+.jn-ledger .desk-calendar .hm-stat-label { font-size:.71rem; }
+.jn-ledger .desk-calendar .hm-stat-value { font-size:.88rem; font-variant-numeric:tabular-nums; }
+.desk-calendar .jn-heatmap-empty { padding:9px 0 3px; text-align:left; color:var(--ledger-muted); }
+.desk-calendar .jn-heatmap-empty i { display:none; }
+
+@container (min-width:850px) {
+    .desk-calendar-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(155px,16%); align-items:center; gap:clamp(12px,2cqw,25px); }
+    .desk-calendar .heatmap-scroll svg { min-width:0; }
+    .desk-calendar .heatmap-footer {
+        grid-template-columns:1fr; gap:9px; margin:0; padding:2px 0 2px 14px;
+        border-top:0; border-left:1px solid var(--ledger-rule);
+    }
+    .desk-calendar .hm-stat { flex-direction:row; justify-content:space-between; align-items:baseline; gap:6px; }
+    .jn-ledger .desk-calendar .hm-stat-value { font-size:.94rem; white-space:nowrap; }
+}
+.desk-calendar .heat-cell[role=button]:is(:hover,:focus-visible) { opacity:1; stroke:var(--ledger-chart); stroke-width:2; outline:none; }
+.desk-calendar button.hm-stat { appearance:none; background:none; border:0; color:inherit; text-align:left; padding:0; font:inherit; cursor:pointer; min-height:30px; }
+.desk-calendar button.hm-stat:hover .hm-stat-value { color:var(--ledger-chart); }
+.desk-calendar button.hm-stat .hm-stat-value span { color:var(--ledger-chart); }
+.desk-calendar button.hm-stat:focus-visible { outline:2px solid var(--ledger-chart); outline-offset:2px; }
+@media (pointer:coarse) { .desk-calendar button.hm-stat { min-height:44px; justify-content:center; } }
+.desk-calendar-dialog {
+    box-sizing:border-box; position:fixed; inset:0; margin:auto;
+    width:min(410px,calc(100% - 24px)); height:fit-content; max-height:min(68dvh,540px);
+    overflow:auto; overscroll-behavior:contain; padding:15px 17px;
+    border:1px solid var(--ledger-rule); border-radius:10px; color:var(--ledger-text); background:var(--ledger-panel);
+}
+.desk-calendar-dialog::backdrop { background:#060910b8; }
+.desk-calendar-dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:9px; }
+.desk-calendar-dialog-head h2 { margin:0; font-size:1.1rem; line-height:1.2; }
+.desk-calendar-dialog-head p { margin:3px 0 0; font-size:.75rem; color:var(--ledger-muted); }
+.desk-calendar-dialog-head button { min-height:44px; }
+.desk-calendar-trades button {
+    display:grid; grid-template-columns:minmax(48px,.55fr) minmax(0,1.45fr) 10px; align-items:center; gap:8px;
+    text-align:left; width:100%; min-height:45px; border:0; border-top:1px solid var(--ledger-rule);
+    background:none; color:var(--ledger-text); font:inherit; font-size:.82rem; cursor:pointer;
+}
+.desk-calendar-trades button span { color:var(--ledger-muted); }
+.desk-calendar-trades button:hover { background:#181d26; }
+
+@media (max-width:600px) {
+    .desk-calendar-dialog {
+        inset:auto 0 0; margin:0; width:100%; max-width:none; max-height:78dvh;
+        padding:13px 17px max(14px,env(safe-area-inset-bottom));
+        border-radius:14px 14px 0 0;
+    }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .desk-calendar-dialog[open] { animation:desk-calendar-enter 160ms ease-out; }
+    @keyframes desk-calendar-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+}

@@ -15,8 +15,9 @@
     <link rel="stylesheet" href="assets/css/signal-channels.css?v=20261201-flat-channel-bg">
     <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261202-dot-level-prices">
     <link rel="stylesheet" href="assets/css/pages/dark-pool.css">
+    <link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=1">
 </head>
-<body>
+<body data-dashboard-workspace>
     <!-- Navigation -->
     <div id="nav-placeholder" data-nav-type="internal"></div>
     <script src="assets/js/nav-component.js"></script>
@@ -29,17 +30,6 @@
                 <div class="dmc-greeting-left">
                     <div class="dmc-greeting-eyebrow" id="dashDate"></div>
                     <h1 id="welcomeMessage"><span id="greetingText">Good Morning</span>, <em id="welcomeName">there</em></h1>
-                </div>
-                <!-- Right: day-at-a-glance chips -->
-                <div class="dmc-glance-chips">
-                    <div class="dmc-glance-chip dmc-chip-portfolio">
-                        <div class="dmc-glance-k">Total P&amp;L</div>
-                        <div class="dmc-glance-v" data-portfolio-value="pnl">—</div>
-                    </div>
-                    <div class="dmc-glance-chip dmc-chip-portfolio">
-                        <div class="dmc-glance-k">Win Rate</div>
-                        <div class="dmc-glance-v" data-portfolio-value="winrate">—</div>
-                    </div>
                 </div>
             </div>
             <!-- Session rail: the trading day, cursor at current ET time -->
@@ -57,20 +47,41 @@
         </div>
     </section>
 
+    <section class="dashboard-market-read" aria-labelledby="dashboard-market-title">
+        <div class="dashboard-market-meta"><span>Market read <time id="dashboard-market-time"></time></span>
+            <a id="dashboard-market-spy" href="#tv-spy-chart">SPY <strong>—</strong> <span aria-hidden="true">↗</span></a>
+        </div>
+        <h2 id="dashboard-market-title">Loading the morning briefing…</h2>
+        <p id="dashboard-market-summary"></p>
+        <div id="dashboard-market-sources" aria-label="Morning briefing and sources"></div>
+    </section>
+
     <!-- Unusual Activity Monitor: primary home is now the dashboard (dark-pool.html stays live).
          Lazy-loaded via lazy-widget-loader.js so the dashboard never waits on this data. -->
     <section class="dash-darkpool" id="dash-darkpool" aria-label="Unusual activity monitor">
         <div class="ddp-head">
             <div class="ddp-title-wrap">
-                <span class="section-title-premium">Unusual Activity Monitor</span>
+                <span class="section-title-premium">Unusual Activity</span>
             </div>
-            <a class="ddp-view-all" href="dark-pool.html">View all →</a>
+            <a class="ddp-view-all" href="/trade-desk.html#activity">Full monitor ↗</a>
         </div>
         <div class="dp-bucket-seg" role="group" aria-label="Market cap bucket">
             <button type="button" class="dp-bucket-btn is-active" data-bucket="bluechip" aria-pressed="true">Blue Chip</button>
             <button type="button" class="dp-bucket-btn" data-bucket="large" aria-pressed="false">Large Cap</button>
             <button type="button" class="dp-bucket-btn" data-bucket="mid" aria-pressed="false">Mid Cap</button>
             <button type="button" class="dp-bucket-btn" data-bucket="small" aria-pressed="false">Small Cap</button>
+        </div>
+        <div class="ddp-mobile-filter">
+            <span>Market cap</span>
+            <details id="ddp-cap" class="ddp-cap">
+                <summary><span class="ddp-cap-face"><span id="ddp-cap-current">Blue Chip</span><span aria-hidden="true">⌄</span></span></summary>
+        <div class="ddp-cap-options" role="group" aria-label="Market cap bucket">
+            <button type="button" class="dp-bucket-btn is-active" data-bucket="bluechip" aria-pressed="true">Blue Chip</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="large" aria-pressed="false">Large Cap</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="mid" aria-pressed="false">Mid Cap</button>
+            <button type="button" class="dp-bucket-btn" data-bucket="small" aria-pressed="false">Small Cap</button>
+        </div>
+            </details>
         </div>
         <hr class="dmc-panel-divider">
         <div class="dp-loading" id="ddp-loading">Loading unusual activity data.</div>
@@ -165,7 +176,7 @@
                         </div>
                         <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
                     </div>
-                    <a href="signal-history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+                    <a href="/trade-desk.html#history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
                 </aside>
                 <div class="sig-carousel-footer" hidden>
                     <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
@@ -187,7 +198,6 @@
                         </span>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <p class="ov-read" id="ov-read">Loading today&rsquo;s market read&hellip;</p>
                     <div id="tv-spy-chart"></div>
                 </div>
 
@@ -331,7 +341,7 @@
                         </div>
                     </div>
                     <hr class="dmc-panel-divider">
-                    <a href="sector-flow" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
+                    <a href="/trade-desk.html#sectors" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
                 </div>
 
                             </div>
@@ -791,12 +801,12 @@
     <!-- TradingView chart embed (shared module).
          Injected on window load (not DOMContentLoaded) so the third-party
          iframe can never hold the page's load event hostage. -->
-    <script src="assets/js/tv-chart.js"></script>
+    <script src="assets/js/tv-chart.js?v=20261207-workspace"></script>
     <script>
         function injectSpyChart() {
             var el = document.getElementById('tv-spy-chart');
             if (el && typeof window.bcsTVChartHtml === 'function') {
-                el.innerHTML = window.bcsTVChartHtml('SPY');
+                el.innerHTML = window.bcsTVChartHtml('SPY', { interval:'5' });
             }
         }
         if (document.readyState === 'complete') {
@@ -807,11 +817,11 @@
     </script>
 
     <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js?v=20261201-tsm-quote-stable-card" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261207-workspace" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js?v=20261128-ai"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261201-tsm-quote-stable-card"></script>
-    <script src="assets/js/pages/dashboard-overview.js?v=20261128-brief-layout" defer></script>
+    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261207-workspace"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs"></script>
 </body>
 </html>

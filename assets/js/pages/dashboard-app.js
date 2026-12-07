@@ -8,7 +8,7 @@
                 TICKERS.map(sym =>
                     fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_API)
                         .then(function (r) { return r.json(); })
-                        .then(function (d) { return { sym: sym, price: d.c, change: d.dp }; })
+                        .then(function (d) { return { sym: sym, price: typeof d.c === 'number' && d.c > 0 ? d.c : null, change: d.dp, asOf: d.t }; })
                         .catch(function ()  { return { sym: sym, price: null, change: null }; })
                 )
             );
@@ -42,6 +42,8 @@
         async function refresh() {
             var quotes = await fetchQuotes();
             updateChannelQuotes(quotes);
+            window.bcsDashboardSpyQuote=quotes.find(q=>q.sym==='SPY') || null;
+            document.dispatchEvent(new CustomEvent('bcs:spy-quote',{detail:window.bcsDashboardSpyQuote}));
 
             /* Additive broadcast. Anything that wants these quotes listens for
              * the event. Latest values also parked on window.bcsLiveQuotes for

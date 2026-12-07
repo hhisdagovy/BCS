@@ -78,6 +78,13 @@ function renderBody() {
 
 function setBucket(bucket) {
   state.bucket = bucket;
+  const label = {bluechip:'Blue Chip',large:'Large Cap',mid:'Mid Cap',small:'Small Cap'}[bucket];
+  const current = el('ddp-cap-current'), menu = el('ddp-cap');
+  if (label && current) current.textContent = label;
+  if (menu?.open) {
+    menu.open=false;
+    menu.querySelector('summary')?.focus({preventScroll:true});
+  }
   document.querySelectorAll('#dash-darkpool .dp-bucket-btn').forEach(function (b) {
     const on = b.getAttribute('data-bucket') === bucket;
     b.classList.toggle('is-active', on);
@@ -105,13 +112,13 @@ async function loadSweep() {
 }
 
 function wireBuckets() {
-  const seg = document.querySelector('#dash-darkpool .dp-bucket-seg');
+  const seg = document.getElementById('dash-darkpool');
   if (!seg) return;
   seg.addEventListener('click', async function (ev) {
     const btn = ev.target.closest('.dp-bucket-btn');
     if (!btn) return;
     const bucket = btn.getAttribute('data-bucket');
-    if (bucket === state.bucket) return;
+    if (bucket === state.bucket) { setBucket(bucket); return; }
     const prev = state.bucket;
     setBucket(bucket);
     if (bucket !== 'bluechip' && !state.sweepEntries) {
@@ -178,3 +185,15 @@ async function loadData() {
 wireSorting();
 wireBuckets();
 loadData();
+
+const mobileCapMenu = el('ddp-cap');
+if (mobileCapMenu) {
+  document.addEventListener('pointerdown', event => {
+    if (mobileCapMenu.open && !mobileCapMenu.contains(event.target)) mobileCapMenu.open=false;
+  });
+  mobileCapMenu.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && mobileCapMenu.open) {
+      event.preventDefault();mobileCapMenu.open=false;mobileCapMenu.querySelector('summary').focus();
+    }
+  });
+}

@@ -17,9 +17,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const html = fs.readFileSync(path.join(root, 'signal-history.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'trade-desk.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(root, 'assets/js/pages/signal-history-app.js'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'assets/css/pages/signal-history.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'assets/css/pages/trade-desk-history.css'), 'utf8');
 
 test('history page has no modeled-return section', () => {
     for (const s of [
@@ -43,18 +43,12 @@ test('history page has no modeled-return section', () => {
     }
 });
 
-test('history page has no page header', () => {
-    // Hamza 2026-11-28: remove the "Signal History" header for now. The whole
-    // .sh-page-header block goes, and the nav clearance it provided (7.5rem
-    // desktop, 5.5rem mobile) moves onto .main-content so the card does not
-    // slide under the fixed 64px nav. The <title> stays for the tab and SEO.
-    assert.ok(!html.includes('sh-page-header'), 'header element still in the page');
-    assert.ok(!html.includes('sh-page-title'), 'header title still in the page');
-    assert.ok(html.includes('<title>Signal History - Blue Chip Signals</title>'), 'tab title still in the page');
-    assert.ok(!css.includes('sh-page-header'), 'header rule still in the stylesheet');
-    assert.ok(!css.includes('sh-page-title'), 'title rule still in the stylesheet');
-    assert.ok(css.includes('padding: 7.5rem 2rem 3rem;'), 'desktop nav clearance moved to .main-content');
-    assert.ok(css.includes('padding: 5.5rem 1rem 2rem;'), 'mobile nav clearance moved to .main-content');
+test('History uses the Trade Desk shell with one workspace heading', () => {
+    assert.ok(!html.includes('sh-page-header'));
+    assert.ok(!html.includes('sh-page-title'));
+    assert.ok(html.includes('<title>Trade Desk | Blue Chip Signals</title>'));
+    assert.ok(html.includes('aria-labelledby="desk-history-title"'));
+    assert.ok(css.includes('#tab-history .main-content'));
 });
 
 test('history page has no archive subtitle', () => {
@@ -63,7 +57,7 @@ test('history page has no archive subtitle', () => {
     assert.ok(!html.includes('Complete archive of every signal'), 'subtitle text still in the page');
     assert.ok(!html.includes('sh-page-sub'), 'subtitle element still in the page');
     assert.ok(!css.includes('sh-page-sub'), 'subtitle rule still in the stylesheet');
-    assert.ok(html.includes('<title>Signal History - Blue Chip Signals</title>'), 'tab title still in the page');
+    assert.ok(html.includes('<title>Trade Desk | Blue Chip Signals</title>'), 'tab title still in the page');
 });
 
 test('keeps: the rest of the history page and the shared replay engine', () => {
@@ -86,7 +80,8 @@ test('expanded detail spans all nine table columns', () => {
     // spanned only eight, so the panel ended one column short and the
     // wide screen sat empty to its right. Nine spans the table.
     assert.ok(html.includes('>Action</th>'), 'table has an Action column');
-    const thCount = (html.match(/<th[\s>]/g) || []).length;
+    const historyTable = html.match(/<table class="hist-table"[\s\S]*?<\/thead>/)?.[0] || '';
+    const thCount = (historyTable.match(/<th[\s>]/g) || []).length;
     assert.equal(thCount, 9, 'table has nine columns, got ' + thCount);
     assert.ok(appJs.includes('expCell.colSpan = 9;'), 'expansion cell spans nine');
     assert.ok(!appJs.includes('expCell.colSpan = 8;'), 'no eight-column span survives');
@@ -124,31 +119,18 @@ test('stats and wheel page past the 1,000-row PostgREST cap', () => {
     assert.ok(heatmap.includes(".order('timestamp'"), 'wheel query orders by timestamp for stable paging');
 });
 
-test('history header is stacked: wheel on top, stats under it, controls under the stats', () => {
-    // Hamza 2026-12-03 (C1d stacked): the circle sits in the middle, the
-    // four stats run right under it, and the Signal Activity controls sit
-    // under the stats. Frameless, no card border. The JS hooks stay put:
-    // period buttons still drive the stats, the year toggle still drives
-    // the wheel, the label and the info tooltip ride with the controls row.
-    const wheelPos = html.indexOf('id="hist-hm-body"');
-    const statsPos = html.indexOf('id="hist-stats-card"');
-    const kpisPos = html.indexOf('id="hsh-kpis"');
-    const controlsPos = html.indexOf('hist-controls-row');
-    const bodyPos = html.indexOf('id="hist-stats-body"');
-    assert.ok(wheelPos > 0 && statsPos > wheelPos, 'wheel panel must come before the stats card');
-    assert.ok(kpisPos > statsPos, 'KPIs live inside the stats card');
-    assert.ok(controlsPos > kpisPos, 'controls row sits under the KPIs');
-    assert.ok(bodyPos > controlsPos, 'per-ticker cards sit under the controls row');
-    assert.ok(html.includes('id="hist-hm-year-toggle"'), 'year toggle still in the page');
-    assert.ok(html.includes('id="pa-year-label"'), 'activity label still in the page');
-    assert.ok(html.includes('id="pa-info-tooltip"'), 'wheel info tooltip still in the page');
-    assert.equal((html.match(/class="hsp-period-btn/g) || []).length, 6, 'six period buttons');
-    // The old two-column split and the wheel-panel header are gone.
-    assert.ok(!html.includes('class="pa-header"'), 'wheel-panel header is gone, controls live in the row');
-    assert.ok(css.includes('grid-template-columns: repeat(4, 1fr)'), 'KPIs run four across, no fourth-item wrap');
-    assert.ok(!css.includes('grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr)'), 'two-column overview split is gone');
-    assert.ok(css.includes('.hist-overview {'), 'overview rule still in the stylesheet');
-    assert.ok(css.includes('.hist-controls-row'), 'controls-row rule still in the stylesheet');
+test('History keeps the wheel and performance controls in a compact responsive overview', () => {
+    const wheel = html.indexOf('id="hist-hm-body"');
+    const stats = html.indexOf('id="hist-stats-card"');
+    const period = html.indexOf('id="hsp-period-bar"');
+    const kpis = html.indexOf('id="hsh-kpis"');
+    assert.ok(wheel >= 0 && stats > wheel && period > stats && kpis > period);
+    assert.ok(html.includes('id="desk-history-insights"'));
+    assert.ok(html.includes('id="hist-hm-year-toggle"'));
+    assert.ok(html.includes('id="pa-info-tooltip"'));
+    assert.equal((html.match(/class="hsp-period-btn/g) || []).length, 6);
+    assert.ok(css.includes('.desk-history-insights:not([open]) .hist-overview'));
+    assert.ok(css.includes('width:100%; max-width:none'));
 });
 
 test('history table has a Trend column and the Action header sits above the action buttons', () => {

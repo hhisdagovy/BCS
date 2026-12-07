@@ -186,7 +186,7 @@ check('freshnessLabel minutes', core.freshnessLabel(T0 - 2 * 60000, T0) === '2m 
 check('freshnessLabel under a minute', core.freshnessLabel(T0 - 10000, T0) === 'under a minute ago');
 
 /* ── Static gate checks: authentication and page wiring stay intact ── */
-const pageHtml = readFileSync(join(repoRoot, 'sector-flow.html'), 'utf8');
+const pageHtml = readFileSync(join(repoRoot, 'trade-desk.html'), 'utf8');
 const head = pageHtml.slice(0, pageHtml.indexOf('</head>'));
 check('sector-flow has bcs-auth-pending gate style', head.includes('bcs-auth-pending body{visibility:hidden'));
 check('sector-flow adds bcs-auth-pending class', head.includes("document.documentElement.classList.add('bcs-auth-pending')"));
@@ -195,7 +195,7 @@ check('sector-flow uses internal nav', pageHtml.includes('data-nav-type="interna
 check('sector-flow loads nav component', pageHtml.includes('assets/js/nav-component.js'));
 check('sector-flow loads footer component', pageHtml.includes('assets/js/footer-component.js'));
 check('sector-flow app is a module',
-    /<script type="module" src="assets\/js\/pages\/sector-flow-app\.js(\?v=[\w-]+)?">/.test(pageHtml));
+    readFileSync(join(repoRoot,'assets/js/pages/trade-desk-journal.js'),'utf8').includes("import('./sector-flow-app.js?v=20261207-workspace')"));
 check('sector-flow carries the model-estimate disclosure',
     pageHtml.includes('Rotation relationships are model generated estimates')
     && pageHtml.includes('do not represent directly observed transfers of capital between sectors'));
@@ -231,7 +231,7 @@ check('dashboard preview is a strip: story and scale only, no groups',
     && dashboardHtml.includes('id="sfp-tip"')
     && !dashboardHtml.includes('id="sfp-inflow"') && !dashboardHtml.includes('id="sfp-outflow"')
     && !dashboardHtml.includes('id="sfp-quiet"') && !dashboardHtml.includes('id="sfp-fresh"'));
-check('dashboard preview links to sector-flow', dashboardHtml.includes('href="sector-flow"'));
+check('dashboard preview links to sector-flow', dashboardHtml.includes('href="/trade-desk.html#sectors"'));
 
 check('dashboard preview renders the dot scale',
     dashboardHtml.includes('id="sfp-scale"') && dashboardHtml.includes('id="sfp-scale-dots"')
@@ -720,9 +720,9 @@ check('every paged query has a tiebreaker order', pagedQueries.every((chunk) => 
 // module's own imports are separate requests, so they need the token too.
 const ASSET_VERSION_RE = /\?v=\d{8}-[a-z]+/;
 check('page versions the sector-flow stylesheet',
-    /pages\/sector-flow\.css\?v=\d{8}-[a-z]+/.test(pageHtml));
+    /pages\/trade-desk-sectors\.css\?v=workspace-1/.test(pageHtml));
 check('page versions the app module',
-    /pages\/sector-flow-app\.js\?v=\d{8}-[a-z]+/.test(pageHtml));
+    appJs.includes('export async function initSectorFlow()'));
 check('app versions its core and render imports',
     (appJs.match(/sector-flow-(core|render)\.mjs\?v=\d{8}-[a-z]+/g) || []).length === 2);
 check('render versions its core import', ASSET_VERSION_RE.test(
@@ -862,11 +862,11 @@ check('constituents route degrades to weights without prices',
 check('main_flask imports the sector route',
     readFileSync(join(repoRoot, 'backend/main_flask.py'), 'utf8').includes('from routes.sector import'));
 
-const conPageHtml = readFileSync(join(repoRoot, 'sector-flow.html'), 'utf8');
+const conPageHtml = readFileSync(join(repoRoot, 'trade-desk.html'), 'utf8');
 check('page uses one responsive constituent container',
     conPageHtml.includes('id="sf-constituents"') && !conPageHtml.includes('id="sf-mobile-constituents"'));
 check('V2 assets are cache-busted together',
-    (conPageHtml.match(/v=20260801-v2/g) || []).length >= 2
+    conPageHtml.includes("trade-desk-sectors.css?v=workspace-1")
     && appJs.includes('sector-flow-core.mjs?v=20260801-v2')
     && appJs.includes('sector-flow-render.mjs?v=20260801-v2'));
 check('app fetches constituents from the Flask backend',
@@ -876,19 +876,12 @@ check('app requests constituents for the selected sector only',
 check('app does not refetch a sector it already priced',
     appJs.includes('contribution_pp != null') && appJs.includes('constituentRequests'));
 
-// Nav: the tool has to be reachable from the nav, not just by URL.
-const navManifest = JSON.parse(readFileSync(join(repoRoot, 'assets/data/nav-manifest.json'), 'utf8'));
-check('sector flow is in the nav Tools menu',
-    navManifest.toolsLinks.some((l) => l.href === 'sector-flow' && /sector/i.test(l.label)));
-const navComponent = readFileSync(join(repoRoot, 'assets/js/nav-component.js'), 'utf8');
-check('nav fallback list matches the manifest', navComponent.includes("href: 'sector-flow'"));
-check('generated nav manifest is in sync with its source',
-    readFileSync(join(repoRoot, 'assets/js/nav-manifest.js'), 'utf8').includes('"sector-flow"'));
-// The tools list is duplicated in four places. Miss one and the link appears
-// on some pages and not others, which is worse than missing everywhere.
-check('every nav tools list carries the same entry',
-    [ 'assets/js/nav-component.js', 'assets/js/nav-markup.mjs', 'assets/js/nav-manifest.js' ]
-        .every((rel) => readFileSync(join(repoRoot, rel), 'utf8').includes('sector-flow')));
+// Sector Rotation is exposed as a Trade Desk tab; its old route redirects.
+const oldSector = readFileSync(join(repoRoot,'sector-flow.html'),'utf8');
+check('the old Sector Rotation URL routes to the Sectors tab', oldSector.includes('data-tab="sectors"'));
+check('sector flow is in Trade Desk', pageHtml.includes('data-journal-tab="sectors"'));
+check('member nav links directly to Trade Desk',
+    readFileSync(join(repoRoot,'assets/js/nav-component.js'),'utf8').includes('>TRADE DESK</a>'));
 
 const renderSrc = readFileSync(join(repoRoot, 'assets/js/pages/sector-flow-render.mjs'), 'utf8');
 check('render module has no fetch', !renderSrc.includes('fetch('));

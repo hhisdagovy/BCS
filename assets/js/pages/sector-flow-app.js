@@ -799,7 +799,7 @@ function wireReducedMotion() {
 
 /* ── Init (same gate sequence as the other member app pages) ─────── */
 
-async function initSectorFlow() {
+export async function initSectorFlow() {
     grabElements();
     supabase = await getSupabase();
 
@@ -858,6 +858,7 @@ async function initSectorFlow() {
         paint();
         await loadTimeframe({ showLoading: true });
         startPolling();
+        return true;
     } catch (e) {
         document.documentElement.classList.remove('bcs-auth-pending');
         console.error('[sector-flow] init error', e);
@@ -867,5 +868,3 @@ async function initSectorFlow() {
         });
     }
 }
-
-initSectorFlow();

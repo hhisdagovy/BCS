@@ -19,13 +19,7 @@
   ],
   "memberLinks": [
     { "label": "DASHBOARD", "href": "dashboard" },
-    { "label": "HISTORY", "href": "signal-history", "hideWhenPlan": "single" },
     { "label": "BRIEFINGS", "href": "briefings" }
-  ],
-  "toolsLinks": [
-    {"label": "Trade Desk", "href": "trade-desk.html"},
-    { "label": "Sector Rotation", "href": "sector-flow" },
-    { "label": "Unusual Activity", "href": "dark-pool" }
   ],
   "adminLinks": [
     { "label": "Admin Panel", "href": "admin" },

@@ -31,10 +31,10 @@
         return /^[A-Z]{1,6}$/.test(s) ? s : '';
     }
 
-    function embedUrl(sym) {
+    function embedUrl(sym, options) {
         var q = encodeURIComponent((EXCHANGES[sym] || 'NASDAQ') + ':' + sym);
         return 'https://www.tradingview.com/widgetembed/?symbol=' + q
-            + '&interval=D&theme=dark&style=1&locale=en&timezone=America/New_York'
+            + '&interval=' + (options && options.interval === '5' ? '5' : 'D') + '&theme=dark&style=1&locale=en&timezone=America/New_York'
             + '&withdateranges=1&hidesidetoolbar=0&allow_symbol_change=1&saveimage=1';
     }
 
@@ -53,13 +53,13 @@
         document.head.appendChild(el);
     }
 
-    window.bcsTVChartHtml = function (ticker) {
+    window.bcsTVChartHtml = function (ticker, options) {
         var sym = cleanTicker(ticker);
         if (!sym) return '';
         injectStyle();
         return '<div class="bcs-tv-chart">'
             + '<div class="bcs-tv-chart-label">Live chart</div>'
-            + '<iframe src="' + embedUrl(sym) + '" title="' + sym + ' chart" '
+            + '<iframe src="' + embedUrl(sym, options) + '" title="' + sym + ' chart" '
             + 'loading="lazy" frameborder="0" allowtransparency="true"></iframe>'
             + '</div>';
     };

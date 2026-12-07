@@ -99,6 +99,17 @@ function renderBody() {
   const info = paginateRows(rows, state.page, state.pageSize);
   state.page = info.page;
   el('dp-body').innerHTML = tableBodyHTML(info.rows, { buySell: true, buySellBar: true });
+  if (state.onPlan) {
+    [...el('dp-body').rows].forEach((row,index) => {
+      const symbol = info.rows[index]?.symbol;
+      if (!row.cells[0] || !/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol || '')) return;
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'desk-activity-plan'; button.dataset.deskPlan = symbol;
+      button.textContent = 'Plan';
+      button.setAttribute('aria-label','Start a plan for ' + symbol);
+      row.cells[0].append(button);
+    });
+  }
   el('dp-count').textContent = pageRangeText(info);
   el('dp-table-card').hidden = !rows.length;
   el('dp-empty').hidden = !!rows.length;
@@ -384,7 +395,7 @@ async function loadData() {
   }
 }
 
-async function init() {
+export async function initDarkPool({ onPlan = null } = {}) {
   try {
     const supabase = await getSupabase();
     const { session, state: memberState } = await fetchMemberState(supabase);
@@ -407,6 +418,18 @@ async function init() {
     }
     if (await checkPageMaintenance('dark-pool', 'maintenance.html', false)) return;
     document.documentElement.classList.remove('bcs-auth-pending');
+    const ticker = (new URLSearchParams(location.search).get('activity') || '').toUpperCase();
+    if (/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker)) {
+      state.query = ticker;
+      el('dp-search').value = ticker;
+    }
+    if (typeof onPlan === 'function') {
+      el('dp-body').addEventListener('click', event => {
+        const button = event.target.closest('button[data-desk-plan]');
+        if (button) onPlan(button.dataset.deskPlan);
+      });
+      state.onPlan = onPlan;
+    }
     wireSorting();
     wireTabs();
     wireFilters();
@@ -419,5 +442,3 @@ async function init() {
     setStatus('error');
   }
 }
-
-init();

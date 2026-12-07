@@ -287,25 +287,17 @@
                 const noData  = combinedStats.resolvedCount === 0;
                 const winDisp = combinedStats.winRate != null ? combinedStats.winRate + '%' : '—';
 
-                return `<div class="hsp-ticker-card" data-popup-ticker="${ticker}" title="Click for ${ticker} breakdown">
-                    <div class="hsp-card-header">
-                        <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
-                        <div class="hsp-card-positions" aria-label="${callStats.total} calls and ${putStats.total} puts">
-                            <span class="hsp-calls-pill">▲ ${callStats.total}</span>
-                            <span class="hsp-puts-pill">▼ ${putStats.total}</span>
-                        </div>
-                        <span class="hsp-card-sigcount" aria-label="${combinedStats.total} total signals">${combinedStats.total}</span>
-                    </div>
-                    <div class="hsp-card-kpis">
-                        <div class="hsp-kpi">
-                            <span class="hsp-kpi-val${noData ? ' muted' : ''}">${winDisp}</span>
-                            <span class="hsp-kpi-label">Win Rate</span>
-                        </div>
-                    </div>
-                </div>`;
+                const count = combinedStats.total;
+                return `<button type="button" class="hsp-ticker-card" data-popup-ticker="${ticker}"
+                    aria-haspopup="dialog" aria-label="${ticker}: ${count} signals, ${winDisp === '—' ? 'no resolved win rate' : winDisp + ' win rate'}. View performance breakdown.">
+                    <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
+                    <span class="desk-hist-ticker-count">${count} <span class="desk-hist-count-noun">${count === 1 ? 'signal' : 'signals'}</span></span>
+                    <strong class="desk-hist-ticker-rate${noData ? ' muted' : ''}">${winDisp}</strong>
+                    <span class="desk-hist-ticker-arrow" aria-hidden="true">›</span>
+                </button>`;
             }).join('');
 
-            body.innerHTML = `<div class="hsp-cards-row">${cardsHtml}</div>`;
+            body.innerHTML = `<div class="desk-history-stat-label">Win rate by ticker</div><div class="hsp-cards-row">${cardsHtml}</div>`;
 
             /* Stagger ticker cards into view */
             if (window.bcsAnimate) window.bcsAnimate.stagger(body.querySelector('.hsp-cards-row'), { step: 45, dur: 340, dy: 12 });
@@ -741,6 +733,15 @@
             });
         }
 
+        function updateLoadedExportCount(loaded) {
+            const button = document.getElementById('hist-export-btn');
+            if (!button) return;
+            button.disabled = loaded === 0;
+            button.title = 'Export ' + loaded + ' loaded signals to CSV';
+            button.setAttribute('aria-label', button.title);
+            button.textContent = 'CSV · ' + loaded;
+        }
+
         function renderRows(signals, replace) {
             const tbody = document.getElementById('hist-tbody');
             const countEl = document.getElementById('hist-row-count');
@@ -748,6 +749,7 @@
             if (replace && signals.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="9" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
+                updateLoadedExportCount(0);
                 return;
             }
 
@@ -810,7 +812,7 @@
                 /* Full signal payload (used by inline expansion and CSV export). */
                 const fullSignalData = JSON.stringify(s).replace(/'/g, '&#39;');
 
-                return `<tr class="hist-data-row" data-full-signal='${fullSignalData}' style="--row-accent: ${style.color};">
+                return `<tr class="hist-data-row" tabindex="0" data-full-signal='${fullSignalData}' style="--row-accent: ${style.color};">
                     <td class="hist-date-cell">
                         <span class="hist-date">${dateStr}</span>
                         ${timeStr ? '<span class="hist-time">' + timeStr + '</span>' : ''}
@@ -845,7 +847,9 @@
             /* Update count badge */
             if (countEl) {
                 const current = parseInt(countEl.textContent) || 0;
-                countEl.textContent = replace ? signals.length : current + signals.length;
+                const loaded = replace ? signals.length : current + signals.length;
+                countEl.textContent = loaded;
+                updateLoadedExportCount(loaded);
             }
 
             /* Lazy-load the row trendlines now that the rows are in the DOM. */
@@ -884,8 +888,7 @@
                 notes:          `Signal: ${s.stock} ${s.contractType} $${s.strike} — Stock entry: $${s.price}`
             };
 
-            localStorage.setItem('bcs_pending_journal_trade', JSON.stringify(pending));
-            window.location.href = '/trade-desk.html';
+            window.openDeskTradeFromSignal?.(pending);
         };
 
         /* ── Signal edit modal (admin only) ── */
@@ -1007,6 +1010,12 @@
             const tbody = document.getElementById('hist-tbody');
             if (!tbody || tbody.dataset.expansionWired === '1') return;
             tbody.dataset.expansionWired = '1';
+            tbody.addEventListener('keydown', event => {
+                if (event.target.matches('.hist-data-row') && ['Enter',' '].includes(event.key)) {
+                    event.preventDefault();
+                    event.target.click();
+                }
+            });
             tbody.addEventListener('click', e => {
                 const tr = e.target.closest('tr.hist-data-row');
                 if (!tr) return;
@@ -1079,6 +1088,13 @@
         }
 
         function wireFilters() {
+            if (_filterTicker !== 'ALL') {
+                const mobilePicker = document.getElementById('hist-ticker-select');
+                if (mobilePicker) mobilePicker.value = _filterTicker;
+                document.querySelectorAll('#hist-ticker-group .hfc-pill').forEach(button => {
+                    button.classList.toggle('active', (button.dataset.ticker || button.dataset.value) === _filterTicker);
+                });
+            }
             const filterCard = document.getElementById('hist-filters');
             const filterToggle = document.getElementById('hist-filter-toggle');
             const tableMeta = document.querySelector('.hist-table-meta');
@@ -1529,7 +1545,7 @@
 
             /* Keep the activity heading stable while the year toggle updates the ring. */
             const labelEl = document.getElementById('pa-year-label');
-            if (labelEl) labelEl.textContent = 'SIGNAL ACTIVITY';
+            if (labelEl) labelEl.textContent = 'Signal activity';
 
             const totalSignals = signals.length;
             const grid = paBuildGrid(signals);
@@ -1640,7 +1656,9 @@
             } catch (_) {}
         }
 
-        async function initSignalHistory() {
+        export async function initSignalHistory() {
+            const requested = (new URLSearchParams(location.search).get('historyTicker') || '').toUpperCase();
+            if (Object.hasOwn(STOCK_STYLES, requested)) _filterTicker = requested;
             _supabase = await getSupabase();
             const { data: sess } = await _supabase.auth.getSession();
             const user = sess?.session?.user;
@@ -1746,7 +1764,13 @@
             }
         }
 
-        initSignalHistory();
+        const historyNarrow = matchMedia('(max-width:760px)');
+        function syncHistoryDisclosure() {
+            const overview = document.getElementById('desk-history-insights');
+            if (overview) overview.open = !historyNarrow.matches;
+        }
+        historyNarrow.addEventListener('change', syncHistoryDisclosure);
+        syncHistoryDisclosure();
 
         /* ── Panel entrance: fade-up when scrolled into view ── */
         (function() {
