@@ -1,5 +1,146 @@
 {
   "date": "2026-12-07",
   "thesis": "The S&P closes Monday within half a percent of Friday's close while the Nasdaq falls again, as the selling stays inside the AI names and Tesla.",
-  "predictions": []
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.03% below its average for today (723.79), and the morning brief expects the selling to stay in the AI names. The stock is down from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (349.82), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.29% below its average for today (255.99), and the morning brief expects a flat day for the S&P. The stock is still up from Friday's close, but the price sits below its average for today, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "META",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (646.27), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.24% below its average for today (362.04), and the morning brief expects the selling to stay in the AI names. The stock is down from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (128.63), up from its low this morning, but the morning brief expects the selling in chip stocks to continue, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (184.61), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.31% below its average for today (340.36), and the morning brief expects the selling to stay in the AI names. The stock is down from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.24% below its average for today (87.25), and the morning brief expects a flat day for the S&P. The stock is still up from Friday's close, but the price sits below its average for today, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.13% below its average for today (289.54), and the morning brief expects a flat day for the S&P. The stock is still up from Friday's close, but the price sits below its average for today, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (129.7) after a sharp drop, and the morning brief expects the selling to stay inside the AI names, so this name looks like it is holding up, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (456.11), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (58.37), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.24% below its average for today (423.54), and the morning brief expects the selling to stay in the AI names. The stock is down from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is sitting right on its average price for today (645.04), so the tape gives no clear read, and the morning brief expects the Nasdaq to fall again, so confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (305.41), up from its low this morning, but the morning brief expects the selling in chip stocks to continue, so the signals point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (177.49), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (92.1), and the stock is up from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The trend is down, so the call is bearish. The price is trading 0.30% below its average for today (317.08), and the morning brief expects the selling to stay in the AI names. The stock is down from Friday's close, so the trend and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (93.61) after a sharp drop, and the morning brief expects the selling to stay inside the AI names, so this name looks like it is holding up, and confidence is 5 out of 10."
+    }
+  ]
 }
