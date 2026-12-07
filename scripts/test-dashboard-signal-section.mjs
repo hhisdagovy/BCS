@@ -572,9 +572,9 @@ test('activity list: base 5 rows, minimal, ticker / direction / status / time', 
     assert.doesNotMatch(html, /sig-activity-main/);
     assert.doesNotMatch(html, /sig-activity-top/);
     assert.doesNotMatch(html, /Momentum/);
-    // The heading names the list Recent Signals.
-    assert.match(htmlSrc, /<h3 class="section-title-premium">Recent Signals<\/h3>/);
-    assert.match(htmlSrc, /aria-label="Recent Signals"/);
+    // The compact card names the list Recent alerts.
+    assert.match(htmlSrc, /<h3 class="section-title-premium">Recent alerts<\/h3>/);
+    assert.match(htmlSrc, /aria-label="Recent alerts"/);
     assert.doesNotMatch(htmlSrc, /Recent Signal Activity/);
 });
 

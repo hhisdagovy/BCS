@@ -2020,12 +2020,12 @@ table.hist-table tbody tr.hist-expansion-row > td {
 #tab-history .desk-history-insights { display:block; width:100%; min-width:0; margin:0 0 14px; }
 #tab-history .desk-history-insights > summary { display:none; }
 #tab-history .hist-overview {
-    grid-template-columns:minmax(0,1fr) minmax(0,.58fr); align-items:start;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(235px,.5fr); align-items:start;
     gap:22px; margin:0; padding:14px 16px; width:100%; max-width:none;
     background:var(--ledger-panel); border:1px solid var(--history-line); border-radius:10px;
 }
-#tab-history .hist-overview > .hist-stats-card { order:0; padding:0; border:0; }
-#tab-history .hist-overview > .pa-panel { order:1; padding:0 0 0 16px; border-inline-start:1px solid var(--history-line); }
+#tab-history .hist-overview > .hist-stats-card { order:0; grid-column:auto; grid-row:auto; padding:0; border:0; min-width:0; }
+#tab-history .hist-overview > .pa-panel { order:1; grid-column:auto; grid-row:auto; max-width:none; width:100%; margin:0; padding:0 0 0 16px; border-inline-start:1px solid var(--history-line); }
 #tab-history .hist-overview :is(.pa-header,.hist-stats-header) { min-height:30px; margin:0 0 8px; gap:5px 9px; }
 #tab-history .hist-overview :is(.hist-stats-title,.pa-header-label) { letter-spacing:0; text-transform:none; color:var(--ledger-text); font-size:.94rem; }
 #tab-history .hist-stats-header { flex-direction:row; align-items:center; }
@@ -2039,6 +2039,7 @@ table.hist-table tbody tr.hist-expansion-row > td {
 #tab-history .hsh-kpi-label { color:var(--ledger-muted); font-size:.69rem; font-weight:550; letter-spacing:0; line-height:1.15; text-transform:none; }
 #tab-history .desk-history-stat-label { color:var(--ledger-muted); font-size:.73rem; }
 #tab-history .hsp-cards-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 17px; }
+@media(min-width:1120px) { #tab-history .hsp-cards-row { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 #tab-history .hsp-ticker-card {
     min-width:0; min-height:37px; display:grid; grid-template-columns:auto minmax(0,1fr) auto 7px;
     align-items:center; gap:5px 8px; padding:0 2px; color:var(--ledger-text); font:inherit;

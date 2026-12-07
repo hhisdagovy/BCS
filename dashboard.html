@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="assets/css/signal-channels.css?v=20261201-flat-channel-bg">
     <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261202-dot-level-prices">
     <link rel="stylesheet" href="assets/css/pages/dark-pool.css">
-    <link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=1">
+    <link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=2">
 </head>
 <body data-dashboard-workspace>
     <!-- Navigation -->
@@ -58,10 +58,19 @@
 
     <!-- Unusual Activity Monitor: primary home is now the dashboard (dark-pool.html stays live).
          Lazy-loaded via lazy-widget-loader.js so the dashboard never waits on this data. -->
-    <section class="dash-darkpool" id="dash-darkpool" aria-label="Unusual activity monitor">
+
+
+    <div class="db-board">
+        <div id="announcement-banner" role="status" aria-live="polite">
+            <img class="bcs-icon ann-icon" src="/assets/icons/announce.svg" width="24" height="24" alt="" aria-hidden="true">
+            <span id="announcement-banner-text"></span>
+            <button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button>
+        </div>
+        <div class="db-top-grid">
+            <section class="dash-darkpool db-activity" id="dash-darkpool" aria-label="Unusual activity monitor">
         <div class="ddp-head">
             <div class="ddp-title-wrap">
-                <span class="section-title-premium">Unusual Activity</span>
+                <h2>Unusual Activity</h2>
             </div>
             <a class="ddp-view-all" href="/trade-desk.html#activity">Full monitor ↗</a>
         </div>
@@ -99,15 +108,136 @@
             </table>
         </div>
     </section>
+            <details class="db-context-toggle" open>
+                <summary>Sector moves &amp; sentiment <span aria-hidden="true">⌄</span></summary>
+                <div class="db-sector-panel">
+                    <div class="db-panel-head">
+                        <h2>Sector moves</h2><span id="sfp-updated" class="sfp-updated"></span>
+                    </div>
+                    <div class="db-sector-range" role="group" aria-label="Sector return period">
+                        <button type="button" data-db-sector-range="session" aria-pressed="true">Today</button>
+                        <button type="button" data-db-sector-range="week" aria-pressed="false">Week avg</button>
+                    </div>
+                    <div id="db-sector-rows"></div>
+                    <details class="db-sector-scale"><summary>Rotation scale</summary>
+                    <div class="sfp-body">
+                        <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
+                        <div class="sfp-rotation" id="sfp-rotation" hidden>
+                            <p class="sfp-story" id="sfp-story"></p>
+                            <div class="sfp-scale" id="sfp-scale" role="group" aria-label="Sector heat scale. Each dot is one sector.">
+                                <div class="sfp-scale-track" id="sfp-scale-dots"></div>
+                            <div class="sfp-tip" id="sfp-tip" role="status" hidden></div>
+                                <div class="sfp-scale-labels" aria-hidden="true">
+                                    <span class="sfp-scale-label" id="sfp-scale-min"></span>
+                                    <span class="sfp-scale-label">0 quiet</span>
+                                    <span class="sfp-scale-label" id="sfp-scale-max"></span>
+                                </div>
+                                <p class="sfp-visually-hidden" id="sfp-scale-desc">Each dot is one sector, placed by its heat score. Left is outflow, right is inflow.</p>
+                            </div>
+                        </div>
+                    </div>
+                    </details>
+                    <a href="/trade-desk.html#sectors" class="db-inline-link">Sector Rotation ↗</a>
+                </div>
+                <details class="db-sentiment">
+                    <summary>Market sentiment <span id="db-sentiment-score">—</span></summary>
+                    <div class="bento-card card-fg">
+                    <div class="fg-card-top">
+                        <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
+                        <div id="fg-zone-badge" class="fg-zone-badge">
+                            <span class="fg-live-dot" aria-hidden="true"></span>
+                            <span id="fg-class">Loading…</span>
+                        </div>
+                    </div>
+                    <div id="fg-delta" class="fg-delta"></div>
 
+                    <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
+                    <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                        <filter id="needleGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="165">
+                            <feGaussianBlur stdDeviation="2" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        </defs>
+                        <!-- Background track -->
+                        <path d="M 50 130 A 100 100 0 0 1 250 130" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" stroke-linecap="round"/>
+                        <!-- Zone arcs -->
+                        <path d="M 50 130 A 100 100 0 0 1 69.1 71.2"   fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 69.1 71.2 A 100 100 0 0 1 119.1 34.9" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 119.1 34.9 A 100 100 0 0 1 180.9 34.9" fill="none" stroke="#c9b037" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 180.9 34.9 A 100 100 0 0 1 230.9 71.2" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <path d="M 230.9 71.2 A 100 100 0 0 1 250 130"   fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
+                        <!-- Scale labels -->
+                        <text x="38"  y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">0</text>
+                        <text x="262" y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">100</text>
+                        <text x="150" y="17"  text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">50</text>
+                        <!-- Needle (rotated via SVG transform attr in fear-greed.js) -->
+                        <line id="fg-needle" x1="150" y1="130" x2="150" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)"/>
+                        <!-- Center hub -->
+                        <circle cx="150" cy="130" r="7" fill="#0a0e1a" stroke="rgba(201,176,55,0.5)" stroke-width="2"/>
+                        <circle cx="150" cy="130" r="3" fill="rgba(201,176,55,0.7)"/>
+                    </svg>
+
+                    <!-- Value display -->
+                    <div id="fg-value-num" class="fg-val-num">--</div>
+
+                    <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
+                </div>
+                </details>
+            </details>
+        </div>
+
+        <section class="db-watch" aria-labelledby="db-watch-title">
+            <div class="db-panel-head"><h2 id="db-watch-title">Signal channels</h2><a class="db-inline-link" href="#live-signal-channels">Channel details ↗</a></div>
+            <div id="db-watch-list" class="db-tape" role="group" aria-label="Filter the chart and recent alerts by ticker"></div>
+        </section>
+        <div class="db-chart-pair">
+            <section class="db-pulse" id="tv-spy-chart" aria-labelledby="db-chart-title">
+                <div class="db-panel-head">
+                    <h2 id="db-chart-title">SPY</h2>
+                    <div class="db-chart-range" role="group" aria-label="Chart range"><button type="button" data-db-chart-range="day" aria-pressed="true">1D</button><button type="button" data-db-chart-range="week" aria-pressed="false">1W</button></div>
+                </div>
+                <div class="db-quote"><strong id="db-chart-price">—</strong><span id="db-chart-move"></span></div>
+                <div class="db-chart-caption"><span id="db-chart-caption">Available price bars · ET</span><output id="db-chart-readout" hidden></output></div>
+                <div class="db-chart-frame" id="db-chart-frame" hidden>
+                    <div class="db-chart-zone">
+                        <svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart">
+                            <g id="db-chart-grid"></g><path id="db-chart-fill" /><path id="db-chart-line" fill="none" vector-effect="non-scaling-stroke" />
+                            <g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="3"/></g>
+                        </svg>
+                        <input id="db-chart-scrub" type="range" min="0" max="0" value="0" aria-label="Inspect chart price by time">
+                    </div>
+                    <div id="db-price-axis" aria-hidden="true"></div>
+                    <div id="db-time-axis" aria-hidden="true"></div>
+                </div>
+                <p class="db-muted db-chart-state" id="db-chart-state" role="status">Loading available price bars…</p>
+                <a id="db-chart-external" class="db-inline-link" href="https://www.tradingview.com/chart/?symbol=AMEX%3ASPY">Open TradingView ↗</a>
+            </section>
+            <aside class="sig-activity-panel db-alerts" aria-label="Recent alerts">
+                    <div class="sig-activity-header">
+                        <h3 class="section-title-premium">Recent alerts</h3>
+                    </div>
+                    <div class="db-alert-filters" role="group" aria-label="Recent alert status">
+                        <button type="button" data-db-alert="all" aria-pressed="true">All</button>
+                        <button type="button" data-db-alert="open" aria-pressed="false">Open</button>
+                        <button type="button" data-db-alert="closed" aria-pressed="false">Closed</button>
+                    </div>
+                    <p id="db-alert-empty" class="db-muted" hidden>No recent alerts match.</p>
+                    <div class="sig-activity-carousel">
+                        <button type="button" class="sig-activity-arrow sig-activity-prev" aria-label="Previous signal"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>
+                        <div class="sig-activity-list" id="sig-activity-list">
+                            <p class="sig-activity-empty">Loading activity…</p>
+                        </div>
+                        <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
+                    </div>
+                    <a href="/trade-desk.html#history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
+                </aside>
+        </div>
+    </div>
     <!-- Main Content -->
     <div class="main-content">
 
-        <div id="announcement-banner" role="status" aria-live="polite">
-            <img class="bcs-icon ann-icon" src="/assets/icons/announce.svg" width="24" height="24" alt="" aria-hidden="true">
-            <span id="announcement-banner-text"></span>
-            <button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button>
-        </div>
+
 
         <section class="mobile-portfolio-summary" aria-label="Portfolio snapshot">
             <div class="stats-tile">
@@ -165,43 +295,17 @@
                         </div>
                     </div>
                 </div>
-                <aside class="sig-activity-panel" aria-label="Recent Signals">
-                    <div class="sig-activity-header">
-                        <h3 class="section-title-premium">Recent Signals</h3>
-                    </div>
-                    <div class="sig-activity-carousel">
-                        <button type="button" class="sig-activity-arrow sig-activity-prev" aria-label="Previous signal"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                        <div class="sig-activity-list" id="sig-activity-list">
-                            <p class="sig-activity-empty">Loading activity…</p>
-                        </div>
-                        <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                    </div>
-                    <a href="/trade-desk.html#history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-                </aside>
+
                 <div class="sig-carousel-footer" hidden>
                     <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
                 </div>
             </div>
         </section>
 
-        <!-- Mission Panels: Market Pulse · Sector Rotation · Unusual Activity -->
+        <!-- Economic indicators -->
         <div class="dmc-panels-outer">
             <div class="dmc-panels">
 
-                <!-- Panel 1: Dashboard Overview (SPY TradingView chart) -->
-                <div class="dmc-panel pulse-panel">
-                    <div class="dmc-panel-header">
-                        <span class="section-title-premium">Dashboard Overview</span>
-                        <span class="pulse-live-badge" style="margin-left:auto;">
-                            <span class="pulse-live-dot"></span>
-                            <span class="pulse-header-symbol">SPY</span>
-                        </span>
-                    </div>
-                    <hr class="dmc-panel-divider">
-                    <div id="tv-spy-chart"></div>
-                </div>
-
-                    <!-- Key Economic Indicators -->
                 <div class="bento-card card-econ">
                     <div class="econ-header">
                         <div class="econ-header-left">
@@ -274,75 +378,10 @@
                 </div>
 
                 <!-- Fear & Greed Gauge -->
-                <div class="bento-card card-fg">
-                    <div class="fg-card-top">
-                        <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
-                        <div id="fg-zone-badge" class="fg-zone-badge">
-                            <span class="fg-live-dot" aria-hidden="true"></span>
-                            <span id="fg-class">Loading…</span>
-                        </div>
-                    </div>
-                    <div id="fg-delta" class="fg-delta"></div>
 
-                    <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
-                    <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                        <filter id="needleGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="165">
-                            <feGaussianBlur stdDeviation="2" result="blur"/>
-                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                        </defs>
-                        <!-- Background track -->
-                        <path d="M 50 130 A 100 100 0 0 1 250 130" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" stroke-linecap="round"/>
-                        <!-- Zone arcs -->
-                        <path d="M 50 130 A 100 100 0 0 1 69.1 71.2"   fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 69.1 71.2 A 100 100 0 0 1 119.1 34.9" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 119.1 34.9 A 100 100 0 0 1 180.9 34.9" fill="none" stroke="#c9b037" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 180.9 34.9 A 100 100 0 0 1 230.9 71.2" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 230.9 71.2 A 100 100 0 0 1 250 130"   fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <!-- Scale labels -->
-                        <text x="38"  y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">0</text>
-                        <text x="262" y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">100</text>
-                        <text x="150" y="17"  text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">50</text>
-                        <!-- Needle (rotated via SVG transform attr in fear-greed.js) -->
-                        <line id="fg-needle" x1="150" y1="130" x2="150" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)"/>
-                        <!-- Center hub -->
-                        <circle cx="150" cy="130" r="7" fill="#0a0e1a" stroke="rgba(201,176,55,0.5)" stroke-width="2"/>
-                        <circle cx="150" cy="130" r="3" fill="rgba(201,176,55,0.7)"/>
-                    </svg>
-
-                    <!-- Value display -->
-                    <div id="fg-value-num" class="fg-val-num">--</div>
-
-                    <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
-                </div>
 
 <!-- Panel 2: Sector Rotation Flow -->
-                <div class="dmc-panel sector-flow-panel">
-                    <div class="dmc-panel-header">
-                        <span class="section-title-premium">Sector Rotation</span>
-                        <span class="sfp-updated" id="sfp-updated" style="margin-left:auto;"></span>
-                    </div>
-                    <hr class="dmc-panel-divider">
-                    <div class="sfp-body">
-                        <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
-                        <div class="sfp-rotation" id="sfp-rotation" hidden>
-                            <p class="sfp-story" id="sfp-story"></p>
-                            <div class="sfp-scale" id="sfp-scale" role="group" aria-label="Sector heat scale. Each dot is one sector.">
-                                <div class="sfp-scale-track" id="sfp-scale-dots"></div>
-                            <div class="sfp-tip" id="sfp-tip" role="status" hidden></div>
-                                <div class="sfp-scale-labels" aria-hidden="true">
-                                    <span class="sfp-scale-label" id="sfp-scale-min"></span>
-                                    <span class="sfp-scale-label">0 quiet</span>
-                                    <span class="sfp-scale-label" id="sfp-scale-max"></span>
-                                </div>
-                                <p class="sfp-visually-hidden" id="sfp-scale-desc">Each dot is one sector, placed by its heat score. Left is outflow, right is inflow.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <hr class="dmc-panel-divider">
-                    <a href="/trade-desk.html#sectors" class="dmc-panel-footer">Open Sector Rotation Flow →</a>
-                </div>
+
 
                             </div>
         </div>
@@ -351,7 +390,7 @@
         <div class="bento-grid">
 
             <!-- Signal Channels — card carousel -->
-            <div class="bento-card card-stocks sc2-panel">
+            <div class="bento-card card-stocks sc2-panel" id="live-signal-channels">
                 <div class="sc2-header">
                     <div>
                         <div class="bento-card-title section-title-premium">SIGNAL CHANNELS</div>
@@ -798,30 +837,13 @@
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
-    <!-- TradingView chart embed (shared module).
-         Injected on window load (not DOMContentLoaded) so the third-party
-         iframe can never hold the page's load event hostage. -->
     <script src="assets/js/tv-chart.js?v=20261207-workspace"></script>
-    <script>
-        function injectSpyChart() {
-            var el = document.getElementById('tv-spy-chart');
-            if (el && typeof window.bcsTVChartHtml === 'function') {
-                el.innerHTML = window.bcsTVChartHtml('SPY', { interval:'5' });
-            }
-        }
-        if (document.readyState === 'complete') {
-            injectSpyChart();
-        } else {
-            window.addEventListener('load', injectSpyChart);
-        }
-    </script>
-
-    <!-- Live market data (below-fold widgets lazy-loaded via lazy-widget-loader.js) -->
-    <script src="assets/js/lazy-widget-loader.js?v=20261207-workspace" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261207-parity" defer></script>
 
     <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
     <script src="assets/js/pages/dashboard.js?v=20261128-ai"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261207-workspace"></script>
+    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261207-parity"></script>
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=1"></script>
 </body>
 </html>

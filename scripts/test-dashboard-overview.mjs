@@ -266,7 +266,7 @@ function flush() {
 
 // --- Static checks ---
 
-test('no toggle, no modes: the panel is Classic with the read block', () => {
+test('dashboard read is present without a mode toggle', () => {
     assert.ok(!htmlSrc.includes('data-ov-mode-btn'), 'toggle button still in dashboard.html');
     assert.ok(!htmlSrc.includes('ov-toggle'), 'toggle still in dashboard.html');
     assert.ok(!htmlSrc.includes('data-ov-mode='), 'mode attribute still in dashboard.html');
@@ -275,7 +275,7 @@ test('no toggle, no modes: the panel is Classic with the read block', () => {
     assert.ok(!jsSrc.includes('setMode'), 'setMode still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('getMode'), 'getMode still in dashboard-overview.js');
     assert.ok(!jsSrc.includes('readLiveCalls'), 'Live reader still in dashboard-overview.js');
-    assert.ok(htmlSrc.includes('Dashboard Overview'), 'Dashboard Overview title missing');
+    assert.ok(htmlSrc.includes('Market read') || htmlSrc.includes('Market Read'), 'Market Read title missing');
     assert.ok(htmlSrc.includes('id="dashboard-market-title"'), 'market-read line missing from the panel');
     assert.ok(!htmlSrc.includes('id="ov-strip"'), 'prediction strip still in the panel');
     assert.ok(!htmlSrc.includes('id="ov-detail"'), 'chip detail still in the panel');
@@ -367,14 +367,13 @@ test('predictions file is real and dated', () => {
     });
 });
 
-test('Classic panel intact', () => {
-    assert.ok(htmlSrc.includes('id="tv-spy-chart"'), 'SPY chart mount missing from the panel');
-    assert.ok(htmlSrc.includes('card-econ'), 'econ card missing from the page');
-    assert.ok(htmlSrc.includes('card-fg'), 'sentiment gauge missing from the page');
-    assert.ok(htmlSrc.includes('sector-flow-panel'), 'sector strip missing from the page');
-    assert.ok(cssSrc.includes('.dmc-panels .card-econ { grid-column: 2; grid-row: 1; }'), 'econ card lost its rail placement');
-    assert.ok(cssSrc.includes('.dmc-panels .card-fg { grid-column: 2; grid-row: 2; }'), 'sentiment gauge lost its rail placement');
-    assert.ok(cssSrc.includes('.pulse-panel { grid-column: 1; grid-row: 1 / span 2;'), 'pulse panel lost its chart span');
+test('dashboard workspace keeps the chart, economic calendar and market context', () => {
+    assert.ok(htmlSrc.includes('id="tv-spy-chart"'));
+    assert.ok(htmlSrc.includes('card-econ'));
+    assert.ok(htmlSrc.includes('card-fg'));
+    assert.ok(htmlSrc.includes('db-sector-panel'));
+    assert.ok(htmlSrc.indexOf('db-top-grid') < htmlSrc.indexOf('db-chart-pair'));
+    assert.ok(htmlSrc.indexOf('db-chart-pair') < htmlSrc.indexOf('card-econ'));
 });
 
 // --- vm behaviour ---
