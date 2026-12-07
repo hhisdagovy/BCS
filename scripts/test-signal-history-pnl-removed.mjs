@@ -73,18 +73,12 @@ test('keeps: the rest of the history page and the shared replay engine', () => {
     assert.ok(trackJs.includes('bcs-replay'), 'track record still uses the replay engine');
 });
 
-test('expanded detail spans all nine table columns', () => {
-    // Hamza Dec 3: the expanded detail box stopped right at the Log
-    // column. The table has nine columns (Date, Ticker, Direction,
-    // Outcome, Entry, Premium, P&L, Trend, Action) but the expansion cell
-    // spanned only eight, so the panel ended one column short and the
-    // wide screen sat empty to its right. Nine spans the table.
+test('expanded detail spans every archive column', () => {
     assert.ok(html.includes('>Action</th>'), 'table has an Action column');
     const historyTable = html.match(/<table class="hist-table"[\s\S]*?<\/thead>/)?.[0] || '';
     const thCount = (historyTable.match(/<th[\s>]/g) || []).length;
-    assert.equal(thCount, 9, 'table has nine columns, got ' + thCount);
-    assert.ok(appJs.includes('expCell.colSpan = 9;'), 'expansion cell spans nine');
-    assert.ok(!appJs.includes('expCell.colSpan = 8;'), 'no eight-column span survives');
+    assert.equal(thCount, 10, 'archive includes entry and exit premium');
+    assert.ok(appJs.includes('expCell.colSpan = ' + thCount + ';'), 'expansion spans the whole archive');
 });
 
 test('row action icons align to the right edge', () => {
@@ -144,10 +138,10 @@ test('history table has a Trend column and the Action header sits above the acti
     assert.ok(actionPos > trendPos, 'Action header follows the Trend header');
     assert.ok(html.includes('<th style="text-align:right">Action</th>'),
         'Action header is right-aligned, above the right-aligned buttons');
-    // The loading and empty states span all nine columns.
-    assert.ok(!html.includes('colspan="7"'), 'no seven-column loading row survives');
-    assert.ok(!html.includes('colspan="8"'), 'no eight-column loading row survives');
-    assert.ok(appJs.includes('colspan="9"'), 'empty state spans nine columns');
+    const skeletonRows = [...html.matchAll(/<tr class="hist-skeleton-row"[^>]*>([\s\S]*?)<\/tr>/g)];
+    assert.ok(skeletonRows.length > 0, 'loading table has a static skeleton');
+    for (const row of skeletonRows) assert.equal((row[1].match(/<td[\s>]/g) || []).length, 10);
+    assert.ok(appJs.includes('colspan="10"'), 'empty state spans all ten columns');
     // Each row carries a trend cell with the data the sparkline needs.
     assert.ok(appJs.includes('hist-trend-cell'), 'rows render a trend cell');
     assert.ok(appJs.includes('data-entry-date'), 'trend cell carries the entry date');

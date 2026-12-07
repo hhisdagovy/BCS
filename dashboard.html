@@ -3,23 +3,42 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=briefing-headlines">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=member-loading">
 
 
     <style id="bcs-auth-gate-style">
     html.bcs-auth-pending body{visibility:hidden!important}
     #dd-auth-shell{display:none}
     html.bcs-auth-pending #dd-auth-shell{
-        display:grid;visibility:visible;place-items:center;
-        position:fixed;inset:0;background:#080b0f;color:#c5bbad;
-        font:500 .92rem/1.4 system-ui,sans-serif;padding:24px;
+        display:block;visibility:visible;position:absolute;inset:0 0 auto;
+        min-height:100vh;background:#050810;
     }
     html.bcs-auth-pending nav.nav-premium:not([data-nav-preparing]){visibility:visible}
     html.bcs-auth-pending nav.nav-premium .nav-container > :not(.logo,.nav-links,.hamburger-menu){visibility:hidden!important}
     </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
 </head><body class="dash-desk">
-<div id="dd-auth-shell" role="status">Loading Dashboard…</div>
+<div id="dd-auth-shell">
+ <div class="dd-welcome dmc-greeting">
+  <div class="dmc-greeting-inner">
+   <p id="dd-auth-status" class="bcs-load-status" role="status">Checking your membership…</p>
+   <div id="dd-auth-heading" aria-hidden="true">
+    <div class="bcs-skeleton dd-auth-greeting"></div><div class="bcs-skeleton dd-auth-rail"></div>
+   </div>
+  </div>
+ </div>
+ <div class="dd-main" id="dd-auth-preview" aria-hidden="true">
+  <div class="dd-dispatch dd-auth-dispatch"><div class="bcs-skeleton"></div><div class="bcs-skeleton"></div></div>
+  <div class="dd-top-grid">
+   <div class="dd-panel dd-unusual"><p class="bcs-skeleton dd-auth-card-title"></p>
+    <div class="dd-activity-skeleton" aria-hidden="true"><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div></div>
+   </div>
+   <div class="dd-panel dd-context dd-auth-context"><p class="bcs-skeleton dd-auth-card-title"></p>
+    <div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div>
+   </div>
+  </div>
+ </div>
+</div>
 <div id="nav-placeholder" data-nav-type="internal"></div><script src="assets/js/nav-component.js"></script>
 <script>document.querySelector('nav.nav-premium')?.setAttribute('inert','');</script>
 <main id="main">
@@ -58,7 +77,11 @@
    </div>
    <div class="dd-briefing-carousel" role="group" aria-label="Recent Daily Briefing headlines">
     <div class="dd-briefing-slide" id="dashboard-market-story">
-     <h2 id="dashboard-market-title">Loading briefings…</h2>
+     <div id="dd-briefing-loading">
+      <p class="bcs-load-status" role="status">Loading briefings…</p>
+      <div aria-hidden="true"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div>
+     </div>
+     <h2 id="dashboard-market-title" hidden>Market read</h2>
      <p class="dd-dispatch-summary" id="dashboard-market-summary"></p>
      <div role="navigation" class="dd-dispatch-sources" id="dashboard-market-sources" aria-label="Briefing and supporting sources"></div>
     </div>
@@ -98,7 +121,8 @@
     <button type="button" data-bucket="bluechip" aria-pressed="true">Blue Chip</button><button type="button" data-bucket="large" aria-pressed="false">Large Cap</button><button type="button" data-bucket="mid" aria-pressed="false">Mid Cap</button><button type="button" data-bucket="small" aria-pressed="false">Small Cap</button>
    </div>
    <div class="dd-unusual-wrap">
-    <p id="ddp-loading" class="dd-state" role="status">Loading unusual activity…</p>
+    <p id="ddp-loading" class="bcs-load-status" role="status">Loading activity…</p>
+    <div class="dd-activity-skeleton" aria-hidden="true"><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-activity-placeholder"><i class="bcs-skeleton dd-sk-logo"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div></div>
     <p id="ddp-error" class="dd-state" role="status" hidden>Unusual activity is temporarily unavailable.</p>
     <table id="ddp-table-card" hidden class="dd-unusual-table" aria-label="Unusual activity by ticker">
      <thead><tr id="ddp-head-row"><th scope="col">Ticker</th><th scope="col" data-sort-cell="activity" aria-sort="descending"><button data-sort="activity" type="button">Activity<span aria-hidden="true"> ↓</span></button></th><th scope="col" data-sort-cell="day"><button data-sort="day" type="button">Day %<span aria-hidden="true"></span></button></th></tr></thead>
@@ -120,16 +144,19 @@
     </div>
    </div>
    <div id="dd-context-body">
-    <div class="dd-sector-list" id="dd-sector-list" role="group" aria-label="Explore sectors"></div>
+    <div class="dd-sector-list" id="dd-sector-list" role="group" aria-label="Explore sectors" aria-busy="true">
+     <p class="dd-visually-hidden" role="status">Loading sector moves…</p>
+     <div class="dd-sector-placeholder-group" aria-hidden="true"><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div><div class="dd-sector-row dd-sector-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div></div>
+    </div>
     <div class="dd-sector-detail" id="dd-sector-detail" hidden></div>
     <button id="dd-breadth-toggle" class="dd-breadth-toggle" type="button" aria-expanded="false" aria-controls="dd-breadth-detail">
-     <span>Advancing <i aria-hidden="true">+</i></span><strong id="dd-breadth">—</strong>
+     <span>Advancing <i aria-hidden="true">+</i></span><strong id="dd-breadth" class="bcs-skeleton dd-sk-stat" aria-busy="true"><span class="dd-visually-hidden">Loading advancing tickers</span></strong>
     </button>
     <div id="dd-breadth-detail" class="dd-breadth-detail" hidden></div>
     <details id="dd-sentiment-history" class="dd-sentiment">
      <summary class="dd-sentiment-head">
       <span>Sentiment <span class="dd-sentiment-chevron" aria-hidden="true">⌄</span></span>
-      <strong id="dd-sentiment-score">— <span>/ 100</span></strong>
+      <strong id="dd-sentiment-score" aria-busy="true"><i class="bcs-skeleton dd-sk-stat" aria-hidden="true"></i> <span>/ 100</span></strong>
      </summary>
      <div class="dd-sentiment-full">
       <p id="dd-sentiment-word">Loading sentiment…</p>
@@ -151,20 +178,27 @@
  <div class="dd-pair" id="dd-market-pair">
   <section class="dd-panel dd-pulse" id="tv-spy-chart" aria-labelledby="db-chart-title">
    <div class="dd-panel-head"><div><h2 id="db-chart-title">SPY <span>·</span> S&amp;P 500 ETF</h2></div><div id="dd-range" class="dd-switch" role="group" aria-label="Chart range"><button type="button" data-db-chart-range="day" aria-pressed="true">1D</button><button type="button" data-db-chart-range="week" aria-pressed="false">1W</button></div></div>
-   <div class="dd-quote"><strong id="db-chart-price">—</strong><span id="db-chart-move">—</span></div>
+   <div class="dd-quote"><strong id="db-chart-price" class="bcs-skeleton dd-sk-quote"></strong><span id="db-chart-move" class="bcs-skeleton dd-sk-move"></span></div>
    <div class="dd-chart-caption"><span id="db-chart-caption">Regular session · ET</span><output id="db-chart-readout" hidden></output></div>
    <div class="dd-chart-frame" id="db-chart-frame" hidden><div class="dd-chart-zone"><svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart"><defs><linearGradient id="dd-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b3a17d" stop-opacity=".19"/><stop offset="1" stop-color="#b3a17d" stop-opacity="0"/></linearGradient></defs><g id="db-chart-grid"></g><path id="db-chart-fill" fill="url(#dd-fill)"/><path id="db-chart-line" fill="none" stroke="var(--dd-gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="4"/></g><circle id="db-chart-point" r="4" fill="var(--dd-gold)"/></svg><input id="db-chart-scrub" type="range" min="0" max="55" value="55" aria-label="Inspect chart price by time"></div>
    <div id="db-price-axis" aria-hidden="true"></div>
    <div class="dd-axis" id="db-time-axis" aria-hidden="true"></div></div>
-   <p id="db-chart-state" class="dd-state" role="status">Loading price bars…</p>
+   <div class="dd-chart-frame dd-chart-skeleton" id="db-chart-skeleton" aria-hidden="true">
+    <div class="dd-chart-placeholder"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div>
+    <div class="dd-chart-sk-price"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div>
+    <div class="dd-chart-sk-time"><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></div>
+   </div>
+   <p id="db-chart-state" class="bcs-load-status dd-chart-overlay" role="status">Loading price bars…</p>
    <a id="db-chart-external" class="dd-link" href="https://www.tradingview.com/chart/?symbol=AMEX%3ASPY" hidden>Open TradingView ↗</a>
   </section>
 
   <section class="dd-panel dd-alerts" aria-labelledby="dd-alerts-title">
-   <div class="dd-panel-head"><div><h2 id="dd-alerts-title">Recent alerts</h2></div><a class="dd-link" href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
+   <div class="dd-panel-head"><div class="dd-alert-heading"><h2 id="dd-alerts-title">Recent alerts</h2><p id="dd-alert-progress" class="bcs-load-status" role="status">Loading signals…</p></div><a class="dd-link" href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
    <div id="dd-alert-filters" class="dd-switch dd-alert-filters" role="group" aria-label="Alert status"><button type="button" data-db-alert="all" aria-pressed="true">All</button><button type="button" data-db-alert="open" aria-pressed="false">Open <span id="dd-open-alerts"></span></button><button type="button" data-db-alert="closed" aria-pressed="false">Closed</button></div>
    <p class="dd-visually-hidden" id="dd-alert-count" role="status"></p>
-   <div id="dd-alert-list"><p class="dd-alert-empty">Loading alerts…</p></div>
+   <div id="dd-alert-list" aria-busy="true">
+    <div class="dd-alert-skeleton" aria-hidden="true"><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div></div>
+   </div>
   </section>
  </div>
 
@@ -175,9 +209,9 @@
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
-    <script src="assets/js/lazy-widget-loader.js?v=20261207-alert-targets" defer></script>
-    <script type="module" src="/assets/js/pages/dashboard-app.js?v=20261207-return"></script>
-    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=briefing-headlines"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=alert-targets"></script>
+    <script src="assets/js/lazy-widget-loader.js?v=member-loading" defer></script>
+    <script type="module" src="/assets/js/pages/dashboard-app.js?v=member-loading"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=member-loading"></script>
 </body>
 </html>

@@ -2174,18 +2174,27 @@
             } else if (view === 'history') {
                 await loadScript('/assets/js/tv-chart.js');
                 await loadScript('/assets/js/signal-replay.js');
-                await loadScript('/assets/js/signal-play-chart.js?v=20261002-play-levels');
+                await loadScript('/assets/js/signal-play-chart.js?v=member-loading');
                 await loadScript('/assets/js/signal-detail.js?v=20261130-spark-current');
-                const app = await import('./signal-history-app.js?v=archive-premium-colors');
+                const app = await import('./signal-history-app.js?v=member-loading');
                 await app.initSignalHistory();
             }
         }
         function startWorkspace(view) {
             if (!['activity','sectors','history'].includes(view) || workspaces.has(view)) return;
+            const panel = document.getElementById('tab-' + view);
+            if (view === 'history' && panel) {
+                panel.removeAttribute('data-history-load-failed');
+                panel.querySelector('.desk-load-error')?.remove();
+                panel.querySelectorAll('[aria-busy]').forEach(el => el.setAttribute('aria-busy','true'));
+            }
             const task = mountWorkspace(view).catch(error => {
                 workspaces.delete(view);
                 console.error('Trade Desk could not load ' + view, error);
-                const panel = document.getElementById('tab-' + view);
+                if (view === 'history' && panel) {
+                    panel.setAttribute('data-history-load-failed', '');
+                    panel.querySelectorAll('[aria-busy]').forEach(el => el.setAttribute('aria-busy','false'));
+                }
                 if (panel && !panel.querySelector('.desk-load-error')) {
                     const errorText = document.createElement('p');
                     errorText.className = 'desk-load-error';

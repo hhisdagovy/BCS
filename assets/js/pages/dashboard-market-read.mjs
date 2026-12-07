@@ -40,7 +40,7 @@ async function marketRead() {
         const client=await getSupabase();
         const {data,error}=await client.from('editorial_briefings').select('slug,edition,title,dek,body,published_at')
             .eq('status','published').in('edition',['morning','postmarket']).lte('published_at',new Date().toISOString())
-            .order('published_at',{ascending:false}).limit(6);
+            .order('published_at',{ascending:false}).limit(6).abortSignal(AbortSignal.timeout(12000));
         if (error) throw error;
         const issues=(data || []).map(row=>({
             ...row,
@@ -121,6 +121,9 @@ async function marketRead() {
     } catch {
         title.textContent='Briefings unavailable';
         sources.replaceChildren(newLink('Browse briefings','/briefings'));
+    } finally {
+        document.getElementById('dd-briefing-loading').hidden=true;
+        title.hidden=false;
     }
 }
 const marketQuote=document.getElementById('dashboard-market-spy');

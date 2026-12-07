@@ -8,9 +8,16 @@
     <title>Trade Desk | Blue Chip Signals</title>
     <link rel="icon" href="/assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+    <style id="bcs-auth-gate-style">
+        html.bcs-auth-pending body { visibility:hidden!important; }
+        #desk-auth-shell { display:none; }
+        html.bcs-auth-pending #desk-auth-shell {
+            display:grid; visibility:visible; position:fixed; inset:0; place-content:center;
+            padding:24px; text-align:center; background:#050810; pointer-events:none;
+        }
+    </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
-    <link rel="stylesheet" href="/assets/css/signal-style.css?v=20261129-footer-network-links">
+    <link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading">
     <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
     <!-- Chart libs (chart.js + adapter + lightweight-charts) and flatpickr are lazy-loaded
          on demand (chart in view / date field focus) by the loaders in the module below.
@@ -25,9 +32,10 @@
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=archive-premium-colors">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=member-loading">
 </head>
 <body class="jn-ledger">
+    <div id="desk-auth-shell"><span class="bcs-load-status" role="status">Checking membership…</span></div>
     <!-- Navigation -->
     <div id="nav-placeholder" data-nav-type="internal"></div>
     <script src="/assets/js/nav-component.js"></script>
@@ -696,13 +704,11 @@
                 </div>
                 <div class="pa-year-toggle" id="hist-hm-year-toggle"></div>
             </div>
-            <!-- Wheel body — SVG injected here by renderSignalHeatmap() -->
             <div class="pa-wheel-body">
-                <div id="hist-hm-body" class="pa-wheel-container">
-                    <div class="pa-loading">
-                        <i class="fas fa-circle-notch fa-spin"></i> Loading activity…
-                    </div>
+                <div id="hist-hm-body" class="pa-wheel-container" aria-busy="true">
+                    <div class="bcs-skeleton hist-wheel-skeleton" aria-hidden="true"></div>
                 </div>
+                <div class="bcs-load-status hist-wheel-status" id="hist-hm-status" role="status">Loading activity…</div>
             </div>
 
         </div>
@@ -731,26 +737,40 @@
                 </div>
             </div>
             <!-- Headline KPIs -->
-            <div class="hsh-kpis" id="hsh-kpis" data-bcs-animate="stagger">
+            <div class="hsh-kpis" id="hsh-kpis" aria-busy="true" data-bcs-animate="stagger">
                 <div class="hsh-kpi">
-                    <div class="hsh-kpi-val" id="hsh-total-signals">—</div>
+                    <div class="hsh-kpi-val" id="hsh-total-signals"><span class="bcs-skeleton hist-kpi-skeleton" aria-hidden="true"></span></div>
                     <div class="hsh-kpi-label">Signals</div>
                 </div>
                 <div class="hsh-kpi">
-                    <div class="hsh-kpi-val" id="hsh-win-rate">—</div>
+                    <div class="hsh-kpi-val" id="hsh-win-rate"><span class="bcs-skeleton hist-kpi-skeleton" aria-hidden="true"></span></div>
                     <div class="hsh-kpi-label">Win Rate</div>
                 </div>
                 <div class="hsh-kpi">
-                    <div class="hsh-kpi-val" id="hsh-avg-move">—</div>
+                    <div class="hsh-kpi-val" id="hsh-avg-move"><span class="bcs-skeleton hist-kpi-skeleton" aria-hidden="true"></span></div>
                     <div class="hsh-kpi-label">Avg Move to TP1</div>
                 </div>
                 <div class="hsh-kpi">
-                    <div class="hsh-kpi-val" id="hsh-realized-pnl">—</div>
+                    <div class="hsh-kpi-val" id="hsh-realized-pnl"><span class="bcs-skeleton hist-kpi-skeleton" aria-hidden="true"></span></div>
                     <div class="hsh-kpi-label">Realized P&amp;L · Nov 30+</div>
                 </div>
             </div>
-            <div class="hist-stats-body" id="hist-stats-body">
-                <div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>
+            <div class="desk-history-stat-label bcs-load-status" id="hist-stats-status" role="status">Loading stats…</div>
+            <div class="hist-stats-body" id="hist-stats-body" aria-busy="true">
+                <div class="hsp-cards-row" aria-hidden="true">
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                    <div class="hsp-ticker-card hist-ticker-skeleton"><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span><span class="bcs-skeleton"></span></div>
+                </div>
             </div>
         </div>
         </div>
@@ -870,21 +890,22 @@
             <div class="hist-table-meta">
                 <div class="hist-table-meta-left">
                     <h3 class="hist-table-title">Signal archive</h3>
-                    <span class="hist-count-badge" id="hist-row-count">—</span>
+                    <span class="hist-count-badge" id="hist-row-count" hidden>—</span>
+                    <span class="bcs-load-status" id="hist-archive-status" role="status">Loading signals…</span>
                 </div>
                 <div class="hist-table-actions">
                     <button class="hist-filter-toggle" id="hist-filter-toggle" type="button" aria-controls="hist-filters" aria-expanded="false">
                         <i class="fas fa-sliders"></i> Filter
                         <span class="hfc-active-count" id="hfc-active-count" style="display:none;"></span>
                     </button>
-                    <button class="hist-export-btn" id="hist-export-btn" title="Export loaded rows to CSV">
+                    <button class="hist-export-btn" id="hist-export-btn" title="Export loaded rows to CSV" disabled>
                         <i class="fas fa-download"></i> CSV
                     </button>
                 </div>
             </div>
 
             <div class="hist-table-scroll">
-                <table class="hist-table" id="hist-table">
+                <table class="hist-table" id="hist-table" aria-busy="true">
                     <thead>
                         <tr>
                             <th data-col="timestamp">Date <i class="fas fa-sort sort-icon"></i></th>
@@ -900,9 +921,54 @@
                         </tr>
                     </thead>
                     <tbody id="hist-tbody">
-                        <tr><td colspan="10" class="hist-state">
-                            <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
-                        </td></tr>
+                        <tr class="hist-skeleton-row" aria-hidden="true">
+                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                        </tr>
+                        <tr class="hist-skeleton-row" aria-hidden="true">
+                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                        </tr>
+                        <tr class="hist-skeleton-row" aria-hidden="true">
+                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                        </tr>
+                        <tr class="hist-skeleton-row" aria-hidden="true">
+                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -911,6 +977,7 @@
                 <button class="hist-load-btn" id="hist-load-btn">
                     <i class="fas fa-chevron-down"></i> Load More
                 </button>
+                <span class="bcs-load-status hist-more-status" id="hist-more-status" role="status"></span>
             </div>
         </div>
 
@@ -1357,6 +1424,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=archive-premium-colors"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=member-loading"></script>
 </body>
 </html>

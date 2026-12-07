@@ -29,13 +29,23 @@
 
     var FLASK_BASE = 'https://api.bluechipsignals.online';
     var STYLE_DONE = false;
+    var TIMEFRAMES = [1, 5, 15, 60];
+
+    function tfLabel(m) { return m >= 60 ? '1h' : m + 'm'; }
 
     function injectStyle() {
         if (STYLE_DONE) return;
         STYLE_DONE = true;
         var css = ''
-            + '.sig-playc{margin:0.35rem 0 0;}'
-            + '.sig-playc-status{font-size:0.72rem;color:rgba(255,255,255,0.45);padding:0.8rem 0;}'
+            + '.sig-playc{position:relative;margin:0.35rem 0 0;}'
+            + '.sig-playc-status{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);'
+            + 'width:max-content;max-width:calc(100% - 1rem);box-sizing:border-box;padding:0.35rem 0.6rem;'
+            + 'border-radius:5px;background:#050810;color:#c9b037;font-size:0.72rem;text-align:center;white-space:normal;}'
+            + '.sig-playc-status[hidden],.sig-playc [hidden]{display:none;}'
+            + '.sig-playc-failed .bcs-skeleton{visibility:hidden;animation:none;}'
+            + '.sig-playc-tf.sig-playc-preview-controls button{background:rgba(201,176,55,0.12);color:transparent;'
+            + 'border-color:transparent;pointer-events:none;}'
+            + '.sig-playc-silhouette{background:transparent;fill:rgba(201,176,55,0.12);stroke:none;}'
             + '.sig-playc-note{font-size:0.66rem;color:rgba(255,255,255,0.38);margin-top:0.45rem;}'
             + '.sig-playc svg{width:100%;height:auto;display:block;}'
             + '.sig-playc-tf{display:flex;gap:0.3rem;justify-content:flex-end;margin-bottom:0.3rem;}'
@@ -330,6 +340,38 @@
         return s + '</svg>';
     }
 
+    // Use the exact same viewBox as the finished chart. These marks are
+    // decorative skeletons, not a price series or an implied direction.
+    function chartSize(container, responsive) {
+        if (!responsive) return { width: 360, height: 205 };
+        var width = Math.max(280, container.clientWidth);
+        return { width: width / 1.35, height: Math.min(280, Math.max(210, width * 0.34)) / 1.35 };
+    }
+
+    function buildLoadingChart(size) {
+        var W = size.width, H = size.height, right = W - 8;
+        var ctrl = '<div class="sig-playc-tf sig-playc-preview-controls">'
+            + TIMEFRAMES.map(function (m) {
+                return '<button class="bcs-skeleton" type="button" disabled>' + tfLabel(m) + '</button>';
+            }).join('') + '</div>';
+        var svg = '<svg class="sig-playc-silhouette bcs-skeleton" viewBox="0 0 ' + W + ' ' + H + '">';
+        for (var i = 0; i < 4; i++) {
+            var y = 12 + (H - 34) * i / 3;
+            svg += '<line x1="30" x2="' + right + '" y1="' + y + '" y2="' + y
+                + '" stroke="rgba(255,255,255,0.07)"/>'
+                + '<rect x="7" y="' + (y - 2) + '" width="17" height="4" rx="2"/>';
+        }
+        var candle = (right - 30) / 15;
+        for (var j = 0; j < 15; j++) {
+            var mark = H * (0.15 + (j % 3) * 0.07);
+            svg += '<rect x="' + (30 + (j + 0.25) * candle) + '" y="' + ((H - mark) / 2 - 5)
+                + '" width="' + Math.min(7, candle * 0.5) + '" height="' + mark + '" rx="2"/>';
+        }
+        svg += '<rect x="30" y="' + (H - 10) + '" width="32" height="4" rx="2"/>'
+            + '<rect x="' + (right - 32) + '" y="' + (H - 10) + '" width="32" height="4" rx="2"/>';
+        return ctrl + svg + '</svg>';
+    }
+
     function mount(containerEl, opts) {
         injectStyle();
         opts = opts || {};
@@ -348,14 +390,39 @@
         var dates = etDatesBetween(dateStr, endStr);
 
         containerEl.innerHTML = '<div class="sig-playc">'
-            + '<div class="sig-playc-status" data-playc-status>Loading price data…</div>'
-            + '<div data-playc-body hidden></div>'
+            + '<div class="sig-playc-status bcs-load-status" data-playc-status role="status">Loading replay bars…</div>'
+            + '<div data-playc-loading aria-hidden="true">' + buildLoadingChart(chartSize(containerEl, opts.responsive)) + '</div>'
+            + '<div data-playc-body aria-busy="true" hidden></div>'
             + '</div>';
 
         var statusEl = containerEl.querySelector('[data-playc-status]');
         var bodyEl = containerEl.querySelector('[data-playc-body]');
+        var loadingEl = containerEl.querySelector('[data-playc-loading]');
+        var render = function () {
+            if (loadingEl) loadingEl.innerHTML = buildLoadingChart(chartSize(containerEl, opts.responsive));
+        };
+        if (opts.responsive && typeof ResizeObserver === 'function') {
+            var previousWidth = containerEl.clientWidth;
+            var observer = new ResizeObserver(function () {
+                if (!containerEl.isConnected) { observer.disconnect(); return; }
+                var width = containerEl.clientWidth;
+                if (Math.abs(width - previousWidth) < 1) return;
+                previousWidth = width;
+                render();
+            });
+            observer.observe(containerEl);
+        }
 
-        function fail(msg) { statusEl.textContent = msg; }
+        function fail(msg) {
+            statusEl.textContent = msg;
+            bodyEl.hidden = true;
+            bodyEl.setAttribute('aria-busy', 'false');
+            // Retain just the geometry so the surrounding detail does not jump.
+            if (loadingEl) {
+                loadingEl.hidden = false;
+                loadingEl.classList.add('sig-playc-failed');
+            }
+        }
 
         if (opts.demoMode) { fail('Chart unavailable in preview.'); return; }
         if (!stock || !dateStr) { fail('Price data unavailable for this signal.'); return; }
@@ -364,15 +431,28 @@
         /* One fetch per ET date in the trade, in parallel. A date with no
          * bars (weekend, holiday, gap) is skipped, not fatal; the chart
          * only fails when no date returns bars at all. */
+        var checked = 0;
         Promise.all(dates.map(function (d) {
             var url = FLASK_BASE + '/api/replay/bars?symbol=' + encodeURIComponent(stock)
                 + '&date=' + encodeURIComponent(d);
-            return fetch(url, { cache: 'no-store' }).then(function (res) {
+            var request = { cache: 'no-store' };
+            if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+                request.signal = AbortSignal.timeout(18000);
+            }
+            return fetch(url, request).then(function (res) {
                 return res.json().then(function (data) {
                     return { ok: res.ok, status: res.status, data: data };
                 });
-            }).catch(function () { return { ok: false, status: 0, data: null }; });
+            }).catch(function () { return { ok: false, status: 0, data: null }; })
+                .then(function (result) {
+                    checked++;
+                    if (checked < dates.length) {
+                        statusEl.textContent = 'Loading replay bars · ' + checked + ' of ' + dates.length + ' days checked';
+                    }
+                    return result;
+                });
         })).then(function (results) {
+            if (containerEl.isConnected === false) return;
             var bars = [];
             results.forEach(function (r) {
                 if (r.ok && r.data && r.data.bars && r.data.bars.length) {
@@ -380,31 +460,27 @@
                 }
             });
             if (!bars.length) {
-                fail('No 1-minute price data for this trade (market holiday or data gap).');
+                fail(results.some(function (result) { return result.ok; })
+                    ? 'No 1-minute price data for this trade (market holiday or data gap).'
+                    : 'Price data is temporarily unavailable. Try again later.');
                 return;
             }
             var tp1 = play.tp1 != null ? play.tp1 : null;
             var tp2 = play.tp2 != null ? play.tp2 : null;
             var tp3 = play.tp3 != null ? play.tp3 : null;
             var stop = play.stop != null ? play.stop : null;
-            statusEl.hidden = true;
-            bodyEl.hidden = false;
             /* Timeframe picker: 1m is the raw feed and reads crammed
              * on a multi-day trade, so the chart opens on 15m. The
              * buttons re-fold the same 1m bars, no extra fetch. */
-            var TIMEFRAMES = [1, 5, 15, 60];
             var timeframe = 15;
-            function tfLabel(m) { return m >= 60 ? '1h' : m + 'm'; }
             function renderChart() {
                 var agg = aggregateBars(bars, timeframe);
                 var events = detectEvents(agg, { tp1: tp1, tp2: tp2, stop: stop }, isCall, signalTsMs);
-                var width = Math.max(280, containerEl.clientWidth);
-                var height = Math.min(280, Math.max(210, width * 0.34));
+                var size = chartSize(containerEl, opts.responsive);
                 var svg = buildSVG(agg, {
                     entry: entry, tp1: tp1, tp2: tp2, tp3: tp3, stop: stop,
                     isCall: isCall, signalTsMs: signalTsMs, events: events,
-                    chartWidth: opts.responsive ? width / 1.35 : null,
-                    chartHeight: opts.responsive ? height / 1.35 : null
+                    chartWidth: size.width, chartHeight: size.height
                 });
                 var ctrl = '<div class="sig-playc-tf" data-playc-tf>'
                     + TIMEFRAMES.map(function (m) {
@@ -425,17 +501,11 @@
                 });
             }
             renderChart();
-            if (opts.responsive && typeof ResizeObserver === 'function') {
-                var previousWidth = containerEl.clientWidth;
-                var observer = new ResizeObserver(function () {
-                    if (!containerEl.isConnected) { observer.disconnect(); return; }
-                    var width = containerEl.clientWidth;
-                    if (Math.abs(width - previousWidth) < 1) return;
-                    previousWidth = width;
-                    renderChart();
-                });
-                observer.observe(containerEl);
-            }
+            render = renderChart;
+            bodyEl.hidden = false;
+            bodyEl.setAttribute('aria-busy', 'false');
+            if (loadingEl) loadingEl.hidden = true;
+            statusEl.hidden = true;
         }).catch(function () {
             fail('Price data is temporarily unavailable. Try again later.');
         });

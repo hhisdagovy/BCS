@@ -127,7 +127,7 @@ test('play chart renders real SPY Oct 6 candles with no levels grid', async () =
         dataset: {},
         set innerHTML(html) {
             statusEl = { hidden: false, textContent: '' };
-            bodyEl = { hidden: true, innerHTML: '' };
+            bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
         },
         get innerHTML() { return ''; },
         querySelector(sel) {
@@ -175,7 +175,7 @@ test('play chart candles stretch wall to wall on the history page', async () => 
         dataset: {},
         set innerHTML(html) {
             statusEl = { hidden: false, textContent: '' };
-            bodyEl = { hidden: true, innerHTML: '' };
+            bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
         },
         get innerHTML() { return ''; },
         querySelector(sel) {
@@ -238,7 +238,7 @@ test('play chart spans the full trade across days, AMZN Dec 1-2', async () => {
         dataset: {},
         set innerHTML(html) {
             statusEl = { hidden: false, textContent: '' };
-            bodyEl = { hidden: true, innerHTML: '' };
+            bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
         },
         get innerHTML() { return ''; },
         querySelector(sel) {
@@ -288,7 +288,7 @@ test('play chart stays one day for a same-day trade', async () => {
         dataset: {},
         set innerHTML(html) {
             statusEl = { hidden: false, textContent: '' };
-            bodyEl = { hidden: true, innerHTML: '' };
+            bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
         },
         get innerHTML() { return ''; },
         querySelector(sel) {
@@ -421,7 +421,7 @@ test('play chart joins sessions, no overnight hole', async () => {
         dataset: {},
         set innerHTML(html) {
             statusEl = { hidden: false, textContent: '' };
-            bodyEl = { hidden: true, innerHTML: '' };
+            bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
         },
         get innerHTML() { return ''; },
         querySelector(sel) {
@@ -470,7 +470,7 @@ test('play chart timeframe picker folds 1m bars, opens on 15m', async () => {
     let statusEl;
     let clickHandler = null;
     const bodyEl = {
-        hidden: true, innerHTML: '',
+        hidden: true, innerHTML: '', setAttribute() {},
         addEventListener(type, fn) { if (type === 'click') clickHandler = fn; },
     };
     const container = {
@@ -521,4 +521,60 @@ test('play chart timeframe picker folds 1m bars, opens on 15m', async () => {
     const firstRect = html.match(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/);
     assert.ok(firstRect, 'first 15m candle renders');
     assert.ok(hi > lo, 'fold spans a real range, ' + hi.toFixed(2) + ' to ' + lo.toFixed(2));
+});
+
+
+test('Play reserves its chart geometry while reporting real completed days', async () => {
+    const requests = [];
+    const sandbox = makeSandbox(() => new Promise((resolve) => requests.push(resolve)));
+    vm.runInContext(chartSrc, sandbox);
+    const status = { hidden: false, textContent: '' };
+    const body = { hidden: true, innerHTML: '', setAttribute(name, value) { this[name] = value; } };
+    const loading = { hidden: false, classList: { add() {} } };
+    const mount = {
+        clientWidth: 320,
+        querySelector(sel) {
+            return {'[data-playc-status]': status, '[data-playc-body]': body,
+                '[data-playc-loading]': loading}[sel];
+        },
+    };
+    sandbox.BCSPlayChart.mount(mount, { ...AMZN_DEC1_2, responsive: true });
+    assert.match(mount.innerHTML, /role="status">Loading replay bars…/);
+    assert.match(mount.innerHTML, /data-playc-loading aria-hidden="true"/);
+    assert.equal(loading.hidden, false);
+    assert.equal(body.hidden, true);
+    const loadingViewBox = mount.innerHTML.match(/viewBox="([^"]+)"/)[1];
+    requests[0]({ ok: true, status: 200, json: async () => amznDec1 });
+    await new Promise((r) => setImmediate(r));
+    assert.equal(status.textContent, 'Loading replay bars · 1 of 2 days checked');
+    assert.equal(loading.hidden, false);
+    requests[1]({ ok: true, status: 200, json: async () => amznDec2 });
+    await new Promise((r) => setImmediate(r));
+    assert.equal(status.hidden, true);
+    assert.equal(loading.hidden, true);
+    assert.equal(body.hidden, false);
+    assert.equal(body['aria-busy'], 'false');
+    assert.equal(body.innerHTML.match(/viewBox="([^"]+)"/)[1], loadingViewBox);
+});
+
+test('Play replaces the skeleton with an honest message on failed requests', async () => {
+    const sandbox = makeSandbox(() => Promise.reject(new Error('offline')));
+    vm.runInContext(chartSrc, sandbox);
+    const status = { hidden: false, textContent: '' };
+    const body = { hidden: true, setAttribute(name, value) { this[name] = value; } };
+    const classes = [];
+    const loading = { hidden: false, classList: { add(name) { classes.push(name); } } };
+    const mount = {
+        clientWidth: 320,
+        querySelector(sel) {
+            return {'[data-playc-status]': status, '[data-playc-body]': body,
+                '[data-playc-loading]': loading}[sel];
+        },
+    };
+    sandbox.BCSPlayChart.mount(mount, AMZN_DEC1_2);
+    await new Promise((r) => setImmediate(r));
+    assert.match(status.textContent, /Price data is temporarily unavailable/);
+    assert.equal(body.hidden, true);
+    assert.equal(body['aria-busy'], 'false');
+    assert.deepEqual(classes, ['sig-playc-failed']);
 });

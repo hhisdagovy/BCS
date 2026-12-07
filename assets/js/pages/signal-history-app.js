@@ -60,6 +60,30 @@
         let _statsPeriod  = 'ALL';
 
 
+        let _statsRequest = 0;
+        let _statsLoading = false;
+        let _archiveRequest = 0;
+        let _activityRequest = 0;
+
+        const byId = id => document.getElementById(id);
+        const archiveSkeletonRow = byId('hist-tbody')?.querySelector('.hist-skeleton-row');
+        const statsSkeletonCards = byId('hist-stats-body')?.firstElementChild;
+        const activitySkeleton = byId('hist-hm-body')?.firstElementChild;
+        const statKpis = () => byId('hsh-kpis')?.querySelectorAll('.hsh-kpi-val') || [];
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+        function setHistoryStatus(id, text) {
+            const status = byId(id);
+            if (status) status.textContent = text;
+        }
+
+        function insertArchiveSkeletonRows(tbody, count) {
+            if (!archiveSkeletonRow) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) fragment.append(archiveSkeletonRow.cloneNode(true));
+            tbody.append(fragment);
+        }
+
         function normalizeContractType(value) {
             const normalized = String(value || '').trim().toLowerCase();
             if (normalized === 'call') return 'Call';
@@ -222,10 +246,16 @@
 
         function countUp(el, target, prefix, suffix, duration) {
             if (!el || target == null || isNaN(target)) return;
+            const request = _statsRequest;
+            if (reducedMotion.matches) {
+                el.textContent = (prefix || '') + Number(target).toLocaleString() + (suffix || '');
+                return;
+            }
             duration = duration || 700;
             const startTime = performance.now();
             const easeOut = t => 1 - Math.pow(1 - t, 3);
             function frame(now) {
+                if (request !== _statsRequest || _statsLoading) return;
                 const t = Math.min((now - startTime) / duration, 1);
                 const val = Math.round(easeOut(t) * target);
                 el.textContent = (prefix || '') + val.toLocaleString() + (suffix || '');
@@ -235,8 +265,32 @@
         }
 
         function renderStatsLoading() {
-            const el = document.getElementById('hist-stats-body');
-            if (el) el.innerHTML = '<div class="hsp-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading stats…</div>';
+            const body = byId('hist-stats-body');
+            if (body && statsSkeletonCards) {
+                const cards = statsSkeletonCards.cloneNode(true);
+                if (_allowedTicker || _filterTicker !== 'ALL') {
+                    Array.from(cards.children).slice(1).forEach(card => card.remove());
+                }
+                body.replaceChildren(cards);
+            }
+            byId('hist-stats-body')?.setAttribute('aria-busy', 'true');
+            byId('hsh-kpis')?.setAttribute('aria-busy', 'true');
+            for (const el of statKpis()) {
+                el.style.color = '';
+                el.removeAttribute('title');
+                const block = document.createElement('span');
+                block.className = 'bcs-skeleton hist-kpi-skeleton';
+                block.setAttribute('aria-hidden', 'true');
+                el.replaceChildren(block);
+            }
+            setHistoryStatus('hist-stats-status', 'Loading stats…');
+        }
+
+        function finishStatsLoading() {
+            _statsLoading = false;
+            byId('hist-stats-body')?.setAttribute('aria-busy', 'false');
+            byId('hsh-kpis')?.setAttribute('aria-busy', 'false');
+            setHistoryStatus('hist-stats-status', '');
         }
 
         function computeTickerStats(dataset, ticker, direction) {
@@ -434,6 +488,7 @@
         }
 
         function computeAndRenderStats() {
+            if (_statsLoading) return;
             const ALL_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
 
             const visibleTickers = _allowedTicker
@@ -494,7 +549,7 @@
          * unordered query can repeat rows on one page and drop them from
          * another. Same shape as fetchAllRows in sector-flow-app.js.
          */
-        async function fetchAllHistoryRows(build) {
+        async function fetchAllHistoryRows(build, onPage) {
             const rows = [];
             for (let page = 0; page < HIST_MAX_PAGES; page += 1) {
                 const from = page * HIST_PAGE_SIZE;
@@ -503,21 +558,25 @@
                 const batch = result.data || [];
                 rows.push(...batch);
                 if (batch.length < HIST_PAGE_SIZE) return { rows, truncated: false };
+                onPage?.(rows.length);
             }
             return { rows, truncated: true };
         }
 
         async function fetchStatsDataset() {
+            const request = ++_statsRequest;
+            _statsLoading = true;
             renderStatsLoading();
 
             if (_demoMode) {
                 _statsDataset = window.BCS_DEMO.SIGNALS.slice();
+                finishStatsLoading();
                 computeAndRenderStats();
                 return;
             }
 
             try {
-                if (!_supabase) return;
+                if (!_supabase) throw new Error('No Supabase client');
                 const { from: statsFrom, to: statsTo } = statsPeriodToDates(_statsPeriod);
 
                 const { rows } = await fetchAllHistoryRows(() => {
@@ -529,14 +588,23 @@
                     if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
                     if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
                     return q;
+                }, count => {
+                    if (request === _statsRequest) setHistoryStatus('hist-stats-status', 'Reading stats · ' + count.toLocaleString() + ' signals');
                 });
+                if (request !== _statsRequest) return;
                 _statsDataset = rows;
+                finishStatsLoading();
+                computeAndRenderStats();
             } catch (err) {
+                if (request !== _statsRequest) return;
                 console.error('[BCS Stats]', err);
                 _statsDataset = [];
+                finishStatsLoading();
+                const body = byId('hist-stats-body');
+                body?.replaceChildren();
+                for (const el of statKpis()) el.textContent = '—';
+                setHistoryStatus('hist-stats-status', 'Could not load stats. Select a period to retry.');
             }
-
-            computeAndRenderStats();
         }
 
         function wireStatsPeriod() {
@@ -595,18 +663,36 @@
                         : String(av || '').localeCompare(String(bv || ''));
                 });
                 renderRows(filtered, true);
-                document.getElementById('hist-load-more').style.display = 'none';
+                byId('hist-table').setAttribute('aria-busy', 'false');
+                byId('hist-row-count').hidden = false;
+                setHistoryStatus('hist-archive-status', '');
+                byId('hist-load-more').style.display = 'none';
                 return;
             }
 
+            const tbody = byId('hist-tbody');
+            const table = byId('hist-table');
+            const btn = byId('hist-load-btn');
+            const more = byId('hist-load-more');
+            const count = byId('hist-row-count');
+            if (!reset && (btn.disabled || !_hasMore)) return;
+            const request = ++_archiveRequest;
+            table.setAttribute('aria-busy', 'true');
+            btn.disabled = true;
             if (reset) {
                 _lastTsIso = null;
-                document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-notch fa-spin"></i> Loading…</td></tr>';
+                _hasMore = false;
+                more.style.display = 'none';
+                count.hidden = true;
+                updateLoadedExportCount(0);
+                tbody.replaceChildren();
+                insertArchiveSkeletonRows(tbody, 4);
+                setHistoryStatus('hist-archive-status', 'Loading signals…');
+                setHistoryStatus('hist-more-status', '');
+            } else {
+                setHistoryStatus('hist-more-status', 'Loading more signals…');
+                insertArchiveSkeletonRows(tbody, 2);
             }
-
-            const btn = document.getElementById('hist-load-btn');
-            if (btn) btn.disabled = true;
 
             try {
                 if (!_supabase) throw new Error('No Supabase client');
@@ -637,7 +723,9 @@
                 }
 
                 const { data: rows, error } = await q;
+                if (request !== _archiveRequest) return;
                 if (error) throw error;
+                tbody.querySelectorAll('.hist-skeleton-row').forEach(row => row.remove());
 
                 _hasMore = (rows || []).length === PAGE_SIZE;
                 if (rows && rows.length) {
@@ -654,12 +742,25 @@
                     renderRows(sorted, false);
                 }
 
-                document.getElementById('hist-load-more').style.display = _hasMore ? 'flex' : 'none';
-                if (btn) btn.disabled = false;
+                more.style.display = _hasMore ? 'flex' : 'none';
+                setHistoryStatus('hist-archive-status', '');
+                setHistoryStatus('hist-more-status', '');
+                count.hidden = false;
             } catch (err) {
+                if (request !== _archiveRequest) return;
                 console.error('[BCS History]', err);
-                document.getElementById('hist-tbody').innerHTML =
-                    '<tr><td colspan="10" class="hist-state"><i class="fas fa-circle-exclamation"></i> Error loading signals. Please refresh.</td></tr>';
+                tbody.querySelectorAll('.hist-skeleton-row').forEach(row => row.remove());
+                if (reset) {
+                    tbody.innerHTML = '<tr><td colspan="10" class="hist-state">Could not load signals. Please refresh to retry.</td></tr>';
+                    setHistoryStatus('hist-archive-status', 'Signals unavailable');
+                } else {
+                    setHistoryStatus('hist-more-status', 'Could not load more. Try again.');
+                }
+            } finally {
+                if (request === _archiveRequest) {
+                    table.setAttribute('aria-busy', 'false');
+                    btn.disabled = false;
+                }
             }
         }
 
@@ -1578,16 +1679,22 @@
         function renderHeatmapYearToggle() {
             const el = document.getElementById('hist-hm-year-toggle');
             if (!el) return;
-            const currentYear = new Date().getFullYear();
-            const years = [currentYear - 1, currentYear];
-            el.innerHTML = years.map(y =>
-                `<button class="pa-yr-btn${y === _hmYear ? ' active' : ''}" data-year="${y}">${y}</button>`
-            ).join('');
-            el.querySelectorAll('.pa-yr-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    _hmYear = parseInt(btn.dataset.year);
-                    fetchSignalHeatmap();
+            if (!el.children.length) {
+                const currentYear = new Date().getFullYear();
+                el.innerHTML = [currentYear - 1, currentYear].map(y =>
+                    `<button type="button" class="pa-yr-btn" data-year="${y}">${y}</button>`
+                ).join('');
+                el.querySelectorAll('.pa-yr-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        _hmYear = Number(btn.dataset.year);
+                        fetchSignalHeatmap();
+                    });
                 });
+            }
+            el.querySelectorAll('.pa-yr-btn').forEach(btn => {
+                const selected = Number(btn.dataset.year) === _hmYear;
+                btn.classList.toggle('active', selected);
+                btn.setAttribute('aria-pressed', String(selected));
             });
         }
 
@@ -1605,19 +1712,24 @@
             const grid = paBuildGrid(signals);
             const svg  = paBuildSvg(grid, totalSignals, _hmYear);
 
-            body.innerHTML = '';
-            body.appendChild(svg);
+            body.replaceChildren(svg);
+            body.setAttribute('aria-busy', 'false');
+            setHistoryStatus('hist-hm-status', '');
 
             /* ── Cell clockwise sweep: stagger pa-visible class week by week ── */
             const allCells = Array.from(svg.querySelectorAll('.pa-cell'));
             for (let w = 0; w < 52; w++) {
                 const weekCells = allCells.slice(w * 5, (w + 1) * 5);
-                setTimeout(() => weekCells.forEach(c => c.classList.add('pa-visible')), w * 14);
+                const reveal = () => weekCells.forEach(c => c.classList.add('pa-visible'));
+                if (reducedMotion.matches) reveal();
+                else setTimeout(reveal, w * 14);
             }
 
             /* ── Count-up animation for center number ── */
             const centerNumEl = svg.querySelector('#pa-center-num');
-            if (centerNumEl && totalSignals > 0) {
+            if (centerNumEl && reducedMotion.matches) {
+                centerNumEl.textContent = totalSignals;
+            } else if (centerNumEl && totalSignals > 0) {
                 const easeOut = t => 1 - Math.pow(1 - t, 3);
                 const duration = 600;
                 let rafStart = null;
@@ -1635,7 +1747,9 @@
 
             /* ── Today indicator fade-in ── */
             const todayGEl = svg.querySelector('#pa-today-indicator');
-            if (todayGEl) {
+            if (todayGEl && reducedMotion.matches) {
+                todayGEl.style.opacity = '1';
+            } else if (todayGEl) {
                 setTimeout(() => {
                     todayGEl.style.transition = 'opacity 400ms ease';
                     todayGEl.style.opacity = '1';
@@ -1667,20 +1781,22 @@
         }
 
         async function fetchSignalHeatmap() {
-            const body = document.getElementById('hist-hm-body');
-            if (body) body.innerHTML = '<div class="pa-loading"><i class="fas fa-circle-notch fa-spin"></i> Loading activity…</div>';
+            const request = ++_activityRequest;
+            const body = byId('hist-hm-body');
+            if (activitySkeleton) body?.replaceChildren(activitySkeleton.cloneNode(true));
+            renderHeatmapYearToggle();
+            body?.setAttribute('aria-busy', 'true');
+            setHistoryStatus('hist-hm-status', 'Loading activity…');
             try {
                 if (_demoMode) {
                     _activityRows = window.BCS_DEMO?.SIGNALS || [];
                     renderSignalHeatmap(_activityRows);
                     return;
                 }
-                if (!_supabase) return;
+                if (!_supabase) throw new Error('No Supabase client');
                 const from = _hmYear + '-01-01T00:00:00Z';
                 const to   = (_hmYear + 1) + '-01-01T00:00:00Z';
-                /* Same 1,000-row PostgREST cap as the stats fetch: page
-                 * through .range() so a year with more than 1,000 signals
-                 * still renders. The ORDER BY is required for stable paging. */
+                /* Keep paging past the PostgREST single-response cap. */
                 const { rows } = await fetchAllHistoryRows(() => {
                     let q = _supabase
                         .from('bcs_signals')
@@ -1690,11 +1806,15 @@
                         .lt('timestamp', to);
                     if (_allowedTicker) q = q.eq('stock', _allowedTicker);
                     return q;
+                }, count => {
+                    if (request === _activityRequest) setHistoryStatus('hist-hm-status', 'Reading activity · ' + count.toLocaleString() + ' signals');
                 });
-                renderSignalHeatmap(rows);
+                if (request === _activityRequest) renderSignalHeatmap(rows);
             } catch (_) {
-                const b = document.getElementById('hist-hm-body');
-                if (b) b.innerHTML = '<div class="pa-loading" style="color:rgba(255,100,100,0.5)"><i class="fas fa-circle-exclamation"></i> Could not load activity</div>';
+                if (request !== _activityRequest) return;
+                body?.replaceChildren();
+                body?.setAttribute('aria-busy', 'false');
+                setHistoryStatus('hist-hm-status', 'Could not load activity. Select a year to retry.');
             }
         }
 
@@ -1815,6 +1935,7 @@
             } catch (e) {
                 document.documentElement.classList.remove('bcs-auth-pending');
                 console.error('[BCS History] init error', e);
+                throw e;
             }
         }
 

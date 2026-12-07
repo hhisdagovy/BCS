@@ -1,4 +1,4 @@
-@import url('./global.css');
+@import url('./global.css?v=member-loading');
 
 html, body {
     overflow-x: clip;

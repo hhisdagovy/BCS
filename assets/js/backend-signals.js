@@ -929,7 +929,7 @@
             '&strike=' + encodeURIComponent(contract.strike) +
             '&expiry=' + encodeURIComponent(contract.expiration) +
             '&type=' + encodeURIComponent(contract.type);
-        return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store' })
+        return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 var q = (d && d.quote) || null;
@@ -1110,7 +1110,7 @@
     /* ── Fetch (REST fallback only) ── */
     async function fetchSignalsREST() {
         try {
-            const res = await fetch(BACKEND_URL + '/api/signals/latest?limit=' + _limit, { cache: 'no-store' });
+            const res = await fetch(BACKEND_URL + '/api/signals/latest?limit=' + _limit, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
             const data = await res.json();
             return data.signals || [];
         } catch (e) {
@@ -2085,6 +2085,7 @@
                 .from('bcs_site_documents')
                 .select('data')
                 .eq('id', 'signals')
+                .abortSignal(AbortSignal.timeout(12000))
                 .maybeSingle();
             if (!res.error && res.data && res.data.data && typeof res.data.data === 'object') {
                 _channelEnabled = res.data.data;
@@ -2108,7 +2109,7 @@
             if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
                 q = q.ilike('stock', _tickerFilter);
             }
-            var result = await q;
+            var result = await q.abortSignal(AbortSignal.timeout(12000));
             if (result.error) {
                 console.warn('[BCS] Supabase signals error:', result.error);
                 _runREST();

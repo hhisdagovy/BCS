@@ -19,6 +19,7 @@ const cache=new Map();
 let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day', status='all', requestId=0, started=false;
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
 let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', alertPnlRefresh=[], sentiment=[];
+let alertPaint=0, sentimentRequest=null;
 
 function make(tag,text){
     const el=document.createElement(tag);if(text)el.textContent=text;return el;
@@ -74,6 +75,14 @@ function readPoint(index,visible){
     $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
     $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
 }
+function releaseChartSkeleton(){
+    $('db-chart-skeleton').hidden=true;
+    for(const id of ['db-chart-price','db-chart-move']){
+        const element=$(id);
+        if(element.classList.contains('bcs-skeleton'))element.textContent='—';
+        element.classList.remove('bcs-skeleton','dd-sk-quote','dd-sk-move');
+    }
+}
 function paintChart(bars,motion,requested,symbol){
     shown=bars;displayedRange=requested;
     $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
@@ -106,6 +115,7 @@ function paintChart(bars,motion,requested,symbol){
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
         tick.style.left=(rendered[index][0]/dims.width*100)+'%';return tick;
     }));
+    releaseChartSkeleton();
     $('db-chart-frame').hidden=false;$('db-chart-state').hidden=true;
     $('db-chart-price').textContent=currency.format(last.price);
     const move=(last.price/first.price-1)*100;
@@ -128,9 +138,12 @@ async function loadChart(motion=false){
     $('db-chart-readout').hidden=true;
     frame.setAttribute('aria-busy','true');
     state.hidden=false;
-    state.classList.toggle('dd-chart-overlay',keepChart);
+    state.classList.add('dd-chart-overlay');
+    $('db-chart-skeleton').hidden=keepChart;
     state.textContent='Loading '+symbol+' '+(requested==='week'?'1W':'1D')+'…';
     const unavailable=(message)=>{
+        releaseChartSkeleton();
+        state.classList.toggle('dd-chart-overlay',keepChart);
         state.textContent=message;
         if(keepChart){
             const fallback=make('a','Open TradingView ↗');
@@ -168,14 +181,17 @@ function setAlertPnl(value,dollars){
 
 function filterAlerts(motion=false){
     if(!alerts)return;
-    const root=$('dd-alert-list');
+    const root=$('dd-alert-list'),progress=$('dd-alert-progress');
+    root.removeAttribute('aria-busy');
     const matching=alerts.rows.filter(row=>choice==='all'||row.symbol===choice);
     const open=matching.filter(row=>!row.closed).length;
     $('dd-open-alerts').textContent=open?String(open):'';
     const rows=matching.filter(row=>status==='all'||(status==='closed')===!!row.closed).slice(0,6);
     const signature=JSON.stringify([alerts.unavailable,alerts.filtered,rows]);
     if(signature===alertSignature){alertPnlRefresh.forEach(refresh=>refresh());return;}
+    const paint=++alertPaint;
     alertSignature=signature;alertPnlRefresh=[];
+    progress.textContent='';
     const openDetails=new Set([...root.querySelectorAll('details[open]')].map(item=>item.dataset.alertKey));
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
@@ -200,13 +216,21 @@ function filterAlerts(motion=false){
         badge.append(value,pnlLabel);
         setAlertPnl(value,row.pnl);
         if(row.readOpenPnl){
+            value.classList.add('bcs-skeleton','dd-sk-pnl');
             let pending=false;
             const refresh=async()=>{
                 if(!item.isConnected||pending)return;
                 pending=true;
-                try{const estimate=await row.readOpenPnl();if(item.isConnected)setAlertPnl(value,estimate);}
-                catch{if(item.isConnected)setAlertPnl(value,null);}
-                finally{pending=false;}
+                let timer;
+                try {
+                    // The pricing module and quote are separate awaits. A
+                    // stuck module must not keep the visible progress forever.
+                    const estimate=await Promise.race([row.readOpenPnl(),new Promise(resolve=>{
+                        timer=setTimeout(()=>resolve(null),14000);
+                    })]);
+                    if(item.isConnected)setAlertPnl(value,estimate);
+                }catch{if(item.isConnected)setAlertPnl(value,null);}
+                finally{clearTimeout(timer);pending=false;value.classList.remove('bcs-skeleton','dd-sk-pnl');}
             };
             alertPnlRefresh.push(refresh);
         }
@@ -225,7 +249,12 @@ function filterAlerts(motion=false){
         item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});
         return item;
     }));
-    alertPnlRefresh.forEach(refresh=>refresh());
+    if(alertPnlRefresh.length){
+        progress.textContent='Loading P&L…';
+        Promise.allSettled(alertPnlRefresh.map(refresh=>refresh())).then(()=>{
+            if(paint===alertPaint)progress.textContent='';
+        });
+    }
     if(motion)playDashboardMotion(root);
 }
 function selectSymbol(symbol,scroll=false){
@@ -244,14 +273,19 @@ function addTicker(symbol){
     btn.addEventListener('click',()=>selectSymbol(symbol));tape.append(btn);
 }
 function renderBreadth(){
-    const all=(window.bcsDashboardQuotes||[]).filter(q=>symbols.includes(q.sym)&&Number.isFinite(q.change)&&q.asOf>0);
+    if (!Array.isArray(window.bcsDashboardQuotes)) return;
+    const stat=$('dd-breadth');
+    stat.classList.remove('bcs-skeleton','dd-sk-stat');
+    stat.removeAttribute('aria-busy');
+    const all=window.bcsDashboardQuotes.filter(q=>symbols.includes(q.sym)&&Number.isFinite(q.change)&&q.asOf>0);
     const valid=all.filter(q=>etDate.format(new Date(q.asOf*1000))===etDate.format(new Date(Math.max(...all.map(row=>row.asOf))*1000)));
     const advancing=valid.filter(q=>q.change>0), falling=valid.filter(q=>q.change<0);
-    $('dd-breadth').textContent=valid.length?advancing.length+' / '+valid.length:'—';
+    stat.textContent=valid.length?advancing.length+' / '+valid.length:'—';
     $('dd-breadth-detail').textContent=valid.length?advancing.length+' up · '+falling.length+' down · '+(valid.length-advancing.length-falling.length)+' unchanged, among signal channels with quotes.':'No comparable channel quotes are available.';
 }
 function renderSectors(motion=false){
     const root=$('dd-sector-list'), detail=$('dd-sector-detail');
+    root.removeAttribute('aria-busy');
     const rows=sectorRange==='week'?weekly:(sectorCapture?.rows||[]);
     const valid=rows.filter(r=>r.relative_return_pct!=null&&r.relative_return_pct!==''&&Number.isFinite(Number(r.relative_return_pct)))
         .sort((a,b)=>Number(b.relative_return_pct)-Number(a.relative_return_pct));
@@ -299,7 +333,7 @@ async function loadSentiment(){
         sentiment=recent.slice(-5);if(!sentiment.length)throw Error();
         const display=(i)=>{
             const item=sentiment[i],score=Math.round(item.y);
-            $('dd-sentiment-score').firstChild.textContent=score+' ';
+            $('dd-sentiment-score').firstChild.replaceWith(document.createTextNode(score+' '));
             $('dd-sentiment-history').style.setProperty('--sentiment',score+'%');
             word.textContent=(item.rating||'CNN Fear & Greed')+' · '+etShort.format(item.x);
             [...root.children].forEach((btn,idx)=>btn.setAttribute('aria-pressed',String(idx===i)));
@@ -311,7 +345,15 @@ async function loadSentiment(){
             btn.addEventListener('click',()=>display(i));return btn;
         }));
         display(sentiment.length-1);
-    }catch{word.textContent='CNN sentiment is unavailable.';$('dd-sentiment-history').classList.add('dd-sentiment-unavailable');}
+    }catch{
+        word.textContent='CNN sentiment is unavailable.';
+        $('dd-sentiment-history').classList.add('dd-sentiment-unavailable');
+        $('dd-sentiment-score').querySelector('.dd-sk-stat')?.replaceWith(document.createTextNode('— '));
+    }finally{$('dd-sentiment-score').removeAttribute('aria-busy');}
+}
+function ensureSentiment(){
+    if(!sentimentRequest)sentimentRequest=loadSentiment().finally(()=>{sentimentRequest=null;});
+    return sentimentRequest;
 }
 function paintSession(){
     const now=new Date(),hr=now.getHours();
@@ -420,12 +462,13 @@ if(widget&&tape){
     document.addEventListener('bcs:dashboard-quotes',renderBreadth);
     $('dd-sentiment-history').addEventListener('toggle',()=>{
         if(!$('dd-sentiment-history').open)return;
-        if(!sentiment.length)loadSentiment();
+        if(!sentiment.length)ensureSentiment();
         playDashboardMotion($('dd-sentiment-days'));
     });
-    const onReady=()=>loadSentiment();
+    const onReady=()=>ensureSentiment();
     if (document.documentElement.classList.contains('bcs-auth-pending')) document.addEventListener('bcs:dashboard-ready',onReady,{once:true});
     else if ($('dd-member-error').hidden) onReady();
     paintSession();setInterval(paintSession,60000);
-    renderSectors();renderBreadth();
+    if(sectorCapture)renderSectors();
+    renderBreadth();
 }
