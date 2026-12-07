@@ -33,9 +33,8 @@ function step1Source() {
         ['nav-collapsible', navJs],
         ['is-nav-expanded', navJs],
         ['__bcsSetNavExpanded', navJs],
-        ['syncNavToScroll', navJs],
-        ['isAtPageTop', navJs],
-        ["addEventListener('scroll'", navJs],
+        ['syncBrandDisclosure', navJs],
+        ['.nav-brand-lockup::after', css],
         ["classList.contains('nav-premium')", navJs],
         ['nav.nav-premium.nav-collapsible', css],
         ['--nav-collapsed-width', css],
@@ -110,7 +109,7 @@ async function step2Headless(baseUrl) {
     try {
         const require = createRequire(import.meta.url);
         // Prefer playwright if present in repo or global resolution chain
-        chromium = require('playwright').chromium;
+        chromium = require(process.env.PLAYWRIGHT_MODULE || 'playwright').chromium;
     } catch (_) {
         chromium = null;
     }
@@ -127,7 +126,7 @@ async function step2Headless(baseUrl) {
     try {
         if (chromium) {
             const opts = { headless: true };
-            if (shell) opts.executablePath = shell;
+            if (process.env.CHROME_PATH || shell) opts.executablePath = process.env.CHROME_PATH || shell;
             browser = await chromium.launch(opts);
         } else {
             // Minimal CDP runner without playwright package is brittle; mark skip with shell note
@@ -151,6 +150,7 @@ async function step2Headless(baseUrl) {
                 return {
                     expanded: nav.classList.contains('is-nav-expanded'),
                     aria: nav.querySelector('.nav-brand-lockup').getAttribute('aria-expanded'),
+                    chevron: getComputedStyle(nav.querySelector('.nav-brand-lockup'), '::after').content !== 'none',
                     linksVisibility: csLinks.visibility,
                     linksOpacity: csLinks.opacity,
                     navWidth: Math.round(nav.getBoundingClientRect().width),
@@ -169,16 +169,20 @@ async function step2Headless(baseUrl) {
             await page.waitForSelector('nav.nav-premium.nav-collapsible', { timeout: 10000 });
             await page.waitForTimeout(200);
 
-            /* Contract: landing at the very top of the page shows the full bar */
             const onLoad = await readNavState();
             assert(onLoad.scrollY === 0, label + ' fixture must load at scroll top');
-            assert(onLoad.expanded, label + ' must load expanded at page top');
-            assert(onLoad.aria === 'true', label + ' aria-expanded true at page top');
-            assert(onLoad.linksVisibility === 'visible', label + ' links visible at page top');
-            await page.screenshot({ path: path.join(SCRATCH, 'nav-top-expanded-' + label + '.png'), fullPage: false });
-            lines.push('PASS ' + label + ' expanded on load at top (w=' + onLoad.navWidth + ')');
+            assert(!onLoad.expanded && onLoad.aria === 'false', label + ' must start collapsed');
+            assert(onLoad.chevron, label + ' collapsed brand must hint that it opens');
+            assert(onLoad.linksVisibility === 'hidden', label + ' links hidden until opened');
+            const opener = page.getByRole('button', { name: 'Open navigation' });
+            await opener.focus();
+            await page.keyboard.press('Space');
+            await page.waitForFunction(() => document.querySelector('nav.nav-premium').dataset.navExpanded === 'true');
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => document.querySelector('nav.nav-premium').dataset.navExpanded === 'false');
+            assert(await opener.evaluate((el) => el === document.activeElement), label + ' Escape returns focus to opener');
+            lines.push('PASS ' + label + ' collapsed on load with chevron and keyboard disclosure');
 
-            /* Scrolling down collapses it to the brand pill */
             await scrollTo(600);
             const collapsed = await page.evaluate(() => {
                 const nav = document.querySelector('nav.nav-premium.nav-collapsible');
@@ -198,7 +202,7 @@ async function step2Headless(baseUrl) {
                     navCenterX: Math.round(nav.getBoundingClientRect().left + nav.getBoundingClientRect().width / 2),
                     viewportCenterX: Math.round(window.innerWidth / 2),
                     hasStocks: !!nav.querySelector('.nav-stocks-trigger'),
-                    hasHistory: !!nav.querySelector('.nav-links a[href*="signal-history"]'),
+                    hasTradeDesk: !!nav.querySelector('.nav-links a[href*="trade-desk"]'),
                     hasLogin: !!nav.querySelector('.nav-auth-chip'),
                     hasMemberMenu: !!nav.querySelector('.nav-member-menu')
                 };
@@ -217,7 +221,7 @@ async function step2Headless(baseUrl) {
                 assert(collapsed.hasLogin, 'public shell must include Login chip');
                 assert(!collapsed.hasMemberMenu, 'public shell must not show member menu');
             } else {
-                assert(collapsed.hasHistory, 'internal shell must include HISTORY');
+                assert(collapsed.hasTradeDesk, 'internal shell must include Trade Desk');
                 assert(collapsed.hasMemberMenu, 'internal shell must include member menu');
             }
 
@@ -231,7 +235,7 @@ async function step2Headless(baseUrl) {
             }, { timeout: 5000 });
             await page.waitForTimeout(200);
 
-            const expanded = await page.evaluate(() => {
+            const expanded = await page.evaluate((label) => {
                 const nav = document.querySelector('nav.nav-premium.nav-collapsible');
                 const brand = nav.querySelector('.nav-brand-lockup');
                 const links = nav.querySelector('.nav-links');
@@ -239,21 +243,20 @@ async function step2Headless(baseUrl) {
                 return {
                     expanded: nav.classList.contains('is-nav-expanded'),
                     aria: brand.getAttribute('aria-expanded'),
+                    chevron: getComputedStyle(brand, '::after').content !== 'none',
                     linksVisibility: csLinks.visibility,
                     linksOpacity: csLinks.opacity,
                     navWidth: Math.round(nav.getBoundingClientRect().width),
-                    aboutOpenable: !!nav.querySelector('.nav-about-trigger'),
-                    stocksOpenable: !!nav.querySelector('.nav-stocks-trigger'),
-                    loginVisible: !!(nav.querySelector('.nav-auth-chip') && getComputedStyle(nav.querySelector('.nav-auth-chip')).visibility !== 'hidden')
+                    menuTrigger: !!nav.querySelector(label === 'public' ? '.nav-about-trigger' : '.nav-member-avatar')
                 };
-            });
+            }, label);
 
             assert(expanded.expanded, label + ' must expand on brand click');
-            assert(expanded.aria === 'true', label + ' aria-expanded true when open');
+            assert(!expanded.chevron, label + ' chevron hidden when open');
             assert(expanded.linksVisibility === 'visible', label + ' links visible when open');
             assert(Number(expanded.linksOpacity) > 0.5, label + ' links opacity when open');
             assert(expanded.navWidth > collapsed.navWidth + 80, label + ' bar must grow L↔R from pill');
-            assert(expanded.aboutOpenable, label + ' company/tools trigger present when open');
+            assert(expanded.menuTrigger, label + ' secondary menu trigger present when open');
 
             await page.screenshot({ path: path.join(SCRATCH, 'nav-expanded-' + label + '.png'), fullPage: false });
             lines.push('PASS ' + label + ' expanded (w=' + expanded.navWidth + ')');
@@ -280,13 +283,13 @@ async function step2Headless(baseUrl) {
 
             await page.click('.nav-brand-lockup', { noWaitAfter: true });
             await page.waitForTimeout(250);
-            await page.click('.nav-about-trigger');
-            await page.waitForTimeout(200);
-            const aboutOpen = await page.evaluate(() => {
-                const dd = document.querySelector('.nav-about-item.magnetic-dropdown');
-                return dd && dd.classList.contains('is-open');
-            });
-            assert(aboutOpen, label + ' about/tools dropdown should open when bar expanded');
+            if (label === 'public') {
+                await page.click('.nav-about-trigger');
+                await page.waitForSelector('.nav-about-item.magnetic-dropdown.is-open');
+            } else {
+                await page.click('summary.nav-member-avatar');
+                await page.waitForSelector('.nav-member-menu[open]');
+            }
             lines.push('PASS ' + label + ' dropdown when expanded');
 
             /* A manual open away from the top survives further scrolling */
@@ -295,19 +298,12 @@ async function step2Headless(baseUrl) {
             assert(afterHeldScroll.expanded, label + ' manual open must survive scrolling');
             lines.push('PASS ' + label + ' manual open survives scroll');
 
-            /* Returning to the very top always restores the full bar */
+            await page.keyboard.press('Escape');
             await scrollTo(0);
             const backAtTop = await readNavState();
-            assert(backAtTop.expanded, label + ' must re-expand at page top');
-            assert(backAtTop.aria === 'true', label + ' aria-expanded true back at top');
-            assert(backAtTop.navWidth > collapsed.navWidth + 80, label + ' full width back at top');
-            lines.push('PASS ' + label + ' re-expands at top (w=' + backAtTop.navWidth + ')');
-
-            /* And leaving the top collapses it again — the scroll state is not one-shot */
-            await scrollTo(600);
-            const afterReturnDown = await readNavState();
-            assert(!afterReturnDown.expanded, label + ' must collapse again after returning to top');
-            lines.push('PASS ' + label + ' collapses again on scroll down');
+            assert(!backAtTop.expanded, label + ' scroll-to-top must not reopen the tray');
+            assert(backAtTop.aria === 'false', label + ' remains a disclosure after scrolling');
+            lines.push('PASS ' + label + ' remains compact after scrolling back to top');
 
             return { collapsed, expanded };
         }

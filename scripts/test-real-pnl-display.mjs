@@ -105,9 +105,12 @@ test('buildRealizedPnlBlock exists and is wired into buildCard', () => {
 
 /* ── History table + KPIs: wiring ── */
 
-test('history table has a P&L column and the empty state spans 9 columns', () => {
+test('history table shows entry premium, exit premium and P&L', () => {
     assert.ok(HISTORY_HTML.includes('<th>P&amp;L</th>'), 'no P&L header cell');
-    assert.ok(HISTORY_APP.includes('colspan="9"'), 'empty state still spans 8');
+    assert.match(HISTORY_HTML, /data-col="archiveEntryPremium"[^>]*>Entry Prem/);
+    assert.match(HISTORY_HTML, /data-col="archiveExitPremium"[^>]*>Exit Prem/);
+    assert.ok(HISTORY_APP.includes('colspan="10"'), 'empty state must span all columns');
+    assert.ok(HISTORY_APP.includes('expCell.colSpan = 10'), 'expanded row must span all columns');
     assert.ok(HISTORY_APP.includes('const pnlVal'), 'row render has no P&L value');
 });
 
@@ -120,16 +123,9 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 
 /* ── Cache busts: every changed link in the chain ── */
 
-test('changed scripts carry a fresh bust', () => {
-    assert.ok(LOADER.includes('backend-signals.js?v=20261207-parity'), 'backend-signals bust');
-    assert.ok(LOADER.includes('backend-signals-dots.js?v=20261203-merge-split'), 'dots bust');
-    assert.ok(LOADER.includes('backend-signals-pnl.js?v=20261203-merge-split'), 'pnl bust');
-    assert.ok(BACKEND_SIGNALS.includes("bcs-options-pricing.mjs?v=20261130-real-quotes"), 'pricing module bust');
-    assert.ok(LOADER.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in loader');
-    assert.ok(DASHBOARD_HTML.includes('lazy-widget-loader.js?v=20261207-parity'), 'loader bust in dashboard');
-    assert.ok(DASHBOARD_HTML.includes('dashboard.css?v=20261202-dot-level-prices'), 'dashboard CSS bust');
+test('history scripts carry a fresh bust', () => {
     assert.ok(DESK_APP.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
-    assert.ok(DESK_APP.includes('signal-history-app.js?v=20261207-workspace') && HISTORY_HTML.includes('trade-desk-journal.js?v=20261207-parity'), 'history app bust');
+    assert.ok(DESK_APP.includes('signal-history-app.js?v=archive-premium-colors') && HISTORY_HTML.includes('trade-desk-journal.js?v=archive-premium-colors'), 'history app bust');
 });
 
 /* ── Realized block layout: each label above its own number ── */

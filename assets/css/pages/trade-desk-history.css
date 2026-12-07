@@ -352,6 +352,8 @@
             color: var(--primary-gold);
         }
 
+        .hist-premiums-mobile { display:none; }
+
         .hist-table-scroll {
             overflow-x: auto;
         }
@@ -853,6 +855,12 @@
             table.hist-table tbody tr.hist-data-row td:nth-child(n+5) {
                 display: none;
             }
+
+            .hist-premiums-mobile {
+                display:grid; gap:1px; margin-top:4px; color:var(--ledger-muted);
+                font-size:.66rem; line-height:1.25; white-space:normal; font-variant-numeric:tabular-nums;
+            }
+            .hist-premiums-mobile b { color:var(--ledger-text); font-weight:600; white-space:nowrap; }
 
             table.hist-table thead th .sort-icon { display: none; }
             .hist-signal-type { display: none; }
@@ -2103,3 +2111,8 @@ table.hist-table tbody tr.hist-expansion-row > td {
    #tab-history .hsh-kpi:nth-child(3) { border-inline-start:0; }
    #tab-history .hsh-kpi:nth-child(n+3) { border-top:1px solid var(--history-line); }
 }
+
+
+/* Exit premium direction, shared by the desktop column and mobile row. */
+#tab-history .hist-table :is(.hist-exit-prem,.hist-prem-value).hist-prem-up { color:#22c55e; font-weight:600; }
+#tab-history .hist-table :is(.hist-exit-prem,.hist-prem-value).hist-prem-down { color:#ef4444; font-weight:600; }

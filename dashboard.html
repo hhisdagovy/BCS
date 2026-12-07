@@ -3,7 +3,7 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=7">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=briefing-headlines">
 
 
     <style id="bcs-auth-gate-style">
@@ -56,9 +56,23 @@
      <span>SPY</span> <strong>—</strong> <span aria-hidden="true">↗</span>
     </button>
    </div>
-   <h2 id="dashboard-market-title">Loading the morning briefing…</h2>
-   <p class="dd-dispatch-summary" id="dashboard-market-summary"></p>
-   <div role="navigation" class="dd-dispatch-sources" id="dashboard-market-sources" aria-label="Morning briefing and supporting documents"></div>
+   <div class="dd-briefing-carousel" role="group" aria-label="Recent Daily Briefing headlines">
+    <div class="dd-briefing-slide" id="dashboard-market-story">
+     <h2 id="dashboard-market-title">Loading briefings…</h2>
+     <p class="dd-dispatch-summary" id="dashboard-market-summary"></p>
+     <div role="navigation" class="dd-dispatch-sources" id="dashboard-market-sources" aria-label="Briefing and supporting sources"></div>
+    </div>
+    <div class="dd-briefing-controls" id="dashboard-market-controls" hidden>
+     <button type="button" data-briefing-step="-1" aria-label="Newer headline" aria-controls="dashboard-market-story" aria-disabled="true">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     </button>
+     <span id="dashboard-market-position" aria-hidden="true"></span>
+     <button type="button" data-briefing-step="1" aria-label="Older headline" aria-controls="dashboard-market-story">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     </button>
+    </div>
+    <span class="dd-visually-hidden" id="dashboard-market-announcement" role="status"></span>
+   </div>
   </div>
  </section>
 
@@ -161,9 +175,9 @@
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
-    <script src="assets/js/lazy-widget-loader.js?v=20261207-dashboard-stable" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261207-alert-targets" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=20261207-return"></script>
-    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=20261207-full-dashboard"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=4"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=briefing-headlines"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=alert-targets"></script>
 </body>
 </html>

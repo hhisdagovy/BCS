@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=workspace-2">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=archive-premium-colors">
 </head>
 <body class="jn-ledger">
     <!-- Navigation -->
@@ -892,14 +892,15 @@
                             <th data-col="contractType">Direction <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="status">Outcome <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="price">Entry <i class="fas fa-sort sort-icon"></i></th>
-                            <th data-col="premium">Premium <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="archiveEntryPremium" title="Option entry premium per share">Entry Prem <i class="fas fa-sort sort-icon"></i></th>
+                            <th data-col="archiveExitPremium" title="Recorded option exit premium per share">Exit Prem <i class="fas fa-sort sort-icon"></i></th>
                             <th>P&amp;L</th>
                             <th>Trend</th>
                             <th style="text-align:right">Action</th>
                         </tr>
                     </thead>
                     <tbody id="hist-tbody">
-                        <tr><td colspan="9" class="hist-state">
+                        <tr><td colspan="10" class="hist-state">
                             <i class="fas fa-circle-notch fa-spin"></i> Loading signals…
                         </td></tr>
                     </tbody>
@@ -1356,6 +1357,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=20261207-parity"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=archive-premium-colors"></script>
 </body>
 </html>
