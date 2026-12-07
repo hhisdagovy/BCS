@@ -11,9 +11,9 @@
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css?v=20261129-footer-network-links">
-    <link rel="stylesheet" href="assets/css/pages/account.css">
+    <link rel="stylesheet" href="assets/css/pages/account.css?v=20261207-settings">
 </head>
-<body>
+<body class="settings-account">
     <script>
         /* Legacy Firebase session could leave this flag set; member nav would show ADMIN incorrectly. */
         try { localStorage.removeItem('bluechip_is_admin'); } catch (_e) {}
@@ -21,219 +21,107 @@
     <div id="nav-placeholder" data-nav-type="internal"></div>
     <script src="assets/js/nav-component.js"></script>
 
-    <!-- ================================================================
-         HERO
-    ================================================================ -->
-    <section class="acc-hero">
-        <div class="acc-hero-inner">
-            <div class="acc-hero-label"><i class="fas fa-user-circle"></i> &nbsp;Account Settings</div>
-            <h1>My <em>Account</em></h1>
-            <p class="acc-hero-desc" id="heroDesc">Manage your profile, security, and subscription details.</p>
-            <div class="acc-stat-chips">
-                <span class="acc-chip"><i class="fas fa-crown"></i> <span id="heroPlan">-</span></span>
-                <span class="acc-chip"><i class="fas fa-calendar-days"></i> Member since <span id="heroSince">-</span></span>
-                <span class="acc-chip active-chip" id="heroStatusChip"><i class="fas fa-check-circle"></i> <span id="heroStatusText">Active</span></span>
-            </div>
-        </div>
-    </section>
-
-    <hr class="acc-divider">
-
-    <!-- ================================================================
-         TAB NAV
-    ================================================================ -->
-    <div class="acc-tab-bar">
-        <button class="acc-tab active" data-tab="profile"><i class="fas fa-user"></i> Profile</button>
-        <button class="acc-tab" data-tab="subscription"><i class="fas fa-crown"></i> Subscription</button>
-        <button class="acc-tab" data-tab="security"><i class="fas fa-lock"></i> Security</button>
-    </div>
-
-    <!-- ================================================================
-         MAIN CONTENT
-    ================================================================ -->
-    <div class="acc-main">
-
-        <!-- PROFILE TAB -->
-        <div class="acc-panel active" id="panel-profile">
-            <div class="acc-card">
-                <div class="acc-card-title">
-                    <div class="acc-card-icon"><i class="fas fa-user"></i></div>
-                    <h2>Profile Information</h2>
-                </div>
-
-                <div id="profileSuccess" class="alert alert-success">
-                    <i class="fas fa-check-circle"></i> Profile updated successfully!
-                </div>
-                <div id="profileError" class="alert alert-error">
-                    <i class="fas fa-exclamation-circle"></i> <span id="profileErrorMsg">Something went wrong.</span>
-                </div>
-
-                <form id="profileForm" novalidate>
-                    <div class="acc-avatar-block">
-                        <div class="acc-avatar-preview" id="avatarPreview" aria-hidden="true">
-                            <span id="avatarPreviewLetter">M</span>
-                            <img id="avatarPreviewImg" alt="" hidden>
-                        </div>
-                        <div class="acc-avatar-copy">
-                            <div class="acc-avatar-title">Profile photo</div>
-                            <p class="acc-avatar-hint">Shown as your nav avatar. JPG, PNG, or WebP · max 2&nbsp;MB. Use the slider to keep your face in frame.</p>
-                            <div class="acc-avatar-actions">
-                                <label class="btn btn-primary acc-avatar-upload-btn" for="avatarFile">
-                                    <i class="fas fa-camera" aria-hidden="true"></i> Upload profile photo
-                                </label>
-                                <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" hidden>
-                                <button type="button" class="btn btn-secondary" id="avatarRemoveBtn" hidden>
-                                    <i class="fas fa-trash" aria-hidden="true"></i> Remove
-                                </button>
+    <main class="bs-settings">
+        <header class="bs-settings-header"><h1>Settings</h1></header>
+        <p class="bs-account-issue" id="accountIssue" role="alert" hidden></p>
+        <div class="bs-settings-layout">
+            <aside class="bs-settings-sidebar">
+                <nav class="bs-settings-nav" aria-label="Settings sections">
+                    <a href="#profile" class="acc-tab active" data-tab="profile" aria-controls="panel-profile" aria-current="page"><span class="fas fa-user" aria-hidden="true"></span>Profile</a>
+                    <a href="#subscription" class="acc-tab" data-tab="subscription" aria-controls="panel-subscription"><svg class="bs-settings-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><rect x="1.6" y="3.1" width="12.8" height="9.8" rx="1.6"/><path d="M2.1 6.3h11.8M4 9.8h3.2" stroke-linecap="round"/></svg>Subscription</a>
+                    <a href="#security" class="acc-tab" data-tab="security" aria-controls="panel-security"><span class="fas fa-lock" aria-hidden="true"></span>Security</a>
+                </nav>
+            </aside>
+            <div class="bs-settings-content">
+                <section class="acc-panel active" id="panel-profile" aria-labelledby="account-profile-title">
+                    <header class="bs-panel-title"><h2 id="account-profile-title">Profile</h2></header>
+                    <form id="profileForm" novalidate>
+                        <div class="bs-setting-row bs-photo-row">
+                            <div><strong>Profile photo</strong><small>JPG, PNG, or WebP, up to 2 MB.</small></div>
+                            <div class="bs-photo-controls">
+                                <div class="bs-avatar" id="avatarPreview" aria-hidden="true"><span id="avatarPreviewLetter">M</span><img id="avatarPreviewImg" alt="" hidden></div>
+                                <label class="bs-btn" for="avatarFile">Upload photo</label>
+                                <input class="bs-visually-hidden" type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo">
+                                <button type="button" class="bs-text-btn" id="avatarRemoveBtn" hidden>Remove</button>
                             </div>
-                            <div class="acc-avatar-position" id="avatarPositionWrap" hidden>
-                                <label class="acc-avatar-pos-label" for="avatarPosY">Face position (up / down)</label>
-                                <div class="acc-avatar-pos-row">
-                                    <span class="acc-avatar-pos-end" aria-hidden="true">Top</span>
-                                    <input type="range" id="avatarPosY" min="0" max="100" value="35" step="1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
-                                    <span class="acc-avatar-pos-end" aria-hidden="true">Bottom</span>
+                            <div id="avatarPositionWrap" class="bs-crop" hidden>
+                                <label for="avatarPosY">Photo position</label>
+                                <input type="range" id="avatarPosY" min="0" max="100" value="35">
+                            </div>
+                            <p class="bs-message bs-avatar-status" id="avatarStatus" role="status" hidden></p>
+                        </div>
+                        <div class="bs-setting-row">
+                            <strong id="account-name-label">Name</strong>
+                            <div class="bs-field-pair" role="group" aria-labelledby="account-name-label">
+                                <label for="firstName">First name<input type="text" id="firstName" autocomplete="given-name" required></label>
+                                <label for="lastName">Last name<input type="text" id="lastName" autocomplete="family-name" required></label>
+                            </div>
+                        </div>
+                        <div class="bs-setting-row">
+                            <div><label for="email">Email address</label><small><a href="mailto:support@bcs.ad">Contact support</a> to change it.</small></div>
+                            <input type="email" id="email" autocomplete="email" placeholder="Loading…" readonly>
+                        </div>
+                        <div class="bs-setting-row">
+                            <label for="phone">Phone number <small>Optional</small></label>
+                            <input type="tel" id="phone" autocomplete="tel" placeholder="Add a phone number">
+                        </div>
+                        <div class="bs-form-actions">
+                            <div>
+                                <div id="profileSuccess" class="alert alert-success" role="status">Profile updated.</div>
+                                <div id="profileError" class="alert alert-error" role="alert"><span id="profileErrorMsg">Something went wrong.</span></div>
+                            </div>
+                            <button type="submit" class="bs-btn bs-btn-primary" id="profileSaveBtn" disabled>Save changes</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="acc-panel" id="panel-subscription" aria-labelledby="account-subscription-title" hidden>
+                    <header class="bs-panel-title"><h2 id="account-subscription-title">Subscription</h2></header>
+                    <div class="bs-subscription-heading">
+                        <div><small>Current plan</small><strong id="subPlan">Membership details loading</strong></div>
+                        <span class="bs-status" id="statusPill"><i class="fas fa-circle" aria-hidden="true"></i> <span id="statusText">Loading…</span></span>
+                    </div>
+                    <dl class="bs-property-list">
+                        <div><dt>Billing</dt><dd id="billingText">Annual renewal unless canceled or promotional access applies</dd></div>
+                        <div><dt>Member since</dt><dd id="memberSince">—</dd></div>
+                    </dl>
+                    <div class="bs-form-actions"><span></span><a href="mailto:support@bcs.ad?subject=Billing%20Inquiry" class="bs-btn">Contact billing support ↗</a></div>
+                </section>
+
+                <section class="acc-panel" id="panel-security" aria-labelledby="account-security-title" hidden>
+                    <header class="bs-panel-title"><h2 id="account-security-title">Security</h2></header>
+                    <details id="bse-password">
+                        <summary><span><strong>Password</strong><small>Change your sign-in password.</small></span><span class="bs-btn" aria-hidden="true">Change password</span></summary>
+                        <form id="passwordForm" novalidate>
+                            <label for="currentPassword">Current password</label>
+                            <div class="bs-password-field">
+                                <input type="password" id="currentPassword" autocomplete="current-password" required>
+                                <button type="button" class="eye-btn" data-target="currentPassword" aria-label="Show current password" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                            </div>
+                            <label for="newPassword">New password</label>
+                            <div class="bs-password-field">
+                                <input type="password" id="newPassword" autocomplete="new-password" minlength="8" aria-describedby="password-minimum" required>
+                                <button type="button" class="eye-btn" data-target="newPassword" aria-label="Show new password" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                            </div>
+                            <small id="password-minimum">At least 8 characters</small>
+                            <label for="confirmPassword">Confirm new password</label>
+                            <div class="bs-password-field">
+                                <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required>
+                                <button type="button" class="eye-btn" data-target="confirmPassword" aria-label="Show password confirmation" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                            </div>
+                            <div class="bs-form-actions">
+                                <div>
+                                    <div id="passwordSuccess" class="alert alert-success" role="status">Password changed.</div>
+                                    <div id="passwordError" class="alert alert-error" role="alert"><span id="passwordErrorMsg">Something went wrong.</span></div>
                                 </div>
-                                <p class="acc-avatar-pos-hint">Drag if the top of your head is cut off — move toward <strong>Top</strong>.</p>
+                                <button type="submit" class="bs-btn bs-btn-primary" id="passwordSaveBtn">Update password</button>
                             </div>
-                            <p class="acc-avatar-status" id="avatarStatus" hidden></p>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="firstName">First Name</label>
-                            <div class="input-wrap">
-                                <i class="fas fa-user input-icon"></i>
-                                <input type="text" id="firstName" required placeholder="First name">
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="lastName">Last Name</label>
-                            <div class="input-wrap">
-                                <i class="fas fa-user input-icon"></i>
-                                <input type="text" id="lastName" required placeholder="Last name">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email Address</label>
-                        <div class="input-wrap">
-                            <i class="fas fa-envelope input-icon"></i>
-                            <input type="email" id="email" disabled placeholder="Loading…">
-                        </div>
-                        <div class="field-hint"><i class="fas fa-lock" style="font-size:0.6rem;color:var(--primary-gold);"></i> Email cannot be changed here -  contact support to update it.</div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="phone">Phone Number <span class="label-opt">(optional)</span></label>
-                        <div class="input-wrap">
-                            <i class="fas fa-phone input-icon"></i>
-                            <input type="tel" id="phone" placeholder="+1 (555) 123-4567">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="profileSaveBtn">
-                        <i class="fas fa-save"></i> Save Changes
-                    </button>
-                </form>
+                        </form>
+                    </details>
+                </section>
             </div>
         </div>
-
-        <!-- SUBSCRIPTION TAB -->
-        <div class="acc-panel" id="panel-subscription">
-            <div class="acc-card">
-                <div class="acc-card-title">
-                    <div class="acc-card-icon"><i class="fas fa-crown"></i></div>
-                    <h2>Subscription Details</h2>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Current Plan</span>
-                    <span class="info-value" id="subPlan">Membership details loading</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Status</span>
-                    <span class="status-pill" id="statusPill"><i class="fas fa-check-circle"></i> <span id="statusText">Active</span></span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Billing</span>
-                    <span class="info-value" id="billingText">Annual renewal unless canceled or promotional access applies</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Member Since</span>
-                    <span class="info-value" id="memberSince">-</span>
-                </div>
-
-                <div style="margin-top:1.5rem;">
-                    <a href="mailto:support@bcs.ad?subject=Billing%20Inquiry" class="btn btn-secondary">
-                        <i class="fas fa-envelope"></i> Contact Support
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- SECURITY TAB -->
-        <div class="acc-panel" id="panel-security">
-            <div class="acc-card">
-                <div class="acc-card-title">
-                    <div class="acc-card-icon"><i class="fas fa-lock"></i></div>
-                    <h2>Change Password</h2>
-                </div>
-
-                <div id="passwordSuccess" class="alert alert-success">
-                    <i class="fas fa-check-circle"></i> Password changed successfully!
-                </div>
-                <div id="passwordError" class="alert alert-error">
-                    <i class="fas fa-exclamation-circle"></i> <span id="passwordErrorMsg">Something went wrong.</span>
-                </div>
-
-                <form id="passwordForm" novalidate>
-                    <div class="form-group">
-                        <label for="currentPassword">Current Password</label>
-                        <div class="input-wrap has-eye">
-                            <i class="fas fa-lock input-icon"></i>
-                            <input type="password" id="currentPassword" required placeholder="Enter your current password">
-                            <button type="button" class="eye-btn" data-target="currentPassword" aria-label="Toggle visibility">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="newPassword">New Password</label>
-                        <div class="input-wrap has-eye">
-                            <i class="fas fa-key input-icon"></i>
-                            <input type="password" id="newPassword" required placeholder="Minimum 8 characters">
-                            <button type="button" class="eye-btn" data-target="newPassword" aria-label="Toggle visibility">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="confirmPassword">Confirm New Password</label>
-                        <div class="input-wrap has-eye">
-                            <i class="fas fa-key input-icon"></i>
-                            <input type="password" id="confirmPassword" required placeholder="Repeat new password">
-                            <button type="button" class="eye-btn" data-target="confirmPassword" aria-label="Toggle visibility">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="passwordSaveBtn">
-                        <i class="fas fa-key"></i> Change Password
-                    </button>
-                </form>
-            </div>
-        </div>
-
-
-    </div><!-- end .acc-main -->
+    </main>
 
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
@@ -241,11 +129,11 @@
     <!-- ================================================================
          NON-MODULE: tab switching + eye toggles (no Firebase needed)
     ================================================================ -->
-    <script src="assets/js/pages/account.js"></script>
+    <script src="assets/js/pages/account.js?v=20261207-settings"></script>
 
     <!-- ================================================================
          MODULE: Supabase session + member-onboarding (same source as dashboard)
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account-app.js"></script>
+    <script type="module" src="assets/js/pages/account-app.js?v=20261207-settings"></script>
 </body>
 </html>

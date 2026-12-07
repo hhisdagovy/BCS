@@ -20,3 +20,5 @@ scripts/test-signal-channels-toggle.mjs
 scripts/test-trailing-slash-mirrors.mjs
 
 scripts/test-trade-desk-workspace.mjs
+
+scripts/test-account-settings.mjs
