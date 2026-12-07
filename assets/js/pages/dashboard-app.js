@@ -41,7 +41,8 @@
 
         async function refresh() {
             var quotes = await fetchQuotes();
-            updateChannelQuotes(quotes);
+            window.bcsDashboardQuotes = quotes;
+            document.dispatchEvent(new CustomEvent('bcs:dashboard-quotes',{detail:quotes}));
             window.bcsDashboardSpyQuote=quotes.find(q=>q.sym==='SPY') || null;
             document.dispatchEvent(new CustomEvent('bcs:spy-quote',{detail:window.bcsDashboardSpyQuote}));
 
@@ -189,8 +190,7 @@
             /* qstatStatus and qstatSince are now owned by backend-signals.js (signal counts)
                and paintHeroMeta (market countdown) respectively — no writes here */
 
-            renderTelegramConnect(state);
-            renderPortfolioStats([], []);
+
         }
 
         /* Pull telegramConnect out of whatever shape invoke returns (the member
@@ -421,50 +421,26 @@
 
         async function initDashboard() {
             try {
-                await ensureSession();
-                if (!supabase) return;
-                document.documentElement.classList.remove('bcs-auth-pending');
+                if (!await ensureSession()) return;
 
-                window.__bcsSignalsChannelMap = null;
-                try {
-                    const [siteRes, sigRes] = await Promise.all([
-                        supabase.from('bcs_site_documents').select('data').eq('id', 'site').maybeSingle(),
-                        supabase.from('bcs_site_documents').select('data').eq('id', 'signals').maybeSingle(),
-                    ]);
-                    if (!siteRes.error && siteRes.data?.data) {
-                        applyAnnouncementBanner(siteRes.data.data);
-                    }
-                    if (!sigRes.error) {
-                        window.__bcsSignalsChannelMap = sigRes.data?.data || null;
-                    }
-                } catch (e) {
-                    console.warn('Site documents fetch:', e);
-                }
-
-                let staff = false;
-                try {
-                    staff = await isStaffUser(supabase);
-                    if (staff) {
-                        localStorage.setItem('bluechip_is_admin', '1');
-                        if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: true });
-                        window.dispatchEvent(new Event('adminConfirmed'));
-                    } else {
-                        localStorage.removeItem('bluechip_is_admin');
-                        if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: false });
-                    }
-                } catch (_) {
-                    localStorage.removeItem('bluechip_is_admin');
-                    if (typeof window.BCSUpdateMemberMenu === 'function') window.BCSUpdateMemberMenu({ showBeta: false });
-                }
-
-                const state = await invokeMember('fetch_state');
-                if (!state) return;
+                // Public site settings and channel toggles do not decide
+                // access. Start them in parallel, but don't make them block
+                // the surface after membership is confirmed.
+                const siteDocuments = Promise.all([
+                    supabase.from('bcs_site_documents').select('data').eq('id', 'site').maybeSingle(),
+                    supabase.from('bcs_site_documents').select('data').eq('id', 'signals').maybeSingle(),
+                ]).catch(error => {
+                    console.warn('Site documents fetch:', error);
+                    return [];
+                });
+                const [state, staff] = await Promise.all([
+                    invokeMember('fetch_state'),
+                    isStaffUser(supabase).catch(() => false),
+                ]);
+                if (!state) throw new Error('Missing membership state.');
                 memberState = state;
 
-                if (
-                    !await isStaffUser(supabase) &&
-                    (state.accessRevoked || isEntitlementBlocked(state.entitlementStatus))
-                ) {
+                if (!staff && (state.accessRevoked || isEntitlementBlocked(state.entitlementStatus))) {
                     await redirectToInactiveAccount('login.html');
                     return;
                 }
@@ -474,23 +450,41 @@
                     return;
                 }
 
-                updateDashboard(state, staff);
-                loadJournalStats();
-                loadSectorFlowPreview();
-                attachSfpTooltip();
-                try {
-                    applyChannelAvailability(window.__bcsSignalsChannelMap);
-                } catch (e) {
-                    console.warn('applyChannelAvailability:', e);
+                if (staff) {
+                    localStorage.setItem('bluechip_is_admin', '1');
+                    window.BCSUpdateMemberMenu?.({ showBeta: true });
+                    window.dispatchEvent(new Event('adminConfirmed'));
+                } else {
+                    localStorage.removeItem('bluechip_is_admin');
+                    window.BCSUpdateMemberMenu?.({ showBeta: false });
                 }
+
+                const name = document.getElementById('welcomeName');
+                if (name) name.textContent = state.profile?.firstName || 'there';
+                document.querySelector('nav.nav-premium')?.removeAttribute('inert');
+                document.documentElement.classList.remove('bcs-auth-pending');
+                document.dispatchEvent(new Event('bcs:dashboard-ready'));
+                loadSectorFlowPreview();
+
+                const [siteRes, sigRes] = await siteDocuments;
+                if (siteRes && !siteRes.error && siteRes.data?.data) {
+                    applyAnnouncementBanner(siteRes.data.data);
+                }
+                window.__bcsSignalsChannelMap = sigRes && !sigRes.error ? sigRes.data?.data || null : null;
+                updateDashboard(state, staff);
             } catch (error) {
                 console.error('Unable to load dashboard:', error);
-                const banner = document.createElement('div');
-                banner.className = 'info-note';
-                banner.style.marginTop = '1rem';
-                banner.innerHTML = `<img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> ${error.message || 'Unable to load your membership. Please refresh.'}`;
-                const main = document.querySelector('.main-content');
-                if (main) main.insertBefore(banner, main.firstChild);
+                const root = document.documentElement;
+                if (root.classList.contains('bcs-auth-pending')) {
+                    const shell = document.getElementById('dd-auth-shell');
+                    if (shell) shell.textContent = 'Unable to load your membership. Please refresh.';
+                } else {
+                    const banner = document.getElementById('dd-member-error');
+                    if (banner) {
+                        banner.textContent = 'Could not finish loading the Dashboard. Please refresh.';
+                        banner.hidden = false;
+                    }
+                }
             }
         }
 
@@ -501,10 +495,10 @@
             const stateEl = document.getElementById('sfp-state');
             const updatedEl = document.getElementById('sfp-updated');
             const rotationEl = document.getElementById('sfp-rotation');
-            if (!stateEl || !rotationEl) return;
+
             const fail = (message) => {
-                stateEl.textContent = message;
-                stateEl.hidden = false;
+                if (stateEl) {stateEl.textContent = message;stateEl.hidden = false;}
+                document.dispatchEvent(new CustomEvent('bcs:dashboard-sectors',{detail:{rows:[]}}));
                 if (rotationEl) rotationEl.hidden = true;
             };
             try {
@@ -540,7 +534,7 @@
                 // Header carries the session date; the freshness line in the
                 // card body carries the age. Both derive from this capture.
                 if (updatedEl) updatedEl.textContent = formatEtShortDate(capturedAt);
-                stateEl.hidden = true;
+                if (stateEl) stateEl.hidden = true;
                 renderPreviewRotation(rows, capturedAt);
             } catch (error) {
                 console.warn('Sector flow preview:', error?.message || error);
@@ -711,9 +705,9 @@
 
         function renderPreviewRotation(rows, capturedAt) {
             const wrap = document.getElementById('sfp-rotation');
-            if (!wrap) return;
             window.bcsDashboardSectorCapture = { rows, capturedAt };
             document.dispatchEvent(new CustomEvent('bcs:dashboard-sectors',{detail:window.bcsDashboardSectorCapture}));
+            if (!wrap) return;
             const model = buildPreviewRotation(rows, capturedAt, Date.now());
             if (!model.dots.length) {
                 wrap.hidden = true;

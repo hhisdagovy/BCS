@@ -1,849 +1,169 @@
-<!-- harness-visible:2026-07-01T06:30:00Z -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Dashboard - Blue Chip Signals</title>
-    <link rel="icon" href="assets/images/favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
-    <style id="bcs-auth-gate-style">html.bcs-auth-pending body{visibility:hidden!important}</style>
+<!doctype html>
+<html lang="en"><head>
+    <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Dashboard | Blue Chip Signals</title>
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=7">
+
+
+    <style id="bcs-auth-gate-style">
+    html.bcs-auth-pending body{visibility:hidden!important}
+    #dd-auth-shell{display:none}
+    html.bcs-auth-pending #dd-auth-shell{
+        display:grid;visibility:visible;place-items:center;
+        position:fixed;inset:0;background:#080b0f;color:#c5bbad;
+        font:500 .92rem/1.4 system-ui,sans-serif;padding:24px;
+    }
+    html.bcs-auth-pending nav.nav-premium:not([data-nav-preparing]){visibility:visible}
+    html.bcs-auth-pending nav.nav-premium .nav-container > :not(.logo,.nav-links,.hamburger-menu){visibility:hidden!important}
+    </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
-    <link rel="stylesheet" href="assets/css/global.css?v=20261129-footer-network-links">
-    <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
-    <link rel="stylesheet" href="assets/css/signal-channels.css?v=20261201-flat-channel-bg">
-    <link rel="stylesheet" href="assets/css/pages/dashboard.css?v=20261202-dot-level-prices">
-    <link rel="stylesheet" href="assets/css/pages/dark-pool.css">
-    <link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=2">
-</head>
-<body data-dashboard-workspace>
-    <!-- Navigation -->
-    <div id="nav-placeholder" data-nav-type="internal"></div>
-    <script src="assets/js/nav-component.js"></script>
-
-    <!-- Mission Control Greeting -->
-    <section class="dmc-greeting">
-        <div class="dmc-greeting-inner">
-            <div class="dmc-greeting-top">
-                <!-- Left: date eyebrow + greeting -->
-                <div class="dmc-greeting-left">
-                    <div class="dmc-greeting-eyebrow" id="dashDate"></div>
-                    <h1 id="welcomeMessage"><span id="greetingText">Good Morning</span>, <em id="welcomeName">there</em></h1>
-                </div>
-            </div>
-            <!-- Session rail: the trading day, cursor at current ET time -->
-            <div class="dmc-session-rail-wrap" id="sessRailWrap">
-                <div class="dmc-session-rail"><div class="dmc-session-fill" id="sessRailFill"></div></div>
-                <div class="dmc-session-cursor" id="sessRailCursor"></div>
-                <div class="dmc-session-marks" id="sessRailMarks">
-                    <span class="dmc-session-mark">Pre-market</span>
-                    <span class="dmc-session-mark">Open <span class="dmc-mark-t">9:30</span></span>
-                    <span class="dmc-session-mark">Midday</span>
-                    <span class="dmc-session-mark">Power Hour <span class="dmc-mark-t">3:00</span></span>
-                    <span class="dmc-session-mark">Close <span class="dmc-mark-t">4:00</span></span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="dashboard-market-read" aria-labelledby="dashboard-market-title">
-        <div class="dashboard-market-meta"><span>Market read <time id="dashboard-market-time"></time></span>
-            <a id="dashboard-market-spy" href="#tv-spy-chart">SPY <strong>—</strong> <span aria-hidden="true">↗</span></a>
-        </div>
-        <h2 id="dashboard-market-title">Loading the morning briefing…</h2>
-        <p id="dashboard-market-summary"></p>
-        <div id="dashboard-market-sources" aria-label="Morning briefing and sources"></div>
-    </section>
-
-    <!-- Unusual Activity Monitor: primary home is now the dashboard (dark-pool.html stays live).
-         Lazy-loaded via lazy-widget-loader.js so the dashboard never waits on this data. -->
-
-
-    <div class="db-board">
-        <div id="announcement-banner" role="status" aria-live="polite">
-            <img class="bcs-icon ann-icon" src="/assets/icons/announce.svg" width="24" height="24" alt="" aria-hidden="true">
-            <span id="announcement-banner-text"></span>
-            <button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button>
-        </div>
-        <div class="db-top-grid">
-            <section class="dash-darkpool db-activity" id="dash-darkpool" aria-label="Unusual activity monitor">
-        <div class="ddp-head">
-            <div class="ddp-title-wrap">
-                <h2>Unusual Activity</h2>
-            </div>
-            <a class="ddp-view-all" href="/trade-desk.html#activity">Full monitor ↗</a>
-        </div>
-        <div class="dp-bucket-seg" role="group" aria-label="Market cap bucket">
-            <button type="button" class="dp-bucket-btn is-active" data-bucket="bluechip" aria-pressed="true">Blue Chip</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="large" aria-pressed="false">Large Cap</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="mid" aria-pressed="false">Mid Cap</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="small" aria-pressed="false">Small Cap</button>
-        </div>
-        <div class="ddp-mobile-filter">
-            <span>Market cap</span>
-            <details id="ddp-cap" class="ddp-cap">
-                <summary><span class="ddp-cap-face"><span id="ddp-cap-current">Blue Chip</span><span aria-hidden="true">⌄</span></span></summary>
-        <div class="ddp-cap-options" role="group" aria-label="Market cap bucket">
-            <button type="button" class="dp-bucket-btn is-active" data-bucket="bluechip" aria-pressed="true">Blue Chip</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="large" aria-pressed="false">Large Cap</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="mid" aria-pressed="false">Mid Cap</button>
-            <button type="button" class="dp-bucket-btn" data-bucket="small" aria-pressed="false">Small Cap</button>
-        </div>
-            </details>
-        </div>
-        <hr class="dmc-panel-divider">
-        <div class="dp-loading" id="ddp-loading">Loading unusual activity data.</div>
-        <div class="dp-error-card" id="ddp-error" hidden>
-            <strong>Unusual activity data is unavailable right now.</strong>
-            <span>The morning update has not landed yet. Check back after 9:00 AM ET.</span>
-        </div>
-        <div class="dp-note" id="ddp-weekly-note" hidden>Weekly rankings need 5 trading days of history. Check back after the first week of tracking.</div>
-        <div class="dp-card" id="ddp-table-card" hidden>
-            <table class="dp-table" aria-label="Unusual activity by symbol">
-                <thead>
-                    <tr id="ddp-head-row"></tr>
-                </thead>
-                <tbody id="ddp-body"></tbody>
-            </table>
-        </div>
-    </section>
-            <details class="db-context-toggle" open>
-                <summary>Sector moves &amp; sentiment <span aria-hidden="true">⌄</span></summary>
-                <div class="db-sector-panel">
-                    <div class="db-panel-head">
-                        <h2>Sector moves</h2><span id="sfp-updated" class="sfp-updated"></span>
-                    </div>
-                    <div class="db-sector-range" role="group" aria-label="Sector return period">
-                        <button type="button" data-db-sector-range="session" aria-pressed="true">Today</button>
-                        <button type="button" data-db-sector-range="week" aria-pressed="false">Week avg</button>
-                    </div>
-                    <div id="db-sector-rows"></div>
-                    <details class="db-sector-scale"><summary>Rotation scale</summary>
-                    <div class="sfp-body">
-                        <p class="sfp-state" id="sfp-state" role="status">Loading&hellip;</p>
-                        <div class="sfp-rotation" id="sfp-rotation" hidden>
-                            <p class="sfp-story" id="sfp-story"></p>
-                            <div class="sfp-scale" id="sfp-scale" role="group" aria-label="Sector heat scale. Each dot is one sector.">
-                                <div class="sfp-scale-track" id="sfp-scale-dots"></div>
-                            <div class="sfp-tip" id="sfp-tip" role="status" hidden></div>
-                                <div class="sfp-scale-labels" aria-hidden="true">
-                                    <span class="sfp-scale-label" id="sfp-scale-min"></span>
-                                    <span class="sfp-scale-label">0 quiet</span>
-                                    <span class="sfp-scale-label" id="sfp-scale-max"></span>
-                                </div>
-                                <p class="sfp-visually-hidden" id="sfp-scale-desc">Each dot is one sector, placed by its heat score. Left is outflow, right is inflow.</p>
-                            </div>
-                        </div>
-                    </div>
-                    </details>
-                    <a href="/trade-desk.html#sectors" class="db-inline-link">Sector Rotation ↗</a>
-                </div>
-                <details class="db-sentiment">
-                    <summary>Market sentiment <span id="db-sentiment-score">—</span></summary>
-                    <div class="bento-card card-fg">
-                    <div class="fg-card-top">
-                        <div class="bento-card-title section-title-premium fg-card-title">SENTIMENT GAUGE</div>
-                        <div id="fg-zone-badge" class="fg-zone-badge">
-                            <span class="fg-live-dot" aria-hidden="true"></span>
-                            <span id="fg-class">Loading…</span>
-                        </div>
-                    </div>
-                    <div id="fg-delta" class="fg-delta"></div>
-
-                    <!-- Arc gauge -  same SVG as guide page, center (150,130), r=100 -->
-                    <svg id="fg-gauge" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                        <filter id="needleGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="165">
-                            <feGaussianBlur stdDeviation="2" result="blur"/>
-                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                        </defs>
-                        <!-- Background track -->
-                        <path d="M 50 130 A 100 100 0 0 1 250 130" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="22" stroke-linecap="round"/>
-                        <!-- Zone arcs -->
-                        <path d="M 50 130 A 100 100 0 0 1 69.1 71.2"   fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 69.1 71.2 A 100 100 0 0 1 119.1 34.9" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 119.1 34.9 A 100 100 0 0 1 180.9 34.9" fill="none" stroke="#c9b037" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 180.9 34.9 A 100 100 0 0 1 230.9 71.2" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <path d="M 230.9 71.2 A 100 100 0 0 1 250 130"   fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="butt" opacity="0.85"/>
-                        <!-- Scale labels -->
-                        <text x="38"  y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">0</text>
-                        <text x="262" y="150" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">100</text>
-                        <text x="150" y="17"  text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="sans-serif">50</text>
-                        <!-- Needle (rotated via SVG transform attr in fear-greed.js) -->
-                        <line id="fg-needle" x1="150" y1="130" x2="150" y2="50" stroke="white" stroke-width="2.5" stroke-linecap="round" filter="url(#needleGlow)"/>
-                        <!-- Center hub -->
-                        <circle cx="150" cy="130" r="7" fill="#0a0e1a" stroke="rgba(201,176,55,0.5)" stroke-width="2"/>
-                        <circle cx="150" cy="130" r="3" fill="rgba(201,176,55,0.7)"/>
-                    </svg>
-
-                    <!-- Value display -->
-                    <div id="fg-value-num" class="fg-val-num">--</div>
-
-                    <p class="fg-card-note"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CNN Business Fear &amp; Greed Index · refreshes every 5 min</p>
-                </div>
-                </details>
-            </details>
-        </div>
-
-        <section class="db-watch" aria-labelledby="db-watch-title">
-            <div class="db-panel-head"><h2 id="db-watch-title">Signal channels</h2><a class="db-inline-link" href="#live-signal-channels">Channel details ↗</a></div>
-            <div id="db-watch-list" class="db-tape" role="group" aria-label="Filter the chart and recent alerts by ticker"></div>
-        </section>
-        <div class="db-chart-pair">
-            <section class="db-pulse" id="tv-spy-chart" aria-labelledby="db-chart-title">
-                <div class="db-panel-head">
-                    <h2 id="db-chart-title">SPY</h2>
-                    <div class="db-chart-range" role="group" aria-label="Chart range"><button type="button" data-db-chart-range="day" aria-pressed="true">1D</button><button type="button" data-db-chart-range="week" aria-pressed="false">1W</button></div>
-                </div>
-                <div class="db-quote"><strong id="db-chart-price">—</strong><span id="db-chart-move"></span></div>
-                <div class="db-chart-caption"><span id="db-chart-caption">Available price bars · ET</span><output id="db-chart-readout" hidden></output></div>
-                <div class="db-chart-frame" id="db-chart-frame" hidden>
-                    <div class="db-chart-zone">
-                        <svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart">
-                            <g id="db-chart-grid"></g><path id="db-chart-fill" /><path id="db-chart-line" fill="none" vector-effect="non-scaling-stroke" />
-                            <g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="3"/></g>
-                        </svg>
-                        <input id="db-chart-scrub" type="range" min="0" max="0" value="0" aria-label="Inspect chart price by time">
-                    </div>
-                    <div id="db-price-axis" aria-hidden="true"></div>
-                    <div id="db-time-axis" aria-hidden="true"></div>
-                </div>
-                <p class="db-muted db-chart-state" id="db-chart-state" role="status">Loading available price bars…</p>
-                <a id="db-chart-external" class="db-inline-link" href="https://www.tradingview.com/chart/?symbol=AMEX%3ASPY">Open TradingView ↗</a>
-            </section>
-            <aside class="sig-activity-panel db-alerts" aria-label="Recent alerts">
-                    <div class="sig-activity-header">
-                        <h3 class="section-title-premium">Recent alerts</h3>
-                    </div>
-                    <div class="db-alert-filters" role="group" aria-label="Recent alert status">
-                        <button type="button" data-db-alert="all" aria-pressed="true">All</button>
-                        <button type="button" data-db-alert="open" aria-pressed="false">Open</button>
-                        <button type="button" data-db-alert="closed" aria-pressed="false">Closed</button>
-                    </div>
-                    <p id="db-alert-empty" class="db-muted" hidden>No recent alerts match.</p>
-                    <div class="sig-activity-carousel">
-                        <button type="button" class="sig-activity-arrow sig-activity-prev" aria-label="Previous signal"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                        <div class="sig-activity-list" id="sig-activity-list">
-                            <p class="sig-activity-empty">Loading activity…</p>
-                        </div>
-                        <button type="button" class="sig-activity-arrow sig-activity-next" aria-label="Next signal"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                    </div>
-                    <a href="/trade-desk.html#history" class="sig-activity-link">View All Signals &amp; History<img class="bcs-icon" src="/assets/icons/arrow-right.svg" width="24" height="24" alt="" aria-hidden="true"></a>
-                </aside>
-        </div>
+</head><body class="dash-desk">
+<div id="dd-auth-shell" role="status">Loading Dashboard…</div>
+<div id="nav-placeholder" data-nav-type="internal"></div><script src="assets/js/nav-component.js"></script>
+<script>document.querySelector('nav.nav-premium')?.setAttribute('inert','');</script>
+<main id="main">
+ <header class="dd-welcome dmc-greeting" aria-label="Member dashboard">
+  <div class="dmc-greeting-inner">
+   <div class="dmc-greeting-top">
+    <div class="dmc-greeting-left">
+     <p class="dmc-greeting-eyebrow"><time id="dashDate"></time></p>
+     <h1><span id="greetingText">Welcome</span>, <em id="welcomeName">there</em></h1>
     </div>
-    <!-- Main Content -->
-    <div class="main-content">
-
-
-
-        <section class="mobile-portfolio-summary" aria-label="Portfolio snapshot">
-            <div class="stats-tile">
-                <div class="stats-tile-label">
-                    <span class="stats-tile-label-desktop">Total P&amp;L</span>
-                    <span class="stats-tile-label-mobile">P&amp;L</span>
-                </div>
-                <div class="stats-tile-value" data-portfolio-value="pnl">—</div>
-            </div>
-            <div class="stats-tile">
-                <div class="stats-tile-label">Win Rate</div>
-                <div class="stats-tile-value" data-portfolio-value="winrate">—</div>
-            </div>
-        </section>
-
-        <!-- Latest Signals -->
-        <section class="signals-section">
-            <div class="signals-section-header">
-                <div class="signals-section-left">
-                    <span class="signals-refresh-note" id="signals-refresh-note"><img class="bcs-icon" src="/assets/icons/refresh.svg" width="24" height="24" alt="" aria-hidden="true"> Loading…</span>
-                </div>
-                <div class="signals-header-right">
-                    <details class="sig-filter-menu">
-                        <summary class="sig-filter-trigger" aria-label="Filter signals" title="Filter signals"><img class="bcs-icon" src="/assets/icons/tuning.svg" width="24" height="24" alt="" aria-hidden="true"><span>Filter</span></summary>
-                        <div class="sig-bottom-controls" id="sig-bottom-controls" aria-label="Signal filters">
-                            <div class="sig-control-group" aria-label="Status filter">
-                                <button type="button" class="sig-filter-btn active" data-sig-status="ALL">All Signals</button>
-                                <button type="button" class="sig-filter-btn open" data-sig-status="OPEN">Open</button>
-                                <button type="button" class="sig-filter-btn tp" data-sig-status="TP_HIT">TP Hit</button>
-                                <button type="button" class="sig-filter-btn closed" data-sig-status="CLOSED">Closed</button>
-                            </div>
-                            <div class="sig-control-group" aria-label="Direction filter">
-                                <button type="button" class="sig-filter-btn active" data-sig-dir="ALL">All</button>
-                                <button type="button" class="sig-filter-btn call" data-sig-dir="CALL"><img class="bcs-icon" src="/assets/icons/call.svg" width="24" height="24" alt="" aria-hidden="true"> Calls</button>
-                                <button type="button" class="sig-filter-btn put" data-sig-dir="PUT"><img class="bcs-icon" src="/assets/icons/put.svg" width="24" height="24" alt="" aria-hidden="true"> Puts</button>
-                            </div>
-                        </div>
-                    </details>
-                    <div class="sig-search-menu">
-                        <button type="button" class="sig-search-trigger" aria-label="Search signals" title="Search signals" aria-expanded="false"><img class="bcs-icon" src="/assets/icons/search.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                        <div class="sig-search-popover">
-                            <label class="sig-search-wrap" for="sig-ticker-search">
-                                <img class="bcs-icon" src="/assets/icons/search.svg" width="24" height="24" alt="" aria-hidden="true">
-                                <input type="search" id="sig-ticker-search" placeholder="Ticker or company" autocomplete="off" spellcheck="false">
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="sig-command-center">
-                <div class="sig-command-featured">
-                    <div class="sig-carousel-outer">
-                        <div class="sig-carousel-track" id="latest-signals-list">
-                            <!-- Recent Signals carries the shared loading state. -->
-                        </div>
-                    </div>
-                </div>
-
-                <div class="sig-carousel-footer" hidden>
-                    <div class="sig-carousel-dots" id="sig-carousel-dots"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Economic indicators -->
-        <div class="dmc-panels-outer">
-            <div class="dmc-panels">
-
-                <div class="bento-card card-econ">
-                    <div class="econ-header">
-                        <div class="econ-header-left">
-                            <span class="bento-card-title section-title-premium" style="margin:0;">ECONOMIC DASHBOARD</span>
-                        </div>
-                        <span class="econ-timestamp" id="econ-last-updated">Fetching…</span>
-                    </div>
-
-                    <div class="econ-stat-grid">
-                        <!-- CPI -->
-                        <div class="econ-stat" id="econ-card-cpi">
-                            <div class="econ-stat-top">
-                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/receipt.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                                <div class="econ-stat-label">CPI (Y/Y)</div>
-                            </div>
-                            <div class="econ-stat-trend" id="econ-cpi-trend"></div>
-                            <div class="econ-stat-value-row">
-                                <span class="econ-stat-value loading" id="econ-cpi-value">0.0%</span>
-                            </div>
-                            <div class="econ-mini-graph" id="econ-cpi-graph" aria-hidden="true"></div>
-                            <div class="econ-stat-date" id="econ-cpi-date">Loading…</div>
-                        </div>
-
-                        <!-- Core CPI -->
-                        <div class="econ-stat" id="econ-card-core">
-                            <div class="econ-stat-top">
-                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/food.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                                <div class="econ-stat-label">Core CPI (Y/Y)</div>
-                            </div>
-                            <div class="econ-stat-trend" id="econ-core-trend"></div>
-                            <div class="econ-stat-value-row">
-                                <span class="econ-stat-value loading" id="econ-core-value">0.0%</span>
-                            </div>
-                            <div class="econ-mini-graph" id="econ-core-graph" aria-hidden="true"></div>
-                            <div class="econ-stat-date" id="econ-core-date">Loading…</div>
-                        </div>
-
-                        <!-- PPI -->
-                        <div class="econ-stat" id="econ-card-ppi">
-                            <div class="econ-stat-top">
-                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/industry.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                                <div class="econ-stat-label">PPI (Y/Y)</div>
-                            </div>
-                            <div class="econ-stat-trend" id="econ-ppi-trend"></div>
-                            <div class="econ-stat-value-row">
-                                <span class="econ-stat-value loading" id="econ-ppi-value">0.0%</span>
-                            </div>
-                            <div class="econ-mini-graph" id="econ-ppi-graph" aria-hidden="true"></div>
-                            <div class="econ-stat-date" id="econ-ppi-date">Loading…</div>
-                        </div>
-
-                        <!-- Fed Funds Rate (static) -->
-                        <div class="econ-stat" id="econ-card-fed">
-                            <div class="econ-stat-top">
-                                <span class="econ-stat-icon"><img class="bcs-icon" src="/assets/icons/landmark.svg" width="24" height="24" alt="" aria-hidden="true"></span>
-                                <div class="econ-stat-label">Fed Funds Rate</div>
-                            </div>
-                            <div class="econ-stat-trend">
-                                <span class="econ-s-badge fomc-s-badge">FOMC</span>
-                            </div>
-                            <div class="econ-stat-value-row">
-                                <span class="econ-stat-value" id="econ-fed-value">4.25–4.50%</span>
-                            </div>
-                            <div class="econ-mini-graph" id="econ-fed-graph" aria-hidden="true"></div>
-                            <div class="econ-stat-date" id="econ-fed-date">Current midpoint</div>
-                        </div>
-                    </div>
-
-                    <p class="econ-source"><img class="bcs-icon" src="/assets/icons/info.svg" width="24" height="24" alt="" aria-hidden="true"> CPI &amp; PPI: BLS Public API &nbsp;·&nbsp; Fed Rate: FOMC (8×/yr)</p>
-                </div>
-
-                <!-- Fear & Greed Gauge -->
-
-
-<!-- Panel 2: Sector Rotation Flow -->
-
-
-                            </div>
-        </div>
-
-        <!-- Bento Grid -->
-        <div class="bento-grid">
-
-            <!-- Signal Channels — card carousel -->
-            <div class="bento-card card-stocks sc2-panel" id="live-signal-channels">
-                <div class="sc2-header">
-                    <div>
-                        <div class="bento-card-title section-title-premium">SIGNAL CHANNELS</div>
-                    </div>
-                    <div class="sc2-header-actions">
-                        <button type="button" class="signals-link" id="sc2-guide-btn" data-ticker="SPY" aria-label="View Guide" title="View Guide"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button>
-                    </div>
-                </div>
-
-                <!-- Telegram connect / access state (populated by renderTelegramConnect) -->
-                <div id="tgConnectRow" style="display:none;margin-bottom:0.85rem;"></div>
-
-                <!-- Upcoming Earnings (chips mirrored to sc2-earnings-soon) -->
-                <div class="earnings-row" id="earnings-row" aria-hidden="true">
-                    <span class="earnings-row-label">Earnings</span>
-                    <span style="font-size:0.62rem;color:rgba(255,255,255,0.2);align-self:center;">Loading…</span>
-                </div>
-
-                <div class="sc2-carousel-shell">
-                    <button type="button" class="sc2-nav-btn sc2-nav-prev" aria-label="Previous channels"><img class="bcs-icon" src="/assets/icons/chevron-left.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                    <div class="sc2-carousel-viewport">
-                        <div class="sc2-carousel-track" id="sc2-carousel-track">
-
-                <div class="stock-row" data-ticker="SPY">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);"><img class="sc2-logo" src="/assets/logos/SPY.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">SPY</span> <span class="name">S&P 500 ETF Trust</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="SPY"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="TSLA">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);"><img class="sc2-logo" src="/assets/logos/TSLA.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">TSLA</span> <span class="name">Tesla, Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="TSLA"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="META">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);"><img class="sc2-logo" src="/assets/logos/META.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">META</span> <span class="name">Meta Platforms</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="META"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="AAPL">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);"><img class="sc2-logo" src="/assets/logos/AAPL.svg" width="22" height="22" alt="" aria-hidden="true" style="filter:invert(1)"></div>
-                        <div class="stock-info"><span class="ticker">AAPL</span> <span class="name">Apple Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="AAPL"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="NVDA">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(143,219,47,0.2),rgba(143,219,47,0.05));border-color:rgba(143,219,47,0.28);"><img class="sc2-logo" src="/assets/logos/NVDA.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">NVDA</span> <span class="name">NVIDIA Corporation</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="NVDA"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="AMZN">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,170,51,0.2),rgba(255,170,51,0.05));border-color:rgba(255,170,51,0.28);"><img class="sc2-logo" src="/assets/logos/AMZN.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">AMZN</span> <span class="name">Amazon.com, Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                        <div class="sc-detail-actions"><button type="button" class="signals-link sc-guide-btn" data-ticker="AMZN"><img class="bcs-icon" src="/assets/icons/book.svg" width="24" height="24" alt="" aria-hidden="true"><span>View Guide</span></button></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="CRM">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(1,118,211,0.2),rgba(1,118,211,0.05));border-color:rgba(1,118,211,0.28);"><img class="sc2-logo" src="/assets/logos/CRM.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">CRM</span> <span class="name">Salesforce, Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="SPCX">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border-color:rgba(167,139,250,0.28);"><img class="sc2-logo" src="/assets/logos/SPCX.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">SPCX</span> <span class="name">SpaceX</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="MSFT">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,164,239,0.2),rgba(0,164,239,0.05));border-color:rgba(0,164,239,0.28);"><img class="sc2-logo" src="/assets/logos/MSFT.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">MSFT</span> <span class="name">Microsoft Corporation</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="GOOGL">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(251,188,4,0.2),rgba(251,188,4,0.05));border-color:rgba(251,188,4,0.28);"><img class="sc2-logo" src="/assets/logos/GOOGL.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">GOOGL</span> <span class="name">Alphabet Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="TSM">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(56,189,248,0.2),rgba(56,189,248,0.05));border-color:rgba(56,189,248,0.28);"><img class="sc2-logo" src="/assets/logos/TSM.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">TSM</span> <span class="name">Taiwan Semiconductor</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="BABA">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,106,0,0.2),rgba(255,106,0,0.05));border-color:rgba(255,106,0,0.28);"><img class="sc2-logo" src="/assets/logos/BABA.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">BABA</span> <span class="name">Alibaba Group</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="NFLX">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(229,9,20,0.2),rgba(229,9,20,0.05));border-color:rgba(229,9,20,0.28);"><img class="sc2-logo" src="/assets/logos/NFLX.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">NFLX</span> <span class="name">Netflix, Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="AMD">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(244,63,94,0.2),rgba(244,63,94,0.05));border-color:rgba(244,63,94,0.28);"><img class="sc2-logo" src="/assets/logos/AMD.svg" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">AMD</span> <span class="name">Advanced Micro Devices</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="QQQ">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(129,140,248,0.2),rgba(129,140,248,0.05));border-color:rgba(129,140,248,0.28);"><img class="sc2-logo" src="/assets/logos/QQQ.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">QQQ</span> <span class="name">Invesco QQQ Trust</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="AVGO">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(217,70,239,0.2),rgba(217,70,239,0.05));border-color:rgba(217,70,239,0.28);"><img class="sc2-logo" src="/assets/logos/AVGO.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">AVGO</span> <span class="name">Broadcom Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="PLTR">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(100,116,139,0.2),rgba(100,116,139,0.05));border-color:rgba(100,116,139,0.28);"><img class="sc2-logo" src="/assets/logos/PLTR.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">PLTR</span> <span class="name">Palantir Technologies</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="COIN">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(0,82,255,0.2),rgba(0,82,255,0.05));border-color:rgba(0,82,255,0.28);"><img class="sc2-logo" src="/assets/logos/COIN.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">COIN</span> <span class="name">Coinbase Global, Inc.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="JPM">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(161,98,7,0.2),rgba(161,98,7,0.05));border-color:rgba(161,98,7,0.28);"><img class="sc2-logo" src="/assets/logos/JPM.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">JPM</span> <span class="name">JPMorgan Chase & Co.</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                <div class="stock-row" data-ticker="ORCL">
-                    <div class="stock-row-main">
-                        <div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(199,70,52,0.2),rgba(199,70,52,0.05));border-color:rgba(199,70,52,0.28);"><img class="sc2-logo" src="/assets/logos/ORCL.png" width="22" height="22" alt="" aria-hidden="true"></div>
-                        <div class="stock-info"><span class="ticker">ORCL</span> <span class="name">Oracle Corporation</span></div>
-                        <img class="bcs-icon sc-chevron" src="/assets/icons/chevron-down.svg" width="24" height="24" alt="" aria-hidden="true">
-                    </div>
-                    <div class="stock-row-detail"><div class="sc-detail-inner">
-                        <div class="sc-stats">
-                            <div class="sc-stat"><div class="sc-stat-label">This Week</div><div class="sc-stat-val" data-week>—</div><div class="sc-stat-sub">signals</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Win Rate</div><div class="sc-stat-val" data-winrate>—</div><div class="sc-stat-sub" data-winsub>—</div></div>
-                            <div class="sc-stat"><div class="sc-stat-label">Day Change</div><div class="sc-stat-val" data-daychg>—</div><div class="sc-stat-sub" data-dayprice>—</div></div>
-                        </div>
-                        <div class="sc-recent-label">Recent Signals</div>
-                        <div class="sc-recent-list" data-recent><div class="sc-recent-empty">Loading…</div></div>
-                    </div></div>
-                </div>
-
-                        </div>
-                    </div>
-                    <button type="button" class="sc2-nav-btn sc2-nav-next" aria-label="Next channels"><img class="bcs-icon" src="/assets/icons/chevron-right.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                </div>
-                <div class="sc2-dots" id="sc2-dots" aria-label="Channel pages"></div>
-                <div class="sc2-detail-slot" id="sc2-detail-slot"></div>
-            </div>
-
-            
-        </div>
+    <a class="dd-welcome-desk" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a>
+   </div>
+   <div class="dd-market-clock" id="sessRailWrap" role="group" aria-label="U.S. market session milestones in Eastern Time">
+    <div class="dmc-session-rail" aria-hidden="true"><div class="dmc-session-fill" id="sessRailFill"></div></div>
+    <span class="dmc-session-cursor" id="sessRailCursor" aria-hidden="true"></span>
+    <div class="dmc-session-marks" id="sessRailMarks">
+     <span class="dmc-session-mark">Pre-market</span>
+     <span class="dmc-session-mark">Open <time datetime="09:30">9:30</time></span>
+     <span class="dmc-session-mark">Midday</span>
+     <span class="dmc-session-mark">Power Hour <time datetime="15:00">3:00</time></span>
+     <span class="dmc-session-mark">Close <time datetime="16:00">4:00</time></span>
     </div>
+   </div>
+  </div>
+ </header>
+ <div class="dd-main">
+    <div id="announcement-banner" style="display:none" role="status" aria-live="polite"><span id="announcement-banner-text"></span><button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button></div>
+    <p id="dd-member-error" class="dd-state" role="alert" hidden></p>
+ <section id="market-read" class="dd-dispatch" aria-labelledby="dashboard-market-title">
+  <div class="dd-dispatch-story">
+   <div class="dd-dispatch-top">
+    <p class="dd-label">Market read <time class="dd-dispatch-time" id="dashboard-market-time"></time></p>
+    <button type="button" id="dashboard-market-spy" class="dd-market-quote">
+     <span>SPY</span> <strong>—</strong> <span aria-hidden="true">↗</span>
+    </button>
+   </div>
+   <h2 id="dashboard-market-title">Loading the morning briefing…</h2>
+   <p class="dd-dispatch-summary" id="dashboard-market-summary"></p>
+   <div role="navigation" class="dd-dispatch-sources" id="dashboard-market-sources" aria-label="Morning briefing and supporting documents"></div>
+  </div>
+ </section>
 
-    <!-- Guide Picker Modal -->
-    <div id="guideModal" class="guide-modal-backdrop" onclick="handleBackdropClick(event)">
-        <div class="guide-modal">
-            <div class="guide-modal-header">
-                <div class="guide-modal-header-left">
-                    <span id="guideModalBadge" class="guide-modal-ticker-badge"></span>
-                    <h3>Trading Guides</h3>
-                </div>
-                <button class="guide-modal-close" onclick="closeGuideModal()">
-                    <img class="bcs-icon" src="/assets/icons/loss.svg" width="24" height="24" alt="" aria-hidden="true">
-                </button>
-            </div>
-            <div id="guideModalList" class="guide-modal-list"></div>
-            <div class="guide-modal-footer">
-                <a id="guideModalSignalLink" href="#">View full signal page &rarr;</a>
-            </div>
-        </div>
+ <div class="dd-top-grid">
+  <section id="dash-darkpool" class="dd-panel dd-unusual" aria-labelledby="dd-unusual-title">
+   <div class="dd-panel-head">
+    <h2 id="dd-unusual-title">Unusual Activity</h2>
+    <a class="dd-link" href="/trade-desk.html#activity">Full monitor <span aria-hidden="true">↗</span></a>
+   </div>
+   <div class="dd-phone-bucket">
+    <span id="dd-cap-label">Market cap</span>
+    <div class="dd-cap-picker">
+     <button type="button" id="dd-cap-trigger" aria-labelledby="dd-cap-label dd-cap-current" aria-expanded="false" aria-controls="dd-cap-options"><span class="dd-cap-face"><span id="dd-cap-current">Blue Chip</span><span class="dd-cap-chevron" aria-hidden="true">⌄</span></span></button>
+     <div id="dd-cap-options" role="group" aria-label="Market cap choices" hidden>
+      <button type="button" data-bucket="bluechip" aria-pressed="true">Blue Chip<span class="dd-cap-check" aria-hidden="true">✓</span></button>
+      <button type="button" data-bucket="large" aria-pressed="false">Large Cap<span class="dd-cap-check" aria-hidden="true">✓</span></button>
+      <button type="button" data-bucket="mid" aria-pressed="false">Mid Cap<span class="dd-cap-check" aria-hidden="true">✓</span></button>
+      <button type="button" data-bucket="small" aria-pressed="false">Small Cap<span class="dd-cap-check" aria-hidden="true">✓</span></button>
+     </div>
     </div>
+   </div>
+   <div class="dd-switch dd-activity-buckets" id="dd-activity-buckets" role="group" aria-label="Market-cap bucket">
+    <button type="button" data-bucket="bluechip" aria-pressed="true">Blue Chip</button><button type="button" data-bucket="large" aria-pressed="false">Large Cap</button><button type="button" data-bucket="mid" aria-pressed="false">Mid Cap</button><button type="button" data-bucket="small" aria-pressed="false">Small Cap</button>
+   </div>
+   <div class="dd-unusual-wrap">
+    <p id="ddp-loading" class="dd-state" role="status">Loading unusual activity…</p>
+    <p id="ddp-error" class="dd-state" role="status" hidden>Unusual activity is temporarily unavailable.</p>
+    <table id="ddp-table-card" hidden class="dd-unusual-table" aria-label="Unusual activity by ticker">
+     <thead><tr id="ddp-head-row"><th scope="col">Ticker</th><th scope="col" data-sort-cell="activity" aria-sort="descending"><button data-sort="activity" type="button">Activity<span aria-hidden="true"> ↓</span></button></th><th scope="col" data-sort-cell="day"><button data-sort="day" type="button">Day %<span aria-hidden="true"></span></button></th></tr></thead>
+     <tbody id="ddp-body"></tbody>
+    </table>
+   </div>
+   <p class="dd-visually-hidden" id="dd-activity-note" role="status">Activity is relative to typical dark volume. Select a ticker for estimated buy and sell volume.</p>
+  </section>
 
-    <!-- Signal Chart Modal -->
-    <div id="signalChartModal" class="sc-backdrop">
-        <div class="sc-modal">
-            <div class="sc-header">
-                <div class="sc-header-left">
-                    <span id="scBadge" class="sc-badge"></span>
-                    <div class="sc-header-text">
-                        <div id="scContract" class="sc-contract">Signal chart</div>
-                        <div id="scLast" class="sc-last"></div>
-                    </div>
-                </div>
-                <span id="scLive" class="sc-live" style="display:none;">
-                    <span class="sc-live-dot"></span><span class="sc-live-label">Live</span>
-                </span>
-                <span id="scStatus" class="sc-status open">Open</span>
-                <button class="sc-close" onclick="closeSignalChart()" aria-label="Close chart">
-                    <img class="bcs-icon" src="/assets/icons/loss.svg" width="24" height="24" alt="" aria-hidden="true">
-                </button>
-            </div>
-
-            <div id="scTfBar" class="sc-tf-bar">
-                <span class="sc-tf-static">15m</span>
-                <span id="scDataNote" class="sc-data-note" style="display:none;"></span>
-            </div>
-
-            <div class="sc-chart-wrap">
-                <div id="scChart"></div>
-                <div id="scLoading" class="sc-overlay">
-                    <div class="sc-spinner"></div>
-                    <span>Loading chart&hellip;</span>
-                </div>
-                <div id="scError" class="sc-overlay">
-                    <img class="bcs-icon sc-error-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true">
-                    <span id="scErrorMsg">Could not load chart</span>
-                    <button class="sc-retry" onclick="retrySignalChart()">Retry</button>
-                </div>
-            </div>
-
-            <div id="scLegend" class="sc-legend"></div>
-        </div>
+  <aside class="dd-panel dd-context" aria-labelledby="dd-context-title">
+   <div class="dd-panel-head dd-context-head">
+    <h2 id="dd-context-title">Sector moves</h2>
+    <button type="button" id="dd-context-toggle" aria-expanded="false" aria-controls="dd-context-body">
+     <span id="dd-context-leader">Show</span><span class="dd-context-chevron" aria-hidden="true">⌄</span>
+     <span class="dd-visually-hidden">Toggle sector moves and sentiment</span>
+    </button>
+    <div id="dd-sector-range" class="dd-switch" role="group" aria-label="Sector range">
+     <button type="button" data-sector-range="day" aria-pressed="true">Today</button><button type="button" data-sector-range="week" aria-pressed="false">Week</button>
     </div>
+   </div>
+   <div id="dd-context-body">
+    <div class="dd-sector-list" id="dd-sector-list" role="group" aria-label="Explore sectors"></div>
+    <div class="dd-sector-detail" id="dd-sector-detail" hidden></div>
+    <button id="dd-breadth-toggle" class="dd-breadth-toggle" type="button" aria-expanded="false" aria-controls="dd-breadth-detail">
+     <span>Advancing <i aria-hidden="true">+</i></span><strong id="dd-breadth">—</strong>
+    </button>
+    <div id="dd-breadth-detail" class="dd-breadth-detail" hidden></div>
+    <details id="dd-sentiment-history" class="dd-sentiment">
+     <summary class="dd-sentiment-head">
+      <span>Sentiment <span class="dd-sentiment-chevron" aria-hidden="true">⌄</span></span>
+      <strong id="dd-sentiment-score">— <span>/ 100</span></strong>
+     </summary>
+     <div class="dd-sentiment-full">
+      <p id="dd-sentiment-word">Loading sentiment…</p>
+      <div class="dd-sentiment-scale" aria-hidden="true"><span></span></div>
+      <div class="dd-sentiment-labels"><span>Fear</span><span>Neutral</span><span>Greed</span></div>
+      <div id="dd-sentiment-days" role="group" aria-label="Choose a sentiment reading"></div>
+     </div>
+    </details>
+   </div>
+  </aside>
+ </div>
 
+
+ <section class="dd-watch" aria-labelledby="dd-watch-title">
+  <div class="dd-section-heading dd-channel-heading"><h2 id="dd-watch-title">Signal channels</h2><a class="dd-link dd-phone-desk" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a></div>
+  <div class="dd-tape" role="group" aria-label="Filter by ticker" id="db-watch-list"></div>
+ </section>
+
+ <div class="dd-pair" id="dd-market-pair">
+  <section class="dd-panel dd-pulse" id="tv-spy-chart" aria-labelledby="db-chart-title">
+   <div class="dd-panel-head"><div><h2 id="db-chart-title">SPY <span>·</span> S&amp;P 500 ETF</h2></div><div id="dd-range" class="dd-switch" role="group" aria-label="Chart range"><button type="button" data-db-chart-range="day" aria-pressed="true">1D</button><button type="button" data-db-chart-range="week" aria-pressed="false">1W</button></div></div>
+   <div class="dd-quote"><strong id="db-chart-price">—</strong><span id="db-chart-move">—</span></div>
+   <div class="dd-chart-caption"><span id="db-chart-caption">Regular session · ET</span><output id="db-chart-readout" hidden></output></div>
+   <div class="dd-chart-frame" id="db-chart-frame" hidden><div class="dd-chart-zone"><svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart"><defs><linearGradient id="dd-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b3a17d" stop-opacity=".19"/><stop offset="1" stop-color="#b3a17d" stop-opacity="0"/></linearGradient></defs><g id="db-chart-grid"></g><path id="db-chart-fill" fill="url(#dd-fill)"/><path id="db-chart-line" fill="none" stroke="var(--dd-gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="4"/></g><circle id="db-chart-point" r="4" fill="var(--dd-gold)"/></svg><input id="db-chart-scrub" type="range" min="0" max="55" value="55" aria-label="Inspect chart price by time"></div>
+   <div id="db-price-axis" aria-hidden="true"></div>
+   <div class="dd-axis" id="db-time-axis" aria-hidden="true"></div></div>
+   <p id="db-chart-state" class="dd-state" role="status">Loading price bars…</p>
+   <a id="db-chart-external" class="dd-link" href="https://www.tradingview.com/chart/?symbol=AMEX%3ASPY" hidden>Open TradingView ↗</a>
+  </section>
+
+  <section class="dd-panel dd-alerts" aria-labelledby="dd-alerts-title">
+   <div class="dd-panel-head"><div><h2 id="dd-alerts-title">Recent alerts</h2></div><a class="dd-link" href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
+   <div id="dd-alert-filters" class="dd-switch dd-alert-filters" role="group" aria-label="Alert status"><button type="button" data-db-alert="all" aria-pressed="true">All</button><button type="button" data-db-alert="open" aria-pressed="false">Open <span id="dd-open-alerts"></span></button><button type="button" data-db-alert="closed" aria-pressed="false">Closed</button></div>
+   <p class="dd-visually-hidden" id="dd-alert-count" role="status"></p>
+   <div id="dd-alert-list"><p class="dd-alert-empty">Loading alerts…</p></div>
+  </section>
+ </div>
+
+
+ </div>
+</main>
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
-    <script src="assets/js/tv-chart.js?v=20261207-workspace"></script>
-    <script src="assets/js/lazy-widget-loader.js?v=20261207-parity" defer></script>
-
-    <!-- Page logic (guide picker, hero meta) + member/ticker modules -->
-    <script src="assets/js/pages/dashboard.js?v=20261128-ai"></script>
-    <script type="module" src="assets/js/pages/dashboard-app.js?v=20261207-parity"></script>
-    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=1"></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261207-dashboard-stable" defer></script>
+    <script type="module" src="/assets/js/pages/dashboard-app.js?v=20261207-return"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=20261207-full-dashboard"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=4"></script>
 </body>
 </html>

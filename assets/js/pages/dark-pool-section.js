@@ -9,6 +9,8 @@ import {
   fmtCompact,
 } from '/assets/js/pages/dark-pool-render.js?v=20261201-buysell-label';
 
+import {tickerLogo,playDashboardMotion} from './dashboard-ui.mjs?v=2';
+
 const FLASK_BASE = 'https://api.bcs.ad';
 
 // Dashboard shows only the five highest activity readings in each cap group.
@@ -17,7 +19,7 @@ const TOP_N = 5;
 const state = {
   entries: [],
   sweepEntries: null,
-  sweepLoading: false,
+  sweepRequest: null,
   bucket: 'bluechip',
   sortKey: 'dark_pool_activity_pct',
   sortDir: 'desc',
@@ -31,15 +33,16 @@ const COLUMNS = [
 ];
 function el(id) { return document.getElementById(id); }
 const present = value => value !== '' && value != null && Number.isFinite(Number(value));
+const activityMagnitude = n => present(n) ? Math.max(0,Number(n)) : 0;
 const pct = n => present(n) ? (Number(n)>0?'+':'')+Number(n).toFixed(2)+'%' : '—';
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const cell = (row,text) => {const td=row.insertCell();td.textContent=text;return td;};
-let expandedSymbol = '';
+let expandedSymbol = '', bucketRequest=0;
 
 function setStatus(kind) {
   el('ddp-loading').hidden = kind !== 'loading';
   el('ddp-error').hidden = kind !== 'error';
-  el('ddp-weekly-note').hidden = true;
+
   el('ddp-table-card').hidden = kind !== 'ok';
 }
 
@@ -59,25 +62,37 @@ function renderBody() {
   const source=state.bucket==='bluechip'?state.entries:state.sweepEntries||[];
   const universe=bucketTop(source,state.bucket,TOP_N);
   const rows=sortEntries(universe,state.sortKey,state.sortDir),body=el('ddp-body');
+  const peak=Math.max(0,...rows.map(({data})=>activityMagnitude(data.dark_pool_activity_pct)));
   body.replaceChildren();
   if (!rows.length) { const td=cell(body.insertRow(),'No activity in this group.');td.colSpan=3; }
   rows.forEach(entry=>{
     const {symbol,data:d}=entry; const row=body.insertRow();
+    row.className='dd-activity-row';
+    row.classList.toggle('dd-row-open',expandedSymbol===symbol);
+    row.style.setProperty('--flow-reach',(peak?activityMagnitude(d.dark_pool_activity_pct)/peak*100:0)+'%');
+    row.dataset.direction=!present(d.change_pct)||Number(d.change_pct)===0?'flat':Number(d.change_pct)<0?'down':'up';
     const ticker=cell(row,'');const pick=document.createElement('button');
-    pick.className='db-symbol-pick';pick.type='button';pick.textContent=symbol;
+    pick.className='dd-ticker-pick';pick.type='button';pick.dataset.symbol=symbol;
+    pick.append(tickerLogo(symbol));
+    const label=document.createElement('span');label.textContent=symbol;
+    const arrow=document.createElement('span');arrow.className='dd-row-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    pick.append(label,arrow);
     pick.setAttribute('aria-expanded',String(expandedSymbol===symbol));
     pick.addEventListener('click',()=>{
       expandedSymbol=expandedSymbol===symbol?'':symbol;renderBody();
-      [...body.querySelectorAll('.db-symbol-pick')].find(node=>node.textContent===symbol)?.focus({preventScroll:true});
+      if(expandedSymbol)playDashboardMotion(body.querySelector('.dd-flow-detail'));
+      [...body.querySelectorAll('.dd-ticker-pick')].find(node=>node.dataset.symbol===symbol)?.focus({preventScroll:true});
     });ticker.append(pick);
     for (const value of [d.dark_pool_activity_pct,d.change_pct]) {
       const td=cell(row,pct(value));
-      if (present(value)) td.dataset.tone=Number(value)<0?'down':'up';
+      if (value===d.dark_pool_activity_pct && td.cellIndex===1) td.className='dd-activity-value';
+      else if (present(value)) td.dataset.tone=Number(value)<0?'down':'up';
     }
     if (expandedSymbol!==symbol) return;
-    const detail=body.insertRow();detail.className='db-flow-detail';
+    const detail=body.insertRow();detail.className='dd-flow-row';
     const td=cell(detail,'');td.colSpan=3;
     const line=document.createElement('section'),context=document.createElement('span'),chart=document.createElement('button');
+    line.className='dd-flow-detail';chart.className='dd-link';
     const volume=d.dark_shares ?? d.dark_volume;
     const parts=[];
     if (present(d.price)) parts.push(money.format(Number(d.price)));
@@ -98,60 +113,56 @@ function setBucket(bucket) {
   state.bucket = bucket;
   expandedSymbol = '';
   const label = {bluechip:'Blue Chip',large:'Large Cap',mid:'Mid Cap',small:'Small Cap'}[bucket];
-  const current = el('ddp-cap-current'), menu = el('ddp-cap');
-  if (label && current) current.textContent = label;
-  if (menu?.open) {
-    menu.open=false;
-    menu.querySelector('summary')?.focus({preventScroll:true});
-  }
-  document.querySelectorAll('#dash-darkpool .dp-bucket-btn').forEach(function (b) {
-    const on = b.getAttribute('data-bucket') === bucket;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+  el('dd-cap-current').textContent=label;
+  const menu=el('dd-cap-options'),trigger=el('dd-cap-trigger');
+  if(!menu.hidden){menu.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});}
+  document.querySelectorAll('#dash-darkpool [data-bucket]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bucket===bucket)));
 }
 
-async function loadSweep() {
-  if (state.sweepEntries || state.sweepLoading) return;
-  state.sweepLoading = true;
-  try {
+function loadSweep() {
+  if (state.sweepEntries) return Promise.resolve();
+  if (state.sweepRequest) return state.sweepRequest;
+  state.sweepRequest=(async()=>{
     const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const payload = await res.json();
     const symbols = payload.symbols || {};
-    state.sweepEntries = Object.keys(symbols).map(function (s) {
-      return { symbol: s, data: symbols[s] || {} };
-    });
-  } catch (err) {
-    console.error('[UnusualActivity] sweep load failed', err);
-    throw err;
-  } finally {
-    state.sweepLoading = false;
-  }
+    state.sweepEntries = Object.keys(symbols).map(s=>({symbol:s,data:symbols[s]||{}}));
+  })().finally(()=>{state.sweepRequest=null;});
+  return state.sweepRequest;
 }
 
 function wireBuckets() {
   const seg = document.getElementById('dash-darkpool');
   if (!seg) return;
+  const options=el('dd-cap-options'),trigger=el('dd-cap-trigger');
+  function menuOpen(open){options.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open)options.querySelector('[aria-pressed=true]')?.focus();}
+  trigger.addEventListener('click',()=>menuOpen(options.hidden));
+  document.addEventListener('click',e=>{if(!options.hidden&&!e.target.closest('.dd-cap-picker'))menuOpen(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!options.hidden){menuOpen(false);trigger.focus();}});
   seg.addEventListener('click', async function (ev) {
-    const btn = ev.target.closest('.dp-bucket-btn');
+    const btn = ev.target.closest('[data-bucket]');
     if (!btn) return;
     const bucket = btn.getAttribute('data-bucket');
-    if (bucket === state.bucket) { setBucket(bucket); return; }
-    const prev = state.bucket;
-    setBucket(bucket);
+    const id=++bucketRequest;
+    const loading=el('ddp-loading');
+    if (bucket === state.bucket) {loading.hidden=true;setBucket(bucket);return;}
+    const wasInMenu=options.contains(btn);
+    menuOpen(false);
+    if(wasInMenu)trigger.focus({preventScroll:true});
     if (bucket !== 'bluechip' && !state.sweepEntries) {
-      el('ddp-loading').hidden = false;
-      try {
-        await loadSweep();
-      } catch (err) {
-        el('ddp-loading').hidden = true;
-        setBucket(prev);
+      loading.textContent='Loading activity…';
+      loading.hidden=false;
+      try {await loadSweep();}
+      catch {
+        if(id===bucketRequest)loading.textContent='That group is temporarily unavailable.';
         return;
       }
-      el('ddp-loading').hidden = true;
     }
-    renderBody();
+    if(id!==bucketRequest)return;
+    loading.hidden=true;
+    setBucket(bucket);
+    renderBody();playDashboardMotion(el('ddp-body'));
   });
 }
 
@@ -166,7 +177,7 @@ function wireSorting() {
       state.sortKey = key;
       state.sortDir = key === 'symbol' ? 'asc' : 'desc';
     }
-    renderBody();
+    renderBody();playDashboardMotion(el('ddp-body'));
   });
 }
 

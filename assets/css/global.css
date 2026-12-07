@@ -1468,6 +1468,17 @@ footer {
 ::view-transition-old(bcs-navigation) { animation: none; opacity: 0; }
 ::view-transition-new(bcs-navigation) { animation: none; }
 
+/* A member route can be parsed before its contents can be revealed. The
+   native swap waits on this existing gate, not on a second CSS entrance. */
+html[data-bcs-transition-hold]::view-transition-group(root),
+html[data-bcs-transition-hold]::view-transition-old(root),
+html[data-bcs-transition-hold]::view-transition-new(root) {
+    animation-play-state: paused;
+}
+
+html[data-bcs-transition-hold]::view-transition-old(bcs-navigation) { opacity: 1; }
+html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
     ::view-transition-group(*),

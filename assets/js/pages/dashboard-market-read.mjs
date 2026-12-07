@@ -3,7 +3,7 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
 const allowedSources = /(?:^|\.)(reuters\.com|apnews\.com|sec\.gov|federalreserve\.gov|bls\.gov|bea\.gov|cmegroup\.com|nyse\.com|nasdaq\.com)$/i;
 const stripMarkup = text => String(text || '').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]*>|[*_#]/g,'').replace(/\s+/g,' ').trim();
 const newLink = (label, href) => {
-    const el=document.createElement('a');el.href=href;el.textContent=label+' ↗';return el;
+    const el=document.createElement('a');el.href=href;el.className='dd-link';el.textContent=label+' ↗';return el;
 };
 function findLeadSources(body) {
     const links=[];
@@ -42,7 +42,10 @@ async function marketRead() {
         }).format(ts);
         const sources=document.getElementById('dashboard-market-sources');
         sources.append(newLink('Full morning briefing','/briefing?slug='+encodeURIComponent(data.slug)));
-        for (const l of findLeadSources(data.body)) sources.append(newLink(l.label,l.href));
+        for (const l of findLeadSources(data.body)) {
+            if (l.label==='Reuters') summary.append(' ',newLink(l.label,l.href));
+            else sources.append(newLink(l.label,l.href));
+        }
     } catch {
         title.textContent='Morning briefing unavailable';
         document.getElementById('dashboard-market-sources').append(newLink('Browse briefings','/briefings'));

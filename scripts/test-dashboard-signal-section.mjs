@@ -573,8 +573,8 @@ test('activity list: base 5 rows, minimal, ticker / direction / status / time', 
     assert.doesNotMatch(html, /sig-activity-top/);
     assert.doesNotMatch(html, /Momentum/);
     // The compact card names the list Recent alerts.
-    assert.match(htmlSrc, /<h3 class="section-title-premium">Recent alerts<\/h3>/);
-    assert.match(htmlSrc, /aria-label="Recent alerts"/);
+    assert.match(htmlSrc, /<h2 id="dd-alerts-title">Recent alerts<\/h2>/);
+    assert.match(htmlSrc, /aria-labelledby="dd-alerts-title"/);
     assert.doesNotMatch(htmlSrc, /Recent Signal Activity/);
 });
 
@@ -638,9 +638,9 @@ test('source: 9 signals fetched, base 5 rows, no story strip, no dead markup', (
     assert.doesNotMatch(cssSrc, /sig-timeline-card/);
     assert.doesNotMatch(cssSrc, /sig-featured-split/);
     assert.doesNotMatch(cssSrc, /sig-timeline-col/);
-    assert.match(htmlSrc, /View All Signals &amp; History/);
-    assert.match(htmlSrc, /class="signals-section"/);
-    assert.match(htmlSrc, /id="sig-activity-list"/);
+    assert.match(htmlSrc, /href="\/trade-desk.html#history">History/);
+    assert.doesNotMatch(htmlSrc, /class="signals-section"|id="sig-activity-list"/);
+    assert.match(htmlSrc, /id="dd-alert-list"/);
 });
 
 // --- Merged mobile card (Option 2, C1) ---

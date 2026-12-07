@@ -14,9 +14,36 @@
         event.viewTransition.ready.catch(function (error) {
             if (error.name !== 'AbortError') throw error;
         });
+        event.viewTransition.finished.catch(function () {});
     }
+
+    function revealTransition(event) {
+        observeTransition(event);
+        var transition = event.viewTransition;
+        var root = document.documentElement;
+        if (!transition || !root.classList.contains('bcs-auth-pending')) return;
+
+        // The destination still has to pass its normal access check. Keep the
+        // old frame visible briefly instead of fading to a hidden member page.
+        root.setAttribute('data-bcs-transition-hold', '');
+        var watcher = new MutationObserver(function () {
+            if (!root.classList.contains('bcs-auth-pending')) release();
+        });
+        var timer = setTimeout(function () {
+            transition.skipTransition();
+            release();
+        }, 500);
+        function release() {
+            clearTimeout(timer);
+            watcher.disconnect();
+            root.removeAttribute('data-bcs-transition-hold');
+        }
+        watcher.observe(root, { attributes: true, attributeFilter: ['class'] });
+        transition.finished.then(release, release);
+    }
+
     window.addEventListener('pageswap', observeTransition);
-    window.addEventListener('pagereveal', observeTransition);
+    window.addEventListener('pagereveal', revealTransition);
 })();
 
 function buildBrandLockup(href, base) {

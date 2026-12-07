@@ -36,7 +36,7 @@
 
     const widgets = [
         // Dark Pool section (top of dashboard): loads after first paint, never blocks it.
-        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=20261207-parity', type: 'module' },
+        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=20261207-dashboard-stable', type: 'module' },
         { root: '#pulse-chart', src: 'assets/js/market-pulse.js', type: 'module' },
         {
             root: '#fg-gauge',
@@ -55,15 +55,12 @@
             ]
         },
         {
-            root: '.db-chart-pair, .sig-command-center',
+            root: '#dd-alert-list, .sig-command-center',
             group: 'signal-stack',
             scripts: [
-                { src: 'assets/js/signal-detail.js?v=20261130-spark-current', defer: true },
-                { src: 'assets/js/signal-chart.js', defer: true },
-                { src: 'assets/js/signal-channels.js?v=20261129-crisp-logos', type: 'module' },
                 { src: 'assets/js/backend-signals-dots.js?v=20261203-merge-split', defer: true },
                 { src: 'assets/js/backend-signals-pnl.js?v=20261203-merge-split', defer: true },
-                { src: 'assets/js/backend-signals.js?v=20261207-parity', defer: true }
+                { src: 'assets/js/backend-signals.js?v=20261207-full-dashboard', defer: true }
             ]
         }
     ];

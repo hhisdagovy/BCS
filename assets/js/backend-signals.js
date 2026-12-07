@@ -1766,7 +1766,22 @@
     function renderSignals(signals) {
         var container = document.getElementById('latest-signals-list');
         var badge     = document.getElementById('latest-signals-count');
-        if (!container) return;
+        const compact = document.getElementById('dd-alert-list');
+        if (!container && !compact) return;
+        const emitCompact = (rows, unavailable=false) => {
+            document.dispatchEvent(new CustomEvent('bcs:dashboard-alerts',{
+                detail:{unavailable,filtered:!!_tickerFilter,rows:rows.map(s=>({
+                    symbol:stockUpper(s.stock),
+                    direction:s.contract?.type,
+                    name:s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
+                    timestamp:parseSignalDate(s.timestamp)?.toISOString(),
+                    closed:signalIsClosed(s) || !!s.closedAt,
+                    label:getStatusMeta(s).label
+                }))}
+            }));
+        };
+        if (compact && signals === null) {emitCompact([],true);return;}
+        if (compact && _tickerFilter === '__NO_ACCESS__') {emitCompact([]);return;}
 
         if (signals === null) {
             container.style.height = '';
@@ -1819,6 +1834,7 @@
                 return ((s.contract || {}).type || '').toLowerCase() === _activeDirection.toLowerCase();
             });
         }
+        if (compact) {emitCompact(signals);return;}
         signals = signals.slice(0, 9);
 
         if (badge) badge.textContent = signals.length;

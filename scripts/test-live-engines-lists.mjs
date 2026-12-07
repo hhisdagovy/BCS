@@ -152,20 +152,17 @@ test('signal-channels: View Guide button hides on channels without guides', () =
     assert.match(src, /guideBtn\.style\.display = hasGuides \? '' : 'none'/, 'button hides when no guides');
 });
 
-test('dashboard.html: twenty channel rows, ten shadow with name and icon', () => {
+test('dashboard renders one compact ticker tape, not the legacy card grid', () => {
     const src = read('dashboard.html');
-    const rows = [...src.matchAll(/class="stock-row" data-ticker="([A-Z]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(rows, ALL_TWENTY, 'channel rows in order');
-    for (const sym of NEW_FOUR) {
-        assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
+    const workspace = read('assets/js/pages/dashboard-workspace.mjs');
+    const logos = read('assets/js/pages/dashboard-ui.mjs');
+    assert.doesNotMatch(src, /stock-row|card-stocks/);
+    assert.match(src, /id="db-watch-list"/);
+    const tickers = stringList(workspace, 'const symbols', 'dashboard ticker tape');
+    for (const sym of [...ALL_TEN, 'TSM', 'AMD']) {
+        assert.ok(tickers.includes(sym), sym + ' is present');
+        assert.match(logos, new RegExp(sym + ":'[^']+\\.(svg|png)'"));
     }
-    for (const sym of SHADOW_TEN) {
-        assert.ok(src.includes('<span class="ticker">' + sym + '</span> <span class="name">' + NAMES[sym] + '</span>'), sym + ' row has name');
-        assert.ok(src.includes('/assets/logos/' + LOGOS[sym]), sym + ' row has logo ' + LOGOS[sym]);
-    }
-    assert.ok(src.includes('/assets/logos/CRM.svg'), 'CRM row has Salesforce logo');
-    assert.ok(src.includes('/assets/logos/MSFT.svg'), 'MSFT row has Microsoft logo');
-    assert.ok(src.includes('/assets/logos/GOOGL.svg'), 'GOOGL row has Google logo');
 });
 
 test('dashboard-app.js: ticker bar and filter pills carry the four', () => {
