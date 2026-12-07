@@ -1520,7 +1520,9 @@
             ? '<span class="sig-activity-dir ' + (isCall ? 'call' : 'put') + '">' + (isCall ? 'CALL' : 'PUT') + '</span>'
             : '';
 
-        return '<button type="button" class="sig-activity-row" data-idx="' + index + '">' +
+        var symbol = String(s.stock || '').toUpperCase();
+        var archiveState = signalIsClosed(s) || s.closedAt ? 'closed' : 'open';
+        return '<button type="button" class="sig-activity-row" data-idx="' + index + '" data-db-symbol="' + escapeHtml(symbol) + '" data-db-state="' + archiveState + '" aria-expanded="false">' +
             '<span class="sig-activity-ticker">' + escapeHtml(s.stock || '-') + '</span>' +
             directionHtml +
             '<span class="sig-activity-side">' +
@@ -1591,7 +1593,7 @@
     }
 
     function _autofitActivity() {
-        if (!_isDesktopViewport() || _autofitBusy) return;
+        if (document.querySelector('.db-chart-pair') || !_isDesktopViewport() || _autofitBusy) return;
         var panel = document.querySelector('.sig-activity-panel');
         var list = document.getElementById('sig-activity-list');
         var container = document.getElementById('latest-signals-list');
@@ -1646,6 +1648,23 @@
             if (!row) return;
             var idx = parseInt(row.dataset.idx, 10);
             if (isNaN(idx)) return;
+            if (list.closest('.db-alerts')) {
+                const open=row.getAttribute('aria-expanded')==='true';
+                list.querySelectorAll('.db-alert-detail').forEach(node=>node.remove());
+                list.querySelectorAll('.sig-activity-row').forEach(button=>button.setAttribute('aria-expanded','false'));
+                if (open) return;
+                const signal=_carouselSignals[idx];
+                if (!signal) return;
+                row.setAttribute('aria-expanded','true');
+                const detail=document.createElement('div');
+                detail.className='db-alert-detail';
+                const copy=document.createElement('span');
+                copy.textContent=signal.signalTitle || signal.signal_title || getStatusMeta(signal).label;
+                const link=document.createElement('a');link.className='db-inline-link';link.textContent='Open in History ↗';
+                link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.dataset.dbSymbol})+'#history';
+                detail.append(copy,link);row.after(detail);
+                return;
+            }
             _closeDetailPanel();
             _updateCarousel(idx);
         });

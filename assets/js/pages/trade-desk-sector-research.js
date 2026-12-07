@@ -81,11 +81,19 @@ export async function mountSectorResearch({canPlan}) {
         const captured=rows[0].captured_at, day=marketDay(rows[0].market_date || captured);
         const [activity,alerts]=await Promise.all([readActivity(day),readAlerts(client,day,captured,canPlan)]);
         const params=new URLSearchParams(location.search);
-        let active=rows.find(row=>row.etf===params.get('researchSector')) || rows[0];
-        let selected=params.get('researchTicker');
-        const title=node('h3','Sector watch');
+        const matches = row => Object.keys(tickerSector).filter(ticker=>tickerSector[ticker]===row.etf)
+            .filter(ticker=>presentNumber(activity?.[ticker]?.dark_pool_activity_pct)||alerts?.some(signal=>signal.stock===ticker));
+        const covered=rows.filter(row=>matches(row).length);
+        const leading=covered.find(row=>Number(row.relative_return_pct)>0) || rows.find(row=>Number(row.relative_return_pct)>0) || rows[0];
+        const trailing=[...covered].reverse().find(row=>Number(row.relative_return_pct)<0) || [...rows].reverse().find(row=>Number(row.relative_return_pct)<0);
+        const requested=rows.find(row=>row.etf===params.get('researchSector'));
+        const shortList=[...new Set([requested,leading,trailing,...covered,rows[1],rows[2]].filter(Boolean))].slice(0,3);
+        let active=requested || leading, selected=params.get('researchTicker') || matches(active)[0];
+        let showingAll=false;
+        const title=node('h3','Where to look');
         const list=node('div','','sdr-research-list');
         const panel=node('div','','sdr-research-evidence');
+        const more=node('button','Show all sectors','sdr-research-more');more.type='button';more.setAttribute('aria-expanded','false');
         const render = () => {
             for (const row of list.children) row.setAttribute('aria-pressed',String(row.dataset.etf===active.etf));
             panel.replaceChildren(node('h3',active.sector_name),node('p','30M '+pct(active.short)+' · 1H '+pct(active.relative_return_pct)+' vs SPY'));
@@ -97,7 +105,7 @@ export async function mountSectorResearch({canPlan}) {
             names.forEach(ticker=>{
                 const match=activity?.[ticker]?.dark_pool_activity_pct;
                 const signals=alerts?.filter(row=>row.stock===ticker) || [];
-                const parts=[ticker, presentNumber(match)?pct(match):'—',alerts?String(signals.length):'—'];
+                const parts=[ticker, presentNumber(match)?pct(match):'—',signals.length?String(signals.length)+(signals.length===1?' alert':' alerts'):'—'];
                 const item=node('details','','sdr-research-item');
                 item.open=ticker===selected;
                 const summary=node('summary','','sdr-research-line');
@@ -122,20 +130,35 @@ export async function mountSectorResearch({canPlan}) {
                         window.openDeskResearchPlan(ticker,notes.join('\n'));
                     });detail.append(plan);
                 }
-                if (!detail.childElementCount) detail.append(node('span','No matching evidence in this capture.'));
+                if (!detail.childElementCount) detail.append(node('span','No matching Activity or alerts in this capture.'));
                 item.append(detail);panel.append(item);
             });
         };
-        for (const row of rows) {
-            const button=node('button');button.type='button';button.dataset.etf=row.etf;
-            button.append(node('strong',row.sector_name),node('span',pct(row.relative_return_pct)));
-            button.addEventListener('click',()=>{active=row;selected=null;render();});
-            list.append(button);
+        function drawList() {
+            list.replaceChildren(...(showingAll?rows:shortList).map(row=>{
+                const button=node('button');button.type='button';button.dataset.etf=row.etf;
+                const count=matches(row).length;
+                const name=node('span','','sdr-sector-name');
+                name.append(node('strong',row.sector_name),node('small',row.etf+' · '+(count?count+(count===1?' match':' matches'):'No ticker match')));
+                const value=node('span',pct(row.relative_return_pct),Number(row.relative_return_pct)<0?'sdr-down':'sdr-up');
+                button.append(name,value);
+                button.addEventListener('click',()=>{active=row;selected=matches(row)[0];render();});
+                return button;
+            }));
+            render();
         }
-        render();
-        const layout=node('div','','sdr-research-grid');layout.append(list,panel);
-        const info=node('p',stampET.format(new Date(captured))+' capture. Dashes mean no matching data.','sdr-research-time');
-        root.replaceChildren(title,info,layout);
+        more.addEventListener('click',()=>{
+            showingAll=!showingAll;
+            if(!showingAll&&!shortList.includes(active)){active=leading;selected=matches(active)[0];}
+            more.textContent=showingAll?'Show shortlist':'Show all sectors';
+            more.setAttribute('aria-expanded',String(showingAll));drawList();
+        });
+        drawList();
+        const left=node('div','','sdr-research-shortlist');left.append(title,list);
+        if(rows.length>shortList.length)left.append(more);
+        const layout=node('div','','sdr-research-grid');layout.append(left,panel);
+        const info=node('p',stampET.format(new Date(captured))+' capture','sdr-research-time');
+        root.replaceChildren(info,layout);
     } catch {
         root.textContent='Sector evidence is unavailable. The full analysis is below.';
         full.open=true;

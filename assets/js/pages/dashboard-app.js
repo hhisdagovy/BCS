@@ -525,7 +525,7 @@
                 // eleven rows at most, so the cap is headroom, not a session.
                 const snap = await supabase
                     .from('sector_flow_snapshots')
-                    .select('sector_name,etf,heat_score,captured_at,data_status')
+                    .select('sector_name,etf,heat_score,captured_at,data_status,relative_return_pct,market_date')
                     .eq('timeframe', 'session')
                     .eq('captured_at', capturedAt)
                     .limit(PREVIEW_ROW_CAP);
@@ -712,6 +712,8 @@
         function renderPreviewRotation(rows, capturedAt) {
             const wrap = document.getElementById('sfp-rotation');
             if (!wrap) return;
+            window.bcsDashboardSectorCapture = { rows, capturedAt };
+            document.dispatchEvent(new CustomEvent('bcs:dashboard-sectors',{detail:window.bcsDashboardSectorCapture}));
             const model = buildPreviewRotation(rows, capturedAt, Date.now());
             if (!model.dots.length) {
                 wrap.hidden = true;

@@ -2168,7 +2168,7 @@
             } else if (view === 'sectors') {
                 const app = await import('./sector-flow-app.js?v=20261207-workspace');
                 if (await app.initSectorFlow()) {
-                    const research = await import('./trade-desk-sector-research.js');
+                    const research = await import('./trade-desk-sector-research.js?v=20261207-parity');
                     await research.mountSectorResearch({ canPlan: workspaceAccess.journal });
                 }
             } else if (view === 'history') {

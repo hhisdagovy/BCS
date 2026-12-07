@@ -251,29 +251,15 @@ test('filter then page: a cap change lands on page 1 of the filtered set', () =>
   assert.deepEqual(info.rows.map((e) => e.symbol).sort(), ['AAPL', 'LEGC', 'MSFT']);
 });
 
-test('dashboard section headers match the shared row cell order', () => {
-  const sectionSrc = readFileSync(
-    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
-  );
-  const block = sectionSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
-  assert.ok(block, 'section COLUMNS block found');
-  const keys = [...block[1].matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(keys, [
-    'symbol', 'dark_pool_activity_pct', 'dark_buy_pct', 'price', 'change_pct',
-    'change_abs', 'sparkline', 'dark_shares',
-  ]);
-  const html = rowHTML('SPY', {
-    dark_pool_activity_pct: 2.77, price: 718.78, change_pct: -0.49,
-    change_abs: -3.51, dark_shares: 1000,
-  });
-  assert.ok(html.indexOf('+2.77%') < html.indexOf('$718.78'), 'activity cell precedes price cell');
-  assert.ok(html.indexOf('$718.78') < html.indexOf('-0.49%'), 'price cell precedes day % cell');
-  const buyHtml = rowHTML('SPY', {
-    dark_pool_activity_pct: 2.77, dark_buy_pct: 62.4, price: 718.78,
-    change_pct: -0.49, change_abs: -3.51, dark_shares: 1000,
-  }, '', { buySell: true });
-  assert.ok(buyHtml.indexOf('+2.77%') < buyHtml.indexOf('62% buy'), 'buy cell follows activity cell');
-  assert.ok(buyHtml.indexOf('62% buy') < buyHtml.indexOf('$718.78'), 'buy cell precedes price cell');
+test('dashboard activity headers match its three compact data cells', () => {
+  const section = readFileSync(new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8');
+  const block = section.match(/const COLUMNS = \[([\s\S]*?)\];/);
+  assert.ok(block);
+  const columns = [...block[1].matchAll(/key:\s*'([^']+)', label:\s*'([^']+)'/g)]
+    .map(([, key, label]) => [key, label]);
+  assert.deepEqual(columns, [['symbol', 'Ticker'], ['dark_pool_activity_pct', 'Activity'], ['change_pct', 'Day %']]);
+  assert.match(section, /pick\.textContent\s*=\s*symbol/);
+  assert.match(section, /\[d\.dark_pool_activity_pct,\s*d\.change_pct\]/);
 });
 
 const TREND = {
@@ -389,30 +375,15 @@ test('a null activity never fills, and the plain table is untouched', () => {
   assert.equal((plain.match(/<tr/g) || []).length, 10);
 });
 
-test('dashboard section wires the fill and the buy/sell column in', () => {
-  const sectionSrc = readFileSync(
-    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
-  );
-  assert.match(sectionSrc, /tableBodyHTML\(rows, \{ fill: true, buySell: true \}\)/);
+test('dashboard activity shows five rows and puts buy/sell estimates in the expandable detail', () => {
+  const section = readFileSync(new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8');
+  assert.match(section, /const TOP_N = 5;/);
+  assert.doesNotMatch(section, /fill: true/);
+  assert.match(section, /aria-expanded/);
+  assert.match(section, /if \(expandedSymbol!==symbol\) return;/);
+  assert.match(section, /d\.dark_buy_pct/);
+  assert.match(section, /bcs:dashboard-symbol/);
 });
-
-test('mobile header labels are the four short strings, in row order', () => {
-  const sectionSrc = readFileSync(
-    new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
-  );
-  const block = sectionSrc.match(/const COLUMNS = \[([\s\S]*?)\];/);
-  assert.ok(block, 'section COLUMNS block found');
-  // The four columns visible at 390px (columns 5+ hide at 768px). Buy %
-  // takes the third slot, so Day % moves off phones.
-  const cols = [...block[1].matchAll(/\{ key: '([^']+)', label: '([^']+)'(?:, short: '([^']+)')?/g)]
-    .map((m) => ({ key: m[1], label: m[2], short: m[3] || null }));
-  const mobile = cols.slice(0, 4).map((c) => c.short || c.label);
-  assert.deepEqual(mobile, ['Ticker', 'Activity', 'Buy %', 'Price']);
-  assert.ok(cols[1].label === 'Unusual Activity', 'desktop keeps the full label');
-  assert.match(sectionSrc, /dp-th-full/, 'renderHead emits the full-label span');
-  assert.match(sectionSrc, /dp-th-short/, 'renderHead emits the short-label span');
-});
-
 test('fill CSS: compact header on phones, edge marker and sign colors present', () => {
   const css = readFileSync(
     new URL('../assets/css/pages/dashboard.css', import.meta.url), 'utf8',
@@ -529,7 +500,7 @@ test('monitor bucket selector is wired: four segments, sweep fetched lazily', ()
   const section = readFileSync(
     new URL('../assets/js/pages/dark-pool-section.js', import.meta.url), 'utf8',
   );
-  assert.match(section, /bucketTop\(source, state\.bucket, TOP_N\)/);
+  assert.match(section, /bucketTop\(source,\s*state\.bucket,\s*TOP_N\)/);
   assert.match(section, /fetch\(FLASK_BASE \+ '\/api\/darkpool\/sweep'/);
   assert.match(section, /state\.sweepEntries/);
   const css = readFileSync(

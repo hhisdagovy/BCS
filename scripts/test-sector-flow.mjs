@@ -225,7 +225,7 @@ const dashboardHead = dashboardHtml.slice(0, dashboardHtml.indexOf('</head>'));
 check('dashboard auth gate intact', dashboardHead.includes("document.documentElement.classList.add('bcs-auth-pending')"));
 // The preview card moved into the dmc-panel system; it is the panel class, not
 // the original card-* class, that proves the preview is still on the dashboard.
-check('dashboard has sector rotation preview card', dashboardHtml.includes('sector-flow-panel'));
+check('dashboard has sector rotation preview card', dashboardHtml.includes('db-sector-panel'));
 check('dashboard preview is a strip: story and scale only, no groups',
     dashboardHtml.includes('id="sfp-story"')
     && dashboardHtml.includes('id="sfp-tip"')
@@ -240,10 +240,9 @@ check('dashboard scale is described in text as well as color',
     dashboardHtml.includes('id="sfp-scale-desc"') && dashboardHtml.includes('role="group"'));
 check('dashboard has no Unusual Activity preview panel',
     !dashboardHtml.includes('unusual-preview') && !dashboardHtml.includes('id="uap-'));
-check('economic and sentiment cards moved up into the pulse area',
-    dashboardHtml.indexOf('card-econ') < dashboardHtml.indexOf('<!-- Bento Grid -->')
-    && dashboardHtml.indexOf('card-fg') < dashboardHtml.indexOf('<!-- Bento Grid -->')
-    && dashboardHtml.indexOf('sector-flow-panel') < dashboardHtml.indexOf('<!-- Bento Grid -->'));
+check('sector context and sentiment lead while economic data stays available below',
+    dashboardHtml.indexOf('db-sector-panel') < dashboardHtml.indexOf('card-fg')
+    && dashboardHtml.indexOf('card-fg') < dashboardHtml.indexOf('card-econ'));
 check('sentiment badge keeps its live signal as a CSS dot, not a 32px mark',
     dashboardHtml.includes('class="fg-live-dot"')
     && !dashboardHtml.slice(dashboardHtml.indexOf('id="fg-zone-badge"'), dashboardHtml.indexOf('id="fg-zone-badge"') + 300).includes('<img'));
@@ -411,10 +410,11 @@ check('preview model of empty data has null extremes',
     class RenderDate extends Date { static now() { return renderNow; } }
     const renderCtx = vm.createContext({
         document: {
+            dispatchEvent() {},
             getElementById(id) { if (!renderIds[id]) renderIds[id] = makeEl('div#' + id); return renderIds[id]; },
             createElement(tag) { return makeEl(tag); },
         },
-        Date: RenderDate, Intl,
+        Date: RenderDate, Intl, window: {}, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     });
     vm.runInContext(mirror + '\nthis.__renderPreviewRotation = renderPreviewRotation;', renderCtx);
     vm.runInContext('__renderPreviewRotation('
