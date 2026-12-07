@@ -1,6 +1,8 @@
 {
   "date": "2026-12-07",
   "thesis": "The S&P closes Monday within half a percent of Friday's close while the Nasdaq falls again, as the selling stays inside the AI names and Tesla.",
+  "thesis_grade": "Split. The S&P fell just over 1%, past the call's half-percent band, while the Nasdaq fell again and the damage stayed in chips and Tesla.",
+  "thesis_verdict": "Split",
   "predictions": [
     {
       "symbol": "SPY",
