@@ -17,10 +17,11 @@ function fixture(enabled = true) {
     grantByHash: async (hash) => [...grants.values()].find((g) => g.token_hash === hash) ?? null,
     grantByUser: async (user) => grants.get(user) ?? null,
     save: async (grant) => { grants.set(grant.user_id, grant); },
-    revoke: async (user, at) => { const row = grants.get(user); if (row) row.revoked_at = at; },
+    revoke: async (user, at) => { const row = grants.get(user); if (row) { row.revoked_at = at; row.alerts_opted_in_at = null; } },
+    setAlerts: async (grant, at) => { grant.alerts_opted_in_at = at; },
     read: async (tickers, {id, limit}) => [spy,nvda,stranger].filter((s) => tickers.includes(s.stock) && (!id || id === s.id)).slice(0,limit),
   };
-  const app = createTradeDeskMcp({ store, enabled, now: () => now, pilots: new Set(["alice"]), origins: new Set(["https://bcs.ad"]) });
+  const app = createTradeDeskMcp({ store, enabled, now: () => now, pilots: new Set(["alice"]), alertUserId: "alice", origins: new Set(["https://bcs.ad"]) });
   const fetch: typeof globalThis.fetch = (input,init) => app(new Request(input,init));
   const manage = (jwt:string, action:string) => fetch(base+"/manage", {
     method:"POST", headers:{authorization:"Bearer "+jwt,origin:"https://bcs.ad"}, body:JSON.stringify({action,user_id:"bob"}),
@@ -65,7 +66,7 @@ Deno.test("member-controlled key scopes a real MCP client and revocation is enfo
 
 Deno.test("pilot is off by default and browser origins, rotation and expiry are enforced", async () => {
   const off=fixture(false);
-  assertEquals(await (await off.manage("alice-jwt","status")).json(),{available:false,connected:false,expiresAt:null});
+  assertEquals(await (await off.manage("alice-jwt","status")).json(),{available:false,connected:false,expiresAt:null,alertsAvailable:false,alertsEnabled:false});
   const f=fixture();
   const a=(await (await f.manage("alice-jwt","create")).json()).key;
   const b=(await (await f.manage("alice-jwt","create")).json()).key;
@@ -75,4 +76,23 @@ Deno.test("pilot is off by default and browser origins, rotation and expiry are 
   assertEquals((await f.fetch(base,{method:"POST",headers:{origin:"https://bcs.ad",authorization:"Bearer "+b},body:"{}"})).status,403);
   f.advance();
   assertEquals((await f.probe(b)).status,401);
+});
+
+
+Deno.test("alerts require a connected member and explicit opt-in; key rotation resets consent", async () => {
+  const f=fixture();
+  assertEquals((await f.manage("alice-jwt","alerts-on")).status,403);
+  assertEquals((await f.manage("bob-jwt","alerts-on")).status,403);
+  const {key,alertsEnabled} = await (await f.manage("alice-jwt","create")).json();
+  assertEquals(alertsEnabled,false);
+  assertEquals((await f.manage(key,"alerts-on")).status,401);
+  const prefs=await (await f.manage("alice-jwt","alerts-on")).json();
+  assertEquals(prefs.alertsEnabled,true);
+  assertEquals(f.grants.get("alice")?.alerts_opted_in_at != null,true);
+  assertEquals((await (await f.manage("alice-jwt","alerts-off")).json()).alertsEnabled,false);
+  await f.manage("alice-jwt","alerts-on");
+  await f.manage("alice-jwt","create");
+  assertEquals((await (await f.manage("alice-jwt","status")).json()).alertsEnabled,false);
+  f.members.set("alice",[]);
+  assertEquals((await f.manage("alice-jwt","alerts-on")).status,403);
 });

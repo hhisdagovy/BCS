@@ -2258,14 +2258,6 @@
             window.openPlanModal();
         };
 
-        let deskConnections;
-        async function openConnections() {
-            try {
-                deskConnections ??= await import('./trade-desk-connections.mjs?v=mcp-pilot');
-                if (document.body.dataset.deskView === 'connections') deskConnections.showDeskConnections();
-            } catch (_) {}
-        }
-
         // Tab switching
         window.switchTab = function(tabName, btnEl) {
             if (!workspaceAccess?.views.includes(tabName)) return;
@@ -2273,8 +2265,6 @@
             const planner = document.getElementById('desk-planner');
             const panel = isPlan ? planner : document.getElementById('tab-' + tabName);
             document.body.dataset.deskView = tabName;
-            if (tabName === 'connections' && !workspaceAccess.demo) void openConnections();
-            else deskConnections?.hideDeskConnections();
             planner.hidden = !isPlan;
             document.getElementById('desk-new-plan').hidden = !isPlan;
             document.getElementById('desk-log-trade').hidden = !['overview','trades'].includes(tabName);

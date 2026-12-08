@@ -12,7 +12,7 @@
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css?v=20261129-footer-network-links">
-    <link rel="stylesheet" href="assets/css/pages/account.css?v=20261207-settings">
+    <link rel="stylesheet" href="assets/css/pages/account.css?v=agent-alerts">
 </head>
 <body class="settings-account">
     <script>
@@ -31,6 +31,7 @@
                     <a href="#profile" class="acc-tab active" data-tab="profile" aria-controls="panel-profile" aria-current="page"><span class="fas fa-user" aria-hidden="true"></span>Profile</a>
                     <a href="#subscription" class="acc-tab" data-tab="subscription" aria-controls="panel-subscription"><svg class="bs-settings-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true" focusable="false"><rect x="1.6" y="3.1" width="12.8" height="9.8" rx="1.6"/><path d="M2.1 6.3h11.8M4 9.8h3.2" stroke-linecap="round"/></svg>Subscription</a>
                     <a href="#security" class="acc-tab" data-tab="security" aria-controls="panel-security"><span class="fas fa-lock" aria-hidden="true"></span>Security</a>
+                    <a href="#connections" class="acc-tab" data-tab="connections" aria-controls="panel-connections"><span class="fas fa-link" aria-hidden="true"></span>Connections</a>
                 </nav>
             </aside>
             <div class="bs-settings-content">
@@ -120,6 +121,33 @@
                         </form>
                     </details>
                 </section>
+                <section class="acc-panel" id="panel-connections" aria-labelledby="account-connections-title" hidden>
+                    <header class="bs-panel-title"><h2 id="account-connections-title">Connections</h2></header>
+                    <div class="bs-setting-row bs-agent-row">
+                        <div><strong>Agent access</strong><small>Read-only. No broker or order access.</small></div>
+                        <div class="bs-agent-controls">
+                            <strong id="desk-agent-status">Not available yet</strong>
+                            <span id="desk-agent-description">Read-only access is limited to pilot members.</span>
+                            <div class="desk-agent-actions">
+                                <button type="button" id="desk-agent-create" class="bs-btn" hidden>Create read-only key</button>
+                                <button type="button" id="desk-agent-disconnect" class="bs-btn" hidden>Disconnect</button>
+                            </div>
+                            <div class="bs-agent-alerts" id="desk-agent-alerts" hidden>
+                                <label><input type="checkbox" id="desk-agent-alert-toggle"> New signal alerts</label>
+                                <small>Notify your configured agent when a new eligible signal is published.</small>
+                            </div>
+                            <span id="desk-agent-feedback" role="status"></span>
+                            <div id="desk-agent-setup" hidden>
+                                <p>Copy the key now. It won’t be shown again.</p>
+                                <p>Server URL: <code id="desk-agent-endpoint"></code></p>
+                                <label for="desk-agent-key">Agent key</label>
+                                <input type="password" id="desk-agent-key" readonly autocomplete="off">
+                                <button type="button" id="desk-agent-copy" class="bs-btn">Copy key</button>
+                                <p>In your MCP client, set the Authorization header to <code>Bearer &lt;key&gt;</code>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </main>
@@ -130,11 +158,11 @@
     <!-- ================================================================
          NON-MODULE: tab switching + eye toggles (no Firebase needed)
     ================================================================ -->
-    <script src="assets/js/pages/account.js?v=20261207-settings"></script>
+    <script src="assets/js/pages/account.js?v=agent-alerts"></script>
 
     <!-- ================================================================
          MODULE: Supabase session + member-onboarding (same source as dashboard)
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account-app.js?v=20261207-settings"></script>
+    <script type="module" src="assets/js/pages/account-app.js?v=agent-alerts"></script>
 </body>
 </html>

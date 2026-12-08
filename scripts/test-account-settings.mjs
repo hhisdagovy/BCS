@@ -10,8 +10,8 @@ test('Settings uses the existing account route and retains its authentication bo
   assert.match(app,/checkPageMaintenance\('account'/);
   assert.match(app,/invokeMember\('fetch_state'\)/);
 });
-test('Profile, Subscription, and Security are deep-linkable with one heading each',()=>{
-  for(const panel of ['profile','subscription','security']){
+test('All Settings tabs are deep-linkable with one heading each',()=>{
+  for(const panel of ['profile','subscription','security','connections']){
     assert.ok(html.includes('href="#'+panel+'"'));
     assert.ok(html.includes('id="panel-'+panel+'"'));
     assert.ok(html.includes('id="account-'+panel+'-title"'));

@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import { createTradeDeskMcp, type Store } from "../_shared/trade-desk-mcp.ts";
+import { active, createTradeDeskMcp, type Store } from "../_shared/trade-desk-mcp.ts";
+import { alertTarget, canDeliverAlert, dispatchAuthorized, sendSignalAlert, type Alert } from "../_shared/trade-desk-alerts.ts";
 import { entitledTickers } from "../_shared/entitlements.ts";
 
 const env = (key: string) => Deno.env.get(key)?.trim() || "";
@@ -47,12 +48,18 @@ const store: Store = {
     return data;
   },
   async save(grant) {
-    const { error } = await admin.from(table).upsert(grant, { onConflict: "user_id" });
+    const { error } = await admin.from(table).upsert({ ...grant, alerts_opted_in_at: null }, { onConflict: "user_id" });
     if (error) throw error;
   },
   async revoke(userId, at) {
-    const { error } = await admin.from(table).update({ revoked_at: at }).eq("user_id", userId).is("revoked_at", null);
+    const { error } = await admin.from(table).update({ revoked_at: at, alerts_opted_in_at: null }).eq("user_id", userId).is("revoked_at", null);
     if (error) throw error;
+  },
+  async setAlerts(grant, enabledAt) {
+    const { data, error } = await admin.from(table).update({ alerts_opted_in_at: enabledAt })
+      .eq("user_id", grant.user_id).eq("token_hash", grant.token_hash)
+      .is("revoked_at", null).select("user_id").maybeSingle();
+    if (error || (!data && enabledAt)) throw error ?? new Error("Grant changed");
   },
   async read(tickers, { id, limit }) {
     let query = admin.from("bcs_signals")
@@ -64,9 +71,46 @@ const store: Store = {
     return data ?? [];
   },
 };
-Deno.serve(createTradeDeskMcp({
-  store,
-  enabled: env("BCS_MCP_ENABLED") === "true",
-  pilots: split(env("BCS_MCP_PILOT_USER_IDS")),
+const enabled = env("BCS_MCP_ENABLED") === "true";
+const pilots = split(env("BCS_MCP_PILOT_USER_IDS"));
+const rawTarget = alertTarget(env("BCS_ALERT_USER_ID"), env("BCS_ALERT_WEBHOOK_URL"),
+  env("BCS_ALERT_SIGNING_SECRET"), env("BCS_ALERT_DISPATCH_TOKEN"));
+const target = enabled && rawTarget && pilots.has(rawTarget.userId) ? rawTarget : null;
+const mcp = createTradeDeskMcp({
+  store, enabled, pilots, alertUserId: target?.userId,
   origins: split(env("BCS_MCP_UI_ORIGINS") || "https://bcs.ad,https://www.bcs.ad"),
-}));
+});
+
+Deno.serve(async (req) => {
+  if (!/\/trade-desk-mcp\/dispatch\/?$/.test(new URL(req.url).pathname)) return mcp(req);
+  const headers = { "Cache-Control": "no-store" };
+  if (!target || req.method !== "POST" || req.headers.has("origin") ||
+      !dispatchAuthorized(req.headers.get("authorization"), target.dispatchToken)) {
+    return new Response(null, { status: 404, headers });
+  }
+
+  const outbox = "bcs_mcp_signal_alerts";
+  try {
+    const { error: cleanupError } = await admin.from(outbox)
+      .delete().lt("created_at", new Date(Date.now() - 86400000).toISOString());
+    if (cleanupError) throw cleanupError;
+    const { data, error } = await admin.rpc("bcs_claim_mcp_signal_alerts", { p_user_id: target.userId });
+    if (error) throw error;
+    const counts = { sent: 0, skipped: 0, retry: 0 };
+    for (const event of (data ?? []) as Alert[]) {
+      const tickers = await store.tickers(target.userId);
+      const grant = await store.grantByUser(target.userId);
+      const now = Date.now();
+      const eligible = active(grant, now) && canDeliverAlert(event, grant?.alerts_opted_in_at ?? null, tickers, now);
+      if (eligible && !await sendSignalAlert(target, event)) { counts.retry++; continue; }
+      const { error: finishError } = await admin.from(outbox)
+        .update({ finished_at: new Date().toISOString() }).eq("event_id", event.event_id).eq("attempts", event.attempts);
+      if (finishError) throw finishError;
+      if (eligible) counts.sent++;
+      else counts.skipped++;
+    }
+    return Response.json(counts, { headers });
+  } catch {
+    return Response.json({ error: "Dispatch unavailable." }, { status: 503, headers });
+  }
+});
