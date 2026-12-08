@@ -577,3 +577,9 @@
     #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden]))::after { display:none; }
     #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden])) .tab-btn { font-size:.67rem; }
 }
+
+.desk-agent-actions { display:flex; gap:8px; flex-wrap:wrap; }
+#desk-agent-feedback:empty, .desk-agent-actions:not(:has(button:not([hidden]))) { display:none; }
+#desk-agent-setup { margin-top:8px; min-width:0; }
+#desk-agent-setup p { margin:4px 0; overflow-wrap:anywhere; }
+#desk-agent-key { width:min(100%,250px); }
