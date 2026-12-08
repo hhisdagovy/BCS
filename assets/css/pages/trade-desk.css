@@ -544,3 +544,36 @@
  .desk-position-line { grid-template-columns:1fr auto; gap:0 8px; padding:6px 0; }
  .desk-position-line button { min-height:32px; justify-self:end; }
 }
+
+/* Connections and the original-signal reference in the existing plan flow. */
+.jn-ledger[data-desk-view=connections] .desk-journal-stats { display:none; }
+.desk-connections { max-width:760px; padding:12px 0 22px; }
+.desk-connections header h2 { color:var(--ledger-text); font-size:1.36rem; margin:0; }
+.desk-connections header p { color:var(--ledger-muted); font-size:.82rem; margin:3px 0 14px; }
+.desk-connection-list { margin:0; border-top:1px solid var(--ledger-line, rgba(179,161,125,.24)); }
+.desk-connection-list > div { display:grid; grid-template-columns:minmax(140px, .85fr) minmax(0, 1.15fr); gap:4px 14px; padding:12px 0; border-bottom:1px solid var(--ledger-line, rgba(179,161,125,.24)); }
+.desk-connection-list dt { font-size:.86rem; font-weight:650; }
+.desk-connection-list dd { display:grid; gap:2px; margin:0; color:var(--ledger-muted); font-size:.78rem; }
+.desk-connection-list dd strong { color:var(--primary-gold); }
+.desk-signal-context,.desk-source-filter { margin:0 0 12px; color:var(--ledger-muted); font-size:.77rem; }
+.desk-source-filter { padding:8px 13px; margin:0; }
+.desk-source-filter a { color:var(--primary-gold); }
+@media (max-width:480px) {
+    .desk-connection-list > div { grid-template-columns:minmax(0,1fr); }
+}
+
+#journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden])) { width:min(664px,100%); }
+#journal-main .desk-connections-narrow { display:none; }
+@media (max-width:620px) {
+    #journal-main .desk-connections-wide { display:none; }
+    #journal-main .desk-connections-narrow { display:inline; }
+    #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden])) .tab-btn {
+        padding-inline:1px;
+        font-size:clamp(.54rem,2.3vw,.72rem);
+    }
+}
+@media (max-width:360px) {
+    #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden])) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden]))::after { display:none; }
+    #journal-main .desk-nav .tab-bar:has([data-journal-tab=connections]:not([hidden])) .tab-btn { font-size:.67rem; }
+}
