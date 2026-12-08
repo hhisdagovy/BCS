@@ -6,7 +6,7 @@
         async function fetchQuotes() {
             const results = await Promise.all(
                 TICKERS.map(sym =>
-                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_API)
+                    fetch('https://finnhub.io/api/v1/quote?symbol=' + sym + '&token=' + FINNHUB_API, { signal: AbortSignal.timeout(12000) })
                         .then(function (r) { return r.json(); })
                         .then(function (d) { return { sym: sym, price: typeof d.c === 'number' && d.c > 0 ? d.c : null, change: d.dp, asOf: d.t }; })
                         .catch(function ()  { return { sym: sym, price: null, change: null }; })
@@ -105,6 +105,8 @@
             const run = function () {
                 if (window.BCSSignals) {
                     window.BCSSignals.init(options);
+                } else {
+                    document.dispatchEvent(new CustomEvent('bcs:dashboard-alerts',{detail:{rows:[],unavailable:true}}));
                 }
             };
             if (typeof window.bcsWhenLazyWidgetReady === 'function') {
@@ -423,12 +425,13 @@
             try {
                 if (!await ensureSession()) return;
 
+                document.getElementById('dd-auth-status').textContent = 'Verifying dashboard access…';
                 // Public site settings and channel toggles do not decide
                 // access. Start them in parallel, but don't make them block
                 // the surface after membership is confirmed.
                 const siteDocuments = Promise.all([
-                    supabase.from('bcs_site_documents').select('data').eq('id', 'site').maybeSingle(),
-                    supabase.from('bcs_site_documents').select('data').eq('id', 'signals').maybeSingle(),
+                    supabase.from('bcs_site_documents').select('data').eq('id', 'site').abortSignal(AbortSignal.timeout(14000)).maybeSingle(),
+                    supabase.from('bcs_site_documents').select('data').eq('id', 'signals').abortSignal(AbortSignal.timeout(14000)).maybeSingle(),
                 ]).catch(error => {
                     console.warn('Site documents fetch:', error);
                     return [];
@@ -476,8 +479,10 @@
                 console.error('Unable to load dashboard:', error);
                 const root = document.documentElement;
                 if (root.classList.contains('bcs-auth-pending')) {
-                    const shell = document.getElementById('dd-auth-shell');
-                    if (shell) shell.textContent = 'Unable to load your membership. Please refresh.';
+                    const status = document.getElementById('dd-auth-status');
+                    if (status) status.textContent = 'Unable to load your membership. Please refresh.';
+                    document.getElementById('dd-auth-heading')?.setAttribute('hidden','');
+                    document.getElementById('dd-auth-preview')?.setAttribute('hidden','');
                 } else {
                     const banner = document.getElementById('dd-member-error');
                     if (banner) {
@@ -507,7 +512,7 @@
                     .select('captured_at')
                     .eq('timeframe', 'session')
                     .order('captured_at', { ascending: false })
-                    .limit(1);
+                    .limit(1).abortSignal(AbortSignal.timeout(12000));
                 if (latest.error) throw latest.error;
                 if (!latest.data || !latest.data.length) {
                     fail('No rotation snapshot yet. Data publishes during market hours.');
@@ -522,7 +527,7 @@
                     .select('sector_name,etf,heat_score,captured_at,data_status,relative_return_pct,market_date')
                     .eq('timeframe', 'session')
                     .eq('captured_at', capturedAt)
-                    .limit(PREVIEW_ROW_CAP);
+                    .limit(PREVIEW_ROW_CAP).abortSignal(AbortSignal.timeout(12000));
                 if (snap.error) throw snap.error;
                 const rows = (snap.data || []).filter(
                     (r) => r && Number.isFinite(Number(r.heat_score))

@@ -761,3 +761,72 @@
     .dd-alert-targets {column-gap:5px;}
     .dd-alert-target {font-size:.61rem; gap:2px;}
 }
+
+/* Reserve the real card/row tracks while data arrives. All placeholders are
+   decorative; the adjacent status reports only work actually in flight. */
+.dd-auth-greeting { width:min(335px,80%); height:clamp(24px,3vw,43px); margin:8px 0 17px; }
+.dd-auth-rail { width:100%; height:4px; margin-bottom:21px; }
+.dd-auth-dispatch { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:12px; padding:18px 0; }
+.dd-auth-dispatch > :first-child { width:min(520px,82%); height:26px; }
+.dd-auth-dispatch > :last-child { width:min(610px,92%); height:11px; }
+.dd-auth-card-title { width:145px; height:18px; margin:13px 0; }
+@media(max-width:700px) {
+    .dd-auth-context { display:none; }
+    .dd-auth-greeting { margin-inline:auto; }
+    #dd-auth-status { text-align:center; }
+}
+#dd-briefing-loading { position:relative; }
+#dd-briefing-loading > p { position:absolute; inset:0 0 auto; text-align:center; margin:0; }
+#dd-briefing-loading > div { display:grid; justify-items:center; gap:9px; padding:22px 0 10px; }
+#dd-briefing-loading .bcs-skeleton { width:min(490px,86%); height:24px; }
+#dd-briefing-loading .bcs-skeleton:nth-child(2) { width:min(610px,92%); height:10px; }
+#dd-briefing-loading .bcs-skeleton:nth-child(3) { width:112px; height:9px; }
+.dd-unusual-wrap { position:relative; }
+.dd-unusual-wrap:not(:has(#ddp-table-card:not([hidden]))) #ddp-loading { position:absolute; inset:6px 0 auto auto; margin:0; }
+.dd-unusual-wrap:has(#ddp-loading[hidden],#ddp-table-card:not([hidden])) .dd-activity-skeleton { display:none; }
+.dd-unusual-wrap .dd-activity-skeleton { padding-top:37px; }
+.dd-activity-skeleton { display:grid; gap:4px; }
+.dd-activity-placeholder {
+    display:grid; grid-template-columns:21px minmax(0,1fr) 25% 25%; align-items:center; gap:7px;
+    min-height:43px; padding-inline:8px; background:var(--dd-surface); border-radius:4px;
+}
+.dd-activity-placeholder .bcs-skeleton { width:54%; height:10px; }
+.dd-activity-placeholder .bcs-skeleton:nth-last-child(-n+2) { justify-self:end; }
+.dd-activity-placeholder .dd-sk-logo,.dd-alert-placeholder .dd-sk-logo { width:21px; height:21px; border-radius:50%; }
+@media(max-width:700px) {
+    .dd-activity-skeleton { gap:3px; }
+    .dd-activity-placeholder { min-height:44px; }
+}
+.dd-sector-placeholder-group { display:contents; }
+.dd-sector-placeholder {
+    min-height:43px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 57px;
+    align-items:center; gap:8px; padding-inline:4px; border-bottom:1px solid var(--dd-rule);
+}
+.dd-sector-placeholder .bcs-skeleton { width:68%; height:9px; }
+.dd-sector-placeholder .bcs-skeleton:nth-child(2) { width:100%; height:6px; }
+.dd-sector-placeholder .bcs-skeleton:last-child { justify-self:end; }
+.dd-sk-stat { display:inline-block; vertical-align:middle; width:2.5rem; height:.65rem; }
+.dd-sk-quote { display:inline-block; width:3.1em; height:.83em; }
+.dd-sk-move { display:inline-block; width:3.5em; height:.65em; }
+.dd-chart-skeleton .dd-chart-placeholder,.dd-chart-sk-price {
+    height:clamp(145px,19vw,225px); display:flex; flex-direction:column; justify-content:space-between; padding-block:16px;
+}
+.dd-chart-placeholder i { width:100%; height:1px; }
+.dd-chart-sk-price i { width:72%; height:7px; align-self:flex-end; }
+.dd-chart-sk-time { display:flex; justify-content:space-between; height:21px; align-items:center; }
+.dd-chart-sk-time i { width:25px; height:6px; }
+.dd-alert-heading { min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 9px; }
+#dd-alert-progress { margin:0; white-space:nowrap; }
+#dd-alert-progress:empty { display:none; }
+.dd-alert-placeholder-row {
+    min-height:44px; display:grid; grid-template-columns:24px minmax(0,1fr) 4.4rem 10px; align-items:center; gap:9px;
+}
+.dd-alert-placeholder-row span { display:grid; gap:5px; }
+.dd-alert-placeholder-row span:nth-child(3) { justify-items:end; }
+.dd-alert-placeholder-row i { width:65%; height:8px; }
+.dd-alert-placeholder-row i:last-child { height:6px; }
+.dd-alert-placeholder-row span:nth-child(2) i:first-child { width:42%; }
+.dd-alert-placeholder-row span:nth-child(2) i:last-child { width:85%; }
+.dd-alert-placeholder + .dd-alert-placeholder { border-top:1px solid var(--dd-rule); }
+.dd-alert .dd-sk-pnl { display:block; width:3.2em; min-height:1.3em; margin-inline-start:auto; color:transparent; }
+@media(max-width:380px) {.dd-alert-placeholder-row { gap:5px; }}

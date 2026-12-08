@@ -1501,3 +1501,29 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
         -webkit-backdrop-filter: blur(8px);
     }
 }
+
+/* Member loading primitives. Each surface supplies its own final-content geometry. */
+.bcs-skeleton {
+    display: block;
+    min-inline-size: 0;
+    border-radius: 4px;
+    background: rgba(201, 176, 55, .12);
+    pointer-events: none;
+    animation: bcs-skeleton-breathe 1.45s ease-in-out infinite alternate;
+}
+
+.bcs-load-status {
+    color: #c9b037;
+    font-size: .75rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+@keyframes bcs-skeleton-breathe {
+    from { opacity: .56; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bcs-skeleton { animation: none; }
+}

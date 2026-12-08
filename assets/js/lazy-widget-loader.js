@@ -22,8 +22,12 @@
             if (options && options.defer) {
                 tag.defer = true;
             }
-            tag.onload = () => resolve();
-            tag.onerror = () => reject(new Error('Failed to load ' + src));
+            const timer = setTimeout(() => {
+                tag.remove();
+                reject(new Error('Timed out loading ' + src));
+            }, 15000);
+            tag.onload = () => { clearTimeout(timer); resolve(); };
+            tag.onerror = () => { clearTimeout(timer); reject(new Error('Failed to load ' + src)); };
             document.head.appendChild(tag);
         });
     }
@@ -36,7 +40,7 @@
 
     const widgets = [
         // Dark Pool section (top of dashboard): loads after first paint, never blocks it.
-        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=20261207-dashboard-stable', type: 'module' },
+        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=member-loading', type: 'module' },
         { root: '#pulse-chart', src: 'assets/js/market-pulse.js', type: 'module' },
         {
             root: '#fg-gauge',
@@ -60,7 +64,7 @@
             scripts: [
                 { src: 'assets/js/backend-signals-dots.js?v=20261207-alert-targets', defer: true },
                 { src: 'assets/js/backend-signals-pnl.js?v=20261203-merge-split', defer: true },
-                { src: 'assets/js/backend-signals.js?v=20261207-alert-targets', defer: true }
+                { src: 'assets/js/backend-signals.js?v=member-loading', defer: true }
             ]
         }
     ];
@@ -84,7 +88,14 @@
                     markReady(spec.group);
                 }
             })
-            .catch(() => {});
+            .catch(() => {
+                if (spec.group === 'signal-stack') {
+                    document.dispatchEvent(new CustomEvent('bcs:dashboard-alerts',{detail:{rows:[],unavailable:true}}));
+                } else if (spec.root === '#dash-darkpool') {
+                    const loading=document.getElementById('ddp-loading'), error=document.getElementById('ddp-error');
+                    if (loading && error) { loading.hidden=true; error.hidden=false; }
+                }
+            });
     }
 
     function observe() {

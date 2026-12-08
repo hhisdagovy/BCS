@@ -123,7 +123,7 @@ function loadSweep() {
   if (state.sweepEntries) return Promise.resolve();
   if (state.sweepRequest) return state.sweepRequest;
   state.sweepRequest=(async()=>{
-    const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
+    const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const payload = await res.json();
     const symbols = payload.symbols || {};
@@ -197,7 +197,7 @@ function wireTabs() {
 async function loadData() {
   setStatus('loading');
   try {
-    const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store' });
+    const res = await fetch(FLASK_BASE + '/api/darkpool', { cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const payload = await res.json();
     const symbols = payload.symbols || {};
