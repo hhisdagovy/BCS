@@ -6,8 +6,9 @@
             fetchMemberState,
             evaluateMemberStateAccess,
             isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
-        import { initDeskPlanner, prefillDeskPlanFromSignal } from './trade-desk-planner.js';
-        import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs';
+        import { initDeskPlanner, prefillDeskPlanFromSignal, startPlanFromHistory } from './trade-desk-planner.js?v=signal-source';
+        import { signalHistoryHref } from './trade-desk-signal-source.mjs';
+        import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs?v=connections';
 
         // Trading Journal Application
         let trades = [];
@@ -584,8 +585,19 @@
                 if (error) throw error;
             } catch (error) {
                 console.error('Error saving trades:', error);
-                localStorage.setItem('bluechip_trades', JSON.stringify(trades));
+                localStorage.setItem('bluechip_trades:' + currentUserId, JSON.stringify(trades));
             }
+        }
+
+        function readCachedJournalTrades() {
+            const raw = localStorage.getItem('bluechip_trades:' + currentUserId);
+            const entries = JSON.parse(raw ?? localStorage.getItem('bluechip_trades') ?? '[]');
+            if (!Array.isArray(entries)) return [];
+            return raw == null ? entries.map(trade => {
+                if (!trade.planSnapshot) return trade;
+                const {signalSource, ...planSnapshot} = trade.planSnapshot;
+                return {...trade, planSnapshot};
+            }) : entries;
         }
 
         async function loadTrades() {
@@ -598,11 +610,12 @@
                     .eq('user_id', currentUserId)
                     .maybeSingle();
 
-                if (!error && data?.journal_trades && Array.isArray(data.journal_trades) && data.journal_trades.length) {
+                if (error) throw error;
+                if (Array.isArray(data?.journal_trades)) {
                     trades = data.journal_trades;
                 } else {
                     trades = [];
-                    const localTrades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
+                    const localTrades = readCachedJournalTrades();
                     if (localTrades.length > 0) {
                         trades = localTrades;
                         await saveTrades();
@@ -616,7 +629,7 @@
                 requestChartRender(); renderHeatmap();
             } catch (error) {
                 console.error('Error loading trades:', error);
-                trades = JSON.parse(localStorage.getItem('bluechip_trades') || '[]');
+                trades = readCachedJournalTrades();
                 backfillReturnPct();
                 renderTradesList();
                 updateStats();
@@ -1001,8 +1014,10 @@
                 ['Planned stop', deskPrice(snap.stopPrice)], ['Planned target', deskPrice(snap.targetPrice)],
                 ['Average recorded exit', deskPrice(trade.exitPrice)], ['Planned risk at filled size', deskPrice(risk)],
                 ['Final result / planned risk', ratio == null ? '—' : ((ratio > 0 ? '+' : '') + ratio.toFixed(2) + 'R')], ['Plan adherence', badge] ];
+            const sourceHref = signalHistoryHref(snap.signalSource?.id);
             return '<section class="desk-review" aria-label="Plan versus actual"><h3>Plan vs. actual</h3><dl>' + cells.map(([key, value]) => '<div><dt>' + deskText(key) + '</dt><dd>' + deskText(value) + '</dd></div>').join('') + '</dl>' +
-                (snap.thesis ? '<p><strong>Original thesis:</strong> ' + deskText(snap.thesis) + '</p>' : '') + '</section>';
+                (snap.thesis ? '<p><strong>Original thesis:</strong> ' + deskText(snap.thesis) + '</p>' : '') +
+                (sourceHref ? '<p><a href="' + sourceHref + '">View source signal</a></p>' : '') + '</section>';
         }
         function renderDeskPositions() {
             const list = document.getElementById('desk-positions-list');
@@ -2176,7 +2191,7 @@
                 await loadScript('/assets/js/signal-replay.js');
                 await loadScript('/assets/js/signal-play-chart.js?v=member-loading');
                 await loadScript('/assets/js/signal-detail.js?v=20261130-spark-current');
-                const app = await import('./signal-history-app.js?v=member-loading');
+                const app = await import('./signal-history-app.js?v=signal-source');
                 await app.initSignalHistory();
             }
         }
@@ -2222,6 +2237,11 @@
         }
         window.openDeskTradeFromSignal = async pending => {
             if (await ensurePrivateDesk()) return prefillFromPlanner(pending);
+        };
+        window.openDeskPlanFromHistory = async signal => {
+            if (!workspaceAccess?.journal || !await ensurePrivateDesk() || !startPlanFromHistory(signal)) return false;
+            window.switchTab('plan', document.querySelector('[data-journal-tab=plan]'));
+            return true;
         };
         window.openDeskResearchPlan = async (ticker, notes = '') => {
             if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker) || !await ensurePrivateDesk()) return;

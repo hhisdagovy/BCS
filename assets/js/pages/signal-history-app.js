@@ -1,3 +1,4 @@
+import { normalizeSignalId } from './trade-desk-signal-source.mjs';
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { ensureDemoData } from '/assets/js/load-demo-data.js';
         import {
@@ -43,6 +44,7 @@
 
         /* Active filter state */
         let _filterTicker    = 'ALL';
+        let _sourceSignalId = null;
         let _filterDirection = 'ALL';
         let _filterStatus    = 'ALL';
         let _filterFrom      = null;
@@ -647,6 +649,7 @@
                     const dir = _filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase();
                     filtered = filtered.filter(s => isContractType(s, dir));
                 }
+                if (_sourceSignalId) filtered = filtered.filter(s => normalizeSignalId(s.id) === _sourceSignalId);
                 if (_filterFrom) filtered = filtered.filter(s => new Date(s.timestamp) >= _filterFrom);
                 if (_filterTo)   filtered = filtered.filter(s => new Date(s.timestamp) <= _filterTo);
                 if (_filterStatus !== 'ALL') {
@@ -701,6 +704,7 @@
                     .select('*')
                     .order('timestamp', { ascending: false })
                     .limit(PAGE_SIZE);
+                if (_sourceSignalId) q = q.eq('id', _sourceSignalId);
 
                 if (_allowedTicker) q = q.eq('stock', _allowedTicker);
                 else if (_filterTicker !== 'ALL') q = q.eq('stock', _filterTicker);
@@ -1197,6 +1201,26 @@
                 detailActions.className = 'hist-detail-actions';
                 const logButton = tr.querySelector('.hist-log-btn');
                 const editButton = tr.querySelector('.hist-edit-btn');
+                if (normalizeSignalId(signal.id) && typeof window.openDeskPlanFromHistory === 'function') {
+                    const plan = document.createElement('button');
+                    plan.type = 'button';
+                    plan.className = 'hist-log-btn hist-start-plan';
+                    plan.textContent = 'Start plan';
+                    const status = document.createElement('span');
+                    status.setAttribute('role', 'status');
+                    plan.addEventListener('click', async () => {
+                        plan.disabled = true;
+                        status.textContent = '';
+                        try {
+                            if (!await window.openDeskPlanFromHistory(signal)) status.textContent = 'Could not open this signal as a plan.';
+                        } catch {
+                            status.textContent = 'Could not open the planner. Try again.';
+                        } finally {
+                            plan.disabled = false;
+                        }
+                    });
+                    detailActions.append(plan, status);
+                }
                 if (logButton) detailActions.appendChild(logButton.cloneNode(true));
                 if (editButton) detailActions.appendChild(editButton.cloneNode(true));
                 if (detailActions.children.length) expCell.appendChild(detailActions);
@@ -1831,7 +1855,11 @@
         }
 
         export async function initSignalHistory() {
-            const requested = (new URLSearchParams(location.search).get('historyTicker') || '').toUpperCase();
+            const params = new URLSearchParams(location.search);
+            _sourceSignalId = normalizeSignalId(params.get('historySignal'));
+            const linked = document.getElementById('hist-source-filter');
+            linked.hidden = !_sourceSignalId;
+            const requested = (params.get('historyTicker') || '').toUpperCase();
             if (Object.hasOwn(STOCK_STYLES, requested)) _filterTicker = requested;
             _supabase = await getSupabase();
             const { data: sess } = await _supabase.auth.getSession();

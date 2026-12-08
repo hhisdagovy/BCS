@@ -2164,3 +2164,13 @@ table.hist-table tbody tr.hist-expansion-row > td {
     #tab-history .hist-sk-type { display:none; }
     #tab-history .hist-sk-mobile { display:block; }
 }
+
+/* The plan action lives in the expanded signal detail on both layouts.
+   The existing Log and Edit row actions only need a copy on mobile. */
+@media (min-width:769px) {
+    #tab-history .hist-detail-actions:has(.hist-start-plan) {
+        display:flex; align-items:center; gap:8px; padding:8px 14px;
+        border-top:1px solid var(--history-line);
+    }
+    #tab-history .hist-detail-actions :is(.hist-log-btn:not(.hist-start-plan),.hist-edit-btn) { display:none; }
+}

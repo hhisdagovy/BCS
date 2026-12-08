@@ -1,9 +1,13 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
+import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-source.mjs';
+
 
         const escapePlanNote = (value) => { const span = document.createElement('span'); span.textContent = value; return span.innerHTML; };
         let plans = [];
         let editingPlanId = null;
+        let planSignalSource = null;
         let currentUserId = null;
+        let demoPlanner = false;
 
         const TICKER_COLORS = {
             SPY: 'spy', TSLA: 'tsla', META: 'meta',
@@ -62,6 +66,34 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
             // Scroll form into view
             var form = document.getElementById('plan-form') || document.querySelector('.plan-form-card');
             if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return true;
+        }
+
+        function setPlanSignalSource(snapshot) {
+            planSignalSource = snapshot;
+            const context = document.getElementById('desk-signal-context');
+            context.hidden = !snapshot;
+            context.textContent = snapshot
+                ? 'Linked to the original ' + snapshot.ticker + ' ' + snapshot.optionType + ' signal. Enter your own planned premiums below.'
+                : '';
+        }
+
+        export function startPlanFromHistory(signal) {
+            const snapshot = captureSignalSource(signal);
+            if (!snapshot) return false;
+            resetPlanForm();
+            const picker = document.getElementById('planTicker');
+            if (![...picker.options].some(option => option.value === snapshot.ticker)) {
+                picker.add(new Option(snapshot.ticker, snapshot.ticker));
+            }
+            picker.value = snapshot.ticker;
+            document.getElementById('planTradeType').value = 'Option';
+            document.getElementById('planOptionType').value = snapshot.optionType;
+            document.getElementById('planStrike').value = snapshot.strike ?? '';
+            document.getElementById('planExpiry').value = snapshot.expiration || '';
+            setPlanSignalSource(snapshot);
+            togglePlanTradeType();
+            openPlanModal();
             return true;
         }
 
@@ -183,6 +215,7 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                 positionSize:    positionSize,
                 potentialProfit: potProfit,
                 notes:           document.getElementById('planNotes').value,
+                ...(planSignalSource ? { signalSource: planSignalSource } : {}),
                 createdAt:       editingPlanId
                                     ? (plans.find(p => p.id === editingPlanId)?.createdAt || new Date().toISOString())
                                     : new Date().toISOString()
@@ -204,9 +237,19 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
         });
 
         /* ---- Supabase Persistence ---- */
+        const planCacheKey = () => 'bcs_trade_plans:' + currentUserId;
+        function readCachedPlans() {
+            const raw = localStorage.getItem(planCacheKey());
+            const entries = JSON.parse(raw ?? localStorage.getItem('bcs_trade_plans') ?? '[]');
+            if (!Array.isArray(entries)) return [];
+            // Preserve legacy offline plans, but never import a linked
+            // signal snapshot from an unscoped cache into this member.
+            return raw == null ? entries.map(({signalSource, ...plan}) => plan) : entries;
+        }
         async function savePlans() {
-            localStorage.setItem('bcs_trade_plans', JSON.stringify(plans));
-            if (!currentUserId) return;
+            if (!currentUserId || demoPlanner) return;
+            try { localStorage.setItem(planCacheKey(), JSON.stringify(plans)); } catch {}
+
             try {
                 const supabase = await getSupabase();
                 const { error } = await supabase.from('bcs_member_app_state').upsert(
@@ -234,15 +277,16 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                     .eq('user_id', currentUserId)
                     .maybeSingle();
 
-                if (!error && data?.trade_plans && Array.isArray(data.trade_plans) && data.trade_plans.length) {
+                if (error) throw error;
+                if (Array.isArray(data?.trade_plans)) {
                     plans = data.trade_plans;
                 } else {
-                    plans = JSON.parse(localStorage.getItem('bcs_trade_plans') || '[]');
+                    plans = readCachedPlans();
                     if (plans.length > 0) await savePlans();
                 }
             } catch (err) {
                 console.error('Error loading plans:', err);
-                plans = JSON.parse(localStorage.getItem('bcs_trade_plans') || '[]');
+                plans = readCachedPlans();
             }
             renderAllPlans();
             updateStats();
@@ -251,6 +295,7 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
         /* ---- Form Helpers ---- */
         function resetPlanForm() {
             document.getElementById('planForm').reset();
+            setPlanSignalSource(null);
             document.getElementById('planRiskPct').value  = '1';
             document.getElementById('planTradeType').value = 'Stock';
             togglePlanTradeType();
@@ -267,7 +312,13 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
 
             document.getElementById('planTradeType').value   = plan.tradeType || 'Stock';
             togglePlanTradeType();
-            document.getElementById('planTicker').value      = plan.ticker;
+            const ticker = document.getElementById('planTicker');
+            if (typeof plan.ticker === 'string' && /^[A-Z][A-Z0-9.-]{0,9}$/.test(plan.ticker) &&
+                ![...ticker.options].some(option => option.value === plan.ticker)) {
+                ticker.add(new Option(plan.ticker, plan.ticker));
+            }
+            ticker.value = plan.ticker;
+            setPlanSignalSource(signalHistoryHref(plan.signalSource?.id) ? plan.signalSource : null);
             document.getElementById('planDirection').value   = plan.direction;
             document.getElementById('planStatus').value      = plan.status;
             document.getElementById('planOutcome').value     = plan.outcome || '';
@@ -317,7 +368,8 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                     optionType: plan.optionType || null, strikePrice: plan.strikePrice ?? null,
                     expirationDate: plan.expiryDate || null,
                     entryPrice: plan.entryPrice, targetPrice: plan.targetPrice, stopPrice: plan.stopPrice,
-                    thesis: plan.notes || ''
+                    thesis: plan.notes || '',
+                    ...(signalHistoryHref(plan.signalSource?.id) ? { signalSource: plan.signalSource } : {})
                 },
                 ticker:     plan.ticker,
                 tradeType:  plan.tradeType  || 'Stock',
@@ -408,6 +460,18 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                 ].filter(Boolean).join('');
 
                 const notesHTML  = plan.notes ? `<div class="plan-detail-notes"><strong>Notes:</strong> ${escapePlanNote(plan.notes)}</div>` : '';
+                const sourceHref = signalHistoryHref(plan.signalSource?.id);
+                const source = sourceHref ? plan.signalSource : null;
+                const snapshotParts = source ? [
+                    [source.ticker, source.optionType, source.strike == null ? null : '$' + source.strike, source.expiration].filter(Boolean).join(' · '),
+                    Number.isFinite(source.underlyingEntry) ? 'Underlying entry $' + source.underlyingEntry.toFixed(2) : null,
+                    Array.isArray(source.underlyingTargets) ? source.underlyingTargets.map((target, i) => Number.isFinite(target) ? 'TP' + (i + 1) + ' $' + target.toFixed(2) : null).filter(Boolean).join(' / ') : null,
+                    Number.isFinite(source.underlyingStop) ? 'Underlying stop $' + source.underlyingStop.toFixed(2) : null
+                ].filter(Boolean) : [];
+                const sourceSummary = source
+                    ? '<p class="desk-signal-context"><strong>Original signal:</strong> ' + escapePlanNote(snapshotParts.join(' · ')) + '</p>' : '';
+                const sourceLink = sourceHref
+                    ? `<a class="btn btn-secondary btn-sm" href="${sourceHref}">View source signal</a>` : '';
                 const linkedTrade = window.tradeDeskFindLinkedTrade?.(plan.id);
                 const pushBtnHTML = (showPushBtn || linkedTrade)
                     ? `<button class="btn btn-journal btn-sm" onclick="pushToJournal('${plan.id}')"><i class="fas fa-arrow-right" aria-hidden="true"></i> ${linkedTrade ? 'View Trade' : 'Log Trade'}</button>`
@@ -436,6 +500,7 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                     <div class="plan-row-detail">
                         <div class="plan-detail-grid">${detailItems}</div>
                         ${notesHTML}
+                        ${sourceSummary}
                         <div class="plan-detail-actions">
                             <button class="btn btn-secondary btn-sm" onclick="editPlan('${plan.id}')">
                                 <i class="fas fa-edit" aria-hidden="true"></i> Edit
@@ -444,6 +509,7 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
                                 <i class="fas fa-trash" aria-hidden="true"></i> Delete
                             </button>
                             ${pushBtnHTML}
+                            ${sourceLink}
                         </div>
                     </div>
                 </div>`;
@@ -486,7 +552,8 @@ import { getSupabase } from '/src/lib/supabase-browser.js';
         // The combined page runs the existing Bundle/session check once.
         export async function initDeskPlanner(user) {
             currentUserId = user.id;
-            if (user.user_metadata?.is_demo === true) {
+            demoPlanner = user.user_metadata?.is_demo === true;
+            if (demoPlanner) {
                 plans = window.BCS_DEMO.PLANS.slice();
                 renderAllPlans();
                 updateStats();

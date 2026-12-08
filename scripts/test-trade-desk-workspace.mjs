@@ -10,7 +10,7 @@ test('Single members retain research tabs but no journal or history routes',()=>
   const access=deskViewAccess(false);
   assert.deepEqual(access.views,['activity','sectors']);
   assert.equal(initialDeskView('',access),'activity');
-  for(const tab of ['history','overview','plan','trades','analytics']) assert.equal(initialDeskView(tab,access),null);
+  for(const tab of ['history','overview','plan','trades','analytics','connections']) assert.equal(initialDeskView(tab,access),null);
   assert.equal(initialDeskView('sectors',access),'sectors');
 });
 test('Bundle order follows the workspace and no legacy tool route renders a duplicate page',()=>{

@@ -25,14 +25,14 @@
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"></noscript>
     <link rel="stylesheet" href="/assets/css/pages/trading-journal.css">
     <link rel="stylesheet" href="/assets/css/pages/trading-journal-ledger.css">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk.css">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk.css?v=connections">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-mobile.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-workspace-header.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-calendar.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=member-loading">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=signal-source">
 </head>
 <body class="jn-ledger">
     <div id="desk-auth-shell"><span class="bcs-load-status" role="status">Checking membership…</span></div>
@@ -61,6 +61,7 @@
                 <button type="button" class="tab-btn" data-journal-tab="plan" aria-controls="desk-planner" aria-pressed="false" onclick="switchTab('plan',this)">Plan</button>
                 <button class="tab-btn" data-journal-tab="trades" aria-controls="tab-trades" aria-pressed="false" onclick="switchTab('trades', this)">Trades</button>
                 <button class="tab-btn" data-journal-tab="analytics" aria-controls="tab-analytics" aria-pressed="false" onclick="switchTab('analytics', this)">Analytics</button>
+                <button type="button" class="tab-btn" data-journal-tab="connections" aria-controls="tab-connections" aria-pressed="false" aria-label="Connections" onclick="switchTab('connections', this)"><span class="desk-connections-wide">Connections</span><span class="desk-connections-narrow" aria-hidden="true">Connect</span></button>
             </div>
         </div>
 
@@ -149,6 +150,7 @@
                 <button class="close-modal" type="button" aria-label="Close plan form" onclick="closePlanModal()"><i class="fas fa-times"></i></button>
             </div>
             <form id="planForm">
+                <p id="desk-signal-context" class="desk-signal-context" role="status" hidden></p>
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="planTradeType">Trade Type</label>
@@ -198,7 +200,7 @@
                     </div>
                     <div class="form-group option-only" style="display:none;">
                         <label for="planStrike">Strike Price ($)</label>
-                        <input type="number" id="planStrike" step="0.50" min="0" placeholder="e.g. 200">
+                        <input type="number" id="planStrike" step="any" min="0" placeholder="e.g. 200">
                     </div>
                     <div class="form-group option-only" style="display:none;">
                         <label for="planExpiry">Expiry Date</label>
@@ -904,6 +906,7 @@
                 </div>
             </div>
 
+            <p class="desk-source-filter" id="hist-source-filter" hidden>Showing the linked signal. <a href="/trade-desk.html#history">Show all signals</a></p>
             <div class="hist-table-scroll">
                 <table class="hist-table" id="hist-table" aria-busy="true">
                     <thead>
@@ -1235,6 +1238,22 @@
         <div class="bcs-legal-note">
             Trade Desk is an educational planning and recordkeeping tool. It is not a brokerage statement, tax record, audited performance report, or investment advice. Verify records against your broker and review the <a href="/disclaimer">Risk Disclaimer</a> and <a href="/privacy">Privacy Policy</a>.
         </div>
+        <section id="tab-connections" class="tab-panel desk-connections" aria-labelledby="desk-connections-title">
+            <header>
+                <h2 id="desk-connections-title">Connections</h2>
+                <p>Manage how agents and brokers connect to your Trade Desk.</p>
+            </header>
+            <dl class="desk-connection-list">
+                <div>
+                    <dt>BCS agent access</dt>
+                    <dd><strong>Not available yet</strong><span>Read-only signal access is being tested. No agent has access through Trade Desk.</span></dd>
+                </div>
+                <div>
+                    <dt>Broker account</dt>
+                    <dd><strong>Not connected</strong><span>Trade Desk cannot access or place orders with your broker.</span></dd>
+                </div>
+            </dl>
+        </section>
     </main>
 
     <!-- Add / Edit Trade Modal -->
@@ -1424,6 +1443,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=member-loading"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=connections"></script>
 </body>
 </html>

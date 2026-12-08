@@ -1,4 +1,4 @@
-const bundleViews = ['overview','activity','sectors','history','plan','trades','analytics'];
+const bundleViews = ['overview','activity','sectors','history','plan','trades','analytics','connections'];
 const researchViews = ['activity','sectors'];
 
 export function deskViewAccess(journal) {
