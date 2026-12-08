@@ -9,8 +9,7 @@
   ],
   "publicLinks": [
     { "label": "TRACK RECORD", "href": "track-record" },
-    { "label": "BRIEFINGS", "href": "briefings" },
-    { "label": "ROADMAP", "href": "roadmap" }
+    { "label": "BRIEFINGS", "href": "briefings" }
   ],
   "aboutLinks": [
     { "label": "Due Diligence", "href": "about/due-diligence" },

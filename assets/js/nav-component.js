@@ -118,8 +118,7 @@ function getNavManifest() {
         ],
         publicLinks: [
             { label: 'TRACK RECORD', href: 'track-record' },
-            { label: 'BRIEFINGS', href: 'briefings' },
-            { label: 'ROADMAP', href: 'roadmap' }
+            { label: 'BRIEFINGS', href: 'briefings' }
         ],
         aboutLinks: [
             { label: 'Due Diligence', href: 'about/due-diligence' },
@@ -222,7 +221,6 @@ function internalNav(base, opts) {
             '<ul class="nav-links">' +
                 memberLinks +
                 '<li><a href="' + base + 'trade-desk.html">TRADE DESK</a></li>' +
-                '<li><a href="' + base + 'roadmap">ROADMAP</a></li>' +
             '</ul>' +
             buildMemberMenu(base, opts) +
         '</div>'

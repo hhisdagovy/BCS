@@ -34,10 +34,6 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "BRIEFINGS",
             "href": "briefings"
-        },
-        {
-            "label": "ROADMAP",
-            "href": "roadmap"
         }
     ],
     "aboutLinks": [

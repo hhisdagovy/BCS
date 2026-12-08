@@ -162,9 +162,9 @@ test('mirrorPathFor maps sources to their index mirrors', () => {
   );
 });
 
-test('derived mirror list is exactly the 40 verified pages', async () => {
+test('derived mirror list is exactly the 39 verified pages', async () => {
   const sources = await listMirrorSources();
-  assert.equal(sources.length, 40);
+  assert.equal(sources.length, 39);
   const expected = [
     'about.html',
     'about/due-diligence.html',
@@ -203,7 +203,6 @@ test('derived mirror list is exactly the 40 verified pages', async () => {
     'pricing.html',
     'privacy.html',
     'refund.html',
-    'roadmap.html',
     'terms.html',
     'track-record.html',
   ];
