@@ -1,6 +1,8 @@
 {
   "date": "2026-12-08",
   "thesis": "The S&P closes Tuesday green, holding most of the futures gain, as the chip bounce carries the index while Tesla keeps falling.",
+  "thesis_grade": "Split. The S&P closed green, but chips fell a third straight day and software did the carrying.",
+  "thesis_verdict": "Split",
   "predictions": [
     {
       "symbol": "SPY",
