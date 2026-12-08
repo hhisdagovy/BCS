@@ -1489,10 +1489,26 @@
             return emptyState;
         }
 
+        // The equity tooltip is a fixed-position div appended to body. Chart.js only
+        // hides it through the external tooltip callback, which never fires once the
+        // chart is destroyed or the user scrolls away on touch, so a shown tooltip
+        // would stay glued to the viewport over unrelated content. Hide it whenever
+        // the chart re-renders, and on scroll.
+        let _equityTipScrollBound = false;
+        function hideEquityTooltip() {
+            const tip = document.getElementById('equity-tooltip');
+            if (tip) tip.style.opacity = '0';
+        }
+
         // Equity Curve. Always guard the lib in case this is called outside renderCharts
         // (period buttons, the 1D date picker). ensureChartLibs() is a cached promise.
         async function renderEquityCurve() {
             await ensureChartLibs();
+            hideEquityTooltip();
+            if (!_equityTipScrollBound) {
+                _equityTipScrollBound = true;
+                window.addEventListener('scroll', hideEquityTooltip, { passive: true });
+            }
             const canvasEl = document.getElementById('equityCurveChart');
             const emptyState = document.getElementById('equityCurveEmpty');
             if (charts.equityCurve) charts.equityCurve.destroy();
