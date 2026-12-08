@@ -25,7 +25,7 @@
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"></noscript>
     <link rel="stylesheet" href="/assets/css/pages/trading-journal.css">
     <link rel="stylesheet" href="/assets/css/pages/trading-journal-ledger.css">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk.css?v=connections">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk.css?v=mcp-pilot">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-mobile.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-workspace-header.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-calendar.css?v=workspace-1">
@@ -269,7 +269,7 @@
                     </div>
                 </div>
 
-                <div class="bcs-legal-note">
+        <div class="bcs-legal-note">
                     The planner is an educational convenience tool, not financial, tax, brokerage, or accounting advice. You are responsible for verifying all order details and preserving your own records. Review the <a href="disclaimer">Risk Disclaimer</a> and <a href="privacy">Privacy Policy</a>.
                 </div>
 
@@ -1235,9 +1235,6 @@
             </div>
         </div>
 
-        <div class="bcs-legal-note">
-            Trade Desk is an educational planning and recordkeeping tool. It is not a brokerage statement, tax record, audited performance report, or investment advice. Verify records against your broker and review the <a href="/disclaimer">Risk Disclaimer</a> and <a href="/privacy">Privacy Policy</a>.
-        </div>
         <section id="tab-connections" class="tab-panel desk-connections" aria-labelledby="desk-connections-title">
             <header>
                 <h2 id="desk-connections-title">Connections</h2>
@@ -1246,7 +1243,23 @@
             <dl class="desk-connection-list">
                 <div>
                     <dt>BCS agent access</dt>
-                    <dd><strong>Not available yet</strong><span>Read-only signal access is being tested. No agent has access through Trade Desk.</span></dd>
+                    <dd>
+                        <strong id="desk-agent-status">Not available yet</strong>
+                        <span id="desk-agent-description">Read-only access is limited to pilot members.</span>
+                        <div class="desk-agent-actions">
+                            <button type="button" id="desk-agent-create" class="btn btn-secondary btn-sm" hidden>Create read-only key</button>
+                            <button type="button" id="desk-agent-disconnect" class="btn btn-secondary btn-sm" hidden>Disconnect</button>
+                        </div>
+                        <span id="desk-agent-feedback" role="status"></span>
+                        <div id="desk-agent-setup" hidden>
+                            <p>Copy the key now. It won’t be shown again.</p>
+                            <p>Server URL: <code id="desk-agent-endpoint"></code></p>
+                            <label for="desk-agent-key">Agent key</label>
+                            <input type="password" id="desk-agent-key" readonly autocomplete="off">
+                            <button type="button" id="desk-agent-copy" class="btn btn-secondary btn-sm">Copy key</button>
+                            <p>In your MCP client, set the Authorization header to <code>Bearer &lt;key&gt;</code>.</p>
+                        </div>
+                    </dd>
                 </div>
                 <div>
                     <dt>Broker account</dt>
@@ -1254,6 +1267,9 @@
                 </div>
             </dl>
         </section>
+        <div class="bcs-legal-note">
+            Trade Desk is an educational planning and recordkeeping tool. It is not a brokerage statement, tax record, audited performance report, or investment advice. Verify records against your broker and review the <a href="/disclaimer">Risk Disclaimer</a> and <a href="/privacy">Privacy Policy</a>.
+        </div>
     </main>
 
     <!-- Add / Edit Trade Modal -->
@@ -1443,6 +1459,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=connections"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=mcp-pilot"></script>
 </body>
 </html>

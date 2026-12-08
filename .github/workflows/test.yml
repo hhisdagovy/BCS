@@ -121,7 +121,7 @@ jobs:
           deno-version: v2.x
 
       - name: Run shared edge function unit tests
-        run: deno test --allow-env supabase/functions/_shared/
+        run: deno test --node-modules-dir=none --allow-env supabase/functions/_shared/
 
   edge-webhook-integration:
     needs: changes

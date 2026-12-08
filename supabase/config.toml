@@ -446,3 +446,7 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+# BCS management JWTs and scoped MCP keys are verified inside the function.
+[functions.trade-desk-mcp]
+verify_jwt = false
