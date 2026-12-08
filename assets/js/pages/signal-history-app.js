@@ -1204,7 +1204,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 if (normalizeSignalId(signal.id) && typeof window.openDeskPlanFromHistory === 'function') {
                     const plan = document.createElement('button');
                     plan.type = 'button';
-                    plan.className = 'hist-log-btn';
+                    plan.className = 'hist-log-btn hist-start-plan';
                     plan.textContent = 'Start plan';
                     const status = document.createElement('span');
                     status.setAttribute('role', 'status');
