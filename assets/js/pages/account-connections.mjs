@@ -5,6 +5,7 @@ let running = false;
 let active = false;
 let ready = false;
 let revision = 0;
+let lastData;
 
 async function invoke(action) {
     const supabase = await getSupabase();
@@ -16,11 +17,13 @@ async function invoke(action) {
 function forgetKey() {
     const key = byId('desk-agent-key');
     key.value = '';
+    key.type = 'password';
     byId('desk-agent-setup').hidden = true;
     byId('desk-agent-copy').textContent = 'Copy key';
 }
 
 function render(data) {
+    lastData = data;
     const status = byId('desk-agent-status');
     const description = byId('desk-agent-description');
     const available = data?.available === true;
@@ -31,6 +34,8 @@ function render(data) {
         : 'Create a key for an MCP client that supports custom authorization headers. Read-only signals; no journal or broker access.';
     byId('desk-agent-create').hidden = !available || connected;
     byId('desk-agent-disconnect').hidden = !connected;
+    byId('desk-agent-alerts').hidden = !data?.alertsAvailable && !data?.alertsEnabled;
+    byId('desk-agent-alert-toggle').checked = data?.alertsEnabled === true;
 }
 
 async function task(action) {
@@ -38,9 +43,10 @@ async function task(action) {
     const request = revision;
     running = true;
     const status = byId('desk-agent-feedback');
+    byId('desk-agent-alert-toggle').disabled = true;
     byId('desk-agent-create').disabled = true;
     byId('desk-agent-disconnect').disabled = true;
-    status.textContent = action === 'status' ? 'Checking access…' : action === 'create' ? 'Creating a key…' : 'Disconnecting…';
+    status.textContent = action === 'status' ? 'Checking access…' : action === 'create' ? 'Creating a key…' : action === 'disconnect' ? 'Disconnecting…' : 'Saving alert preference…';
     try {
         const data = await invoke(action);
         if (!active || request !== revision) return;
@@ -58,12 +64,14 @@ async function task(action) {
                 byId('desk-agent-setup').hidden = false;
             }
         }
-        status.textContent = action === 'disconnect' ? 'Agent disconnected.' : '';
+        status.textContent = action === 'disconnect' ? 'Agent disconnected.' : action === 'alerts-on' ? 'New signal alerts on.' : action === 'alerts-off' ? 'New signal alerts off.' : '';
     } catch {
         if (!active || request !== revision) return;
+        if (lastData) render(lastData);
         status.textContent = action === 'status' ? '' : 'Could not complete the request. Try again.';
     } finally {
         running = false;
+        byId('desk-agent-alert-toggle').disabled = false;
         byId('desk-agent-create').disabled = false;
         byId('desk-agent-disconnect').disabled = false;
         if (active && request !== revision) void task('status');
@@ -76,6 +84,7 @@ export function showDeskConnections() {
         ready = true;
         byId('desk-agent-create').addEventListener('click', () => task('create'));
         byId('desk-agent-disconnect').addEventListener('click', () => task('disconnect'));
+        byId('desk-agent-alert-toggle').addEventListener('change', event => task(event.target.checked ? 'alerts-on' : 'alerts-off'));
         byId('desk-agent-copy').addEventListener('click', async () => {
             const key = byId('desk-agent-key');
             if (!key.value) return;

@@ -10,7 +10,7 @@ const hex = (data: Uint8Array) => [...data].map((n) => n.toString(16).padStart(2
 export async function hashKey(key: string) {
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key))));
 }
-type Grant = { user_id: string; token_hash: string; scope: string; expires_at: string; revoked_at: string | null };
+export type Grant = { user_id: string; token_hash: string; scope: string; expires_at: string; revoked_at: string | null; alerts_opted_in_at?: string | null };
 type Signal = Record<string, unknown>;
 export interface Store {
   memberId(jwt: string): Promise<string | null>;
@@ -19,6 +19,7 @@ export interface Store {
   grantByUser(userId: string): Promise<Grant | null>;
   save(grant: Grant): Promise<void>;
   revoke(userId: string, at: string): Promise<void>;
+  setAlerts?(grant: Grant, enabledAt: string | null): Promise<void>;
   read(tickers: string[], options: { id?: string; limit: number }): Promise<Signal[]>;
 }
 
@@ -26,7 +27,7 @@ const jsonHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options": "no
 function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
   return Response.json(data, { status, headers: { ...jsonHeaders, ...headers } });
 }
-function active(grant: Grant | null, now: number) {
+export function active(grant: Grant | null, now: number) {
   return !!grant && grant.scope === scope && !grant.revoked_at && Date.parse(grant.expires_at) > now;
 }
 
@@ -54,7 +55,7 @@ function reply(data: Record<string, unknown>) {
 
 export function createTradeDeskMcp(options: {
   store: Store; enabled: boolean; pilots: ReadonlySet<string>; origins: ReadonlySet<string>;
-  now?: () => number;
+  now?: () => number; alertUserId?: string;
 }) {
   const { store, enabled, pilots, origins } = options;
   const now = options.now ?? Date.now;
@@ -86,17 +87,25 @@ export function createTradeDeskMcp(options: {
           await store.revoke(userId, new Date(now()).toISOString());
           return respond({ connected: false });
         }
-        if (!["status", "create"].includes(action)) return respond({ error: "Unknown action." }, 400);
+        if (!["status", "create", "alerts-on", "alerts-off"].includes(action)) return respond({ error: "Unknown action." }, 400);
         const available = enabled && pilots.has(userId) && (await store.tickers(userId)).length > 0;
-        if (action === "status") {
+        if (action !== "create") {
           const grant = await store.grantByUser(userId);
-          return respond({ available, connected: active(grant, now()), expiresAt: grant?.expires_at ?? null });
+          const connected = active(grant, now());
+          const alertsAvailable = available && connected && options.alertUserId === userId && !!store.setAlerts;
+          if (action === "alerts-on" && !alertsAvailable) return respond({ error: "Alerts are not available." }, 403);
+          if (action !== "status" && grant && store.setAlerts) {
+            await store.setAlerts(grant, action === "alerts-on" ? (grant.alerts_opted_in_at ?? new Date(now()).toISOString()) : null);
+          }
+          return respond({ available, connected, expiresAt: grant?.expires_at ?? null,
+            alertsAvailable, alertsEnabled: action === "alerts-on" || (action === "status" && !!grant?.alerts_opted_in_at) });
         }
         if (!available) return respond({ available: false }, 403);
         const key = "bcs_mcp_" + hex(crypto.getRandomValues(new Uint8Array(32)));
         const expiresAt = new Date(now() + 7 * 86400000).toISOString();
         await store.save({ user_id: userId, scope, expires_at: expiresAt, token_hash: await hashKey(key), revoked_at: null });
-        return respond({ available: true, connected: true, expiresAt, key }, 201);
+        return respond({ available: true, connected: true, expiresAt, key,
+          alertsAvailable: options.alertUserId === userId && !!store.setAlerts, alertsEnabled: false }, 201);
       }
 
       if (!enabled || !KEY.test(token)) return badKey();
