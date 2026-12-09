@@ -125,7 +125,7 @@ test('history stats panel has a Realized P&L KPI with a coverage label', () => {
 
 test('history scripts carry a fresh bust', () => {
     assert.ok(DESK_APP.includes('signal-detail.js?v=20261130-spark-current'), 'signal-detail bust in history');
-    assert.ok(DESK_APP.includes('signal-history-app.js?v=signal-source') && HISTORY_HTML.includes('trade-desk-journal.js?v=mcp-pilot'), 'history app bust');
+    assert.ok(DESK_APP.includes('signal-history-app.js?v=per-symbol-return') && HISTORY_HTML.includes('trade-desk-journal.js?v=agent-alerts'), 'history app bust');
 });
 
 /* ── Realized block layout: each label above its own number ── */

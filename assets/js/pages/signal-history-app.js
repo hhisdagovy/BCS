@@ -128,8 +128,38 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 || reason === 'tp1 hit';
         }
 
-        function isWinner(row) {
-            return hasTp1Hit(row);
+        /* Real P&L per row set. Only rows that carry a real dollar
+         * figure count (closed Nov 30, 2026 onward, both premium legs
+         * real). Paid is the entry premium per contract: the real
+         * entry premium per share x 100 shares. Return is P&L over
+         * paid. A row without both legs contributes nothing. */
+        function realPnlRows(rows) {
+            return rows.filter(r =>
+                r.realized_pnl != null && !isNaN(Number(r.realized_pnl)) &&
+                r.entry_premium_real != null && !isNaN(Number(r.entry_premium_real)) &&
+                Number(r.entry_premium_real) > 0);
+        }
+
+        function sumRealPnl(rows) {
+            const pr = realPnlRows(rows);
+            return pr.length > 0
+                ? Math.round(pr.reduce((sum, r) => sum + Number(r.realized_pnl), 0) * 100) / 100
+                : null;
+        }
+
+        function sumRealPaid(rows) {
+            const pr = realPnlRows(rows);
+            return pr.length > 0
+                ? Math.round(pr.reduce((sum, r) => sum + Number(r.entry_premium_real) * 100, 0) * 100) / 100
+                : null;
+        }
+
+        function returnPctFor(rows) {
+            const pnl = sumRealPnl(rows);
+            const paid = sumRealPaid(rows);
+            return (pnl != null && paid != null && paid > 0)
+                ? Math.round((pnl / paid) * 1000) / 10
+                : null;
         }
 
         function mapDbRow(row) {
@@ -308,9 +338,12 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const tp2Hit = resolved.filter(hasTp2Hit).length;
             const tp3Hit = resolved.filter(r => getExitReason(r) === 'tp3 final target').length;
 
-            /* Win = crossed TP1. Denominator = terminal-exit closed set. */
-            const withTerminalExit = resolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
-            const wins = withTerminalExit.filter(isWinner).length;
+            /* Real P&L and return for this row set. Win/loss % is not
+             * shown: return % is what matters. */
+            const pnlRows = realPnlRows(rows);
+            const pnlTotal = sumRealPnl(rows);
+            const paidTotal = sumRealPaid(rows);
+            const returnPct = returnPctFor(rows);
 
             /* Avg % move from entry price to TP1 price */
             const tp1Moves = resolved
@@ -331,14 +364,17 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 tp1Rate:      resolvedCount > 0 ? Math.round((tp1Hit / resolvedCount) * 100) : null,
                 tp2Rate:      resolvedCount > 0 ? Math.round((tp2Hit / resolvedCount) * 100) : null,
                 tp3Rate:      resolvedCount > 0 ? Math.round((tp3Hit / resolvedCount) * 100) : null,
-                winRate:      withTerminalExit.length > 0 ? Math.round((wins / withTerminalExit.length) * 100) : null,
+                pnl:          pnlTotal,
+                paid:         paidTotal,
+                returnPct,
+                pnlTradeCount: pnlRows.length,
                 avgMoveToTp1: tp1Moves.length > 0
                     ? Math.round((tp1Moves.reduce((a, b) => a + b, 0) / tp1Moves.length) * 10) / 10
                     : null,
             };
         }
 
-        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallWinRate, totalRealizedPnl, pnlTradeCount }) {
+        function renderStatsPanel({ cards, totalResolved, totalSignals, overallTp1Rate, overallReturnPct, totalRealizedPnl, pnlTradeCount }) {
             const body = document.getElementById('hist-stats-body');
             if (!body) return;
 
@@ -351,12 +387,20 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 : null;
 
             const kpiTotal = document.getElementById('hsh-total-signals');
-            const kpiWin   = document.getElementById('hsh-win-rate');
+            const kpiRet   = document.getElementById('hsh-return');
             const kpiMove  = document.getElementById('hsh-avg-move');
             const kpiPnl   = document.getElementById('hsh-realized-pnl');
 
             if (kpiTotal) countUp(kpiTotal, totalSignals, '', '', 800);
-            if (kpiWin)   countUp(kpiWin, overallWinRate || 0, '', '%', 700);
+            if (kpiRet) {
+                kpiRet.textContent = overallReturnPct != null
+                    ? (overallReturnPct >= 0 ? '+' : '−') + Math.abs(overallReturnPct).toFixed(1) + '%'
+                    : '—';
+                kpiRet.style.color = overallReturnPct == null ? '' : (overallReturnPct >= 0 ? '#22c55e' : '#ef4444');
+                kpiRet.title = overallReturnPct != null
+                    ? 'Realized P&L over entry premiums paid on ' + (pnlTradeCount || 0) + ' closed trades with recorded premiums (Nov 30, 2026 onward).'
+                    : 'No closed trades with recorded real premiums yet (Nov 30, 2026 onward).';
+            }
             if (kpiMove)  kpiMove.textContent = overallAvgMove != null ? '+' + overallAvgMove + '%' : '—';
             if (kpiPnl) {
                 kpiPnl.textContent = totalRealizedPnl != null
@@ -376,19 +420,29 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const cardsHtml = cards.map(({ ticker, callStats, putStats, combinedStats }) => {
                 const style   = STOCK_STYLES[ticker] || STOCK_STYLES.SPY;
                 const noData  = combinedStats.resolvedCount === 0;
-                const winDisp = combinedStats.winRate != null ? combinedStats.winRate + '%' : '—';
+                const ret     = combinedStats.returnPct;
+                const retDisp = ret != null ? (ret >= 0 ? '+' : '−') + Math.abs(ret).toFixed(1) + '%' : '—';
+                const retCls  = ret == null ? ' muted' : (ret >= 0 ? ' pos' : ' neg');
+                const pnl     = combinedStats.pnl;
+                const pnlDisp = pnl != null ? (pnl >= 0 ? '+' : '−') + '$' + Math.abs(pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+                const pnlCls  = pnl == null ? ' muted' : (pnl >= 0 ? ' pos' : ' neg');
 
                 const count = combinedStats.total;
                 return `<button type="button" class="hsp-ticker-card" data-popup-ticker="${ticker}"
-                    aria-haspopup="dialog" aria-label="${ticker}: ${count} signals, ${winDisp === '—' ? 'no resolved win rate' : winDisp + ' win rate'}. View performance breakdown.">
+                    aria-haspopup="dialog" aria-label="${ticker}: ${count} signals, ${retDisp === '—' ? 'no recorded return yet' : 'return ' + retDisp + ', P&L ' + pnlDisp}. View performance breakdown.">
                     <span class="hsp-ticker-badge" style="background:${style.bg};color:${style.color};">${ticker}</span>
-                    <span class="desk-hist-ticker-count">${count} <span class="desk-hist-count-noun">${count === 1 ? 'signal' : 'signals'}</span></span>
-                    <strong class="desk-hist-ticker-rate${noData ? ' muted' : ''}">${winDisp}</strong>
+                    <span class="desk-hist-ticker-meta">
+                        <span class="desk-hist-ticker-count">${count} <span class="desk-hist-count-noun">${count === 1 ? 'signal' : 'signals'}</span></span>
+                    </span>
+                    <span class="desk-hist-ticker-right">
+                        <strong class="desk-hist-ticker-rate${noData ? ' muted' : retCls}">${retDisp}</strong>
+                        <span class="desk-hist-ticker-pnl${pnlCls}">${pnlDisp}</span>
+                    </span>
                     <span class="desk-hist-ticker-arrow" aria-hidden="true">›</span>
                 </button>`;
             }).join('');
 
-            body.innerHTML = `<div class="desk-history-stat-label">Win rate by ticker</div><div class="hsp-cards-row">${cardsHtml}</div>`;
+            body.innerHTML = `<div class="desk-history-stat-label">Return by ticker</div><div class="hsp-cards-row">${cardsHtml}</div>`;
 
             /* Stagger ticker cards into view */
             if (window.bcsAnimate) window.bcsAnimate.stagger(body.querySelector('.hsp-cards-row'), { step: 45, dur: 340, dy: 12 });
@@ -418,12 +472,18 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
 
             if (summaryEl) {
                 const rc = combinedStats.resolvedCount;
+                const ret = combinedStats.returnPct;
+                const retDisp = ret != null ? (ret >= 0 ? '+' : '−') + Math.abs(ret).toFixed(1) + '%' : '—';
+                const pnlDisp = combinedStats.pnl != null ? (combinedStats.pnl >= 0 ? '+' : '−') + '$' + Math.abs(combinedStats.pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
                 summaryEl.innerHTML = rc > 0
-                    ? `<strong>${combinedStats.total}</strong> signals &nbsp;&middot;&nbsp; <strong>${rc}</strong> resolved &nbsp;&middot;&nbsp; <strong>${combinedStats.tp1Rate ?? '—'}%</strong> TP1 &nbsp;&middot;&nbsp; <strong>${combinedStats.winRate ?? '—'}%</strong> win rate`
+                    ? `<strong>${combinedStats.total}</strong> signals &nbsp;&middot;&nbsp; <strong>${rc}</strong> resolved &nbsp;&middot;&nbsp; <strong>${combinedStats.tp1Rate ?? '—'}%</strong> TP1 &nbsp;&middot;&nbsp; <strong>${retDisp}</strong> return &nbsp;&middot;&nbsp; <strong>${pnlDisp}</strong> P&amp;L`
                     : `<strong>${combinedStats.total}</strong> signals &nbsp;&middot;&nbsp; No resolved signals yet`;
             }
 
             function fmt(val) { return val === null ? '—' : val + '%'; }
+            function fmtRet(val) { return val == null ? '—' : (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(1) + '%'; }
+            function fmtMoney(val) { return val == null ? '—' : (val >= 0 ? '+' : '−') + '$' + Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+            function retCls(val) { return val == null ? ' muted' : (val >= 0 ? ' pos' : ' neg'); }
             function renderCol(stats, colClass) {
                 const nd = stats.resolvedCount === 0;
                 return `<div class="hsp-col ${colClass}">
@@ -447,9 +507,12 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                         <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.tp3Rate || 0}%"></div></div>
                     </div>
                     <div class="hsp-stat-item">
-                        <span class="hsp-stat-label">Win Rate</span>
-                        <span class="hsp-stat-val ${nd ? 'muted' : ''}">${fmt(stats.winRate)}</span>
-                        <div class="hsp-stat-bar-track"><div class="hsp-stat-bar-fill" style="width:${stats.winRate || 0}%"></div></div>
+                        <span class="hsp-stat-label">Return</span>
+                        <span class="hsp-stat-val${retCls(stats.returnPct)}">${fmtRet(stats.returnPct)}</span>
+                    </div>
+                    <div class="hsp-stat-item">
+                        <span class="hsp-stat-label">P&amp;L</span>
+                        <span class="hsp-stat-val${retCls(stats.pnl)}">${fmtMoney(stats.pnl)}</span>
                     </div>
                     ${stats.avgMoveToTp1 != null
                         ? `<div class="hsp-stat-item"><span class="hsp-stat-label">Avg Move to TP1 <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.1em;color:rgba(255,255,255,0.35);padding:0.05rem 0.3rem;border:1px solid rgba(255,255,255,0.14);border-radius:999px;margin-left:0.25rem;text-transform:uppercase;">Stock</span></span><span class="hsp-stat-val" style="font-size:0.9rem;">+${stats.avgMoveToTp1}%</span></div>`
@@ -518,9 +581,6 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const allResolved      = allVisible.filter(isResolved);
             const overallTp1Rate   = allResolved.length > 0
                 ? Math.round(allResolved.filter(hasTp1Hit).length / allResolved.length * 100) : 0;
-            const allWithTerminal  = allResolved.filter(r => TERMINAL_EXIT_REASONS.has(getExitReason(r)));
-            const overallWinRate   = allWithTerminal.length > 0
-                ? Math.round(allWithTerminal.filter(isWinner).length / allWithTerminal.length * 100) : 0;
             /* Realized P&L total: sums only rows that carry a real dollar
              * figure (closed Nov 30, 2026 onward, both premium legs real).
              * Rows without one contribute nothing and are counted, so the
@@ -529,13 +589,16 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const totalRealizedPnl = pnlRows.length > 0
                 ? Math.round(pnlRows.reduce((sum, r) => sum + Number(r.realized_pnl), 0) * 100) / 100
                 : null;
+            /* Overall return: the same real rows, P&L over paid. This is
+             * the headline number, not a win/loss percentage. */
+            const overallReturnPct = returnPctFor(allVisible);
 
             renderStatsPanel({
                 cards,
                 totalSignals:  allVisible.length,
                 totalResolved: allResolved.length,
                 overallTp1Rate,
-                overallWinRate,
+                overallReturnPct,
                 totalRealizedPnl,
                 pnlTradeCount: pnlRows.length,
             });
@@ -584,7 +647,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const { rows } = await fetchAllHistoryRows(() => {
                     let q = _supabase
                         .from('bcs_signals')
-                        .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl')
+                        .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl, entry_premium_real')
                         .order('timestamp', { ascending: false });
                     if (_allowedTicker) q = q.eq('stock', _allowedTicker);
                     if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
