@@ -2207,7 +2207,7 @@
                 await loadScript('/assets/js/signal-replay.js');
                 await loadScript('/assets/js/signal-play-chart.js?v=member-loading');
                 await loadScript('/assets/js/signal-detail.js?v=20261130-spark-current');
-                const app = await import('./signal-history-app.js?v=signal-source');
+                const app = await import('./signal-history-app.js?v=per-symbol-return');
                 await app.initSignalHistory();
             }
         }

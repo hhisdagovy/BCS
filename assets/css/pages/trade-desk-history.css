@@ -2056,8 +2056,17 @@ table.hist-table tbody tr.hist-expansion-row > td {
 #tab-history .hsp-ticker-card:hover { background:#181d25; transform:none; }
 #tab-history .hsp-ticker-card:focus-visible { outline:2px solid var(--ledger-chart); outline-offset:-2px; }
 #tab-history .desk-hist-ticker-count { color:var(--ledger-muted); font-size:.69rem; min-width:0; white-space:nowrap; }
+#tab-history .desk-hist-ticker-meta { display:flex; flex-direction:column; gap:1px; min-width:0; line-height:1.25; }
+#tab-history .desk-hist-ticker-right { display:flex; flex-direction:column; align-items:flex-end; gap:1px; min-width:0; line-height:1.25; }
+#tab-history .desk-hist-ticker-pnl { font-size:.69rem; color:var(--ledger-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#tab-history .desk-hist-ticker-pnl.pos { color:#22c55e; }
+#tab-history .desk-hist-ticker-pnl.neg { color:#ef4444; }
 #tab-history .desk-hist-ticker-rate { font-size:.82rem; color:var(--ledger-text); font-variant-numeric:tabular-nums; }
 #tab-history .desk-hist-ticker-rate.muted { color:var(--ledger-muted); }
+#tab-history .desk-hist-ticker-rate.pos { color:#22c55e; }
+#tab-history .desk-hist-ticker-rate.neg { color:#ef4444; }
+#tab-history .hsp-stat-val.pos { color:#22c55e; }
+#tab-history .hsp-stat-val.neg { color:#ef4444; }
 #tab-history .desk-hist-ticker-arrow { color:var(--ledger-chart); }
 #tab-history .pa-wheel-body { padding:0; }
 #tab-history .hist-overview .pa-wheel-container { max-width:228px; margin-inline:auto; }
