@@ -251,6 +251,10 @@
             playTp2:      pickField(s, 'play_tp2', 'playTp2'),
             playTp3:      pickField(s, 'play_tp3', 'playTp3'),
             playStop:     pickField(s, 'play_stop', 'playStop'),
+            // Live trailing stop: the engine's current stop while the
+            // position is open, null until the engine populates it.
+            // Display only, never recomputed on the front end.
+            activeStopPrice: pickField(s, 'active_stop_price', 'activeStopPrice'),
             playLoggedAt: pickField(s, 'play_logged_at', 'playLoggedAt')
         };
     }
@@ -437,6 +441,11 @@
         function num(v) { return (v == null || v === '') ? '' : String(v); }
         var demo = !!(opts && opts.demoMode);
         var oc = playOutcome(s);
+        /* Live trailing stop, open positions only: the engine's current
+         * stop while the trade is live. Closed trades carry no live
+         * stop, and a null value means the engine has not populated it
+         * yet, so the chart shows the planned stop only. */
+        var activeStop = oc.label === 'OPEN' && s.activeStopPrice != null ? s.activeStopPrice : null;
 
         return '<div class="sig-play">'
             + '<div class="sig-play-head"><h4>The Play</h4>'
@@ -452,6 +461,7 @@
             + ' data-play-tp2="' + num(s.playTp2) + '"'
             + ' data-play-tp3="' + num(s.playTp3) + '"'
             + ' data-play-stop="' + num(s.playStop) + '"'
+            + ' data-active-stop="' + num(activeStop) + '"'
             + (demo ? ' data-demo="1"' : '')
             + '></div>'
             + '<div class="sig-play-foot">'
@@ -489,7 +499,8 @@
                         tp1: numAttr('data-play-tp1'),
                         tp2: numAttr('data-play-tp2'),
                         tp3: numAttr('data-play-tp3'),
-                        stop: numAttr('data-play-stop')
+                        stop: numAttr('data-play-stop'),
+                        activeStop: numAttr('data-active-stop')
                     }
                 });
             } else {

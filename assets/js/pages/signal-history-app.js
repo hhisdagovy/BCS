@@ -191,6 +191,11 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 playTp2:      row.play_tp2   != null ? parseFloat(row.play_tp2)   : null,
                 playTp3:      row.play_tp3   != null ? parseFloat(row.play_tp3)   : null,
                 playStop:     row.play_stop  != null ? parseFloat(row.play_stop) : null,
+                // Live trailing stop (engine writes active_stop_price on
+                // each scan while the position is open). Null until the
+                // engine populates it; the card shows the planned stop
+                // only, never a broken or empty value.
+                activeStopPrice: row.active_stop_price != null ? parseFloat(row.active_stop_price) : null,
                 playLoggedAt: row.play_logged_at || null,
                 // Real P&L (engine PR #131, backend PR #753): realized_pnl
                 // is dollars per contract, present only when both premium
