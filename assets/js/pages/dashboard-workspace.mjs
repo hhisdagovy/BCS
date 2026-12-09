@@ -180,6 +180,19 @@ function setAlertPnl(value,dollars,empty='Unavailable'){
     value.dataset.tone=dollars==null?'':priceTone(dollars);
 }
 
+function alertMetric(label,content){
+    const metric=make('span');metric.className='dd-alert-metric';
+    metric.append(make('span',label),typeof content==='string'?make('b',content):content);
+    return metric;
+}
+
+function alertTime(iso){
+    const ts=Date.parse(iso);
+    if(!Number.isFinite(ts))return 'Not recorded';
+    const value=make('time',scanTime.format(ts)+' ET');value.dateTime=iso;
+    return value;
+}
+
 function filterAlerts(motion=false){
     if(!alerts)return;
     const root=$('dd-alert-list'),progress=$('dd-alert-progress');
@@ -200,7 +213,13 @@ function filterAlerts(motion=false){
         const item=make('details');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('summary'), text=make('span');
         const direction=String(row.direction||'').toUpperCase();
-        text.append(make('strong',row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'')));
+        const identity=make('span');identity.className='dd-alert-identity';
+        identity.append(make('strong',row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'')));
+        if(row.label)identity.append(make('span',row.label));
+        text.append(identity);
+        if(row.name){
+            const strategy=make('span',row.name);strategy.className='dd-alert-strategy';text.append(strategy);
+        }
         const targets=make('span');targets.className='dd-alert-targets';targets.setAttribute('aria-label','Planned take-profit prices');
         if(!row.levels.some(({level,hit})=>level!=null||hit))targets.textContent='Targets not recorded';
         else row.levels.forEach(({level,hit},i)=>{
@@ -216,7 +235,7 @@ function filterAlerts(motion=false){
         const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
         badge.append(value,pnlLabel);
         setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
-        const markNote=make('p',row.closed?'Realized P&L per contract when recorded.':'Recorded entry premium unavailable.');
+        const markNote=make('p','Recorded entry premium unavailable.');
         function showEstimate(estimate){
             if(estimate&&Number.isFinite(estimate.dollars)&&Number.isFinite(estimate.markedAt)){
                 const asOf=scanTime.format(estimate.markedAt)+' ET';
@@ -253,15 +272,23 @@ function filterAlerts(motion=false){
             alertPnlRefresh.push(refresh);
         }
         const arrow=make('span','›');arrow.className='dd-alert-chevron';arrow.setAttribute('aria-hidden','true');
-        summary.append(tickerLogo(row.symbol),text,badge,arrow);
-        const ts=Date.parse(row.timestamp);
-        const meta=[row.label,row.name,Number.isFinite(ts)?etClock.format(ts)+' ET':''].filter(Boolean).join(' · ');
+        const metrics=make('span');metrics.className='dd-alert-metrics';
+        const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
+        metrics.append(
+            alertMetric('Entry time',alertTime(row.entryAt)),
+            alertMetric('Entry prem',premium(row.entryPremium)),
+            alertMetric('Exit prem',row.closed?premium(row.exitPremium):'Pending')
+        );
+        summary.append(tickerLogo(row.symbol),text,badge,arrow,metrics);
         const detail=make('div');detail.className='dd-alert-detail';
+        if(row.closed&&row.exitAt){
+            const closedTime=make('p');closedTime.append('Exit time: ',alertTime(row.exitAt));detail.append(closedTime);
+        }else if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
             link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
-        detail.append(make('p',meta),markNote,link);
+        detail.append(link);
         item.append(summary,detail);item.open=openDetails.has(row.key);
         let initialToggle=item.open;
         item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});

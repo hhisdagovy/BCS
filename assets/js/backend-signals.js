@@ -1768,6 +1768,13 @@
         return Number.isFinite(n) ? n : null;
     }
 
+    function compactEntryDate(s) {
+        // REST already supplies a raw timestamp. Supabase normalization keeps
+        // a separate source value so its legacy display fallback cannot look
+        // like a recorded entry in the compact Dashboard.
+        return parseSignalDate(s.recordedEntryAt === undefined ? s.timestamp : s.recordedEntryAt);
+    }
+
     async function readCompactOpenPnl(s) {
         const entry = finiteAlertNumber(s.entry_premium_real), c = s.contract || {};
         if (signalIsClosed(s) || s.closedAt || !(entry > 0) || !(finiteAlertNumber(c.strike) > 0) ||
@@ -1779,7 +1786,7 @@
         const quote = await _storedQuoteFor(s, 25_000);
         const cached = _liveQuoteCache[String(s.id)];
         return pricing.scannerOpenPnl({
-            entry, enteredAt: parseSignalDate(s.timestamp)?.getTime(),
+            entry, enteredAt: compactEntryDate(s)?.getTime(),
             quote, fetchedAt: cached?.fetchedAt
         });
     }
@@ -1793,7 +1800,10 @@
             symbol: stockUpper(s.stock),
             direction: s.contract?.type,
             name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
-            timestamp: parseSignalDate(s.timestamp)?.toISOString(),
+            entryAt: compactEntryDate(s)?.toISOString(),
+            exitAt: closed ? parseSignalDate(s.closed_at || s.closedAt)?.toISOString() : null,
+            entryPremium: finiteAlertNumber(s.entry_premium_real),
+            exitPremium: closed ? finiteAlertNumber(s.exit_premium_real) : null,
             closed,
             label: status.label,
             levels: [s.play_tp1,s.play_tp2,s.play_tp3].map((value,i)=>{
@@ -2037,6 +2047,7 @@
             vwap: row.vwap,
             mfi: row.mfi,
             timestamp: ts,
+            recordedEntryAt: row.timestamp ?? null,
             contract: {
                 type: row.contract_type,
                 strike: row.strike,
@@ -2065,6 +2076,7 @@
             vwap:      data.vwap,
             mfi:       data.mfi,
             timestamp: ts,
+            recordedEntryAt: data.timestamp ?? null,
             contract: {
                 type:       data.contractType,
                 strike:     data.strike,

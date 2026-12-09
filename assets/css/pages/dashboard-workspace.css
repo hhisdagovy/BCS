@@ -756,6 +756,15 @@
 .dd-alert-target[data-hit=true] b {color:var(--dd-up);}
 .dd-alert-pnl {min-width:4.4rem; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
 .dd-alert .dd-alert-pnl small {font-size:.65rem;}
+.dd-alert summary {padding-block:8px; row-gap:5px;}
+.dd-alert-identity {display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px;}
+.dd-alert-identity > span,.dd-alert-strategy {color:var(--dd-muted); font-size:.67rem; line-height:1.25;}
+.dd-alert-strategy {display:block;}
+.dd-alert-metrics {grid-column:2/-1; display:grid; grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr)); column-gap:6px; margin-top:2px;}
+.dd-alert-metric {min-width:0; display:grid; gap:1px; align-content:start;}
+.dd-alert-metric > span {color:var(--dd-muted); font-size:.65rem; line-height:1.15;}
+.dd-alert-metric > :is(b,time) {font-size:.72rem; line-height:1.2; font-weight:650; font-variant-numeric:tabular-nums;}
+
 @media(max-width:380px){
     .dd-alert summary {gap:5px;}
     .dd-alert-targets {column-gap:5px;}
