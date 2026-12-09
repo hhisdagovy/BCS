@@ -8,6 +8,7 @@ const zone='America/New_York';
 const etDate=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
 const etClock=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'});
 const etTime=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const scanTime=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const etShort=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric'});
 const etWeekday=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short'});
 const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -173,9 +174,9 @@ async function loadChart(motion=false){
 
 const pnlDollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
 
-function setAlertPnl(value,dollars){
+function setAlertPnl(value,dollars,empty='Unavailable'){
     if(dollars!=null)dollars=Math.round(dollars*100)/100;
-    value.textContent=dollars==null?'—':(dollars>0?'+':dollars<0?'−':'')+(Number.isInteger(dollars)?pnlDollars:currency).format(Math.abs(dollars));
+    value.textContent=dollars==null?empty:(dollars>0?'+':dollars<0?'−':'')+(Number.isInteger(dollars)?pnlDollars:currency).format(Math.abs(dollars));
     value.dataset.tone=dollars==null?'':priceTone(dollars);
 }
 
@@ -214,8 +215,25 @@ function filterAlerts(motion=false){
         const badge=make('span');badge.className='dd-alert-pnl';
         const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
         badge.append(value,pnlLabel);
-        setAlertPnl(value,row.pnl);
+        setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
+        const markNote=make('p',row.closed?'Realized P&L per contract when recorded.':'Recorded entry premium unavailable.');
+        function showEstimate(estimate){
+            if(estimate&&Number.isFinite(estimate.dollars)&&Number.isFinite(estimate.markedAt)){
+                const asOf=scanTime.format(estimate.markedAt)+' ET';
+                setAlertPnl(value,estimate.dollars);
+                pnlLabel.textContent=estimate.fresh?'Open P&L est.':'Last scan P&L';
+                badge.title='Scanner premium as of '+asOf;
+                markNote.textContent='Scanner premium '+currency.format(estimate.mark)+' · '+asOf+' · P&L per contract';
+            }else{
+                setAlertPnl(value,null);
+                pnlLabel.textContent='Open P&L est.';
+                badge.removeAttribute('title');
+                markNote.textContent='No usable scanner premium recorded since this alert opened.';
+            }
+        }
         if(row.readOpenPnl){
+            value.textContent='Loading…';
+            markNote.textContent='Checking the scanner for the latest premium.';
             value.classList.add('bcs-skeleton','dd-sk-pnl');
             let pending=false;
             const refresh=async()=>{
@@ -228,8 +246,8 @@ function filterAlerts(motion=false){
                     const estimate=await Promise.race([row.readOpenPnl(),new Promise(resolve=>{
                         timer=setTimeout(()=>resolve(null),14000);
                     })]);
-                    if(item.isConnected)setAlertPnl(value,estimate);
-                }catch{if(item.isConnected)setAlertPnl(value,null);}
+                    if(item.isConnected)showEstimate(estimate);
+                }catch{if(item.isConnected)showEstimate(null);}
                 finally{clearTimeout(timer);pending=false;value.classList.remove('bcs-skeleton','dd-sk-pnl');}
             };
             alertPnlRefresh.push(refresh);
@@ -243,7 +261,7 @@ function filterAlerts(motion=false){
         if(alerts.filtered){
             link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
-        detail.append(make('p',meta),make('p',row.closed?'Realized P&L per contract when recorded.':'Open P&L uses a recent option quote and the recorded entry premium, per contract. A dash means no estimate is available.'),link);
+        detail.append(make('p',meta),markNote,link);
         item.append(summary,detail);item.open=openDetails.has(row.key);
         let initialToggle=item.open;
         item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});

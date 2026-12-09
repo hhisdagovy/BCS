@@ -233,6 +233,27 @@ export function storedQuoteAgeMin(quote, now = Date.now()) {
   return null;
 }
 
+// Compact Dashboard P&L uses observed scanner premiums, never a model.
+export function scannerOpenPnl({entry, enteredAt, quote, fetchedAt, now = Date.now()}) {
+  if (!Number.isFinite(entry) || entry <= 0 || quote?.source !== 'stored' ||
+      !Number.isFinite(fetchedAt) || fetchedAt > now ||
+      !Number.isFinite(quote.age_min) || quote.age_min < 0) return null;
+  const opened = parseInstant(enteredAt);
+  const markedAt = fetchedAt - quote.age_min * 60_000;
+  if (!Number.isFinite(opened) || markedAt < opened) return null;
+  const bid = Number(quote.bid), ask = Number(quote.ask), last = Number(quote.last);
+  const twoSided = Number.isFinite(bid) && Number.isFinite(ask) && bid > 0 && ask > 0;
+  if (twoSided && bid > ask) return null;
+  const mark = twoSided ? (bid + ask) / 2 : last;
+  if (!Number.isFinite(mark) || mark <= 0) return null;
+  return {
+    dollars: (mark - entry) * CONTRACT_MULTIPLIER,
+    mark,
+    markedAt,
+    fresh: now - markedAt <= STORED_QUOTE_MAX_AGE_MIN * 60_000,
+  };
+}
+
 /**
  * Reprice an OPEN position against a live underlying quote.
  *

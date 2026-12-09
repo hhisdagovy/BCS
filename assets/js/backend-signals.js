@@ -480,7 +480,7 @@
     function _loadPricing() {
         if (_pricing) return Promise.resolve(_pricing);
         if (!_pricingPromise) {
-            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs?v=20261130-real-quotes')
+            _pricingPromise = import('/assets/js/bcs-options-pricing.mjs?v=scanner-open-pnl')
                 .then(function (m) { _pricing = m; return m; })
                 .catch(function (e) {
                     console.warn('[BCS] options pricing module unavailable:', e);
@@ -920,17 +920,17 @@
     var _liveQuoteCache = {};
     var QUOTE_CACHE_TTL_MS = 4 * 60 * 1000;
 
-    function _storedQuoteFor(s) {
+    function _storedQuoteFor(s, maxAge = QUOTE_CACHE_TTL_MS) {
         var contract = (s && s.contract) || {};
         var key = String(s.id);
         var hit = _liveQuoteCache[key];
-        if (hit && (Date.now() - hit.fetchedAt) < QUOTE_CACHE_TTL_MS) return Promise.resolve(hit.quote);
+        if (hit && (Date.now() - hit.fetchedAt) < maxAge) return Promise.resolve(hit.quote);
         var params = 'symbol=' + encodeURIComponent(stockUpper(s.stock)) +
             '&strike=' + encodeURIComponent(contract.strike) +
             '&expiry=' + encodeURIComponent(contract.expiration) +
             '&type=' + encodeURIComponent(contract.type);
         return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
-            .then(function (r) { return r.json(); })
+            .then(function (r) { if (!r.ok) throw new Error('Scanner quote unavailable'); return r.json(); })
             .then(function (d) {
                 var q = (d && d.quote) || null;
                 _liveQuoteCache[key] = { quote: q, fetchedAt: Date.now() };
@@ -1774,17 +1774,14 @@
             !/^(call|put)$/i.test(c.type || '') || !c.expiration) return null;
         const pricing = await _loadPricing();
         if (!pricing || !(pricing.yearsToExpiry(Date.now(), c.expiration) > 0)) return null;
-        const quote = await _storedQuoteFor(s);
-        // Never display a modeled or stale mark as a real result. The
-        // stored age needs to grow while the quote is held in the cache.
-        const age = finiteAlertNumber(quote?.age_min);
+        // Follow the existing 30-second dashboard refresh, not the
+        // older signal carousel's longer cache. The scanner sets cadence.
+        const quote = await _storedQuoteFor(s, 25_000);
         const cached = _liveQuoteCache[String(s.id)];
-        const cacheAge = cached ? Math.max(0, Date.now() - cached.fetchedAt) / 60000 : 0;
-        const bid = finiteAlertNumber(quote?.bid), ask = finiteAlertNumber(quote?.ask);
-        if (age === null || age < 0 || age + cacheAge > pricing.STORED_QUOTE_MAX_AGE_MIN ||
-            (bid > 0 && ask > 0 && bid > ask)) return null;
-        const mark = pricing.storedQuoteMid(quote);
-        return mark == null ? null : (mark - entry) * pricing.CONTRACT_MULTIPLIER;
+        return pricing.scannerOpenPnl({
+            entry, enteredAt: parseSignalDate(s.timestamp)?.getTime(),
+            quote, fetchedAt: cached?.fetchedAt
+        });
     }
 
     function compactAlertRow(s) {
