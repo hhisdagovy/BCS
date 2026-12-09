@@ -1,6 +1,8 @@
 {
   "date": "2026-12-09",
   "thesis": "The S&P closes Wednesday red, giving back most of Tuesday's gain, as futures already point lower and the Fed decision keeps buyers on the sidelines until Warsh speaks.",
+  "thesis_grade": "Broken. The S&P closed a point higher instead of red, after Warsh calmed the post-hike selloff.",
+  "thesis_verdict": "Broken",
   "predictions": [
     {
       "symbol": "SPY",
