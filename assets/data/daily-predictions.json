@@ -1,5 +1,146 @@
 {
   "date": "2026-12-09",
   "thesis": "The S&P closes Wednesday red, giving back most of Tuesday's gain, as futures already point lower and the Fed decision keeps buyers on the sidelines until Warsh speaks.",
-  "predictions": []
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (725.1), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (352.19) even though the stock is down from Tuesday's close, and the morning brief expects the market to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.22% below its average price for today (260.0), even though the stock is about flat vs Tuesday's close. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "META",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.11% below its average price for today (658.99), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.56% below its average price for today (359.42), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (131.53), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (180.63) even though the stock is down from Tuesday's close, and the morning brief expects the market to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.16% below its average price for today (339.82), even though the stock is up from Tuesday's close. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.29% below its average price for today (88.19), even though the stock is up from Tuesday's close. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.06% below its average price for today (284.56), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (133.13), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.34% below its average price for today (467.28), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (60.0), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (422.85), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (650.82), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.04% below its average price for today (315.54), even though the stock is up from Tuesday's close. The morning brief expects the S&P to close lower, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (185.35), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (107.58), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (312.85), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (99.2), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects the S&P to close lower, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    }
+  ]
 }
