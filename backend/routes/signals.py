@@ -498,6 +498,14 @@ def tp_update():
        "exit_premium_real": 11.45, "realized_pnl": 230.0,
        "premium_source": "moomoo_live", "premium_modeled": false}
     The _real fields and realized_pnl are null on modeled trades.
+    Live trailing stop payload (engine PR #163, position_watch):
+      {"kind": "stop", "stock": "GOOGL", "strike": 287.5,
+       "contract_type": "Put", "active_stop_price": 283.47}
+    Stores the engine's current trailing stop on the latest open row.
+    A dumb passthrough: the engine computes the stop, the backend only
+    writes the number. Requires the active_stop_price column on
+    bcs_signals (DDL: ALTER TABLE bcs_signals ADD COLUMN
+    active_stop_price NUMERIC).
     """
     api_key = os.environ.get('SIGNAL_API_KEY', '')
     if not api_key or request.headers.get('X-Api-Key') != api_key:
@@ -530,6 +538,16 @@ def tp_update():
             if not signal_id:
                 return jsonify({'error': 'No open position matched'}), 404
             return jsonify({'ok': True, 'signal_id': signal_id, 'updated': 'TP%d' % tp_level})
+
+        if kind == 'stop':
+            if data.get('active_stop_price') is None:
+                return jsonify({'error': 'Missing required field: active_stop_price'}), 400
+            updates = {'active_stop_price': data['active_stop_price']}
+            signal_id = update_signal_status(
+                stock, data['strike'], contract_type, updates, exclude_status='Closed')
+            if not signal_id:
+                return jsonify({'error': 'No open position matched'}), 404
+            return jsonify({'ok': True, 'signal_id': signal_id, 'updated': 'stop'})
 
         if kind == 'close':
             reason = data.get('reason')
@@ -569,7 +587,7 @@ def tp_update():
                 return jsonify({'error': 'No open position matched'}), 404
             return jsonify({'ok': True, 'signal_id': signal_id, 'closed': reason})
 
-        return jsonify({'error': "kind must be 'tp' or 'close'"}), 400
+        return jsonify({'error': "kind must be 'tp', 'close' or 'stop'"}), 400
     except Exception as e:
         app.logger.error('[BCS] tp-update failed: %s' % e)
         return jsonify({'error': str(e)}), 500
@@ -608,6 +626,10 @@ def _signals_json_from_supabase_rows(rows):
             'play_tp2':     row.get('play_tp2'),
             'play_tp3':     row.get('play_tp3'),
             'play_stop':    row.get('play_stop'),
+            # Live trailing stop (engine PR #163): the engine's current
+            # stop while the position is open. The dashboard detail reads
+            # it verbatim and falls back to play_stop while it is null.
+            'active_stop_price': row.get('active_stop_price'),
             'play_logged_at': row.get('play_logged_at'),
             'exit_reason':  row.get('exit_reason'),
             'exit_price':   row.get('exit_price'),
