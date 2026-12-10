@@ -153,6 +153,63 @@ def test_tp_branch_ignores_pnl_fields(client, fake_supabase):
     assert row.get("realized_pnl") is None
 
 
+def test_stop_stores_active_stop_price(client, fake_supabase):
+    # Live trailing stop (engine PR #163): position_watch posts the
+    # engine's current stop on each scan. The backend is a dumb
+    # passthrough, it writes the number on the latest open row and
+    # leaves the status alone.
+    signal_id = _insert(client)
+    res = client.post(
+        "/api/signals/tp-update",
+        headers=API_KEY,
+        json={
+            "kind": "stop",
+            "stock": "TSLA",
+            "strike": 410.0,
+            "contract_type": "Call",
+            "active_stop_price": 408.50,
+        },
+    )
+    assert res.status_code == 200, res.get_json()
+    assert res.get_json()["updated"] == "stop"
+    row = _row(fake_supabase, signal_id)
+    assert row["active_stop_price"] == 408.50
+    assert row["status"] == "Open"
+
+
+def test_stop_requires_active_stop_price(client, fake_supabase):
+    _insert(client)
+    res = client.post(
+        "/api/signals/tp-update",
+        headers=API_KEY,
+        json={
+            "kind": "stop",
+            "stock": "TSLA",
+            "strike": 410.0,
+            "contract_type": "Call",
+        },
+    )
+    assert res.status_code == 400, res.get_json()
+
+
+def test_stop_on_closed_position_returns_404(client, fake_supabase):
+    _insert(client)
+    res = client.post("/api/signals/tp-update", headers=API_KEY, json=CLOSE)
+    assert res.status_code == 200, res.get_json()
+    res = client.post(
+        "/api/signals/tp-update",
+        headers=API_KEY,
+        json={
+            "kind": "stop",
+            "stock": "TSLA",
+            "strike": 410.0,
+            "contract_type": "Call",
+            "active_stop_price": 408.50,
+        },
+    )
+    assert res.status_code == 404, res.get_json()
+
+
 def test_latest_serializer_carries_pnl_fields():
     from routes.signals import _signals_json_from_supabase_rows
 
@@ -236,6 +293,43 @@ def test_latest_serializer_carries_play_fields():
     # The stamped touch prices still ride along for the tap detail line.
     assert out["tp1_price"] == 359.0
     assert out["tp2_price"] == 359.0
+
+
+def test_latest_serializer_carries_active_stop_price():
+    # Live trailing stop (engine PR #163): the dashboard detail reads
+    # active_stop_price verbatim and falls back to play_stop while null.
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "googl-1209",
+        "stock": "GOOGL",
+        "price": 284.465,
+        "status": "TP2",
+        "play_entry": 284.465,
+        "play_tp1": 282.465,
+        "play_tp2": 280.865,
+        "play_tp3": 278.465,
+        "play_stop": 286.065,
+        "active_stop_price": 283.47,
+        "play_logged_at": "2026-12-09T15:10:30",
+    }])
+    assert len(rows) == 1
+    out = rows[0]
+    assert out["active_stop_price"] == 283.47
+    assert out["play_stop"] == 286.065
+
+
+def test_latest_serializer_leaves_active_stop_price_null_when_absent():
+    from routes.signals import _signals_json_from_supabase_rows
+
+    rows = _signals_json_from_supabase_rows([{
+        "id": "sig-3",
+        "stock": "SPY",
+        "price": 600.0,
+        "status": "Open",
+    }])
+    assert len(rows) == 1
+    assert rows[0]["active_stop_price"] is None
 
 
 def test_latest_serializer_leaves_play_fields_null_when_absent():
