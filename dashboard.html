@@ -3,7 +3,7 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=measured-chart">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=inline-alert-details">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=native-card-handoff">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-history-workspace.css?v=embedded-settings">
 
@@ -215,20 +215,28 @@
   </section>
 
   <section class="dd-panel dd-alerts" aria-labelledby="dd-alerts-title">
+   <div id="dd-alert-stage" class="dd-alert-stage">
+    <div id="dd-alert-track" class="dd-alert-track">
+     <div id="dd-alert-summary" class="dd-alert-summary">
    <div class="dd-panel-head"><div class="dd-alert-heading"><h2 id="dd-alerts-title">Recent alerts</h2><p id="dd-alert-progress" class="bcs-load-status" role="status">Loading signals…</p></div><a class="dd-link" data-open-dashboard-history href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
    <div id="dd-alert-filters" class="dd-switch dd-alert-filters" role="group" aria-label="Alert status"><button type="button" data-db-alert="all" aria-pressed="true">All</button><button type="button" data-db-alert="open" aria-pressed="false">Open <span id="dd-open-alerts"></span></button><button type="button" data-db-alert="closed" aria-pressed="false">Closed</button></div>
    <p class="dd-visually-hidden" id="dd-alert-count" role="status"></p>
    <div id="dd-alert-list" aria-busy="true">
     <div class="dd-alert-skeleton" aria-hidden="true"><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div><div class="dd-alert-placeholder"><div class="dd-alert-placeholder-row"><i class="bcs-skeleton dd-sk-logo"></i><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><span><i class="bcs-skeleton"></i><i class="bcs-skeleton"></i></span><i class="bcs-skeleton"></i></div></div></div>
    </div>
+     </div>
+     <div id="dd-alert-inspector" class="dd-alert-inspector" role="group" aria-labelledby="dd-alert-detail-title" inert>
+      <button type="button" id="dd-alert-back" class="dd-alert-back" aria-label="Back to recent alerts"><span aria-hidden="true">‹</span> Back</button>
+      <h3 id="dd-alert-detail-title">Alert details</h3>
+      <div id="dd-alert-detail-body"></div>
+     </div>
+    </div>
+   </div>
   </section>
  </div>
  </div>
  </div>
- <dialog class="dd-alert-dialog" id="dd-alert-dialog" aria-labelledby="dd-alert-dialog-title">
-  <header><h2 id="dd-alert-dialog-title">Alert details</h2><form method="dialog"><button type="submit" aria-label="Close alert" autofocus>×</button></form></header>
-  <div id="dd-alert-dialog-body"></div>
- </dialog>
+
 
 
  </div>
@@ -260,7 +268,7 @@
     <script src="assets/js/lazy-widget-loader.js?v=compact-market-summary" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=compact-market-summary"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=inline-alert-details"></script>
     <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
     <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=embedded-settings"></script>
 </body>
