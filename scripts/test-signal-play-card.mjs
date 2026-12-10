@@ -272,6 +272,58 @@ test('play chart spans the full trade across days, AMZN Dec 1-2', async () => {
     assert.ok(dots >= 2, 'TP1 and TP2 hit markers render, got ' + dots);
 });
 
+test('live trailing stop draws next to the planned stop, open positions only', async () => {
+    // Verbatim live trade: GOOGL PUT 287.50, exp Dec 11, 2026. Entered
+    // Dec 9 at $284.47, TP1 hit at $282.75, TP2 hit at $281.15, still
+    // open with the planned stop at $286.07 and the live trailing stop
+    // at $283.47. The card must show both, the live one solid next to
+    // the planned one dashed, labeled so they read apart.
+    async function mountWith(activeStop) {
+        const sandbox = makeSandbox(() => Promise.resolve({
+            ok: true, status: 200, json: () => Promise.resolve(barsPayload),
+        }));
+        vm.runInContext(chartSrc, sandbox);
+        let statusEl;
+        let bodyEl;
+        const container = {
+            clientWidth: 360,
+            dataset: {},
+            set innerHTML(html) {
+                statusEl = { hidden: false, textContent: '' };
+                bodyEl = { hidden: true, innerHTML: '', setAttribute() {} };
+            },
+            get innerHTML() { return ''; },
+            querySelector(sel) {
+                if (sel === '[data-playc-status]') return statusEl;
+                if (sel === '[data-playc-body]') return bodyEl;
+                return null;
+            },
+        };
+        sandbox.BCSPlayChart.mount(container, {
+            stock: 'GOOGL', direction: 'put',
+            timestamp: '2026-12-09T15:10:30.954263+00:00',
+            play: { entry: 284.47, tp1: 282.46, tp2: 280.86, tp3: 278.46,
+                stop: 286.07, activeStop },
+        });
+        await new Promise((r) => setImmediate(r));
+        await new Promise((r) => setImmediate(r));
+        await new Promise((r) => setImmediate(r));
+        return bodyEl.innerHTML;
+    }
+    const html = await mountWith(283.47);
+    assert.ok(html.includes('SL 286.07'), 'planned stop line stays');
+    assert.ok(html.includes('Live stop 283.47'), 'live stop line draws next to it');
+    // Fallback: no live stop value yet, the planned stop shows alone.
+    const noLive = await mountWith(null);
+    assert.ok(noLive.includes('SL 286.07'), 'planned stop still shows with no live value');
+    assert.ok(!noLive.includes('Live stop'), 'no live stop line when the engine has not populated it');
+    // Before TP1 the live stop equals the planned stop; drawing both
+    // would stack two labels on one line, so only the planned shows.
+    const same = await mountWith(286.07);
+    assert.ok(same.includes('SL 286.07'), 'planned stop shows when live equals planned');
+    assert.ok(!same.includes('Live stop'), 'no duplicate live stop line when it matches the planned stop');
+});
+
 test('play chart stays one day for a same-day trade', async () => {
     const fetched = [];
     const sandbox = makeSandbox((url) => {

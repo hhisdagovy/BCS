@@ -185,7 +185,7 @@
             if (b[3] < lo) lo = b[3];
             if (b[2] > hi) hi = b[2];
         });
-        [o.entry, o.tp1, o.tp2, o.tp3, o.stop].forEach(function (v) {
+        [o.entry, o.tp1, o.tp2, o.tp3, o.stop, o.activeStop].forEach(function (v) {
             if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
         });
         if (!(hi > lo)) hi = lo + 1;
@@ -296,6 +296,15 @@
         s += lvl(o.tp2, '#22c55e', false, 'TP2');
         s += lvl(o.tp3, '#86efac', false, 'TP3');
         s += lvl(o.stop, '#ff5c7a', true, 'SL');
+        /* Live trailing stop, open positions only: the engine's current
+         * stop, drawn solid next to the planned SL (dashed) so the two
+         * read apart. Skipped when it matches the planned stop (before
+         * TP1 the live stop IS the planned stop) so the labels never
+         * collide on the same line. Display only, never used for event
+         * detection. */
+        if (o.activeStop != null && (o.stop == null || Math.abs(o.activeStop - o.stop) > 0.01)) {
+            s += lvl(o.activeStop, '#ff5c7a', false, 'Live stop');
+        }
 
         /* signal-time marker */
         if (o.signalTsMs) {
@@ -469,6 +478,7 @@
             var tp2 = play.tp2 != null ? play.tp2 : null;
             var tp3 = play.tp3 != null ? play.tp3 : null;
             var stop = play.stop != null ? play.stop : null;
+            var activeStop = play.activeStop != null ? play.activeStop : null;
             /* Timeframe picker: 1m is the raw feed and reads crammed
              * on a multi-day trade, so the chart opens on 15m. The
              * buttons re-fold the same 1m bars, no extra fetch. */
@@ -479,6 +489,7 @@
                 var size = chartSize(containerEl, opts.responsive);
                 var svg = buildSVG(agg, {
                     entry: entry, tp1: tp1, tp2: tp2, tp3: tp3, stop: stop,
+                    activeStop: activeStop,
                     isCall: isCall, signalTsMs: signalTsMs, events: events,
                     chartWidth: size.width, chartHeight: size.height
                 });
