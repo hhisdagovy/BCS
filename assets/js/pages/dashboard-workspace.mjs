@@ -202,32 +202,52 @@ function alertTime(iso){
     return value;
 }
 
-let inspectedAlertKey=null,alertReturnY=null,alertHeightMotion=null,alertViewChange=0;
+let inspectedAlertKey=null,alertReturnY=null,alertHeightMotion=null,stopAlertSettle=null;
 const alertStage=$('dd-alert-stage'),alertTrack=$('dd-alert-track');
 const alertSummary=$('dd-alert-summary'),alertInspector=$('dd-alert-inspector'),alertBack=$('dd-alert-back');
 const alertDetailBody=$('dd-alert-detail-body');
 const alertReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-function changeAlertPane(open,focus){
-    const change=++alertViewChange;
+function changeAlertPane(open,focus,{instant=false}={}){
+    stopAlertSettle?.();
+    const animated=!instant&&!alertReducedMotion.matches&&alertStage.getClientRects().length>0;
     const from=alertStage.getBoundingClientRect().height;
     alertHeightMotion?.cancel();
+    alertStage.toggleAttribute('data-alert-instant',!animated);
     alertStage.dataset.view=open?'detail':'list';
     alertSummary.inert=open;
     alertInspector.inert=!open;
     const to=alertStage.getBoundingClientRect().height;
-    if(!alertReducedMotion.matches&&Math.abs(from-to)>.5){
+    alertStage.removeAttribute('data-alert-instant');
+    if(animated&&alertStage.animate&&Math.abs(from-to)>.5){
         alertHeightMotion=alertStage.animate([{height:from+'px'},{height:to+'px'}],
             {duration:260,easing:'cubic-bezier(.22,.72,.24,1)'});
     }
     const finish=()=>{
-        if(change!==alertViewChange)return;
+        stopAlertSettle?.();
         if(!open)alertDetailBody.replaceChildren();
-        focus?.();
+        if(alertStage.getClientRects().length&&
+            (document.activeElement===document.body||alertStage.contains(document.activeElement)))focus?.();
     };
-    const motions=alertTrack.getAnimations().map(animation=>animation.finished);
-    if(motions.length)Promise.allSettled(motions).then(finish);
-    else finish();
+    if(!animated){finish();return;}
+    const onEnd=event=>{
+        if(event.target===alertTrack&&event.propertyName==='transform')finish();
+    };
+    // If the browser never settles the slide, do not leave the active
+    // controls offscreen and the visible ones inert.
+    const fallback=setTimeout(()=>{
+        alertStage.setAttribute('data-alert-instant','');
+        alertHeightMotion?.cancel();
+        alertTrack.getBoundingClientRect();
+        alertStage.removeAttribute('data-alert-instant');
+        finish();
+    },340);
+    stopAlertSettle=()=>{
+        clearTimeout(fallback);
+        alertTrack.removeEventListener('transitionend',onEnd);
+        stopAlertSettle=null;
+    };
+    alertTrack.addEventListener('transitionend',onEnd);
 }
 function paintAlertDetail(title,detail){
     $('dd-alert-detail-title').textContent=title;
@@ -247,7 +267,11 @@ function inspectAlert(key,title,detail){
         alertBack.focus({preventScroll:true});
     });
 }
-function exitAlert({restore=true}={}){
+function alertListTrigger(key){
+    const row=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===key);
+    return row?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
+}
+function exitAlert({restore=true,instant=false}={}){
     if(inspectedAlertKey===null)return;
     const key=inspectedAlertKey;
     const y=alertReturnY;
@@ -255,16 +279,20 @@ function exitAlert({restore=true}={}){
     alertReturnY=null;
     changeAlertPane(false,restore?()=>{
         if(y!==null)window.scrollTo({top:y,behavior:'instant'});
-        const row=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===key);
-        const trigger=row?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
-        trigger?.focus({preventScroll:true});
-    }:null);
+        alertListTrigger(key)?.focus({preventScroll:true});
+    }:null,{instant});
 }
+alertInspector.addEventListener('bcs:alert-history-leave',event=>{
+    if(inspectedAlertKey===null)return;
+    event.detail.opener=alertListTrigger(inspectedAlertKey);
+    event.detail.scrollY=alertReturnY??scrollY;
+    exitAlert({restore:false,instant:true});
+});
 alertBack.addEventListener('click',()=>exitAlert());
-alertStage.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||inspectedAlertKey===null)return;
+document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||event.defaultPrevented||inspectedAlertKey===null||!alertStage.getClientRects().length)return;
+    if(event.target!==document.body&&!alertStage.contains(event.target))return;
     event.preventDefault();
-    event.stopPropagation();
     exitAlert();
 });
 

@@ -1300,3 +1300,4 @@
 {"from":"long-tables-need-context-not-a-sticky-card","to":"short-deck-needs-terminal-stage","rel":"complements"}
 {"from":"long-tables-need-context-not-a-sticky-card","to":"verify-in-a-real-browser","rel":"example-of"}
 {"from":"dashboard-inline-detail-keeps-list-in-place","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"inline-motion-needs-bounded-settle","to":"dashboard-inline-detail-keeps-list-in-place","rel":"refines"}

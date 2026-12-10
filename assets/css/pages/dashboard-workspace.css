@@ -75,6 +75,7 @@
 }
 .dd-alert-summary,.dd-alert-inspector { grid-area:1 / 1; min-width:0; }
 .dd-alert-inspector { position:absolute; inset-block-start:0; inset-inline:100% auto; width:100%; }
+.dd-alert-stage[data-alert-instant] .dd-alert-track { transition:none; }
 .dd-alert-stage[data-view=detail] .dd-alert-track { transform:translateX(-100%); }
 .dd-alert-stage[data-view=detail] .dd-alert-inspector { position:relative; inset-inline:100% auto; }
 .dd-alert-back {
