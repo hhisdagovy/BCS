@@ -15,7 +15,7 @@ const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const symbols=['SPY','AAPL','AMZN','AMD','CRM','GOOGL','META','MSFT','NVDA','SPCX','TSLA','TSM'];
 const endpoint='https://api.bcs.ad/api/replay/bars';
 const svgNS='http://www.w3.org/2000/svg';
-const dims={left:7,right:571,top:18,bottom:184,width:578,height:200};
+let plotWidth=0, plotHeight=0;
 const cache=new Map();
 let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day', status='all', requestId=0, started=false;
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
@@ -84,9 +84,17 @@ function releaseChartSkeleton(){
         element.classList.remove('bcs-skeleton','dd-sk-quote','dd-sk-move');
     }
 }
-function paintChart(bars,motion,requested,symbol){
-    shown=bars;displayedRange=requested;
-    $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
+function drawPlot(bars, requested, force=false) {
+    // Measure the actual plot, not the viewport. One SVG unit stays one
+    // CSS pixel so the price markers and pointer never stretch.
+    const {width,height}=widget.getBoundingClientRect();
+    if (!width || !height || (!force && width===plotWidth && height===plotHeight)) return false;
+    plotWidth=width;
+    plotHeight=height;
+    const dims={left:8,right:width-8,top:16,bottom:height-16,width,height};
+    widget.setAttribute('viewBox','0 0 '+width+' '+height);
+    $('db-chart-guide').setAttribute('y1',dims.top);
+    $('db-chart-guide').setAttribute('y2',dims.bottom);
     const first=bars[0],last=bars.at(-1);
     const min=Math.min(...bars.map(b=>b.price)),max=Math.max(...bars.map(b=>b.price));
     const pad=Math.max((max-min)*.12,last.price*.0003),lo=min-pad,hi=max+pad;
@@ -116,8 +124,15 @@ function paintChart(bars,motion,requested,symbol){
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
         tick.style.left=(rendered[index][0]/dims.width*100)+'%';return tick;
     }));
+    return true;
+}
+function paintChart(bars,motion,requested,symbol){
+    shown=bars;displayedRange=requested;
+    $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
+    const first=bars[0],last=bars.at(-1);
     releaseChartSkeleton();
     $('db-chart-frame').hidden=false;$('db-chart-state').hidden=true;
+    drawPlot(bars,requested,true);
     $('db-chart-price').textContent=currency.format(last.price);
     const move=(last.price/first.price-1)*100;
     $('db-chart-move').textContent=fmtPct(move);$('db-chart-move').dataset.tone=priceTone(move);
@@ -191,6 +206,7 @@ let inspectedAlertKey=null;
 const alertDialog=$('dd-alert-dialog');
 function inspectAlert(key,title,detail){
     inspectedAlertKey=key;
+    alertDialog.dataset.alertKey=key;
     $('dd-alert-dialog-title').textContent=title;
     $('dd-alert-dialog-body').replaceChildren(detail);
     if(!alertDialog.open)alertDialog.showModal();
@@ -343,19 +359,24 @@ function renderBreadth(){
     $('dd-breadth-detail').textContent=valid.length?advancing.length+' up · '+falling.length+' down · '+(valid.length-advancing.length-falling.length)+' unchanged, among signal channels with quotes.':'No comparable channel quotes are available.';
 }
 function renderSectors(motion=false){
-    const root=$('dd-sector-list'), detail=$('dd-sector-detail');
+    const root=$('dd-sector-list'), detail=$('dd-sector-detail'), summary=$('dd-final-sector');
     root.removeAttribute('aria-busy');
     const rows=sectorRange==='week'?weekly:(sectorCapture?.rows||[]);
     const valid=rows.filter(r=>r.relative_return_pct!=null&&r.relative_return_pct!==''&&Number.isFinite(Number(r.relative_return_pct)))
         .sort((a,b)=>Number(b.relative_return_pct)-Number(a.relative_return_pct));
     detail.hidden=true;detail.replaceChildren();
     if(!valid.length){
+        if(summary) summary.textContent='Sector moves unavailable';
         const note=make('p',sectorRange==='week'?'No weekly averages available.':'No comparable sector data.');note.className='dd-state';
         root.replaceChildren(note);if(motion)playDashboardMotion(root);return;
     }
     const entries=[...new Set([...valid.slice(0,3),valid.at(-1)])];
     const hi=Math.max(1,...entries.map(r=>Math.abs(r.relative_return_pct)));
     const names={'Communication Services':'Communication','Consumer Discretionary':'Consumer Disc.','Information Technology':'Technology'};
+    if(summary) {
+        const extremes=[...new Set([valid[0],valid.at(-1)])];
+        summary.textContent=extremes.map(row=>(names[row.sector_name]||row.sector_name||row.etf)+' '+fmtPct(Number(row.relative_return_pct))).join(' · ');
+    }
     $('dd-context-leader').textContent=(names[valid[0].sector_name]||valid[0].sector_name||valid[0].etf)+' '+fmtPct(Number(valid[0].relative_return_pct));
     root.replaceChildren(...entries.map(row=>{
         const btn=make('button'), pct=Number(row.relative_return_pct);
@@ -473,6 +494,11 @@ if(widget&&tape){
         loadChart(true);
     }));
     const scrub=$('db-chart-scrub');
+    new ResizeObserver(()=>{
+        if (shown.length && drawPlot(shown,displayedRange)) {
+            readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
+        }
+    }).observe(widget);
     scrub.addEventListener('input',()=>readPoint(Number(scrub.value),true));
     scrub.addEventListener('focus',()=>readPoint(Number(scrub.value),true));
     scrub.addEventListener('blur',()=>readPoint(Number(scrub.value),false));

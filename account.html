@@ -12,7 +12,7 @@
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css?v=20261129-footer-network-links">
-    <link rel="stylesheet" href="assets/css/pages/account.css?v=agent-alerts">
+    <link rel="stylesheet" href="assets/css/pages/account.css?v=shared-workspace">
 </head>
 <body class="settings-account">
     <script>
@@ -156,13 +156,13 @@
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
     <!-- ================================================================
-         NON-MODULE: tab switching + eye toggles (no Firebase needed)
+         Settings navigation and password visibility
     ================================================================ -->
-    <script src="assets/js/pages/account.js?v=agent-alerts"></script>
+    <script type="module" src="assets/js/pages/account.js?v=shared-workspace"></script>
 
     <!-- ================================================================
          MODULE: Supabase session + member-onboarding (same source as dashboard)
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account-app.js?v=agent-alerts"></script>
+    <script type="module" src="assets/js/pages/account-app.js?v=shared-workspace"></script>
 </body>
 </html>

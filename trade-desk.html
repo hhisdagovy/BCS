@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="/assets/css/pages/trading-journal-ledger.css">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk.css?v=agent-alerts">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-mobile.css?v=workspace-1">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-workspace-header.css?v=workspace-1">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-workspace-header.css?v=matching-actions">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-calendar.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
@@ -43,11 +43,11 @@
     <main class="container jn-shell" id="journal-main">
         <header class="jn-masthead">
             <h1>Trade <em>Desk</em></h1>
-            <button class="jn-add-btn" id="desk-log-trade" type="button" onclick="openTradeModal()">
+            <button class="jn-add-btn desk-masthead-action" id="desk-log-trade" type="button" onclick="openTradeModal()">
                 <span>Log Trade</span>
             </button>
-            <button class="jn-add-btn" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
-                New Plan
+            <button class="jn-add-btn desk-masthead-action" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
+                <span>New Plan</span>
             </button>
         </header>
 

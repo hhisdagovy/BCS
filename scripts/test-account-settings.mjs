@@ -32,3 +32,16 @@ test('Account forms keep authenticated handlers, a read-only email, and real bil
   assert.match(app,/storage\.from\(AVATAR_BUCKET\)\.upload/);
   assert.match(ui,/bcs:account-profile-loaded/);
 });
+
+test('The workspace mounts the canonical Settings controller after its member gate',()=>{
+  const dashboard=read('dashboard.html');
+  const workspace=read('assets/js/pages/dashboard-history-workspace.mjs');
+  const mount=read('assets/js/pages/dashboard-settings-workspace.mjs');
+  assert.match(dashboard,/id="dd-settings-workspace"[^>]*hidden/);
+  assert.match(workspace,/function showSettings\(\)\s*\{\s*if \(!authReady\) return/);
+  assert.match(mount,/fetch\('\/account\.html'/);
+  assert.match(mount,/startAccountPage\(content,\{embedded:true\}\)/);
+  assert.match(mount,/bindAccountSettings\(content,\{navigate\}\)/);
+  assert.match(app,/if \(!embedded\) document\.documentElement\.classList\.remove\('bcs-auth-pending'\)/);
+  assert.match(ui,/deactivate\(\)\s*\{[\s\S]*resetSecurity\(\)[\s\S]*hideDeskConnections\(\)/);
+});

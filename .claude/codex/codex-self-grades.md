@@ -3372,3 +3372,20 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: Use one scroll owner, keep content visible without motion, and verify the actual member UI at 390px.
 - What I did: Built on the real Dashboard; verified native wheel and touch settling, free mid-card scroll, the last alert, and the final desktop stage in Chrome.
 - What cost the points: No physical iPhone Safari verification.
+
+### 2026-12-10 · Slide the workspace profile drawer from behind the pill
+- Task: Replace the attached dropdown effect with a full slide from behind a stationary nav pill.
+- Self-grade: **9/10**
+- Applied prior lessons: Keep the shell unchanged, use one moving surface, and inspect real browser frames at phone widths.
+- What I did: Moved the drawer to its own clipped layer below the pill. Verified visible intermediate frames in both directions at 1440, 390 and 320px, an instant reduced-motion state, correct Tab and Escape behavior, and no horizontal overflow. Standalone menus retain native details.
+- What cost the point: Chrome checked, not physical iOS Safari.
+
+### 2026-12-10 · Default workspace profile visible and repair phone Trade Desk stacking
+- Self-grade: **9/10**
+- Reproduced the mobile Overview running out of scroll before Open Positions could reach the sticky stop. Gave the terminal card the shared stage height and removed its trailing margin (the calendar dialog is the last child, not the card). Verified real touch settling and reversal at 390px, final positioning at 320px and 390px, desktop stability, keyboard dismissal, and reduced-motion flow. Kept the workspace pill expanded and the drawer independently closed.
+- Gap: No physical iPhone Safari verification.
+
+### 2026-12-10 · Fix the mobile Trade Desk Activity table
+- Self-grade: **9/10**
+- Reproduced the exact Activity tab scroll from the screenshot, not Overview. The 50-row screener is too tall for card-style pinning; it now scrolls normally on phones, while its real sortable column headings stay below the pinned intro. The first four columns fit, and the rest remain reachable by swiping. Checked 390px, 320px, desktop isolation, reverse scroll, and working sort in Chrome.
+- Gap: No physical iPhone Safari verification.

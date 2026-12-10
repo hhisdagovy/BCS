@@ -6,7 +6,7 @@
 .bs-settings-header > span { color:var(--settings-muted); font-size:.74rem; }
 .bs-settings-layout { display:grid; grid-template-columns:minmax(165px,.75fr) minmax(0,3fr); gap:28px; }
 .bs-settings-sidebar { border-inline-end:1px solid var(--settings-line); padding-right:14px; min-width:0; }
-.settings-account .bs-settings-nav { position:static; display:grid; width:auto; padding:0; margin:0; gap:4px; background:none; border:0; box-shadow:none; transform:none; }
+.settings-account .bs-settings-nav { position:static; display:grid; width:auto; height:auto; padding:0; margin:0; gap:4px; background:none; border:0; box-shadow:none; transform:none; }
 .bs-settings-nav a { text-decoration:none; display:flex; align-items:center; gap:10px; padding:0 10px; min-height:43px; color:var(--settings-muted); font-size:.88rem; font-weight:600; border-radius:5px; }
 .bs-settings-nav a .fas { width:16px; text-align:center; font-size:.78rem; }
 .bs-settings-nav a[aria-current="page"],.bs-settings-nav a:hover { color:var(--settings-gold); background:#191c24; }

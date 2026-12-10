@@ -1293,3 +1293,9 @@
 {"from":"sg-alert-dialog-no-reflow-20261210","rel":"complements","to":"sg-live-stop-display-only-20261209"}
 {"from":"sg-open-pnl-entry-is-written-at-alert-20261210","rel":"complements","to":"sg-alert-dialog-no-reflow-20261210"}
 {"from":"sg-dashboard-deck-native-scroll-20261210","rel":"complements","to":"one-scroll-story-one-progress-owner"}
+{"from":"drawer-translates-behind-anchor","to":"floating-menus-need-owned-surfaces","rel":"complements"}
+{"from":"drawer-translates-behind-anchor","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"short-deck-needs-terminal-stage","to":"overflow-x-clip-rule","rel":"complements"}
+{"from":"short-deck-needs-terminal-stage","to":"verify-in-a-real-browser","rel":"example-of"}
+{"from":"long-tables-need-context-not-a-sticky-card","to":"short-deck-needs-terminal-stage","rel":"complements"}
+{"from":"long-tables-need-context-not-a-sticky-card","to":"verify-in-a-real-browser","rel":"example-of"}

@@ -3,8 +3,9 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=ticker-fit">
-<link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=2">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=measured-chart">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=native-card-handoff">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-history-workspace.css?v=embedded-settings">
 
 
     <style id="bcs-auth-gate-style">
@@ -16,16 +17,22 @@
     }
     html.bcs-auth-pending nav.nav-premium:not([data-nav-preparing]){visibility:visible}
     html.bcs-auth-pending nav.nav-premium .nav-container > :not(.logo,.nav-links,.hamburger-menu){visibility:hidden!important}
+    html.bcs-auth-pending nav.nav-workspace .nav-container > .nav-member-menu{visibility:inherit!important}
+    html.bcs-auth-pending nav.nav-workspace .nav-member-avatar{background:var(--field-bg);border-color:var(--dd-rule)}
+    html.bcs-auth-pending nav.nav-workspace [data-member-avatar]{visibility:hidden!important}
     </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
 </head><body class="dash-desk">
 <div id="dd-auth-shell">
  <div class="dd-welcome dmc-greeting">
   <div class="dmc-greeting-inner">
-   <p id="dd-auth-status" class="bcs-load-status" role="status">Checking your membership…</p>
-   <div id="dd-auth-heading" aria-hidden="true">
-    <div class="bcs-skeleton dd-auth-greeting"></div><div class="bcs-skeleton dd-auth-rail"></div>
+   <div class="dmc-greeting-top">
+    <div class="dmc-greeting-left">
+     <p id="dd-auth-status" class="dmc-greeting-eyebrow bcs-load-status" role="status">Checking your membership…</p>
+     <div id="dd-auth-heading" class="bcs-skeleton dd-auth-greeting" aria-hidden="true"></div>
+    </div>
    </div>
+   <div class="dd-auth-rail bcs-skeleton" aria-hidden="true"></div>
   </div>
  </div>
  <div class="dd-main" id="dd-auth-preview" aria-hidden="true">
@@ -40,7 +47,7 @@
   </div>
  </div>
 </div>
-<div id="nav-placeholder" data-nav-type="internal"></div><script src="assets/js/nav-component.js"></script>
+<div id="nav-placeholder" data-nav-type="internal" data-nav-variant="workspace"></div><script src="assets/js/nav-component.js?v=workspace-expanded"></script>
 <script>document.querySelector('nav.nav-premium')?.setAttribute('inert','');</script>
 <main id="main">
  <header class="dd-welcome dmc-greeting" aria-label="Member dashboard">
@@ -50,7 +57,7 @@
      <p class="dmc-greeting-eyebrow"><time id="dashDate"></time></p>
      <h1><span id="greetingText">Welcome</span>, <em id="welcomeName">there</em></h1>
     </div>
-    <a class="dd-welcome-desk" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a>
+    <a class="dd-welcome-desk" data-open-dashboard-desk="overview" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a>
    </div>
    <div class="dd-market-clock" id="sessRailWrap" role="group" aria-label="U.S. market session milestones in Eastern Time">
     <div class="dmc-session-rail" aria-hidden="true"><div class="dmc-session-fill" id="sessRailFill"></div></div>
@@ -65,16 +72,17 @@
    </div>
   </div>
  </header>
- <div class="dd-main">
+ <div class="dd-main" id="dd-overview-workspace">
     <div id="announcement-banner" style="display:none" role="status" aria-live="polite"><span id="announcement-banner-text"></span><button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button></div>
     <p id="dd-member-error" class="dd-state" role="alert" hidden></p>
  <div class="dd-deck" data-dashboard-deck>
+ <div class="dd-deck-track">
  <div class="dd-deck-anchor" aria-hidden="true"></div>
  <div class="dd-deck-card">
  <section id="market-read" class="dd-dispatch" aria-labelledby="dashboard-market-title">
   <div class="dd-dispatch-story">
    <div class="dd-dispatch-top">
-    <p class="dd-label">Market read <time class="dd-dispatch-time" id="dashboard-market-time"></time></p>
+    <p class="dd-label"><a href="/briefings" class="dd-market-archive">Market Read</a> <time class="dd-dispatch-time" id="dashboard-market-time"></time></p>
     <button type="button" id="dashboard-market-spy" class="dd-market-quote">
      <span>SPY</span> <strong>—</strong> <span aria-hidden="true">↗</span>
     </button>
@@ -177,10 +185,15 @@
  </div>
  </div>
 
+ </div>
  <div class="dd-deck-anchor" aria-hidden="true"></div>
- <div class="dd-deck-card">
+ <div class="dd-deck-card" data-deck-end>
+ <aside class="dd-final-summary" aria-label="Market summary">
+  <a href="/trade-desk.html#activity"><span>Unusual Activity <span aria-hidden="true">↗</span></span><strong id="dd-final-activity">Loading activity…</strong></a>
+  <a href="/trade-desk.html#sectors"><span>Sector moves <span aria-hidden="true">↗</span></span><strong id="dd-final-sector">Loading sector moves…</strong></a>
+ </aside>
  <section class="dd-watch" aria-labelledby="dd-watch-title">
-  <div class="dd-section-heading dd-channel-heading"><h2 id="dd-watch-title">Signal channels</h2><a class="dd-link dd-phone-desk" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a></div>
+  <div class="dd-section-heading dd-channel-heading"><h2 id="dd-watch-title">Signal channels</h2><a class="dd-link dd-phone-desk" data-open-dashboard-desk="overview" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a></div>
   <div class="dd-tape" role="group" aria-label="Filter by ticker" id="db-watch-list"></div>
  </section>
 
@@ -202,7 +215,7 @@
   </section>
 
   <section class="dd-panel dd-alerts" aria-labelledby="dd-alerts-title">
-   <div class="dd-panel-head"><div class="dd-alert-heading"><h2 id="dd-alerts-title">Recent alerts</h2><p id="dd-alert-progress" class="bcs-load-status" role="status">Loading signals…</p></div><a class="dd-link" href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
+   <div class="dd-panel-head"><div class="dd-alert-heading"><h2 id="dd-alerts-title">Recent alerts</h2><p id="dd-alert-progress" class="bcs-load-status" role="status">Loading signals…</p></div><a class="dd-link" data-open-dashboard-history href="/trade-desk.html#history">History <span aria-hidden="true">↗</span></a></div>
    <div id="dd-alert-filters" class="dd-switch dd-alert-filters" role="group" aria-label="Alert status"><button type="button" data-db-alert="all" aria-pressed="true">All</button><button type="button" data-db-alert="open" aria-pressed="false">Open <span id="dd-open-alerts"></span></button><button type="button" data-db-alert="closed" aria-pressed="false">Closed</button></div>
    <p class="dd-visually-hidden" id="dd-alert-count" role="status"></p>
    <div id="dd-alert-list" aria-busy="true">
@@ -219,12 +232,36 @@
 
 
  </div>
+ <section class="dd-main dd-history-workspace" id="dd-history-workspace" aria-label="Trade Desk workspace" hidden>
+  <div class="dd-history-toolbar">
+   <button type="button" id="dd-return-dashboard">‹ Dashboard</button>
+   <a class="dd-link" data-workspace-fallback hidden href="/trade-desk.html#history">Standalone Trade Desk ↗</a>
+  </div>
+  <p class="dd-history-loading bcs-load-status" id="dd-history-status" role="status"></p>
+  <div id="dd-history-content" hidden></div>
+ </section>
+ <section class="dd-main dd-briefing-workspace" id="dd-briefing-workspace" aria-label="Briefings" hidden>
+  <div class="dd-briefing-toolbar">
+   <button type="button" class="dd-workspace-back" id="dd-briefing-dashboard">‹ Dashboard</button>
+   <a class="dd-link" href="/briefings" id="dd-briefing-archive-link">All briefings</a>
+  </div>
+  <div id="dd-briefing-view" aria-live="off"></div>
+ </section>
+ <section class="dd-main dd-settings-workspace" id="dd-settings-workspace" aria-label="Settings workspace" hidden>
+  <div class="dd-settings-toolbar">
+   <button type="button" class="dd-workspace-back" id="dd-settings-back">‹ Back</button>
+   <a class="dd-link" id="dd-settings-fallback" href="/account" hidden>Open standalone Settings ↗</a>
+  </div>
+  <p class="bcs-load-status" id="dd-settings-status" role="status"></p>
+  <div id="dd-settings-content" hidden></div>
+ </section>
 </main>
 
-    <script src="assets/js/lazy-widget-loader.js?v=open-pnl-entry" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=compact-market-summary" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=dashboard-sentiment"></script>
-    <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=2"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=compact-market-summary"></script>
+    <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
+    <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=embedded-settings"></script>
 </body>
 </html>

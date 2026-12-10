@@ -10,6 +10,16 @@
         import { signalHistoryHref } from './trade-desk-signal-source.mjs';
         import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs?v=connections';
 
+        const embeddedDesk = document.getElementById('dd-embedded-desk');
+        const deskRoot = embeddedDesk || document.body;
+        const requestedDeskView = () => embeddedDesk
+            ? new URLSearchParams(location.search).get('desk') || 'history'
+            : location.hash.slice(1);
+        function onDeskReady(fn) {
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true});
+            else queueMicrotask(fn);
+        }
+
         // Trading Journal Application
         let trades = [];
         let editingTradeId = null;
@@ -256,7 +266,7 @@
         }
 
         // Initialize
-        document.addEventListener('DOMContentLoaded', function() {
+        onDeskReady(function() {
             initEquityPeriodBar();
             bindLazyDatePickers();
             renderExitRows(null);
@@ -317,7 +327,7 @@
 
                 // Switch to the Trades tab so it's visible when the modal closes
                 const tradesTabBtn = document.querySelector('[data-journal-tab=trades]');
-                if (tradesTabBtn && !(pending.source === 'signal' && document.body.dataset.deskView === 'history')) switchTab('trades', tradesTabBtn);
+                if (tradesTabBtn && !(pending.source === 'signal' && deskRoot.dataset.deskView === 'history')) switchTab('trades', tradesTabBtn);
             } catch (err) {
                 console.error('Error prefilling from planner:', err);
                 return false;
@@ -352,7 +362,7 @@
             el.className = 'live-return-val ' + (pct > 0 ? 'positive' : pct < 0 ? 'negative' : '');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        onDeskReady(() => {
             document.getElementById('entryPrice').addEventListener('input', updateLiveReturn);
             document.getElementById('exitRowsContainer').addEventListener('input', updateLiveReturn);
         });
@@ -1246,7 +1256,7 @@
             if (!hmTip) {
                 hmTip = document.createElement('div');
                 hmTip.id = 'hm-tooltip';
-                document.body.appendChild(hmTip);
+                deskRoot.appendChild(hmTip);
             }
 
             const now  = new Date();
@@ -1638,7 +1648,7 @@
                                     tip = document.createElement('div');
                                     tip.id = 'equity-tooltip';
                                     tip.style.cssText = 'position:fixed;z-index:9000;background:rgba(9,12,20,0.97);border:1px solid rgba(201,176,55,0.4);border-radius:12px;padding:0.75rem 1rem;pointer-events:none;font-size:0.78rem;box-shadow:0 16px 48px rgba(0,0,0,0.7);transition:opacity 0.12s;min-width:160px;';
-                                    document.body.appendChild(tip);
+                                    deskRoot.appendChild(tip);
                                 }
                                 const { chart, tooltip } = context;
                                 if (tooltip.opacity === 0) { tip.style.opacity = '0'; return; }
@@ -2178,6 +2188,12 @@
 
         let workspaceAccess = null;
         const workspaces = new Map();
+        const workspaceRoutes = new Map();
+        const researchRoute = view => {
+            const params = new URLSearchParams(location.search);
+            const keys = view==='activity' ? ['activity','fromSector'] : ['researchSector','researchTicker'];
+            return keys.map(name=>params.get(name)||'').join('|');
+        };
         const loadScript = src => new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = src;
@@ -2186,6 +2202,7 @@
             document.head.append(script);
         });
         async function mountWorkspace(view) {
+            if(view==='activity'||view==='sectors') workspaceRoutes.set(view,researchRoute(view));
             if (view === 'activity') {
                 const app = await import('./dark-pool-app.js?v=20261207-workspace');
                 const params = new URLSearchParams(location.search);
@@ -2209,6 +2226,7 @@
                 await loadScript('/assets/js/signal-detail.js?v=live-stop');
                 const app = await import('./signal-history-app.js?v=live-stop');
                 await app.initSignalHistory();
+                return app;
             }
         }
         function startWorkspace(view) {
@@ -2280,27 +2298,34 @@
             const isPlan = tabName === 'plan';
             const planner = document.getElementById('desk-planner');
             const panel = isPlan ? planner : document.getElementById('tab-' + tabName);
-            document.body.dataset.deskView = tabName;
+            deskRoot.dataset.deskView = tabName;
             planner.hidden = !isPlan;
             document.getElementById('desk-new-plan').hidden = !isPlan;
             document.getElementById('desk-log-trade').hidden = !['overview','trades'].includes(tabName);
             if (!panel) return;
             const changed = isPlan || !panel.classList.contains('active');
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+            deskRoot.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            deskRoot.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
             panel.classList.add('active');
             const bar = document.querySelector('.tab-bar');
             if (bar) {
                 const tabs = [...bar.querySelectorAll('[data-journal-tab]:not([hidden])')];
                 bar.style.setProperty('--ledger-tab-index', Math.max(0,tabs.findIndex(tab => tab.dataset.journalTab === tabName)));
             }
-            if (location.hash !== '#' + tabName) history.replaceState(null, '', location.pathname + location.search + '#' + tabName);
+            if (embeddedDesk) {
+                const url = new URL(location.href);
+                if (url.searchParams.get('workspace') === 'history' && url.searchParams.get('desk') !== tabName) {
+                    url.searchParams.set('desk', tabName);
+                    history.replaceState(history.state, '', url);
+                }
+            } else if (location.hash !== '#' + tabName) history.replaceState(null, '', location.pathname + location.search + '#' + tabName);
             startWorkspace(tabName);
             if (['overview','plan','trades','analytics'].includes(tabName)) {
                 void ensurePrivateDesk().catch(error => console.error('Journal data unavailable',error));
             }
-            if (changed) animateJournal(panel, 'journal-tab', [
-                { opacity: 0.33, transform: 'translateY(8px)' },
+            if (embeddedDesk) document.dispatchEvent(new Event('bcs:workspace-deck-change'));
+            if (changed && !document.getElementById('main')?.hasAttribute('data-workspace-moving')) animateJournal(panel, 'journal-tab', [
+                { opacity: embeddedDesk ? 0.7 : 0.33, transform: 'translateY(' + (embeddedDesk ? 16 : 8) + 'px)' },
                 { opacity: 1, transform: 'translateY(0)' }
             ], 260);
             if (btnEl) { btnEl.classList.add('active'); btnEl.setAttribute('aria-pressed', 'true'); }
@@ -2315,7 +2340,7 @@
             }
         };
 
-        window.logout = async function () {
+        if (!embeddedDesk) window.logout = async function () {
             await performSupabaseLogout('index.html');
         };
 
@@ -2332,20 +2357,21 @@
         }
         async function enableDesk(user, { demo = false, journal = true, staff = false } = {}) {
             const access = deskViewAccess(journal);
-            const requested = location.hash.slice(1);
+            const requested = requestedDeskView();
             const selected = initialDeskView(requested, access);
-            if (!selected) { location.href = '/upgrade.html'; return; }
+            if (!selected && !embeddedDesk) { location.href = '/upgrade.html'; return; }
+            const view = selected || access.views[0];
             workspaceAccess = { ...access, staff, demo, user };
-            if (['overview','plan','trades','analytics'].includes(selected) && !await ensurePrivateDesk()) return;
+            if (['overview','plan','trades','analytics'].includes(view) && !await ensurePrivateDesk()) return;
             const bar = document.querySelector('.desk-nav .tab-bar');
             const tabs = [...bar.querySelectorAll('[data-journal-tab]')];
             for (const button of tabs) button.hidden = !access.views.includes(button.dataset.journalTab);
             bar.style.setProperty('--desk-tabs', tabs.filter(button => !button.hidden).length);
-            document.body.classList.toggle('desk-research-only', !journal);
-            window.switchTab(selected, tabs.find(button => button.dataset.journalTab === selected));
-            updateAuthButton();
+            deskRoot.classList.toggle('desk-research-only', !journal);
+            window.switchTab(view, tabs.find(button => button.dataset.journalTab === view));
+            if (!embeddedDesk) updateAuthButton();
             document.documentElement.classList.remove('bcs-auth-pending');
-            if (!journal || !['overview','plan','trades'].includes(selected)) return;
+            if (!journal || !['overview','plan','trades'].includes(view)) return;
             if (prefillDeskPlanFromSignal()) return;
             try {
                 const raw = localStorage.getItem('bcs_pending_journal_trade');
@@ -2392,7 +2418,7 @@
                 }
 
                 if (staff) {
-                    if (!['activity','sectors','history'].includes(location.hash.slice(1)) && await deskInMaintenance(true)) return;
+                    if (!['activity','sectors','history'].includes(requestedDeskView()) && await deskInMaintenance(true)) return;
                     await enableDesk(user, { staff:true });
                     return;
                 }
@@ -2424,7 +2450,7 @@
                     return;
                 }
 
-                if (!['activity','sectors','history'].includes(location.hash.slice(1)) && await deskInMaintenance(false)) return;
+                if (!['activity','sectors','history'].includes(requestedDeskView()) && await deskInMaintenance(false)) return;
                 if (accessResult.status !== 'ok') {
                     await redirectToAccountIssue('/login.html');
                     return;
@@ -2436,7 +2462,37 @@
             }
         }
 
-        initTradingJournal().catch(error => { console.error('Trade Desk session unavailable:', error); redirectToLogin('/login.html'); });
+        const boot = () => initTradingJournal().catch(error => {
+            console.error('Trade Desk session unavailable:', error);
+            redirectToLogin('/login.html');
+        });
+        if (!embeddedDesk) void boot();
+        export const startEmbeddedDesk = () => embeddedDesk ? boot() : Promise.resolve();
+        export function selectEmbeddedDeskView(view) {
+            if (!embeddedDesk || !workspaceAccess) return;
+            if (deskRoot.dataset.deskView !== view) window.switchTab(view, deskRoot.querySelector('[data-journal-tab="' + view + '"]'));
+            if(view==='history') void workspaces.get(view)?.then(app=>app?.syncEmbeddedHistoryRoute());
+            if(view==='sectors'||view==='activity'){
+                const key = researchRoute(view);
+                if(key===workspaceRoutes.get(view))return;
+                workspaceRoutes.set(view,key);
+                void workspaces.get(view)?.then(async()=>{
+                    if(view==='sectors'){
+                        const research = await import('./trade-desk-sector-research.js?v=20261207-parity');
+                        return research.mountSectorResearch({canPlan:workspaceAccess.journal});
+                    }
+                    const params = new URLSearchParams(location.search);
+                    const ticker = (params.get('activity') || '').toUpperCase();
+                    const etf = params.get('fromSector');
+                    const field = document.getElementById('dp-search');
+                    field.value = /^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker) ? ticker : '';
+                    field.dispatchEvent(new Event('input'));
+                    const back = document.getElementById('desk-sector-summary-link');
+                    back.hidden = !(etf && ticker);
+                    if (!back.hidden) back.href = '/trade-desk.html?' + new URLSearchParams({researchSector:etf,researchTicker:ticker}) + '#sectors';
+                }).catch(()=>{});
+            }
+        }
 
         function updateAuthButton() {
             const authChip = document.querySelector('.nav-auth-chip');

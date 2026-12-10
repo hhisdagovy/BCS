@@ -1,0 +1,264 @@
+#main > .dd-main[hidden] { display:none !important; }
+#main > .dd-history-workspace {
+    min-inline-size:0;
+    background:var(--dd-ink);
+}
+.dd-history-toolbar, .dd-history-loading {
+    box-sizing:border-box;
+    margin-inline:auto;
+}
+.dd-history-toolbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+}
+.dd-history-toolbar :is(button,a) {
+    display:inline-flex;
+    align-items:center;
+    min-height:36px;
+    color:var(--dd-flax);
+}
+#dd-return-dashboard {
+    padding:0 8px 0 0;
+    background:none;
+    border:0;
+    cursor:pointer;
+    font:inherit;
+    font-size:.8rem;
+}
+.dd-history-loading:empty { display:none; }
+#dd-embedded-desk #journal-main {
+    /* The shared intro already supplies the standalone masthead's top space.
+       Keep the original Desk width, gutters, typography and panel styles. */
+    max-width:none;
+    padding:0;
+    min-width:0;
+}
+#dd-embedded-desk [hidden] { display:none !important; }
+#main #dd-embedded-desk .tab-panel:not(.active) { display:none; }
+
+@media (max-width:760px) {
+    .dd-history-toolbar :is(button,a) { min-height:44px; }
+}
+
+/* Flat dashboard panels, including older card variants that still have
+   decorative light/shadow rules. Don't change the heatmap, chart or focus rings. */
+#dd-embedded-desk :is(.chart-container,.jn-heatmap-card,.jn-recent,.jn-stat-tile,.hist-overview,.hist-table-card,.hist-filter-card,.pa-panel,.hsp-ticker-card,.sf-map-panel,.sf-side-card,.sf-method,.sf-atlas-card,.sf-snapshot-strip,.sf-rankings-card,.sf-detail-panel,.dp-card) {
+    box-shadow:none;
+}
+#dd-embedded-desk :is(.chart-container,.jn-heatmap-card,.jn-recent,.jn-stat-tile,.hist-overview,.hist-table-card,.hist-filter-card,.pa-panel,.hsp-ticker-card,.sf-map-panel,.sf-side-card,.sf-method,.sf-atlas-card,.sf-snapshot-strip,.sf-rankings-card,.sf-detail-panel,.dp-card)::before {
+    box-shadow:none;
+    background-image:none;
+}
+#dd-embedded-desk::before { display:none; }
+
+/* Let the existing History panel own the full card footprint and frame. */
+@media (min-width:761px) {
+    #dd-embedded-desk #desk-history-insights .hist-overview {
+        padding-block:clamp(16px, 1.4vw, 22px);
+    }
+}
+
+/* The member workspace always exposes its profile button. Only the
+   account drawer moves; the pill is centered and sized by its contents. */
+nav.nav-premium.nav-workspace {
+    --workspace-nav-pad:.7rem;
+    left:50%;
+    right:auto;
+    width:max-content;
+    max-width:calc(100% - 24px);
+    transform:translateX(-50%);
+}
+nav.nav-workspace .nav-shell-inner { padding-inline:var(--workspace-nav-pad); }
+/* The wordmark slot does not resize when its font finishes loading. */
+nav.nav-workspace .nav-brand-wordmark {
+    inline-size:6rem;
+    flex:none;
+    white-space:nowrap;
+}
+
+nav.nav-premium.nav-workspace .nav-container {
+    gap:18px;
+    padding-inline:0;
+    justify-content:flex-start;
+}
+/* The pill is the foreground. The tray slides its full height through
+   a stationary mask, with its leading edge tucked under the pill. */
+nav.nav-workspace .nav-shimmer-shell { z-index:1; }
+nav.nav-workspace .nav-profile-drawer {
+    position:absolute;
+    z-index:0;
+    inset-block-start:calc(100% - 12px);
+    inset-inline:12px;
+    overflow:clip;
+    pointer-events:none;
+}
+nav.nav-premium.nav-workspace .nav-member-dropdown {
+    position:relative;
+    inset:auto;
+    box-sizing:border-box;
+    width:100%;
+    max-height:calc(100dvh - 88px);
+    padding-block-start:calc(.55rem + 12px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    border-top-color:transparent;
+    border-radius:0 0 16px 16px;
+    background:var(--darker-bg);
+    box-shadow:none;
+    transform:translateY(-100%);
+}
+nav.nav-workspace[data-profile-open] .nav-member-dropdown {
+    transform:translateY(0);
+    pointer-events:auto;
+}
+nav.nav-workspace .nav-member-avatar[aria-expanded="true"] {
+    border-color:var(--secondary-gold);
+}
+nav.nav-workspace .nav-member-avatar:focus { outline:none; }
+nav.nav-workspace .nav-member-avatar:focus-visible { outline:2px solid var(--secondary-gold); outline-offset:3px; }
+nav.nav-workspace .nav-profile-drawer :is(a,button,summary):focus-visible {
+    outline:1px solid var(--secondary-gold);
+    outline-offset:-1px;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+    nav.nav-workspace .nav-member-dropdown {
+        transition:transform 230ms cubic-bezier(.45,0,.45,1);
+    }
+    nav.nav-workspace[data-profile-open] .nav-member-dropdown {
+        transition:transform 340ms cubic-bezier(.24,.72,.26,1);
+    }
+}
+
+.dash-desk :is(#main,#dd-auth-shell) > .dd-welcome {
+    padding-block-start:75px;
+    padding-block-end:13px;
+}
+.dash-desk :is(#main,#dd-auth-shell) .dmc-greeting-top { margin-block-end:10px; }
+.dash-desk :is(#main,#dd-auth-shell) .dmc-greeting-eyebrow { margin-block-end:4px; }
+.dash-desk #main .dmc-greeting h1 { font-size:clamp(1.55rem, 2.35vw, 1.95rem); }
+.dash-desk #main .dd-welcome-desk { min-height:32px; }
+@media (min-width:1000px) {
+    /* Use the space beside the centered pill, not a separate row below it. */
+    .dash-desk :is(#main,#dd-auth-shell) > .dd-welcome { padding-block-start:20px; }
+    .dash-desk :is(#main,#dd-auth-shell) .dmc-greeting-top { min-block-size:64px; }
+    .dash-desk :is(#main,#dd-auth-shell) .dmc-greeting-left {
+        align-self:flex-start;
+        max-inline-size:calc(50% - 132px);
+        overflow-wrap:anywhere;
+    }
+}
+
+/* Paint the safe loading shell on the same grid as the member header. */
+#dd-auth-shell .dd-auth-greeting {
+    width:min(295px, 80%);
+    height:clamp(23px, 2.35vw, 34px);
+    margin-block:0;
+}
+#dd-auth-shell .dd-auth-rail { margin-bottom:18px; }
+#dd-auth-shell #dd-auth-preview { padding-block-start:12px; }
+#dd-auth-shell :is(#dd-auth-heading,#dd-auth-preview)[hidden],
+#dd-auth-shell:has(#dd-auth-heading[hidden]) .dd-auth-rail { display:none; }
+
+.dd-market-archive { color:inherit; text-underline-offset:3px; }
+.dd-market-archive:hover { text-decoration:underline; }
+
+@media (max-width:700px) {
+
+    .dash-desk :is(#main,#dd-auth-shell) > .dd-welcome { padding-block-start:calc(65px + env(safe-area-inset-top,0px)); padding-block-end:9px; }
+    .dash-desk #main .dmc-greeting h1 { font-size:clamp(1.125rem,4.9vw,1.35rem); }
+    #dd-auth-shell .dd-auth-greeting { width:min(205px, 75%); height:23px; }
+    #dd-auth-shell #dd-auth-preview { padding-block-start:9px; }
+}
+
+.dd-briefing-workspace { --briefing-width:900px; }
+.dd-briefing-toolbar, #dd-briefing-view > .bcs-load-status {
+    max-width:var(--briefing-width);
+    margin-inline:auto;
+}
+.dd-briefing-toolbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+.dd-briefing-toolbar [hidden] { display:none; }
+.dd-workspace-back {
+    min-height:44px;
+    padding:0;
+    border:0;
+    background:none;
+    color:var(--dd-flax);
+    font:inherit;
+    font-size:.82rem;
+    cursor:pointer;
+}
+#dd-briefing-view .dd-briefing-full #bd-archive-page { padding-inline:0; }
+#dd-briefing-view .dd-briefing-full .bd-masthead { margin-top:0; }
+#dd-briefing-view .dd-briefing-full .bd-filter-btn { min-height:44px; }
+@media (prefers-reduced-motion:reduce) {
+    #dd-briefing-view .dd-briefing-full * { transition:none; }
+}
+#dd-briefing-view .dd-briefing-article {
+    box-sizing:border-box;
+    padding:0 0 10px;
+}
+#dd-briefing-view .bd-masthead { margin:3px 0 18px; }
+#dd-briefing-view :is(.bd-reveal,.bd-reveal-child) { opacity:1; transform:none; transition:none; }
+#dd-briefing-view :is(.bd-bias-card,.bd-more-card,.bd-arc-box,.bd-intel-bar,.bd-quote-card) {
+    box-shadow:none;
+    background-image:none;
+}
+
+@media (max-width:768px) {
+    nav.nav-premium.nav-workspace {
+        inset-block-start:calc(7px + env(safe-area-inset-top,0px));
+        height:49px;
+    }
+    nav.nav-workspace .nav-shell-inner { padding:0 var(--workspace-nav-pad); }
+    nav.nav-premium.nav-workspace .nav-container { height:100%; gap:14px; }
+    nav.nav-workspace .logo { position:static; transform:none; margin:0; }
+    nav.nav-workspace .nav-brand-crest img { width:33px; height:33px; }
+    nav.nav-workspace .nav-brand-divider { display:block; height:24px; }
+    nav.nav-workspace .nav-brand-wordmark { display:flex; }
+    nav.nav-workspace .nav-brand-lockup { gap:.55rem; }
+    nav.nav-workspace .nav-member-avatar { width:34px; height:34px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    nav.nav-workspace .nav-shimmer-ring { animation:none; }
+}
+
+
+@media (max-width:760px) {
+    /* Preserve the workspace Overview order without deck wrappers. */
+    #dd-embedded-desk #tab-overview > .desk-positions { order:0; }
+}
+
+@media (max-width:700px) {
+    /* Keep all the data in the same swipeable table, but fit the four
+       quick-glance columns before the first swipe. */
+    #dd-embedded-desk #tab-activity #dp-table-card { container-type:inline-size; }
+    #dd-embedded-desk #tab-activity #dp-table-card .dp-table { table-layout:fixed; }
+    #dd-embedded-desk #tab-activity #dp-table-card th:nth-child(1) { width:23cqw; }
+    #dd-embedded-desk #tab-activity #dp-table-card th:nth-child(2) { width:26cqw; }
+    #dd-embedded-desk #tab-activity #dp-table-card th:nth-child(3) { width:27cqw; }
+    #dd-embedded-desk #tab-activity #dp-table-card th:nth-child(4) { width:24cqw; }
+    #dd-embedded-desk #tab-activity #dp-table-card .dp-col-dark_pool_activity_pct button { white-space:normal; }
+    #dd-embedded-desk #tab-activity #dp-table-card .dp-buysell-bar { width:clamp(10px, 5cqw, 20px); }
+}
+
+
+.dd-settings-toolbar, #dd-settings-status { width:min(1100px,100%); margin-inline:auto; }
+.dd-settings-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.dd-settings-toolbar [hidden], #dd-settings-status:empty { display:none; }
+#dd-settings-content .settings-account { background:none; }
+#dd-settings-content .bs-settings { padding:5px 0 24px; min-height:0; }
+#dd-settings-content .bs-settings-header h2 {
+    margin:0;
+    font-size:clamp(1.7rem,4vw,2.15rem);
+    letter-spacing:-.04em;
+    line-height:1.1;
+}

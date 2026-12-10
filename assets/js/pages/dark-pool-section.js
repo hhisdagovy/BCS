@@ -40,6 +40,8 @@ const cell = (row,text) => {const td=row.insertCell();td.textContent=text;return
 let expandedSymbol = '', bucketRequest=0;
 
 function setStatus(kind) {
+  const summary = el('dd-final-activity');
+  if (summary && kind !== 'ok') summary.textContent = kind === 'loading' ? 'Loading activity…' : 'Activity unavailable';
   el('ddp-loading').hidden = kind !== 'loading';
   el('ddp-error').hidden = kind !== 'error';
 
@@ -62,6 +64,11 @@ function renderBody() {
   const source=state.bucket==='bluechip'?state.entries:state.sweepEntries||[];
   const universe=bucketTop(source,state.bucket,TOP_N);
   const rows=sortEntries(universe,state.sortKey,state.sortDir),body=el('ddp-body');
+  const summary=el('dd-final-activity');
+  const leader=sortEntries(universe.filter(({data})=>present(data.dark_pool_activity_pct)),'dark_pool_activity_pct','desc')[0];
+  if (summary) summary.textContent=leader
+    ? leader.symbol+' '+pct(leader.data.dark_pool_activity_pct)+' activity'
+    : 'No activity in this group';
   const peak=Math.max(0,...rows.map(({data})=>activityMagnitude(data.dark_pool_activity_pct)));
   body.replaceChildren();
   if (!rows.length) { const td=cell(body.insertRow(),'No activity in this group.');td.colSpan=3; }

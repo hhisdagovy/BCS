@@ -1922,8 +1922,29 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             } catch (_) {}
         }
 
+        let embeddedRouteKey;
+        function historyRouteKey(params) {
+            return [params.get('historySignal'),params.get('historyTicker')].join('|');
+        }
+        export function syncEmbeddedHistoryRoute() {
+            const params = new URLSearchParams(location.search);
+            const key = historyRouteKey(params);
+            if (key === embeddedRouteKey) return;
+            embeddedRouteKey = key;
+            _sourceSignalId = normalizeSignalId(params.get('historySignal'));
+            document.getElementById('hist-source-filter').hidden = !_sourceSignalId;
+            const ticker = (params.get('historyTicker') || '').toUpperCase();
+            _filterTicker = _allowedTicker || (Object.hasOwn(STOCK_STYLES,ticker) ? ticker : 'ALL');
+            document.querySelectorAll('#hist-ticker-group [data-ticker]').forEach(p=>p.classList.toggle('active',p.dataset.ticker===_filterTicker));
+            syncCompactFilterControls();
+            updateActiveCount();
+            void fetchPage(true);
+            void fetchStatsDataset();
+        }
+
         export async function initSignalHistory() {
             const params = new URLSearchParams(location.search);
+            embeddedRouteKey = historyRouteKey(params);
             _sourceSignalId = normalizeSignalId(params.get('historySignal'));
             const linked = document.getElementById('hist-source-filter');
             linked.hidden = !_sourceSignalId;

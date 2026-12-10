@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" data-bd-archive-fonts href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/assets/css/signal-style.css">
-    <style>
+    <style id="bd-archive-style">
         :root {
             --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
             --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -171,6 +171,8 @@
         .bd-form-msg.ok { color: var(--secondary-gold); }
         .bd-form-msg.err { color: var(--danger-red); }
 
+        #bd-archive-status { text-align:center; margin:0 0 .75rem; }
+        #bd-archive-status:empty { display:none; }
         .bd-state { text-align: center; padding: 3rem 0; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.82rem; letter-spacing: 0.05em; }
 
         @media (max-width: 860px) {
@@ -194,7 +196,7 @@
                  alt="" width="1400" height="427" decoding="async" fetchpriority="low">
         </div>
 
-        <div class="bd-wrap">
+        <div class="bd-wrap" id="bd-archive-page">
             <!-- ── Masthead ── -->
             <header class="bd-masthead">
                 <h1 class="bd-title">The Briefing Desk</h1>
@@ -204,6 +206,8 @@
                     <button class="bd-filter-btn" data-edition="postmarket" aria-pressed="false">Post-Market</button>
                 </div>
             </header>
+
+            <p id="bd-archive-status" class="bcs-load-status" role="status"></p>
 
             <!-- ── Lead + Archive (rendered from Supabase) ── -->
             <div id="bd-lead-mount"><!-- GENERATED:BRIEFINGS-LEAD:START -->
@@ -287,86 +291,8 @@
     <script src="/assets/js/footer-component.js"></script>
 
     <script type="module">
-        import { getSupabase } from '/src/lib/supabase-browser.js';
-        import {
-            EDITION_LABEL, INITIAL_ARCHIVE_COUNT, ARCHIVE_STEP,
-            frontHtml, archiveRowsHtml, archiveCountText, moreButtonProps
-        } from '/assets/js/bd-archive.mjs';
-
-        const leadMount    = document.getElementById('bd-lead-mount');
-        const archiveMount = document.getElementById('bd-archive-mount');
-        const countEl      = document.getElementById('bd-archive-count');
-        const moreBtn      = document.getElementById('bd-more-btn');
-        let _all = [];
-        let _edition = 'all';
-        let _archiveVisible = INITIAL_ARCHIVE_COUNT;
-
-        function render() {
-            const filtered = _edition === 'all' ? _all : _all.filter(b => b.edition === _edition);
-            leadMount.innerHTML = frontHtml(filtered[0], filtered.slice(1, 3));
-            const rows = filtered.slice(3);
-            if (!rows.length) {
-                archiveMount.innerHTML = '<div class="bd-state">No further briefings in this edition yet.</div>';
-                countEl.textContent = '';
-                moreBtn.hidden = true;
-            } else {
-                const visibleRows = rows.slice(0, _archiveVisible);
-                const remaining = rows.length - visibleRows.length;
-                const props = moreButtonProps(remaining);
-                countEl.textContent = archiveCountText(visibleRows.length, rows.length);
-                archiveMount.innerHTML = archiveRowsHtml(visibleRows);
-                moreBtn.hidden = props.hidden;
-                if (!props.hidden) {
-                    moreBtn.textContent = props.text;
-                    moreBtn.setAttribute('aria-label', props.ariaLabel);
-                }
-            }
-            if (filtered.length === 0 && _edition !== 'all') {
-                leadMount.innerHTML = '<div class="bd-state">No ' + EDITION_LABEL[_edition] + ' briefings published yet.</div>';
-            }
-        }
-
-        document.getElementById('bd-filter').addEventListener('click', e => {
-            const btn = e.target.closest('.bd-filter-btn');
-            if (!btn) return;
-            document.querySelectorAll('.bd-filter-btn').forEach(b => {
-                b.classList.remove('active');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-pressed', 'true');
-            _edition = btn.dataset.edition;
-            _archiveVisible = INITIAL_ARCHIVE_COUNT;
-            render();
-        });
-
-        moreBtn.addEventListener('click', () => {
-            _archiveVisible += ARCHIVE_STEP;
-            render();
-        });
-
-        async function loadBriefings() {
-            try {
-                const supabase = await getSupabase();
-                const { data, error } = await supabase
-                    .from('editorial_briefings')
-                    .select('slug, edition, issue_no, title, dek, tickers, read_minutes, published_at')
-                    .eq('status', 'published')
-                    .order('published_at', { ascending: false });
-                if (error) throw error;
-                _all = data || [];
-                if (_all.length === 0) {
-                    leadMount.innerHTML = '<div class="bd-state">The first briefing publishes soon. Subscribe below to get it.</div>';
-                    countEl.textContent = '';
-                    return;
-                }
-                render();
-            } catch (err) {
-                leadMount.innerHTML = '<div class="bd-state">Briefings are loading slowly. Refresh in a moment.</div>';
-            }
-        }
-        loadBriefings();
-
+        import {bindBriefingsArchive} from '/assets/js/pages/briefings-archive-app.mjs?v=full-archive';
+        bindBriefingsArchive(document.getElementById('bd-archive-page'));
     </script>
 </body>
 </html>

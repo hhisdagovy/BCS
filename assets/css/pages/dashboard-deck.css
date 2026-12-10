@@ -1,5 +1,5 @@
 /* These wrappers have no layout effect on very short screens or with reduced motion. */
-.dd-deck, .dd-deck-card { display:contents; }
+.dd-deck:not([data-desk-deck]), .dd-deck-track, .dd-deck-card { display:contents; }
 .dd-deck-anchor { display:none; }
 
 @media (min-height:560px) and (prefers-reduced-motion:no-preference) {
@@ -15,7 +15,7 @@
     }
     #main[data-deck-ready] > .dd-main {
         padding-block-start:var(--dd-deck-gap);
-        padding-block-end:var(--dd-deck-tail, 20px);
+        padding-block-end:12px;
     }
     #main[data-deck-ready] .dd-deck { display:flow-root; isolation:isolate; }
     #main[data-deck-ready] .dd-deck-anchor { display:block; block-size:0; }
@@ -32,10 +32,41 @@
         background:var(--dd-ink);
     }
     #main[data-deck-ready] .dd-deck-card:last-child { margin-block-end:0; }
+    #main[data-deck-ready] .dd-deck-track > .dd-deck-card:last-child {
+        margin-block-end:var(--dd-deck-card-spacing);
+    }
+    #main[data-deck-ready] #dd-overview-workspace [data-deck-end] {
+        /* End in the document flow. The board's bottom gutter is the
+           final landing point; no empty height inside the card. */
+        position:relative;
+        inset-block-start:auto;
+    }
+    #main[data-deck-ready] .dd-desk-card {
+        padding:0;
+        border:0;
+        border-radius:12px;
+        background:var(--dd-ink);
+    }
+    #main[data-deck-ready] .dd-desk-card[style*="--dd-card-covered"] {
+        clip-path:inset(0 0 var(--dd-card-covered) 0);
+    }
+    #main[data-deck-ready] .dd-desk-card > :only-child { margin-block:0; }
+    #main[data-deck-ready] .dd-desk-card:has(> [hidden]) { display:none; }
     #main[data-deck-ready] .dd-deck-card > :is(#market-read, .dd-top-grid) { margin-block-end:0; }
     #main[data-deck-ready] .dd-deck-card > .dd-watch { border-block-start:0; padding-block-start:0; }
     #main[data-deck-ready] .dd-deck :is(#market-read, #dash-darkpool, #tv-spy-chart) {
         scroll-margin-block-start:calc(var(--dd-deck-inset) + var(--dd-deck-card-padding) + 1px);
+    }
+}
+
+/* The standalone Desk pins tabs below its own short nav. In the
+   integrated workspace they must clear the entire shared intro instead. */
+@media (max-width:760px) {
+    #main #dd-embedded-desk .desk-nav { position:static; }
+    #main[data-deck-ready] #dd-embedded-desk .desk-nav {
+        position:sticky;
+        top:var(--dd-desk-nav-top);
+        z-index:5;
     }
 }
 
@@ -48,4 +79,57 @@
     #main[data-deck-ready] > .dd-welcome { padding-block-end:10px; }
     #main[data-deck-ready] .dmc-greeting-top { margin-block-end:12px; }
     #main[data-deck-ready] .dd-deck-card { border-radius:10px; }
+    /* The screener is several viewport heights tall. Let the document
+       scroll it normally rather than pinning its bottom as a deck card. */
+    #main[data-deck-ready] #tab-activity .dd-desk-card:has(> .dp-workspace) {
+        position:relative;
+        inset-block-start:auto;
+    }
+    #main[data-deck-ready] #tab-activity #dp-table-card thead {
+        position:relative;
+        z-index:3;
+        transform:translateY(var(--dd-activity-head-shift, 0px));
+    }
+
+}
+
+
+.dd-final-summary { display:none; }
+@media (min-width:1000px) and (min-height:820px) and (prefers-reduced-motion:no-preference) {
+    #main[data-deck-ready] > #dd-overview-workspace {
+        padding-block-end:var(--dd-final-gutter, 12px);
+    }
+    /* End the earlier cards' sticky track before the final card. The
+       browser now releases the stack at native scroll speed, and the
+       runway matches the centered landing gutter so no clipped card shows. */
+    #main[data-deck-ready] .dd-deck-track {
+        display:flow-root;
+        margin-block-end:max(var(--dd-deck-card-spacing), var(--dd-final-gutter, 12px) + 1px);
+    }
+    #main[data-deck-ready] .dd-deck-track > .dd-deck-card:last-child { margin-block-end:0; }
+    #main[data-deck-ready] .dd-final-summary {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        margin-block-end:14px;
+        padding-block-end:14px;
+        border-block-end:1px solid var(--dd-rule);
+    }
+    .dd-final-summary a {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        align-content:center;
+        gap:6px;
+        min-block-size:48px;
+        padding-inline-end:16px;
+        color:var(--dd-text);
+        text-decoration:none;
+    }
+    .dd-final-summary a + a {
+        border-inline-start:1px solid var(--dd-rule);
+        padding-inline:20px 0;
+    }
+    .dd-final-summary a > span { font-size:.76rem; font-weight:650; color:var(--dd-flax); }
+    .dd-final-summary a:hover > span { text-decoration:underline; text-underline-offset:3px; }
+    .dd-final-summary a:focus-visible { outline:2px solid var(--dd-flax); outline-offset:3px; }
+    .dd-final-summary strong { font-size:.92rem; font-variant-numeric:tabular-nums; }
 }
