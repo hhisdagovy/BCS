@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
 <link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=ticker-fit">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=2">
 
 
     <style id="bcs-auth-gate-style">
@@ -67,6 +68,9 @@
  <div class="dd-main">
     <div id="announcement-banner" style="display:none" role="status" aria-live="polite"><span id="announcement-banner-text"></span><button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button></div>
     <p id="dd-member-error" class="dd-state" role="alert" hidden></p>
+ <div class="dd-deck" data-dashboard-deck>
+ <div class="dd-deck-anchor" aria-hidden="true"></div>
+ <div class="dd-deck-card">
  <section id="market-read" class="dd-dispatch" aria-labelledby="dashboard-market-title">
   <div class="dd-dispatch-story">
    <div class="dd-dispatch-top">
@@ -98,7 +102,10 @@
    </div>
   </div>
  </section>
+ </div>
 
+ <div class="dd-deck-anchor" aria-hidden="true"></div>
+ <div class="dd-deck-card">
  <div class="dd-top-grid">
   <section id="dash-darkpool" class="dd-panel dd-unusual" aria-labelledby="dd-unusual-title">
    <div class="dd-panel-head">
@@ -168,8 +175,10 @@
    </div>
   </aside>
  </div>
+ </div>
 
-
+ <div class="dd-deck-anchor" aria-hidden="true"></div>
+ <div class="dd-deck-card">
  <section class="dd-watch" aria-labelledby="dd-watch-title">
   <div class="dd-section-heading dd-channel-heading"><h2 id="dd-watch-title">Signal channels</h2><a class="dd-link dd-phone-desk" href="/trade-desk.html">Trade Desk <span aria-hidden="true">↗</span></a></div>
   <div class="dd-tape" role="group" aria-label="Filter by ticker" id="db-watch-list"></div>
@@ -201,6 +210,8 @@
    </div>
   </section>
  </div>
+ </div>
+ </div>
  <dialog class="dd-alert-dialog" id="dd-alert-dialog" aria-labelledby="dd-alert-dialog-title">
   <header><h2 id="dd-alert-dialog-title">Alert details</h2><form method="dialog"><button type="submit" aria-label="Close alert" autofocus>×</button></form></header>
   <div id="dd-alert-dialog-body"></div>
@@ -209,13 +220,11 @@
 
  </div>
 </main>
-    <!-- Footer -->
-    <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
-    <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
     <script src="assets/js/lazy-widget-loader.js?v=open-pnl-entry" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=dashboard-sentiment"></script>
+    <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=2"></script>
 </body>
 </html>
