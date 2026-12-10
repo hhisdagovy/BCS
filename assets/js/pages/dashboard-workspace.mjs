@@ -196,6 +196,22 @@ function alertTime(iso){
     return value;
 }
 
+let inspectedAlertKey=null;
+const alertDialog=$('dd-alert-dialog');
+function inspectAlert(key,title,detail){
+    inspectedAlertKey=key;
+    $('dd-alert-dialog-title').textContent=title;
+    $('dd-alert-dialog-body').replaceChildren(detail);
+    if(!alertDialog.open)alertDialog.showModal();
+}
+alertDialog?.addEventListener('close',()=>{
+    const selected=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===inspectedAlertKey);
+    inspectedAlertKey=null;
+    $('dd-alert-dialog-body').replaceChildren();
+    const trigger=selected?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
+    trigger?.focus({preventScroll:true});
+});
+
 function filterAlerts(motion=false){
     if(!alerts)return;
     const root=$('dd-alert-list'),progress=$('dd-alert-progress');
@@ -209,19 +225,18 @@ function filterAlerts(motion=false){
     const paint=++alertPaint;
     alertSignature=signature;alertPnlRefresh=[];
     progress.textContent='';
-    const openDetails=new Set([...root.querySelectorAll('details[open]')].map(item=>item.dataset.alertKey));
+    if(alertDialog?.open&&!rows.some(row=>row.key===inspectedAlertKey))alertDialog.close();
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
-        const item=make('details');item.className='dd-alert';item.dataset.alertKey=row.key;item.dataset.closed=String(row.closed);
-        const summary=make('summary');
+        const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;item.dataset.closed=String(row.closed);
+        const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';
+        summary.setAttribute('aria-haspopup','dialog');summary.setAttribute('aria-controls','dd-alert-dialog');
         const direction=String(row.direction||'').toUpperCase();
         const identity=make('span');identity.className='dd-alert-identity';
-        identity.append(make('strong',row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'')));
+        const title=row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'');
+        identity.append(make('strong',title));
         if(row.label)identity.append(make('span',row.label));
-        if(row.name){
-            const strategy=make('span',row.name);strategy.className='dd-alert-strategy';strategy.title=row.name;identity.append(strategy);
-        }
         const targets=make('span');targets.className='dd-alert-targets';targets.setAttribute('aria-label','Planned take-profit prices');
         if(!row.levels.some(({level,hit})=>level!=null||hit))targets.textContent='Targets not recorded';
         else row.levels.forEach(({level,hit},i)=>{
@@ -284,18 +299,26 @@ function filterAlerts(motion=false){
         metrics.append(stamp,premiums);
         summary.append(tickerLogo(row.symbol),identity,badge,arrow,targets,metrics);
         const detail=make('div');detail.className='dd-alert-detail';
-        if(row.name)detail.append(make('p',row.name));
-        if(row.closed&&row.exitAt){
-            const closedTime=make('p');closedTime.append('Exit time: ',alertTime(row.exitAt));detail.append(closedTime);
-        }else if(!row.closed)detail.append(markNote);
+        const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
+        if(descriptor)detail.append(make('p',descriptor));
+        const execution=make('div');execution.className='dd-alert-dialog-facts';
+        const fact=(label,value)=>{
+            const wrapper=make('span');
+            wrapper.append(make('small',label),typeof value==='string'?make('strong',value):value);
+            return wrapper;
+        };
+        execution.append(fact('Entry time',alertTime(row.entryAt)),fact('Entry premium',premium(row.entryPremium)),
+            fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
+        detail.append(execution);
+        if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
-            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();selectSymbol(row.symbol,true);});
+            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();alertDialog.close();selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
         detail.append(link);
-        item.append(summary,detail);item.open=openDetails.has(row.key);
-        let initialToggle=item.open;
-        item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});
+        item.append(summary);
+        summary.addEventListener('click',()=>inspectAlert(row.key,title,detail));
+        if(alertDialog.open&&inspectedAlertKey===row.key)inspectAlert(row.key,title,detail);
         return item;
     }));
     if(alertPnlRefresh.length){
