@@ -3395,3 +3395,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: Keep the shell anchored, clip the moving panes, and verify animation frames in a real browser.
 - Replaced the modal with adjacent list and detail panes inside Recent Alerts. Kept the existing data, filters, and links. Chrome verified motion in both directions at 1440 and 390px, no motion at 320px with reduced motion, and focus restoration on Back or Escape. Two dashboard assertions were already failing on the incoming branch.
 - Gap: No physical iPhone Safari verification.
+
+### 2026-12-10 · Recover interrupted alert slides and reset on History return
+- Self-grade: **9/10**
+- Applied prior lessons: Keep one moving track and test the actual interruption, not just a single clean open and close.
+- The list is now restored on History return. If the browser does not finish the slide, the card settles on the active pane. Chrome checked repeated cycles and a deliberately stalled transition.
+- Gap: The intermittent failure was reported on a member session but was not independently reproduced under normal clicks in that exact session.

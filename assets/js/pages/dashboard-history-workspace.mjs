@@ -217,11 +217,12 @@ function activateDesk(link, target) {
         if(value)url.searchParams.set(key,value);
     }
     if(url.href===location.href) return;
-    const dialog=link.closest('dialog[open]');
-    const opener=dialog && [...dashboard.querySelectorAll('[data-alert-key]')]
-        .find(row=>row!==dialog && row.dataset.alertKey===dialog.dataset.alertKey)?.querySelector('.dd-alert-trigger');
-    rememberDashboard(opener || link);
-    dialog?.close();
+    const detail=link.closest('#dd-alert-inspector');
+    const handoff={};
+    detail?.dispatchEvent(new CustomEvent('bcs:alert-history-leave',{detail:handoff}));
+    rememberDashboard(handoff.opener||link);
+    if(Number.isFinite(handoff.scrollY))savedScroll=handoff.scrollY;
+    link.closest('dialog[open]')?.close();
     if (historyView.hidden) pushWorkspace(url);
     else history.replaceState(history.state,'',url);
     showDesk();
