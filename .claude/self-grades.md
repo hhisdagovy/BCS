@@ -2741,3 +2741,9 @@ Applied from memory: state-file freshness check (compared local perf-state.json 
 - No AI-premium tells: 10.
 - Efficiency: 9 — single batched Lighthouse run of 3, one Node one-liner to extract all 3 metrics sets. Lost a point: could have combined the 3 lighthouse invocations into a single loop command instead of a separate shell block, minor.
 Self-grade: 9.75/10
+
+### 2026-12-10 · Polish Dashboard Recent Alerts and Sentiment (9/10)
+- Kept signal, status, and P&L in the list. Moved engine-recorded times, premiums, and take-profit levels to a centered dialog, and verified in Chrome that opening it does not change chart or list geometry.
+- Current open P&L reads the existing exact-contract scanner quote and labels older observations as the last scan. Mobile ticker buttons size to their real content. Sentiment uses the same 700 px breakpoint as its containing panel and still supports manual toggles.
+- Targeted tests: 82 passed. Full frontend tests: 350 passed, with the same 10 failures on clean main. Chrome checked desktop, 390 px, and the 700/701 px boundary using isolated fixtures.
+- What cost the point: the production scanner endpoint was checked, but a real open-alert refresh during market hours has not been verified.

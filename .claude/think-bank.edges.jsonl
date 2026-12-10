@@ -1290,3 +1290,4 @@
 {"from": "sg-merge-collision-fix-mechanism-first-20261203", "rel": "uses", "to": "jsonl-union-collision-resistant-store"}
 {"from": "sg-postgrest-cap-pages-signal-history-20261205", "rel": "complements", "to": "sg-draft-asof-claims-need-live-recheck-20261203"}
 {"from": "sg-replay-bars-are-arrays-close-is-index-4-20261206", "rel": "complements", "to": "trend-spark-needs-real-bars"}
+{"from":"sg-alert-dialog-no-reflow-20261210","rel":"complements","to":"sg-live-stop-display-only-20261209"}
