@@ -27,11 +27,11 @@
 .dd-section-heading p,.dd-chart-note { margin:0; color:var(--dd-muted); font-size:.73rem; }
 .dd-watch { margin-bottom:21px; }
 .dd-tape { display:flex; min-width:0; align-items:stretch; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#675b46 transparent; border:1px solid var(--dd-rule); border-radius:8px; scroll-padding-inline:2px; }
-.dd-tape button { flex:1 0 74px; position:relative; display:grid; grid-template-columns:auto minmax(0,auto); grid-template-rows:1fr 1fr; align-items:center; justify-content:center; column-gap:5px; border:0; border-inline-end:1px solid var(--dd-rule); padding:8px 5px; min-height:52px; background:transparent; color:var(--dd-text); font:inherit; cursor:pointer; transition:background-color 150ms; }
+.dd-tape button { flex:1 0 74px; min-inline-size:max-content; position:relative; display:grid; grid-template-columns:max-content max-content; grid-template-rows:1fr 1fr; align-items:center; justify-content:center; column-gap:5px; border:0; border-inline-end:1px solid var(--dd-rule); padding:8px 5px; min-height:52px; background:transparent; color:var(--dd-text); font:inherit; cursor:pointer; transition:background-color 150ms; }
 .dd-tape button:last-child { border-inline-end:0; }
 .dd-tape button:hover,.dd-tape button[aria-pressed=true] { background:#1c1a17; }
 .dd-tape button[aria-pressed=true]::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--dd-gold); }
-.dd-tape b { font-size:.73rem; text-align:left; line-height:1; }
+.dd-tape b { font-size:.73rem; text-align:left; line-height:1; white-space:nowrap; }
 .dd-tape small { grid-column:2; text-align:left; font-size:.64rem; font-variant-numeric:tabular-nums; color:var(--dd-muted); white-space:nowrap; }
 .dd-logo { width:21px; height:21px; flex:none; display:grid; place-items:center; color:var(--dd-flax); background:#131720; border:1px solid #302f2e; border-radius:5px; font-size:.58rem; font-weight:750; overflow:hidden; }
 .dd-tape .dd-logo { grid-row:span 2; }
@@ -487,7 +487,7 @@
 .dd-quiet-cta { padding:5px 0; border:0; border-radius:0; background:none; }
 .dd-quiet-cta:hover { background:none; text-decoration:underline; }
 .dd-tape { border:0; border-radius:0; }
-.dd-tape button { flex-basis:68px; min-height:43px; padding:4px 3px; grid-template-rows:1fr; }
+.dd-tape button { flex-basis:68px; min-height:44px; padding:4px 5px; grid-template-rows:1fr; }
 .dd-tape .dd-logo { grid-row:auto; }
 .dd-tape button[aria-pressed=true] { background:#181713; }
 .dd-pair { border-top:1px solid var(--dd-rule); padding-top:10px; gap:clamp(18px,3vw,45px); }
