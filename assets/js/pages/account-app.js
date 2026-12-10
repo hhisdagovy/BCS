@@ -3,6 +3,11 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
 
+export function startAccountPage(root, {embedded=false}={}) {
+        const byId = id => root.querySelector('#'+id);
+        const releaseGate = () => {
+            if (!embedded) document.documentElement.classList.remove('bcs-auth-pending');
+        };
         const SUPPORT_EMAIL = 'support@bcs.ad';
         const ACCOUNT_ISSUE_MESSAGE =
             `We couldn't verify your membership details. Please contact support at ${SUPPORT_EMAIL}.`;
@@ -33,7 +38,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         }
 
         function setAvatarStatus(msg, kind) {
-            const el = document.getElementById('avatarStatus');
+            const el = byId('avatarStatus');
             if (!el) return;
             if (!msg) {
                 el.hidden = true;
@@ -66,11 +71,11 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         }
 
         function renderAvatarPreview(url, firstName, email, posY) {
-            const letterEl = document.getElementById('avatarPreviewLetter');
-            const imgEl = document.getElementById('avatarPreviewImg');
-            const removeBtn = document.getElementById('avatarRemoveBtn');
-            const posWrap = document.getElementById('avatarPositionWrap');
-            const posInput = document.getElementById('avatarPosY');
+            const letterEl = byId('avatarPreviewLetter');
+            const imgEl = byId('avatarPreviewImg');
+            const removeBtn = byId('avatarRemoveBtn');
+            const posWrap = byId('avatarPositionWrap');
+            const posInput = byId('avatarPosY');
             const y = clampPosY(posY != null ? posY : currentAvatarPosY);
             currentAvatarPosY = y;
 
@@ -180,6 +185,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             if (!supabase) supabase = await getSupabase();
             const { data, error } = await supabase.auth.getSession();
             if (error || !data?.session) {
+                sessionUser = null;
                 redirectToLogin('login.html');
                 return null;
             }
@@ -201,11 +207,11 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             return unwrapMemberPayload(data);
         }
 
-        window.logout = async function () {
+        if (!embedded) window.logout = async function () {
             await performSupabaseLogout('index.html');
         };
 
-        document.getElementById('avatarFile')?.addEventListener('change', async function (e) {
+        byId('avatarFile')?.addEventListener('change', async function (e) {
             const file = e.target.files && e.target.files[0];
             e.target.value = '';
             if (!file) return;
@@ -214,7 +220,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             setAvatarStatus('Uploading…');
             try {
                 const url = await uploadAvatarFile(file);
-                const first = document.getElementById('firstName')?.value || '';
+                const first = byId('firstName')?.value || '';
                 renderAvatarPreview(url, first, sessionUser.email || '', currentAvatarPosY);
                 setAvatarStatus('Photo updated. Adjust position if needed.', 'ok');
                 setTimeout(() => setAvatarStatus(''), 4000);
@@ -224,13 +230,13 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             }
         });
 
-        document.getElementById('avatarRemoveBtn')?.addEventListener('click', async function () {
+        byId('avatarRemoveBtn')?.addEventListener('click', async function () {
             await ensureSession();
             if (!sessionUser) return;
             setAvatarStatus('Removing…');
             try {
                 await removeAvatar();
-                const first = document.getElementById('firstName')?.value || '';
+                const first = byId('firstName')?.value || '';
                 renderAvatarPreview('', first, sessionUser.email || '', AVATAR_POS_DEFAULT);
                 setAvatarStatus('Photo removed.', 'ok');
                 setTimeout(() => setAvatarStatus(''), 3500);
@@ -240,19 +246,19 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             }
         });
 
-        document.getElementById('avatarPosY')?.addEventListener('input', function (e) {
+        byId('avatarPosY')?.addEventListener('input', function (e) {
             const y = clampPosY(e.target.value);
             currentAvatarPosY = y;
             e.target.setAttribute('aria-valuenow', String(y));
-            const imgEl = document.getElementById('avatarPreviewImg');
+            const imgEl = byId('avatarPreviewImg');
             applyAvatarObjectPosition(imgEl, y);
-            const first = document.getElementById('firstName')?.value || '';
+            const first = byId('firstName')?.value || '';
             syncAvatarMenu(first, sessionUser?.email || '', currentAvatarUrl, y);
             schedulePosSave(y);
         });
 
         function showAlert(id, msg) {
-            const el = document.getElementById(id);
+            const el = byId(id);
             if (!el) return;
             const msgEl = el.querySelector('span');
             if (msgEl && msg) msgEl.textContent = msg;
@@ -260,7 +266,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
         }
 
         function hideAlert(id) {
-            const el = document.getElementById(id);
+            const el = byId(id);
             if (el) el.classList.remove('show');
         }
 
@@ -295,10 +301,10 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
             const hasAccountIssue = !hasEntitlement || (!plan && !pendingSingle);
 
-            document.getElementById('firstName').value = profile.firstName || '';
-            document.getElementById('lastName').value = profile.lastName || '';
-            document.getElementById('email').value = authUser?.email || profile.email || '';
-            document.getElementById('phone').value = profile.phone || '';
+            byId('firstName').value = profile.firstName || '';
+            byId('lastName').value = profile.lastName || '';
+            byId('email').value = authUser?.email || profile.email || '';
+            byId('phone').value = profile.phone || '';
 
             const meta = authUser?.user_metadata || {};
             const avatarUrl = String(
@@ -319,7 +325,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 posY
             );
 
-            const issue = document.getElementById('accountIssue');
+            const issue = byId('accountIssue');
             if (issue) {
                 issue.hidden = !hasAccountIssue;
                 issue.textContent = hasAccountIssue ? ACCOUNT_ISSUE_MESSAGE : '';
@@ -338,7 +344,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 planText = 'Membership review needed';
             }
 
-            const subPlanEl = document.getElementById('subPlan');
+            const subPlanEl = byId('subPlan');
             if (subPlanEl) subPlanEl.textContent = planText;
 
             const statusRaw = hasAccountIssue
@@ -350,8 +356,8 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 !hasAccountIssue &&
                 (statusRaw.includes('active') || (plan === 'bundle' && !statusRaw.includes('fail')));
 
-            const statusPill = document.getElementById('statusPill');
-            const statusText = document.getElementById('statusText');
+            const statusPill = byId('statusPill');
+            const statusText = byId('statusText');
             const statusLabel = hasAccountIssue ? 'Needs review' : isActive ? 'Active' : 'Pending review';
             const statusIcon = hasAccountIssue ? 'fa-triangle-exclamation' : isActive ? 'fa-check-circle' : 'fa-hourglass-half';
 
@@ -370,14 +376,14 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 authUser?.created_at ||
                 null;
             const sinceText = formatMemberDate(rawSince);
-            const memberSinceEl = document.getElementById('memberSince');
+            const memberSinceEl = byId('memberSince');
             if (memberSinceEl) memberSinceEl.textContent = sinceText;
             document.dispatchEvent(new Event('bcs:account-profile-loaded'));
 
             return { hasAccountIssue };
         }
 
-        window.addEventListener('pageshow', async (e) => {
+        if (!embedded) window.addEventListener('pageshow', async (e) => {
             if (!e.persisted) return;
             if (!supabase) supabase = await getSupabase();
             const { data } = await supabase.auth.getSession();
@@ -386,33 +392,32 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
         async function initAccountPage() {
             try {
-                await ensureSession();
-                if (!sessionUser) return;
+                if (!await ensureSession()) return false;
 
                 const { checkPageMaintenance } = await import('/assets/js/supabase-auth-check.js');
-                if (await checkPageMaintenance('account', 'maintenance.html', false)) return;
+                if (await checkPageMaintenance('account', 'maintenance.html', false)) return false;
 
-                document.documentElement.classList.remove('bcs-auth-pending');
+                releaseGate();
                 const state = await invokeMember('fetch_state');
-                if (!state) return;
+                if (!state) return false;
                 memberState = state;
 
                 const { hasAccountIssue } = populatePage(state, sessionUser);
 
                 canSaveProfile = true;
                 if (!hasAccountIssue) hideAlert('profileError');
+                return true;
             } catch (err) {
-                document.documentElement.classList.remove('bcs-auth-pending');
+                releaseGate();
                 console.error('Error loading account:', err);
-                const issue = document.getElementById('accountIssue');
+                const issue = byId('accountIssue');
                 if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
                 showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
+                return false;
             }
         }
 
-        initAccountPage();
-
-        document.getElementById('profileForm').addEventListener('submit', async function (e) {
+        byId('profileForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             await ensureSession();
             if (!sessionUser) return;
@@ -420,9 +425,9 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             hideAlert('profileSuccess');
             hideAlert('profileError');
 
-            const firstName = document.getElementById('firstName').value.trim();
-            const lastName = document.getElementById('lastName').value.trim();
-            const phone = document.getElementById('phone').value.trim();
+            const firstName = byId('firstName').value.trim();
+            const lastName = byId('lastName').value.trim();
+            const phone = byId('phone').value.trim();
 
             if (!canSaveProfile) {
                 showAlert('profileError', ACCOUNT_ISSUE_MESSAGE);
@@ -434,7 +439,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 return;
             }
 
-            const btn = document.getElementById('profileSaveBtn');
+            const btn = byId('profileSaveBtn');
             btn.disabled = true;
             btn.setAttribute('aria-busy','true');
             btn.textContent = 'Saving…';
@@ -451,6 +456,10 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 showAlert('profileSuccess');
                 autoHide('profileSuccess');
                 await initAccountPage();
+                if (embedded) {
+                    const greeting = document.getElementById('welcomeName');
+                    if (greeting) greeting.textContent = byId('firstName').value || 'there';
+                }
             } catch (err) {
                 showAlert('profileError', 'Failed to save: ' + (err.message || 'Unknown error'));
             } finally {
@@ -461,7 +470,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             }
         });
 
-        document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+        byId('passwordForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             await ensureSession();
             if (!sessionUser?.email) return;
@@ -469,9 +478,9 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
             hideAlert('passwordSuccess');
             hideAlert('passwordError');
 
-            const currentPwd = document.getElementById('currentPassword').value;
-            const newPwd = document.getElementById('newPassword').value;
-            const confirmPwd = document.getElementById('confirmPassword').value;
+            const currentPwd = byId('currentPassword').value;
+            const newPwd = byId('newPassword').value;
+            const confirmPwd = byId('confirmPassword').value;
 
             if (!currentPwd) {
                 showAlert('passwordError', 'Please enter your current password.');
@@ -490,7 +499,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 return;
             }
 
-            const btn = document.getElementById('passwordSaveBtn');
+            const btn = byId('passwordSaveBtn');
             btn.disabled = true;
             btn.textContent = 'Updating…';
 
@@ -509,7 +518,7 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
 
                 showAlert('passwordSuccess');
                 autoHide('passwordSuccess');
-                document.getElementById('passwordForm').reset();
+                byId('passwordForm').reset();
             } catch (err) {
                 const msg = String(err?.message || '').toLowerCase();
                 let friendly = 'Something went wrong. Please try again.';
@@ -521,3 +530,9 @@ import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth
                 btn.textContent = 'Update password';
             }
         });
+
+        return initAccountPage();
+}
+if (document.body.classList.contains('settings-account')) {
+    void startAccountPage(document.querySelector('main.bs-settings'));
+}

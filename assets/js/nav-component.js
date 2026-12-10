@@ -79,9 +79,8 @@ function buildMemberMenu(base, opts) {
             '<a href="' + base + 'agents/thought-web">Connections</a>' +
             '<a href="' + base + 'think-bank">Think Bank</a>' +
           '</details>';
-    return '<details class="nav-member-menu">' +
-        '<summary class="nav-member-avatar" aria-label="Open member menu"><span data-member-avatar>M</span></summary>' +
-        '<div class="nav-member-dropdown">' +
+    var avatar = '<span data-member-avatar>M</span>';
+    var dropdown = '<div class="nav-member-dropdown">' +
             '<div class="nav-member-identity">' +
                 '<strong data-member-name>Member</strong>' +
                 '<span data-member-telegram>Telegram not linked</span>' +
@@ -92,8 +91,15 @@ function buildMemberMenu(base, opts) {
             '<a href="' + base + 'account" class="nav-member-link">Settings</a>' +
             '<a href="' + base + 'dashboard-v2.html" class="nav-member-link" data-member-beta' + (opts.isAdmin ? '' : ' hidden') + '>Updated Desktop <span>Beta</span></a>' +
             '<button type="button" class="nav-member-signout" onclick="logout()">Sign out</button>' +
-        '</div>' +
-    '</details>';
+        '</div>';
+    if (opts.workspace) {
+        return '<div class="nav-member-menu">' +
+            '<button type="button" class="nav-member-avatar" aria-label="Member menu" aria-expanded="false" aria-controls="bcs-workspace-profile">' + avatar + '</button>' +
+            '<div class="nav-profile-drawer" id="bcs-workspace-profile" inert>' + dropdown + '</div></div>';
+    }
+    return '<details class="nav-member-menu">' +
+        '<summary class="nav-member-avatar" aria-label="Open member menu">' + avatar + '</summary>' +
+        dropdown + '</details>';
 }
 
 function wrapNavShell(innerHtml) {
@@ -203,6 +209,11 @@ function publicNav(base) {
 
 function internalNav(base, opts) {
     opts = opts || {};
+    if (opts.workspace) {
+        return wrapNavShell('<div class="nav-container">'
+            + '<div class="logo">' + buildBrandLockup(base + 'dashboard.html', base) + '</div>'
+            + buildMemberMenu(base, opts) + '</div>');
+    }
     var navPlan = String(opts.navPlan || '').toLowerCase();
     var manifest = getNavManifest();
 
@@ -297,6 +308,7 @@ function buildNav(navType, base, opts) {
 
     var type = placeholder.getAttribute('data-nav-type') || 'public';
     var base = placeholder.getAttribute('data-base') || '';
+    var workspace = type === 'internal' && placeholder.getAttribute('data-nav-variant') === 'workspace';
 
     if (!window.BCS_NAV_MANIFEST) {
         try {
@@ -317,7 +329,7 @@ function buildNav(navType, base, opts) {
     document.head.appendChild(_animScript);
 
     function readNavContext() {
-        var ctx = { isLoggedIn: false, isAdmin: false, navPlan: '' };
+        var ctx = { isLoggedIn: false, isAdmin: false, navPlan: '', workspace: workspace };
         try {
             ctx.isLoggedIn = !!(localStorage.getItem('bluechip_logged_in') ||
                 sessionStorage.getItem('bluechip_logged_in'));
@@ -338,11 +350,35 @@ function buildNav(navType, base, opts) {
     if (type === 'member-v2') {
         nav.className = 'bcs-v2-nav-shell';
     } else if (type !== 'minimal') {
-        nav.className = 'nav-premium';
+        nav.className = workspace ? 'nav-premium nav-workspace' : 'nav-premium';
     }
     nav.innerHTML = buildNav(type, base, readNavContext());
     /* sync inject: nav.nav-premium in DOM when this classic script returns */
     placeholder.parentNode.replaceChild(nav, placeholder);
+
+    if (workspace) {
+        var workspaceProfileButton = nav.querySelector('.nav-member-avatar');
+        var profileDrawer = nav.querySelector('.nav-profile-drawer');
+        // Keep the moving surface below the stationary, opaque pill in paint order.
+        nav.append(profileDrawer);
+        nav.setAttribute('data-nav-expanded', 'true');
+        function setWorkspaceProfile(open) {
+            workspaceProfileButton.setAttribute('aria-expanded', String(open));
+            profileDrawer.inert = !open;
+            nav.toggleAttribute('data-profile-open', open);
+        }
+        workspaceProfileButton.addEventListener('click', function () {
+            setWorkspaceProfile(!nav.hasAttribute('data-profile-open'));
+        });
+        document.addEventListener('click', function (event) {
+            if (!nav.contains(event.target)) setWorkspaceProfile(false);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || event.defaultPrevented || !nav.hasAttribute('data-profile-open')) return;
+            setWorkspaceProfile(false);
+            workspaceProfileButton.focus({ preventScroll:true });
+        });
+    }
 
     /**
      * Site-wide desktop nav: crest + wordmark resting pill, expands L→R on brand click.
@@ -352,7 +388,8 @@ function buildNav(navType, base, opts) {
      */
     function initCollapsibleNav(rootNav) {
         if (!rootNav || !rootNav.classList.contains('nav-premium')) return;
-        if (!rootNav.querySelector('.nav-brand-lockup') || !rootNav.querySelector('.nav-links')) return;
+        var tray = rootNav.querySelector('.nav-links');
+        if (!rootNav.querySelector('.nav-brand-lockup') || !tray) return;
         if (rootNav.getAttribute('data-bcs-collapsible-bound') === '1') return;
         rootNav.setAttribute('data-bcs-collapsible-bound', '1');
         rootNav.classList.add('nav-collapsible');
@@ -367,7 +404,7 @@ function buildNav(navType, base, opts) {
             if (/dashboard/i.test(href)) brandHomeLabel = 'Blue Chip Signals dashboard';
         } catch (_) {}
 
-        var linksEl = rootNav.querySelector('.nav-links');
+        var linksEl = tray;
         if (linksEl && !linksEl.id) {
             linksEl.id = 'bcs-nav-expand-tray';
         }
@@ -403,6 +440,10 @@ function buildNav(navType, base, opts) {
             return Math.ceil(brandRect.width + padX + 2);
         }
 
+        function restingWidthPx() {
+            return measureCollapsedWidthPx();
+        }
+
         function clearAnimTimer() {
             if (animTimer) {
                 clearTimeout(animTimer);
@@ -416,7 +457,7 @@ function buildNav(navType, base, opts) {
             if (rootNav.classList.contains('is-nav-expanded')) {
                 rootNav.style.width = '';
             } else if (isDesktopCollapsible()) {
-                rootNav.style.width = measureCollapsedWidthPx() + 'px';
+                rootNav.style.width = restingWidthPx() + 'px';
             } else {
                 rootNav.style.width = '';
             }
@@ -469,7 +510,10 @@ function buildNav(navType, base, opts) {
             }
 
             if (next === wasExpanded) {
-                if (!next) rootNav.style.width = measureCollapsedWidthPx() + 'px';
+                if (!next) {
+                    var collapsedWidth = measureCollapsedWidthPx() + 'px';
+                    rootNav.style.width = collapsedWidth;
+                }
                 rootNav.setAttribute('data-nav-expanded', next ? 'true' : 'false');
                 syncBrandDisclosure(next);
                 return;
@@ -498,7 +542,7 @@ function buildNav(navType, base, opts) {
                 rootNav.style.width = Math.round(fromClose) + 'px';
                 rootNav.classList.remove('is-nav-expanded');
                 void rootNav.offsetWidth;
-                runWidthAnim(fromClose, measureCollapsedWidthPx());
+                runWidthAnim(fromClose, restingWidthPx());
             }
         }
 
@@ -528,7 +572,7 @@ function buildNav(navType, base, opts) {
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key !== 'Escape') return;
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
             if (!rootNav.classList.contains('is-nav-expanded')) return;
             setNavExpanded(false);
             brand.focus();
@@ -549,18 +593,19 @@ function buildNav(navType, base, opts) {
         };
     }
 
-    initCollapsibleNav(nav);
+    if (!workspace) initCollapsibleNav(nav);
 
     var memberMenu = nav.querySelector('.nav-member-menu');
     if (memberMenu) {
+        var memberMenuContent = workspace ? nav : memberMenu;
         window.BCSUpdateMemberMenu = function (details) {
             details = details || {};
-            var avatar = memberMenu.querySelector('[data-member-avatar]');
-            var nameEl = memberMenu.querySelector('[data-member-name]');
-            var telegramEl = memberMenu.querySelector('[data-member-telegram]');
-            var planEl = memberMenu.querySelector('[data-member-plan]');
-            var betaEl = memberMenu.querySelector('[data-member-beta]');
-            var adminEl = memberMenu.querySelector('[data-member-admin]');
+            var avatar = memberMenuContent.querySelector('[data-member-avatar]');
+            var nameEl = memberMenuContent.querySelector('[data-member-name]');
+            var telegramEl = memberMenuContent.querySelector('[data-member-telegram]');
+            var planEl = memberMenuContent.querySelector('[data-member-plan]');
+            var betaEl = memberMenuContent.querySelector('[data-member-beta]');
+            var adminEl = memberMenuContent.querySelector('[data-member-admin]');
             var displayName = (nameEl && nameEl.textContent) ? nameEl.textContent : 'Member';
 
             if (Object.prototype.hasOwnProperty.call(details, 'name')) {
@@ -634,7 +679,7 @@ function buildNav(navType, base, opts) {
             }
             if (betaEl && typeof details.showBeta === 'boolean') betaEl.hidden = !details.showBeta;
             if (adminEl && typeof details.showAdmin === 'boolean') adminEl.hidden = !details.showAdmin;
-            var crmEl = memberMenu.querySelector('[data-member-crm]');
+            var crmEl = memberMenuContent.querySelector('[data-member-crm]');
             if (crmEl && typeof details.showCrm === 'boolean') crmEl.hidden = !details.showCrm;
         };
         try {
@@ -653,12 +698,14 @@ function buildNav(navType, base, opts) {
                 showAdmin: readNavContext().isAdmin
             });
         } catch (_) {}
-        document.addEventListener('click', function (event) {
-            if (memberMenu.open && !memberMenu.contains(event.target)) memberMenu.open = false;
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') memberMenu.open = false;
-        });
+        if (!workspace) {
+            document.addEventListener('click', function (event) {
+                if (memberMenu.open && !memberMenu.contains(event.target)) memberMenu.open = false;
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') memberMenu.open = false;
+            });
+        }
     }
 
     (function loadMagneticDropdowns() {

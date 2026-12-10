@@ -1,11 +1,17 @@
-(() => {
-    const tabs = [...document.querySelectorAll('.acc-tab[data-tab]')];
-    const panels = [...document.querySelectorAll('.acc-panel')];
-
-    let connections;
-    function selectSection() {
-        const requested = location.hash.slice(1);
-        const current = tabs.some(tab => tab.dataset.tab === requested) ? requested : 'profile';
+export function bindAccountSettings(root, {navigate}={}) {
+    const tabs = [...root.querySelectorAll('.acc-tab[data-tab]')];
+    const panels = [...root.querySelectorAll('.acc-panel')];
+    const byId = id => root.querySelector('#'+id);
+    let connections, current = null;
+    const resetSecurity = () => {
+        byId('passwordForm').reset();
+        byId('bse-password').open = false;
+    };
+    function selectSection(requested) {
+        const next = tabs.some(tab => tab.dataset.tab === requested) ? requested : 'profile';
+        if (next === current) return;
+        if (current === 'security') resetSecurity();
+        current = next;
         for (const tab of tabs) {
             const active = tab.dataset.tab === current;
             tab.classList.toggle('active', active);
@@ -16,16 +22,25 @@
         if (current === 'connections') {
             void import('./account-connections.mjs?v=agent-alerts').then(module => {
                 connections = module;
-                if (location.hash === '#connections') module.showDeskConnections();
+                if (current === 'connections') module.showDeskConnections();
             }).catch(() => {});
         } else connections?.hideDeskConnections();
     }
-    addEventListener('hashchange', selectSection);
-    selectSection();
+    if (navigate) {
+        for (const tab of tabs) tab.addEventListener('click',event=>{
+            if (event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            navigate(tab.dataset.tab);
+        });
+    } else {
+        const fromHash = () => selectSection(location.hash.slice(1));
+        addEventListener('hashchange',fromHash);
+        fromHash();
+    }
 
-    const profile = document.getElementById('profileForm');
-    const save = document.getElementById('profileSaveBtn');
-    const fields = ['firstName', 'lastName', 'phone'].map(id => document.getElementById(id));
+    const profile = byId('profileForm');
+    const save = byId('profileSaveBtn');
+    const fields = ['firstName', 'lastName', 'phone'].map(id => byId(id));
     const values = () => fields.map(field => field.value.trim());
     let saved;
     function updateSave() {
@@ -36,10 +51,10 @@
     document.addEventListener('bcs:account-profile-loaded', () => { saved = values(); updateSave(); });
     document.addEventListener('bcs:account-profile-finished', updateSave);
 
-    const passwordForm = document.getElementById('passwordForm');
+    const passwordForm = byId('passwordForm');
     const eyes = [...passwordForm.querySelectorAll('.eye-btn')];
     function setVisible(button, visible) {
-        const input = document.getElementById(button.dataset.target);
+        const input = byId(button.dataset.target);
         if (!input) return;
         const label = { currentPassword: 'current password', newPassword: 'new password', confirmPassword: 'password confirmation' }[input.id];
         input.type = visible ? 'text' : 'password';
@@ -51,7 +66,19 @@
         button.addEventListener('click', () => setVisible(button, button.getAttribute('aria-pressed') !== 'true'));
     }
     passwordForm.addEventListener('reset', () => { for (const button of eyes) setVisible(button, false); });
-    document.getElementById('bse-password').addEventListener('toggle', event => {
+    byId('bse-password').addEventListener('toggle', event => {
         if (!event.target.open) for (const button of eyes) setVisible(button, false);
     });
-})();
+    return {
+        selectSection,
+        deactivate() {
+            if (current === 'security') resetSecurity();
+            current = null;
+            connections?.hideDeskConnections();
+        }
+    };
+}
+
+if (document.body.classList.contains('settings-account')) {
+    bindAccountSettings(document.querySelector('main.bs-settings'));
+}

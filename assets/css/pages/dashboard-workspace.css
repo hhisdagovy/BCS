@@ -717,7 +717,7 @@
 .dd-pulse { --dd-plot-height:clamp(145px,19vw,225px); }
 #db-market-svg { height:var(--dd-plot-height); max-height:none; }
 @media (min-width:1000px) { .dd-pulse { --dd-plot-height:clamp(270px,23vw,310px); } }
-#db-chart-scrub { inset:0 auto 0 1.21%; width:97.58%; }
+#db-chart-scrub { inset:0 8px; width:calc(100% - 16px); }
 #db-price-axis { position:relative; color:var(--dd-muted); font-size:.71rem; font-variant-numeric:tabular-nums; }
 #db-price-axis span { position:absolute; right:0; transform:translateY(-50%); }
 #db-time-axis { position:relative; display:block; padding:0; height:21px; font-variant-numeric:tabular-nums; }

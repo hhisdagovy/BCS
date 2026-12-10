@@ -34,15 +34,15 @@
     #desk-planner .desk-plan-tab-bar-row { gap:1px; }
 }
 
-.jn-ledger .jn-masthead #desk-log-trade { padding:0; background:none; }
-.jn-ledger .jn-masthead #desk-log-trade span {
+.jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action { padding:0; background:none; }
+.jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action span {
     display:inline-flex; align-items:center; justify-content:center; min-height:30px;
-    padding:0 10px; border-radius:5px; background:var(--ledger-chart);
+    min-inline-size:5.125rem; padding:0 10px; border-radius:5px; background:var(--ledger-chart);
 }
-.jn-ledger .jn-masthead #desk-log-trade:hover span { background:#f0dec5; }
-.jn-ledger .jn-masthead #desk-log-trade:focus-visible { outline:2px solid var(--ledger-chart); outline-offset:2px; }
+.jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action:hover span { background:#f0dec5; }
+.jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action:focus-visible { outline:2px solid var(--ledger-chart); outline-offset:2px; }
 @media(max-width:760px) {
-    .jn-ledger .jn-masthead #desk-log-trade span { min-height:28px; }
+    .jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action span { min-height:28px; }
     .jn-ledger .desk-journal-stats .jn-stat-balance { text-align:center; }
     .jn-ledger .desk-journal-stats .jn-stat-balance .jn-stat-tile-label { justify-content:center; }
 }
