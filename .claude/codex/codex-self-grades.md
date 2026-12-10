@@ -3365,3 +3365,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: Keep scanner estimates distinct from realized P&L and retain current auth and layout.
 - What I did: Reproduced the missing entry field on all four affected open alerts and replayed their actual signal and scanner payloads in desktop and mobile Chrome. Added a regression for both signal read paths.
 - What cost the points: Verified recorded after-hours quotes, not in-session refresh on a deployed build.
+
+### 2026-12-10 · Dashboard scroll deck preview
+- Task: Keep the existing intro pinned while desktop and phone cards overlap and settle, without a trailing footer.
+- Self-grade: **9/10**
+- Applied prior lessons: Use one scroll owner, keep content visible without motion, and verify the actual member UI at 390px.
+- What I did: Built on the real Dashboard; verified native wheel and touch settling, free mid-card scroll, the last alert, and the final desktop stage in Chrome.
+- What cost the points: No physical iPhone Safari verification.
