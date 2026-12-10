@@ -1,6 +1,8 @@
 {
   "date": "2026-12-10",
   "thesis": "The S&P closes Thursday red, giving back Wednesday's flat finish, as the AI financing scare outweighs an in-line CPI and Broadcom's blowout.",
+  "thesis_grade": "Confirmed. The S&P closed well under Wednesday's finish.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
