@@ -1775,8 +1775,21 @@
         return parseSignalDate(s.recordedEntryAt === undefined ? s.timestamp : s.recordedEntryAt);
     }
 
-    async function readCompactOpenPnl(s) {
-        const entry = finiteAlertNumber(s.entry_premium_real), c = s.contract || {};
+    function compactEntryPremium(s, closed) {
+        const recorded = finiteAlertNumber(s.entry_premium_real);
+        if (closed || recorded > 0) return recorded;
+        // The open signal stores its opening premium separately from the
+        // realized P&L fields, which arrive on close. Only use an observed
+        // opening quote, not a model or an entry of unknown provenance.
+        if (s.premium_modeled === true ||
+            !['moomoo_live', 'moomoo_store'].includes(s.entry_premium_origin) ||
+            !['midpoint', 'lastPrice'].includes(s.entry_premium_source)) return null;
+        const premium = finiteAlertNumber(s.contract?.premium);
+        return premium > 0 ? premium : null;
+    }
+
+    async function readCompactOpenPnl(s, entry) {
+        const c = s.contract || {};
         if (signalIsClosed(s) || s.closedAt || !(entry > 0) || !(finiteAlertNumber(c.strike) > 0) ||
             !/^(call|put)$/i.test(c.type || '') || !c.expiration) return null;
         const pricing = await _loadPricing();
@@ -1795,6 +1808,7 @@
         const status = getStatusMeta(s);
         const flags = window.BCSProgressDots?.progressFlags?.(s, status);
         const closed = signalIsClosed(s) || !!s.closedAt;
+        const entryPremium = compactEntryPremium(s, closed);
         return {
             key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
             symbol: stockUpper(s.stock),
@@ -1802,7 +1816,7 @@
             name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
             entryAt: compactEntryDate(s)?.toISOString(),
             exitAt: closed ? parseSignalDate(s.closed_at || s.closedAt)?.toISOString() : null,
-            entryPremium: finiteAlertNumber(s.entry_premium_real),
+            entryPremium,
             exitPremium: closed ? finiteAlertNumber(s.exit_premium_real) : null,
             closed,
             label: status.label,
@@ -1811,7 +1825,7 @@
                 return {level:level > 0 ? level : null,hit:!!flags?.['tp'+(i+1)+'Done']};
             }),
             pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
-            readOpenPnl: !closed && finiteAlertNumber(s.entry_premium_real)>0 ? () => readCompactOpenPnl(s) : null
+            readOpenPnl: !closed && entryPremium > 0 ? () => readCompactOpenPnl(s, entryPremium) : null
         };
     }
 

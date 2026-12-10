@@ -33,3 +33,58 @@ test('no modeled, crossed, missing-age, pre-entry or invalid marks slip through'
 test('a missing or zero bid does not create a fake midpoint', () => {
   assert.equal(run({quote:{...quote,bid:0,mid:1.625}}).mark, 3.5);
 });
+
+test('open alerts use the verified opening premium on both REST and Supabase paths', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { runInNewContext } = await import('node:vm');
+  const js = readFileSync(new URL('../assets/js/backend-signals.js', import.meta.url), 'utf8');
+  const compact = js.slice(js.indexOf('    function finiteAlertNumber'), js.indexOf('    /* ── Render (applies active filter'));
+  const normalize = js.slice(js.indexOf('    function normalizeSupabaseRow'), js.indexOf('    /* ── Normalize flat'));
+  const { compactAlertRow, normalizeSupabaseRow } = runInNewContext(
+    compact + normalize + '\n({ compactAlertRow, normalizeSupabaseRow })',
+    {
+      Date: { now: () => fetchedAt },
+      parseSignalDate: value => value == null ? undefined : new Date(value),
+      signalIsClosed: s => s.status === 'Closed',
+      stockUpper: value => value.toUpperCase(),
+      window: {},
+      getStatusMeta: s => ({ label: s.status }),
+      _loadPricing: async () => ({ scannerOpenPnl, yearsToExpiry: () => 1 }),
+      _storedQuoteFor: async () => quote,
+      _liveQuoteCache: { 7: { fetchedAt } },
+    }
+  );
+
+  const rest = {
+    id: 7, stock: 'MSFT', status: 'TP2', timestamp: new Date(enteredAt).toISOString(),
+    entry_premium_real: null, entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live',
+    contract: { type: 'Put', strike: 480, expiration: '2026-12-11', premium: '2.00' },
+  };
+  const supabase = normalizeSupabaseRow({
+    ...rest, premium: '2.00', strike: 480, expiration: '2026-12-11', contract_type: 'Put',
+  });
+  for (const signal of [rest, supabase]) {
+    const row = compactAlertRow(signal);
+    assert.equal(row.entryPremium, 2);
+    assert.equal((await row.readOpenPnl()).dollars, 100);
+  }
+  assert.equal(compactAlertRow({...rest, entry_premium_real: 2.50}).entryPremium, 2.5);
+  assert.equal(compactAlertRow({...rest, entry_premium_source: 'lastPrice', entry_premium_origin: 'moomoo_store'}).entryPremium, 2);
+  for (const override of [
+    { entry_premium_origin: null },
+    { entry_premium_origin: 'yahoo' },
+    { entry_premium_source: 'bs_model' },
+    { entry_premium_source: null },
+    { premium_modeled: true },
+    { contract: { ...rest.contract, premium: '' } },
+    { contract: { ...rest.contract, premium: 0 } },
+  ]) {
+    const row = compactAlertRow({...rest, ...override});
+    assert.equal(row.entryPremium, null);
+    assert.equal(row.readOpenPnl, null);
+  }
+  const closed = compactAlertRow({...rest, status: 'Closed', realized_pnl: -50});
+  assert.equal(closed.entryPremium, null);
+  assert.equal(closed.readOpenPnl, null);
+  assert.equal(closed.pnl, -50);
+});
