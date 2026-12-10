@@ -1,0 +1,31 @@
+/* These wrappers have no layout effect on touch, small screens, or reduced motion. */
+.dd-deck, .dd-deck-card { display:contents; }
+.dd-deck-anchor { display:none; }
+
+@media (min-width:1060px) and (min-height:640px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    #main[data-deck-ready] > .dd-welcome {
+        position:sticky;
+        inset-block-start:0;
+        z-index:6;
+    }
+    #main[data-deck-ready] .dd-deck { display:block; isolation:isolate; }
+    #main[data-deck-ready] .dd-deck-anchor { display:block; block-size:0; }
+    #main[data-deck-ready] .dd-deck-card {
+        display:flow-root;
+        box-sizing:border-box;
+        position:sticky;
+        inset-block-start:min(var(--dd-deck-inset), calc(100dvh - 20px - var(--dd-card-height, 0px)));
+        z-index:var(--dd-card-layer, 1);
+        margin-block-end:14px;
+        padding:clamp(14px, 1.5vw, 22px);
+        border:1px solid var(--dd-rule);
+        border-radius:12px;
+        background:var(--dd-ink);
+    }
+    #main[data-deck-ready] .dd-deck-card:last-child { margin-block-end:0; }
+    #main[data-deck-ready] .dd-deck-card > :is(#market-read, .dd-top-grid) { margin-block-end:0; }
+    #main[data-deck-ready] .dd-deck-card > .dd-watch { border-block-start:0; padding-block-start:0; }
+    #main[data-deck-ready] .dd-deck :is(#market-read, #dash-darkpool, #tv-spy-chart) {
+        scroll-margin-block-start:calc(var(--dd-deck-inset) + clamp(14px, 1.5vw, 22px) + 1px);
+    }
+}
