@@ -3389,3 +3389,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **9/10**
 - Reproduced the exact Activity tab scroll from the screenshot, not Overview. The 50-row screener is too tall for card-style pinning; it now scrolls normally on phones, while its real sortable column headings stay below the pinned intro. The first four columns fit, and the rest remain reachable by swiping. Checked 390px, 320px, desktop isolation, reverse scroll, and working sort in Chrome.
 - Gap: No physical iPhone Safari verification.
+
+### 2026-12-10 · Recent alerts slide in place
+- Self-grade: **9/10**
+- Applied prior lessons: Keep the shell anchored, clip the moving panes, and verify animation frames in a real browser.
+- Replaced the modal with adjacent list and detail panes inside Recent Alerts. Kept the existing data, filters, and links. Chrome verified motion in both directions at 1440 and 390px, no motion at 320px with reduced motion, and focus restoration on Back or Escape. Two dashboard assertions were already failing on the incoming branch.
+- Gap: No physical iPhone Safari verification.

@@ -202,21 +202,70 @@ function alertTime(iso){
     return value;
 }
 
-let inspectedAlertKey=null;
-const alertDialog=$('dd-alert-dialog');
-function inspectAlert(key,title,detail){
-    inspectedAlertKey=key;
-    alertDialog.dataset.alertKey=key;
-    $('dd-alert-dialog-title').textContent=title;
-    $('dd-alert-dialog-body').replaceChildren(detail);
-    if(!alertDialog.open)alertDialog.showModal();
+let inspectedAlertKey=null,alertReturnY=null,alertHeightMotion=null,alertViewChange=0;
+const alertStage=$('dd-alert-stage'),alertTrack=$('dd-alert-track');
+const alertSummary=$('dd-alert-summary'),alertInspector=$('dd-alert-inspector'),alertBack=$('dd-alert-back');
+const alertDetailBody=$('dd-alert-detail-body');
+const alertReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+
+function changeAlertPane(open,focus){
+    const change=++alertViewChange;
+    const from=alertStage.getBoundingClientRect().height;
+    alertHeightMotion?.cancel();
+    alertStage.dataset.view=open?'detail':'list';
+    alertSummary.inert=open;
+    alertInspector.inert=!open;
+    const to=alertStage.getBoundingClientRect().height;
+    if(!alertReducedMotion.matches&&Math.abs(from-to)>.5){
+        alertHeightMotion=alertStage.animate([{height:from+'px'},{height:to+'px'}],
+            {duration:260,easing:'cubic-bezier(.22,.72,.24,1)'});
+    }
+    const finish=()=>{
+        if(change!==alertViewChange)return;
+        if(!open)alertDetailBody.replaceChildren();
+        focus?.();
+    };
+    const motions=alertTrack.getAnimations().map(animation=>animation.finished);
+    if(motions.length)Promise.allSettled(motions).then(finish);
+    else finish();
 }
-alertDialog?.addEventListener('close',()=>{
-    const selected=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===inspectedAlertKey);
+function paintAlertDetail(title,detail){
+    $('dd-alert-detail-title').textContent=title;
+    alertDetailBody.replaceChildren(detail);
+}
+function inspectAlert(key,title,detail){
+    if(inspectedAlertKey!==null)return;
+    inspectedAlertKey=key;
+    paintAlertDetail(title,detail);
+    changeAlertPane(true,()=>{
+        const inset=parseFloat(getComputedStyle(alertStage).getPropertyValue('--dd-deck-inset'))||0;
+        const top=alertBack.getBoundingClientRect().top;
+        if(top<inset+8){
+            alertReturnY=scrollY;
+            window.scrollBy({top:top-inset-16,behavior:'instant'});
+        }
+        alertBack.focus({preventScroll:true});
+    });
+}
+function exitAlert({restore=true}={}){
+    if(inspectedAlertKey===null)return;
+    const key=inspectedAlertKey;
+    const y=alertReturnY;
     inspectedAlertKey=null;
-    $('dd-alert-dialog-body').replaceChildren();
-    const trigger=selected?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
-    trigger?.focus({preventScroll:true});
+    alertReturnY=null;
+    changeAlertPane(false,restore?()=>{
+        if(y!==null)window.scrollTo({top:y,behavior:'instant'});
+        const row=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===key);
+        const trigger=row?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
+        trigger?.focus({preventScroll:true});
+    }:null);
+}
+alertBack.addEventListener('click',()=>exitAlert());
+alertStage.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||inspectedAlertKey===null)return;
+    event.preventDefault();
+    event.stopPropagation();
+    exitAlert();
 });
 
 function filterAlerts(motion=false){
@@ -232,13 +281,13 @@ function filterAlerts(motion=false){
     const paint=++alertPaint;
     alertSignature=signature;alertPnlRefresh=[];
     progress.textContent='';
-    if(alertDialog?.open&&!rows.some(row=>row.key===inspectedAlertKey))alertDialog.close();
+    if(inspectedAlertKey!==null&&!rows.some(row=>row.key===inspectedAlertKey))exitAlert();
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
         const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';
-        summary.setAttribute('aria-haspopup','dialog');summary.setAttribute('aria-controls','dd-alert-dialog');
+        summary.setAttribute('aria-controls','dd-alert-inspector');
         const direction=String(row.direction||'').toUpperCase();
         const identity=make('span');identity.className='dd-alert-identity';
         const title=row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'');
@@ -300,7 +349,7 @@ function filterAlerts(motion=false){
         const detail=make('div');detail.className='dd-alert-detail';
         const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
         if(descriptor)detail.append(make('p',descriptor));
-        const execution=make('div');execution.className='dd-alert-dialog-facts';
+        const execution=make('div');execution.className='dd-alert-detail-facts';
         const fact=(label,value)=>{
             const wrapper=make('span');
             wrapper.append(make('small',label),typeof value==='string'?make('strong',value):value);
@@ -309,19 +358,19 @@ function filterAlerts(motion=false){
         execution.append(fact('Entry time',alertTime(row.entryAt)),fact('Entry premium',premium(row.entryPremium)),
             fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
         detail.append(execution);
-        const plans=make('section');plans.className='dd-alert-dialog-targets';
-        plans.append(make('h3','Take-profit targets'),
+        const plans=make('section');plans.className='dd-alert-detail-targets';
+        plans.append(make('h4','Take-profit targets'),
             row.levels.some(({level,hit})=>level!=null||hit)?targets:make('p','Not recorded'));
         detail.append(plans);
         if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
-            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();alertDialog.close();selectSymbol(row.symbol,true);});
+            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();exitAlert({restore:false});selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
         detail.append(link);
         item.append(summary);
         summary.addEventListener('click',()=>inspectAlert(row.key,title,detail));
-        if(alertDialog.open&&inspectedAlertKey===row.key)inspectAlert(row.key,title,detail);
+        if(inspectedAlertKey===row.key)paintAlertDetail(title,detail);
         return item;
     }));
     if(alertPnlRefresh.length){
