@@ -702,7 +702,9 @@
 #db-chart-readout { position:static; padding:0; border:0; background:none; text-align:right; }
 .dd-chart-frame { display:grid; grid-template-columns:minmax(0,1fr) 58px; column-gap:6px; }
 .dd-chart-zone { min-width:0; margin:0; }
-#db-market-svg { height:clamp(145px,19vw,225px); }
+.dd-pulse { --dd-plot-height:clamp(145px,19vw,225px); }
+#db-market-svg { height:var(--dd-plot-height); max-height:none; }
+@media (min-width:1000px) { .dd-pulse { --dd-plot-height:clamp(270px,23vw,310px); } }
 #db-chart-scrub { inset:0 auto 0 1.21%; width:97.58%; }
 #db-price-axis { position:relative; color:var(--dd-muted); font-size:.71rem; font-variant-numeric:tabular-nums; }
 #db-price-axis span { position:absolute; right:0; transform:translateY(-50%); }
@@ -749,26 +751,36 @@
 }
 #dash-darkpool { position:relative; }
 
-/* Two-line watchlist: targets sit below the ticker and P&L stays right aligned. */
-.dd-alert-targets {display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:3px; color:var(--dd-muted); line-height:1.2; font-size:.66rem;}
-.dd-alert-target {display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap; font-size:.66rem;}
+/* Recent alerts: outcome first, then one line each for targets and premiums. */
+.dd-alert summary {padding-block:7px; row-gap:3px;}
+.dd-alert summary > .dd-logo {grid-column:1; grid-row:1;}
+.dd-alert-identity {grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:7px; min-width:0;}
+.dd-alert-identity > strong,.dd-alert-identity > span:not(.dd-alert-strategy) {flex:none;}
+.dd-alert-identity > span {color:var(--dd-muted); font-size:.68rem; line-height:1.2;}
+.dd-alert-strategy {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.dd-alert-pnl {grid-column:3; grid-row:1/3; align-self:center; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.dd-alert .dd-alert-pnl small {font-size:.65rem;}
+.dd-alert-chevron {grid-column:4; grid-row:1/3; align-self:center;}
+.dd-alert-targets {grid-column:2; grid-row:2; display:flex; flex-wrap:wrap; gap:2px 8px; color:var(--dd-muted); line-height:1.2; font-size:.68rem;}
+.dd-alert-target {display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap;}
 .dd-alert-target b {color:var(--dd-flax); font-variant-numeric:tabular-nums; font-weight:650;}
 .dd-alert-target[data-hit=true] b {color:var(--dd-up);}
-.dd-alert-pnl {min-width:4.4rem; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
-.dd-alert .dd-alert-pnl small {font-size:.65rem;}
-.dd-alert summary {padding-block:8px; row-gap:5px;}
-.dd-alert-identity {display:flex; align-items:baseline; flex-wrap:wrap; column-gap:8px;}
-.dd-alert-identity > span,.dd-alert-strategy {color:var(--dd-muted); font-size:.67rem; line-height:1.25;}
-.dd-alert-strategy {display:block;}
-.dd-alert-metrics {grid-column:2/-1; display:grid; grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr)); column-gap:6px; margin-top:2px;}
-.dd-alert-metric {min-width:0; display:grid; gap:1px; align-content:start;}
-.dd-alert-metric > span {color:var(--dd-muted); font-size:.65rem; line-height:1.15;}
-.dd-alert-metric > :is(b,time) {font-size:.72rem; line-height:1.2; font-weight:650; font-variant-numeric:tabular-nums;}
-
+.dd-alert-metrics {grid-column:2/-1; grid-row:3; display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; color:var(--dd-muted); font-size:.68rem; line-height:1.2;}
+.dd-alert-entry,.dd-alert-premiums {display:inline-flex; align-items:baseline; gap:4px; white-space:nowrap;}
+.dd-alert-premiums {border-inline-start:1px solid var(--dd-line,#35363b); padding-inline-start:10px;}
+.dd-alert-metrics :is(b,time) {color:var(--dd-text); font-variant-numeric:tabular-nums; font-weight:600;}
+@media(max-width:700px){
+    .dd-alert-targets {grid-column:2/-1;}
+    .dd-alert-pnl {grid-row:1; display:flex; align-items:baseline; gap:4px;}
+    .dd-alert-chevron {grid-row:1;}
+    .dd-alert .dd-alert-pnl small {margin-top:0;}
+    .dd-alert[data-closed="true"] .dd-alert-pnl small {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:clip;}
+}
 @media(max-width:380px){
-    .dd-alert summary {gap:5px;}
-    .dd-alert-targets {column-gap:5px;}
-    .dd-alert-target {font-size:.61rem; gap:2px;}
+    .dd-alert summary {column-gap:5px;}
+    .dd-alert-targets {column-gap:5px; font-size:.64rem;}
+    .dd-alert-metrics {column-gap:7px;}
+    .dd-alert-premiums {padding-inline-start:6px;}
 }
 
 /* Reserve the real card/row tracks while data arrives. All placeholders are
@@ -818,7 +830,7 @@
 .dd-sk-quote { display:inline-block; width:3.1em; height:.83em; }
 .dd-sk-move { display:inline-block; width:3.5em; height:.65em; }
 .dd-chart-skeleton .dd-chart-placeholder,.dd-chart-sk-price {
-    height:clamp(145px,19vw,225px); display:flex; flex-direction:column; justify-content:space-between; padding-block:16px;
+    height:var(--dd-plot-height); box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding-block:16px;
 }
 .dd-chart-placeholder i { width:100%; height:1px; }
 .dd-chart-sk-price i { width:72%; height:7px; align-self:flex-end; }
