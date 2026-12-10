@@ -1,14 +1,23 @@
-/* These wrappers have no layout effect on touch, small screens, or reduced motion. */
+/* These wrappers have no layout effect on very short screens or with reduced motion. */
 .dd-deck, .dd-deck-card { display:contents; }
 .dd-deck-anchor { display:none; }
 
-@media (min-width:1060px) and (min-height:640px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+@media (min-height:560px) and (prefers-reduced-motion:no-preference) {
     #main[data-deck-ready] > .dd-welcome {
         position:sticky;
         inset-block-start:0;
         z-index:6;
     }
-    #main[data-deck-ready] .dd-deck { display:block; isolation:isolate; }
+    #main[data-deck-ready] {
+        --dd-deck-gap:12px;
+        --dd-deck-card-padding:clamp(14px, 1.5vw, 22px);
+        --dd-deck-card-spacing:30px;
+    }
+    #main[data-deck-ready] > .dd-main {
+        padding-block-start:var(--dd-deck-gap);
+        padding-block-end:var(--dd-deck-tail, 20px);
+    }
+    #main[data-deck-ready] .dd-deck { display:flow-root; isolation:isolate; }
     #main[data-deck-ready] .dd-deck-anchor { display:block; block-size:0; }
     #main[data-deck-ready] .dd-deck-card {
         display:flow-root;
@@ -16,8 +25,8 @@
         position:sticky;
         inset-block-start:min(var(--dd-deck-inset), calc(100dvh - 20px - var(--dd-card-height, 0px)));
         z-index:var(--dd-card-layer, 1);
-        margin-block-end:14px;
-        padding:clamp(14px, 1.5vw, 22px);
+        margin-block-end:var(--dd-deck-card-spacing);
+        padding:var(--dd-deck-card-padding);
         border:1px solid var(--dd-rule);
         border-radius:12px;
         background:var(--dd-ink);
@@ -26,6 +35,17 @@
     #main[data-deck-ready] .dd-deck-card > :is(#market-read, .dd-top-grid) { margin-block-end:0; }
     #main[data-deck-ready] .dd-deck-card > .dd-watch { border-block-start:0; padding-block-start:0; }
     #main[data-deck-ready] .dd-deck :is(#market-read, #dash-darkpool, #tv-spy-chart) {
-        scroll-margin-block-start:calc(var(--dd-deck-inset) + clamp(14px, 1.5vw, 22px) + 1px);
+        scroll-margin-block-start:calc(var(--dd-deck-inset) + var(--dd-deck-card-padding) + 1px);
     }
+}
+
+@media (max-width:700px) and (min-height:560px) and (prefers-reduced-motion:no-preference) {
+    #main[data-deck-ready] {
+        --dd-deck-gap:9px;
+        --dd-deck-card-padding:11px;
+        --dd-deck-card-spacing:22px;
+    }
+    #main[data-deck-ready] > .dd-welcome { padding-block-end:10px; }
+    #main[data-deck-ready] .dmc-greeting-top { margin-block-end:12px; }
+    #main[data-deck-ready] .dd-deck-card { border-radius:10px; }
 }
