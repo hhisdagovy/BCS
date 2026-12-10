@@ -763,36 +763,17 @@
 }
 #dash-darkpool { position:relative; }
 
-/* Recent alerts: outcome first, then one line each for targets and premiums. */
-.dd-alert-trigger {padding-block:7px; row-gap:3px;}
-.dd-alert-trigger > .dd-logo {grid-column:1; grid-row:1;}
-.dd-alert-identity {grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:7px; min-width:0;}
-.dd-alert-identity > strong,.dd-alert-identity > span {flex:none;}
-.dd-alert-identity > span {color:var(--dd-muted); font-size:.68rem; line-height:1.2;}
-.dd-alert-pnl {grid-column:3; grid-row:1/3; align-self:center; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+/* Keep the alert list to signal, status, and P&L. */
+.dd-alert-trigger {min-height:48px; padding-block:7px;}
+.dd-alert-identity {display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 7px; min-width:0;}
+.dd-alert-identity > span {color:var(--dd-muted); font-size:.69rem; line-height:1.2;}
+.dd-alert-pnl {text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
 .dd-alert .dd-alert-pnl small {font-size:.65rem;}
-.dd-alert-chevron {grid-column:4; grid-row:1/3; align-self:center;}
-.dd-alert-targets {grid-column:2; grid-row:2; display:flex; flex-wrap:wrap; gap:2px 8px; color:var(--dd-muted); line-height:1.2; font-size:.68rem;}
-.dd-alert-target {display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap;}
+.dd-alert-dialog-targets h3 {margin:0 0 7px; font-size:.76rem; font-weight:600;}
+.dd-alert-targets {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:8px;}
+.dd-alert-target {display:grid; gap:3px; font-size:.75rem;}
 .dd-alert-target b {color:var(--dd-flax); font-variant-numeric:tabular-nums; font-weight:650;}
 .dd-alert-target[data-hit=true] b {color:var(--dd-up);}
-.dd-alert-metrics {grid-column:2/-1; grid-row:3; display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; color:var(--dd-muted); font-size:.68rem; line-height:1.2;}
-.dd-alert-entry,.dd-alert-premiums {display:inline-flex; align-items:baseline; gap:4px; white-space:nowrap;}
-.dd-alert-premiums {border-inline-start:1px solid var(--dd-line,#35363b); padding-inline-start:10px;}
-.dd-alert-metrics :is(b,time) {color:var(--dd-text); font-variant-numeric:tabular-nums; font-weight:600;}
-@media(max-width:700px){
-    .dd-alert-targets {grid-column:2/-1;}
-    .dd-alert-pnl {grid-row:1; display:flex; align-items:baseline; gap:4px;}
-    .dd-alert-chevron {grid-row:1;}
-    .dd-alert .dd-alert-pnl small {margin-top:0;}
-    .dd-alert[data-closed="true"] .dd-alert-pnl small {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:clip;}
-}
-@media(max-width:380px){
-    .dd-alert-trigger {column-gap:5px;}
-    .dd-alert-targets {column-gap:5px; font-size:.64rem;}
-    .dd-alert-metrics {column-gap:7px;}
-    .dd-alert-premiums {padding-inline-start:6px;}
-}
 
 /* Reserve the real card/row tracks while data arrives. All placeholders are
    decorative; the adjacent status reports only work actually in flight. */

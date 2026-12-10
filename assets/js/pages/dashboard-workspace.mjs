@@ -180,15 +180,6 @@ function setAlertPnl(value,dollars,empty='Unavailable'){
     value.dataset.tone=dollars==null?'':priceTone(dollars);
 }
 
-function alertPremium(label,value){
-    const premium=make('b',value);
-    premium.title=label+': '+value;
-    const group=make('span');group.className='dd-alert-prem-leg';
-    const sr=make('span',label+' ');sr.className='dd-visually-hidden';
-    group.append(sr,premium);
-    return group;
-}
-
 function alertTime(iso){
     const ts=Date.parse(iso);
     if(!Number.isFinite(ts))return 'Not recorded';
@@ -229,7 +220,7 @@ function filterAlerts(motion=false){
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
-        const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;item.dataset.closed=String(row.closed);
+        const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';
         summary.setAttribute('aria-haspopup','dialog');summary.setAttribute('aria-controls','dd-alert-dialog');
         const direction=String(row.direction||'').toUpperCase();
@@ -237,9 +228,8 @@ function filterAlerts(motion=false){
         const title=row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'');
         identity.append(make('strong',title));
         if(row.label)identity.append(make('span',row.label));
-        const targets=make('span');targets.className='dd-alert-targets';targets.setAttribute('aria-label','Planned take-profit prices');
-        if(!row.levels.some(({level,hit})=>level!=null||hit))targets.textContent='Targets not recorded';
-        else row.levels.forEach(({level,hit},i)=>{
+        const targets=make('div');targets.className='dd-alert-targets';
+        row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
             const target=make('span');target.className='dd-alert-target';
             target.dataset.hit=String(hit);
@@ -249,6 +239,7 @@ function filterAlerts(motion=false){
         });
         const badge=make('span');badge.className='dd-alert-pnl';
         const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
+        if(row.closed)pnlLabel.className='dd-visually-hidden';
         badge.append(value,pnlLabel);
         setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
         const markNote=make('p','Recorded entry premium unavailable.');
@@ -288,16 +279,8 @@ function filterAlerts(motion=false){
             alertPnlRefresh.push(refresh);
         }
         const arrow=make('span','›');arrow.className='dd-alert-chevron';arrow.setAttribute('aria-hidden','true');
-        const metrics=make('span');metrics.className='dd-alert-metrics';
-        const stamp=make('span');stamp.className='dd-alert-entry';
-        stamp.append(make('span','Entry'),alertTime(row.entryAt));
-        const premiums=make('span');premiums.className='dd-alert-premiums';
-        const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'N/A';
-        const directionMark=make('span','→');directionMark.setAttribute('aria-hidden','true');
-        premiums.append(make('span','Prem'),alertPremium('Entry premium',premium(row.entryPremium)),
-            directionMark,alertPremium('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
-        metrics.append(stamp,premiums);
-        summary.append(tickerLogo(row.symbol),identity,badge,arrow,targets,metrics);
+        const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
+        summary.append(tickerLogo(row.symbol),identity,badge,arrow);
         const detail=make('div');detail.className='dd-alert-detail';
         const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
         if(descriptor)detail.append(make('p',descriptor));
@@ -310,6 +293,10 @@ function filterAlerts(motion=false){
         execution.append(fact('Entry time',alertTime(row.entryAt)),fact('Entry premium',premium(row.entryPremium)),
             fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
         detail.append(execution);
+        const plans=make('section');plans.className='dd-alert-dialog-targets';
+        plans.append(make('h3','Take-profit targets'),
+            row.levels.some(({level,hit})=>level!=null||hit)?targets:make('p','Not recorded'));
+        detail.append(plans);
         if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
