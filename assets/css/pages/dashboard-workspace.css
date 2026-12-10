@@ -27,11 +27,11 @@
 .dd-section-heading p,.dd-chart-note { margin:0; color:var(--dd-muted); font-size:.73rem; }
 .dd-watch { margin-bottom:21px; }
 .dd-tape { display:flex; min-width:0; align-items:stretch; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#675b46 transparent; border:1px solid var(--dd-rule); border-radius:8px; scroll-padding-inline:2px; }
-.dd-tape button { flex:1 0 74px; position:relative; display:grid; grid-template-columns:auto minmax(0,auto); grid-template-rows:1fr 1fr; align-items:center; justify-content:center; column-gap:5px; border:0; border-inline-end:1px solid var(--dd-rule); padding:8px 5px; min-height:52px; background:transparent; color:var(--dd-text); font:inherit; cursor:pointer; transition:background-color 150ms; }
+.dd-tape button { flex:1 0 74px; min-inline-size:max-content; position:relative; display:grid; grid-template-columns:max-content max-content; grid-template-rows:1fr 1fr; align-items:center; justify-content:center; column-gap:5px; border:0; border-inline-end:1px solid var(--dd-rule); padding:8px 5px; min-height:52px; background:transparent; color:var(--dd-text); font:inherit; cursor:pointer; transition:background-color 150ms; }
 .dd-tape button:last-child { border-inline-end:0; }
 .dd-tape button:hover,.dd-tape button[aria-pressed=true] { background:#1c1a17; }
 .dd-tape button[aria-pressed=true]::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--dd-gold); }
-.dd-tape b { font-size:.73rem; text-align:left; line-height:1; }
+.dd-tape b { font-size:.73rem; text-align:left; line-height:1; white-space:nowrap; }
 .dd-tape small { grid-column:2; text-align:left; font-size:.64rem; font-variant-numeric:tabular-nums; color:var(--dd-muted); white-space:nowrap; }
 .dd-logo { width:21px; height:21px; flex:none; display:grid; place-items:center; color:var(--dd-flax); background:#131720; border:1px solid #302f2e; border-radius:5px; font-size:.58rem; font-weight:750; overflow:hidden; }
 .dd-tape .dd-logo { grid-row:span 2; }
@@ -60,17 +60,29 @@
 .dd-alert-filters { margin:11px 0 5px; }
 .dd-alert-count { font-size:.68rem; color:var(--dd-muted); margin:0 0 7px; }
 .dd-alert { border-top:1px solid var(--dd-rule); }
-.dd-alert summary { list-style:none; cursor:pointer; min-height:46px; display:grid; grid-template-columns:24px minmax(0,1fr) auto 10px; align-items:center; gap:6px; color:var(--dd-text); }
-.dd-alert summary::-webkit-details-marker { display:none; }
-.dd-alert summary:hover { background:#161819; }
-.dd-alert summary strong,.dd-alert summary small { display:block; }
-.dd-alert summary strong { font-size:.79rem; line-height:1.15; }
-.dd-alert summary small { color:var(--dd-muted); margin-top:2px; font-size:.68rem; line-height:1.2; }
+.dd-alert-trigger { width:100%; padding:0; border:0; background:none; text-align:start; font-family:inherit; cursor:pointer; min-height:46px; display:grid; grid-template-columns:24px minmax(0,1fr) auto 10px; align-items:center; gap:6px; color:var(--dd-text); }
+.dd-alert-trigger:hover { background:#161819; }
+.dd-alert-trigger strong,.dd-alert-trigger small { display:block; }
+.dd-alert-trigger strong { font-size:.79rem; line-height:1.15; }
+.dd-alert-trigger small { color:var(--dd-muted); margin-top:2px; font-size:.68rem; line-height:1.2; }
 .dd-alert-state { font-weight:650; color:var(--dd-muted); font-size:.69rem; }
 .dd-alert-state[data-state=Open] { color:var(--dd-up); }
 .dd-alert-chevron { color:var(--dd-gold); transition:rotate 190ms; }
-.dd-alert[open] .dd-alert-chevron { rotate:90deg; }
-.dd-alert-detail { display:grid; gap:5px; padding:2px 0 11px 30px; color:var(--dd-muted); font-size:.74rem; }
+.dd-alert-dialog {
+    width:min(420px,calc(100% - 32px)); max-height:calc(100% - 32px); box-sizing:border-box; margin:auto;
+    padding:17px; border:1px solid var(--dd-rule); border-radius:9px;
+    background:#10151a; color:var(--dd-text);
+}
+.dd-alert-dialog::backdrop { background:rgba(5,8,16,.42); }
+.dd-alert-dialog header {display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;}
+.dd-alert-dialog h2 {margin:0; font-size:1.13rem;}
+.dd-alert-dialog form {margin:0;}
+.dd-alert-dialog button {background:none; color:inherit; border:0; border-radius:4px; width:40px; height:40px; cursor:pointer; font-size:1.3rem;}
+.dd-alert-detail {display:grid; gap:12px; color:var(--dd-muted); font-size:.82rem;}
+.dd-alert-dialog-facts {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding-block:12px; border-block:1px solid var(--dd-rule);}
+.dd-alert-dialog-facts > span {display:grid; gap:3px;}
+.dd-alert-dialog-facts :is(strong,time) {color:var(--dd-text); font-weight:650; font-variant-numeric:tabular-nums;}
+.dd-alert-detail .dd-link {justify-self:start;}
 .dd-alert-detail p { margin:0; }
 .dd-alert-empty { padding:14px 0; border-top:1px solid var(--dd-rule); color:var(--dd-muted); font-size:.78rem; }
 .dd-research { margin-top:26px; }
@@ -217,7 +229,7 @@
 #db-chart-cursor { fill:#e4cfb4; stroke:#0c1018; stroke-width:1.5px; }
 .dd-pulse { background:#0b131e; }
 .dd-alerts { background:#10151a; }
-.dd-alert summary:hover,.dd-alert[open] summary { background:#1b2227; }
+.dd-alert-trigger:hover { background:#1b2227; }
 @media(max-width:850px) { .dd-unusual > .dd-panel-head { margin-inline:-13px; padding-inline:13px; } }
 @media(max-width:700px) {
  .dd-dispatch-story { padding-right:0; }
@@ -475,13 +487,13 @@
 .dd-quiet-cta { padding:5px 0; border:0; border-radius:0; background:none; }
 .dd-quiet-cta:hover { background:none; text-decoration:underline; }
 .dd-tape { border:0; border-radius:0; }
-.dd-tape button { flex-basis:68px; min-height:43px; padding:4px 3px; grid-template-rows:1fr; }
+.dd-tape button { flex-basis:68px; min-height:44px; padding:4px 5px; grid-template-rows:1fr; }
 .dd-tape .dd-logo { grid-row:auto; }
 .dd-tape button[aria-pressed=true] { background:#181713; }
 .dd-pair { border-top:1px solid var(--dd-rule); padding-top:10px; gap:clamp(18px,3vw,45px); }
 .dd-pair .dd-alerts { border-inline-start:1px solid var(--dd-rule); padding-inline-start:clamp(13px,2vw,30px); }
 .dd-pulse,.dd-alerts { min-height:0; }
-.dd-alert summary { min-height:44px; }
+.dd-alert-trigger { min-height:44px; }
 .dd-alerts .dd-alert:first-child { border-top:0; }
 .dd-quote { margin-block:4px 3px; }
 .dd-research { display:flex; flex-wrap:wrap; gap:5px 20px; border-block:1px solid var(--dd-rule); padding:5px 0; margin-top:16px; }
@@ -564,9 +576,9 @@
 }
 .dd-activity-row:is(:hover,.dd-row-open) > td { background-color:rgba(255,255,255,.045); }
 .dd-ticker-pick { gap:7px; min-height:43px; }
-.dd-alert summary { gap:9px; }
-.dd-alert summary strong { font-size:.88rem; line-height:1.3; }
-.dd-alert summary small { font-size:.76rem; line-height:1.3; }
+.dd-alert-trigger { gap:9px; }
+.dd-alert-trigger strong { font-size:.88rem; line-height:1.3; }
+.dd-alert-trigger small { font-size:.76rem; line-height:1.3; }
 .dd-alert-filters button { font-size:.8rem; }
 #dd-open-alerts { margin-inline-start:3px; color:var(--dd-muted); font-variant-numeric:tabular-nums; }
 .dd-context { padding-inline-start:22px; }
@@ -702,7 +714,9 @@
 #db-chart-readout { position:static; padding:0; border:0; background:none; text-align:right; }
 .dd-chart-frame { display:grid; grid-template-columns:minmax(0,1fr) 58px; column-gap:6px; }
 .dd-chart-zone { min-width:0; margin:0; }
-#db-market-svg { height:clamp(145px,19vw,225px); }
+.dd-pulse { --dd-plot-height:clamp(145px,19vw,225px); }
+#db-market-svg { height:var(--dd-plot-height); max-height:none; }
+@media (min-width:1000px) { .dd-pulse { --dd-plot-height:clamp(270px,23vw,310px); } }
 #db-chart-scrub { inset:0 auto 0 1.21%; width:97.58%; }
 #db-price-axis { position:relative; color:var(--dd-muted); font-size:.71rem; font-variant-numeric:tabular-nums; }
 #db-price-axis span { position:absolute; right:0; transform:translateY(-50%); }
@@ -725,7 +739,7 @@
 .dd-logo { box-sizing:border-box; width:21px;height:21px; }
 .dd-logo img { width:16px;height:16px;object-fit:contain; }
 .dd-logo .dd-native-mark { width:16px;height:16px; }
-.dd-alert summary > .dd-logo { align-self:center; }
+.dd-alert-trigger > .dd-logo { align-self:center; }
 .dd-tape .dd-logo { color:var(--dd-flax); }
 #db-chart-external {display:inline-flex;margin-top:4px}
 #announcement-banner {justify-content:space-between;align-items:center;gap:10px;margin-block:4px 12px;padding:7px 10px;border:1px solid var(--dd-rule);border-radius:5px;}
@@ -749,18 +763,17 @@
 }
 #dash-darkpool { position:relative; }
 
-/* Two-line watchlist: targets sit below the ticker and P&L stays right aligned. */
-.dd-alert-targets {display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:3px; color:var(--dd-muted); line-height:1.2; font-size:.66rem;}
-.dd-alert-target {display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap; font-size:.66rem;}
+/* Keep the alert list to signal, status, and P&L. */
+.dd-alert-trigger {min-height:48px; padding-block:7px;}
+.dd-alert-identity {display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 7px; min-width:0;}
+.dd-alert-identity > span {color:var(--dd-muted); font-size:.69rem; line-height:1.2;}
+.dd-alert-pnl {text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.dd-alert .dd-alert-pnl small {font-size:.65rem;}
+.dd-alert-dialog-targets h3 {margin:0 0 7px; font-size:.76rem; font-weight:600;}
+.dd-alert-targets {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:8px;}
+.dd-alert-target {display:grid; gap:3px; font-size:.75rem;}
 .dd-alert-target b {color:var(--dd-flax); font-variant-numeric:tabular-nums; font-weight:650;}
 .dd-alert-target[data-hit=true] b {color:var(--dd-up);}
-.dd-alert-pnl {min-width:4.4rem; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
-.dd-alert .dd-alert-pnl small {font-size:.65rem;}
-@media(max-width:380px){
-    .dd-alert summary {gap:5px;}
-    .dd-alert-targets {column-gap:5px;}
-    .dd-alert-target {font-size:.61rem; gap:2px;}
-}
 
 /* Reserve the real card/row tracks while data arrives. All placeholders are
    decorative; the adjacent status reports only work actually in flight. */
@@ -809,7 +822,7 @@
 .dd-sk-quote { display:inline-block; width:3.1em; height:.83em; }
 .dd-sk-move { display:inline-block; width:3.5em; height:.65em; }
 .dd-chart-skeleton .dd-chart-placeholder,.dd-chart-sk-price {
-    height:clamp(145px,19vw,225px); display:flex; flex-direction:column; justify-content:space-between; padding-block:16px;
+    height:var(--dd-plot-height); box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding-block:16px;
 }
 .dd-chart-placeholder i { width:100%; height:1px; }
 .dd-chart-sk-price i { width:72%; height:7px; align-self:flex-end; }

@@ -8,6 +8,7 @@ const zone='America/New_York';
 const etDate=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
 const etClock=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'});
 const etTime=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const scanTime=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const etShort=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric'});
 const etWeekday=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short'});
 const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -173,11 +174,34 @@ async function loadChart(motion=false){
 
 const pnlDollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
 
-function setAlertPnl(value,dollars){
+function setAlertPnl(value,dollars,empty='Unavailable'){
     if(dollars!=null)dollars=Math.round(dollars*100)/100;
-    value.textContent=dollars==null?'—':(dollars>0?'+':dollars<0?'−':'')+(Number.isInteger(dollars)?pnlDollars:currency).format(Math.abs(dollars));
+    value.textContent=dollars==null?empty:(dollars>0?'+':dollars<0?'−':'')+(Number.isInteger(dollars)?pnlDollars:currency).format(Math.abs(dollars));
     value.dataset.tone=dollars==null?'':priceTone(dollars);
 }
+
+function alertTime(iso){
+    const ts=Date.parse(iso);
+    if(!Number.isFinite(ts))return 'Not recorded';
+    const value=make('time',scanTime.format(ts)+' ET');value.dateTime=iso;
+    return value;
+}
+
+let inspectedAlertKey=null;
+const alertDialog=$('dd-alert-dialog');
+function inspectAlert(key,title,detail){
+    inspectedAlertKey=key;
+    $('dd-alert-dialog-title').textContent=title;
+    $('dd-alert-dialog-body').replaceChildren(detail);
+    if(!alertDialog.open)alertDialog.showModal();
+}
+alertDialog?.addEventListener('close',()=>{
+    const selected=[...$('dd-alert-list').children].find(item=>item.dataset.alertKey===inspectedAlertKey);
+    inspectedAlertKey=null;
+    $('dd-alert-dialog-body').replaceChildren();
+    const trigger=selected?.querySelector('.dd-alert-trigger')||$('dd-alert-filters').querySelector('[aria-pressed="true"]');
+    trigger?.focus({preventScroll:true});
+});
 
 function filterAlerts(motion=false){
     if(!alerts)return;
@@ -192,17 +216,20 @@ function filterAlerts(motion=false){
     const paint=++alertPaint;
     alertSignature=signature;alertPnlRefresh=[];
     progress.textContent='';
-    const openDetails=new Set([...root.querySelectorAll('details[open]')].map(item=>item.dataset.alertKey));
+    if(alertDialog?.open&&!rows.some(row=>row.key===inspectedAlertKey))alertDialog.close();
     $('dd-alert-count').textContent=rows.length+' recent alerts';
     if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
-        const item=make('details');item.className='dd-alert';item.dataset.alertKey=row.key;
-        const summary=make('summary'), text=make('span');
+        const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;
+        const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';
+        summary.setAttribute('aria-haspopup','dialog');summary.setAttribute('aria-controls','dd-alert-dialog');
         const direction=String(row.direction||'').toUpperCase();
-        text.append(make('strong',row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'')));
-        const targets=make('span');targets.className='dd-alert-targets';targets.setAttribute('aria-label','Planned take-profit prices');
-        if(!row.levels.some(({level,hit})=>level!=null||hit))targets.textContent='Targets not recorded';
-        else row.levels.forEach(({level,hit},i)=>{
+        const identity=make('span');identity.className='dd-alert-identity';
+        const title=row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'');
+        identity.append(make('strong',title));
+        if(row.label)identity.append(make('span',row.label));
+        const targets=make('div');targets.className='dd-alert-targets';
+        row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
             const target=make('span');target.className='dd-alert-target';
             target.dataset.hit=String(hit);
@@ -210,12 +237,29 @@ function filterAlerts(motion=false){
             if(hit)target.title=label+' reached';
             targets.append(target);
         });
-        text.append(targets);
         const badge=make('span');badge.className='dd-alert-pnl';
         const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
+        if(row.closed)pnlLabel.className='dd-visually-hidden';
         badge.append(value,pnlLabel);
-        setAlertPnl(value,row.pnl);
+        setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
+        const markNote=make('p','Recorded entry premium unavailable.');
+        function showEstimate(estimate){
+            if(estimate&&Number.isFinite(estimate.dollars)&&Number.isFinite(estimate.markedAt)){
+                const asOf=scanTime.format(estimate.markedAt)+' ET';
+                setAlertPnl(value,estimate.dollars);
+                pnlLabel.textContent=estimate.fresh?'Open P&L est.':'Last scan P&L';
+                badge.title='Scanner premium as of '+asOf;
+                markNote.textContent='Scanner premium '+currency.format(estimate.mark)+' · '+asOf+' · P&L per contract';
+            }else{
+                setAlertPnl(value,null);
+                pnlLabel.textContent='Open P&L est.';
+                badge.removeAttribute('title');
+                markNote.textContent='No usable scanner premium recorded since this alert opened.';
+            }
+        }
         if(row.readOpenPnl){
+            value.textContent='Loading…';
+            markNote.textContent='Checking the scanner for the latest premium.';
             value.classList.add('bcs-skeleton','dd-sk-pnl');
             let pending=false;
             const refresh=async()=>{
@@ -228,25 +272,40 @@ function filterAlerts(motion=false){
                     const estimate=await Promise.race([row.readOpenPnl(),new Promise(resolve=>{
                         timer=setTimeout(()=>resolve(null),14000);
                     })]);
-                    if(item.isConnected)setAlertPnl(value,estimate);
-                }catch{if(item.isConnected)setAlertPnl(value,null);}
+                    if(item.isConnected)showEstimate(estimate);
+                }catch{if(item.isConnected)showEstimate(null);}
                 finally{clearTimeout(timer);pending=false;value.classList.remove('bcs-skeleton','dd-sk-pnl');}
             };
             alertPnlRefresh.push(refresh);
         }
         const arrow=make('span','›');arrow.className='dd-alert-chevron';arrow.setAttribute('aria-hidden','true');
-        summary.append(tickerLogo(row.symbol),text,badge,arrow);
-        const ts=Date.parse(row.timestamp);
-        const meta=[row.label,row.name,Number.isFinite(ts)?etClock.format(ts)+' ET':''].filter(Boolean).join(' · ');
+        const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
+        summary.append(tickerLogo(row.symbol),identity,badge,arrow);
         const detail=make('div');detail.className='dd-alert-detail';
+        const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
+        if(descriptor)detail.append(make('p',descriptor));
+        const execution=make('div');execution.className='dd-alert-dialog-facts';
+        const fact=(label,value)=>{
+            const wrapper=make('span');
+            wrapper.append(make('small',label),typeof value==='string'?make('strong',value):value);
+            return wrapper;
+        };
+        execution.append(fact('Entry time',alertTime(row.entryAt)),fact('Entry premium',premium(row.entryPremium)),
+            fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
+        detail.append(execution);
+        const plans=make('section');plans.className='dd-alert-dialog-targets';
+        plans.append(make('h3','Take-profit targets'),
+            row.levels.some(({level,hit})=>level!=null||hit)?targets:make('p','Not recorded'));
+        detail.append(plans);
+        if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
         if(alerts.filtered){
-            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();selectSymbol(row.symbol,true);});
+            link.href='#tv-spy-chart';link.addEventListener('click',event=>{event.preventDefault();alertDialog.close();selectSymbol(row.symbol,true);});
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
-        detail.append(make('p',meta),make('p',row.closed?'Realized P&L per contract when recorded.':'Open P&L uses a recent option quote and the recorded entry premium, per contract. A dash means no estimate is available.'),link);
-        item.append(summary,detail);item.open=openDetails.has(row.key);
-        let initialToggle=item.open;
-        item.addEventListener('toggle',()=>{if(initialToggle){initialToggle=false;return;}if(item.open)playDashboardMotion(detail);});
+        detail.append(link);
+        item.append(summary);
+        summary.addEventListener('click',()=>inspectAlert(row.key,title,detail));
+        if(alertDialog.open&&inspectedAlertKey===row.key)inspectAlert(row.key,title,detail);
         return item;
     }));
     if(alertPnlRefresh.length){
@@ -432,13 +491,19 @@ if(widget&&tape){
     }));
     document.addEventListener('bcs:dashboard-alerts',event=>{alerts=event.detail;filterAlerts();});
     const narrow=matchMedia('(max-width:700px)'), toggle=$('dd-context-toggle');
+    const sentimentDetails=$('dd-sentiment-history');
     const layout=(open)=>{
         const visible=!narrow.matches||open;
         toggle.setAttribute('aria-expanded',String(visible));
         $('dd-context-body').hidden=!visible;$('dd-sector-range').hidden=!visible;
         toggle.closest('aside').classList.toggle('dd-context-open',visible);
     };
-    layout(false);narrow.addEventListener('change',()=>layout(false));
+    const applyContextDefaults=()=>{
+        layout(false);
+        sentimentDetails.open=!narrow.matches;
+    };
+    applyContextDefaults();
+    narrow.addEventListener('change',applyContextDefaults);
     toggle.addEventListener('click',()=>{
         const open=toggle.getAttribute('aria-expanded')!=='true';layout(open);
         if(open)playDashboardMotion($('dd-context-body'));
@@ -460,8 +525,8 @@ if(widget&&tape){
         if(!detail.hidden)playDashboardMotion(detail);
     });
     document.addEventListener('bcs:dashboard-quotes',renderBreadth);
-    $('dd-sentiment-history').addEventListener('toggle',()=>{
-        if(!$('dd-sentiment-history').open)return;
+    sentimentDetails.addEventListener('toggle',()=>{
+        if(!sentimentDetails.open||document.documentElement.classList.contains('bcs-auth-pending'))return;
         if(!sentiment.length)ensureSentiment();
         playDashboardMotion($('dd-sentiment-days'));
     });

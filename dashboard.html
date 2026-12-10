@@ -3,7 +3,7 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=member-loading">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=member-loading"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=ticker-fit">
 
 
     <style id="bcs-auth-gate-style">
@@ -201,6 +201,10 @@
    </div>
   </section>
  </div>
+ <dialog class="dd-alert-dialog" id="dd-alert-dialog" aria-labelledby="dd-alert-dialog-title">
+  <header><h2 id="dd-alert-dialog-title">Alert details</h2><form method="dialog"><button type="submit" aria-label="Close alert" autofocus>×</button></form></header>
+  <div id="dd-alert-dialog-body"></div>
+ </dialog>
 
 
  </div>
@@ -209,9 +213,9 @@
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="assets/js/footer-component.js?v=20261129-footer-network-links"></script>
 
-    <script src="assets/js/lazy-widget-loader.js?v=member-loading" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=dashboard-alerts" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=member-loading"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=dashboard-sentiment"></script>
 </body>
 </html>
