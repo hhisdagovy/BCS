@@ -1,6 +1,8 @@
 {
   "date": "2026-12-11",
   "thesis": "The S&P 500 closes Friday green, a partial bounce after Thursday's rout, as cheaper oil eases the rate pressure that drove the selling.",
+  "thesis_grade": "Confirmed. The S&P closed green and oil fell about eight percent.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
