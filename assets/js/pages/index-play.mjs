@@ -91,7 +91,7 @@ export function preparePlay(row, rawBars) {
     return { entry, close, entryPrice: Number(row.price), bars, events, position, timeAt };
 }
 
-async function fetchDay(symbol, date) {
+export async function fetchDay(symbol, date) {
     const key = `${symbol}:${date}`;
     if (dayCache.has(key)) return dayCache.get(key);
     const controller = new AbortController();
@@ -107,6 +107,10 @@ async function fetchDay(symbol, date) {
         } finally { clearTimeout(timeout); }
     })();
     dayCache.set(key, request);
+    // A later close can need more of today's session than this response contains.
+    if (date === dayKey(Date.now())) {
+        setTimeout(() => { if (dayCache.get(key) === request) dayCache.delete(key); }, 60000);
+    }
     if (dayCache.size > 16) dayCache.delete(dayCache.keys().next().value);
     request.catch(() => { dayCache.delete(key); });
     return request;
