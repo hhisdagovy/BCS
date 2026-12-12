@@ -1301,3 +1301,9 @@
 {"from":"long-tables-need-context-not-a-sticky-card","to":"verify-in-a-real-browser","rel":"example-of"}
 {"from":"dashboard-inline-detail-keeps-list-in-place","to":"verify-in-a-real-browser","rel":"example-of"}
 {"from":"inline-motion-needs-bounded-settle","to":"dashboard-inline-detail-keeps-list-in-place","rel":"refines"}
+{"from":"homepage-comparison-first-view","to":"client-service-need-first","rel":"example-of"}
+{"from":"alert-plan-and-update-are-separate","to":"real-data-claims-constrain-the-card","rel":"refines"}
+{"from":"alert-plan-and-update-are-separate","to":"homepage-comparison-first-view","rel":"refines"}
+{"from":"sim-header-lags-behind-replay-animation","to":"sim-chart-plot-insets","rel":"refines"}
+{"from":"opening-exit-roster-snapshots","to":"alert-plan-and-update-are-separate","rel":"refines"}
+{"from":"opening-exit-roster-snapshots","to":"live-data-must-survive-its-own-edge-cases","rel":"refines"}

@@ -3401,3 +3401,103 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: Keep one moving track and test the actual interruption, not just a single clean open and close.
 - The list is now restored on History return. If the browser does not finish the slide, the card settles on the active pane. Chrome checked repeated cycles and a deliberately stalled transition.
 - Gap: The intermittent failure was reported on a member session but was not independently reproduced under normal clicks in that exact session.
+
+### 2026-12-12 · Lead the opening comparison with the recorded example
+- Task: Give a first-time visitor a reason to continue without waiting through the chat.
+- Self-grade: **9/10**
+- Applied prior lessons: client-service-need-first, hero-floral-ornament-recipe, verify-in-a-real-browser.
+- What I did: Paired an options alert explanation and track record link with the published META example. Checked six widths in Chrome, the four stock prices, both comparison views, keyboard use and reduced motion.
+- What cost the points: The initial static server missed shared dependencies. Added their public paths and verified a clean reload. Physical iPhone review remains open.
+
+### 2026-12-12 · Market chart and CRM replay together
+- Task: Replace the generic card with a larger annotated chart and show the compact CRM player in context.
+- Self-grade: **9/10**
+- Applied prior lessons: homepage-comparison-first-view, verify-in-a-real-browser.
+- What I did: Removed the chart container, used one-minute stock bars with a time axis, drew the selected stock price beside its event and brought over the V8 controls and V7 runtime. Chrome verified both comparisons, all prices and CTA navigation, then the CRM timeline and pause control in one session.
+- What cost the points: The close label needed a second placement check at 320. The preview excludes backend modules and does not test signed-in sessions or physical Safari.
+
+### 2026-12-12 · Show the original plan before the chart advances
+- Task: Animate the header's comparison chat and chart while showing the trade plan sent at entry.
+- Self-grade: **9/10**
+- Applied prior lessons: real-data-claims-constrain-the-card, homepage-comparison-first-view, verify-in-a-real-browser.
+- What I did: Used the owner's Dec 9 CRM card for the fixed plan and the recorded trade for later observations. Preserved the five original levels when jumping or replaying. Checked the chat, time stamps, candle counts, pause, restart and reduced motion in Chrome.
+- What cost the points: An initial chat test counted the last message before the fade completed. Extended the final hold and added an opacity assertion. Phone review used emulation.
+
+### 2026-12-12 · Flat phone background
+- Task: Remove the light behind the homepage phone.
+- Self-grade: **9/10**
+- Applied prior lessons: verify-in-a-real-browser. Scoped the change to the stage background across six examples.
+- Gap: Chrome emulation only for mobile.
+
+### 2026-12-12 · Phone opener label
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser to the BCS label. Kept the simulator unchanged. Mobile Chrome verification only.
+
+### 2026-12-12 · Swap journey columns
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser. Checked the phone on the left and preserved stacked mobile controls. Chrome only.
+
+### 2026-12-12 · Start with the lock screen
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser. Removed the chart intro and shifted the remaining cues together. Checked Chrome only.
+
+### 2026-12-12 · Homepage scroll stack
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser. Matched dashboard sticky layer and edge settle behavior. Checked reverse movement, covered playback, anchor navigation and short-screen fallback. Physical touch review remains open.
+
+### 2026-12-12 · Extend stacking through the footer
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser. Checked all seven layers, short and tall cards, full footer release and reduced motion. Static preview excludes live statistics.
+
+### 2026-12-12 · Contain the simulator lily and show public numbers
+- Self-grade: **9/10**
+- Applied local-preview-needs-inject-server-for-live-stats. Matched public homepage metrics in Chrome and constrained the lily to the simulator. Local preview excludes sign-in.
+
+### 2026-12-12 · Simplify simulator art
+- Self-grade: **9/10**
+- Applied verify-in-a-real-browser. Checked desktop and mobile flower visibility and the inline lock in Chrome. Physical phone untested.
+
+### 2026-12-12 · Medium lock icon
+- Self-grade: **9/10**. Applied verify-in-a-real-browser to desktop. Adjusted lock size while preserving line spacing.
+
+### 2026-12-12 · Remove simulator lock
+- Self-grade: **10/10**. Verified served disclaimer text and link remain with no icon.
+
+### 2026-12-12 · Simulator design review
+- Self-grade: **9/10**. Applied modeled-disclaimer-outside-the-skin and client-service-need-first. Checked desktop, 390px capture, hover handling, and replay drawdown fields. Review only. Verify the proposed hierarchy at 375px when prototyping.
+
+### 2026-12-12 · Equity curve and receipt preview
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, verification efficiency 8. Applied sim-header-lags-behind-replay-animation and modeled-disclaimer-outside-the-skin. Changed a filter mid-replay and verified the new summary and receipt immediately agreed. 70 engine and parity checks passed. Tested Chrome mobile emulation, no physical Safari pass. Include custom sizing and the maximum handle width in the first layout check next time.
+
+### 2026-12-12 · Simulator ticker coverage
+- Self-grade: **9/10**. Verified 12 eligible tickers and 12 in the default combined model. Tested every filter at 390 and 1440 and ran 70 replay checks. Public records cannot verify private delivery.
+
+### 2026-12-12 · Rotating recorded exit examples and homepage copy motion
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 8. Applied alert-plan-and-update-are-separate and live-data-must-survive-its-own-edge-cases. Watched the 76-second loop in Chrome at 1440 and 390, checked five widths, reduced motion and provider fallback. Withheld GOOGL in one browser response to exercise the next refresh. No new market close observed. Restrict future animation capture hooks to the main frame.
+
+### 2026-12-12 · Telegram flight between homepage sections
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 8. Applied one-scroll-story-one-progress-owner and scroll-motion-must-degrade-visible. Verified desktop and emulated mobile handoff, return, CTA and static reduced motion. Physical iOS untested.
+
+### 2026-12-12 · Park the plane beside How BCS Works
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Used one-scroll-story-one-progress-owner. Verified the parked plane stays within the sticky section, remains covered below and returns on upward scroll. Chrome widths 320, 390, 768, 1440, 1908 and reduced motion at 430. No physical iOS check.
+
+### 2026-12-12 · Guided homepage player
+- Self-grade: **9/10**. Scope 10, conventions 9, restraint 10, efficiency 8. One-scroll-story-one-progress-owner applied. Kept flight code intact and used phone time for milestones. Tested six examples in Chrome, static reduced motion, keyboard tabs, pause and restart. Reran desktop individually after concurrent browser delays. No physical iOS check.
+
+### 2026-12-12 · Mobile hero chart spacing
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Client-service-need-first for distinguishing the plan from updates. Chrome at 320, 390, 430 and desktop 1440. Checked four mobile exits, both views and opening regression tests. Physical iOS untested.
+
+### 2026-12-12 · Desktop-only Telegram flight
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Kept one scroll clock for the demo. Verified both directions and playback at 390 and 1440 in Chrome, no physical phone check.
+
+### 2026-12-12 · Compact mobile player and desktop flight
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Applied one-scroll-story-one-progress-owner. Chrome mobile fits 375x812, 390x844 and 430x932. Preserved scrolling at 320x568. Checked CTA, pause, replay, tabs and plane return at 390 and 1440. Physical iOS untested.
+
+### 2026-12-12 · Plane return occlusion
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Applied one-scroll-story-one-progress-owner. Inspected sequential Chrome crops at the return turn, including hidden and partially visible states. No physical browser check.
+
+### 2026-12-12 · Telegram icon color
+- Self-grade: **10/10**. Scope, conventions, restraint and efficiency 10. Verified SVG fill in Chrome at 390 and 1440. One shared color for both states.
+
+### 2026-12-12 · Flight visibility
+- Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Verified enlarged return and bezel occlusion in Chrome at 1440 and no flight at 390.
