@@ -1,6 +1,8 @@
 {
   "row": {
     "id": "e3fa0dfe-1ca9-453b-94e6-6f1f61665e02",
+    "signal_title": "Call Momentum",
+    "exit_reason": "TP3 Final Target",
     "stock": "META",
     "contract_type": "Call",
     "price": "713.0",

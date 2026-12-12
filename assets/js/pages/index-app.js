@@ -669,14 +669,9 @@
 
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = [];
-        let _simReady  = false;
         let _exitMode  = 'actual';
         let _timeframe = 'ALL';
         let _ticker    = 'ALL';
-        let _lastAccount = 10000;
-
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isTouchSim = matchMedia('(hover: none) and (pointer: coarse)').matches;
         const simEl  = id => document.getElementById(id);
         const money  = n => '$' + Math.round(n).toLocaleString();
         const setText = (sel, t) => simReceipt.querySelectorAll(sel).forEach(e => e.textContent = t);
@@ -685,42 +680,6 @@
         const simReceipt = simEl('simReceipt');
         const BARN = 18;
         const asciiBar = r => { const f = Math.max(0, Math.min(BARN, Math.round(r * BARN))); return '█'.repeat(f) + '░'.repeat(BARN - f); };
-        let _recRaf = null;
-        function tween(dur, f) {
-            if (_recRaf) { cancelAnimationFrame(_recRaf); _recRaf = null; }
-            if (reduce) { f(1); return; }
-            const t0 = performance.now();
-            (function s(n) {
-                let p = Math.min(1, (n - t0) / dur); p = 1 - Math.pow(1 - p, 5);
-                f(p);
-                if (p < 1) { _recRaf = requestAnimationFrame(s); } else { _recRaf = null; }
-            })(t0);
-        }
-        let _recCur = { end: 0, ret: 0, gain: 0 };
-
-        // Under 820px the controls and the curve are printed inside the receipt.
-        const simCompactMQ = window.matchMedia('(max-width: 820px)');
-
-        function replayReceiptFx() {
-            // Compact layout: the slider and dials live inside the receipt, so
-            // re-running the print slide on every account change would yank the
-            // control the user is dragging. Numbers still count up; the paper
-            // just stops re-feeding.
-            if (reduce || simCompactMQ.matches) return;
-            simReceipt.style.animation = 'none';
-            void simReceipt.offsetHeight;
-            simReceipt.style.animation = '';
-            simReceipt.style.willChange = 'transform';
-            const stamp = simReceipt.querySelector('.r-stamp');
-            if (stamp) {
-                stamp.style.animation = 'none';
-                void stamp.offsetHeight;
-                stamp.style.animation = '';
-            }
-            clearTimeout(simReceipt._wcT);
-            simReceipt._wcT = setTimeout(() => { simReceipt.style.willChange = ''; }, 1200);
-        }
-
         function renderReceipt(account, summary) {
             const total   = summary.accepted + summary.blocked;
             const ratio   = total ? summary.accepted / total : 0;
@@ -729,7 +688,6 @@
                 ret:  summary.totalReturn * 100,
                 gain: summary.endingEquity - summary.startingEquity,
             };
-            const from = { ..._recCur };
             setText('[data-acct]', money(account));
             setText('[data-acc]', summary.accepted + ' / ' + total);
             setText('[data-bar]', asciiBar(ratio));
@@ -741,81 +699,22 @@
                 if (!el) return;
                 el.classList.toggle('pos', value > 0);
                 el.classList.toggle('neg', value < 0);
-                if (value === 0) {
-                    el.classList.remove('pos', 'neg');
-                }
             };
             paintSign(retEl, target.ret);
             paintSign(gainEl, target.gain);
-            tween(560, p => {
-                const L = (a, b) => a + (b - a) * p;
-                const gain = L(from.gain, target.gain);
-                const ret  = L(from.ret,  target.ret);
-                setText('[data-hero]', money(L(from.end, target.end)));
-                setText('[data-ret]',  (ret >= 0 ? '+' : '') + ret.toFixed(1) + '%');
-                setText('[data-gain]', (gain >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(gain)).toLocaleString());
-            });
-            _recCur = target;
-        }
-
-        /* ---------------- chart ---------------- */
-        // W/H track the chart box in CSS pixels and the SVG viewBox is kept in
-        // sync, so preserveAspectRatio="none" maps 1:1 — circles stay round and
-        // text stays crisp at every screen size (no mobile distortion).
-        let W = 640, H = 300, _measW = 0, _measH = 0, _chartLocked = false;
-        let padT = 34, padB = 28, padR = 14;
-        // Left gutter. Y-axis labels sit on the RIGHT, so on desktop the 42px on
-        // the left is breathing room; on a phone it just crowds the curve into a
-        // narrow strip. Shrunk to 10 at the mobile breakpoint (matches the CSS
-        // chart-svg-wrap breakout) so the line starts flush with the receipt edge.
-        let padL = 42;
-        // 820px, matching where placeChart() moves the chart into the receipt —
-        // the printed geometry has to apply wherever the printed chart is.
-        const mobileChart = () => simCompactMQ.matches;
-        /* Phone: the curve runs nearly edge to edge on the left and stops short on
-           the right, leaving a clear gutter for the y-axis labels instead of
-           printing them over the line. Less headroom too, so the curve sits high
-           in its box rather than floating below the dials. */
-        function applyPads() {
-            const m = mobileChart();
-            padL = m ? 2 : 42;
-            padR = m ? 46 : 14;
-            padT = m ? 8 : 34;
-            // The printed chart has no axis row under it, so the bottom reserve
-            // is dead space between the curve and the slider.
-            padB = m ? 4 : 28;
-        }
-        const plotW = () => Math.max(1, W - padL - padR);
-        const plotH = () => Math.max(1, H - padT - padB);
-        const chartWrap = simEl('simChartWrap');
-        const svgEl = simEl('simChart');
-        const lineEl = simEl('simLine'), gridEl = simEl('simGrid'),
-              baseEl = simEl('simBaseline'), baseTag = simEl('simBaseTag');
-        const head = simEl('simHead'), endDot = simEl('simEndDot'), endPulse = simEl('simEndPulse');
-        const crossEl = simEl('simCross'), hoverDot = simEl('simHoverDot'), tip = simEl('simTip'),
-              tipEq = simEl('simTipEq'), tipI = simEl('simTipI');
-
-        let EQ = [], PTS = [], N = 0, yAt = v => v, DUR = 2100, raf = null;
-
-        // Match the SVG coordinate space to the rendered box so scaling is 1:1.
-        // clientWidth/Height are integer layout pixels; a 2px hysteresis stops
-        // iOS Safari from flip-flopping the viewBox on subpixel drift.
-        function measure({ force = false } = {}) {
-            if (isTouchSim && _chartLocked && !force) return false;
-            applyPads();
-            const w = Math.max(220, chartWrap.clientWidth);
-            const h = Math.max(150, chartWrap.clientHeight);
-            if (!force && Math.abs(w - _measW) < 2 && Math.abs(h - _measH) < 2) return false;
-            W = w; H = h; _measW = w; _measH = h;
-            if (isTouchSim) _chartLocked = true;
-            svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
-            return true;
-        }
-
-        function syncChartPaint(account, { remeasure = true } = {}) {
-            if (remeasure) measure();
-            if (EQ.length) geometry(account);
+            setText('[data-hero]', money(target.end));
+            setText('[data-ret]', (target.ret > 0 ? '+' : '') + target.ret.toFixed(1) + '%');
+            setText('[data-gain]', (target.gain >= 0 ? '+' : '-') + money(Math.abs(target.gain)));
+            function metric(id, text, n) {
+                const node = simEl(id);
+                node.textContent = text;
+                node.classList.toggle('long-value', text.length > 9);
+                paintSign(node, n);
+            }
+            metric('simAcctTitle', money(account), 0);
+            metric('simEndEq', money(target.end), 0);
+            metric('simReturn', retEl.textContent, target.ret);
+            metric('simDrawdown', pctLabel(summary.maxDrawdown), summary.maxDrawdown);
         }
 
         /* ---------------- timeframe + date labels ---------------- */
@@ -824,7 +723,7 @@
         const MS_DAY = 86400000;
 
         // Window the resolved trades relative to the latest closed trade (the data
-        // anchor), never wall-clock "now" — the record runs Mar–Jun 2026.
+        // anchor), never wall-clock "now".
         function filterTrades() {
             const tickerTrades = filterReplayTradesByTicker(_simTrades, _ticker);
             if (_timeframe === 'ALL' || !tickerTrades.length) return tickerTrades;
@@ -836,8 +735,8 @@
             return tickerTrades.filter(t => (toEpochLocal(t.entry_at) || toEpochLocal(t.closed_at)) >= cutoff);
         }
 
-        const fmtMY = ms => new Date(ms).toLocaleString('en-US', { month: 'short', year: 'numeric' });
-        const fmtMYShort = ms => { const d = new Date(ms); return d.toLocaleString('en-US', { month: 'short' }).toUpperCase() + " '" + String(d.getFullYear()).slice(-2); };
+        const fmtMY = ms => new Date(ms).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'America/New_York' });
+        const fmtMYShort = ms => fmtMY(ms).slice(0, 3).toUpperCase() + " '" + fmtMY(ms).slice(-2);
 
         // First entry / last close actually present in the windowed set. Labels are
         // derived from real data, never hardcoded — closing data starts Mar 2026.
@@ -858,124 +757,193 @@
             scaled: 'scaled 50 / 25 / 25',
         };
         const EXIT_FINE = {
-            actual: 'BALANCED RISK, ACTUAL EXITS.',
+            actual: 'BALANCED RISK, RECORDED EXITS.',
             tp1: 'BALANCED RISK, MODELED TP1 EXITS.',
             tp2: 'BALANCED RISK, MODELED TP2 EXITS.',
             scaled: 'BALANCED RISK, MODELED SCALED EXITS.',
         };
-        let _rangeStartLabel = '';
+        // One point per accepted signal. The x-axis follows entry order, not elapsed time.
+        const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
+        const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
+        const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
+        const replayButton = simEl('simReplayBtn'), motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const stage = simReceipt.parentElement;
+        const fmtEntry = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+        const fmtMonth = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short' });
+        const pctLabel = n => (n * 100).toFixed(1) + '%';
+        let points = [], frame = 0, series = [], replaySummary, width, height;
 
-        function buildEquity(account, result) {
-            // REAL per-signal equity from the replay. Prepend the starting account
-            // so the curve begins on the baseline if the series omits index 0.
-            const pts = result.equitySeries.map(p => p.equity);
-            if (!pts.length || Math.abs(pts[0] - account) > 0.5) pts.unshift(account);
-            return pts;
+        function mark(parent, tag, attrs, label) {
+            const el = document.createElementNS(svgEl.namespaceURI, tag);
+            for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
+            if (label) el.textContent = label;
+            parent.append(el);
         }
 
-        function xAt(i) { return padL + (N > 1 ? (i / (N - 1)) * plotW() : 0); }
-
-        function geometry(account) {
-            applyPads();
-            crossEl.setAttribute('y1', padT); crossEl.setAttribute('y2', H - padB);
-            N = EQ.length;
-            let mn = Math.min(...EQ), mx = Math.max(...EQ);
-            const span = mx - mn || account * 0.02 || 1;
-            const pad = span * 0.1;
-            mn -= pad;
-            mx += pad;
-            const ph = plotH();
-            yAt = v => padT + (1 - (v - mn) / (mx - mn)) * ph;
-            PTS = EQ.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
-            const d = smooth(PTS);
-            const rightX = W - padR;
-            lineEl.setAttribute('d', d);
-            // baseline + grid + y labels
-            const by = yAt(account); baseEl.setAttribute('y1', by); baseEl.setAttribute('y2', by);
-            baseEl.setAttribute('x1', padL); baseEl.setAttribute('x2', rightX);
-            baseTag.setAttribute('x', padL + 3); baseTag.setAttribute('y', by - 4);
-            gridEl.innerHTML = '';
-            for (let g = 1; g <= 3; g++) {
-                const gy = padT + (g / 4) * ph;
-                const val = mn + (1 - (gy - padT) / ph) * (mx - mn);
-                // Labels sit past the end of the plot on a phone (padR carves the
-                // gutter), flush to the SVG edge, so they never sit over the curve.
-                const labelX = mobileChart() ? W - 2 : rightX - 2;
-                const labelY = mobileChart() ? gy + 3 : gy - 3;
-                gridEl.innerHTML += '<line class="grid-line" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + rightX + '" y2="' + gy.toFixed(1) + '"/>'
-                    + '<text class="y-label" x="' + labelX + '" y="' + labelY.toFixed(1) + '" text-anchor="end">' + money(val) + '</text>';
-            }
-            simEl('simAcctTitle').textContent = money(account);
-            simEl('simAxStart').textContent = 'Start ' + money(account) + (_rangeStartLabel ? ' · ' + _rangeStartLabel : '');
-            simEl('simAxCount').textContent = Math.max(0, N - 1) + ' signals';
-            const last = PTS[N - 1]; [endDot, endPulse].forEach(c => { c.setAttribute('cx', last.x); c.setAttribute('cy', last.y); });
+        function setPoint(el, p) {
+            el.setAttribute('cx', p.x);
+            el.setAttribute('cy', p.y);
         }
 
-        function smooth(pts) {
-            let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.11;
-                d += ' C ' + (p1.x + (p2.x - p0.x) * t).toFixed(1) + ' ' + (p1.y + (p2.y - p0.y) * t).toFixed(1) + ' '
-                    + (p2.x - (p3.x - p1.x) * t).toFixed(1) + ' ' + (p2.y - (p3.y - p1.y) * t).toFixed(1) + ' '
-                    + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+        function drawChart() {
+            if (!series.length) return;
+            width = chartWrap.clientWidth;
+            height = chartWrap.clientHeight;
+            svgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+            const small = width < 560;
+            const { startingEquity, peakEquity, lowestEquity, maxDrawdown, endingEquity } = replaySummary;
+            const last = series.length - 1;
+            const left = 5, right = width - (small ? 59 : 82);
+            const top = 39, bottom = height - 56;
+            const span = peakEquity - lowestEquity;
+            const x = i => left + (right - left) * i / (last || 1);
+            const y = v => span ? top + (bottom - top) * (peakEquity - v) / span : (top + bottom) / 2;
+            points = series.map((p, i) => ({ x: x(i), y: y(p.equity) }));
+            const baseline = simEl('simBaseline');
+            baseline.setAttribute('x1', left);
+            baseline.setAttribute('x2', right);
+            baseline.setAttribute('y1', y(startingEquity));
+            baseline.setAttribute('y2', y(startingEquity));
+            grid.replaceChildren();
+            notes.replaceChildren();
+            const endY = y(endingEquity);
+            const compactMoney = n => Math.abs(n) >= 1e6 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
+                Math.abs(n) >= 100000 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
+            if (span > 0) {
+                const interval = span / (small ? 4.5 : 5);
+                const unit = 10 ** Math.floor(Math.log10(interval));
+                const step = [1, 2, 2.5, 5, 10].find(k => k * unit >= interval) * unit;
+                for (let n = Math.ceil(lowestEquity / step) * step; n <= peakEquity; n += step) {
+                    const gy = y(n);
+                    if (Math.abs(gy - y(startingEquity)) > 8) {
+                        mark(grid, 'line', { x1: left, x2: right, y1: gy, y2: gy });
+                    }
+                    if (Math.abs(gy - endY) > 19) {
+                        mark(grid, 'text', { x: width - 1, y: gy + 4, 'text-anchor': 'end' }, compactMoney(n));
+                    }
+                }
             }
-            return d;
+            // Tick positions use the first included signal each month (or day on short windows).
+            const dates = series.slice(1).map(p => new Date(toEpochLocal(p.entry_at)));
+            const fmt = dates.length && dates.at(-1) - dates[0] < 80 * MS_DAY ? fmtEntry : fmtMonth;
+            const ticks = new Map();
+            dates.forEach((date, i) => {
+                const label = fmt.format(date);
+                if (!ticks.has(label)) ticks.set(label, x(i + 1));
+            });
+            const gap = fmt === fmtEntry ? 56 : 40;
+            let nextX = left;
+            const lastTick = [...ticks.values()].at(-1);
+            for (const [label, tx] of ticks) {
+                if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
+                mark(grid, 'text', { x: tx, y: height - 6 }, label);
+                nextX = tx + gap;
+            }
+            if (!last) {
+                const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
+                mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
+            }
+            simEl('simLine').setAttribute('d', 'M' + points.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' L'));
+            mark(notes, 'text', { x: width - 1, y: endY + 4, 'text-anchor': 'end' }, compactMoney(endingEquity));
+            function labelAt(index, label, isLoss) {
+                const p = points[index], ty = isLoss ? bottom + 20 : top - 15;
+                const tx = Math.max(69, Math.min(right - 60, p.x));
+                mark(notes, 'line', { x1: p.x, x2: p.x, y1: p.y, y2: isLoss ? ty - 11 : ty + 5, stroke: isLoss ? '#ad7874' : '#b3a17d', 'stroke-dasharray': '2 2' });
+                mark(notes, 'circle', { cx: p.x, cy: p.y, r: 4, class: isLoss ? 'loss' : '' });
+                mark(notes, 'text', { x: tx, y: ty, 'text-anchor': 'middle', class: isLoss ? 'loss' : '' }, label);
+            }
+            if (span) labelAt(series.findIndex(p => p.equity === peakEquity), 'Peak ' + money(peakEquity), false);
+            if (maxDrawdown < 0) labelAt(series.findIndex(p => p.drawdown === maxDrawdown), pctLabel(maxDrawdown) + ' drawdown', true);
+            inspect.max = last;
+            inspect.disabled = !last;
+            replayButton.disabled = !last;
+            finalState();
+            inspectPoint(last, document.activeElement === inspect);
         }
 
         function finalState() {
-            if (raf) { cancelAnimationFrame(raf); raf = null; }
-            lineEl.style.transition = 'none'; lineEl.style.strokeDasharray = 'none'; lineEl.style.strokeDashoffset = '0';
-            head.style.opacity = 0; endDot.style.opacity = 1;
-            simEl('simEndEq').textContent = money(EQ[N - 1]); simEl('simEndLabel').textContent = 'Ending Equity'; simEl('simEndLabel').classList.remove('live');
+            cancelAnimationFrame(frame);
+            frame = 0;
+            clip.setAttribute('width', '100%');
+            notes.style.opacity = 1;
+            if (points.length) setPoint(dot, points.at(-1));
+            dot.style.opacity = 1;
+            stage.style.clipPath = '';
+            replayButton.removeAttribute('aria-busy');
         }
 
+        // Reveal existing points, never interpolate a balance. Print the total at the last point.
         function replay() {
-            if (raf) { cancelAnimationFrame(raf); raf = null; }
-            if (reduce) { finalState(); return; }
-            let len = 0; try { len = lineEl.getTotalLength(); } catch (e) {}
-            if (!len) { finalState(); return; }
-            lineEl.style.transition = 'none';
-            lineEl.style.strokeDasharray = len; lineEl.style.strokeDashoffset = len;
-            endDot.style.opacity = 0; head.style.opacity = 1;
-            simEl('simEndLabel').textContent = 'Replaying'; simEl('simEndLabel').classList.add('live');
-            const t0 = performance.now();
-            (function step(now) {
-                try {
-                    let p = Math.min(1, (now - t0) / DUR); const e = 1 - Math.pow(1 - p, 3);
-                    lineEl.style.strokeDashoffset = len * (1 - e);
-                    const tip2 = lineEl.getPointAtLength(len * e);
-                    head.setAttribute('transform', 'translate(' + tip2.x.toFixed(1) + ',' + tip2.y.toFixed(1) + ')'); head.style.opacity = 1;
-                    const k = e * (N - 1), i0 = Math.floor(k), fr = k - i0, eqP = EQ[i0] + ((EQ[Math.min(i0 + 1, N - 1)] - EQ[i0]) * fr);
-                    simEl('simEndEq').textContent = money(eqP);
-                    if (p < 1) { raf = requestAnimationFrame(step); } else { finalState(); }
-                } catch (err) { finalState(); }
-            })(t0);
+            if (points.length < 2 || motion.matches) return;
+            finalState();
+            hideInspection();
+            const started = performance.now();
+            const duration = Math.min(3000, 1200 + points.length * 6);
+            const totalRow = simReceipt.querySelector('.r-total');
+            const cut = totalRow.offsetTop / simReceipt.offsetHeight;
+            const header = (simReceipt.querySelector('.r-meta').offsetTop - 8) / simReceipt.offsetHeight;
+            notes.style.opacity = 0;
+            replayButton.setAttribute('aria-busy', 'true');
+            function step(now) {
+                const t = Math.max(0, (now - started) / duration);
+                const i = Math.floor(Math.min(t, 1) * (points.length - 1));
+                const p = points[i];
+                clip.setAttribute('width', p.x);
+                setPoint(dot, p);
+                const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
+                stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
+                if (t >= 1) notes.style.opacity = 1;
+                if (printed < 1) frame = requestAnimationFrame(step);
+                else finalState();
+            }
+            step(started);
         }
+        replayButton.addEventListener('click', replay);
+        motion.addEventListener('change', () => { if (motion.matches && frame) finalState(); });
 
-        chartWrap.addEventListener('pointermove', e => {
-            // Touch scroll on mobile fires pointermove; skip it — hover is mouse-only.
-            if (!PTS.length || e.pointerType === 'touch') return;
-            const r = chartWrap.getBoundingClientRect();
-            const plotLeft = padL / W * r.width;
-            const plotWidth = plotW() / W * r.width;
-            let i = Math.round((e.clientX - r.left - plotLeft) / plotWidth * (N - 1));
-            i = Math.max(0, Math.min(N - 1, i));
-            const p = PTS[i];
-            crossEl.setAttribute('x1', p.x); crossEl.setAttribute('x2', p.x); crossEl.style.opacity = 1;
-            hoverDot.setAttribute('cx', p.x); hoverDot.setAttribute('cy', p.y); hoverDot.style.opacity = 1;
-            tip.style.opacity = 1;
-            const tipX = Math.max(plotLeft + 4, Math.min(p.x / W * r.width, r.width - 4));
-            tip.style.left = tipX + 'px';
-            tip.style.top = Math.max((padT / H) * r.height + 2, (p.y / H) * r.height) + 'px';
-            tip.style.transform = tipX < plotLeft + 70 ? 'translate(0,-135%)'
-                : tipX > r.width - 70 ? 'translate(-100%,-135%)' : 'translate(-50%,-135%)';
-            tipEq.textContent = money(EQ[i]);
-            tipI.textContent = i === 0 ? 'Starting balance' : 'After signal ' + i + ' of ' + (N - 1);
-        });
-        chartWrap.addEventListener('pointerleave', () => { crossEl.style.opacity = 0; hoverDot.style.opacity = 0; tip.style.opacity = 0; });
-        simEl('simReplayBtn').addEventListener('click', replay);
+        function hideInspection() {
+            tip.style.opacity = simEl('simCross').style.opacity = simEl('simHoverDot').style.opacity = 0;
+        }
+        function inspectPoint(i, show = true) {
+            const point = points[i], sample = series[i];
+            if (!point) return;
+            const label = i ? fmtEntry.format(toEpochLocal(sample.entry_at)) + ' · Signal ' + i : 'Starting balance';
+            const value = money(sample.equity) + ' · ' + pctLabel(sample.drawdown) + ' drawdown';
+            inspect.value = i;
+            inspect.setAttribute('aria-valuetext', label + ', ' + value);
+            if (!show) return hideInspection();
+            if (frame) finalState();
+            const cross = simEl('simCross');
+            cross.setAttribute('x1', point.x);
+            cross.setAttribute('x2', point.x);
+            cross.setAttribute('y1', 32);
+            cross.setAttribute('y2', height - 45);
+            setPoint(simEl('simHoverDot'), point);
+            simEl('simTipEq').textContent = value;
+            simEl('simTipI').textContent = label;
+            tip.style.left = Math.max(0, Math.min(point.x - tip.offsetWidth / 2, width - tip.offsetWidth)) + 'px';
+            tip.style.top = (point.y < 86 ? point.y + 14 : point.y - tip.offsetHeight - 14) + 'px';
+            tip.style.opacity = cross.style.opacity = simEl('simHoverDot').style.opacity = 1;
+        }
+        // The transparent native range supports arrow keys, touch and assistive technology.
+        function inspectPointer(e) {
+            if (points.length < 2 || (frame && e.type === 'pointermove') || (e.pointerType === 'touch' && e.type === 'pointermove' && !e.buttons)) return;
+            const fraction = (e.clientX - chartWrap.getBoundingClientRect().left - points[0].x) / (points.at(-1).x - points[0].x);
+            inspectPoint(Math.round(Math.min(1, Math.max(0, fraction)) * +inspect.max));
+        }
+        inspect.addEventListener('input', () => inspectPoint(+inspect.value));
+        inspect.addEventListener('focus', () => inspectPoint(+inspect.value));
+        inspect.addEventListener('blur', hideInspection);
+        chartWrap.addEventListener('pointerdown', inspectPointer);
+        chartWrap.addEventListener('pointermove', inspectPointer);
+        document.addEventListener('pointerdown', e => { if (!chartWrap.contains(e.target)) hideInspection(); });
+        chartWrap.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideInspection(); });
+        chartWrap.addEventListener('pointercancel', hideInspection);
+        new ResizeObserver(() => {
+            if (width !== chartWrap.clientWidth || height !== chartWrap.clientHeight) drawChart();
+        }).observe(chartWrap);
 
-        /* ---------------- slider ---------------- */
+        /* ---------------- account size ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle'), sval = simEl('simSliderVal');
         const sliderEl = range.closest('.sim-slider');
         const cChip = simEl('simCustomChip'), cInput = simEl('simCustomInput'),
@@ -985,16 +953,12 @@
 
         // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
         // increment so the readout always reads like money (never $43,217).
-        // Account size is a pure multiplier on the modeled replay — the engine
-        // math is untouched, so any value (slider or custom) stays modeled.
         function niceRound(d) { const s = d < 500 ? 10 : d < 5000 ? 100 : d < 25000 ? 250 : 1000; return Math.max(RMIN, Math.round(d / s) * s); }
         function posToDollars(pos) { return niceRound(RMIN + (pos / RSTEPS) * (RMAX - RMIN)); }
 
         function paintSlider() {
             const pos = +range.value, pct = pos / RSTEPS * 100;
-            sfill.style.width = pct + '%'; shandle.style.left = pct + '%'; sval.style.left = pct + '%';
-            // nudge the readout inward at the extremes so a long value never clips the card edge
-            sval.style.transform = pct > 88 ? 'translateX(-90%)' : pct < 12 ? 'translateX(-10%)' : 'translateX(-50%)';
+            sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
             sliderEl.classList.toggle('is-max', pos >= RSTEPS && _customAccount == null);
             const acct = _customAccount != null ? _customAccount : posToDollars(pos);
             sval.textContent = money(acct);
@@ -1016,46 +980,29 @@
             cPillVal.textContent = money(_customAccount);
             sliderEl.classList.remove('is-editing', 'is-max');
             sliderEl.classList.add('is-custom');
-            paintSlider(); recomputeSim(true);
+            paintSlider(); recomputeSim();
         }
         function resetCustom() {
             _customAccount = null;
             sliderEl.classList.remove('is-custom', 'is-editing');
-            paintSlider(); recomputeSim(true);
+            paintSlider(); recomputeSim();
         }
 
         /* ---------------- recompute ---------------- */
         function selectedAccount() { return _customAccount != null ? _customAccount : posToDollars(+range.value); }
 
-        function recomputeSim(animate) {
-            if (!_simReady) return;
+        let initialReplay = null;
+        function recomputeSim(animate = false) {
+            if (!_simTrades.length) return;
+            initialReplay?.disconnect();
             const account = selectedAccount();
-            _lastAccount = account;
             const trades = filterTrades();
-
-            // Date labels + scenario copy are derived from the windowed data set.
             const span = dataSpan(trades);
-            _rangeStartLabel = span.minE ? fmtMY(span.minE) : '';
-            const rangeEl = simReceipt.querySelector('[data-range]');
-            if (rangeEl) rangeEl.textContent = (span.minE && span.maxC) ? (fmtMYShort(span.minE) + ' – ' + fmtMYShort(span.maxC)) : '—';
-            const exitLine = simReceipt.querySelector('[data-exitline]');
-            if (exitLine) exitLine.textContent = EXIT_FINE[_exitMode] || EXIT_FINE.actual;
-            setText('[data-ticker]', _ticker === 'ALL' ? 'ALL 6' : _ticker + ' ONLY');
-            const tickerScope = _ticker === 'ALL' ? 'all tickers' : _ticker + ' only';
-            simEl('simScenario').textContent = ' · ' + tickerScope + ' · ' + (EXIT_SCENARIO[_exitMode] || EXIT_SCENARIO.actual);
-
-            if (!trades.length) {
-                // Window with no resolved trades: flat line at the account, honest counts.
-                renderReceipt(account, runReplay([], { startingAccount: account, exitMode: _exitMode, contractPricing: true, timeDecay: true }).summary);
-                EQ = [account, account];
-                syncChartPaint(account);
-                finalState();
-                simEl('simAxCount').textContent = '0 signals';
-                simEl('simEndEq').textContent = money(account);
-                return;
-            }
-            // exitMode='actual' = the locked workbook behavior; the other models
-            // are the hypothetical exit strategies the toggles select.
+            const period = span.minE && span.maxC ? [fmtMY(span.minE), fmtMY(span.maxC)] : [];
+            simEl('simPeriod').textContent = [...new Set(period)].join(' – ');
+            setText('[data-range]', period.length ? [...new Set([fmtMYShort(span.minE), fmtMYShort(span.maxC)])].join(' – ') : '—');
+            setText('[data-exitline]', EXIT_FINE[_exitMode]);
+            setText('[data-ticker]', _ticker === 'ALL' ? 'ALL ' + (simEl('simTickerSeg').options.length - 1) : _ticker + ' ONLY');
             const result = runReplay(trades, {
                 ...MEASURED_ASSUMPTIONS,
                 startingAccount: account,
@@ -1063,85 +1010,39 @@
                 contractPricing: true,
                 timeDecay: true,
             });
-            renderReceipt(account, result.summary);
-            EQ = buildEquity(account, result);
-            syncChartPaint(account);
-            if (animate && !reduce) {
-                replayReceiptFx();
-                requestAnimationFrame(() => requestAnimationFrame(replay));
-            } else {
-                finalState();
+            series = result.equitySeries;
+            replaySummary = result.summary;
+            const count = replaySummary.accepted;
+            simEl('simAxCount').textContent = count + (count === 1 ? ' signal' : ' signals');
+            chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
+            renderReceipt(account, replaySummary);
+            drawChart();
+            if (animate && count && !motion.matches) {
+                initialReplay = new IntersectionObserver(([entry]) => {
+                    if (entry.intersectionRatio < 0.35) return;
+                    initialReplay.disconnect();
+                    replay();
+                }, {threshold: 0.35});
+                initialReplay.observe(chartWrap);
             }
         }
 
         let _simDebounce = null;
         function recomputeSimDebounced() {
             clearTimeout(_simDebounce);
-            _simDebounce = setTimeout(() => recomputeSim(true), 140);
+            _simDebounce = setTimeout(() => recomputeSim(), 140);
         }
 
         function bindSeg(segId, apply) {
             const seg = simEl(segId);
-            if (!seg) return;
-            // Mobile renders each select as a dial: a circle showing the current
-            // value with the native select transparent on top. Keep the face and
-            // the "changed from default" ring in sync with the real control.
-            const dial = document.querySelector('.sim-dial-val[data-for="' + segId + '"]');
-            const wrap = seg.closest('.sim-select-wrap');
-            const dflt = (seg.querySelector('option[selected]') || seg.options[0] || {}).value;
-            const paintDial = () => {
-                if (dial) dial.textContent = seg.value.toUpperCase();
-                if (wrap) wrap.classList.toggle('is-set', seg.value !== dflt);
-            };
-            paintDial();
             apply(seg.value);
             seg.addEventListener('change', () => {
-                paintDial();
                 apply(seg.value);
-                recomputeSim(true);
+                recomputeSim();
             });
         }
 
-        /* On a phone the whole simulator — control deck, curve, replay row — is
-           printed inside the receipt rather than stacked above it. These are live
-           nodes (the SVG animates, the inputs hold state), so they are MOVED, not
-           duplicated: same elements, same styling, different parent. Fully
-           reversible when the viewport crosses back over 820px. */
-        const receiptChartSlot = simEl('simReceiptChartSlot');
-        const chartPanel = chartWrap && chartWrap.closest('.chart-panel');
-        // Order inside the slot: controls, curve, replay row.
-        const simParts = [
-            chartPanel && chartPanel.querySelector('.chart-head'),
-            chartWrap,
-            chartPanel && chartPanel.querySelector('.axis-row')
-        ].filter(Boolean);
-        // Remember each node's original slot in the panel so the move is undoable.
-        const simPartHomes = simParts.map(el => ({ el, parent: el.parentElement, next: el.nextElementSibling }));
-
-        function placeChart() {
-            if (!receiptChartSlot || !simParts.length) return;
-            const wantReceipt = simCompactMQ.matches;
-            if (wantReceipt === (simParts[0].parentElement === receiptChartSlot)) return;
-            if (wantReceipt) {
-                for (const el of simParts) receiptChartSlot.appendChild(el);
-            } else {
-                // Restore back-to-front: each node's original next sibling is only a
-                // child of the panel again once the node after it has been put back.
-                // Forward order makes insertBefore throw on a detached reference.
-                for (let i = simPartHomes.length - 1; i >= 0; i--) {
-                    const { el, parent, next } = simPartHomes[i];
-                    parent.insertBefore(el, next && next.parentElement === parent ? next : null);
-                }
-            }
-            if (chartPanel) chartPanel.classList.toggle('is-emptied', wantReceipt);
-            // New parent means a new box: drop the touch measurement lock and repaint.
-            _chartLocked = false;
-            if (measure({ force: true }) && N) { geometry(_lastAccount); finalState(); }
-        }
-
         function setupSimulator() {
-            _simReady = true;
-            placeChart();
             paintSlider();
             range.addEventListener('input', () => {
                 if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
@@ -1161,45 +1062,29 @@
             bindSeg('simTfSeg', v => { _timeframe = v; });
             bindSeg('simExitSeg', v => { _exitMode = v; });
             bindSeg('simTickerSeg', v => { _ticker = v; });
-
-            // Desktop: re-measure on window resize. Touch: lock chart dims after first
-            // paint and only unlock on orientationchange — visualViewport resize on iOS
-            // fired continuously and geometry() + viewBox writes restarted the loop.
-            let _rsz = null;
-            const onResize = () => {
-                clearTimeout(_rsz);
-                _rsz = setTimeout(() => {
-                    placeChart();
-                    if (!N) return;
-                    if (measure()) { geometry(_lastAccount); finalState(); }
-                }, 200);
-            };
-            // Crossing the breakpoint moves the chart between the panel and the
-            // receipt even when no resize event follows (e.g. desktop devtools).
-            const onChartMQ = () => { _chartLocked = false; placeChart(); };
-            if (simCompactMQ.addEventListener) simCompactMQ.addEventListener('change', onChartMQ);
-            else if (simCompactMQ.addListener) simCompactMQ.addListener(onChartMQ);
-            if (isTouchSim) {
-                window.addEventListener('orientationchange', () => { _chartLocked = false; onResize(); }, { passive: true });
-            } else {
-                window.addEventListener('resize', onResize, { passive: true });
-            }
         }
 
-        /* Fetch ONLY resolved signals: status=Closed AND exit_reason is not null/empty.
-           No limit — the replay needs the full history in chronological order. */
+        // Page the resolved history in stable order so new tickers cannot fall
+        // beyond the public API's row limit as the archive grows.
         async function fetchSimData() {
             try {
                 const sb = await getSupabase();
-                const { data, error } = await sb
-                    .from('bcs_signals')
-                    .select('stock, contract_type, strike, expiration, premium, price, vwap, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at')
-                    .eq('status', 'Closed')
-                    .not('exit_reason', 'is', null)
-                    .neq('exit_reason', '')
-                    .order('timestamp', { ascending: true });
-                if (error) throw error;
-                return data || [];
+                const rows = [];
+                while (true) {
+                    const { data, error, count } = await sb
+                        .from('bcs_signals')
+                        .select('stock, contract_type, strike, expiration, premium, price, vwap, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at', { count: 'exact' })
+                        .eq('status', 'Closed')
+                        .not('exit_reason', 'is', null)
+                        .neq('exit_reason', '')
+                        .order('timestamp', { ascending: true })
+                        .order('id', { ascending: true })
+                        .range(rows.length, rows.length + CLOSED_ROWS_PER_PAGE - 1);
+                    if (error) throw error;
+                    rows.push(...data);
+                    if (rows.length >= count) return rows;
+                    if (!data.length) throw new Error('Incomplete replay history');
+                }
             } catch (err) {
                 console.error('[BCS Sim] resolved signal fetch failed', err);
                 return [];
@@ -1210,8 +1095,20 @@
            interval so a newly closed trade joins the model without a reload. */
         async function loadSimData(firstRun) {
             const rows = await fetchSimData();
-            if (!rows.length && _simTrades.length) return; // keep prior data on a transient empty fetch
+            if (!rows.length) {
+                if (!_simTrades.length) simEl('simAxCount').textContent = 'Replay unavailable';
+                return;
+            }
             _simTrades = filterUsableModeledTrades(normalizeSignals(rows));
+            // The selector and receipt describe the full eligible universe,
+            // even when the chosen window has no accepted trades for a symbol.
+            const tickers = [...new Set(_simTrades.map(t => String(t.ticker || '').trim().toUpperCase()).filter(Boolean))].sort();
+            const select = simEl('simTickerSeg');
+            if (tickers.join(',') !== Array.from(select.options).slice(1).map(o => o.value).join(',')) {
+                select.replaceChildren(new Option('All tickers', 'ALL'), ...tickers.map(t => new Option(t, t)));
+                if (!tickers.includes(_ticker)) _ticker = 'ALL';
+                select.value = _ticker;
+            }
             recomputeSim(firstRun);
         }
 

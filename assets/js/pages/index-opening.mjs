@@ -1,0 +1,521 @@
+// Homepage comparison. Only recorded, closed trades with an original plan qualify.
+import { fetchDay, tradingDates } from './index-play.mjs?v=20261212-archive';
+
+const minute = 60000;
+const zone = 'America/New_York';
+const day = new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short', day: 'numeric' });
+const fullDate = new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short', day: 'numeric', year: 'numeric' });
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' });
+const money = price => '$' + price.toFixed(2);
+const categories = [
+    { key: 'tp3', label: 'TP3', reasons: ['TP3 Final Target'] },
+    { key: 'trailing', label: 'Trailing stop', reasons: ['Trailing Stop Hit'] },
+    { key: 'initial', label: 'Initial stop', reasons: ['Initial Stop Hit'] },
+    { key: 'session', label: 'Session exit', reasons: ['SPY End Of Day Close', 'SPY end of day close',
+        'Thursday Force Close', 'Friday Force Close', '15:50 ET management cutoff'] }
+];
+const positive = v => Number.isFinite(Number(v)) && Number(v) > 0;
+
+// play_* are the plan, tp*_price and exit_price are later observations.
+// Some legacy records have the original entry in price alone.
+export function openingRecord(row) {
+    const category = categories.find(c => c.reasons.includes(row.exit_reason));
+    const { stock, contract_type: side, expiration } = row;
+    if (!category || row.status !== 'Closed' || typeof stock !== 'string' || !/^[A-Z0-9]{1,6}$/.test(stock) ||
+        !['Call', 'Put'].includes(side) || ![row.price, row.strike, row.premium, row.exit_price].every(positive) ||
+        !/^\d{4}-\d\d-\d\d$/.test(expiration) || !Number.isFinite(Date.parse(expiration))) return null;
+    const plan = [row.play_stop, row.play_entry ?? row.price, row.play_tp1, row.play_tp2, row.play_tp3].map(Number);
+    const sign = side === 'Call' ? 1 : -1;
+    if (!plan.every(positive) || plan.slice(1).some((p, i) => sign * (p - plan[i]) <= 0) ||
+        money(plan[1]) !== money(Number(row.price))) return null;
+    const start = Date.parse(row.timestamp), close = Date.parse(row.closed_at);
+    if (!Number.isFinite(start) || !Number.isFinite(close) || start >= close ||
+        close >= Date.parse(expiration + 'T23:59:59Z')) return null;
+    const events = [{ label: 'Entry alert', ms: start, price: plan[1] }];
+    for (const i of [1, 2]) {
+        const at = row['tp' + i + '_at'], price = row['tp' + i + '_price'];
+        if (at == null && price == null) continue;
+        const ms = Date.parse(at);
+        if (!positive(price) || !Number.isFinite(ms) || i !== events.length || ms < events.at(-1).ms || ms > close) return null;
+        events.push({ label: 'TP' + i, ms, price: Number(price), target: i });
+    }
+    if ((category.key === 'tp3' && events.length !== 3) ||
+        (category.key === 'initial' && events.length !== 1)) return null;
+    events.push({ label: category.label, ms: close, price: Number(row.exit_price),
+        target: category.key === 'tp3' ? 3 : null });
+    const risk = Math.abs(plan[0] - plan[1]);
+    for (const event of events) {
+        event.time = clock.format(event.ms).replace(/\s/, ' ');
+        event.day = day.format(event.ms);
+        if (event.target) event.multiple = '+' + (Math.abs(plan[event.target + 1] - plan[1]) / risk).toFixed(2) + 'R';
+    }
+    return { row, category, start, close, events, plan };
+}
+
+// Bucket by wall clock within each session. Missing minutes never turn into
+// synthetic OHLC, and the candle containing a partial closing minute excludes it.
+export function withCandles(record, sessions) {
+    const { start, close, events } = record;
+    const days = sessions.map(bars => {
+        const unique = new Map();
+        for (const bar of bars) {
+            if (!Array.isArray(bar) || bar.length < 5 || !bar.slice(0, 5).every(Number.isFinite)) continue;
+            const [ms, open, high, low, last] = bar;
+            if (ms + minute > close || ms < start - 60 * minute || low <= 0 ||
+                low > Math.min(open, last) || high < Math.max(open, last)) continue;
+            unique.set(ms, bar);
+        }
+        return [...unique.values()].sort((a, b) => a[0] - b[0]);
+    });
+    const bars = days.flat();
+    if (days.some(d => !d.length) || !bars.length || bars[0][0] > start + minute ||
+        bars.at(-1)[0] + 2 * minute < close || !bars.some(b => b[0] >= start)) return null;
+    const count = bars.length;
+    const interval = count <= 55 ? 1 : count <= 180 ? 5 : count <= 520 ? 10 : count <= 960 ? 15 : 30;
+    const groups = [];
+    days.forEach((session, d) => {
+        let group;
+        for (const bar of session) {
+            const bucket = Math.floor(bar[0] / (interval * minute));
+            if (bucket !== group?.bucket) {
+                group = { bucket, d, bars: [], first: bar[0] };
+                groups.push(group);
+            }
+            group.bars.push(bar);
+        }
+    });
+    // Only completed minutes count at a recorded milestone. Preserve gaps
+    // between sessions without spending replay time on them.
+    const milestones = events.map(event => ({
+        ...event, count: bars.filter(bar => bar[0] + minute <= event.ms).length
+    }));
+    const stops = [0];
+    for (let i = 1; i < milestones.length; i++) {
+        const fraction = (milestones[i].count - milestones[i - 1].count) / (bars.length - milestones[0].count);
+        stops.push(stops.at(-1) + (i === 1 ? 3000 : 1800) + 1300 + Math.round(7300 * fraction));
+    }
+    return { ...record, events: milestones, groups, interval, stops };
+}
+
+async function archivedCRM() {
+    const response = await fetch('assets/animations/signal-journey/crm-tp3.json');
+    const { row, sessions } = await response.json();
+    if (row.id !== 'c3dc89b8-5104-4346-b6aa-bfca545d41cc') return null;
+    // The dated fallback includes the levels printed on its December 9 entry card.
+    const record = openingRecord({ ...row, play_entry: 178.72, play_stop: 180.32,
+        play_tp1: 176.72, play_tp2: 175.12, play_tp3: 172.72 });
+    return record && withCandles(record, sessions.map(s => s.bars));
+}
+
+const fields = 'id,stock,status,contract_type,strike,expiration,premium,price,timestamp,play_entry,play_stop,play_tp1,play_tp2,play_tp3,tp1_at,tp1_price,tp2_at,tp2_price,exit_price,exit_reason,closed_at';
+async function fetchCandidates() {
+    const { getSupabase } = await import('/src/lib/supabase-browser.js');
+    const client = await getSupabase();
+    const buckets = new Map(categories.map(c => [c.key, []]));
+    // The public minute-bar route retains up to 75 days. Page only if a rare
+    // exit falls outside the newest batch. Reject incomplete snapshots.
+    const since = new Date(Date.now() - 75 * 86400000).toISOString();
+    for (let offset = 0; ; offset += 48) {
+        const { data, error } = await client.from('bcs_signals').select(fields)
+            .eq('status', 'Closed').not('play_stop', 'is', null)
+            .gte('timestamp', since).in('exit_reason', categories.flatMap(c => c.reasons))
+            .order('closed_at', { ascending: false, nullsFirst: false }).order('id')
+            .range(offset, offset + 47);
+        if (error) throw error;
+        for (const row of data) {
+            const record = openingRecord(row);
+            if (record) buckets.get(record.category.key).push(record);
+        }
+        if (data.length < 48 || [...buckets.values()].every(list => list.length)) break;
+    }
+    return buckets;
+}
+
+async function latestPlayable(candidates, previous) {
+    // Bound provider work when several days of minute history are unavailable.
+    for (const candidate of candidates.slice(0, 3)) {
+        if (previous && previous.close > candidate.close) return previous;
+        if (previous && JSON.stringify(previous.row) === JSON.stringify(candidate.row)) return previous;
+        try {
+            const dates = tradingDates(candidate.start, candidate.close);
+            const sessions = await Promise.all(dates.map(date => fetchDay(candidate.row.stock, date)));
+            const model = withCandles(candidate, sessions);
+            if (model) return model;
+        } catch { /* Keep a verified earlier example during archive outages. */ }
+    }
+    return previous;
+}
+
+
+function mountOpening(hero) {
+    const $ = selector => hero.querySelector(selector);
+    const modes = [...hero.querySelectorAll('.opening-switch button')];
+    const captions = hero.querySelectorAll('.opening-context');
+    const control = $('.opening-play');
+    const chooser = $('.opening-exit select');
+    const steps = [...hero.querySelectorAll('.opening-steps button')];
+    const progressLine = $('.opening-progress');
+    const levels = [...hero.querySelectorAll('.opening-levels div')];
+    const messages = [...hero.querySelectorAll('.opening-chat li')];
+    const typing = $('.typing');
+    const svg = $('.opening-chart svg');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const chatStops = [0, 2000, 3700, 5450, 7400];
+    const roster = new Map();
+    let record, columns, markers, caption, pin;
+    let chat = false, visible = false, paused = reduced.matches;
+    let elapsed = 0, previous = 0, frame = 0, lastMinute = -1, lastStep = -1;
+    const rotating = () => !!record && !chat && !reduced.matches && (roster.size > 1 || roster.get(record.category.key) !== record);
+    function duration() {
+        if (chat) return chatStops.at(-1) + 450;
+        return record ? record.stops.at(-1) + (rotating() ? 3600 : 0) : 0;
+    }
+    const inView = () => visible && !hero.closest('[data-covered]') && !document.hidden;
+    const playing = () => inView() && !paused && elapsed < duration() && (chat || !!record);
+
+    function draw(tag, attributes, parent = svg) {
+        const el = document.createElementNS(svg.namespaceURI, tag);
+        Object.entries(attributes).forEach(([k, v]) => el.setAttribute(k, v));
+        parent.append(el);
+        return el;
+    }
+
+    function layout() {
+        const width = svg.clientWidth, height = svg.clientHeight;
+        if (!record || !width || !height) return;
+        const { groups, events, plan } = record;
+        const mobile = width < 410;
+        const floor = height - 25;
+        const top = 36, base = floor - 9;
+        const prices = plan.concat(events.map(e => e.price), groups.flatMap(g => g.bars.flatMap(b => [b[2], b[3]])));
+        const high = Math.max(...prices), low = Math.min(...prices);
+        const y = p => top + (high - p) / (high - low) * (base - top);
+        svg.replaceChildren();
+        const days = groups.at(-1).d;
+        const gap = Math.min(mobile ? 7 : 13, width * .15 / Math.max(1, days));
+        const pitch = (width - days * gap - 8) / groups.length;
+        const x = i => 4 + i * pitch + groups[i].d * gap;
+        let seen = 0;
+        for (const group of groups) {
+            group.offset = seen;
+            seen += group.bars.length;
+        }
+        const atCount = n => {
+            const i = groups.findIndex(g => n < g.offset + g.bars.length);
+            if (i < 0) return width - 4;
+            return x(i) + pitch * (n - groups[i].offset) / groups[i].bars.length;
+        };
+        const start = atCount(events[0].count);
+        const line = (d, stroke, dash = '') => draw('path', { d, stroke, fill: 'none', 'stroke-dasharray': dash || 'none' });
+        const label = (px, py, content, anchor = 'start') => {
+            const el = draw('text', { x: px, y: py, 'text-anchor': anchor, fill: '#adb7c6', 'font-size': mobile ? 10 : 12 });
+            el.textContent = content;
+            return el;
+        };
+        const tickCount = mobile ? 4 : 6;
+        const stride = Math.max(1, Math.round(groups.length / tickCount));
+        line('M0 ' + floor + 'H' + width, '#303845');
+        label(0, height - 5, events[0].day);
+        label(width, height - 5, days ? events.at(-1).day : events.at(-1).time, 'end');
+        groups.forEach((g, i) => {
+            const px = x(i);
+            if (i % Math.max(1, Math.round(stride / 3)) === 0) line('M' + px + ' ' + floor + 'v4', '#47505d');
+            if (i && groups[i - 1].d !== g.d) line('M' + (px - gap / 2) + ' 28V' + floor, '#64616a', '2 4');
+            if (i % stride || px < 61 || px > width - (days ? 62 : 78)) return;
+            if (days && g.d === days && groups[i - stride].d !== g.d) return;
+            line('M' + px + ' 28V' + floor, '#212733', '2 5');
+            const text = groups[i - stride].d !== g.d ? day.format(g.first) : clock.format(g.first).split(/\s/)[0];
+            label(px, height - 5, text, 'middle');
+        });
+        line('M' + start + ' 28V' + floor, '#96815c', '2 4');
+
+        // Keep levels at their actual price coordinates. Fan out only the
+        // labels in the margin when a wide range would make them collide.
+        let lastLabel = 0;
+        const separation = mobile ? 20 : 24;
+        plan.map((price, i) => ({ i, py: y(price) })).sort((a,b) => a.py - b.py).forEach(({ i, py }, order) => {
+            const ty = Math.min(floor - 6 - (4 - order) * separation, Math.max(py, lastLabel + separation));
+            lastLabel = ty;
+            levels[i].style.top = ty + 'px';
+            const color = ['#ba6a68', '#d3ba90'][i] || '#498e78';
+            const d = 'M' + start + ' ' + py + 'H' + (width - 5) + 'L' + width + ' ' + ty;
+            if (i > 1) line(d, '#102e29').setAttribute('stroke-width', mobile ? 6 : 9);
+            line(d, color, i === 1 ? '' : '5 4');
+        });
+        columns = groups.map((g, i) => {
+            const cx = x(i) + pitch / 2;
+            const group = draw('g', { opacity: g.first < record.start ? .72 : 1 });
+            const wick = draw('path', { stroke: 'currentColor' }, group);
+            const body = draw('rect', { x: cx - pitch * .32, width: pitch * .64, fill: 'currentColor' }, group);
+            let count = -1;
+            return shown => {
+                const n = Math.min(g.bars.length, Math.max(0, shown - g.offset));
+                if (count === n) return;
+                count = n;
+                group.style.display = n ? '' : 'none';
+                if (!n) return;
+                const slice = g.bars.slice(0, n);
+                const open = slice[0][1], close = slice.at(-1)[4];
+                const hi = Math.max(...slice.map(b => b[2]));
+                const lo = Math.min(...slice.map(b => b[3]));
+                group.style.color = close >= open ? '#76cdb0' : '#e1877a';
+                wick.setAttribute('d', 'M' + cx + ' ' + y(hi) + 'V' + y(lo));
+                body.setAttribute('y', y(Math.max(open, close)));
+                body.setAttribute('height', Math.max(1, Math.abs(y(open) - y(close))));
+            };
+        });
+        markers = events.map(event => draw('circle', {
+            cx: atCount(event.count), cy: y(event.price), r: mobile ? 3 : 4,
+            stroke: '#060a11', 'stroke-width': 1.4, fill: '#efd2a1'
+        }));
+        pin = draw('circle', { r: mobile ? 5.5 : 7, stroke: '#efd2a1', fill: 'none' });
+        caption = label(width, 18, '', 'end');
+        caption.classList.add('opening-caption');
+        caption.setAttribute('fill', '#e4cfab');
+        lastStep = lastMinute = -1;
+        if (!chat) renderChart();
+    }
+
+    function renderChart() {
+        if (!columns) return;
+        const { stops, events, row } = record;
+        const index = stops.findLastIndex(t => t <= elapsed);
+        const current = events[index];
+        let count = current.count;
+        let progress = 0;
+        if (index < events.length - 1) {
+            const from = stops[index] + (index ? 1800 : 3000);
+            progress = Math.max(0, (elapsed - from) / (stops[index + 1] - from));
+            count += Math.floor(progress * (events[index + 1].count - count));
+        }
+        progressLine.style.transform = 'scaleX(' + (index + progress) / (events.length - 1) + ')';
+        if (count !== lastMinute) {
+            columns.forEach(column => column(count));
+            lastMinute = count;
+        }
+        if (index === lastStep) return;
+        lastStep = index;
+        const active = markers[index];
+        for (const axis of ['cx', 'cy']) pin.setAttribute(axis, active.getAttribute(axis));
+        caption.textContent = current.label + (current.target ? ' update' : '') + ' · ' + current.day + ', ' + current.time + ' ET';
+        const wide = svg.clientWidth >= 410;
+        events.forEach((event, i) => {
+            const step = steps[i], known = i <= index;
+            markers[i].style.display = known ? '' : 'none';
+            step.setAttribute('aria-pressed', i === index);
+            step.classList.toggle('reached', !!event.target && known);
+            step.classList.toggle('stopped', record.category.key === 'initial' && i > 0 && known);
+            step.firstChild.textContent = event.label + (known && event.target && wide ? ' update' : '');
+            step.querySelector('strong').textContent = known ? money(event.price) : event.multiple || '—';
+            step.querySelector('small').textContent = known ? event.time : event.target ? 'Planned' : 'Pending';
+            step.setAttribute('aria-label', known
+                ? event.label + ', ' + event.day + ' at ' + event.time + ' ET, ' + row.stock + ' stock ' + money(event.price)
+                : 'Show ' + event.label + (event.multiple ? ', planned ' + event.multiple : ''));
+        });
+    }
+
+
+    function renderChat() {
+        const index = chatStops.findLastIndex(t => t <= elapsed);
+        if (lastStep !== index) {
+            messages.forEach((message, i) => { message.hidden = i > index; });
+            lastStep = index;
+        }
+        const age = elapsed - chatStops[index];
+        const amount = index === 0 || reduced.matches ? 1 : 1 - (1 - Math.min(1, age / 300)) ** 3;
+        const message = messages[index];
+        message.style.transform = 'translateY(' + (1 - amount) * 10 + 'px)';
+        message.style.opacity = amount;
+        const next = messages[index + 1];
+        typing.hidden = !next || age < 690;
+        if (!typing.hidden) {
+            const status = next.firstChild.textContent + ' is typing';
+            if (typing.firstChild.textContent !== status) typing.firstChild.textContent = status;
+            typing.style.textAlign = index === 0 ? 'right' : 'left';
+            typing.querySelectorAll('i').forEach((dot, i) => {
+                dot.style.opacity = .6 + .4 * Math.sin(age / 115 - i * 1.2);
+            });
+        }
+    }
+
+    const logos = new Set(['AAPL', 'AMD', 'CRM', 'GOOGL', 'META', 'MSFT', 'TSLA', 'TSM']);
+    const raster = new Set(['AMZN', 'AVGO', 'BABA', 'COIN', 'JPM', 'NFLX', 'NVDA', 'ORCL', 'PLTR', 'QQQ', 'SPCX', 'SPY']);
+    function show(next, transition = false) {
+        const { row, events, plan, category } = next;
+        record = next;
+        const range = fullDate.formatRange(next.start, next.close).replace(/\s*–\s*/g, '–');
+        const date = $('time');
+        date.dateTime = row.timestamp;
+        date.textContent = range;
+        const logo = $('.opening-logo img');
+        const symbol = row.stock;
+        logo.hidden = !logos.has(symbol) && !raster.has(symbol);
+        logo.classList.toggle('native-mark', symbol === 'SPY');
+        logo.classList.toggle('dark-mark', symbol === 'AAPL');
+        logo.onerror = () => { logo.hidden = true; };
+        if (!logo.hidden) logo.src = 'assets/logos/' + symbol + (logos.has(symbol) ? '.svg' : '.png');
+        const strike = Number(row.strike);
+        $('.opening-contract strong').textContent = symbol + ' $' + (Number.isInteger(strike) ? strike : strike.toFixed(2)) + ' ' + row.contract_type;
+        $('.opening-contract small').textContent = 'Expires ' + fullDate.format(new Date(row.expiration + 'T12:00:00Z'));
+        $('.opening-contract div:last-child strong').textContent = money(Number(row.premium));
+        $('.opening-key span').textContent = symbol + ' stock · ' + next.interval + ' min';
+        chooser.value = category.key;
+        svg.setAttribute('aria-label', symbol + ' stock candles, ' + range + '. ' + row.exit_reason + '. Times are Eastern.');
+        levels.forEach((el, i) => { el.querySelector('dd').textContent = money(plan[i]); });
+        steps.forEach((step, i) => { step.hidden = i >= events.length; });
+        $('.opening-steps').style.setProperty('--steps', events.length);
+        hero.classList.add('has-record');
+        if (!chat) {
+            rewind();
+            if (paused || reduced.matches) elapsed = next.stops.at(-1);
+        }
+        layout();
+        if (transition && !chat && !reduced.matches) {
+            $('.opening-record').animate([{ opacity: .45 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
+        }
+        sync();
+    }
+
+    function advance() {
+        const index = categories.indexOf(record.category);
+        for (let i = 1; i <= categories.length; i++) {
+            const next = roster.get(categories[(index + i) % categories.length].key);
+            if (next && next !== record) {
+                show(next, true);
+                return;
+            }
+        }
+    }
+
+    function tick(now) {
+        if (previous) elapsed = Math.min(duration(), elapsed + now - previous);
+        previous = now;
+        if (chat) renderChat();
+        else if (elapsed >= duration() && rotating()) return advance();
+        else renderChart();
+        if (playing()) frame = requestAnimationFrame(tick);
+        else sync();
+    }
+
+    function sync() {
+        cancelAnimationFrame(frame);
+        previous = 0;
+        const ended = elapsed >= duration() || (!chat && paused && record && elapsed >= record.stops.at(-1));
+        const action = ended ? 'Replay' : paused ? 'Play' : 'Pause';
+        control.disabled = !chat && !record;
+        control.setAttribute('aria-label', action + (chat ? ' chat' : ' chart'));
+        control.title = control.getAttribute('aria-label');
+        control.querySelector('path').setAttribute('d', ended
+            ? 'M4 4V1L0 6l5 4V6a6 6 0 1 1-1 7H2a8 8 0 1 0 2-9'
+            : paused ? 'M5 2v16l12-8z' : 'M5 3h3v14H5zm7 0h3v14h-3z');
+        if (playing()) frame = requestAnimationFrame(tick);
+    }
+
+    function rewind() {
+        elapsed = 0;
+        lastStep = lastMinute = -1;
+        messages.forEach(el => { el.style.opacity = el.style.transform = ''; });
+    }
+
+    function reset() {
+        paused = reduced.matches;
+        rewind();
+        if (paused) elapsed = duration();
+        if (chat) renderChat();
+        else renderChart();
+        sync();
+    }
+
+    modes.forEach(button => button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        chat = button === modes[0];
+        modes.forEach(mode => {
+            mode.setAttribute('aria-pressed', mode === button);
+            document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
+        });
+        captions[0].hidden = chat;
+        captions[1].hidden = !chat;
+        reset();
+        if (!chat) refresh();
+    }));
+    control.addEventListener('click', () => {
+        if (elapsed === duration() || (!chat && paused && elapsed >= record.stops.at(-1))) {
+            rewind();
+            paused = false;
+        } else paused = !paused;
+        sync();
+    });
+    steps.forEach((button, index) => {
+        button.addEventListener('click', () => {
+            elapsed = record.stops[index];
+            paused = true;
+            renderChart();
+            sync();
+        });
+    });
+    chooser.addEventListener('change', () => {
+        const next = roster.get(chooser.value);
+        if (next) show(next, true);
+    });
+
+    // Stage refreshed data for the next pass. A paused trade, its chart and its
+    // labels always share the same snapshot, including while a newer close loads.
+    function register(next) {
+        if (!next) return;
+        const key = next.category.key;
+        const prior = roster.get(key);
+        if (prior && prior.close > next.close) return;
+        roster.set(key, next);
+        chooser.querySelector('[value="' + key + '"]').disabled = false;
+        chooser.disabled = roster.size < 2;
+        if (!record) show(next);
+        else sync();
+    }
+
+    let busy = false, lastCheck = 0;
+    const refreshMs = 30000;
+    async function refresh() {
+        if (busy || document.hidden || (record && (!inView() || chat)) || Date.now() - lastCheck < refreshMs - 100) return;
+        busy = true;
+        lastCheck = Date.now();
+        try {
+            const candidates = await fetchCandidates();
+            const load = async ({ key }) => {
+                const prior = roster.get(key);
+                const next = await latestPlayable(candidates.get(key), prior);
+                if (next && next !== prior) register(next);
+            };
+            await load(categories[0]);
+            if (!record) register(await archivedCRM().catch(() => null));
+            await Promise.all(categories.slice(1).map(load));
+        } catch {
+            if (!record) register(await archivedCRM().catch(() => null));
+        } finally {
+            busy = false;
+            if (!record) $('.opening-chart > span').textContent = 'Stock chart unavailable';
+        }
+    }
+
+    new ResizeObserver(layout).observe(svg);
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+        sync();
+        if (visible) refresh();
+    }, { threshold: .25 }).observe(hero);
+    reduced.addEventListener('change', reset);
+    document.addEventListener('visibilitychange', () => { sync(); refresh(); });
+    hero.closest('.opening').addEventListener('deckvisibility', sync);
+    setInterval(refresh, refreshMs);
+    refresh();
+    // A slow or unavailable provider cannot leave an empty opening indefinitely.
+    setTimeout(async () => {
+        if (record) return;
+        const backup = await archivedCRM().catch(() => null);
+        if (!record) register(backup);
+    }, 3600);
+}
+
+if (typeof document !== 'undefined') {
+    const hero = document.querySelector('.opening-example');
+    if (hero) mountOpening(hero);
+}
