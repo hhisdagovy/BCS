@@ -3629,3 +3629,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: hero-floral-ornament-recipe, disable-animated-nav-glow-without-touching-art.
 - What I did: Applied one rate multiplier to both SVG cycles. Checked all eight phases, opacity, reduced motion and 12 footer tests.
 - Gap: Verified in Chrome only.
+
+### 2026-12-13 · Floral lighting follow-up
+- Task: Increase the current lighting speed by another 10%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: shared-vine-trace-rate.
+- What I did: Compounded the rate to 1.265. Verified both cycles in Chrome and ran 48 checks.
+- Gap: Physical Safari was not tested.

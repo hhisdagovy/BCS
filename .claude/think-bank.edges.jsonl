@@ -1328,3 +1328,4 @@
 {"from":"sim-sprig-motion","to":"numbers-ornament-lineart-gold-corners","rel":"complements"}
 {"from":"sim-sprig-motion","to":"performance-story-prefers-botanical-growth","rel":"complements"}
 {"from":"shared-vine-trace-rate","to":"hero-floral-ornament-recipe","rel":"complements"}
+{"from":"shared-vine-trace-rate","to":"disable-animated-nav-glow-without-touching-art","rel":"complements"}
