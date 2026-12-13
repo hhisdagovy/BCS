@@ -1,6 +1,9 @@
-// Page interaction logic
+// Keep page-specific notes outside the generated footer fallback until it is replaced.
+const performanceNotes = document.querySelector('.performance-notes');
+if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(performanceNotes);
+
         /* Smooth scrolling for any anchor link */
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        document.querySelectorAll('a[href^="#"]:not(.note-ref)').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 const href = this.getAttribute('href');
                 if (!href || href === '#') return; // bare '#' is not a valid selector
@@ -18,7 +21,7 @@
     if (!deck) return;
     const enabled = matchMedia('(min-height:560px) and (prefers-reduced-motion:no-preference)');
     const layers = [...deck.children].filter(el => el.matches(
-        '.opening, .signal-journey, .home-tape, .numbers-sim-band, .idx-sim-section, .proof-audit-section, .bcs-footer'
+        '.opening, .signal-journey, .home-tape, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
     ));
     const anchors = layers.map(layer => {
         const anchor = document.createElement('div');

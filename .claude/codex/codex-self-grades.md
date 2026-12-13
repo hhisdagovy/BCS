@@ -3521,3 +3521,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: journey-rewind-layer-visibility, alert-plan-and-update-are-separate.
 - What I did: Restored the Telegram captions, chart and trade levels. Built the stock search, Trade menu, options chain and keypad with review, swipe and receipt for both orders. Verified six recordings, 3,271 browser assertions and 2,965 candle checks.
 - What cost the points: The prior pass restyled actual alerts. Keep the source post as a reference before changing any adjacent screens. Neighboring strikes are illustrative because the archive contains a single selected option.
+
+### 2026-12-12 · Homepage credibility fix
+- Task: Replace the closed-signal audit with the founder section, reconcile every homepage count, frame the simulator drawdown, align the recent-closed ticker with the track record definition, and remove unfinished tells.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, modeled-disclaimer-outside-the-skin, performance-numbers-must-be-fenced, dont-hardcode-derived-data.
+- What I did: Founder section with due-diligence and Book a Demo CTAs, dated and scoped Numbers with the edge defined, dynamic simulator explanation with the drawdown segment derived from replay rows, modeled contract return ticker, no count-up stats, complete track-record ticker filter, footer wordmark headroom, brighter due-diligence hero text. Verified desktop and 390px with live December 12 rows, zero page errors, no overflow. Full glob 354 pass, 10 fail, identical failure set on clean origin/main.
+- What cost the points: The first helper cleanup removed chooseClosedAt, which the new scope labels needed. The live-data render caught it. When deleting a helper block, grep every removed function name against the remaining file before rendering.
+
+### 2026-12-13 · Homepage performance footnotes
+- Task: Move signal and replay details above the footer navigation and refine the founder introduction.
+- Self-grade: **9/10**. Solve 10, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: nav-footer-injection, modeled-disclaimer-outside-the-skin, sg-homepage-credibility-counts-20261212.
+- Verified five native footnote jumps and changing replay counts on desktop and mobile. Checked the founder crop and 320px layout.
+- Cost: The working homepage was on a feature branch. Check branch ancestry before fetching shallow history next time.
+
+### 2026-12-13 · Founder contacts
+- Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9. Reused published founder destinations and footer glyphs. Verified 320, 390 and 1440px. Capture all widths in one browser pass next time.
+
+### 2026-12-13 · The Numbers botanical glass
+- Task: Frame the live figures with existing engravings and a shared frosted panel. Keep the mobile composition and scroll seam.
+- Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: numbers-ornament-lineart-gold-corners, overflow-x-clip-rule, homepage-native-performance-notes.
+- Verified live values at nine widths, desktop and mobile footnote jumps, and a forced sticky gap. The first blur hid too much detail. Compare at full scale over the actual assets before setting the radius.
+
+### 2026-12-13 · Animate The Numbers engravings
+- Task: Draw original botanical stems, unfold petals on entry and support replay.
+- Self-grade: 9/10. Solve 10, conventions 9, restraint 9, efficiency 8. Applied scroll-motion-must-degrade-visible and numbers-glass-over-engraving.
+- Verified intermediate frames, scroll re-entry, keyboard replay, reduced motion and the phone seam. Match leaf anchors to stem path lengths before evaluating motion to avoid disconnected mid-growth frames.

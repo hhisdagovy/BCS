@@ -1,0 +1,163 @@
+// The Numbers. Draw each stem from its cut end, then open the petals at their bases.
+(() => {
+    const band = document.getElementById('numbers');
+    const art = band?.querySelector('.bcs-florals');
+    if (!art) return;
+
+    const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
+    const vein = (d, width = 0.6) => `<path d="${d}" fill="none" stroke-width="${width}"/>`;
+    const use = (part, transform) => `<use href="#nb-${part}" transform="${transform}"/>`;
+    const ink = '#080a10';
+
+    // Reuse the same etched contours throughout. Each motif is rooted at (0, 0).
+    const definitions = `<defs>
+        <path id="nb-blade" d="M0 0 C-14 -35 -35 -58 8 -102 C5 -75 44 -41 0 0Z"/>
+        <clipPath id="nb-outline"><use href="#nb-blade"/></clipPath>
+        <g id="nb-leaf" stroke-width="1.15">
+            <use href="#nb-blade"/>
+            <g clip-path="url(#nb-outline)">
+            ${vein('M0 0 C6 -41 -12 -44 8 -102', 1.6)}
+            ${repeat(16, i => {
+                const t = (i + 1) / 18;
+                const y = -85 * t;
+                const w = 17 * Math.sin(t * Math.PI);
+                return vein(`M0 ${y} q${w * .8} -10 ${w} -20 M0 ${y} q${-w * .7} -8 ${-w} -18`, .7);
+            })}
+            </g>
+        </g>
+        <g id="nb-lance" stroke-width="1.2">
+            <path d="M0 3 C-10 -12 -38 -48 -19 -80 Q-14 -94 -6 -106 C-5 -89 40 -83 18 -40 Q16 -31 0 3Z"/>
+            ${vein('M-3 0 Q-25 -58 -6 -102 Q-8 -86 11 -73 Q24 -52 -1 -6')}
+            ${repeat(12, i => vein(`M0 0 Q${(i-6)*6} -50 -6 ${-67-i*3}`, .68))}
+        </g>
+        <g id="nb-petal" stroke-width="1.25">
+            <path d="M0 4 C-10 -20 -48 -31 -42 -68 Q-42 -81 -33 -86 Q-30 -99 -17 -95 Q-9 -104 3 -99 Q18 -107 24 -95 C50 -87 43 -65 34 -50 Q28 -32 0 4Z"/>
+            ${vein('M-41 -67 Q-38 -85 -24 -87 Q-16 -96 -4 -93 Q17 -101 26 -89 Q40 -84 39 -70 M-33 -86 Q-28 -81 -26 -64 M22 -96 Q19 -86 24 -79')}
+            ${repeat(28, i => {
+                const x = (i - 13.5) * 2.45;
+                const y = -62 + 15 * Math.sin(i * 13) + 6 * Math.cos(i * 43);
+                return vein(`M${x * .08} -3 Q${x * .7} -29 ${x} ${y} M${x} ${-90 + x*x/100} l${-x * .08} ${5 + i*7%15}`, .66);
+            })}
+        </g>
+        <g id="nb-heart" fill="currentColor">
+            ${repeat(47, i => {
+                const a = i * 2.4;
+                const r = 3 * Math.sqrt(i);
+                const x = (r * Math.cos(a)).toFixed(1), y = (r * Math.sin(a)).toFixed(1);
+                return vein(`M0 0 L${x} ${y}`, .9) + `<circle cx="${x}" cy="${y}" r="1.25"/>`;
+            })}
+        </g>
+        <g id="nb-sprig" stroke-width="1.25">
+            ${vein('M0 0 Q-16 -64 16 -106', 1.6)}
+            ${repeat(9, i => {
+                const x = (i%2 ? -1 : 1) * (31 - i * 2), y = -9 * i - 9;
+                const base = -3 + i * (i - 3) * .24;
+                return vein(`M${base} ${y} q${x} -12 ${x} -32`, 1) +
+                    `<circle cx="${base+x}" cy="${y-34}" r="3.4" fill="currentColor"/>`;
+            })}
+        </g>
+    </defs>`;
+
+    const grow = (content, time, type = 'leaf') =>
+        `<g class="nb-${type}" style="--at:${time}ms">${content}</g>`;
+    const stem = (path, time, duration, width = 2) =>
+        `<path class="nb-stem" style="--at:${time}ms;--span:${duration}ms" d="${path}" pathLength="1" stroke-width="${width}" fill="none"/>`;
+
+    function foliage(points) {
+        return points.map(([x, y, angle, size, time, name = 'leaf']) =>
+            `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+                ${grow(use(name, ''), time)}
+            </g>`).join('');
+    }
+
+    function bloom(x, y, size, angle, time, pointed = false) {
+        // Place the animated group inside the rotation so every petal unfolds outward.
+        const ring = (count, radius, turn, delay) => repeat(count, i => {
+            const length = radius * (1 + .09 * Math.sin(13 * i + turn));
+            const rotation = turn + i * 360 / count + 5 * Math.sin(4 * i);
+            return `<g transform="rotate(${rotation}) scale(${radius} ${length})">
+                ${grow(use(pointed ? 'lance' : 'petal', ''), time + delay + (i * 71 % 230), 'petal')}
+            </g>`;
+        });
+        const petals = size < .7
+            ? ring(7, 1, 0, 0)
+            : ring(pointed ? 14 : 9, 1, 0, 0) + ring(pointed ? 11 : 7, .72, 17, 160) + ring(pointed ? 8 : 5, .46, 41, 310);
+        return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size} ${size*.86})">
+            ${petals}
+            ${grow(use('heart', ''), time + 430)}
+        </g>`;
+    }
+
+    // Foliage rows specify root x/y, angle, scale, then stem arrival in ms.
+    const upper = `
+        ${stem('M-6 333 C124 321 208 95 385 83 S649 240 868 71', 0, 1900, 3)}
+        ${stem('M-6 339 C124 326 210 98 385 83', 0, 920, 1)}
+        ${stem('M93 284 Q136 231 82 150 T137 36', 235, 780)}
+        ${stem('M263 129 C333 86 353 265 443 202 Q494 163 448 141 Q417 131 419 159 Q423 172 435 163', 635, 1100)}
+        ${stem('M388 83 Q508 81 564 21 T684 1', 915, 780)}
+        ${stem('M723 144 Q754 77 805 62 T874 16', 1510, 750, 1.4)}
+        ${foliage([
+            [27,325,30,1.14,85],[68,303,161,1.12,176],[112,235,-61,1.07,394],
+            [107,199,18,.84,487,'sprig'],[79,145,-32,.8,643],[89,58,25,.82,899],[137,36,62,.65,1020,'sprig'],
+            [148,233,144,1.27,381],[188,192,123,1.33,491,'sprig'],[218,164,-27,1.26,571],
+            [272,124,29,1.3,686],[347,174,188,1.04,974],[359,189,137,.93,1031],
+            [387,83,-29,.91,940,'sprig'],[415,83,37,1.12,993],[473,91,195,1.06,1107],
+            [508,60,-10,.87,1228],[545,39,84,.87,1331],[600,133,122,.91,1365],
+            [656,145,29,.96,1475],[751,136,96,1.32,1662],[793,66,-18,.66,1923,'sprig'],
+            [824,101,62,1.02,1817],[868,71,37,.62,1910,'sprig']
+        ])}
+        ${bloom(70,129,.46,-21,690)}
+        ${bloom(201,180,1.26,-24,520)}
+        ${bloom(394,87,.49,20,960)}
+        ${bloom(554,117,.89,15,1250)}
+        ${bloom(766,131,.61,-12,1690)}`;
+
+    const lower = `
+        ${stem('M635 67 C416 91 537 312 318 360 S152 487 24 449', 330, 1960, 3)}
+        ${stem('M630 71 C418 98 539 314 318 360', 330, 1140, 1)}
+        ${stem('M516 137 C475 232 272 179 310 288 Q331 326 357 296 Q371 262 344 271', 690, 990)}
+        ${stem('M449 256 Q491 369 551 377 T613 511', 1070, 950)}
+        ${stem('M326 358 Q219 421 278 536', 1440, 750)}
+        ${foliage([
+            [563,87,-23,.99,538],[549,95,108,1.13,581],[516,137,-55,1.2,710],
+            [475,179,-18,1.32,862,'sprig'],[408,201,-59,1.14,1043],[363,213,-14,.88,1161],
+            [454,258,117,1.48,1063],[475,312,96,1.28,1270],[521,366,210,1.32,1478],
+            [390,332,-72,1.2,1314],[373,341,164,1.23,1361,'sprig'],[295,365,-25,1.35,1569],
+            [230,386,-57,1.21,1742],[258,445,156,1.47,1871],[163,419,208,1.14,1930],
+            [131,441,-47,1.29,2028,'sprig'],[97,457,246,.98,2122],[24,449,-62,.68,2300,'sprig']
+        ])}
+        ${bloom(480,196,1.35,24,890,true)}
+        ${bloom(347,218,.51,15,1250)}
+        ${bloom(530,371,.58,10,1510,true)}
+        ${bloom(319,363,1.05,-26,1490,true)}
+        ${bloom(151,427,.66,20,1970)}`;
+
+    const svg = (name, bounds, body) =>
+        `<svg class="numbers-bloom-${name}" viewBox="0 0 ${bounds}" fill="${ink}" stroke="currentColor" stroke-linejoin="round" focusable="false">${body}</svg>`;
+    art.innerHTML = svg('top', '900 450', definitions + upper) + svg('base', '620 510', lower);
+
+    const replay = band.querySelector('button.numbers-eyebrow');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    function syncReplay() {
+        replay.disabled = !motion.matches;
+        replay.title = motion.matches ? 'Replay floral animation' : '';
+        replay.setAttribute('aria-label', motion.matches ? 'The Numbers, replay floral animation' : 'The Numbers');
+    }
+    syncReplay();
+    motion.addEventListener('change', syncReplay);
+    replay.addEventListener('click', () => {
+        art.classList.remove('growing');
+        void art.offsetWidth; // Commit the reset before starting a new sequence.
+        art.classList.add('growing');
+    });
+
+    // Sticky panels stay in the viewport when covered. Restart only after leaving.
+    let inView = false;
+    const update = () => art.classList.toggle('growing', inView && !band.hasAttribute('data-covered'));
+    band.addEventListener('deckvisibility', update);
+    new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= .45) inView = true;
+        else if (!entry.isIntersecting) inView = false;
+        update();
+    }, {threshold: [0, .45]}).observe(band);
+})();

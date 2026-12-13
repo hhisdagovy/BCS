@@ -512,8 +512,7 @@
         }
 
         /* ================================================================
-           NUMBERS + RISK SIM — shared band so corner florals can bleed
-           across the seam with no hard section clip.
+           NUMBERS — clipped artwork inside an opaque sticky panel
         ================================================================ */
         .numbers-sim-band {
             position: relative;
@@ -565,10 +564,6 @@
             right: -0.75rem;
             bottom: auto;
         }
-        /* Magnolia — mobile only (above hero count); hidden on desktop */
-        .numbers-sim-band .bcs-floral--mag {
-            display: none;
-        }
         @media (max-width: 900px) {
             .bcs-floral--md,
             .bcs-floral--sm,
@@ -577,38 +572,62 @@
             }
         }
         @media (max-width: 720px) {
-            /*
-             * Magnolia: centered directly above the hero count (852),
-             * rotated so the blooms open downward toward the number.
-             */
-            .numbers-sim-band .bcs-floral--mag {
-                display: block;
-                top: 0.15rem;
-                left: 50%;
-                right: auto;
-                bottom: auto;
-                width: clamp(200px, 72vw, 300px);
-                opacity: 0.36;
-                transform: translateX(-50%) rotate(180deg);
-                transform-origin: center center;
-            }
-            .proof-audit-section .bcs-floral--lg {
+            .founder-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
                 opacity: 0.28;
             }
-            .proof-audit-section .bcs-floral--md,
-            .proof-audit-section .bcs-floral--vine {
+            .founder-section .bcs-floral--md,
+            .founder-section .bcs-floral--vine {
                 display: none;
             }
         }
         /* ================================================================
            NUMBERS SECTION — editorial scoreboard
         ================================================================ */
+        .numbers-section button.numbers-eyebrow {
+            font-family: inherit;
+            line-height: inherit;
+        }
+        .numbers-section button:enabled { cursor: pointer; }
+        .numbers-section button:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 4px; }
+        /* Clip only the artwork. The sticky band retains its opaque seam below. */
+        .numbers-sim-band .bcs-florals {
+            overflow: clip;
+            color: var(--secondary-gold);
+        }
+        .numbers-bloom-top, .numbers-bloom-base {
+            position: absolute;
+            overflow: visible;
+            opacity: 0.27;
+        }
+        .numbers-bloom-top {
+            width: 63%; left: 0; top: clamp(-42px, 120px - 8.3vw, 54px);
+            mask-image: linear-gradient(160deg, black 40%, transparent 75%);
+        }
+        .numbers-bloom-base {
+            width: 43%; right: 0; bottom: clamp(-90px, 210px - 14.6vw, 86px);
+            mask-image: linear-gradient(140deg, transparent 17%, black 55%);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .numbers-sim-band .bcs-florals:not(.growing) { visibility: hidden; }
+            .growing .nb-stem {
+                stroke-dasharray: 1;
+                animation: trace-stem var(--span) linear var(--at) backwards;
+            }
+            .growing .nb-leaf, .growing .nb-petal {
+                animation: open-bloom 1050ms cubic-bezier(.22,.6,.25,1) var(--at) backwards;
+            }
+            .growing .nb-leaf { animation-duration: 810ms; }
+            @keyframes trace-stem { from { stroke-dashoffset: 1; } }
+            @keyframes open-bloom {
+                from { transform: rotate(-24deg) scale(.01); }
+                45% { transform: rotate(-8deg) scale(.48,.82); }
+                to { transform: none; }
+            }
+        }
         .numbers-section {
-            background: transparent;
-            padding: 5.5rem 2rem 5.5rem;
+            padding: 6.25rem 2rem 4rem;
             position: relative;
-            /* No section stacking context / overflow — band owns x-clip and florals. */
         }
         .numbers-section::before {
             content: '';
@@ -620,79 +639,12 @@
             pointer-events: none;
             opacity: 0.45;
         }
-        .numbers-section::after {
-            content: '';
-            position: absolute;
-            top: -8%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 1000px;
-            height: 520px;
-            background: none;
-            pointer-events: none;
-            z-index: 0;
-        }
         .numbers-inner {
             position: relative;
             z-index: 2;
             max-width: 1100px;
             margin: 0 auto;
             text-align: center;
-        }
-        /* Wrapped flower 3 — behind PF / W-L / Edge; mobile only */
-        .numbers-row-wrap {
-            position: relative;
-        }
-        .numbers-stats-floral {
-            display: none;
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: min(1000px, 120%);
-            z-index: 0;
-            pointer-events: none;
-            user-select: none;
-        }
-        .numbers-stats-floral img {
-            display: block;
-            width: 100%;
-            height: auto;
-            max-width: none;
-            opacity: 0.14;
-        }
-        .numbers-row-wrap .numbers-row,
-        .numbers-row-wrap .numbers-trust {
-            position: relative;
-            z-index: 1;
-        }
-        @media (max-width: 720px) {
-            .numbers-stats-floral {
-                display: block;
-            }
-        }
-        }
-        .numbers-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            padding: 0.42rem 0.95rem;
-            border: 1px solid rgba(201,176,55,0.28);
-            border-radius: 999px;
-            background: rgba(201,176,55,0.04);
-            margin-bottom: 2.4rem;
-        }
-        .numbers-eyebrow .ne-dot {
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 8px rgba(201,176,55,0.7);
-            animation: pulse-dot 2.4s ease-in-out infinite;
         }
         .numbers-hero { margin-bottom: 2.6rem; }
         .nh-value {
@@ -718,30 +670,26 @@
             color: var(--light-text);
             font-weight: 800;
         }
-        .numbers-rule {
-            border: none;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(201,176,55,0.45), transparent);
-            margin: 0 auto 2.4rem;
-            max-width: 600px;
-        }
         .numbers-row {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0;
-            margin-bottom: 2.4rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 0 auto;
+            max-width: 980px;
+            padding: clamp(1.5rem, 2.2vw, 2rem) 0;
+            border-radius: 20px;
         }
         .nr-stat {
             position: relative;
-            padding: 0 1.5rem;
+            min-width: 0;
+            padding: 0 clamp(0.75rem, 1.75vw, 1.5rem);
         }
         .nr-stat + .nr-stat::before {
             content: '';
             position: absolute;
             left: 0;
-            top: 12%; bottom: 12%;
+            top: 5%; bottom: 5%;
             width: 1px;
-            background: rgba(201,176,55,0.18);
+            background: rgba(226,207,181,0.24);
         }
         .nr-value {
             font-size: clamp(1.85rem, 3.6vw, 2.8rem);
@@ -758,36 +706,14 @@
             font-weight: 700;
             letter-spacing: 0.18em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.42);
+            color: rgba(255,255,255,0.74);
         }
-        .nr-scope {
-            margin-top: 0.4rem;
-            font-size: 0.56rem;
-            line-height: 1.3;
-            color: rgba(255,255,255,0.32);
-            font-variant-numeric: tabular-nums;
-        }
-        .numbers-trust {
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.42);
-            line-height: 1.6;
-            font-style: italic;
-            max-width: 560px;
-            margin: 0 auto;
-        }
-        .numbers-trust strong { font-variant-numeric: tabular-nums; }
-        .numbers-trust a {
-            color: var(--primary-gold);
-            text-decoration: none;
-            border-bottom: 1px dotted rgba(201,176,55,0.4);
-            font-style: normal;
-        }
-        .numbers-trust a:hover { border-bottom-style: solid; }
-        /* Mobile: close the dead space between The Numbers and the Risk Simulator
-           so the simulator sits right under the trust line. */
-        @media (max-width: 768px) {
-            .numbers-section { padding: 3.5rem 1.25rem 1.25rem; }
+        @media (max-width: 720px) {
+            .numbers-section { padding: 78px 1rem 1.5rem; }
             .numbers-hero { margin-bottom: 1.8rem; }
+            .numbers-bloom-top { width: min(106%, 580px); top: 2.3rem; left: -10%; }
+            .numbers-bloom-base { width: min(85%, 435px); right: -8%; bottom: -20%; opacity: 0.21; }
+            .numbers-row { padding: 1.25rem 0; border-radius: 16px; }
         }
 
         /* ================================================================
@@ -815,24 +741,24 @@
             max-width: 1180px;
             margin: 0 auto;
         }
-        .proof-audit-section .bcs-florals {
+        .founder-section .bcs-florals {
             z-index: 1;
         }
-        .proof-audit-section .bcs-floral--tl {
+        .founder-section .bcs-floral--tl {
             top: 0.5rem;
             left: -1.5rem;
         }
-        .proof-audit-section .bcs-floral--br {
+        .founder-section .bcs-floral--br {
             bottom: -1rem;
             right: -1.75rem;
             transform: rotate(-90deg);
             transform-origin: center center;
         }
-        .proof-audit-section .bcs-floral--tr {
+        .founder-section .bcs-floral--tr {
             top: 8%;
             right: -1.5rem;
         }
-        .proof-audit-section .bcs-floral--bl {
+        .founder-section .bcs-floral--bl {
             bottom: 6%;
             left: -1.75rem;
         }
@@ -1298,41 +1224,12 @@
         }
 
         /* ================================================================
-           CLOSED SIGNAL AUDIT
+           FOUNDER
         ================================================================ */
-        .audit-section {
-            padding: 5.5rem 2rem;
-            background: var(--darker-bg);
-            position: relative;
-            overflow-x: clip;
-        }
-        .audit-section::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
-            background-size: 38px 38px;
-            pointer-events: none;
-            opacity: 0.45;
-            z-index: 0;
-        }
-        .audit-inner {
-            position: relative;
-            z-index: 1;
-            max-width: 1180px;
-            margin: 0 auto;
-        }
-        .audit-head {
-            text-align: center;
-            margin: 0 0 2.2rem;
-        }
-        /* Section eyebrow pill. ONE definition for all three section headers
-           (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
-           cannot drift to three different sizes again. Only the trailing
-           margin is per-section. */
+        .founder-head { text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
         .idx-sim-eyebrow,
-        .audit-eyebrow {
+        .founder-eyebrow {
             display: inline-flex;
             align-items: center;
             gap: 0.7rem;
@@ -1347,388 +1244,117 @@
             background: rgba(201,176,55,0.04);
         }
         .numbers-eyebrow { margin-bottom: 1.6rem; }
-        .audit-eyebrow { margin-bottom: 1.4rem; }
+        .botanical-glass {
+            color: rgba(255,255,255,0.82);
+            border: 1px solid rgba(226,207,181,0.2);
+            border-top-color: rgba(226,207,181,0.29);
+            background: linear-gradient(115deg, rgba(226,207,181,0.07), rgba(255,255,255,0.02) 60%), rgba(11,14,21,0.26);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.075);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
+        .founder-eyebrow { margin-bottom: 1.4rem; }
         .idx-sim-eyebrow { margin-bottom: 0; }
-
         .numbers-eyebrow .numbers-dot,
         .idx-sim-eyebrow-dot,
-        .audit-eyebrow .audit-dot {
+        .founder-eyebrow .founder-dot {
             width: 8px; height: 8px;
             border-radius: 50%;
             background: var(--primary-gold);
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .audit-empty {
-            max-width: 720px;
+        .botanical-glass .numbers-dot { animation: none; box-shadow: none; }
+        .founder-card {
+            display: grid;
+            grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+            max-width: 980px;
             margin: 0 auto;
-            text-align: center;
-            color: rgba(255,255,255,0.72);
-            border: 1px solid rgba(201,176,55,0.2);
+            overflow-x: clip;
+            border: 1px solid rgba(201,176,55,0.22);
+            border-radius: 20px;
             background: rgba(10,14,22,0.82);
-            border-radius: 16px;
-            padding: 2rem;
+            text-align: left;
         }
-        .audit-empty a {
-            color: var(--primary-gold);
-            border-bottom: 1px dotted rgba(201,176,55,0.55);
+        .founder-photo { position: relative; min-height: 440px; border-radius: 19px 0 0 19px; }
+        .founder-photo img {
+            width: 100%; height: 100%; display: block;
+            position: absolute; inset: 0; border-radius: inherit;
+            object-fit: cover; object-position: center 30%;
         }
-        .audit-shell {
-            position: relative;
-            display: block;
-            overflow-x: clip;
-            border-radius: 16px;
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+        .founder-copy {
+            display: flex; flex-direction: column; justify-content: center;
+            padding: clamp(1.6rem, 4vw, 3rem);
         }
-        /* One outer panel owns the audit surface. Its content swaps from setup
-           to outcome after a decision, matching the mobile composition. */
-        .audit-card,
-        .audit-outcome {
-            position: relative;
-            border: 0;
-            background: transparent;
-            border-radius: 0;
-            box-shadow: none;
-            overflow-x: clip;
+        .founder-copy h2 {
+            margin: 0 0 0.65rem; color: var(--light-text);
+            font-size: clamp(2rem, 4.5vw, 3.4rem);
+            line-height: 1.02; letter-spacing: -0.035em;
         }
-        .audit-card { padding: 1.4rem; }
-        .audit-case-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1rem;
+        .founder-role {
+            margin: 0 0 1.4rem; color: var(--secondary-gold);
+            font-size: 0.66rem; font-weight: 850;
+            letter-spacing: 0.14em; text-transform: uppercase;
         }
-        .audit-case-count,
-        .audit-time {
-            color: rgba(255,255,255,0.54);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
+        .founder-copy p.founder-text {
+            margin: 0 0 0.9rem; color: rgba(255,255,255,0.72);
+            font-size: 0.98rem; line-height: 1.72;
         }
-        .audit-ticket {
-            border: 1px solid rgba(201,176,55,0.14);
-            background: rgba(201,176,55,0.05);
-            border-radius: 12px;
-            padding: 1.15rem;
-            margin-bottom: 1rem;
+        .founder-contacts {
+            display: flex; flex-wrap: wrap; gap: 0 1.4rem;
+            margin: -0.75rem 0 1rem; font-style: normal;
         }
-        .audit-ticket-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-        .audit-symbol {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            min-width: 0;
-        }
-        .audit-ticker {
-            color: var(--light-text);
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 900;
-            line-height: 0.95;
-        }
-        .audit-dir {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 64px;
-            padding: 0.42rem 0.7rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
-        }
-        .audit-dir.call {
-            color: #7adf85;
-            background: rgba(122,223,133,0.1);
-            border: 1px solid rgba(122,223,133,0.36);
-        }
-        .audit-dir.put {
-            color: #ff8a8a;
-            background: rgba(255,138,138,0.1);
-            border: 1px solid rgba(255,138,138,0.34);
-        }
-        .audit-setup {
-            color: rgba(255,255,255,0.82);
-            font-size: 1rem;
-            line-height: 1.65;
-            margin: 0 0 1.05rem;
-        }
-        .audit-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.7rem;
-        }
-        .audit-cell {
-            min-width: 0;
-            border: 1px solid rgba(201,176,55,0.12);
-            background: rgba(255,255,255,0.025);
-            border-radius: 10px;
-            padding: 0.78rem 0.82rem;
-        }
-        .audit-cell .k {
-            display: block;
-            color: rgba(255,255,255,0.44);
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.34rem;
-        }
-        .audit-cell .v {
-            display: block;
-            color: var(--light-text);
-            font-size: 0.9rem;
-            font-weight: 760;
-            white-space: nowrap;
-            overflow-x: clip;
-            text-overflow: ellipsis;
-        }
-        .audit-decision {
-            margin-top: 1.1rem;
-            border-top: 1px solid rgba(201,176,55,0.12);
-            padding-top: 1.05rem;
-        }
-        .audit-decision-label {
-            color: rgba(255,255,255,0.58);
-            font-size: 0.74rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            margin-bottom: 0.75rem;
-        }
-        .audit-actions {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.7rem;
-        }
-        .audit-choice,
-        .audit-next {
-            font-family: inherit;
-            border-radius: 999px;
-            cursor: pointer;
-            font-weight: 850;
-            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.22s ease;
-        }
-        .audit-choice {
-            border: 1px solid rgba(201,176,55,0.28);
-            color: rgba(255,255,255,0.86);
-            background: rgba(255,255,255,0.035);
-            padding: 0.82rem 0.8rem;
-        }
-        .audit-choice:hover,
-        .audit-choice.active {
-            transform: translateY(-2px);
-            border-color: rgba(201,176,55,0.72);
-            background: rgba(201,176,55,0.12);
-            color: var(--primary-gold);
-        }
-        .audit-note {
-            color: rgba(255,255,255,0.46);
-            font-size: 0.78rem;
-            line-height: 1.6;
-            margin: 0.95rem 0 0;
-        }
-        .audit-outcome {
-            display: none;
-            flex-direction: column;
-            padding: 1.4rem;
-        }
-        .audit-shell.is-revealed .audit-card { display: none; }
-        .audit-shell.is-revealed .audit-outcome {
-            display: flex;
-            animation: auditSwap 0.4s ease;
-        }
-        .audit-shell .audit-outcome .audit-case-top { display: flex; }
-        @keyframes auditSwap {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: none; }
-        }
-        .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
-        .audit-outcome.is-locked .audit-lock { display: flex; }
-        .audit-lock {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
-            color: rgba(255,255,255,0.72);
-            background: linear-gradient(180deg, rgba(5,8,16,0.3), rgba(5,8,16,0.82));
-        }
-        .audit-lock-inner {
-            max-width: 250px;
-            font-size: 0.92rem;
-            line-height: 1.65;
-        }
-        .audit-lock-inner i {
-            display: block;
-            color: var(--primary-gold);
-            font-size: 1.45rem;
-            margin-bottom: 0.7rem;
-        }
-        /* Outcome header ticker — must outrank the .proof-audit-section clamp on .audit-ticker */
-        .audit-shell .audit-outcome .audit-ticker { font-size: 1.35rem; }
-        .audit-shell .audit-outcome .audit-case-top { margin-bottom: 1.1rem; }
-        .audit-outcome-label {
-            color: rgba(255,255,255,0.54);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            margin-bottom: 0.9rem;
-        }
-        .audit-choice-copy {
-            color: rgba(255,255,255,0.78);
-            font-size: 0.92rem;
-            line-height: 1.65;
-            min-height: 3rem;
-            margin: 0 0 1rem;
-        }
-        .audit-result {
-            display: inline-grid;
-            grid-template-columns: auto auto;
-            align-items: baseline;
-            column-gap: 0.55rem;
-            gap: 0.55rem;
-            color: var(--light-text);
-            font-size: clamp(2.1rem, 5vw, 3.2rem);
-            font-weight: 900;
-            line-height: 1;
-            margin-bottom: 1rem;
-        }
-        .audit-result.win { color: #7adf85; }
-        .audit-result.loss { color: #ff8a8a; }
-        .audit-result span {
-            color: rgba(255,255,255,0.48);
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-        .audit-result .audit-result-return {
-            color: inherit;
-            font: inherit;
-            letter-spacing: normal;
-        }
-        .audit-result .audit-result-amount {
-            grid-column: 1 / -1;
-            color: rgba(255,255,255,0.68);
-            font-size: 0.76rem;
-            letter-spacing: 0.08em;
-        }
-        .audit-outcome-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.65rem;
-            margin-bottom: 1rem;
-        }
-        .audit-outcome-cell {
-            border: 1px solid rgba(201,176,55,0.12);
-            background: rgba(255,255,255,0.025);
-            border-radius: 10px;
-            padding: 0.78rem 0.82rem;
-        }
-        .audit-outcome-cell .k {
-            display: block;
-            color: rgba(255,255,255,0.44);
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.34rem;
-        }
-        .audit-outcome-cell .v {
-            color: var(--light-text);
-            font-size: 0.88rem;
-            font-weight: 740;
-        }
-        .audit-next-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-top: auto;
-            padding-top: 1rem;
-            border-top: 1px solid rgba(201,176,55,0.12);
-        }
-        .audit-record-link {
-            color: var(--primary-gold);
-            font-size: 0.82rem;
-            font-weight: 800;
+        .founder-contacts a {
+            display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px;
+            font-size: 0.84rem; font-weight: 600; color: var(--secondary-gold);
             text-decoration: none;
-            border-bottom: 1px dotted rgba(201,176,55,0.5);
         }
-        .audit-next {
-            border: 1px solid rgba(201,176,55,0.42);
-            background: linear-gradient(135deg, rgba(201,176,55,0.9), rgba(226,207,181,0.92));
-            color: var(--darker-bg);
-            padding: 0.78rem 1.15rem;
-            white-space: nowrap;
+        .founder-contacts svg { width: 18px; height: 18px; }
+        .founder-contacts a:is(:hover, :focus-visible) {
+            color: var(--light-text); text-decoration: underline; text-underline-offset: 4px;
         }
-        .audit-next:disabled {
-            cursor: not-allowed;
-            opacity: 0.48;
-            transform: none;
-            background: rgba(255,255,255,0.05);
-            color: rgba(255,255,255,0.58);
+        @media (max-width: 480px) {
+            .founder-contacts { justify-content: space-between; gap: 0 0.5rem; }
+            .founder-contacts a { flex-direction: column; justify-content: center; font-size: 0.75rem; }
         }
-
-        @keyframes auditSwap {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: none; }
+        .founder-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+        .founder-action {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 0.72rem 1.15rem; border-radius: 999px;
+            font-size: 0.78rem; font-weight: 850; letter-spacing: 0.04em;
+            text-decoration: none; transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         }
-
-        @media (min-width: 901px) {
-            /* Desktop uses the same one-panel state transition as mobile. The
-               outer shell owns the surface, while the two state panels provide
-               the question and the logged outcome in turn. */
-            .proof-audit-section .audit-shell {
-                display: block;
-                background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-                border: 1px solid rgba(201,176,55,0.18);
-                border-radius: 16px;
-                box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-                overflow-x: clip;
-            }
-            .proof-audit-section .audit-card,
-            .proof-audit-section .audit-outcome {
-                background: transparent;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            .proof-audit-section .audit-shell:not(.is-revealed) .audit-outcome,
-            .proof-audit-section .audit-shell.is-revealed .audit-card {
-                display: none;
-            }
-            .proof-audit-section .audit-shell .audit-card,
-            .proof-audit-section .audit-shell.is-revealed .audit-outcome {
-                animation: auditSwap 0.4s ease;
-            }
-            .proof-audit-section .audit-shell.is-revealed .audit-outcome .audit-case-top {
-                display: flex;
-            }
+        .founder-action.primary {
+            color: #080b0f; border: 1px solid var(--secondary-gold);
+            background: linear-gradient(135deg, #e2cfb5, #b3a17d);
         }
-
-        /* Footer */
-        footer {
-            background: var(--darker-bg);
-            /* global.css adds margin-top: 2rem, which exposed the black body
-               background as a band between the last section and the footer. */
-            margin-top: 0;
-            padding: 2rem;
-            text-align: center;
-            border-top: 0;
+        .founder-action.secondary {
+            color: rgba(255,255,255,0.84); border: 1px solid rgba(201,176,55,0.38);
+            background: rgba(201,176,55,0.04);
         }
+        .founder-action:hover { transform: translateY(-1px); }
+        @media (max-width: 720px) {
+            .founder-card { grid-template-columns: 1fr; }
+            .founder-photo { min-height: 0; height: clamp(260px, 78vw, 380px); border-radius: 19px 19px 0 0; }
+            .founder-actions .founder-action { flex: 1 1 100%; }
+        }
+        .note-ref {
+            display: inline-block; vertical-align: super; line-height: 1;
+            margin-left: 0.25em; font-size: 0.625rem; letter-spacing: 0;
+            color: var(--secondary-gold); text-decoration: none; position: relative;
+        }
+        .note-ref::after { content: ''; position: absolute; inset: -8px; }
+        .note-ref:hover, .note-ref:focus-visible { text-decoration: underline; }
+        .performance-notes {
+            max-width: 980px; margin: 0 auto; padding: 0 0 2rem 1.25rem;
+            text-align: left; color: #a4a8b1; font-size: 0.8rem; line-height: 1.55;
+        }
+        .performance-notes li { scroll-margin-top: 110px; padding-left: 0.25rem; }
+        .performance-notes li + li, .performance-notes p + p { margin-top: 0.75rem; }
+        .performance-notes li::marker, .performance-notes a { color: var(--secondary-gold); }
+        .performance-notes strong { color: #d6d8de; }
+        .performance-notes li:target { color: white; }
+        .performance-notes p { margin: 0; }
 
         /* ================================================================
            RESPONSIVE
@@ -1748,9 +1374,6 @@
                 max-width: 440px;
                 margin: 0 auto;
             }
-            .proof-audit-section .audit-head {
-                text-align: center;
-            }
         }
 
         @media (max-width: 768px) {
@@ -1758,196 +1381,34 @@
             .anatomy-delivery { display: none; }
 
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
-            /* The simulator above already ends in a full-width disclaimer, so the
-               audit section does not need its own deep top pad on a phone. */
-            .proof-audit-section { padding-top: 1.25rem; }
+            .founder-section { padding-top: 1.25rem; }
             .anatomy-title { font-size: 1.6rem; }
-            .audit-head { margin-bottom: 1.8rem; }
-            .audit-grid { grid-template-columns: 1fr 1fr; }
-            .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
-            .audit-actions { grid-template-columns: 1fr; }
-            .audit-next-row { flex-direction: column; align-items: stretch; }
-            .audit-record-link { text-align: center; }
+            .founder-head { margin-bottom: 1.8rem; }
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
         }
 
         /* Keep the 3-stat row on one line at every width; tighten padding and let
            the value's own clamp() do the shrinking instead of wrapping to a 2nd row. */
         @media (max-width: 640px) {
-            .nr-stat { padding: 0 0.5rem; }
+            .nr-stat { padding: 0 0.45rem; }
+            .nr-value { font-size: clamp(1.2rem, 6.6vw, 1.85rem); }
+            .nr-label { font-size: 0.625rem; letter-spacing: 0.035em; text-wrap: balance; }
         }
 
         @media (max-width: 480px) {
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
             .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
             .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
-            .audit-ticker { font-size: 2rem; }
-
-            /* ---- audit case card, compacted for a phone ----
-               Header: date first and full-width-left on one line, case counter
-               right on one line, both 22% smaller so the pair fits the row. */
-            .audit-card { padding: 1rem; }
-            .audit-case-top { gap: 0.6rem; margin-bottom: 0.7rem; }
-            .audit-case-count,
-            .audit-case-top .audit-time {
-                font-size: 0.56rem;
-                letter-spacing: 0.08em;
-                white-space: nowrap;
-            }
-            .audit-case-top .audit-time { order: 1; }
-            .audit-case-count { order: 2; }
-
-            /* Ticket head becomes a 2-row grid: ticker + direction across the top,
-               then "Signal Setup" left and the setup text right, under the badge.
-               display:contents lifts the head's children into the ticket grid so
-               the setup paragraph (a sibling, not a child) can share their row. */
-            .audit-ticket { padding: 0.9rem; display: grid; grid-template-columns: auto minmax(0, 1fr); }
-            .audit-ticket-head { display: contents; }
-            .audit-symbol {
-                grid-column: 1 / -1;
-                grid-row: 1;
-                width: 100%;
-                justify-content: space-between;
-                margin-bottom: 0.5rem;
-            }
-            .audit-ticket-head .audit-time {
-                grid-column: 1;
-                grid-row: 2;
-                align-self: baseline;
-                font-size: 0.56rem;
-                letter-spacing: 0.08em;
-                white-space: nowrap;
-            }
-            .audit-setup {
-                grid-column: 2;
-                grid-row: 2;
-                align-self: baseline;
-                text-align: right;
-                font-size: 0.78rem;
-                line-height: 1.35;
-                margin: 0 0 0 0.5rem;
-            }
-            .audit-grid { grid-column: 1 / -1; margin-top: 0.85rem; }
-
-            /* Each stat cell on one line: label left, value right, fonts 25% down. */
-            .audit-grid { gap: 0.45rem; }
-            .audit-cell {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.4rem;
-                padding: 0.5rem 0.55rem;
-            }
-            .audit-cell .k {
-                display: inline;
-                font-size: 0.48rem;
-                letter-spacing: 0.07em;
-                margin-bottom: 0;
-                white-space: nowrap;
-            }
-            .audit-cell .v { display: inline; font-size: 0.68rem; }
-
-            /* Three choices as circles in one row, matching the simulator dials. */
-            .audit-decision { margin-top: 0.9rem; padding-top: 0.9rem; }
-            .audit-decision-label { font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.8rem; }
-            .audit-actions {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 0.5rem;
-                justify-items: center;
-            }
-            .audit-choice {
-                width: 4.5rem;
-                height: 4.5rem;
-                padding: 0;
-                border-radius: 50%;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                font-size: 0.72rem;
-            }
-            .audit-note { font-size: 0.62rem; margin-top: 0.85rem; }
-
-            /* Logged outcome: the result rides in the header, right aligned — the
-               number beside "Logged Outcome", its label beside the copy line. */
-            .audit-reveal {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
-                align-items: start;
-                column-gap: 0.7rem;
-            }
-            .audit-outcome-label { grid-column: 1; grid-row: 1; margin-bottom: 0.45rem; }
-            .audit-choice-copy {
-                grid-column: 1;
-                grid-row: 2;
-                min-height: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-                margin: 0 0 0.9rem;
-            }
-            .audit-result {
-                grid-column: 2;
-                grid-row: 1 / span 2;
-                grid-template-columns: 1fr;
-                justify-items: end;
-                gap: 0.2rem;
-                text-align: right;
-                font-size: 1.6rem;
-                margin-bottom: 0.9rem;
-            }
-            .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
-            .audit-result .audit-result-return { font-size: 1.6rem; }
-            .audit-result .audit-result-amount { font-size: 0.52rem; }
-            /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
-               "Public track record" cannot share a half-width cell on one line. */
-            .audit-outcome-grid {
-                grid-column: 1 / -1;
-                grid-template-columns: 1fr;
-                gap: 0.4rem;
-                margin-bottom: 0.9rem;
-            }
-            .audit-outcome-cell {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.5rem;
-                padding: 0.5rem 0.6rem;
-            }
-            .audit-outcome-cell .k {
-                display: inline;
-                font-size: 0.48rem;
-                letter-spacing: 0.07em;
-                margin-bottom: 0;
-                white-space: nowrap;
-            }
-            .audit-outcome-cell .v { font-size: 0.68rem; white-space: nowrap; }
-            .audit-next-row { grid-column: 1 / -1; }
-            /* Mobile only: one window — question view before the choice, outcome after.
-               The hidden panel is display:none, so the shown one restarts auditSwap. */
-            .audit-shell:not(.is-revealed) .audit-outcome { display: none; }
-            .audit-shell.is-revealed .audit-card { display: none; }
-            .audit-shell .audit-card,
-            .audit-shell.is-revealed .audit-outcome {
-                animation: auditSwap 0.4s ease;
-            }
-            .audit-shell .audit-outcome .audit-lock { display: none; }
-            /* Case/ticker header takes the full first row; label/copy/result shift down */
-            .audit-shell .audit-outcome .audit-case-top { display: flex; grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.75rem; }
-            .audit-shell .audit-outcome .audit-outcome-label { grid-row: 2; }
-            .audit-shell .audit-outcome .audit-choice-copy { grid-row: 3; }
-            .audit-shell .audit-outcome .audit-result { grid-row: 2 / span 2; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .closed-tape-track,
             .numbers-eyebrow .numbers-dot,
             .idx-sim-eyebrow-dot,
-            .audit-eyebrow .audit-dot {
+            .founder-eyebrow .founder-dot {
                 animation: none !important;
             }
             .callout.is-current { animation: none !important; }
-            .audit-shell .audit-card,
-            .audit-shell.is-revealed .audit-outcome { animation: none !important; }
         }
 
         /* ================================================================
@@ -1981,7 +1442,7 @@
             margin: 0 auto 2rem;
         }
         /* Sizing for this pill lives in the shared .numbers-eyebrow /
-           .idx-sim-eyebrow / .audit-eyebrow rule above. */
+           .idx-sim-eyebrow / .founder-eyebrow rule above. */
         .idx-sim-section {
             --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
@@ -2026,10 +1487,10 @@
                together above. */
             .numbers-eyebrow,
             .idx-sim-eyebrow,
-            .audit-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
+            .founder-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
             .numbers-eyebrow .numbers-dot,
             .idx-sim-eyebrow-dot,
-            .audit-eyebrow .audit-dot { width: 6px; height: 6px; }
+            .founder-eyebrow .founder-dot { width: 6px; height: 6px; }
         }
         /* ===== receipt column ===== */
         .idx-sim-receipt-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -2207,8 +1668,6 @@
         .sim-select:hover { border-color: var(--primary-gold); }
         .chart-panel :focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
         /* Keep the modeled-results disclosure outside the printout. */
-        .idx-sim-disclaimer { max-width: 1040px; margin: 36px auto 0; text-align: center; color: #9ba1ac; font-size: 12px; line-height: 1.65; }
-        .idx-sim-disclaimer a { color: var(--secondary-gold); text-decoration: underline; white-space: nowrap; }
         @media (max-width: 1100px) {
             .idx-sim-results { gap: 30px; }
             .sim-metrics > div + div { padding-left: 14px; }
@@ -2220,7 +1679,6 @@
             .idx-sim-results { grid-template-columns: minmax(0,1fr); max-width: 730px; margin: auto; }
             .idx-sim-section { padding: 100px 5vw 38px; }
             .idx-sim-head { margin-bottom: 24px; }
-            .idx-sim-disclaimer { text-align: left; margin-top: 22px; }
             .sim-chart-floral { height: 50%; }
         }
         @media (max-width: 620px) {
@@ -2459,8 +1917,10 @@
                 padding-top: 96px;
                 padding-bottom: 30px;
             }
+            /* Cover the next panel’s 12px corners plus a pixel for subpixel rounding. */
+            .home-deck > .numbers-sim-band { box-shadow: 0 13px 0 var(--darker-bg); }
             .home-deck > .home-tape { top: 88px; overflow: clip; }
-            .home-deck > .idx-sim-section, .home-deck > .proof-audit-section {
+            .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
             .home-deck > .bcs-footer { position: relative; top: auto; }
@@ -2470,7 +1930,7 @@
             @media (max-width: 767px) {
                 .home-deck > .home-tape { top: 68px; }
                 .home-deck > .signal-journey { padding-bottom: 12px; }
-                .home-deck > :is(.signal-journey, .idx-sim-section, .proof-audit-section),
+                .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
         }
@@ -2621,7 +2081,7 @@
     <div class="home-tape">
     <section class="closed-tape-section ix-reveal">
         <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-label">Recent Closed · Modeled Contract Return</span>
         </div>
         <div class="closed-tape-wrap">
             <div class="closed-tape-track" id="closedTapeTrack">
@@ -2634,48 +2094,32 @@
 
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
-        <div class="bcs-florals" aria-hidden="true">
-            <!-- Magnolia (Other flower 2) — top-left under closed-tape ticker -->
-            <picture class="bcs-floral bcs-floral--mag">
-                <source srcset="assets/images/ornaments/magnolia.webp" type="image/webp">
-                <img src="assets/images/ornaments/magnolia.png" alt="" width="900" height="858" decoding="async" fetchpriority="low">
-            </picture>
-        </div>
+        <div class="bcs-florals" aria-hidden="true"></div>
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow ix-reveal" style="--ix-delay:0.05s">
+            <button type="button" class="numbers-eyebrow botanical-glass ix-reveal" style="--ix-delay:0.05s" disabled>
                 <span class="numbers-dot"></span>
                 The Numbers
-            </div>
+            </button>
 
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
-                <div class="nh-value" id="numHero">0</div>
-                <div class="nh-label"><strong>Signals Delivered</strong></div>
+                <div class="nh-value" id="numHero">&mdash;</div>
+                <div class="nh-label"><strong>Signals Delivered<a class="note-ref" href="#performance-note-1" aria-label="Signals Delivered footnote 1">1</a></strong></div>
             </div>
 
-            <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
-
-            <div class="numbers-row-wrap ix-reveal" style="--ix-delay:0.25s">
-                <!-- Wrapped flower 3 — horizontal, native size, behind the stats -->
-                <div class="numbers-stats-floral" aria-hidden="true">
-                    <img src="assets/images/ornaments/wrapped-flower-3-h.webp"
-                         alt="" width="1000" height="300" decoding="async" loading="lazy">
+            <div class="numbers-row botanical-glass ix-reveal" style="--ix-delay:0.2s">
+                <div class="nr-stat">
+                    <div class="nr-value gold" id="numPF">&mdash;</div>
+                    <div class="nr-label">Profit Factor<a class="note-ref" href="#performance-note-2" aria-label="Profit Factor footnote 2">2</a></div>
                 </div>
-                <div class="numbers-row">
-                    <div class="nr-stat">
-                        <div class="nr-value gold" id="numPF">0</div>
-                        <div class="nr-label">Profit Factor</div>
-                    </div>
-                    <div class="nr-stat">
-                        <div class="nr-value" id="numWlRatio">0</div>
-                        <div class="nr-label">Win / Loss Ratio</div>
-                    </div>
-                    <div class="nr-stat">
-                        <div class="nr-value" id="numEdge">0</div>
-                        <div class="nr-label">Edge</div>
-                    </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numWlRatio">&mdash;</div>
+                    <div class="nr-label">Win / Loss Ratio<a class="note-ref" href="#performance-note-3" aria-label="Win / Loss Ratio footnote 3">3</a></div>
                 </div>
-
+                <div class="nr-stat">
+                    <div class="nr-value" id="numEdge">&mdash;</div>
+                    <div class="nr-label">Edge<a class="note-ref" href="#performance-note-4" aria-label="Edge footnote 4">4</a></div>
+                </div>
             </div>
         </div>
     </section>
@@ -2701,7 +2145,7 @@
                 </div>
                 <div class="chart-panel">
                     <div class="sim-context">
-                        <div><strong>Modeled replay</strong><span id="simPeriod"></span><span id="simAxCount"></span></div>
+                        <div><strong>Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></strong><span id="simPeriod"></span><span id="simAxCount"></span></div>
                         <button type="button" class="replay-btn" id="simReplayBtn" disabled>
                             <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M3 3v5h5M3 8a7 7 0 1 1 .7 6"/>
@@ -2837,159 +2281,81 @@
 
             </div>
 
-            <p class="idx-sim-disclaimer">
-                Modeled outcome from a historical replay of priceable resolved signals at balanced risk. Rows the contract model cannot price are excluded. The exit models (actual, TP1, TP2, scaled) are hypothetical illustrations applied to recorded signal outcomes. They are not a real account, not a measured fill, and not a guarantee of future performance. Past performance is not indicative of future results. <a href="disclaimer">Risk Disclaimer</a>.
-            </p>
         </div>
     </section>
 
     <!-- ================================================================
-         PROOF + CASE STUDY -- track record next to the closed-signal audit
+         COMPANY AND FOUNDER
          ================================================================ -->
-    <section id="features" class="anatomy proof-audit-section">
+    <section id="features" class="anatomy founder-section">
         <div class="bcs-florals" aria-hidden="true">
-            <!-- Orchid (Flower Pack 1) — top-left -->
             <picture class="bcs-floral bcs-floral--tl bcs-floral--lg bcs-floral--soft">
                 <source srcset="assets/images/ornaments/orchid.webp" type="image/webp">
                 <img src="assets/images/ornaments/orchid.png" alt="" width="767" height="880" decoding="async" loading="lazy">
             </picture>
-            <!-- Anemone (Flower Pack 2) — bottom-right -->
             <picture class="bcs-floral bcs-floral--br bcs-floral--lg bcs-floral--soft">
                 <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
                 <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
             </picture>
-            <!-- Lily vine (Wrapped Flower 2) — left edge -->
             <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
                 <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
                 <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
             </picture>
         </div>
-        <div class="anatomy-inner proof-audit-inner">
-            <div class="audit-head ix-reveal">
-                <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
+        <div class="anatomy-inner founder-inner">
+            <div class="founder-head ix-reveal">
+                <span class="founder-eyebrow"><span class="founder-dot"></span>Meet the Founder</span>
             </div>
-
-            <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">
-                    <div class="audit-empty" id="auditEmpty">
-                        Closed signal cases are loading. <a href="track-record">View the public track record</a>.
-                    </div>
-
-                    <div class="audit-shell" id="auditExperience" hidden>
-                        <article class="audit-card">
-                            <div class="audit-case-top">
-                                <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
-                                <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
-                            </div>
-
-                            <div class="audit-ticket">
-                                <div class="audit-ticket-head">
-                                    <div class="audit-symbol">
-                                        <span class="audit-ticker" id="auditTicker">—</span>
-                                        <span class="audit-dir call" id="auditDir">CALL</span>
-                                    </div>
-                                    <span class="audit-time">Signal Setup</span>
-                                </div>
-
-                                <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
-
-                                <div class="audit-grid">
-                                    <div class="audit-cell">
-                                        <span class="k">Entry</span>
-                                        <span class="v" id="auditEntry">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Strike</span>
-                                        <span class="v" id="auditStrike">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Expiry</span>
-                                        <span class="v" id="auditExpiry">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Premium</span>
-                                        <span class="v" id="auditPremium">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">VWAP</span>
-                                        <span class="v" id="auditVwap">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">MFI</span>
-                                        <span class="v" id="auditMfi">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Volume</span>
-                                        <span class="v" id="auditVolume">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Record</span>
-                                        <span class="v">Closed</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="audit-decision">
-                                <div class="audit-decision-label">Your call before seeing the result</div>
-                                <div class="audit-actions" id="auditChoices">
-                                    <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
-                                    <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
-                                    <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
-                                </div>
-                                <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
-                            </div>
-                        </article>
-
-                        <aside class="audit-outcome is-locked" id="auditOutcome">
-                            <div class="audit-lock">
-                                <div class="audit-lock-inner">
-                                    <img class="bcs-icon" src="/assets/icons/lock.svg" width="24" height="24" alt="" aria-hidden="true">
-                                    Choose Take It, Wait, or Skip to reveal the logged outcome.
-                                </div>
-                            </div>
-
-                            <div class="audit-reveal">
-                                <div class="audit-case-top">
-                                    <span class="audit-case-count" id="auditOutcomeCase">Case 1 of 5</span>
-                                    <span class="audit-symbol">
-                                        <span class="audit-ticker" id="auditOutcomeTicker">—</span>
-                                        <span class="audit-dir call" id="auditOutcomeDir">CALL</span>
-                                    </span>
-                                </div>
-                                <div class="audit-outcome-label">Logged Outcome</div>
-                                <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                                <div class="audit-result" id="auditResult"><span class="audit-result-return">—</span><span>contract return</span><span class="audit-result-amount">— on 1 contract</span></div>
-
-                                <div class="audit-outcome-grid">
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Exit</span>
-                                        <span class="v" id="auditExit">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Closed</span>
-                                        <span class="v" id="auditClosed">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Reason</span>
-                                        <span class="v" id="auditReason">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Record</span>
-                                        <span class="v">Public track record</span>
-                                    </div>
-                                </div>
-
-                                <div class="audit-next-row">
-                                    <a class="audit-record-link" href="track-record">Open full track record</a>
-                                    <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
-                                </div>
-                            </div>
-                        </aside>
+            <div class="founder-card ix-reveal" style="--ix-delay:0.15s">
+                <div class="founder-photo">
+                    <img src="assets/images/Hamza%20H.png" alt="Hamza Hanifi, founder of Blue Chip Signals" width="1206" height="1806" loading="lazy">
+                </div>
+                <div class="founder-copy">
+                    <h2>Hamza Hanifi</h2>
+                    <p class="founder-role">Founder and Architect</p>
+                    <address class="founder-contacts" aria-label="Contact Hamza Hanifi">
+                        <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg>LinkedIn</a>
+                        <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg>Telegram</a>
+                        <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
+                    </address>
+                    <p class="founder-text">Between college and work, Hamza couldn’t watch the market all day. He taught himself to code and built the first version of Blue Chip Signals to track the moves he was missing.</p>
+                    <p class="founder-text">At the urging of friends and family, he redesigned the alerts for other traders. Each alert puts the contract, trade direction and entry details in one place.</p>
+                    <div class="founder-actions">
+                        <a class="founder-action secondary" href="about/due-diligence">Read Due Diligence</a>
+                        <a class="founder-action primary" href="book-demo">Book a Demo</a>
                     </div>
                 </div>
+            </div>
         </div>
     </section>
 
     <!-- Footer -->
+    <ol class="performance-notes" aria-label="Performance notes">
+        <li id="performance-note-1" tabindex="-1">
+            <strong>Signals Delivered.</strong> <span id="numHeroScope">Every recorded signal, open and closed.</span>
+        </li>
+        <li id="performance-note-2" tabindex="-1">
+            <strong>Profit Factor.</strong> Total gains divided by total losses in absolute terms, based on moves in the underlying stock.
+            <span id="numPFScope">Only closed signals with a computable stock move are included.</span>
+        </li>
+        <li id="performance-note-3" tabindex="-1">
+            <strong>Win / Loss Ratio.</strong> The average winning stock move divided by the magnitude of the average losing stock move, using the same signals as Profit Factor.
+        </li>
+        <li id="performance-note-4" tabindex="-1">
+            <strong>Edge.</strong> <span id="numEdgeScope">Average modeled contract return per priced closed signal.</span>
+        </li>
+        <li id="performance-note-5" tabindex="-1">
+            <p id="simExplain">
+                <strong>Modeled replay, not a real account.</strong>
+                Each accepted signal risks up to 10% of modeled equity, subject to 50% total and 40% directional exposure caps.
+                Total return compares modeled ending equity with the starting balance.
+                Max drawdown is the largest peak-to-trough fall in modeled equity.
+            </p>
+            <p>Modeled outcome from a historical replay of priceable resolved signals at balanced risk. Rows the contract model cannot price are excluded. The exit models (actual, TP1, TP2, scaled) are hypothetical illustrations applied to recorded signal outcomes. They are not a real account, not a measured fill, and not a guarantee of future performance. Past performance is not indicative of future results. <a href="disclaimer">Risk Disclaimer</a>.</p>
+            <p><strong>Why the counts differ.</strong> The simulator filters priced signals by ticker and timeframe, then skips trades that exceed the account’s limits.
+                The <a href="track-record">public track record</a> shows the latest 50 closed signals. Its filters apply only to those 50.</p>
+        </li>
+    </ol>
     <div id="footer-placeholder" data-footer-type="standard-social" data-base=""><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
     <script src="assets/js/footer-component.js"></script>
     </div><!-- /.home-deck -->
@@ -2997,14 +2363,15 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261212-opening"></script>
+    <script src="assets/js/pages/index.js?v=20261213-notes"></script>
+    <script src="assets/js/pages/index-botanical.js" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261212-chain" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261212-replay"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-notes"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">

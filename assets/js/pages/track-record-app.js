@@ -23,47 +23,16 @@
             return sign + p.toFixed(1) + '%';
         }
         function animateStatText(id, target, formatter) {
-            const el = document.getElementById(id);
             const value = Number(target);
-            if (!el || !Number.isFinite(value)) return;
-
+            if (!Number.isFinite(value)) return;
             const format = typeof formatter === 'function'
                 ? formatter
                 : v => Math.round(v).toLocaleString();
-            const finalText = format(value);
-
-            if (el._trStatFrame) cancelAnimationFrame(el._trStatFrame);
-            if (reduceMotion || value === 0) {
-                el.textContent = finalText;
-                return;
-            }
-
-            const duration = 4000;
-            const startTime = performance.now();
-
-            function ease(t) {
-                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-            }
-
-            function step(now) {
-                const progress = Math.min((now - startTime) / duration, 1);
-                const current = value * ease(progress);
-                el.textContent = progress < 1 ? format(current) : finalText;
-                if (progress < 1) {
-                    el._trStatFrame = requestAnimationFrame(step);
-                } else {
-                    el._trStatFrame = null;
-                }
-            }
-
-            el.textContent = format(0);
-            el._trStatFrame = requestAnimationFrame(step);
+            setStatText(id, format(value));
         }
         function setStatText(id, text) {
             const el = document.getElementById(id);
             if (!el) return;
-            if (el._trStatFrame) cancelAnimationFrame(el._trStatFrame);
-            el._trStatFrame = null;
             el.textContent = text;
         }
         function relTime(iso) {
@@ -281,7 +250,7 @@
            Computed from the already-loaded closed-signal rows (no extra query).
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
-        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
+        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
         function tickerProfitFactor(rows) {
             const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
             const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);
@@ -313,6 +282,22 @@
                     + '</div>';
             }).join('');
             host.innerHTML = cards;
+        }
+
+        /* The ticker filter must cover every ticker in the latest-50 table.
+           Rebuild it from those rows so a new live name cannot be missing. */
+        function populateTickerFilter() {
+            const select = document.getElementById('trTickerSelect');
+            if (!select) return;
+            const present = [...new Set(_allRows.slice(0, PAGE_SIZE)
+                .map(row => String(row.stock || '').trim().toUpperCase()).filter(Boolean))];
+            const ordered = [...TR_BT_ORDER.filter(ticker => present.includes(ticker)),
+                ...present.filter(ticker => !TR_BT_ORDER.includes(ticker)).sort()];
+            const current = _filterTicker;
+            select.replaceChildren(new Option('All', 'ALL'),
+                ...ordered.map(ticker => new Option(ticker, ticker)));
+            _filterTicker = ordered.includes(current) ? current : 'ALL';
+            select.value = _filterTicker;
         }
 
         /* ---- filtering + table ---- */
@@ -683,6 +668,7 @@
             }
 
             _allRows = rows;
+            populateTickerFilter();
             buildReplayMap();
             renderTable();
             renderPerTicker();
