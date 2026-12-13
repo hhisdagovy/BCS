@@ -37,6 +37,7 @@
     const source = document.querySelector('.opening-source svg');
     const opening = source?.closest('.opening');
     const badge = section.querySelector('#signal-journey-title');
+    const compact = matchMedia('(max-width: 767px)');
     const stacked = matchMedia('(min-height: 560px) and (prefers-reduced-motion: no-preference)');
     const canFly = !!(opening && badge);
     let delivered = false;
@@ -77,8 +78,10 @@
             delivered = atPhone = false;
             return;
         }
+        const mobile = compact.matches;
         const from = anchor(opening).getBoundingClientRect().top;
-        const to = anchor(section).getBoundingClientRect().top;
+        const pin = mobile ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
+        const to = anchor(section).getBoundingClientRect().top - pin;
         const p = clamp(-from / Math.max(1, to - from));
         const home = p <= .005;
         const landed = p >= .98;
@@ -90,7 +93,6 @@
             sendVisibility(rewind);
         }
         // Keep the phone's playback threshold independent of the desktop flight.
-        const mobile = document.documentElement.clientWidth <= 767;
         head.classList.toggle('plane-landed', landed && !mobile);
         if (mobile) {
             flight.hidden = true;
@@ -245,14 +247,23 @@
     resetGuide();
     function layout() {
         if (reduced.matches) return;
-        // Reserve the controls and a small lower inset. Short phones can still scroll.
-        const floor = Math.max(360, Math.min(500, innerHeight - 112));
-        const available = compact.matches
-            ? Math.max(floor, innerHeight - (shell.getBoundingClientRect().top - section.getBoundingClientRect().top) - 50)
-            : Math.max(490, innerHeight - 146);
+        let available = Math.max(490, innerHeight - 146);
+        if (compact.matches) {
+            const bounds = section.getBoundingClientRect();
+            const phone = shell.getBoundingClientRect();
+            const before = phone.top - bounds.top;
+            const after = bounds.bottom - phone.bottom - parseFloat(getComputedStyle(section).paddingBottom);
+            const floor = Math.max(360, Math.min(500, innerHeight - 112));
+            available = Math.max(floor, innerHeight - before - after - 50);
+            // Reserve the tabs below the phone without sizing to the pill's visual tuck.
+            const dock = badge?.parentElement;
+            const shift = dock ? parseFloat(getComputedStyle(dock).getPropertyValue('--journey-pill-shift')) || 0 : 0;
+            const controlsHeight = phone.top - (badge || tabs[0]).getBoundingClientRect().top + shift + after;
+            section.style.setProperty('--journey-controls-height', `${Math.ceil(controlsHeight)}px`);
+        }
         const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
         frame.style.height = `${height}px`;
-        post({ type: 'bcs-journey-layout', height });
+        post({ type: 'bcs-journey-layout', height: frame.clientHeight });
     }
     function load() {
         if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
@@ -270,7 +281,6 @@
         frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261212-chain`;
         frame.src = frame.dataset.src;
     }
-    const compact = matchMedia('(max-width: 767px)');
     const shortLabels = {
         'initial-stop': 'Initial stop', 'trailing-stop': 'Trailing stop',
         overnight: 'TSLA overnight', thursday: 'AAPL Thursday', 'spy-eod': 'SPY close'
@@ -358,6 +368,7 @@
     const resize = new ResizeObserver(layout);
     resize.observe(shell);
     resize.observe(head);
+    resize.observe(tablist);
     reduced.addEventListener('change', layout);
     window.addEventListener('resize', layout);
     window.visualViewport?.addEventListener('resize', layout);
