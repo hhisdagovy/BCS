@@ -3594,3 +3594,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: mobile-lockup-must-name-the-brand, journey-rewind-layer-visibility.
 - What I did: Tested both modes at six widths and added 1280px coverage. All 682 journey checks passed on the project server.
 - Gap: The restricted preview proxy blocks the standalone animation directory URL used by the suite. Use the project server for that test.
+
+### 2026-12-13 · Simulator heading size
+- Task: Match the other section pills while preserving the icon.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: one-mobile-heading-token, branch-isolation-posture.
+- What I did: Shared heading metrics and checked the preview across nine widths.
+- Gap: The first comparison missed the narrow tracking rule. Retested using the served branch.
