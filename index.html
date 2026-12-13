@@ -66,8 +66,7 @@
             pointer-events: none;
             overflow: clip;
         }
-        .clarity-hero-floral img,
-        .clarity-hero-floral::after {
+        .clarity-hero-floral img {
             position: absolute;
             left: 50%;
             width: min(1400px, 160%);
@@ -75,25 +74,6 @@
             max-width: none;
             transform: translate(-50%, -48%) scaleY(-1);
             opacity: .19;
-        }
-        @media (prefers-reduced-motion: no-preference) {
-            .clarity-hero-floral::after,
-            .bcs-footer .ff-floral::after {
-                content: "";
-                position: absolute;
-                top: 0;
-                aspect-ratio: 1400 / 427;
-                pointer-events: none;
-                mask: url("assets/images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
-                background: url("assets/images/ornaments/vine-trace.svg?v=bloom") center / 100% 100% no-repeat;
-                opacity: .76;
-            }
-            .bcs-footer .ff-floral::after {
-                left: 0;
-                width: 100%;
-                opacity: .52;
-                background-image: url("assets/images/ornaments/vine-trace.svg?v=bloom#footer");
-            }
         }
         .opening-inner {
             position: relative;
