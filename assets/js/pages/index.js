@@ -21,6 +21,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     if (!deck) return;
     const enabled = matchMedia('(min-height:560px) and (prefers-reduced-motion:no-preference)');
     const compact = matchMedia('(max-width:767px)');
+    const openingActions = deck.querySelector('.opening-actions');
+    function clipOpeningActions() {
+        if (!openingActions) return;
+        const nav = compact.matches ? document.querySelector('.nav-premium') : null;
+        const actions = openingActions.getBoundingClientRect();
+        const overlap = nav ? Math.max(0, nav.getBoundingClientRect().bottom - actions.top) : 0;
+        const clip = overlap ? `inset(${Math.min(actions.height, overlap)}px 0 0)` : '';
+        if (openingActions.style.clipPath !== clip) openingActions.style.clipPath = clip;
+    }
     const layers = [...deck.children].filter(el => el.matches(
         '.opening, .signal-journey, .home-tape, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
     ));
@@ -40,6 +49,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     }
     const observer = new ResizeObserver(entries => {
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
+        clipOpeningActions();
     });
     layers.forEach(layer => observer.observe(layer));
 
@@ -67,8 +77,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         }
     }
     enabled.addEventListener('change', updateCoverage);
-    window.addEventListener('resize', updateCoverage);
+    window.addEventListener('resize', () => { updateCoverage(); clipOpeningActions(); });
     updateCoverage();
+    clipOpeningActions();
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
     function settle() {
@@ -91,6 +102,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         timer = setTimeout(settle, 145);
     }
     window.addEventListener('scroll', () => {
+        clipOpeningActions();
         if (!enabled.matches) return updateGarden();
         updateCoverage();
         if (start === null) start = last;
