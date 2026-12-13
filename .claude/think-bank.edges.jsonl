@@ -1311,3 +1311,6 @@
 {"from":"journey-rewind-layer-visibility","to":"sim-header-lags-behind-replay-animation","rel":"relates-to"}
 {"from":"journey-preserve-source-alerts","to":"alert-plan-and-update-are-separate","rel":"complements"}
 {"from":"journey-preserve-source-alerts","to":"journey-rewind-layer-visibility","rel":"relates-to"}
+{"from":"sg-homepage-credibility-counts-20261212","to":"performance-numbers-must-be-fenced","rel":"complements"}
+{"from":"sg-homepage-credibility-counts-20261212","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
+{"from":"sg-homepage-credibility-counts-20261212","to":"dont-hardcode-derived-data","rel":"relates-to"}
