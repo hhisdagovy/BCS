@@ -1553,7 +1553,7 @@
             .idx-sim-results { grid-template-columns: minmax(0,1fr); max-width: 730px; margin: auto; }
             .idx-sim-section { padding: 100px 5vw 38px; }
             .idx-sim-head { margin-bottom: 8px; }
-            .sim-chart-floral { height: 50%; }
+            .idx-sim-receipt-col { display: none; }
         }
         @media (max-width: 620px) {
             .idx-sim-section { padding: 80px 16px 36px; }
@@ -1565,12 +1565,9 @@
             .sim-select { padding: 0 18px 0 8px; font-size: 12px; height: 44px; }
             .sim-select-wrap::after { right: 9px; width: 5px; height: 5px; }
             .sim-slider-wrap label { letter-spacing: .09em; margin-bottom: 5px; }
-            .receipt .r-rule, .receipt .r-rule.double { margin: 12px 0; }
         }
         @media (max-width: 359px) {
             .sim-select { font-size: 11px; padding-left: 6px; }
-            .receipt .r-line { font-size: 11px; }
-            .receipt .r-total .v { font-size: 14px; }
         }
         @media (prefers-reduced-motion:reduce) {
         }
@@ -2268,7 +2265,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve2"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve3"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">

@@ -3580,3 +3580,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Unified closed history, portfolio options and gain rounding. Verified 1,820 rendered scenarios, 60 shared ledger results and six widths.
 - Gap: Two test harness retries for SVG measurement and a retired section selector. Use SVG textContent and explicit bounding box fields on the first pass.
 - CI follow-up: Regenerated track-record/index.html from the source. Run the 15 mirror checks before the first push whenever a public HTML page changes.
+
+### 2026-12-13 · Desktop-only simulator receipt
+- Task: Hide the receipt in the single-column simulator. Keep desktop free of duplicate stats.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: sim-receipt-results-coverage, sim-chart-plot-insets.
+- What I did: Separated chart animation completion from hidden receipt geometry. Verified eight widths, 47 checks and live replay across the breakpoint.
+- Gap: Touch testing used Chrome emulation. Physical Safari remains unverified.

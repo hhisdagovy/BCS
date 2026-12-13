@@ -283,9 +283,9 @@
             hideInspection();
             const started = performance.now();
             const duration = Math.min(1600, 650 + points.length * 3);
-            const totalRow = simReceipt.querySelector('.r-total');
-            const cut = totalRow.offsetTop / simReceipt.offsetHeight;
-            const header = (simReceipt.querySelector('.r-meta').offsetTop - 8) / simReceipt.offsetHeight;
+            const receiptHeight = simReceipt.offsetHeight;
+            const cut = receiptHeight ? simReceipt.querySelector('.r-total').offsetTop / receiptHeight : 0;
+            const header = receiptHeight ? (simReceipt.querySelector('.r-meta').offsetTop - 8) / receiptHeight : 0;
             notes.style.opacity = 0;
             replayButton.setAttribute('aria-busy', 'true');
             function step(now) {
@@ -294,10 +294,14 @@
                 const p = points[i];
                 clip.setAttribute('width', p.x);
                 setPoint(dot, p);
-                const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
-                stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
+                let printing = false;
+                if (receiptHeight) {
+                    const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
+                    stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
+                    printing = printed < 1;
+                }
                 if (t >= 1) notes.style.opacity = 1;
-                if (printed < 1) frame = requestAnimationFrame(step);
+                if (t < 1 || printing) frame = requestAnimationFrame(step);
                 else finalState();
             }
             step(started);
