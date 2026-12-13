@@ -12,7 +12,7 @@
     // Reuse the same etched contours throughout. Each motif is rooted at (0, 0).
     const definitions = `<defs>
         <path id="nb-blade" d="M0 0 C-14 -35 -35 -58 8 -102 C5 -75 44 -41 0 0Z"/>
-        <clipPath id="nb-outline"><use href="#nb-blade"/></clipPath>
+        <clipPath id="nb-outline" visibility="visible"><use href="#nb-blade"/></clipPath>
         <g id="nb-leaf" stroke-width="1.15">
             <use href="#nb-blade"/>
             <g clip-path="url(#nb-outline)">
@@ -150,6 +150,62 @@
         void art.offsetWidth; // Commit the reset before starting a new sequence.
         art.classList.add('growing');
     });
+
+    // Mirror two sprays around the landing badge. The plane owns the open state.
+    const dock = document.querySelector('.journey-dock');
+    if (dock) {
+        const fan = (count, step, scale, lag, shape = 'petal') => repeat(count, i => {
+            const offset = i - (count - 1) / 2;
+            const height = scale * (1 - Math.abs(offset) * .06);
+            return `<g transform="rotate(${offset * step}) scale(${scale} ${height})">
+                ${grow(use(shape, ''), lag + Math.abs(offset) * 42, 'petal')}
+            </g>`;
+        });
+        const spray = `
+            ${stem('M0 0 C84 -4 130 -64 219 -26', 60, 520, 1.4)}
+            ${stem('M0 0 Q105 70 188 17', 80, 460, 1.25)}
+            ${foliage([
+                [53,-13,27,.66,120],[83,-24,49,.64,170],[119,-34,68,.54,240,'sprig'],
+                [151,-39,62,.57,300],[180,-37,81,.53,360],[200,-32,119,.39,420],
+                [54,25,116,.51,180],[101,37,88,.57,250],[147,33,97,.61,330],
+                [183,20,65,.53,400]
+            ])}`;
+        dock.insertAdjacentHTML('afterbegin', `
+            <svg class="journey-crest" viewBox="-240 -100 480 200" aria-hidden="true"
+                 fill="${ink}" stroke="currentColor" stroke-linejoin="round">
+                ${spray}<g transform="scale(-1 1)">${spray}</g>
+                ${fan(9, 21, .92, 0, 'lance')}${fan(5, 32, .72, 110)}
+                <g transform="rotate(180)">${fan(5, 32, .49, 120)}</g>
+            </svg>`);
+    }
+
+    // Frame the portrait with two flowering branches and two lighter sprays.
+    const garden = document.querySelector('.founder-garden');
+    if (garden) {
+        function branch(side, delay, full, pointed) {
+            const leaves = [
+                [-28,168,231,.95,130],[-42,122,298,.94,225,'sprig'],
+                [-45,77,231,.89,310],[-34,28,316,.93,420],
+                [3,-15,338,.85,520],[48,-30,24,.93,630],
+                [106,-36,58,.78,760,'sprig'],[148,-35,71,.78,860],
+                [176,-34,107,.57,940]
+            ];
+            if (full) leaves.push([-133,43,301,.85,670],[-149,6,350,.93,810,'sprig']);
+            return `<svg class="${side}" viewBox="-240 -140 480 400" fill="${ink}" stroke="currentColor" stroke-linejoin="round" focusable="false">
+                ${stem('M16 232 C-64 154 -62 24 1 -14 Q47 -42 177 -34', delay, 1130, 2.4)}
+                ${stem('M-42 122 Q-58 63 -106 55 C-178 43 -124 -50 -192 -57', delay+260, 920, 1.65)}
+                ${stem('M-28 168 C-143 234 -195 123 -132 115 Q-99 115 -113 142 Q-124 154 -132 139', delay+180, 990, 1.45)}
+                ${foliage(leaves.map(([x,y,a,k,t,part]) => [x,y,a,k,t+delay,part]))}
+                ${bloom(-106,55,full ? 1.02 : .54, -20, delay+550, pointed)}
+                ${bloom(71,-33,full ? .67 : .43, 12, delay+660, !pointed)}
+                ${bloom(-192,-57,.32, 10, delay+970)}
+            </svg>`;
+        }
+        garden.innerHTML = branch('flower-left flower-top', 120, true, false)
+            + branch('flower-right flower-bottom', 240, true, true)
+            + branch('flower-right flower-top', 380, false, true)
+            + branch('flower-left flower-bottom', 480, false, false);
+    }
 
     // Sticky panels stay in the viewport when covered. Restart only after leaving.
     let inView = false;
