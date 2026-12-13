@@ -592,12 +592,12 @@
                 transform: translateX(-50%) rotate(180deg);
                 transform-origin: center center;
             }
-            .proof-audit-section .bcs-floral--lg {
+            .founder-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
                 opacity: 0.28;
             }
-            .proof-audit-section .bcs-floral--md,
-            .proof-audit-section .bcs-floral--vine {
+            .founder-section .bcs-floral--md,
+            .founder-section .bcs-floral--vine {
                 display: none;
             }
         }
@@ -815,24 +815,24 @@
             max-width: 1180px;
             margin: 0 auto;
         }
-        .proof-audit-section .bcs-florals {
+        .founder-section .bcs-florals {
             z-index: 1;
         }
-        .proof-audit-section .bcs-floral--tl {
+        .founder-section .bcs-floral--tl {
             top: 0.5rem;
             left: -1.5rem;
         }
-        .proof-audit-section .bcs-floral--br {
+        .founder-section .bcs-floral--br {
             bottom: -1rem;
             right: -1.75rem;
             transform: rotate(-90deg);
             transform-origin: center center;
         }
-        .proof-audit-section .bcs-floral--tr {
+        .founder-section .bcs-floral--tr {
             top: 8%;
             right: -1.5rem;
         }
-        .proof-audit-section .bcs-floral--bl {
+        .founder-section .bcs-floral--bl {
             bottom: 6%;
             left: -1.75rem;
         }
@@ -1298,41 +1298,12 @@
         }
 
         /* ================================================================
-           CLOSED SIGNAL AUDIT
+           FOUNDER
         ================================================================ */
-        .audit-section {
-            padding: 5.5rem 2rem;
-            background: var(--darker-bg);
-            position: relative;
-            overflow-x: clip;
-        }
-        .audit-section::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
-            background-size: 38px 38px;
-            pointer-events: none;
-            opacity: 0.45;
-            z-index: 0;
-        }
-        .audit-inner {
-            position: relative;
-            z-index: 1;
-            max-width: 1180px;
-            margin: 0 auto;
-        }
-        .audit-head {
-            text-align: center;
-            margin: 0 0 2.2rem;
-        }
-        /* Section eyebrow pill. ONE definition for all three section headers
-           (The Numbers, Equity Curve Simulator, Closed Signal Audit) so they
-           cannot drift to three different sizes again. Only the trailing
-           margin is per-section. */
+        .founder-head { text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
         .idx-sim-eyebrow,
-        .audit-eyebrow {
+        .founder-eyebrow {
             display: inline-flex;
             align-items: center;
             gap: 0.7rem;
@@ -1347,388 +1318,87 @@
             background: rgba(201,176,55,0.04);
         }
         .numbers-eyebrow { margin-bottom: 1.6rem; }
-        .audit-eyebrow { margin-bottom: 1.4rem; }
+        .founder-eyebrow { margin-bottom: 1.4rem; }
         .idx-sim-eyebrow { margin-bottom: 0; }
-
         .numbers-eyebrow .numbers-dot,
         .idx-sim-eyebrow-dot,
-        .audit-eyebrow .audit-dot {
+        .founder-eyebrow .founder-dot {
             width: 8px; height: 8px;
             border-radius: 50%;
             background: var(--primary-gold);
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .audit-empty {
-            max-width: 720px;
+        .founder-card {
+            display: grid;
+            grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+            max-width: 980px;
             margin: 0 auto;
-            text-align: center;
-            color: rgba(255,255,255,0.72);
-            border: 1px solid rgba(201,176,55,0.2);
+            overflow-x: clip;
+            border: 1px solid rgba(201,176,55,0.22);
+            border-radius: 20px;
             background: rgba(10,14,22,0.82);
-            border-radius: 16px;
-            padding: 2rem;
+            text-align: left;
         }
-        .audit-empty a {
-            color: var(--primary-gold);
-            border-bottom: 1px dotted rgba(201,176,55,0.55);
+        .founder-photo { min-height: 420px; background: #080c12; }
+        .founder-photo img {
+            width: 100%; height: 100%; display: block;
+            object-fit: cover; object-position: center 18%;
         }
-        .audit-shell {
-            position: relative;
-            display: block;
-            overflow-x: clip;
-            border-radius: 16px;
-            background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+        .founder-copy {
+            display: flex; flex-direction: column; justify-content: center;
+            padding: clamp(1.6rem, 4vw, 3rem);
         }
-        /* One outer panel owns the audit surface. Its content swaps from setup
-           to outcome after a decision, matching the mobile composition. */
-        .audit-card,
-        .audit-outcome {
-            position: relative;
-            border: 0;
-            background: transparent;
-            border-radius: 0;
-            box-shadow: none;
-            overflow-x: clip;
+        .founder-copy h2 {
+            margin: 0 0 0.65rem; color: var(--light-text);
+            font-size: clamp(2rem, 4.5vw, 3.4rem);
+            line-height: 1.02; letter-spacing: -0.035em;
         }
-        .audit-card { padding: 1.4rem; }
-        .audit-case-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1rem;
+        .founder-name { margin: 0; color: var(--light-text); font-size: 1.15rem; font-weight: 800; }
+        .founder-role {
+            margin: 0.3rem 0 1.25rem; color: var(--primary-gold);
+            font-size: 0.66rem; font-weight: 850;
+            letter-spacing: 0.14em; text-transform: uppercase;
         }
-        .audit-case-count,
-        .audit-time {
-            color: rgba(255,255,255,0.54);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
+        .founder-copy p.founder-text {
+            margin: 0 0 0.9rem; color: rgba(255,255,255,0.72);
+            font-size: 0.98rem; line-height: 1.72;
         }
-        .audit-ticket {
-            border: 1px solid rgba(201,176,55,0.14);
-            background: rgba(201,176,55,0.05);
-            border-radius: 12px;
-            padding: 1.15rem;
-            margin-bottom: 1rem;
+        .founder-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+        .founder-action {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 0.72rem 1.15rem; border-radius: 999px;
+            font-size: 0.78rem; font-weight: 850; letter-spacing: 0.04em;
+            text-decoration: none; transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         }
-        .audit-ticket-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1rem;
+        .founder-action.primary {
+            color: #080b0f; border: 1px solid var(--secondary-gold);
+            background: linear-gradient(135deg, #e2cfb5, #b3a17d);
         }
-        .audit-symbol {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            min-width: 0;
+        .founder-action.secondary {
+            color: rgba(255,255,255,0.84); border: 1px solid rgba(201,176,55,0.38);
+            background: rgba(201,176,55,0.04);
         }
-        .audit-ticker {
-            color: var(--light-text);
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 900;
-            line-height: 0.95;
+        .founder-action:hover { transform: translateY(-1px); }
+        @media (max-width: 720px) {
+            .founder-card { grid-template-columns: 1fr; }
+            .founder-photo { min-height: 0; height: 340px; }
+            .founder-actions .founder-action { flex: 1 1 100%; }
         }
-        .audit-dir {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 64px;
-            padding: 0.42rem 0.7rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 900;
-            letter-spacing: 0.08em;
+        .numbers-scope-note {
+            max-width: 760px; margin: 0 auto; color: rgba(255,255,255,0.58);
+            font-size: 0.84rem; line-height: 1.7; text-align: center;
         }
-        .audit-dir.call {
-            color: #7adf85;
-            background: rgba(122,223,133,0.1);
-            border: 1px solid rgba(122,223,133,0.36);
+        .numbers-scope-note strong { color: rgba(255,255,255,0.86); }
+        .nh-scope {
+            margin-top: 0.65rem; color: rgba(255,255,255,0.52);
+            font-size: 0.78rem; letter-spacing: 0.04em; text-transform: none;
         }
-        .audit-dir.put {
-            color: #ff8a8a;
-            background: rgba(255,138,138,0.1);
-            border: 1px solid rgba(255,138,138,0.34);
+        .sim-explain {
+            margin: 0.9rem 0 0; color: rgba(255,255,255,0.66);
+            font-size: 0.84rem; line-height: 1.65; text-align: left;
         }
-        .audit-setup {
-            color: rgba(255,255,255,0.82);
-            font-size: 1rem;
-            line-height: 1.65;
-            margin: 0 0 1.05rem;
-        }
-        .audit-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.7rem;
-        }
-        .audit-cell {
-            min-width: 0;
-            border: 1px solid rgba(201,176,55,0.12);
-            background: rgba(255,255,255,0.025);
-            border-radius: 10px;
-            padding: 0.78rem 0.82rem;
-        }
-        .audit-cell .k {
-            display: block;
-            color: rgba(255,255,255,0.44);
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.34rem;
-        }
-        .audit-cell .v {
-            display: block;
-            color: var(--light-text);
-            font-size: 0.9rem;
-            font-weight: 760;
-            white-space: nowrap;
-            overflow-x: clip;
-            text-overflow: ellipsis;
-        }
-        .audit-decision {
-            margin-top: 1.1rem;
-            border-top: 1px solid rgba(201,176,55,0.12);
-            padding-top: 1.05rem;
-        }
-        .audit-decision-label {
-            color: rgba(255,255,255,0.58);
-            font-size: 0.74rem;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            margin-bottom: 0.75rem;
-        }
-        .audit-actions {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.7rem;
-        }
-        .audit-choice,
-        .audit-next {
-            font-family: inherit;
-            border-radius: 999px;
-            cursor: pointer;
-            font-weight: 850;
-            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.22s ease;
-        }
-        .audit-choice {
-            border: 1px solid rgba(201,176,55,0.28);
-            color: rgba(255,255,255,0.86);
-            background: rgba(255,255,255,0.035);
-            padding: 0.82rem 0.8rem;
-        }
-        .audit-choice:hover,
-        .audit-choice.active {
-            transform: translateY(-2px);
-            border-color: rgba(201,176,55,0.72);
-            background: rgba(201,176,55,0.12);
-            color: var(--primary-gold);
-        }
-        .audit-note {
-            color: rgba(255,255,255,0.46);
-            font-size: 0.78rem;
-            line-height: 1.6;
-            margin: 0.95rem 0 0;
-        }
-        .audit-outcome {
-            display: none;
-            flex-direction: column;
-            padding: 1.4rem;
-        }
-        .audit-shell.is-revealed .audit-card { display: none; }
-        .audit-shell.is-revealed .audit-outcome {
-            display: flex;
-            animation: auditSwap 0.4s ease;
-        }
-        .audit-shell .audit-outcome .audit-case-top { display: flex; }
-        @keyframes auditSwap {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: none; }
-        }
-        .audit-outcome.is-locked .audit-reveal { opacity: 0.28; filter: blur(2px); }
-        .audit-outcome.is-locked .audit-lock { display: flex; }
-        .audit-lock {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
-            color: rgba(255,255,255,0.72);
-            background: linear-gradient(180deg, rgba(5,8,16,0.3), rgba(5,8,16,0.82));
-        }
-        .audit-lock-inner {
-            max-width: 250px;
-            font-size: 0.92rem;
-            line-height: 1.65;
-        }
-        .audit-lock-inner i {
-            display: block;
-            color: var(--primary-gold);
-            font-size: 1.45rem;
-            margin-bottom: 0.7rem;
-        }
-        /* Outcome header ticker — must outrank the .proof-audit-section clamp on .audit-ticker */
-        .audit-shell .audit-outcome .audit-ticker { font-size: 1.35rem; }
-        .audit-shell .audit-outcome .audit-case-top { margin-bottom: 1.1rem; }
-        .audit-outcome-label {
-            color: rgba(255,255,255,0.54);
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            margin-bottom: 0.9rem;
-        }
-        .audit-choice-copy {
-            color: rgba(255,255,255,0.78);
-            font-size: 0.92rem;
-            line-height: 1.65;
-            min-height: 3rem;
-            margin: 0 0 1rem;
-        }
-        .audit-result {
-            display: inline-grid;
-            grid-template-columns: auto auto;
-            align-items: baseline;
-            column-gap: 0.55rem;
-            gap: 0.55rem;
-            color: var(--light-text);
-            font-size: clamp(2.1rem, 5vw, 3.2rem);
-            font-weight: 900;
-            line-height: 1;
-            margin-bottom: 1rem;
-        }
-        .audit-result.win { color: #7adf85; }
-        .audit-result.loss { color: #ff8a8a; }
-        .audit-result span {
-            color: rgba(255,255,255,0.48);
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-        .audit-result .audit-result-return {
-            color: inherit;
-            font: inherit;
-            letter-spacing: normal;
-        }
-        .audit-result .audit-result-amount {
-            grid-column: 1 / -1;
-            color: rgba(255,255,255,0.68);
-            font-size: 0.76rem;
-            letter-spacing: 0.08em;
-        }
-        .audit-outcome-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.65rem;
-            margin-bottom: 1rem;
-        }
-        .audit-outcome-cell {
-            border: 1px solid rgba(201,176,55,0.12);
-            background: rgba(255,255,255,0.025);
-            border-radius: 10px;
-            padding: 0.78rem 0.82rem;
-        }
-        .audit-outcome-cell .k {
-            display: block;
-            color: rgba(255,255,255,0.44);
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.34rem;
-        }
-        .audit-outcome-cell .v {
-            color: var(--light-text);
-            font-size: 0.88rem;
-            font-weight: 740;
-        }
-        .audit-next-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-top: auto;
-            padding-top: 1rem;
-            border-top: 1px solid rgba(201,176,55,0.12);
-        }
-        .audit-record-link {
-            color: var(--primary-gold);
-            font-size: 0.82rem;
-            font-weight: 800;
-            text-decoration: none;
-            border-bottom: 1px dotted rgba(201,176,55,0.5);
-        }
-        .audit-next {
-            border: 1px solid rgba(201,176,55,0.42);
-            background: linear-gradient(135deg, rgba(201,176,55,0.9), rgba(226,207,181,0.92));
-            color: var(--darker-bg);
-            padding: 0.78rem 1.15rem;
-            white-space: nowrap;
-        }
-        .audit-next:disabled {
-            cursor: not-allowed;
-            opacity: 0.48;
-            transform: none;
-            background: rgba(255,255,255,0.05);
-            color: rgba(255,255,255,0.58);
-        }
-
-        @keyframes auditSwap {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: none; }
-        }
-
-        @media (min-width: 901px) {
-            /* Desktop uses the same one-panel state transition as mobile. The
-               outer shell owns the surface, while the two state panels provide
-               the question and the logged outcome in turn. */
-            .proof-audit-section .audit-shell {
-                display: block;
-                background: linear-gradient(150deg, rgba(201,176,55,0.08) 0%, rgba(10,14,22,0.92) 55%);
-                border: 1px solid rgba(201,176,55,0.18);
-                border-radius: 16px;
-                box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-                overflow-x: clip;
-            }
-            .proof-audit-section .audit-card,
-            .proof-audit-section .audit-outcome {
-                background: transparent;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            .proof-audit-section .audit-shell:not(.is-revealed) .audit-outcome,
-            .proof-audit-section .audit-shell.is-revealed .audit-card {
-                display: none;
-            }
-            .proof-audit-section .audit-shell .audit-card,
-            .proof-audit-section .audit-shell.is-revealed .audit-outcome {
-                animation: auditSwap 0.4s ease;
-            }
-            .proof-audit-section .audit-shell.is-revealed .audit-outcome .audit-case-top {
-                display: flex;
-            }
-        }
-
-        /* Footer */
-        footer {
-            background: var(--darker-bg);
-            /* global.css adds margin-top: 2rem, which exposed the black body
-               background as a band between the last section and the footer. */
-            margin-top: 0;
-            padding: 2rem;
-            text-align: center;
-            border-top: 0;
-        }
+        .sim-explain strong { color: rgba(255,255,255,0.9); }
 
         /* ================================================================
            RESPONSIVE
@@ -1748,9 +1418,6 @@
                 max-width: 440px;
                 margin: 0 auto;
             }
-            .proof-audit-section .audit-head {
-                text-align: center;
-            }
         }
 
         @media (max-width: 768px) {
@@ -1759,15 +1426,10 @@
 
             .anatomy { padding: 3.2rem 1rem 3.8rem; }
             /* The simulator above already ends in a full-width disclaimer, so the
-               audit section does not need its own deep top pad on a phone. */
-            .proof-audit-section { padding-top: 1.25rem; }
+               founder section does not need its own deep top pad on a phone. */
+            .founder-section { padding-top: 1.25rem; }
             .anatomy-title { font-size: 1.6rem; }
-            .audit-head { margin-bottom: 1.8rem; }
-            .audit-grid { grid-template-columns: 1fr 1fr; }
-            .proof-audit-section .audit-grid { grid-template-columns: 1fr 1fr; }
-            .audit-actions { grid-template-columns: 1fr; }
-            .audit-next-row { flex-direction: column; align-items: stretch; }
-            .audit-record-link { text-align: center; }
+            .founder-head { margin-bottom: 1.8rem; }
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
         }
 
@@ -1781,173 +1443,16 @@
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
             .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
             .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
-            .audit-ticker { font-size: 2rem; }
-
-            /* ---- audit case card, compacted for a phone ----
-               Header: date first and full-width-left on one line, case counter
-               right on one line, both 22% smaller so the pair fits the row. */
-            .audit-card { padding: 1rem; }
-            .audit-case-top { gap: 0.6rem; margin-bottom: 0.7rem; }
-            .audit-case-count,
-            .audit-case-top .audit-time {
-                font-size: 0.56rem;
-                letter-spacing: 0.08em;
-                white-space: nowrap;
-            }
-            .audit-case-top .audit-time { order: 1; }
-            .audit-case-count { order: 2; }
-
-            /* Ticket head becomes a 2-row grid: ticker + direction across the top,
-               then "Signal Setup" left and the setup text right, under the badge.
-               display:contents lifts the head's children into the ticket grid so
-               the setup paragraph (a sibling, not a child) can share their row. */
-            .audit-ticket { padding: 0.9rem; display: grid; grid-template-columns: auto minmax(0, 1fr); }
-            .audit-ticket-head { display: contents; }
-            .audit-symbol {
-                grid-column: 1 / -1;
-                grid-row: 1;
-                width: 100%;
-                justify-content: space-between;
-                margin-bottom: 0.5rem;
-            }
-            .audit-ticket-head .audit-time {
-                grid-column: 1;
-                grid-row: 2;
-                align-self: baseline;
-                font-size: 0.56rem;
-                letter-spacing: 0.08em;
-                white-space: nowrap;
-            }
-            .audit-setup {
-                grid-column: 2;
-                grid-row: 2;
-                align-self: baseline;
-                text-align: right;
-                font-size: 0.78rem;
-                line-height: 1.35;
-                margin: 0 0 0 0.5rem;
-            }
-            .audit-grid { grid-column: 1 / -1; margin-top: 0.85rem; }
-
-            /* Each stat cell on one line: label left, value right, fonts 25% down. */
-            .audit-grid { gap: 0.45rem; }
-            .audit-cell {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.4rem;
-                padding: 0.5rem 0.55rem;
-            }
-            .audit-cell .k {
-                display: inline;
-                font-size: 0.48rem;
-                letter-spacing: 0.07em;
-                margin-bottom: 0;
-                white-space: nowrap;
-            }
-            .audit-cell .v { display: inline; font-size: 0.68rem; }
-
-            /* Three choices as circles in one row, matching the simulator dials. */
-            .audit-decision { margin-top: 0.9rem; padding-top: 0.9rem; }
-            .audit-decision-label { font-size: 0.6rem; letter-spacing: 0.1em; margin-bottom: 0.8rem; }
-            .audit-actions {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 0.5rem;
-                justify-items: center;
-            }
-            .audit-choice {
-                width: 4.5rem;
-                height: 4.5rem;
-                padding: 0;
-                border-radius: 50%;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                font-size: 0.72rem;
-            }
-            .audit-note { font-size: 0.62rem; margin-top: 0.85rem; }
-
-            /* Logged outcome: the result rides in the header, right aligned — the
-               number beside "Logged Outcome", its label beside the copy line. */
-            .audit-reveal {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
-                align-items: start;
-                column-gap: 0.7rem;
-            }
-            .audit-outcome-label { grid-column: 1; grid-row: 1; margin-bottom: 0.45rem; }
-            .audit-choice-copy {
-                grid-column: 1;
-                grid-row: 2;
-                min-height: 0;
-                font-size: 0.78rem;
-                line-height: 1.5;
-                margin: 0 0 0.9rem;
-            }
-            .audit-result {
-                grid-column: 2;
-                grid-row: 1 / span 2;
-                grid-template-columns: 1fr;
-                justify-items: end;
-                gap: 0.2rem;
-                text-align: right;
-                font-size: 1.6rem;
-                margin-bottom: 0.9rem;
-            }
-            .audit-result span { font-size: 0.52rem; letter-spacing: 0.08em; }
-            .audit-result .audit-result-return { font-size: 1.6rem; }
-            .audit-result .audit-result-amount { font-size: 0.52rem; }
-            /* One card per row so no value wraps — "Jul 15 at 12:20 PM EDT" and
-               "Public track record" cannot share a half-width cell on one line. */
-            .audit-outcome-grid {
-                grid-column: 1 / -1;
-                grid-template-columns: 1fr;
-                gap: 0.4rem;
-                margin-bottom: 0.9rem;
-            }
-            .audit-outcome-cell {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.5rem;
-                padding: 0.5rem 0.6rem;
-            }
-            .audit-outcome-cell .k {
-                display: inline;
-                font-size: 0.48rem;
-                letter-spacing: 0.07em;
-                margin-bottom: 0;
-                white-space: nowrap;
-            }
-            .audit-outcome-cell .v { font-size: 0.68rem; white-space: nowrap; }
-            .audit-next-row { grid-column: 1 / -1; }
-            /* Mobile only: one window — question view before the choice, outcome after.
-               The hidden panel is display:none, so the shown one restarts auditSwap. */
-            .audit-shell:not(.is-revealed) .audit-outcome { display: none; }
-            .audit-shell.is-revealed .audit-card { display: none; }
-            .audit-shell .audit-card,
-            .audit-shell.is-revealed .audit-outcome {
-                animation: auditSwap 0.4s ease;
-            }
-            .audit-shell .audit-outcome .audit-lock { display: none; }
-            /* Case/ticker header takes the full first row; label/copy/result shift down */
-            .audit-shell .audit-outcome .audit-case-top { display: flex; grid-column: 1 / -1; grid-row: 1; margin-bottom: 0.75rem; }
-            .audit-shell .audit-outcome .audit-outcome-label { grid-row: 2; }
-            .audit-shell .audit-outcome .audit-choice-copy { grid-row: 3; }
-            .audit-shell .audit-outcome .audit-result { grid-row: 2 / span 2; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .closed-tape-track,
             .numbers-eyebrow .numbers-dot,
             .idx-sim-eyebrow-dot,
-            .audit-eyebrow .audit-dot {
+            .founder-eyebrow .founder-dot {
                 animation: none !important;
             }
             .callout.is-current { animation: none !important; }
-            .audit-shell .audit-card,
-            .audit-shell.is-revealed .audit-outcome { animation: none !important; }
         }
 
         /* ================================================================
@@ -1981,7 +1486,7 @@
             margin: 0 auto 2rem;
         }
         /* Sizing for this pill lives in the shared .numbers-eyebrow /
-           .idx-sim-eyebrow / .audit-eyebrow rule above. */
+           .idx-sim-eyebrow / .founder-eyebrow rule above. */
         .idx-sim-section {
             --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
@@ -2026,10 +1531,10 @@
                together above. */
             .numbers-eyebrow,
             .idx-sim-eyebrow,
-            .audit-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
+            .founder-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
             .numbers-eyebrow .numbers-dot,
             .idx-sim-eyebrow-dot,
-            .audit-eyebrow .audit-dot { width: 6px; height: 6px; }
+            .founder-eyebrow .founder-dot { width: 6px; height: 6px; }
         }
         /* ===== receipt column ===== */
         .idx-sim-receipt-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -2460,7 +1965,7 @@
                 padding-bottom: 30px;
             }
             .home-deck > .home-tape { top: 88px; overflow: clip; }
-            .home-deck > .idx-sim-section, .home-deck > .proof-audit-section {
+            .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
             .home-deck > .bcs-footer { position: relative; top: auto; }
@@ -2470,7 +1975,7 @@
             @media (max-width: 767px) {
                 .home-deck > .home-tape { top: 68px; }
                 .home-deck > .signal-journey { padding-bottom: 12px; }
-                .home-deck > :is(.signal-journey, .idx-sim-section, .proof-audit-section),
+                .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
         }
@@ -2621,7 +2126,7 @@
     <div class="home-tape">
     <section class="closed-tape-section ix-reveal">
         <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · From Signal History</span>
+            <span class="cts-label">Recent Closed · Modeled Contract Return</span>
         </div>
         <div class="closed-tape-wrap">
             <div class="closed-tape-track" id="closedTapeTrack">
@@ -2649,8 +2154,9 @@
             </div>
 
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
-                <div class="nh-value" id="numHero">0</div>
+                <div class="nh-value" id="numHero">&mdash;</div>
                 <div class="nh-label"><strong>Signals Delivered</strong></div>
+                <div class="nh-scope" id="numHeroScope">Every recorded signal, open and closed.</div>
             </div>
 
             <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
@@ -2663,19 +2169,28 @@
                 </div>
                 <div class="numbers-row">
                     <div class="nr-stat">
-                        <div class="nr-value gold" id="numPF">0</div>
+                        <div class="nr-value gold" id="numPF">&mdash;</div>
                         <div class="nr-label">Profit Factor</div>
+                        <div class="nr-scope" id="numPFScope">Closed signals with a computable stock move.</div>
                     </div>
                     <div class="nr-stat">
-                        <div class="nr-value" id="numWlRatio">0</div>
+                        <div class="nr-value" id="numWlRatio">&mdash;</div>
                         <div class="nr-label">Win / Loss Ratio</div>
+                        <div class="nr-scope" id="numWlScope">Average winning stock move divided by average losing stock move.</div>
                     </div>
                     <div class="nr-stat">
-                        <div class="nr-value" id="numEdge">0</div>
+                        <div class="nr-value" id="numEdge">&mdash;</div>
                         <div class="nr-label">Edge</div>
+                        <div class="nr-scope" id="numEdgeScope">Average modeled contract return per priced closed signal.</div>
                     </div>
                 </div>
-
+                <p class="numbers-scope-note" id="numbersScopeNote">
+                    <strong>Why the counts differ:</strong> Signals Delivered counts every recorded signal.
+                    Profit Factor and Win / Loss use closed signals with a computable stock move.
+                    Edge uses only closed signals the contract model can price.
+                    The simulator sizes in a subset of those priced signals.
+                    The public track record table shows the latest 50 closed signals, and its filters apply inside that window.
+                </p>
             </div>
         </div>
     </section>
@@ -2714,6 +2229,12 @@
                         <div><dt>Total return</dt><dd id="simReturn">&mdash;</dd></div>
                         <div><dt>Max drawdown</dt><dd id="simDrawdown">&mdash;</dd></div>
                     </dl>
+                    <p class="sim-explain" id="simExplain">
+                        <strong>Modeled replay, not a real account.</strong>
+                        Each accepted signal risks up to 10% of modeled equity, subject to exposure caps.
+                        Total return is the modeled ending equity versus the starting balance.
+                        Max drawdown is the largest peak-to-trough fall in that modeled equity.
+                    </p>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
                             <defs><clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath></defs>
@@ -2844,148 +2365,43 @@
     </section>
 
     <!-- ================================================================
-         PROOF + CASE STUDY -- track record next to the closed-signal audit
+         COMPANY AND FOUNDER
          ================================================================ -->
-    <section id="features" class="anatomy proof-audit-section">
+    <section id="features" class="anatomy founder-section">
         <div class="bcs-florals" aria-hidden="true">
-            <!-- Orchid (Flower Pack 1) — top-left -->
             <picture class="bcs-floral bcs-floral--tl bcs-floral--lg bcs-floral--soft">
                 <source srcset="assets/images/ornaments/orchid.webp" type="image/webp">
                 <img src="assets/images/ornaments/orchid.png" alt="" width="767" height="880" decoding="async" loading="lazy">
             </picture>
-            <!-- Anemone (Flower Pack 2) — bottom-right -->
             <picture class="bcs-floral bcs-floral--br bcs-floral--lg bcs-floral--soft">
                 <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
                 <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
             </picture>
-            <!-- Lily vine (Wrapped Flower 2) — left edge -->
             <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
                 <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
                 <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
             </picture>
         </div>
-        <div class="anatomy-inner proof-audit-inner">
-            <div class="audit-head ix-reveal">
-                <span class="audit-eyebrow"><span class="audit-dot"></span>Closed Signal Audit</span>
+        <div class="anatomy-inner founder-inner">
+            <div class="founder-head ix-reveal">
+                <span class="founder-eyebrow"><span class="founder-dot"></span>Company and Founder</span>
             </div>
-
-            <div id="signal-audit" class="ix-reveal" style="--ix-delay:0.15s">
-                    <div class="audit-empty" id="auditEmpty">
-                        Closed signal cases are loading. <a href="track-record">View the public track record</a>.
-                    </div>
-
-                    <div class="audit-shell" id="auditExperience" hidden>
-                        <article class="audit-card">
-                            <div class="audit-case-top">
-                                <span class="audit-case-count" id="auditCaseCount">Case 1 of 5</span>
-                                <span class="audit-time" id="auditSignalTime">After 10:00 AM ET</span>
-                            </div>
-
-                            <div class="audit-ticket">
-                                <div class="audit-ticket-head">
-                                    <div class="audit-symbol">
-                                        <span class="audit-ticker" id="auditTicker">—</span>
-                                        <span class="audit-dir call" id="auditDir">CALL</span>
-                                    </div>
-                                    <span class="audit-time">Signal Setup</span>
-                                </div>
-
-                                <p class="audit-setup" id="auditSetupText">Loading the latest eligible closed signal...</p>
-
-                                <div class="audit-grid">
-                                    <div class="audit-cell">
-                                        <span class="k">Entry</span>
-                                        <span class="v" id="auditEntry">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Strike</span>
-                                        <span class="v" id="auditStrike">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Expiry</span>
-                                        <span class="v" id="auditExpiry">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Premium</span>
-                                        <span class="v" id="auditPremium">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">VWAP</span>
-                                        <span class="v" id="auditVwap">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">MFI</span>
-                                        <span class="v" id="auditMfi">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Volume</span>
-                                        <span class="v" id="auditVolume">—</span>
-                                    </div>
-                                    <div class="audit-cell">
-                                        <span class="k">Record</span>
-                                        <span class="v">Closed</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="audit-decision">
-                                <div class="audit-decision-label">Your call before seeing the result</div>
-                                <div class="audit-actions" id="auditChoices">
-                                    <button class="audit-choice" type="button" data-audit-choice="take">Take It</button>
-                                    <button class="audit-choice" type="button" data-audit-choice="wait">Wait</button>
-                                    <button class="audit-choice" type="button" data-audit-choice="skip">Skip</button>
-                                </div>
-                                <p class="audit-note">This is an educational review of a closed alert, not a recommendation or a promise of similar results.</p>
-                            </div>
-                        </article>
-
-                        <aside class="audit-outcome is-locked" id="auditOutcome">
-                            <div class="audit-lock">
-                                <div class="audit-lock-inner">
-                                    <img class="bcs-icon" src="/assets/icons/lock.svg" width="24" height="24" alt="" aria-hidden="true">
-                                    Choose Take It, Wait, or Skip to reveal the logged outcome.
-                                </div>
-                            </div>
-
-                            <div class="audit-reveal">
-                                <div class="audit-case-top">
-                                    <span class="audit-case-count" id="auditOutcomeCase">Case 1 of 5</span>
-                                    <span class="audit-symbol">
-                                        <span class="audit-ticker" id="auditOutcomeTicker">—</span>
-                                        <span class="audit-dir call" id="auditOutcomeDir">CALL</span>
-                                    </span>
-                                </div>
-                                <div class="audit-outcome-label">Logged Outcome</div>
-                                <p class="audit-choice-copy" id="auditChoiceCopy">Make your decision first.</p>
-                                <div class="audit-result" id="auditResult"><span class="audit-result-return">—</span><span>contract return</span><span class="audit-result-amount">— on 1 contract</span></div>
-
-                                <div class="audit-outcome-grid">
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Exit</span>
-                                        <span class="v" id="auditExit">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Closed</span>
-                                        <span class="v" id="auditClosed">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Reason</span>
-                                        <span class="v" id="auditReason">—</span>
-                                    </div>
-                                    <div class="audit-outcome-cell">
-                                        <span class="k">Record</span>
-                                        <span class="v">Public track record</span>
-                                    </div>
-                                </div>
-
-                                <div class="audit-next-row">
-                                    <a class="audit-record-link" href="track-record">Open full track record</a>
-                                    <button class="audit-next" id="auditNextCase" type="button" disabled>Choose first</button>
-                                </div>
-                            </div>
-                        </aside>
+            <div class="founder-card ix-reveal" style="--ix-delay:0.15s">
+                <div class="founder-photo">
+                    <img src="assets/images/Hamza%20H.png" alt="Hamza Hanifi, founder of Blue Chip Signals" width="1206" height="1806" loading="lazy">
+                </div>
+                <div class="founder-copy">
+                    <h2>One accountable operator.</h2>
+                    <p class="founder-name">Hamza Hanifi</p>
+                    <p class="founder-role">Founder and Architect</p>
+                    <p class="founder-text">Hamza built Blue Chip Signals for his own time constraints. He rebuilt it for self-directed traders who need a clear process.</p>
+                    <p class="founder-text">The commitment is simple. Show the alert format. Document the process. Publish the limitations. Never fake reviews.</p>
+                    <div class="founder-actions">
+                        <a class="founder-action secondary" href="about/due-diligence">Read the due diligence</a>
+                        <a class="founder-action primary" href="book-demo">Book a Demo</a>
                     </div>
                 </div>
+            </div>
         </div>
     </section>
 
@@ -3004,7 +2420,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261212-replay"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261212-credibility"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">

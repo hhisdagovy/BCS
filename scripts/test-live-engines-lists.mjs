@@ -187,8 +187,8 @@ test('dashboard-app.js: Finnhub quote list covers every live engine, AMD include
     for (const sym of LIVE_ELEVEN) assert.ok(bar.includes(sym), 'Finnhub list has live engine ' + sym);
 });
 
-test('track-record: per-ticker cards carry all ten', () => {
-    assertTen(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER');
+test('track-record: per-ticker cards carry all twelve', () => {
+    assert.deepEqual(stringList(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER'), [...ALL_TEN, 'TSM', 'AMD']);
 });
 
 test('signal-history: filter and styles carry all live', () => {

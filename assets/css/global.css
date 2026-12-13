@@ -678,12 +678,13 @@ footer {
 
 .bcs-footer .ff-mark-text {
     flex: 1 1 auto;
+    min-width: 0;
     display: block;
     /* Sized to span the row minus both gutters and the back-to-top control
        (46px + 16px gap + scrollbar slack). The divisor is the measured
        cap-height advance ratio of the wordmark, padded so a wider glyph set
        (Segoe UI on Windows) leaves a gap instead of clipping. */
-    font-size: clamp(1rem, calc((100vw - 2 * var(--ff-gutter) - 78px) / 9.1), 22rem);
+    font-size: clamp(1rem, calc((100vw - 2 * var(--ff-gutter) - 78px) / 9.9), 22rem);
     font-weight: 800;
     line-height: 0.86;
     letter-spacing: -0.045em;

@@ -23,3 +23,4 @@ scripts/test-trade-desk-workspace.mjs
 
 scripts/test-account-settings.mjs
 scripts/test-trade-desk-signal-source.mjs
+scripts/test-homepage-credibility.mjs

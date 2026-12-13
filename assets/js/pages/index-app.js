@@ -2,10 +2,10 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { createHeroPlay, preparePlay } from './index-play.mjs';
         import {
-            deriveBucket,
+            contractReturnFromTrade,
+            isUsableModeledContractResult,
             MEASURED_ASSUMPTIONS,
-            normalizeSignals,
-            resolveModeledReturn
+            normalizeSignals
         } from '/assets/js/bcs-replay.mjs';
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,59 +28,9 @@
             if (v == null || !Number.isFinite(v)) return '—';
             return (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2);
         }
-        function animateStatText(id, target, formatter) {
-            const el = document.getElementById(id);
-            const value = Number(target);
-            if (!el || !Number.isFinite(value)) return;
-
-            const format = typeof formatter === 'function'
-                ? formatter
-                : v => Math.round(v).toLocaleString();
-            const finalText = format(value);
-
-            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
-            if (reduceMotion || value === 0) {
-                el.textContent = finalText;
-                return;
-            }
-
-            // On refresh: start from whatever is already displayed, not from 0
-            const currentRaw = parseFloat((el.textContent || '').replace(/[^0-9.]/g, ''));
-            const startValue = Number.isFinite(currentRaw) ? currentRaw : 0;
-
-            // Nothing changed — skip
-            if (Math.abs(startValue - value) < 0.5) {
-                el.textContent = finalText;
-                return;
-            }
-
-            // First render gets the full 2.4s count-up; refreshes get a fast 600ms nudge
-            const duration = startValue === 0 ? 2400 : 600;
-            const startTime = performance.now();
-
-            function ease(t) {
-                return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-            }
-
-            function step(now) {
-                const progress = Math.min((now - startTime) / duration, 1);
-                const current = startValue + (value - startValue) * ease(progress);
-                el.textContent = progress < 1 ? format(current) : finalText;
-                if (progress < 1) {
-                    el._numStatFrame = requestAnimationFrame(step);
-                } else {
-                    el._numStatFrame = null;
-                }
-            }
-
-            el.textContent = format(startValue);
-            el._numStatFrame = requestAnimationFrame(step);
-        }
         function setStatText(id, text) {
             const el = document.getElementById(id);
             if (!el) return;
-            if (el._numStatFrame) cancelAnimationFrame(el._numStatFrame);
-            el._numStatFrame = null;
             el.textContent = text;
         }
         function relTime(iso) {
@@ -106,93 +56,31 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
         }
-        function fmtVolume(v) {
-            if (v == null || isNaN(v)) return '—';
-            return Number(v).toLocaleString();
+        /* Modeled contract return, using the same definition as the public
+           track record Projected Contract Return column. Rows the contract
+           model cannot price return null and render as an em dash. They never
+           fall back to the underlying stock move. */
+        function contractReturnPct(row) {
+            const [trade] = normalizeSignals([row]);
+            if (!trade) return null;
+            const result = contractReturnFromTrade(trade);
+            if (!isUsableModeledContractResult(result)) return null;
+            return result.contractReturn * 100;
         }
-        function fmtMetric(v, decimals = 2) {
-            if (v == null || isNaN(v)) return '—';
-            return Number(v).toFixed(decimals);
-        }
-        const ET_CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'America/New_York',
-            hour: '2-digit',
-            minute: '2-digit',
-            hourCycle: 'h23'
-        });
-        const ET_DISPLAY_FORMATTER = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'America/New_York',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            timeZoneName: 'short'
-        });
-        function etMinutes(iso) {
-            if (!iso) return null;
-            const date = new Date(iso);
-            if (isNaN(date.getTime())) return null;
-            const parts = ET_CLOCK_FORMATTER.formatToParts(date);
-            const hour = Number(parts.find(part => part.type === 'hour')?.value);
-            const minute = Number(parts.find(part => part.type === 'minute')?.value);
-            if (isNaN(hour) || isNaN(minute)) return null;
-            return hour * 60 + minute;
-        }
-        function formatEtTime(iso) {
-            if (!iso) return 'After 10:00 AM ET';
-            const date = new Date(iso);
-            if (isNaN(date.getTime())) return 'After 10:00 AM ET';
-            return ET_DISPLAY_FORMATTER.format(date);
-        }
-
-        /* Pick the most reliable exit STOCK price for a row.
-           These are underlying-asset prices, not option premiums. */
-        function chooseExit(row) {
-            const entry = Number(row.price);
-            const rawExit = row.exit_price ?? row.tp2_price ?? row.tp1_price;
-            const exit = rawExit != null ? Number(rawExit) : null;
-            // Match the track-record guard: option exit premiums stored in
-            // exit_price cannot be used as underlying prices in tape or audit.
-            if (!Number.isFinite(entry) || entry <= 0 || !Number.isFinite(exit)
-                || exit < entry * 0.5 || exit > entry * 2) return null;
-            return exit;
-        }
-        /* Best available "closed at" timestamp. */
         function chooseClosedAt(row) {
             return row.closed_at || row.tp2_at || row.tp1_at || row.timestamp || null;
         }
-
-        /* Stock-movement P/L. The entry is the underlying stock price at signal
-           time (`price`), the exit is the underlying stock price at trade close
-           (`exit_price`). Sign is flipped for puts so a downward stock move
-           reads as a positive P/L for the position. */
-        function stockPnl(row) {
-            const entry = row.price != null ? Number(row.price) : null;
-            const exit  = chooseExit(row);
-            if (entry == null || exit == null || entry <= 0) return null;
-            const isCall = (row.contract_type || 'Call').toLowerCase() === 'call';
-            return isCall
-                ? ((exit  - entry) / entry) * 100
-                : ((entry - exit ) / entry) * 100;
-        }
-
-        /* Contract return uses the shared replay's contract-pricing path, never
-           the direction-adjusted stock move shown elsewhere on the homepage.
-           The dollar figure is the modeled return on one standard 100-share
-           options contract at the recorded entry premium. */
-        function oneContractOutcome(row) {
-            const [trade] = normalizeSignals([row]);
-            if (!trade || !(Number(trade.premium) > 0)) return null;
-            const result = resolveModeledReturn(trade, deriveBucket(trade), {
-                ...MEASURED_ASSUMPTIONS,
-                contractPricing: true,
-                timeDecay: true
-            });
-            if (!result || !Number.isFinite(result.return)) return null;
-            return {
-                percent: result.return * 100,
-                dollars: Number(trade.premium) * 100 * result.return
-            };
+        function ordinalDate(iso) {
+            const date = new Date(iso);
+            if (isNaN(date.getTime())) return null;
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric'
+            }).formatToParts(date);
+            const get = type => parts.find(part => part.type === type)?.value;
+            const day = Number(get('day'));
+            const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th'
+                : day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th';
+            return get('month') + ' ' + day + suffix + ', ' + get('year');
         }
 
         /* ---- Fetch closed signals only (NEVER open).
@@ -209,7 +97,7 @@
                     const from = page * CLOSED_ROWS_PER_PAGE;
                     const { data, error, count } = await sb
                         .from('bcs_signals')
-                        .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp', { count: 'exact' })
+                        .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp, tp1_premium, tp2_premium, tp3_premium, exit_premium', { count: 'exact' })
                         .eq('status', 'Closed')
                         .order('closed_at', { ascending: false, nullsFirst: false })
                         .order('id', { ascending: true })
@@ -270,7 +158,7 @@
                 return;
             }
             const html = rows.map(r => {
-                const pnl = stockPnl(r);
+                const pnl = contractReturnPct(r);
                 const dir = (r.contract_type || 'Call').toLowerCase();
                 const rel = relTime(chooseClosedAt(r));
                 const cls = pnl == null ? '' : pnl >= 0 ? 'win' : 'loss';
@@ -357,296 +245,67 @@
                every supporting tile shows '—' so we never publish unbacked
                numbers. ---- */
         function renderStats(stats, rows) {
-            const statIds = ['numHero', 'numPF', 'numWlRatio'];
-            if (!stats) statIds.forEach(id => setStatText(id, '—'));
-
+            const resolvedRows = (Array.isArray(rows) ? rows : [])
+                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
+            const latestClosed = resolvedRows
+                .map(row => chooseClosedAt(row))
+                .filter(Boolean)
+                .sort()
+                .pop();
+            const through = latestClosed ? ' through ' + ordinalDate(latestClosed) : '';
             const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
                 : null;
-            if (headline != null && Number.isFinite(headline)) {
-                animateStatText('numHero', headline, v => Math.round(v).toLocaleString());
-            } else {
-                setStatText('numHero', '—');
-            }
+            setStatText('numHero', headline != null && Number.isFinite(headline)
+                ? Math.round(headline).toLocaleString() : '—');
+            setStatText('numHeroScope', 'Every recorded signal, open and closed' + through + '.');
 
             const get = key =>
                 (stats && stats[key] != null && Number.isFinite(Number(stats[key])))
                     ? Number(stats[key])
                     : null;
-            const render = (id, key, formatter) => {
-                const value = get(key);
-                if (value == null) {
-                    setStatText(id, '—');
-                    return;
-                }
-                animateStatText(id, value, formatter);
-            };
+            const resolvedCount = get('resolved');
+            const resolvedLabel = resolvedCount != null
+                ? Math.round(resolvedCount).toLocaleString() + ' closed signals with a computable stock move' + through + '.'
+                : 'Closed signals with a computable stock move' + through + '.';
+            const pf = get('profit_factor');
+            const wl = get('win_loss_ratio');
+            setStatText('numPF', pf == null ? '—' : pf.toFixed(2));
+            setStatText('numPFScope', resolvedLabel);
+            setStatText('numWlRatio', wl == null ? '—' : wl.toFixed(1) + '×');
+            setStatText('numWlScope', 'Average winning stock move divided by average losing stock move. ' + resolvedLabel);
 
-            if (stats) {
-                render('numPF',      'profit_factor',   v => v.toFixed(2));
-                render('numWlRatio', 'win_loss_ratio',  v => v.toFixed(1) + '×');
-            }
-
-            const resolvedRows = (Array.isArray(rows) ? rows : [])
-                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
             const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
             if (edgeSummary.edge == null) {
                 setStatText('numEdge', '—');
-                setStatText('numEdgeScope', 'Contract return · unavailable');
+                setStatText('numEdgeScope', 'Average modeled contract return. No priced closed signals' + through + '.');
             } else {
-                animateStatText('numEdge', edgeSummary.edge * 100,
-                    v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
-                setStatText('numEdgeScope', 'Contract return · '
-                    + edgeSummary.modeledCount + ' priced of ' + resolvedRows.length + ' resolved');
-            }
-        }
-
-        /* ---- Render: closed-signal audit.
-               Uses only live closed rows with signal timestamps at/after
-               10:00 AM ET. Fallback rows are intentionally not shown here. ---- */
-        const auditState = {
-            cases: [],
-            index: 0,
-            revealed: false,
-            selected: null,
-            hasInteracted: false
-        };
-        const AUDIT_SESSION_KEY = 'bcs_home_audit_cases_v1';
-        const AUDIT_COPY = {
-            take: "You chose to act. Here's how the logged trade resolved.",
-            wait: "Waiting changes your fill. Here's the logged result.",
-            skip: "Skipping is valid. Here's what the setup did."
-        };
-        function auditEl(id) {
-            return document.getElementById(id);
-        }
-        function setAuditText(id, value) {
-            const el = auditEl(id);
-            if (el) el.textContent = value;
-        }
-        function isAuditEligible(row) {
-            const minutes = etMinutes(row.timestamp);
-            return minutes != null && minutes >= 10 * 60;
-        }
-        function auditStorage() {
-            try {
-                return window.sessionStorage || null;
-            } catch (err) {
-                return null;
-            }
-        }
-        function auditRowKey(row) {
-            if (!row) return '';
-            if (row.id != null) return 'id:' + String(row.id);
-            return [
-                'row',
-                row.stock,
-                row.contract_type,
-                row.strike,
-                row.expiration,
-                row.timestamp,
-                row.closed_at
-            ].map(value => String(value == null ? '' : value)).join('|');
-        }
-        function readAuditSessionKeys() {
-            const storage = auditStorage();
-            if (!storage) return [];
-            try {
-                const parsed = JSON.parse(storage.getItem(AUDIT_SESSION_KEY) || '[]');
-                return Array.isArray(parsed)
-                    ? parsed.map(key => String(key)).filter(Boolean)
-                    : [];
-            } catch (err) {
-                storage.removeItem(AUDIT_SESSION_KEY);
-                return [];
-            }
-        }
-        function writeAuditSessionKeys(keys) {
-            const storage = auditStorage();
-            if (!storage) return;
-            if (!keys.length) {
-                storage.removeItem(AUDIT_SESSION_KEY);
-                return;
-            }
-            storage.setItem(AUDIT_SESSION_KEY, JSON.stringify(keys));
-        }
-        function shuffledRows(rows) {
-            const copy = rows.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
-        function pickSessionAuditCases(rows, excludeRows = [], count = 5) {
-            const eligible = rows.filter(isAuditEligible);
-            if (!eligible.length) {
-                return [];
+                setStatText('numEdge', (edgeSummary.edge >= 0 ? '+' : '')
+                    + (edgeSummary.edge * 100).toFixed(2) + '%');
+                setStatText('numEdgeScope', 'Average modeled contract return per priced closed signal. '
+                    + edgeSummary.modeledCount.toLocaleString() + ' priced of '
+                    + resolvedRows.length.toLocaleString() + ' resolved' + through + '.');
             }
 
-            const byKey = new Map();
-            eligible.forEach(row => {
-                const key = auditRowKey(row);
-                if (key && !byKey.has(key)) byKey.set(key, row);
-            });
-
-            const storedRows = readAuditSessionKeys()
-                .map(key => byKey.get(key))
-                .filter(Boolean);
-            const targetCount = Math.min(count, eligible.length);
-            if (storedRows.length >= targetCount) {
-                return storedRows.slice(0, targetCount);
-            }
-
-            const selected = storedRows.slice();
-            const selectedKeys = new Set(selected.map(auditRowKey));
-            const excludedKeys = new Set(excludeRows.map(auditRowKey).filter(Boolean));
-            const candidates = eligible.filter(row => {
-                const key = auditRowKey(row);
-                return key && !selectedKeys.has(key) && !excludedKeys.has(key);
-            });
-            const fallbackCandidates = eligible.filter(row => {
-                const key = auditRowKey(row);
-                return key && !selectedKeys.has(key) && excludedKeys.has(key);
-            });
-
-            [...shuffledRows(candidates), ...shuffledRows(fallbackCandidates)].some(row => {
-                selected.push(row);
-                selectedKeys.add(auditRowKey(row));
-                return selected.length >= targetCount;
-            });
-
-            writeAuditSessionKeys(selected.map(auditRowKey));
-            return selected;
-        }
-        function buildSetupText(row) {
-            if (row.signal_title) return row.signal_title;
-            const dir = (row.contract_type || 'Call').toUpperCase();
-            return `${row.stock || 'This ticker'} ${dir} setup logged after 10:00 AM ET. Review the contract, entry, and context before seeing the result.`;
-        }
-        function renderAuditVisibility(hasCases) {
-            const empty = auditEl('auditEmpty');
-            const experience = auditEl('auditExperience');
-            if (empty) empty.hidden = hasCases;
-            if (experience) experience.hidden = !hasCases;
-        }
-        function renderAuditCase() {
-            const row = auditState.cases[auditState.index];
-            renderAuditVisibility(Boolean(row));
-            if (!row) return;
-
-            const dir = row.contract_type || 'Call';
-            const isCall = dir.toLowerCase() === 'call';
-            const exit = chooseExit(row);
-            const contractOutcome = oneContractOutcome(row);
-            const closedAt = chooseClosedAt(row);
-            const shell = auditEl('auditExperience');
-            const resultEl = auditEl('auditResult');
-            const nextBtn = auditEl('auditNextCase');
-            const caseLabel = `Case ${auditState.index + 1} of ${auditState.cases.length}`;
-
-            setAuditText('auditCaseCount', caseLabel);
-            setAuditText('auditOutcomeCase', caseLabel);
-            setAuditText('auditOutcomeTicker', row.stock || '—');
-            setAuditText('auditSignalTime', `Signal sent ${formatEtTime(row.timestamp)}`);
-            setAuditText('auditTicker', row.stock || '—');
-            setAuditText('auditSetupText', buildSetupText(row));
-            setAuditText('auditEntry', fmtMoney(row.price));
-            setAuditText('auditStrike', row.strike != null ? '$' + Number(row.strike).toFixed(2) : '—');
-            setAuditText('auditExpiry', row.expiration || '—');
-            setAuditText('auditPremium', fmtMoney(row.premium));
-            setAuditText('auditVwap', fmtMoney(row.vwap));
-            setAuditText('auditMfi', fmtMetric(row.mfi, 1));
-            setAuditText('auditVolume', fmtVolume(row.volume));
-            setAuditText('auditExit', fmtMoney(exit));
-            setAuditText('auditClosed', closedAt ? formatEtTime(closedAt) : 'Recently closed');
-            setAuditText('auditReason', row.exit_reason || 'Trade closed.');
-            setAuditText('auditChoiceCopy', auditState.revealed && auditState.selected
-                ? AUDIT_COPY[auditState.selected]
-                : 'Make your decision first.');
-
-            ['auditDir', 'auditOutcomeDir'].forEach((id) => {
-                const dirEl = auditEl(id);
-                if (!dirEl) return;
-                dirEl.textContent = isCall ? 'CALL' : 'PUT';
-                dirEl.classList.toggle('call', isCall);
-                dirEl.classList.toggle('put', !isCall);
-            });
-
-            if (resultEl) {
-                const returnText = fmtPnl(contractOutcome?.percent);
-                const amountText = fmtSignedMoney(contractOutcome?.dollars);
-                resultEl.innerHTML = '<span class="audit-result-return">' + escapeHtml(returnText) + '</span>'
-                    + '<span>contract return</span>'
-                    + '<span class="audit-result-amount">' + escapeHtml(amountText) + ' on 1 contract</span>';
-                resultEl.classList.toggle('win', auditState.revealed && contractOutcome != null && contractOutcome.percent >= 0);
-                resultEl.classList.toggle('loss', auditState.revealed && contractOutcome != null && contractOutcome.percent < 0);
-                if (!auditState.revealed) {
-                    resultEl.innerHTML = '<span class="audit-result-return">—</span>'
-                        + '<span>contract return</span>'
-                        + '<span class="audit-result-amount">— on 1 contract</span>';
-                    resultEl.classList.remove('win', 'loss');
-                }
-            }
-            const outcome = auditEl('auditOutcome');
-            if (outcome) outcome.classList.toggle('is-locked', !auditState.revealed);
-            if (shell) shell.classList.toggle('is-revealed', auditState.revealed);
-
-            document.querySelectorAll('[data-audit-choice]').forEach((button) => {
-                const isActive = auditState.revealed && button.dataset.auditChoice === auditState.selected;
-                button.classList.toggle('active', isActive);
-                button.disabled = auditState.revealed;
-            });
-
-            if (nextBtn) {
-                nextBtn.disabled = !auditState.revealed;
-                nextBtn.textContent = !auditState.revealed
-                    ? 'Choose first'
-                    : (auditState.index === auditState.cases.length - 1 ? 'See Full Track Record' : 'Next Case');
+            const note = document.getElementById('numbersScopeNote');
+            if (note) {
+                const totalText = headline != null && Number.isFinite(headline)
+                    ? Math.round(headline).toLocaleString() : 'The headline';
+                const resolvedText = resolvedCount != null
+                    ? Math.round(resolvedCount).toLocaleString() : resolvedRows.length.toLocaleString();
+                note.innerHTML = '<strong>Why the counts differ:</strong> '
+                    + totalText + ' Signals Delivered counts every recorded signal, open and closed' + through + '. '
+                    + 'Profit Factor and Win / Loss use ' + resolvedText + ' closed signals with a computable stock move. '
+                    + 'Edge is the average modeled contract return across '
+                    + edgeSummary.modeledCount.toLocaleString() + ' priced closed signals. '
+                    + 'The simulator below sizes in a subset of priced signals under its exposure caps. '
+                    + 'The public track record table shows the latest 50 closed signals, and its filters apply inside that window.';
             }
         }
-        function renderAuditCases(rows, options = {}) {
-            if (options.preserveActive && auditState.hasInteracted) return;
-            const excludeRows = Array.isArray(options.excludeRows) ? options.excludeRows : [];
-            auditState.cases = pickSessionAuditCases(rows, excludeRows, 5);
-            auditState.index = 0;
-            auditState.revealed = false;
-            auditState.selected = null;
-            renderAuditCase();
-        }
-        function setupAuditEvents() {
-            const choices = auditEl('auditChoices');
-            const nextBtn = auditEl('auditNextCase');
-            if (choices) {
-                choices.addEventListener('click', (event) => {
-                    const button = event.target.closest('[data-audit-choice]');
-                    if (!button || auditState.revealed) return;
-                    auditState.selected = button.dataset.auditChoice;
-                    auditState.revealed = true;
-                    auditState.hasInteracted = true;
-                    renderAuditCase();
-                });
-            }
-            if (nextBtn) {
-                nextBtn.addEventListener('click', () => {
-                    if (!auditState.revealed) return;
-                    auditState.hasInteracted = true;
-                    if (auditState.index >= auditState.cases.length - 1) {
-                        window.location.href = 'track-record';
-                        return;
-                    }
-                    auditState.index += 1;
-                    auditState.revealed = false;
-                    auditState.selected = null;
-                    renderAuditCase();
-                });
-            }
-        }
-        setupAuditEvents();
 
         /* ---- Boot.
                Renders once on load, then re-fetches every 90s so the page stays
-               dynamic — as new signals close, the stats / tape / rotator update
+               dynamic — as new signals close, the stats and tape update
                without a hard reload. ---- */
         async function loadAndRender(firstRun) {
             const [result, stats] = await Promise.all([
@@ -656,9 +315,6 @@
             const { rows } = result;
             renderTapeStrip(rows.slice(0, 24));
             renderStats(stats, rows);
-            renderAuditCases(result.isLive ? rows : [], {
-                preserveActive: !firstRun,
-            });
         }
         loadAndRender(true);
         setInterval(() => loadAndRender(false), 90 * 1000);
@@ -1013,7 +669,38 @@
             series = result.equitySeries;
             replaySummary = result.summary;
             const count = replaySummary.accepted;
-            simEl('simAxCount').textContent = count + (count === 1 ? ' signal' : ' signals');
+            const pricedCount = trades.length;
+            simEl('simAxCount').textContent = count.toLocaleString() + ' sized in of '
+                + pricedCount.toLocaleString() + ' priced signals';
+            const explain = simEl('simExplain');
+            if (explain) {
+                let troughIndex = 0;
+                series.forEach((point, index) => {
+                    if (point.drawdown < series[troughIndex].drawdown) troughIndex = index;
+                });
+                let peakIndex = 0;
+                for (let index = 0; index <= troughIndex; index += 1) {
+                    if (series[index].equity >= series[peakIndex].equity) peakIndex = index;
+                }
+                const acceptedRows = result.rows.filter(row => row.accepted);
+                const segment = acceptedRows.slice(peakIndex, troughIndex);
+                const losses = segment.filter(row => row.pnl < 0).length;
+                const gains = segment.filter(row => row.pnl > 0).length;
+                const periodText = period.length ? [...new Set(period)].join(' to ') : 'the priced signal period';
+                const drawdownText = replaySummary.maxDrawdown < 0 && segment.length
+                    ? ' The deepest fall ran across ' + segment.length.toLocaleString()
+                        + ' sized signals (' + losses.toLocaleString() + ' modeled losses and '
+                        + gains.toLocaleString() + ' modeled gains) before the replay recovered to its ending equity.'
+                    : '';
+                explain.innerHTML = '<strong>Modeled replay, not a real account.</strong> '
+                    + 'Period: ' + periodText + '. '
+                    + count.toLocaleString() + ' of ' + pricedCount.toLocaleString()
+                    + ' priced signals were sized in. Each accepted signal risks up to 10% of modeled equity, '
+                    + 'subject to 50% total and 40% directional exposure caps. '
+                    + 'Total return is modeled ending equity versus the starting balance. '
+                    + 'Max drawdown is the largest peak-to-trough fall in that modeled equity.'
+                    + drawdownText;
+            }
             chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
             renderReceipt(account, replaySummary);
             drawChart();
