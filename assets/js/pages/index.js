@@ -34,7 +34,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     });
     function distance(index) {
         const layer = layers[index];
-        const pinned = layer.matches('.home-tape') || (compact.matches && layer.matches('.signal-journey'));
+        const pinned = layer.matches('.home-tape') || (compact.matches && layer.matches('.opening, .signal-journey'));
         const inset = pinned ? parseFloat(getComputedStyle(layer).top) || 0 : 0;
         return anchors[index].getBoundingClientRect().top - inset;
     }

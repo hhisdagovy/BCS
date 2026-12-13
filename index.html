@@ -1966,6 +1966,10 @@
 
             @media (max-width: 767px) {
                 .home-deck > .home-tape { top: 68px; }
+                .home-deck > .opening {
+                    /* Hold the comparison and its milestones when the next card enters. */
+                    top: min(0px, calc(100svh - var(--layer-height, 100svh)));
+                }
                 .home-deck > .signal-journey {
                     --journey-end-inset: 12px;
                     padding-bottom: var(--journey-end-inset);
@@ -2399,7 +2403,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-mobile-handoff"></script>
+    <script src="assets/js/pages/index.js?v=20261213-opening-stop"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-handoff" defer></script>
