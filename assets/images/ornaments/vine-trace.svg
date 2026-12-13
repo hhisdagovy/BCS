@@ -1,37 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 213.5" id="footer">
   <style>
-    use {
-      stroke-dasharray: var(--length) 1400;
-      animation: trace 9s linear infinite;
+    svg { --cycle: 12s }
+    svg:target { --cycle: 15s }
+    g {
+      opacity: 0;
+      animation: bloom var(--cycle) ease-in-out infinite;
+      animation-delay: calc(var(--cycle) * var(--phase));
     }
-    :target use { animation-duration: 12s; animation-delay: -4s }
-    @keyframes trace {
-      from { stroke-dashoffset: var(--length) }
-      86%, to { stroke-dashoffset: calc(var(--length) - 1100px) }
+    @keyframes bloom {
+      0%, 34%, 100% { opacity: 0 }
+      10% { opacity: var(--peak, .62) }
+      21% { opacity: calc(var(--peak, .62) * .4) }
     }
   </style>
-  <!-- Upper silhouette of wrapped-flower-2-h, in half-size image coordinates. -->
   <defs>
-    <path id="edge" pathLength="1000" d="
-      M45 99 Q63 104 76 114 Q92 125 119 117
-      Q77 114 72 76 Q98 108 139 108
-      Q107 70 103 44 C107 61 136 63 148 80
-      Q146 58 154 46 C158 61 174 58 185 78
-      C176 54 185 22 216 23 C203 37 227 57 224 75
-      Q237 57 273 69 Q251 82 255 95 Q259 114 288 130
-      Q277 96 265 82 Q285 110 310 104 L342 90
-      Q296 92 277 44 C298 50 316 64 340 86
-      Q330 66 342 46 Q329 25 313 24 Q356 26 383 55
-      Q398 41 425 35 Q400 55 414 78
-      Q436 44 495 73 Q488 39 511 44 Q493 51 535 79
-      Q537 54 522 42 Q551 50 561 65 Q576 59 589 62
-      Q565 92 598 116 Q580 95 579 82 Q613 113 648 114
-      Q679 114 696 94"/>
+    <radialGradient id="gold">
+      <stop stop-color="#fff1ca"/>
+      <stop offset=".48" stop-color="#f1c678" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#db9d41" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <g fill="none" stroke="#e9b965" stroke-linecap="round">
-    <use href="#edge" style="--length:78px" stroke-width="1" opacity=".24"/>
-    <use href="#edge" style="--length:42px" stroke-width="2.8" opacity=".15"/>
-    <use href="#edge" style="--length:34px" stroke-width=".85" opacity=".72"/>
-    <use href="#edge" style="--length:12px" stroke-width=".8" stroke="#fff6da"/>
+  <!-- Fixed pools of color follow the veins of wrapped-flower-2-h.
+       The page masks these shapes with the original engraving. -->
+  <g fill="url(#gold)" style="--phase:0; --peak:.85">
+    <ellipse cx="406" cy="100" rx="36" ry="34"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.075">
+    <ellipse rx="53" ry="21" transform="translate(366 73) rotate(36)"/>
+    <ellipse rx="44" ry="17" transform="translate(406 63) rotate(-63)"/>
+    <ellipse rx="47" ry="19" transform="translate(449 74) rotate(-22)"/>
+    <ellipse rx="41" ry="20" transform="translate(377 118) rotate(-30)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.16; --peak:.4">
+    <ellipse rx="55" ry="16" transform="translate(309 69) rotate(33)"/>
+    <ellipse rx="55" ry="13" transform="translate(318 123) rotate(26)"/>
+    <ellipse rx="41" ry="15" transform="translate(472 74) rotate(9)"/>
+    <ellipse rx="46" ry="14" transform="translate(467 127) rotate(-18)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.235; --peak:.48">
+    <ellipse rx="46" ry="19" transform="translate(261 107) rotate(33)"/>
+    <ellipse rx="48" ry="17" transform="translate(512 112) rotate(-10)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.31; --peak:.83">
+    <ellipse cx="219" cy="110" rx="37" ry="38"/>
+    <ellipse cx="560" cy="114" rx="36" ry="36"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.39">
+    <ellipse rx="50" ry="23" transform="translate(204 65) rotate(79)"/>
+    <ellipse rx="42" ry="16" transform="translate(246 84) rotate(-40)"/>
+    <ellipse rx="50" ry="18" transform="translate(180 82) rotate(45)"/>
+    <ellipse rx="49" ry="22" transform="translate(527 77) rotate(46)"/>
+    <ellipse rx="41" ry="17" transform="translate(566 81) rotate(-57)"/>
+    <ellipse rx="36" ry="17" transform="translate(583 133) rotate(40)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.48; --peak:.42">
+    <ellipse rx="55" ry="16" transform="translate(136 83) rotate(42)"/>
+    <ellipse rx="49" ry="14" transform="translate(143 108) rotate(-9)"/>
+    <ellipse rx="47" ry="17" transform="translate(612 109) rotate(24)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.56; --peak:.3">
+    <ellipse rx="69" ry="18" transform="translate(78 113) rotate(12)"/>
+    <ellipse rx="49" ry="15" transform="translate(654 109) rotate(-13)"/>
   </g>
 </svg>
