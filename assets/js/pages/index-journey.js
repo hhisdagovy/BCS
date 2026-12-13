@@ -247,19 +247,21 @@
     resetGuide();
     function layout() {
         if (reduced.matches) return;
-        // Reserve the controls and a small lower inset. Short phones can still scroll.
-        const floor = Math.max(360, Math.min(500, innerHeight - 112));
-        const available = compact.matches
-            ? Math.max(floor, innerHeight - (shell.getBoundingClientRect().top - section.getBoundingClientRect().top) - 50)
-            : Math.max(490, innerHeight - 146);
-        const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
+        let available = Math.max(490, innerHeight - 146);
         if (compact.matches) {
-            // Measure the layout anchor, excluding the pill's visual tuck behind the nav.
+            const bounds = section.getBoundingClientRect();
+            const phone = shell.getBoundingClientRect();
+            const before = phone.top - bounds.top;
+            const after = bounds.bottom - phone.bottom - parseFloat(getComputedStyle(section).paddingBottom);
+            const floor = Math.max(360, Math.min(500, innerHeight - 112));
+            available = Math.max(floor, innerHeight - before - after - 50);
+            // Reserve the tabs below the phone without sizing to the pill's visual tuck.
             const dock = badge?.parentElement;
             const shift = dock ? parseFloat(getComputedStyle(dock).getPropertyValue('--journey-pill-shift')) || 0 : 0;
-            const controlsHeight = shell.getBoundingClientRect().top - (badge || tabs[0]).getBoundingClientRect().top + shift;
+            const controlsHeight = phone.top - (badge || tabs[0]).getBoundingClientRect().top + shift + after;
             section.style.setProperty('--journey-controls-height', `${Math.ceil(controlsHeight)}px`);
         }
+        const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
         frame.style.height = `${height}px`;
         post({ type: 'bcs-journey-layout', height: frame.clientHeight });
     }
@@ -366,6 +368,7 @@
     const resize = new ResizeObserver(layout);
     resize.observe(shell);
     resize.observe(head);
+    resize.observe(tablist);
     reduced.addEventListener('change', layout);
     window.addEventListener('resize', layout);
     window.visualViewport?.addEventListener('resize', layout);

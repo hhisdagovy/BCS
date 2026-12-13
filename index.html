@@ -1880,7 +1880,10 @@
             .journey-steps li { transition: color .2s; }
         }
         @media (max-width: 767px) {
-            .journey-dock { position: relative; display: block; padding-block: 20px; }
+            .signal-journey-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .signal-journey-head { display: contents; }
+            .signal-journey-shell { order: 1; }
+            .journey-dock { order: 0; position: relative; display: block; padding-block: 20px; text-align: center; }
             .journey-crest {
                 display: block; position: absolute; top: 50%; left: 50%;
                 width: min(100vw, 460px); transform: translate(-50%, -50%);
@@ -1910,7 +1913,7 @@
             .journey-plane { display: block; color: #26A5E4; }
             .signal-journey-eyebrow .numbers-dot, .journey-heading, .journey-guide,
             .journey-tools { display: none; }
-            .journey-tabs { margin: 12px auto 6px; }
+            .journey-tabs { order: 2; margin: 12px auto 6px; }
         }
         .journey-steps button {
             position: relative; z-index: 2; cursor: pointer; font: inherit; color: inherit;
@@ -1971,9 +1974,9 @@
                     top: min(0px, calc(100svh - var(--layer-height, 100svh)));
                 }
                 .home-deck > .signal-journey {
-                    --journey-end-inset: 12px;
-                    padding-bottom: var(--journey-end-inset);
-                    /* Stop with the phone at the viewport edge, before the next card rises. */
+                    --journey-end-inset: 4px;
+                    padding-bottom: 12px;
+                    /* Stop with the phone and its controls fully in view. */
                     top: calc(100svh + var(--journey-end-inset) - var(--layer-height, 100svh));
                 }
                 .home-deck > .signal-journey .signal-journey-frame {
@@ -2410,7 +2413,7 @@
     <script src="assets/js/pages/index.js?v=20261213-full-pill-tuck"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261213-mobile-pill-tucked" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
