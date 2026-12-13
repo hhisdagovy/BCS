@@ -3594,3 +3594,52 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: mobile-lockup-must-name-the-brand, journey-rewind-layer-visibility.
 - What I did: Tested both modes at six widths and added 1280px coverage. All 682 journey checks passed on the project server.
 - Gap: The restricted preview proxy blocks the standalone animation directory URL used by the suite. Use the project server for that test.
+
+### 2026-12-13 · Simulator heading size
+- Task: Match the other section pills while preserving the icon.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: one-mobile-heading-token, branch-isolation-posture.
+- What I did: Shared heading metrics and checked the preview across nine widths.
+- Gap: The first comparison missed the narrow tracking rule. Retested using the served branch.
+
+### 2026-12-13 · Remove simulator toolbar
+- Task: Remove the date and replay row above the equity curve.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin.
+- What I did: Kept the plain modeled label with the signal count and removed the manual replay wiring.
+- Gap: The first pass kept only the footnote. Restored visible context below controls and passed all 47 checks.
+
+### 2026-12-13 · Simulator bloom
+- Task: Animate the pill flower and move signal sizing details to the footnote.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: numbers-ornament-lineart-gold-corners, modeled-disclaimer-outside-the-skin.
+- What I did: Reused the botanical shapes and growth animation. Checked 1012, 390 and 320px.
+- Gap: Browser emulation only.
+
+### 2026-12-13 · Rework the simulator flower and motion
+- Task: Rethink the single flower after the operator rejected both design and motion.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 8, efficiency 7.
+- Applied prior lessons: performance-story-prefers-botanical-growth, numbers-ornament-lineart-gold-corners.
+- What I did: Replaced the swaying group with two rooted branches, independent leaves and staggered blossoms. Checked intermediate frames and direct section links with the sticky navigation visible.
+- Gap: The previous review missed a collision by centering the heading in isolation. Verify full viewport and in-motion compositions first. Physical iPhone Safari remains untested.
+
+### 2026-12-13 · Header and footer lighting
+- Task: Increase the frequency of the shared floral lighting by 15%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: hero-floral-ornament-recipe, disable-animated-nav-glow-without-touching-art.
+- What I did: Applied one rate multiplier to both SVG cycles. Checked all eight phases, opacity, reduced motion and 12 footer tests.
+- Gap: Verified in Chrome only.
+
+### 2026-12-13 · Floral lighting follow-up
+- Task: Increase the current lighting speed by another 10%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: shared-vine-trace-rate.
+- What I did: Compounded the rate to 1.265. Verified both cycles in Chrome and ran 48 checks.
+- Gap: Physical Safari was not tested.
+
+### 2026-12-13 · Remove static simulator lily
+- Task: Remove the screenshot background flower and merge the pending PR.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: sim-sprig-motion, branch-isolation-posture.
+- What I did: Removed the static image and its CSS. Checked 390, 820 and 1280px for image requests and both animated branches. Passed 47 local checks.
+- Gap: Verified in desktop Chrome with viewport emulation.

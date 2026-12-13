@@ -1323,3 +1323,10 @@
 {"from":"public-replay-premium-projection","to":"edit-source-not-mirror","rel":"relates-to"}
 {"from":"sim-receipt-results-coverage","to":"sim-chart-plot-insets","rel":"complements"}
 {"from":"desktop-brand-line-nowrap","to":"mobile-lockup-must-name-the-brand","rel":"complements"}
+{"from":"one-mobile-heading-token","to":"desktop-brand-line-nowrap","rel":"complements"}
+{"from":"sim-toolbar-independent-animation","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
+{"from":"sim-sprig-motion","to":"numbers-ornament-lineart-gold-corners","rel":"complements"}
+{"from":"sim-sprig-motion","to":"performance-story-prefers-botanical-growth","rel":"complements"}
+{"from":"shared-vine-trace-rate","to":"hero-floral-ornament-recipe","rel":"complements"}
+{"from":"shared-vine-trace-rate","to":"disable-animated-nav-glow-without-touching-art","rel":"complements"}
+{"from":"sim-sprig-motion","to":"sim-chart-plot-insets","rel":"complements"}

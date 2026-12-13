@@ -136,6 +136,66 @@
         `<svg class="numbers-bloom-${name}" viewBox="0 0 ${bounds}" fill="${ink}" stroke="currentColor" stroke-linejoin="round" focusable="false">${body}</svg>`;
     art.innerHTML = svg('top', '900 450', definitions + upper) + svg('base', '620 510', lower);
 
+    // Two flowering branches. The attachment points stay fixed to the glass.
+    const simGarden = document.querySelector('.sim-garden');
+    if (simGarden) {
+        const leaf = (x, y, angle, size, at, moving = false) => `
+            <g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+                <g${moving ? ` class="sim-leaf" style="--delay:${at * 2}ms"` : ''}>${grow(`<path d="M0 0 Q-15 -17 2 -36 Q14 -12 0 0Z"/>
+                    ${vein('M0 0 Q-3 -15 2 -34 M-1 -8 L-5 -18 M-1 -13 L4 -23 M0 -19 L-3 -25', .9)}`, at)}</g>
+            </g>`;
+        const bud = (x, y, angle, at) => `<g transform="translate(${x} ${y}) rotate(${angle})">
+            ${grow('<path d="M0 1 C-6 -4 -5 -9 0 -12 Q8 -7 0 1Z M0 0 L0 -8"/>', at)}
+        </g>`;
+        function blossom(x, y, size, turn, at) {
+            const petals = repeat(5, i => `
+                <g transform="rotate(${72 * i + turn})">
+                    ${grow(`<path d="M0 0 C-6 -6 -17 -15 -10 -24 Q-7 -28 -2 -26 Q0 -25 4 -28 C15 -30 17 -12 0 0Z"/>
+                        ${vein('M-1 -3 Q-9 -14 -8 -20 M0 -4 Q-3 -14 -1 -22 M2 -5 Q8 -13 8 -21 M-1 -4 Q-6 -13 -5 -17 M1 -6 Q4 -14 4 -23 M4 -6 Q10 -13 10 -18', .75)}`,
+                        at + [0, 110, 55, 140, 85][i], 'petal')}
+                </g>`);
+            const heart = repeat(8, i => `<g transform="rotate(${45 * i})">
+                ${vein('M0 0 L1 -7', .85)}<circle cx="1" cy="-7" r="1.25" fill="currentColor" stroke="none"/>
+            </g>`);
+            return `<g transform="translate(${x} ${y}) scale(${size})">${petals}${grow(heart, at + 310)}</g>`;
+        }
+
+        simGarden.innerHTML = ['left', 'right'].map((side, i) => `
+            <svg class="sim-branch ${side}" viewBox="0 0 300 110" fill="${ink}" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+                <g transform="${i ? '' : 'translate(300 0) scale(-1 1)'}"><g class="sim-shoot">
+                ${stem('M0 80 C52 80 56 28 119 39 S222 78 277 40', 0, 1350, 1.65)}
+                ${stem('M36 69.5 Q55 50 38 26', 175, 370, 1.2)}
+                ${stem('M115 38.4 Q149 39 171 18', 585, 370, 1.2)}
+                ${stem('M149 45.6 Q173 72 142 86', 745, 330, 1.2)}
+                ${leaf(38,68,-66,.82,200)}
+                ${leaf(45,43,12,.82,400,true)}
+                ${leaf(62,51,174,.89,360)}
+                ${leaf(111,38,35,.94,550)}
+                ${leaf(123,40,152,1,615)}
+                ${leaf(148,31,-8,.54,780)}
+                ${leaf(159,69,87,.74,930)}
+                ${leaf(191,56,12,1.1,935,true)}
+                ${leaf(223,59,132,.9,1090)}
+                ${leaf(244,56,-12,.85,1180)}
+                ${leaf(265,47.4,54,.93,1300,true)}
+                ${blossom(89,43,1.01,12 + i*17,490)}
+                ${blossom(208,60,.68,28 - i*10,1020)}
+                ${bud(38,26,-36,530)}
+                ${bud(171,18,47,925)}
+                ${bud(142,86,-119,1060)}
+                </g></g>
+            </svg>`).join('');
+        const section = simGarden.closest('section');
+        let visible = false;
+        const sync = () => simGarden.classList.toggle('growing', visible && !section.hasAttribute('data-covered'));
+        section.addEventListener('deckvisibility', sync);
+        new IntersectionObserver(([entry]) => {
+            if (entry.intersectionRatio >= .8) visible = true;
+            else if (!entry.isIntersecting) visible = false;
+            sync();
+        }, { threshold: [0, .8] }).observe(simGarden.parentElement);
+    }
+
     const replay = band.querySelector('button.numbers-eyebrow');
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     function syncReplay() {
