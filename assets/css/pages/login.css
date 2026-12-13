@@ -90,7 +90,6 @@
             animation: login-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
         }
 
-        .login-header-logo img { display: block; width: 100%; }
         .login-header-logo {
             /* Width-capped for narrow phones, height-capped so a short viewport shrinks
                the crest instead of just clipping it. */
