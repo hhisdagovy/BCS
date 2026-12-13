@@ -57,12 +57,13 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
                 const stamp=new Date(ts).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
                 check(data.stamp===stamp,'Wrong event time '+item.key);
                 check(data.visible&&data.text.includes(money(r[id+'_price'])),'Update price mismatch '+item.key);
-                check(data.text.includes(id==='exit'?({'Initial Stop Hit':'INITIAL STOP','Trailing Stop Hit':'TRAILING STOP','Next-Day Continuation Failed':'NDCF CLOSE','Thursday Force Close':'EOD CLOSE','SPY End Of Day Close':'EOD CLOSE'})[r.exit_reason]:id.toUpperCase()),'Incorrect reason '+item.key+' '+data.text);
+                check(data.text.includes(id==='exit'?({'Initial Stop Hit':'Initial stop','Trailing Stop Hit':'Trailing stop','Thursday Force Close':'Thursday close','SPY End Of Day Close':'Session close'})[r.exit_reason]:id.toUpperCase()),'Incorrect reason '+item.key+' '+data.text);
                 check(data.bars.length>0&&data.bars.every(last=>last+60000<=Date.parse(ts)),'Lookahead in '+item.key);
             }
             for (const [width,height] of [[390,844],[320,568],[430,932],[1440,1000]]) {
                 await page.setViewport({width,height});await wait(180);
                 await page.$eval('#signal-journey',e=>e.scrollIntoView());
+                await require('./check-journey-frame.cjs')(page,frame,r,check,out,width);
                 const fit=await page.$eval('#signal-journey',e=>e.querySelector("iframe").offsetHeight<=e.offsetHeight&&document.documentElement.scrollWidth<=innerWidth);
                 check(fit,'Section overflow '+item.key+' '+width);
                 for(const time of [2,7.5,14.4,cues.at(-1)[0]+1]){
@@ -97,6 +98,6 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         check(errors.length===0,'Browser errors: '+errors.join('; '));
         check(warnings.length===0,'Browser warnings: '+warnings.join('; '));
         const report={checks,cases:cases.map(c=>c.key),mobileViewports:[[390,844],[320,568],[430,932]],errors,warnings};
-        fs.writeFileSync(out+'/verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+        fs.writeFileSync(out+'/verification-exits.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

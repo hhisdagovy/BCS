@@ -1,5 +1,7 @@
 # BCS Signal Journey
 
+The current phone-only homepage replay is documented in [README.md](README.md). The notes below cover the archived desk scene.
+
 ## Style Prompt
 A continuous cinematic desk scene in the existing Blue Chip Signals dark luxury identity. Champagne linework, a real BCS crest, dark navy surfaces, a restrained Telegram blue, and warm illustrated hands. Motion carries the explanation: a signal physically folds into a packet, crosses Telegram, reaches a phone, and repeats later for the exit. The client deliberately opens a separate trading account. No automatic execution is implied.
 

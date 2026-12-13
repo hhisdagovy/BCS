@@ -14,8 +14,8 @@
             { key: 'trailing-stop', file: 'trailing-stop.html', label: 'Trailing stop loss' }
         ],
         session: [
-            { key: 'continuation', file: 'continuation.html', label: 'Failed next-day continuation' },
-            { key: 'thursday', file: 'thursday.html', label: 'Thursday force close' },
+            { key: 'overnight', file: 'overnight.html', label: 'TSLA overnight close' },
+            { key: 'thursday', file: 'thursday.html', label: 'AAPL Thursday close' },
             { key: 'spy-eod', file: 'spy-eod.html', label: 'SPY end-of-day close' }
         ]
     };
@@ -192,16 +192,12 @@
     const record = head.querySelector('.journey-record');
     const steps = head.querySelector('.journey-steps');
     const progress = head.querySelector('.journey-track span');
+    const jump = head.querySelector('.journey-jump');
     const clock = head.querySelector('.journey-clock');
     const headlines = {
         targets: ['One signal.', 'Every step.'],
         stops: ['Risk defined.', 'Stops in action.'],
         session: ['Session exits.', 'In context.']
-    };
-    const records = {
-        targets: 'CRM · Dec 9–10, 2026', 'initial-stop': 'META · Oct 6–7, 2026',
-        'trailing-stop': 'META · Sep 23, 2026', continuation: 'AAPL · Sep 14–15, 2026',
-        thursday: 'AMZN · Sep 9–10, 2026', 'spy-eod': 'SPY · Sep 21, 2026'
     };
     function alignTab() {
         const active = tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
@@ -213,12 +209,15 @@
         const [first, second] = headlines[group];
         heading.firstChild.textContent = first + ' ';
         heading.querySelector('em').textContent = second;
-        record.textContent = records[current.key];
+        record.textContent = '';
         progress.style.transform = 'scaleX(0)';
         clock.textContent = '';
         steps.replaceChildren();
+        jump.replaceChildren();
         alignTab();
     }
+    const seek = index => post({ type: 'bcs-journey-seek', key: current.key, index });
+    jump.addEventListener('change', () => seek(Number(jump.value)));
     function stamp(seconds) {
         return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
     }
@@ -228,7 +227,7 @@
         if (clock.textContent !== text) clock.textContent = text;
         if (steps.dataset.stage === String(stage)) return;
         steps.dataset.stage = stage;
-        head.querySelector('.journey-now').textContent = steps.children[stage]?.textContent.replace('\n', ' ') || 'Waiting for alert';
+        jump.selectedIndex = Math.max(0, stage);
         Array.from(steps.children).forEach((item, i) => {
             item.classList.toggle('passed', i < stage);
             if (i === stage) item.setAttribute('aria-current', 'step');
@@ -244,9 +243,10 @@
     function layout() {
         if (reduced.matches) return;
         // Reserve the controls and a small lower inset. Short phones can still scroll.
+        const floor = Math.max(360, Math.min(500, innerHeight - 112));
         const available = compact.matches
-            ? Math.max(540, innerHeight - (shell.getBoundingClientRect().top - section.getBoundingClientRect().top) - 18)
-            : 740;
+            ? Math.max(floor, innerHeight - (shell.getBoundingClientRect().top - section.getBoundingClientRect().top) - 50)
+            : Math.max(490, innerHeight - 146);
         const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
         frame.style.height = `${height}px`;
         post({ type: 'bcs-journey-layout', height });
@@ -264,13 +264,13 @@
         delete frame.dataset.storyReady;
         shell.setAttribute('aria-busy', 'true');
         frame.title = `BCS signal journey: ${story.label}`;
-        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261211-tickets`;
+        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261212-replay`;
         frame.src = frame.dataset.src;
     }
     const compact = matchMedia('(max-width: 767px)');
     const shortLabels = {
         'initial-stop': 'Initial stop', 'trailing-stop': 'Trailing stop',
-        continuation: 'Next-day exit', thursday: 'Thu. close', 'spy-eod': 'SPY close'
+        overnight: 'TSLA overnight', thursday: 'AAPL Thursday', 'spy-eod': 'SPY close'
     };
     function labelOptions() {
         groups[group].forEach((story, index) => {
@@ -311,11 +311,17 @@
         if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
         if (event.data?.type === 'bcs-journey-ready' && event.data.key === current.key) {
             delete steps.dataset.stage;
-            steps.replaceChildren(...(event.data.labels || []).map(label => {
+            steps.replaceChildren(...(event.data.labels || []).map((label, index) => {
                 const item = document.createElement('li');
-                item.textContent = label.replace(' ', '\n');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = label.replace(' ', '\n');
+                button.addEventListener('click', () => seek(index));
+                item.append(button);
                 return item;
             }));
+            record.textContent = event.data.record;
+            jump.replaceChildren(...event.data.labels.map((label, i) => new Option(label, i)));
             ready = true;
             frame.dataset.storyReady = current.key;
             shell.setAttribute('aria-busy', 'false');

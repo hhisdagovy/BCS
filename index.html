@@ -2305,8 +2305,7 @@
         .journey-tools { min-height: 40px; }
         .journey-example select { min-width: 0; max-width: 230px; padding: 6px 8px; border: 1px solid #35414c; border-radius: 8px; background: #0d1520; color: #E2CFB5; font: inherit; cursor: pointer; }
         .journey-example select:disabled { appearance: none; opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; background: transparent; border: 0; padding: 0; cursor: default; }
-        .journey-example:has(select:disabled) .journey-example-label,
-        .journey-example:has(select:enabled) + .journey-context { display: none; }
+        .journey-example:has(select:disabled) .journey-example-label { display: none; }
         .journey-context { border-left: 1px solid #39404b; padding-left: 9px; color: #e2cfb5; white-space: nowrap; }
         #journey-pause { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; margin: 0 -6px; background: transparent; color: #c4cad3; border: 0; border-radius: 50%; cursor: pointer; }
         #journey-pause svg { box-sizing: border-box; width: 26px; height: 26px; padding: 6px; border-radius: 50%; border: 1px solid #39404b; }
@@ -2390,7 +2389,6 @@
         .journey-track { flex: 1; height: 2px; background: #343945; }
         .journey-track span { display: block; height: 100%; background: var(--secondary-gold); transform: scaleX(0); transform-origin: left; }
         .journey-clock { color: #bcc3cf; font-size: 12px; font-variant-numeric: tabular-nums; }
-        @media (min-width: 768px) { .journey-now { display: none; } }
         .journey-record { color: #a6adb7; font-size: 12px; }
         .journey-example:has(select:disabled) { display:none; }
         .journey-tools:has(select:enabled) { flex-wrap: wrap; gap: 6px 12px; }
@@ -2409,7 +2407,6 @@
             .journey-guide { margin: 0 auto; max-width: 352px; }
             .journey-steps { display: none; }
             .journey-transport { margin: 0; gap: 8px; }
-            .journey-now { font-size: 12px; color: var(--secondary-gold); min-width: 7.5em; text-align: left; }
             .journey-tools { margin: 0 auto 6px; min-height: 24px; }
             .journey-tools:has(select:enabled) { margin: 0 auto 6px; }
             .journey-example select { max-width: 43vw; }
@@ -2420,7 +2417,28 @@
                 .journey-example select { max-width: 41vw; }
             }
         }
-        @media (prefers-reduced-motion: reduce) { .journey-transport { display: none; } }
+        .journey-steps button {
+            position: relative; z-index: 2; cursor: pointer; font: inherit; color: inherit;
+            width: 100%; padding: 21px 0 3px; margin-top: -21px; background: transparent; border: 0; white-space: pre-line;
+        }
+        .journey-steps button:hover { color: var(--secondary-gold); }
+        .journey-steps button:focus-visible, .journey-jump:focus-visible { outline: 2px solid var(--secondary-gold); }
+        .journey-jump { display: none; }
+        .journey-tools { flex-wrap: wrap; margin-top: 7px; row-gap: 5px; }
+        .journey-context { flex-basis: 100%; border: 0; padding: 0; font-size: 12px; }
+        @media (min-width: 961px) {
+            .signal-journey .signal-journey-inner { max-width: 1040px; grid-template-columns: 1fr 1fr; gap: 2%; }
+            .journey-guide { width: min(100%, 462px); }
+        }
+        @media (max-width: 960px) {
+            .journey-steps li { font-size: 11px; padding-inline: 0; }
+        }
+        @media (max-width: 767px) {
+            .journey-jump { display: block; font: inherit; font-size: 12px; background: #050810; color: var(--secondary-gold); border: 0; padding: 6px 0; }
+            .journey-tools { margin-top: 0; }
+            .journey-context { font-size: 11px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
         /* Dashboard deck behavior, with the public nav inside the landing inset. */
         .home-anchor { height: 0; }
@@ -2451,6 +2469,7 @@
 
             @media (max-width: 767px) {
                 .home-deck > .home-tape { top: 68px; }
+                .home-deck > .signal-journey { padding-bottom: 12px; }
                 .home-deck > :is(.signal-journey, .idx-sim-section, .proof-audit-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
@@ -2569,7 +2588,7 @@
                     <button id="journey-pause" type="button" aria-label="Pause example">
                         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="journey-stop" d="M4 2h2.5v12H4zM10 2h2.5v12H10z"/><path class="journey-play" d="M4 2l10 6-10 6z"/></svg>
                     </button>
-                        <span class="journey-now"></span>
+                        <select class="journey-jump" aria-label="Jump to trade stage"></select>
                         <div class="journey-track" aria-hidden="true"><span></span></div>
                         <span class="journey-clock"></span>
                         <button id="journey-replay" type="button" aria-label="Replay example">
@@ -2578,9 +2597,9 @@
                     </div>
                 </div>
                 <div class="journey-tools">
-                    <span class="journey-record">CRM · Dec 9–10, 2026</span>
+                    <span class="journey-record"></span>
                     <label class="journey-example"><span class="journey-example-label">Example</span><select id="journey-example" aria-label="Recorded example" disabled><option value="targets">CRM · Dec 9–10, 2026</option></select></label>
-                    <span class="journey-context">Simulated orders</span>
+                    <span class="journey-context">Recorded alerts · Simulated orders</span>
                 </div>
             </header>
             <div class="signal-journey-shell" id="signal-journey-shell" role="tabpanel" aria-labelledby="journey-tab-targets">
@@ -2589,7 +2608,7 @@
                     <p>Follow the entry, target updates, protective stops and session closes in Telegram.</p>
                 </div>
                 <iframe class="signal-journey-frame" id="signal-journey-frame"
-                    data-src="assets/animations/signal-journey/index.html?v=20261211-tickets"
+                    data-src="assets/animations/signal-journey/index.html?v=20261212-replay"
                     title="BCS signal journey: recorded target updates"
                     scrolling="no" loading="lazy"></iframe>
             </div>
@@ -2980,7 +2999,7 @@
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261212-opening"></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261212-guide" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261212-replay" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
