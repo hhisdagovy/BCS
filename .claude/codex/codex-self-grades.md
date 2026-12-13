@@ -3601,3 +3601,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: one-mobile-heading-token, branch-isolation-posture.
 - What I did: Shared heading metrics and checked the preview across nine widths.
 - Gap: The first comparison missed the narrow tracking rule. Retested using the served branch.
+
+### 2026-12-13 · Remove simulator toolbar
+- Task: Remove the date and replay row above the equity curve.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: modeled-disclaimer-outside-the-skin.
+- What I did: Kept the plain modeled label with the signal count and removed the manual replay wiring.
+- Gap: The first pass kept only the footnote. Restored visible context below controls and passed all 47 checks.

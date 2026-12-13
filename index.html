@@ -1337,7 +1337,7 @@
             min-width: 0; width: 100%; color: white; background: transparent;
             border: 0; font-size: 16px; font-variant-numeric: tabular-nums;
         }
-        .sim-custom-edit button, #simSliderVal, .replay-btn {
+        .sim-custom-edit button, #simSliderVal {
             font: inherit; background: none; border: 0; color: var(--secondary-gold);
             cursor: pointer; min-height: 44px; min-width: 44px;
         }
@@ -1459,19 +1459,10 @@
             gap: clamp(32px, 5vw, 88px);
         }
         .chart-panel { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
-        .sim-context strong, .sim-slider-wrap label {
+        .sim-slider-wrap label {
             color: var(--secondary-gold); font-size: 11px; font-weight: 650;
             text-transform: uppercase; letter-spacing: .13em;
         }
-        .sim-context, .sim-context > div, .replay-btn {
-            display: flex; align-items: center; gap: 8px;
-        }
-        .sim-context { min-height: 44px; justify-content: space-between; color: #abb3c2; font-size: 12px; }
-        .sim-context strong { font-size: 10px; letter-spacing: .09em; }
-        .replay-btn { justify-content: center; padding: 0; font-weight: 600; }
-        .replay-btn:disabled { visibility: hidden; }
-        @media (prefers-reduced-motion: reduce) { .replay-btn { display: none; } }
-        @media (max-width: 420px) { .replay-btn span { display: none; } }
         #simModeNote:empty { display: none; }
         #simAxCount, #simModeNote { margin: 14px 0 0; text-wrap: pretty; font-size: 13px; color: #bac0ca; line-height: 1.5; }
         .chart-svg-wrap { width: 100%; position: relative; height: clamp(315px,26vw,400px); margin: 2px 0 18px; }
@@ -2023,14 +2014,6 @@
                     <img src="assets/images/ornaments/lily.webp" alt="" width="844" height="900" decoding="async" loading="lazy">
                 </div>
                 <div class="chart-panel">
-                    <div class="sim-context">
-                        <div><strong>Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></strong><span id="simPeriod"></span></div>
-                        <button type="button" class="replay-btn" id="simReplayBtn" aria-label="Replay equity curve" disabled>
-                            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M3 3v5h5M3 8a7 7 0 1 1 .7 6"/>
-                            </svg><span>Replay</span>
-                        </button>
-                    </div>
                     <div id="simStatus" role="status"></div>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
@@ -2100,7 +2083,7 @@
                             </div>
                         </div>
                     </div>
-                    <p id="simAxCount"></p>
+                    <p id="simAxCount">Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a> · <span id="simCountText"></span></p>
                     <p id="simModeNote"></p>
                 </div>
 
@@ -2237,7 +2220,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve3"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve4"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">

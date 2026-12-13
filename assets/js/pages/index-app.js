@@ -151,7 +151,7 @@
         const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
         const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
         const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
-        const replayButton = simEl('simReplayBtn'), motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const stage = simReceipt.parentElement;
         const fmtEntry = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
         const fmtMonth = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short' });
@@ -260,7 +260,6 @@
             if (maxDrawdown < 0) labelAt(series.findIndex(p => p.drawdown === maxDrawdown), pctLabel(maxDrawdown) + ' drawdown', true);
             inspect.max = last;
             inspect.disabled = !last;
-            replayButton.disabled = !last;
             finalState();
             inspectPoint(last, document.activeElement === inspect);
         }
@@ -273,7 +272,6 @@
             if (points.length) setPoint(dot, points.at(-1));
             dot.style.opacity = points.length > 1 ? 1 : 0;
             stage.style.clipPath = '';
-            replayButton.removeAttribute('aria-busy');
         }
 
         // Reveal existing points, never interpolate a balance. Print the total at the last point.
@@ -287,7 +285,6 @@
             const cut = receiptHeight ? simReceipt.querySelector('.r-total').offsetTop / receiptHeight : 0;
             const header = receiptHeight ? (simReceipt.querySelector('.r-meta').offsetTop - 8) / receiptHeight : 0;
             notes.style.opacity = 0;
-            replayButton.setAttribute('aria-busy', 'true');
             function step(now) {
                 const t = Math.max(0, (now - started) / duration);
                 const i = Math.floor(Math.min(t, 1) * (points.length - 1));
@@ -306,7 +303,6 @@
             }
             step(started);
         }
-        replayButton.addEventListener('click', replay);
         motion.addEventListener('change', () => { if (motion.matches && frame) finalState(); });
 
         function hideInspection() {
@@ -409,8 +405,6 @@
             const trades = replayWindow(_simTrades, _ticker, _timeframe);
             const span = dataSpan(trades);
             const period = span.minE && span.maxC ? [fmtMY(span.minE), fmtMY(span.maxC)] : [];
-            simEl('simPeriod').textContent = period.length && period[0] !== period[1] && period[0].slice(-4) === period[1].slice(-4)
-                ? period[0].slice(0, 3) + ' – ' + period[1] : [...new Set(period)].join(' – ');
             setText('[data-range]', period.length ? [...new Set([fmtMYShort(span.minE), fmtMYShort(span.maxC)])].join(' – ') : '—');
             setText('[data-exitline]', EXIT_FINE[_exitMode]);
             setText('[data-ticker]', _ticker === 'ALL' ? 'ALL ' + (simEl('simTickerSeg').options.length - 1) : _ticker + ' ONLY');
@@ -424,7 +418,7 @@
             const skips = [];
             if (blockedAffordCash) skips.push(blockedAffordCash + ' over budget');
             if (blockedExposureCaps) skips.push(blockedExposureCaps + ' over exposure limits');
-            simEl('simAxCount').textContent = pricedCount
+            simEl('simCountText').textContent = pricedCount
                 ? count + ' of ' + pricedCount + ' signals fit.' + (skips.length ? ' Skipped ' + skips.join(' and ') + '.' : '')
                 : 'No priced signals match these filters.';
             simEl('simModeNote').textContent = _exitMode === 'actual' ? ''
