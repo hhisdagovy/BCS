@@ -47,9 +47,30 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const inset = pinned ? parseFloat(getComputedStyle(layer).top) || 0 : 0;
         return anchors[index].getBoundingClientRect().top - inset;
     }
+    const journeyTitle = deck.querySelector('#signal-journey-title');
+    const journeyDock = journeyTitle?.closest('.journey-dock');
+    const journey = journeyDock?.closest('.signal-journey');
+    function tuckJourneyTitle() {
+        if (!journeyDock) return;
+        const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
+        if (!nav) {
+            journeyDock.style.removeProperty('--journey-pill-shift');
+            return;
+        }
+        const pin = parseFloat(getComputedStyle(journey).top);
+        if (!Number.isFinite(pin)) return;
+        const previousShift = parseFloat(journeyDock.style.getPropertyValue('--journey-pill-shift')) || 0;
+        const title = journeyTitle.getBoundingClientRect();
+        const navRect = nav.getBoundingClientRect();
+        const titleAtStop = pin + title.top - journey.getBoundingClientRect().top - previousShift + title.height / 2;
+        const navCenter = (navRect.top + navRect.bottom) / 2;
+        const shift = Math.min(0, Math.round(navCenter - titleAtStop));
+        journeyDock.style.setProperty('--journey-pill-shift', `${shift}px`);
+    }
     const observer = new ResizeObserver(entries => {
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
         clipOpeningActions();
+        tuckJourneyTitle();
     });
     layers.forEach(layer => observer.observe(layer));
 
@@ -77,7 +98,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         }
     }
     enabled.addEventListener('change', updateCoverage);
-    window.addEventListener('resize', () => { updateCoverage(); clipOpeningActions(); });
+    window.addEventListener('resize', () => { updateCoverage(); clipOpeningActions(); tuckJourneyTitle(); });
+    window.visualViewport?.addEventListener('resize', tuckJourneyTitle);
+    compact.addEventListener('change', tuckJourneyTitle);
+    enabled.addEventListener('change', tuckJourneyTitle);
     updateCoverage();
     clipOpeningActions();
 

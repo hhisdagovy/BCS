@@ -1981,8 +1981,7 @@
                 }
                 /* Tuck just the pill and floral art; keep the tabs, phone and stop in place. */
                 .home-deck > .signal-journey .journey-dock {
-                    --journey-pill-shift: -16px;
-                    translate: 0 var(--journey-pill-shift);
+                    translate: 0 var(--journey-pill-shift, 0px);
                 }
                 .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
@@ -2408,7 +2407,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-mobile-cta-clip"></script>
+    <script src="assets/js/pages/index.js?v=20261213-full-pill-tuck"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-pill-tucked" defer></script>
