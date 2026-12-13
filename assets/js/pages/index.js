@@ -20,6 +20,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const deck = document.querySelector('.home-deck');
     if (!deck) return;
     const enabled = matchMedia('(min-height:560px) and (prefers-reduced-motion:no-preference)');
+    const compact = matchMedia('(max-width:767px)');
     const layers = [...deck.children].filter(el => el.matches(
         '.opening, .signal-journey, .home-tape, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
     ));
@@ -32,7 +33,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         return anchor;
     });
     function distance(index) {
-        const inset = layers[index].matches('.home-tape') ? parseFloat(getComputedStyle(layers[index]).top) : 0;
+        const layer = layers[index];
+        const pinned = layer.matches('.home-tape') || (compact.matches && layer.matches('.signal-journey'));
+        const inset = pinned ? parseFloat(getComputedStyle(layer).top) || 0 : 0;
         return anchors[index].getBoundingClientRect().top - inset;
     }
     const observer = new ResizeObserver(entries => {

@@ -1964,7 +1964,15 @@
 
             @media (max-width: 767px) {
                 .home-deck > .home-tape { top: 68px; }
-                .home-deck > .signal-journey { padding-bottom: 12px; }
+                .home-deck > .signal-journey {
+                    --journey-end-inset: 12px;
+                    padding-bottom: var(--journey-end-inset);
+                    /* Stop with the phone at the viewport edge, before the next card rises. */
+                    top: calc(100svh + var(--journey-end-inset) - var(--layer-height, 100svh));
+                }
+                .home-deck > .signal-journey .signal-journey-frame {
+                    max-height: calc(100svh - 70px - var(--journey-controls-height, 82px));
+                }
                 .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
@@ -2389,10 +2397,10 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-garden"></script>
+    <script src="assets/js/pages/index.js?v=20261213-mobile-handoff"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261213-crest" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261213-mobile-handoff" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
