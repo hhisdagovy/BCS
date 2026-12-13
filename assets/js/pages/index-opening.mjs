@@ -150,8 +150,6 @@ async function latestPlayable(candidates, previous) {
 function mountOpening(hero) {
     const $ = selector => hero.querySelector(selector);
     const modes = [...hero.querySelectorAll('.opening-switch button')];
-    const captions = hero.querySelectorAll('.opening-context');
-    const control = $('.opening-play');
     const chooser = $('.opening-exit select');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
@@ -344,9 +342,6 @@ function mountOpening(hero) {
         const { row, events, plan, category } = next;
         record = next;
         const range = fullDate.formatRange(next.start, next.close).replace(/\s*–\s*/g, '–');
-        const date = $('time');
-        date.dateTime = row.timestamp;
-        date.textContent = range;
         const logo = $('.opening-logo img');
         const symbol = row.stock;
         logo.hidden = !logos.has(symbol) && !raster.has(symbol);
@@ -400,14 +395,6 @@ function mountOpening(hero) {
     function sync() {
         cancelAnimationFrame(frame);
         previous = 0;
-        const ended = elapsed >= duration() || (!chat && paused && record && elapsed >= record.stops.at(-1));
-        const action = ended ? 'Replay' : paused ? 'Play' : 'Pause';
-        control.disabled = !chat && !record;
-        control.setAttribute('aria-label', action + (chat ? ' chat' : ' chart'));
-        control.title = control.getAttribute('aria-label');
-        control.querySelector('path').setAttribute('d', ended
-            ? 'M4 4V1L0 6l5 4V6a6 6 0 1 1-1 7H2a8 8 0 1 0 2-9'
-            : paused ? 'M5 2v16l12-8z' : 'M5 3h3v14H5zm7 0h3v14h-3z');
         if (playing()) frame = requestAnimationFrame(tick);
     }
 
@@ -433,18 +420,9 @@ function mountOpening(hero) {
             mode.setAttribute('aria-pressed', mode === button);
             document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
         });
-        captions[0].hidden = chat;
-        captions[1].hidden = !chat;
         reset();
         if (!chat) refresh();
     }));
-    control.addEventListener('click', () => {
-        if (elapsed === duration() || (!chat && paused && elapsed >= record.stops.at(-1))) {
-            rewind();
-            paused = false;
-        } else paused = !paused;
-        sync();
-    });
     steps.forEach((button, index) => {
         button.addEventListener('click', () => {
             elapsed = record.stops[index];

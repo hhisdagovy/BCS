@@ -55,8 +55,10 @@ for (const row of BAD_ROWS) {
 const good = repriceSignal(GOOD_ROW);
 ok('normal row still BS reprices', good.ok === true && good.flag !== 'recorded-exit-premium', good.flag);
 ok('normal row keeps black-scholes exit basis', good.exitBasisSource === 'black-scholes', good.exitBasisSource);
-ok('homepage ticker uses modeled contract return', homeSource.includes('const pnl = contractReturnPct(r);'));
-ok('homepage ticker never falls back to stock move', !homeSource.includes('stockPnl'));
+const recorded = contractReturnFromTrade({ premium: 4, exit_premium: 3 });
+ok('explicit recorded exit takes precedence over spot modeling',
+  recorded.flag === 'actual-premiums' && recorded.contractReturn === -0.25);
+ok('homepage excludes unusable contract results', homeSource.includes('filterUsableModeledTrades(trades)'));
 
 // Mirror-image guard: impossible upside exit spot is excluded, not fantasized.
 const badUp = repriceSignal({ ...GOOD_ROW, exit_price: 738.64 * 2.5 });

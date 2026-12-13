@@ -59,6 +59,7 @@
                         <span class="tr-flabel">Filter the ledger</span>
                         <div class="tr-results" id="trCounter">Loading…</div>
                     </div>
+                    <div id="trRefreshStatus" role="status"></div>
                     <div class="tr-rail-groups">
                         <div class="tr-fgroup">
                             <label class="tr-flabel" for="trTickerSelect">Ticker</label>
@@ -120,6 +121,7 @@
                     <div class="tr-modeled-readout">
                         <button type="button" class="tr-modeled-flag" id="trModeledInfo" aria-controls="trModeledDisclosure" aria-expanded="false">Modeled</button>
                         <div class="tr-modeled-disclosure" id="trModeledDisclosure" popover="auto" role="note" aria-label="About modeled returns">
+                            <p>Modeled gain uses the full priced history for the selected ticker and account size. Compare it with the simulator’s All time and Recorded settings. Direction and outcome filter only the latest 50 ledger rows. A win means the signal reached TP1. It can still close at a loss.</p>
                             <p>The portfolio result is still a modeled outcome, not a measured fill.</p>
                             <p>Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution. Currently-open positions are member-only and never appear on this page. <a href="/disclaimer">Risk Disclaimer</a>.</p>
                         </div>
@@ -170,6 +172,6 @@
          Data + interactions
          ================================================================ -->
     <script src="/assets/js/pages/track-record-disclosure.js" defer></script>
-    <script type="module" src="/assets/js/pages/track-record-app.js?v=20261212-credibility"></script>
+    <script type="module" src="/assets/js/pages/track-record-app.js?v=20261213-public-replay"></script>
 </body>
 </html>

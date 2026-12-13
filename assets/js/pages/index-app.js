@@ -1,71 +1,13 @@
 // Closed signal data — fetch real Supabase rows
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { createHeroPlay, preparePlay } from './index-play.mjs';
-        import {
-            contractReturnFromTrade,
-            isUsableModeledContractResult,
-            MEASURED_ASSUMPTIONS,
-            normalizeSignals
-        } from '/assets/js/bcs-replay.mjs';
+        import { aggregateModeledContractEdge, filterUsableModeledTrades, normalizeSignals } from '../bcs-replay.mjs';
+        import { loadClosedSignals, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs';
 
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        /* ---- Utilities ---- */
-        function fmtMoney(v) {
-            if (v == null || isNaN(v)) return '—';
-            return '$' + Number(v).toFixed(2);
-        }
-        function pnlPct(entry, exit) {
-            if (entry == null || exit == null || entry <= 0) return null;
-            return ((exit - entry) / entry) * 100;
-        }
-        function fmtPnl(p) {
-            if (p == null) return '—';
-            const sign = p >= 0 ? '+' : '';
-            return sign + p.toFixed(1) + '%';
-        }
-        function fmtSignedMoney(v) {
-            if (v == null || !Number.isFinite(v)) return '—';
-            return (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2);
-        }
         function setStatText(id, text) {
             const el = document.getElementById(id);
             if (!el) return;
             el.textContent = text;
-        }
-        function relTime(iso) {
-            if (!iso) return null;
-            const then = new Date(iso).getTime();
-            if (isNaN(then)) return null;
-            const diff = Math.max(0, Date.now() - then);
-            const s = Math.floor(diff / 1000);
-            if (s < 60)    return s + 's ago';
-            const m = Math.floor(s / 60);
-            if (m < 60)    return m + 'm ago';
-            const h = Math.floor(m / 60);
-            if (h < 24)    return h + 'h ago';
-            const d = Math.floor(h / 24);
-            if (d < 7)     return d + 'd ago';
-            return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        }
-        function escapeHtml(value) {
-            return String(value == null ? '' : value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-        /* Modeled contract return, using the same definition as the public
-           track record Projected Contract Return column. Rows the contract
-           model cannot price return null and render as an em dash. They never
-           fall back to the underlying stock move. */
-        function contractReturnPct(row) {
-            const [trade] = normalizeSignals([row]);
-            if (!trade) return null;
-            const result = contractReturnFromTrade(trade);
-            if (!isUsableModeledContractResult(result)) return null;
-            return result.contractReturn * 100;
         }
         function chooseClosedAt(row) {
             return row.closed_at || row.tp2_at || row.tp1_at || row.timestamp || null;
@@ -83,49 +25,8 @@
             return get('month') + ' ' + day + suffix + ', ' + get('year');
         }
 
-        /* ---- Fetch closed signals only (NEVER open).
-               Proof surfaces show live rows or an unavailable state. ---- */
-        const CLOSED_ROWS_PER_PAGE = 1000;
-        const CLOSED_MAX_PAGES = 25;
-
-        async function fetchClosed() {
+        async function fetchMarketingStats(sb) {
             try {
-                const sb = await getSupabase();
-                const rows = [];
-                let total = null;
-                for (let page = 0; page < CLOSED_MAX_PAGES; page += 1) {
-                    const from = page * CLOSED_ROWS_PER_PAGE;
-                    const { data, error, count } = await sb
-                        .from('bcs_signals')
-                        .select('id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, mfi, volume, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp, tp1_premium, tp2_premium, tp3_premium, exit_premium', { count: 'exact' })
-                        .eq('status', 'Closed')
-                        .order('closed_at', { ascending: false, nullsFirst: false })
-                        .order('id', { ascending: true })
-                        .range(from, from + CLOSED_ROWS_PER_PAGE - 1);
-                    if (error) throw error;
-                    const batch = data || [];
-                    rows.push(...batch);
-                    if (total == null && typeof count === 'number') total = count;
-                    if (!batch.length || (total != null && rows.length >= total)) break;
-                }
-                if (total != null && rows.length < total) {
-                    console.warn('[BCS Home] fetched ' + rows.length + ' of ' + total + ' closed signals');
-                }
-                return { rows, isLive: true };
-            } catch (err) {
-                console.warn('[BCS Home] closed signal fetch failed', err);
-                return { rows: [], isLive: false };
-            }
-        }
-
-        /* Marketing stats RPC — single source of truth for the scoreboard.
-           Returns a jsonb with total_alerts, profit_factor, win_loss_ratio,
-           best_win, best_streak, and the rate/count fields. The RPC's legacy
-           per_signal_edge is a stock-move metric; the displayed edge below is
-           calculated from the same BS-only contract model as track-record. */
-        async function fetchMarketingStats() {
-            try {
-                const sb = await getSupabase();
                 const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
                 if (error) throw error;
                 return data || null;
@@ -135,123 +36,9 @@
             }
         }
 
-        /* Build the trade-chart line for the clarity card.
-           - Y-axis is centered on the midline; entry sits at center, exit lands
-             at a vertical offset proportional to the P/L magnitude.
-           - Even a tiny ±1% move registers visually because we clamp magnitude
-             to a minimum (otherwise sparklines for small wins/losses look flat).
-           - The line carries realistic price-action chop (multi-frequency
-             sine + deterministic noise), damped near the endpoints so the
-             entry and exit dots sit cleanly on the line. */
-
-        /* ---- Render: bottom live tape strip.
-               renderTapeStrip ONLY swaps DOM + re-measures. The scroll loop
-               (startTapeLoopOnce) starts on first call and then runs forever —
-               position is preserved across 90s refresh cycles so the tape
-               doesn't visibly snap back to the start each time. ---- */
-        function renderTapeStrip(rows) {
-            const track = document.getElementById('closedTapeTrack');
-            if (!track) return;
-            if (!rows.length) {
-                track.innerHTML = '<div class="ct-tape-empty">Recent closed signals are unavailable.</div>';
-                _tapeHalfWidth = 0;
-                return;
-            }
-            const html = rows.map(r => {
-                const pnl = contractReturnPct(r);
-                const dir = (r.contract_type || 'Call').toLowerCase();
-                const rel = relTime(chooseClosedAt(r));
-                const cls = pnl == null ? '' : pnl >= 0 ? 'win' : 'loss';
-                return '<div class="ct-tape-item">'
-                    + '<span class="cti-tkr">' + (r.stock || '—') + '</span>'
-                    + '<span class="cti-dir ' + dir + '">' + dir.toUpperCase() + '</span>'
-                    + '<span class="cti-pnl ' + cls + '">' + fmtPnl(pnl) + '</span>'
-                    + (rel ? '<span class="cti-time">· ' + rel + '</span>' : '')
-                    + '</div>';
-            }).join('');
-            /* duplicate for seamless wrap */
-            track.innerHTML = html + html;
-            measureTapeWidth(track);
-            if (!_tapeLoopStarted) {
-                _tapeLoopStarted = true;
-                startTapeLoopOnce(track);
-            }
-        }
-
-        /* JS-driven scroll loop for the closed-tape strip.
-           - Measures the first set's exact pixel width into _tapeHalfWidth
-           - Translates the track one frame at a time using _tapePos
-           - When we cross -_tapeHalfWidth we add _tapeHalfWidth back, which
-             jumps invisibly because the second set is pixel-identical
-           - The rAF loop runs ONCE for the page lifetime; subsequent re-renders
-             update DOM and re-measure but never restart the loop. */
-        let _tapePos = 0;
-        let _tapeHalfWidth = 0;
-        let _tapePaused = false;
-        let _tapeLoopStarted = false;
-
-        function measureTapeWidth(track) {
-            const items = track.querySelectorAll('.ct-tape-item');
-            if (items.length < 2) { _tapeHalfWidth = 0; return; }
-            const halfCount = items.length / 2;
-            let totalPx = 0;
-            for (let i = 0; i < halfCount; i++) {
-                const item = items[i];
-                const style = window.getComputedStyle(item);
-                totalPx += item.offsetWidth
-                         + parseFloat(style.marginLeft  || 0)
-                         + parseFloat(style.marginRight || 0);
-            }
-            if (!totalPx) return;
-            _tapeHalfWidth = totalPx;
-            /* Normalize position in case the new width is smaller than the
-               accumulated scroll (rare, but possible on resize/content change). */
-            if (_tapePos <= -_tapeHalfWidth) {
-                _tapePos = _tapePos % _tapeHalfWidth;
-            }
-        }
-
-        function startTapeLoopOnce(track) {
-            track.onmouseenter = () => { _tapePaused = true;  };
-            track.onmouseleave = () => { _tapePaused = false; };
-
-            const PX_PER_SEC = 55;
-            let lastT = performance.now();
-
-            function step(now) {
-                const dt = Math.min(0.05, (now - lastT) / 1000); /* clamp tab-switch jumps */
-                lastT = now;
-                if (!_tapePaused && _tapeHalfWidth > 0) {
-                    _tapePos -= PX_PER_SEC * dt;
-                    if (_tapePos <= -_tapeHalfWidth) _tapePos += _tapeHalfWidth;
-                    track.style.transform = 'translate3d(' + _tapePos.toFixed(2) + 'px, 0, 0)';
-                }
-                requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
-        }
-
-        window.addEventListener('resize', () => {
-            clearTimeout(window.__bcsTapeResize);
-            window.__bcsTapeResize = setTimeout(() => {
-                const track = document.getElementById('closedTapeTrack');
-                if (track) measureTapeWidth(track);
-            }, 200);
-        });
-
-        /* ---- Render: editorial "Numbers" scoreboard.
-               The HTML shows a dash while the RPC is pending. If the RPC failed
-               (stats === null) or the database has no resolved signals yet,
-               every supporting tile shows '—' so we never publish unbacked
-               numbers. ---- */
-        function renderStats(stats, rows) {
-            const resolvedRows = (Array.isArray(rows) ? rows : [])
-                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
-            const latestClosed = resolvedRows
-                .map(row => chooseClosedAt(row))
-                .filter(Boolean)
-                .sort()
-                .pop();
+        function renderStats(stats, resolvedRows, trades) {
+            const latestClosed = resolvedRows.reduce((latest, row) =>
+                Math.max(latest, Date.parse(chooseClosedAt(row)) || 0), 0);
             const through = latestClosed ? ' through ' + ordinalDate(latestClosed) : '';
             const headline = stats && stats.total_alerts != null
                 ? Number(stats.total_alerts)
@@ -274,7 +61,7 @@
             setStatText('numPFScope', 'Includes ' + resolvedLabel);
             setStatText('numWlRatio', wl == null ? '—' : wl.toFixed(1) + '×');
 
-            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            const edgeSummary = aggregateModeledContractEdge(trades);
             if (edgeSummary.edge == null) {
                 setStatText('numEdge', '—');
                 setStatText('numEdgeScope', 'Average modeled contract return. No priced closed signals' + through + '.');
@@ -287,33 +74,13 @@
             }
         }
 
-        /* ---- Boot.
-               Renders once on load, then re-fetches every 90s so the page stays
-               dynamic — as new signals close, the stats and tape update
-               without a hard reload. ---- */
-        async function loadAndRender(firstRun) {
-            const [result, stats] = await Promise.all([
-                fetchClosed(),
-                fetchMarketingStats()
-            ]);
-            const { rows } = result;
-            renderTapeStrip(rows.slice(0, 24));
-            renderStats(stats, rows);
-        }
-        loadAndRender(true);
-        setInterval(() => loadAndRender(false), 90 * 1000);
-
-// Risk Simulator — receipt + equity-chart modeled replay of resolved signals
-// (getSupabase import shared with the section above)
-        import { aggregateModeledContractEdge, runReplay, filterReplayTradesByTicker, filterUsableModeledTrades } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
-
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
-        let _simTrades = [];
+        let _simTrades = null;
         let _exitMode  = 'actual';
         let _timeframe = 'ALL';
         let _ticker    = 'ALL';
         const simEl  = id => document.getElementById(id);
-        const money  = n => '$' + Math.round(n).toLocaleString();
+        const money  = n => '$' + Math.round(n).toLocaleString('en-US');
         const setText = (sel, t) => simReceipt.querySelectorAll(sel).forEach(e => e.textContent = t);
 
         /* ---------------- receipt ---------------- */
@@ -344,36 +111,14 @@
             paintSign(gainEl, target.gain);
             setText('[data-hero]', money(target.end));
             setText('[data-ret]', (target.ret > 0 ? '+' : '') + target.ret.toFixed(1) + '%');
-            setText('[data-gain]', (target.gain >= 0 ? '+' : '-') + money(Math.abs(target.gain)));
-            function metric(id, text, n) {
-                const node = simEl(id);
-                node.textContent = text;
-                node.classList.toggle('long-value', text.length > 9);
-                paintSign(node, n);
-            }
-            metric('simAcctTitle', money(account), 0);
-            metric('simEndEq', money(target.end), 0);
-            metric('simReturn', retEl.textContent, target.ret);
-            metric('simDrawdown', pctLabel(summary.maxDrawdown), summary.maxDrawdown);
+            setText('[data-gain]', formatReplayGain(target.gain));
+            setText('[data-drawdown]', pctLabel(summary.maxDrawdown));
+            paintSign(simReceipt.querySelector('[data-drawdown]'), summary.maxDrawdown);
         }
 
         /* ---------------- timeframe + date labels ---------------- */
         const toEpochLocal = v => { const p = Date.parse(String(v || '').trim().replace(' ', 'T')); return Number.isNaN(p) ? 0 : p; };
-        const TF_DAYS = { '1W': 7, '1M': 30, '3M': 90, '6M': 180 };
         const MS_DAY = 86400000;
-
-        // Window the resolved trades relative to the latest closed trade (the data
-        // anchor), never wall-clock "now".
-        function filterTrades() {
-            const tickerTrades = filterReplayTradesByTicker(_simTrades, _ticker);
-            if (_timeframe === 'ALL' || !tickerTrades.length) return tickerTrades;
-            const days = TF_DAYS[_timeframe];
-            if (!days) return tickerTrades;
-            let anchor = 0;
-            for (const t of tickerTrades) { const e = toEpochLocal(t.closed_at) || toEpochLocal(t.entry_at); if (e > anchor) anchor = e; }
-            const cutoff = anchor - days * MS_DAY;
-            return tickerTrades.filter(t => (toEpochLocal(t.entry_at) || toEpochLocal(t.closed_at)) >= cutoff);
-        }
 
         const fmtMY = ms => new Date(ms).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'America/New_York' });
         const fmtMYShort = ms => fmtMY(ms).slice(0, 3).toUpperCase() + " '" + fmtMY(ms).slice(-2);
@@ -410,14 +155,16 @@
         const stage = simReceipt.parentElement;
         const fmtEntry = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
         const fmtMonth = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short' });
+        const fmtYearMonth = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', year: '2-digit' });
         const pctLabel = n => (n * 100).toFixed(1) + '%';
-        let points = [], frame = 0, series = [], replaySummary, width, height;
+        let accepted = [], points = [], frame = 0, series = [], replaySummary, width, height;
 
         function mark(parent, tag, attrs, label) {
             const el = document.createElementNS(svgEl.namespaceURI, tag);
             for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
             if (label) el.textContent = label;
             parent.append(el);
+            return el;
         }
 
         function setPoint(el, p) {
@@ -433,61 +180,78 @@
             const small = width < 560;
             const { startingEquity, peakEquity, lowestEquity, maxDrawdown, endingEquity } = replaySummary;
             const last = series.length - 1;
-            const left = 5, right = width - (small ? 59 : 82);
-            const top = 39, bottom = height - 56;
+            grid.replaceChildren();
+            notes.replaceChildren();
+            const endText = money(endingEquity);
+            const tag = mark(notes, 'rect', { class: 'end-tag', rx: 5, height: 23 });
+            const endLabel = mark(notes, 'text', { class: 'end-value', 'text-anchor': 'middle' }, endText);
+            const rail = Math.max(small ? 58 : 78, Math.ceil(endLabel.getComputedTextLength()) + 14);
+            const left = 7, right = width - rail - 9;
+            const top = 34, bottom = height - 56;
+            // Reserve at least 10% of initial capital so a small move cannot fill the plot.
             const span = peakEquity - lowestEquity;
+            const extent = Math.max(span, startingEquity * .1, 1);
+            const ceiling = peakEquity + (extent - span) / 2;
             const x = i => left + (right - left) * i / (last || 1);
-            const y = v => span ? top + (bottom - top) * (peakEquity - v) / span : (top + bottom) / 2;
+            const y = v => top + (bottom - top) * (ceiling - v) / extent;
             points = series.map((p, i) => ({ x: x(i), y: y(p.equity) }));
             const baseline = simEl('simBaseline');
             baseline.setAttribute('x1', left);
             baseline.setAttribute('x2', right);
             baseline.setAttribute('y1', y(startingEquity));
             baseline.setAttribute('y2', y(startingEquity));
-            grid.replaceChildren();
-            notes.replaceChildren();
             const endY = y(endingEquity);
-            const compactMoney = n => Math.abs(n) >= 1e6 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
-                Math.abs(n) >= 100000 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
-            if (span > 0) {
-                const interval = span / (small ? 4.5 : 5);
+            tag.setAttribute('x', width - rail);
+            tag.setAttribute('width', rail);
+            tag.setAttribute('y', endY - 11.5);
+            endLabel.setAttribute('x', width - rail / 2);
+            endLabel.setAttribute('y', endY + 4);
+            if (last) {
+                const interval = extent / Math.max(4, Math.floor((bottom - top) / 38));
                 const unit = 10 ** Math.floor(Math.log10(interval));
-                const step = [1, 2, 2.5, 5, 10].find(k => k * unit >= interval) * unit;
-                for (let n = Math.ceil(lowestEquity / step) * step; n <= peakEquity; n += step) {
+                const step = [1, 2, 2.5, 4, 5, 10].find(k => k * unit >= interval) * unit;
+                const startY = y(startingEquity);
+                const showStart = Math.abs(startY - endY) >= 25;
+                const axis = n => n >= 1e6 && step >= 10000 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
+                    n >= 1000 && step >= 100 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
+                const axisLabel = (v, gy) => mark(grid, 'text', {
+                    x: width - 5, y: gy + 4, 'text-anchor': 'end'
+                }, axis(v));
+                if (showStart) axisLabel(startingEquity, startY);
+                for (let n = Math.ceil((ceiling - extent) / step) * step; n <= ceiling; n += step) {
                     const gy = y(n);
-                    if (Math.abs(gy - y(startingEquity)) > 8) {
+                    if (Math.abs(gy - startY) > 8) {
                         mark(grid, 'line', { x1: left, x2: right, y1: gy, y2: gy });
                     }
-                    if (Math.abs(gy - endY) > 19) {
-                        mark(grid, 'text', { x: width - 1, y: gy + 4, 'text-anchor': 'end' }, compactMoney(n));
-                    }
+                    if (Math.abs(gy - endY) >= 24 && (!showStart || Math.abs(gy - startY) >= 21)) axisLabel(n, gy);
                 }
             }
             // Tick positions use the first included signal each month (or day on short windows).
             const dates = series.slice(1).map(p => new Date(toEpochLocal(p.entry_at)));
-            const fmt = dates.length && dates.at(-1) - dates[0] < 80 * MS_DAY ? fmtEntry : fmtMonth;
+            const duration = dates.length ? dates.at(-1) - dates[0] : 0;
+            const fmt = duration < 80 * MS_DAY ? fmtEntry : duration >= 334 * MS_DAY ? fmtYearMonth : fmtMonth;
             const ticks = new Map();
             dates.forEach((date, i) => {
                 const label = fmt.format(date);
                 if (!ticks.has(label)) ticks.set(label, x(i + 1));
             });
-            const gap = fmt === fmtEntry ? 56 : 40;
+            const gap = fmt === fmtMonth ? 40 : 58;
             let nextX = left;
             const lastTick = [...ticks.values()].at(-1);
             for (const [label, tx] of ticks) {
                 if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
-                mark(grid, 'text', { x: tx, y: height - 6 }, label);
-                nextX = tx + gap;
+                const center = Math.max(gap / 2, tx);
+                mark(grid, 'text', { x: center, y: height - 6, 'text-anchor': 'middle' }, label);
+                nextX = center + gap;
             }
             if (!last) {
                 const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
             simEl('simLine').setAttribute('d', 'M' + points.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' L'));
-            mark(notes, 'text', { x: width - 1, y: endY + 4, 'text-anchor': 'end' }, compactMoney(endingEquity));
             function labelAt(index, label, isLoss) {
                 const p = points[index], ty = isLoss ? bottom + 20 : top - 15;
-                const tx = Math.max(69, Math.min(right - 60, p.x));
+                const tx = Math.max(69, Math.min(right - 69, p.x));
                 mark(notes, 'line', { x1: p.x, x2: p.x, y1: p.y, y2: isLoss ? ty - 11 : ty + 5, stroke: isLoss ? '#ad7874' : '#b3a17d', 'stroke-dasharray': '2 2' });
                 mark(notes, 'circle', { cx: p.x, cy: p.y, r: 4, class: isLoss ? 'loss' : '' });
                 mark(notes, 'text', { x: tx, y: ty, 'text-anchor': 'middle', class: isLoss ? 'loss' : '' }, label);
@@ -507,7 +271,7 @@
             clip.setAttribute('width', '100%');
             notes.style.opacity = 1;
             if (points.length) setPoint(dot, points.at(-1));
-            dot.style.opacity = 1;
+            dot.style.opacity = points.length > 1 ? 1 : 0;
             stage.style.clipPath = '';
             replayButton.removeAttribute('aria-busy');
         }
@@ -518,10 +282,10 @@
             finalState();
             hideInspection();
             const started = performance.now();
-            const duration = Math.min(3000, 1200 + points.length * 6);
-            const totalRow = simReceipt.querySelector('.r-total');
-            const cut = totalRow.offsetTop / simReceipt.offsetHeight;
-            const header = (simReceipt.querySelector('.r-meta').offsetTop - 8) / simReceipt.offsetHeight;
+            const duration = Math.min(1600, 650 + points.length * 3);
+            const receiptHeight = simReceipt.offsetHeight;
+            const cut = receiptHeight ? simReceipt.querySelector('.r-total').offsetTop / receiptHeight : 0;
+            const header = receiptHeight ? (simReceipt.querySelector('.r-meta').offsetTop - 8) / receiptHeight : 0;
             notes.style.opacity = 0;
             replayButton.setAttribute('aria-busy', 'true');
             function step(now) {
@@ -530,10 +294,14 @@
                 const p = points[i];
                 clip.setAttribute('width', p.x);
                 setPoint(dot, p);
-                const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
-                stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
+                let printing = false;
+                if (receiptHeight) {
+                    const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
+                    stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
+                    printing = printed < 1;
+                }
                 if (t >= 1) notes.style.opacity = 1;
-                if (printed < 1) frame = requestAnimationFrame(step);
+                if (t < 1 || printing) frame = requestAnimationFrame(step);
                 else finalState();
             }
             step(started);
@@ -547,8 +315,10 @@
         function inspectPoint(i, show = true) {
             const point = points[i], sample = series[i];
             if (!point) return;
-            const label = i ? fmtEntry.format(toEpochLocal(sample.entry_at)) + ' · Signal ' + i : 'Starting balance';
-            const value = money(sample.equity) + ' · ' + pctLabel(sample.drawdown) + ' drawdown';
+            const trade = accepted[i - 1];
+            const label = trade ? fmtEntry.format(toEpochLocal(sample.entry_at)) + ' ET · '
+                + trade.ticker + ' ' + trade.contract_type + ' · ' + i + ' / ' + accepted.length : 'Starting balance';
+            const value = money(sample.equity) + (i ? ' · ' + pctLabel(sample.drawdown) + ' drawdown' : '');
             inspect.value = i;
             inspect.setAttribute('aria-valuetext', label + ', ' + value);
             if (!show) return hideInspection();
@@ -574,7 +344,10 @@
         inspect.addEventListener('input', () => inspectPoint(+inspect.value));
         inspect.addEventListener('focus', () => inspectPoint(+inspect.value));
         inspect.addEventListener('blur', hideInspection);
-        chartWrap.addEventListener('pointerdown', inspectPointer);
+        chartWrap.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'touch') chartWrap.setPointerCapture(e.pointerId);
+            inspectPointer(e);
+        });
         chartWrap.addEventListener('pointermove', inspectPointer);
         document.addEventListener('pointerdown', e => { if (!chartWrap.contains(e.target)) hideInspection(); });
         chartWrap.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideInspection(); });
@@ -586,9 +359,7 @@
         /* ---------------- account size ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle'), sval = simEl('simSliderVal');
         const sliderEl = range.closest('.sim-slider');
-        const cChip = simEl('simCustomChip'), cInput = simEl('simCustomInput'),
-              cGo = simEl('simCustomGo'), cCancel = simEl('simCustomCancel'),
-              cPill = simEl('simCustomPill'), cPillVal = simEl('simCustomPillVal'), cReset = simEl('simCustomReset');
+        const editor = simEl('simCustom'), cInput = simEl('simCustomInput'), error = simEl('simCustomError');
         let _customAccount = null;
 
         // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
@@ -599,63 +370,65 @@
         function paintSlider() {
             const pos = +range.value, pct = pos / RSTEPS * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
-            sliderEl.classList.toggle('is-max', pos >= RSTEPS && _customAccount == null);
-            const acct = _customAccount != null ? _customAccount : posToDollars(pos);
-            sval.textContent = money(acct);
-            range.setAttribute('aria-valuetext', money(acct));
+            const acct = money(selectedAccount());
+            simEl('simAmount').textContent = acct;
+            sval.setAttribute('aria-label', 'Edit account size, ' + acct);
+            range.setAttribute('aria-valuetext', acct);
         }
 
-        /* custom escape hatch: type any amount above the $100k ceiling */
-        function openCustom() {
-            sliderEl.classList.add('is-editing');
-            cInput.value = _customAccount != null ? _customAccount.toLocaleString() : '';
-            requestAnimationFrame(() => cInput.focus());
+        function closeCustom() {
+            editor.hidden = true;
+            error.textContent = '';
+            sval.setAttribute('aria-expanded', 'false');
         }
-        function closeCustom() { sliderEl.classList.remove('is-editing'); }
-        function commitCustom() {
-            const n = parseInt(String(cInput.value).replace(/[^0-9]/g, ''), 10);
-            if (!n || n < RMIN) { closeCustom(); return; }
-            _customAccount = Math.min(CUSTOM_CAP, n);
-            range.value = RSTEPS;
-            cPillVal.textContent = money(_customAccount);
-            sliderEl.classList.remove('is-editing', 'is-max');
-            sliderEl.classList.add('is-custom');
-            paintSlider(); recomputeSim();
-        }
-        function resetCustom() {
-            _customAccount = null;
-            sliderEl.classList.remove('is-custom', 'is-editing');
-            paintSlider(); recomputeSim();
+
+        function commitCustom(event) {
+            event.preventDefault();
+            const raw = cInput.value.trim().replace(/^\$/, '');
+            const n = Number(raw.replaceAll(',', ''));
+            if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) || n < RMIN || n > CUSTOM_CAP) {
+                error.textContent = 'Enter whole dollars from $1 to $10,000,000.';
+                return;
+            }
+            _customAccount = n;
+            range.value = Math.round(Math.min(n, RMAX) / RMAX * RSTEPS);
+            closeCustom();
+            paintSlider();
+            recomputeSim();
+            sval.focus();
         }
 
         /* ---------------- recompute ---------------- */
         function selectedAccount() { return _customAccount != null ? _customAccount : posToDollars(+range.value); }
 
         let initialReplay = null;
-        function recomputeSim(animate = false) {
-            if (!_simTrades.length) return;
+        function recomputeSim(animate = false, changed = true) {
+            if (!_simTrades) return;
             initialReplay?.disconnect();
             const account = selectedAccount();
-            const trades = filterTrades();
+            const trades = replayWindow(_simTrades, _ticker, _timeframe);
             const span = dataSpan(trades);
             const period = span.minE && span.maxC ? [fmtMY(span.minE), fmtMY(span.maxC)] : [];
-            simEl('simPeriod').textContent = [...new Set(period)].join(' – ');
+            simEl('simPeriod').textContent = period.length && period[0] !== period[1] && period[0].slice(-4) === period[1].slice(-4)
+                ? period[0].slice(0, 3) + ' – ' + period[1] : [...new Set(period)].join(' – ');
             setText('[data-range]', period.length ? [...new Set([fmtMYShort(span.minE), fmtMYShort(span.maxC)])].join(' – ') : '—');
             setText('[data-exitline]', EXIT_FINE[_exitMode]);
             setText('[data-ticker]', _ticker === 'ALL' ? 'ALL ' + (simEl('simTickerSeg').options.length - 1) : _ticker + ' ONLY');
-            const result = runReplay(trades, {
-                ...MEASURED_ASSUMPTIONS,
-                startingAccount: account,
-                exitMode: _exitMode,
-                contractPricing: true,
-                timeDecay: true,
-            });
+            const result = replayPortfolio(trades, account, _exitMode);
+            accepted = result.rows.filter(row => row.accepted);
             series = result.equitySeries;
             replaySummary = result.summary;
             const count = replaySummary.accepted;
             const pricedCount = trades.length;
-            simEl('simAxCount').textContent = count.toLocaleString() + ' sized in of '
-                + pricedCount.toLocaleString() + ' priced signals';
+            const { blockedExposureCaps, blockedAffordCash } = replaySummary;
+            const skips = [];
+            if (blockedAffordCash) skips.push(blockedAffordCash + ' over budget');
+            if (blockedExposureCaps) skips.push(blockedExposureCaps + ' over exposure limits');
+            simEl('simAxCount').textContent = pricedCount
+                ? count + ' of ' + pricedCount + ' signals fit.' + (skips.length ? ' Skipped ' + skips.join(' and ') + '.' : '')
+                : 'No priced signals match these filters.';
+            simEl('simModeNote').textContent = _exitMode === 'actual' ? ''
+                : 'Hypothetical exits reprice contracts, including losses. Timing and sizing use the recorded holding periods.';
             const explain = simEl('simExplain');
             if (explain) {
                 let troughIndex = 0;
@@ -666,8 +439,7 @@
                 for (let index = 0; index <= troughIndex; index += 1) {
                     if (series[index].equity >= series[peakIndex].equity) peakIndex = index;
                 }
-                const acceptedRows = result.rows.filter(row => row.accepted);
-                const segment = acceptedRows.slice(peakIndex, troughIndex);
+                const segment = accepted.slice(peakIndex, troughIndex);
                 const losses = segment.filter(row => row.pnl < 0).length;
                 const gains = segment.filter(row => row.pnl > 0).length;
                 const periodText = period.length ? [...new Set(period)].join(' to ') : 'the priced signal period';
@@ -681,6 +453,8 @@
                     + count.toLocaleString() + ' of ' + pricedCount.toLocaleString()
                     + ' priced signals were sized in. Each accepted signal risks up to 10% of modeled equity, '
                     + 'subject to 50% total and 40% directional exposure caps. '
+                    + 'Whole contracts are sized using realized results from positions already closed at entry. Each position is limited to 50 contracts. The simplified curve adds each result in entry order, with equal spacing per accepted signal. Dates use Eastern time. '
+                    + 'Windows count back from the latest priced close for the selected ticker. Recorded exits use recorded premiums when available and modeled contract prices otherwise. '
                     + 'Total return is modeled ending equity versus the starting balance. '
                     + 'Max drawdown is the largest peak-to-trough fall in that modeled equity.'
                     + drawdownText;
@@ -688,6 +462,9 @@
             chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
             renderReceipt(account, replaySummary);
             drawChart();
+            if (changed && !animate && !motion.matches && !sliderEl.classList.contains('is-dragging')) {
+                svgEl.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+            }
             if (animate && count && !motion.matches) {
                 initialReplay = new IntersectionObserver(([entry]) => {
                     if (entry.intersectionRatio < 0.35) return;
@@ -716,63 +493,57 @@
         function setupSimulator() {
             paintSlider();
             range.addEventListener('input', () => {
-                if (_customAccount != null) { _customAccount = null; sliderEl.classList.remove('is-custom'); }
+                _customAccount = null;
+                closeCustom();
                 paintSlider(); recomputeSimDebounced();
             });
             range.addEventListener('pointerdown', () => sliderEl.classList.add('is-dragging'));
             range.addEventListener('keydown', () => sliderEl.classList.add('is-dragging'));
             window.addEventListener('pointerup', () => sliderEl.classList.remove('is-dragging'));
             range.addEventListener('blur', () => sliderEl.classList.remove('is-dragging'));
-            cChip.addEventListener('click', openCustom);
-            cPill.addEventListener('click', openCustom);
-            cReset.addEventListener('click', e => { e.stopPropagation(); resetCustom(); });
-            cGo.addEventListener('click', commitCustom);
-            cCancel.addEventListener('click', closeCustom);
-            cInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitCustom(); } else if (e.key === 'Escape') { closeCustom(); } });
-            cInput.addEventListener('input', () => { const d = cInput.value.replace(/[^0-9]/g, ''); cInput.value = d ? (+d).toLocaleString() : ''; });
+            range.addEventListener('keyup', () => sliderEl.classList.remove('is-dragging'));
+            range.addEventListener('pointercancel', () => sliderEl.classList.remove('is-dragging'));
+            sval.addEventListener('click', () => {
+                if (!editor.hidden) return closeCustom();
+                editor.hidden = false;
+                sval.setAttribute('aria-expanded', 'true');
+                cInput.value = selectedAccount().toLocaleString('en-US');
+                cInput.focus();
+                cInput.select();
+            });
+            editor.addEventListener('submit', commitCustom);
+            const cancel = () => { closeCustom(); sval.focus(); };
+            simEl('simCustomCancel').addEventListener('click', cancel);
+            cInput.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
             bindSeg('simTfSeg', v => { _timeframe = v; });
             bindSeg('simExitSeg', v => { _exitMode = v; });
             bindSeg('simTickerSeg', v => { _ticker = v; });
         }
 
-        // Page the resolved history in stable order so new tickers cannot fall
-        // beyond the public API's row limit as the archive grows.
-        async function fetchSimData() {
+        // Reuse the same snapshot for Edge and the simulator. A failed refresh
+        // leaves the last complete replay usable and explicitly marked stale.
+        async function refreshHistory() {
             try {
+                if (_simTrades && document.hidden) return;
                 const sb = await getSupabase();
-                const rows = [];
-                while (true) {
-                    const { data, error, count } = await sb
-                        .from('bcs_signals')
-                        .select('stock, contract_type, strike, expiration, premium, price, vwap, tp1_price, tp2_price, exit_price, exit_reason, closed_at, timestamp, tp1_at, tp2_at', { count: 'exact' })
-                        .eq('status', 'Closed')
-                        .not('exit_reason', 'is', null)
-                        .neq('exit_reason', '')
-                        .order('timestamp', { ascending: true })
-                        .order('id', { ascending: true })
-                        .range(rows.length, rows.length + CLOSED_ROWS_PER_PAGE - 1);
-                    if (error) throw error;
-                    rows.push(...data);
-                    if (rows.length >= count) return rows;
-                    if (!data.length) throw new Error('Incomplete replay history');
-                }
-            } catch (err) {
-                console.error('[BCS Sim] resolved signal fetch failed', err);
-                return [];
+                const [rows, stats] = await Promise.all([loadClosedSignals(sb), fetchMarketingStats(sb)]);
+                const first = !_simTrades;
+                const resolved = resolvedSignals(rows);
+                const trades = normalizeSignals(resolved);
+                renderStats(stats, resolved, trades);
+                _simTrades = filterUsableModeledTrades(trades);
+                simEl('simStatus').textContent = '';
+                updateTickers();
+                recomputeSim(first, false);
+            } catch (error) {
+                console.error('[BCS] History unavailable', error);
+                simEl('simStatus').textContent = _simTrades ? 'Refresh failed. Showing the last complete replay.' : 'Replay unavailable. Retrying shortly.';
+            } finally {
+                setTimeout(refreshHistory, 90000);
             }
         }
 
-        /* Load the resolved-signal dataset and recompute. Re-runs on an
-           interval so a newly closed trade joins the model without a reload. */
-        async function loadSimData(firstRun) {
-            const rows = await fetchSimData();
-            if (!rows.length) {
-                if (!_simTrades.length) simEl('simAxCount').textContent = 'Replay unavailable';
-                return;
-            }
-            _simTrades = filterUsableModeledTrades(normalizeSignals(rows));
-            // The selector and receipt describe the full eligible universe,
-            // even when the chosen window has no accepted trades for a symbol.
+        function updateTickers() {
             const tickers = [...new Set(_simTrades.map(t => String(t.ticker || '').trim().toUpperCase()).filter(Boolean))].sort();
             const select = simEl('simTickerSeg');
             if (tickers.join(',') !== Array.from(select.options).slice(1).map(o => o.value).join(',')) {
@@ -780,12 +551,10 @@
                 if (!tickers.includes(_ticker)) _ticker = 'ALL';
                 select.value = _ticker;
             }
-            recomputeSim(firstRun);
         }
 
         setupSimulator();
-        loadSimData(true);
-        setInterval(() => loadSimData(false), 90 * 1000);
+        refreshHistory();
 
         /* ============================================================
            HERO: THE LATEST TP3 CLOSE
