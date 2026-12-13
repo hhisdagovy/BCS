@@ -1,5 +1,6 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, filterUsableModeledTrades, runReplay, normalizeSignals, filterReplayTradesByTicker, MEASURED_ASSUMPTIONS, CONTRACT_MULTIPLIER } from '/assets/js/bcs-replay.mjs?v=20260904-contract-edge';
+        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, filterUsableModeledTrades, filterReplayTradesByTicker, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
+        import { loadClosedSignals, publicTrades, replayPortfolio, resolvedSignals, formatReplayGain } from '../public-replay.mjs';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -123,50 +124,6 @@
             return 'neutral';
         }
 
-        /* ---- data ----
-           Paged to completion, not capped. The Win Rate and Resolved Trades
-           tiles are computed from these rows, so a partial fetch would publish
-           a wrong rate with no visible symptom. Asking for an exact count and
-           paging until we hold every row makes the result independent of
-           whatever server-side row ceiling is in effect. */
-        const ROWS_PER_PAGE = 1000;
-        const MAX_PAGES = 25;   // hard stop so a bad count can't spin forever
-        const CLOSED_COLUMNS = 'id, stock, contract_type, signal_title, status, strike, expiration, premium, price, vwap, tp1_price, tp2_price, tp1_at, tp2_at, exit_price, exit_reason, closed_at, timestamp, tp1_premium, tp2_premium, tp3_premium, exit_premium';
-
-        async function loadClosedSignals() {
-            try {
-                const sb = await getSupabase();
-                const rows = [];
-                let total = null;
-                for (let page = 0; page < MAX_PAGES; page += 1) {
-                    const from = page * ROWS_PER_PAGE;
-                    const { data, error, count } = await sb
-                        .from('bcs_signals')
-                        .select(CLOSED_COLUMNS, { count: 'exact' })
-                        .eq('status', 'Closed')
-                        /* id breaks ties so a row can't shift between pages */
-                        .order('closed_at', { ascending: false, nullsFirst: false })
-                        .order('id', { ascending: true })
-                        .range(from, from + ROWS_PER_PAGE - 1);
-                    if (error) throw error;
-                    const batch = data || [];
-                    rows.push(...batch);
-                    if (total == null && typeof count === 'number') total = count;
-                    /* Stop only on proof of completeness: either we hold the
-                       counted total, or the server returned nothing more. */
-                    if (!batch.length) break;
-                    if (total != null && rows.length >= total) break;
-                }
-                if (total != null && rows.length < total) {
-                    console.warn('[BCS Track Record] fetched ' + rows.length + ' of ' + total + ' closed signals');
-                }
-                return rows;
-            } catch (err) {
-                console.error('[BCS Track Record]', err);
-                return null;
-            }
-        }
-
         /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
@@ -211,9 +168,8 @@
                 render('trPF',      'profit_factor',   v => v.toFixed(2));
             }
 
-            const resolvedRows = (Array.isArray(rows) ? rows : [])
-                .filter(row => row.exit_reason != null && String(row.exit_reason).trim() !== '');
-            const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
+            const resolvedRows = resolvedSignals(rows || []);
+            const edgeSummary = aggregateModeledContractEdge(publicTrades(rows || []));
             if (edgeSummary.edge == null) {
                 setStatText('trEdge', '—');
                 setStatText('trEdgeScope', 'Contract return · no priced closes');
@@ -363,8 +319,8 @@
            POTENTIAL RETURN MODEL
            Runs the shared replay engine (/assets/js/bcs-replay.mjs) over the
            resolved-signal history and maps each trade's modeled dollar P&L
-           onto its table row. Account size is the only variable; all
-           other assumptions stay at the engine defaults. Zero math lives here.
+           onto its table row. Ticker and account size scope the full replay.
+           Direction and outcome affect the ledger only.
            ================================================================ */
         /* Slider stops — account sizes that drive the model. The range input
            value (0–4) indexes into this list. */
@@ -376,10 +332,6 @@
         let _modelDebounce = null;
 
         const mdlEl = id => document.getElementById(id);
-        function fmtSignedMoney0(v) {
-            if (v == null || !Number.isFinite(v)) return '\u2014';
-            return (v < 0 ? '\u2212$' : '+$') + Math.abs(Math.round(v)).toLocaleString();
-        }
         function replayKey(entryAt, ticker, contractType, contractCost) {
             return [entryAt, String(ticker || '').toUpperCase(),
                     String(contractType || '').toLowerCase(),
@@ -391,8 +343,7 @@
         function buildReplayMap() {
             _replayMap = new Map();
             _replaySummary = null;
-            const resolved = _allRows.filter(r => r.exit_reason != null && String(r.exit_reason).trim() !== '');
-            const trades = filterReplayTradesByTicker(normalizeSignals(resolved), _filterTicker);
+            const trades = filterReplayTradesByTicker(publicTrades(_allRows), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
             const contractModels = new Map();
             const modeledTrades = filterUsableModeledTrades(trades);
@@ -406,7 +357,7 @@
                 const modelKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type, modelCost);
                 const model = {
                     contractReturn: usable ? result.contractReturn : null,
-                    contractFlag: result.flag || (usable ? null : 'unavailable'),
+                    contractFlag: result.flag || (usable ? 'modeled' : 'unavailable'),
                     entryBasis: result.entryBasis ?? null,
                     entryBasisSource: result.entryBasisSource || null,
                     exitBasis: result.exitBasis ?? null,
@@ -419,12 +370,7 @@
                 _replayMap.set(key, { ...model, pnl: null, accepted: false });
             }
             if (!modeledTrades.length) { updateModeledReadout(); return; }
-            const result = runReplay(modeledTrades, {
-                ...MEASURED_ASSUMPTIONS,
-                startingAccount: Math.max(1, _modelAccount),
-                contractPricing: true,
-                timeDecay: true,
-            });
+            const result = replayPortfolio(modeledTrades, _modelAccount);
             _replaySummary = result.summary;
             for (const row of result.rows) {
                 const contractModel = contractModels.get(
@@ -458,13 +404,13 @@
            (ending − starting equity) at the current account size. Counts up to
            the new value on the site reveal curve. Engine-derived, not recomputed. */
         function tweenMoney(el, from, to, dur) {
-            if (reduceMotion) { el.textContent = fmtSignedMoney0(to); return; }
+            if (reduceMotion) { el.textContent = formatReplayGain(to); return; }
             if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
             const t0 = performance.now();
             (function step(now) {
                 let p = Math.min(1, (now - t0) / dur);
                 p = 1 - Math.pow(1 - p, 5); /* easeOutQuint ~ cubic-bezier(0.12,1,0.28,1) */
-                el.textContent = fmtSignedMoney0(from + (to - from) * p);
+                el.textContent = formatReplayGain(from + (to - from) * p);
                 el._trMoneyFrame = p < 1 ? requestAnimationFrame(step) : null;
             })(t0);
         }
@@ -472,7 +418,7 @@
             const el = mdlEl('trModeledAmt');
             if (!el) return;
             const scopeEl = mdlEl('trModeledCap');
-            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : _filterTicker + ' Only') + ' · 10% Base Risk';
+            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : _filterTicker + ' Only') + ' · All time · 10% base risk';
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
@@ -553,7 +499,7 @@
             /* Rows whose exit_price actually holds the option exit premium (not
                the underlying spot) show the premium flow instead, so the
                sub-line never reads like a 99% stock collapse. */
-            const recordedExit = rep && rep.contractFlag === 'recorded-exit-premium'
+            const recordedExit = rep && ['recorded-exit-premium', 'actual-premiums'].includes(rep.contractFlag)
                 && Number.isFinite(rep.entryBasis) && Number.isFinite(rep.exitBasis)
                 ? '<span class="tr-pnl-sub">' + fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
                     + ' <span class="tr-pnl-model-note">premium</span></span>'
@@ -596,7 +542,7 @@
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             const basisNote = rep.contractFlag === 'intrinsic-basis' ? contractModelNote(rep) : '';
-            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + fmtSignedMoney0(rep.pnl)
+            return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + formatReplayGain(rep.pnl)
                 + '<span class="tr-pr-sub">' + sub + '</span>' + basisNote + '</td>';
         }
 
@@ -642,35 +588,43 @@
             paintSlider();
         }
 
-        /* ---- boot ---- */
-        (async function init() {
-            wireSelect('trTickerSelect',  v => { _filterTicker = v; buildReplayMap(); });
-            wireSelect('trDirSelect',     v => _filterDir     = v);
-            wireSelect('trOutcomeSelect', v => _filterOutcome = v);
-            setupSlider();
-
-            const [rows, stats] = await Promise.all([
-                loadClosedSignals(),
-                fetchMarketingStats()
-            ]);
-
-            /* Scoreboard reflects the whole-system stats from the RPC regardless
-               of the per-row filters below — keeps the headline numbers identical
-               to the homepage and prevents the user from "filtering away" the
-               edge metrics. */
-            renderStats(stats, rows);
-
-            if (rows == null) {
-                document.getElementById('trBody').innerHTML =
-                    '<tr><td colspan="6" class="tr-state error"><i class="fas fa-circle-exclamation"></i> Couldn\'t load signals. Please try refreshing.</td></tr>';
-                document.getElementById('trCounter').textContent = '';
-                return;
+        /* The visible ledger and its all-time gain change together. A refresh
+           must not replace a valid history with a partial page. */
+        let loaded = false;
+        async function refreshLedger() {
+            try {
+                if (loaded && document.hidden) return;
+                const sb = await getSupabase();
+                const [rows, stats] = await Promise.all([
+                    loadClosedSignals(sb),
+                    mdlEl('trHero') ? fetchMarketingStats() : null
+                ]);
+                if (mdlEl('trHero')) renderStats(stats, rows);
+                mdlEl('trRefreshStatus').textContent = '';
+                if (loaded && JSON.stringify(rows) === JSON.stringify(_allRows)) return;
+                _allRows = rows;
+                loaded = true;
+                populateTickerFilter();
+                buildReplayMap();
+                renderTable();
+                renderPerTicker();
+                renderOutcomeTiles();
+            } catch (error) {
+                console.error('[BCS Track Record]', error);
+                mdlEl('trRefreshStatus').textContent = loaded
+                    ? 'Refresh failed. Showing the last complete ledger.'
+                    : 'Could not load signals. Retrying shortly.';
+                if (!loaded) {
+                    mdlEl('trBody').replaceChildren();
+                    mdlEl('trCounter').textContent = '';
+                }
+            } finally {
+                setTimeout(refreshLedger, 90000);
             }
+        }
 
-            _allRows = rows;
-            populateTickerFilter();
-            buildReplayMap();
-            renderTable();
-            renderPerTicker();
-            renderOutcomeTiles();
-        })();
+        wireSelect('trTickerSelect', v => { _filterTicker = v; buildReplayMap(); });
+        wireSelect('trDirSelect', v => _filterDir = v);
+        wireSelect('trOutcomeSelect', v => _filterOutcome = v);
+        setupSlider();
+        refreshLedger();

@@ -37,9 +37,9 @@ ok('edge scope element exists', index.includes('id="numEdgeScope"'));
 ok('edge defined as average modeled contract return', index.includes('Average modeled contract return per priced closed signal.'));
 ok('numbers reconciliation present', index.includes('Why the counts differ.') && index.includes('latest 50 closed signals'));
 ok('simulator explanation present', index.includes('id="simExplain"') && app.includes('largest peak-to-trough fall'));
-ok('simulator count reconciles sized vs priced', app.includes("' sized in of '") && app.includes("' priced signals'"));
-ok('ticker labeled modeled contract return', index.includes('Recent Closed · Modeled Contract Return'));
-ok('ticker uses contract return definition', app.includes('const pnl = contractReturnPct(r);') && !app.includes('stockPnl'));
+ok('simulator count reconciles sized vs priced', app.includes("' signals fit.'") && app.includes("blockedExposureCaps"));
+ok('recent tape is retired', !index.includes('closed-tape-section') && !app.includes('renderTapeStrip') && !page.includes('.home-tape'));
+ok('chart-first glass heading', index.includes('idx-sim-title botanical-glass') && !index.includes('sim-metrics'));
 for (const ticker of ['GOOGL','CRM','MSFT','TSM','AMD','SPCX']) {
   ok('track filter includes ' + ticker, track.includes(`<option value="${ticker}">`));
 }

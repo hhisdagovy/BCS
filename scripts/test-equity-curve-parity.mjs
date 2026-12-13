@@ -2,6 +2,8 @@
 //
 //   node scripts/test-equity-curve-parity.mjs
 
+import assert from 'node:assert/strict';
+import { loadClosedSignals, publicTrades, replayPortfolio, replayWindow, formatReplayGain } from '../assets/js/public-replay.mjs';
 import { readFileSync } from 'node:fs';
 import {
   aggregateModeledContractEdge,
@@ -31,14 +33,11 @@ function ok(label, condition, detail = '') {
 
 console.log('\nEquity curve / Track Record parity\n');
 
-ok('homepage requests the alternate VWAP entry basis',
-  /\.select\([^\n]*\bvwap\b/.test(indexApp));
-ok('homepage filters to priceable modeled contract rows',
-  indexApp.includes('filterUsableModeledTrades(normalizeSignals(rows))'));
-ok('homepage uses measured assumptions for the replay',
-  indexApp.includes('...MEASURED_ASSUMPTIONS'));
-ok('Track Record uses the shared priceable-row filter',
-  trackRecordApp.includes('filterUsableModeledTrades(trades)'));
+for (const page of [indexApp, trackRecordApp]) {
+  ok('public views share ledger and portfolio assumptions',
+    page.includes('loadClosedSignals') && page.includes('replayPortfolio('));
+  ok('public views exclude unusable contracts', page.includes('filterUsableModeledTrades(trades)'));
+}
 ok('homepage labels the replay as priceable resolved signals',
   indexApp.includes("actual: 'priced resolved signals'")
     && indexHtml.includes('priceable resolved signals'));
@@ -75,7 +74,7 @@ const assumptions = {
   contractPricing: true,
   timeDecay: true,
 };
-const homepageReplay = runReplay(priceable, assumptions);
+const homepageReplay = replayPortfolio(priceable, 10000);
 const trackRecordReplay = runReplay([...priceable].reverse(), assumptions);
 
 ok('replay filter count matches the modeled-edge denominator',
@@ -89,6 +88,43 @@ ok('homepage and Track Record share actual-exit equity results',
   `homepage=${homepageReplay.summary.endingEquity} track=${trackRecordReplay.summary.endingEquity}`);
 ok('chronological ordering does not depend on fetch order',
   homepageReplay.equitySeries.at(-1).equity === trackRecordReplay.equitySeries.at(-1).equity);
+
+// Simulate a server with a lower row ceiling than the requested range.
+// The fake projects only requested columns, so forgetting exit_premium fails parity.
+function fakeClient(rows, count = rows.length) {
+  let fields;
+  return {
+    from() { return this; },
+    select(list) { fields = list.split(','); return this; },
+    eq(key, value) { assert.deepEqual([key, value], ['status', 'Closed']); return this; },
+    order() { return this; },
+    range(offset) {
+      return { count, data: rows.slice(offset, offset + 1).map(row =>
+        Object.fromEntries(fields.map(field => [field, row[field]]))) };
+    },
+  };
+}
+const full = [
+  { ...rawRows[0], id: 1, exit_premium: 2 },
+  { ...rawRows[0], id: 2, stock: 'META', exit_reason: ' ' },
+  { ...rawRows[0], id: 3, stock: 'TSLA', premium: null },
+];
+const loaded = await loadClosedSignals(fakeClient(full));
+assert.deepEqual(loaded.map(row => row.id), [1, 2, 3]);
+assert.equal(loaded[0].vwap, 738.2);
+await assert.rejects(loadClosedSignals(fakeClient([full[0], full[0]])), /Invalid/);
+await assert.rejects(loadClosedSignals(fakeClient(full, 4)), /Incomplete/);
+const selected = publicTrades(loaded);
+assert.equal(selected.length, 1);
+assert.equal(replayPortfolio(selected, 10000).summary.endingEquity, 9600);
+assert.equal(replayPortfolio(selected, 1).summary.accepted, 0);
+assert.equal(replayPortfolio([], 1000).summary.endingEquity, 1000);
+assert.equal(formatReplayGain(-13.5), '−$13');
+const older = { ...selected[0], entry_at: '2026-06-05T14:55:17Z', closed_at: '2026-06-05T15:00:00Z' };
+const before = { ...older, entry_at: '2026-06-05T14:55:16Z' };
+assert.deepEqual(replayWindow([before, older, ...selected], 'SPY', '1W'), [older, ...selected]);
+assert.deepEqual(replayWindow(selected, 'META', 'ALL'), []);
+ok('premium precedence, complete pagination, window boundary and loss rounding', true);
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);

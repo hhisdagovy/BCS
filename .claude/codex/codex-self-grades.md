@@ -3565,3 +3565,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, sim-chart-plot-insets.
 - What I did: Moved max drawdown to the receipt, removed duplicate fields and writers, checked Chrome at 320, 390 and 1440 with the replay fixture and switched tickers.
 - What cost the point: The local Supabase stub lacked an auth export. Isolate fixture injection from auth imports next time.
+
+### 2026-12-13 · Phone preview recovery
+- Task: Make the simulator reachable from the phone.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 10, efficiency 6.
+- Applied prior lessons: requested-preview-lifetime-outlives-turn, verify-in-a-real-browser.
+- What I did: Checked both private routes at 390px with populated chart and receipt.
+- Gap: Shared a loopback link initially. Check the target device first.
+
+### 2026-12-13 · Equity curve and public ledger reconciliation
+- Task: Restore the glass heading, remove Recent Closed, refine inspection and verify the full replay against Track Record.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: sim-chart-plot-insets, sim-receipt-results-coverage, modeled-disclaimer-outside-the-skin.
+- What I did: Unified closed history, portfolio options and gain rounding. Verified 1,820 rendered scenarios, 60 shared ledger results and six widths.
+- Gap: Two test harness retries for SVG measurement and a retired section selector. Use SVG textContent and explicit bounding box fields on the first pass.

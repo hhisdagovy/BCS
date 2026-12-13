@@ -137,7 +137,7 @@
             color: #131310;
             background: var(--secondary-gold);
         }
-        .opening-actions svg { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+        .opening-actions svg { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
         .opening-actions a:first-child:hover { background: #f1dfc5; }
         .opening-actions a + a:hover { color: var(--secondary-gold); }
         .opening :is(button,a):focus-visible { outline: 2px solid #ffdfac; outline-offset: 3px; }
@@ -412,106 +412,6 @@
         @keyframes pulse-dot {
             0%, 100% { opacity: 1;    transform: scale(1); }
             50%      { opacity: 0.45; transform: scale(0.85); }
-        }
-
-        /* ================================================================
-           LIVE CLOSED-SIGNAL TAPE STRIP
-        ================================================================ */
-        .closed-tape-section {
-            background: rgba(8,11,15,0.97);
-            border-top: 1px solid rgba(201,176,55,0.12);
-            border-bottom: 1px solid rgba(201,176,55,0.08);
-            padding: 0.8rem 0;
-            margin-top: 0;
-            position: relative;
-            /* Clip both axes so the vine cannot bleed into the tape hero above. */
-            overflow-x: clip;
-            overflow-y: clip;
-        }
-        .closed-tape-section::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
-            background-size: 38px 38px;
-            opacity: 0.45;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .closed-tape-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 1.5rem 0.6rem;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-        }
-        .closed-tape-head .cts-label {
-            color: rgba(255,255,255,0.45);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .closed-tape-head .cts-label::before {
-            content: '';
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 6px rgba(201,176,55,0.6);
-        }
-
-        .closed-tape-wrap {
-            position: relative;
-            overflow-x: clip;
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-        }
-        .closed-tape-track {
-            display: flex;
-            width: max-content;
-            will-change: transform;
-            /* Scroll motion is driven by startTapeLoop() in JS for pixel-perfect wrap. */
-        }
-        .ct-tape-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            padding: 0.55rem 1.4rem;
-            border-right: 1px solid rgba(255,255,255,0.05);
-            font-size: 0.8rem;
-            white-space: nowrap;
-        }
-        .ct-tape-item .cti-tkr  {
-            font-weight: 800;
-            color: var(--light-text);
-            letter-spacing: 0.04em;
-        }
-        .ct-tape-item .cti-dir  {
-            font-size: 0.62rem;
-            font-weight: 700;
-            padding: 0.1rem 0.4rem;
-            border-radius: 4px;
-            letter-spacing: 0.08em;
-        }
-        .ct-tape-item .cti-dir.call { background: rgba(76,175,80,0.13); color: #7adf85; }
-        .ct-tape-item .cti-dir.put  { background: rgba(248,113,113,0.13); color: #ff9a9a; }
-        .ct-tape-item .cti-pnl  {
-            font-weight: 800;
-            letter-spacing: -0.01em;
-        }
-        .ct-tape-item .cti-pnl.win  { color: #7adf85; }
-        .ct-tape-item .cti-pnl.loss { color: #ff8a8a; }
-        .ct-tape-item .cti-time {
-            color: rgba(255,255,255,0.4);
-            font-size: 0.72rem;
-        }
-        .ct-tape-empty {
-            padding: 0.6rem 1.5rem;
-            color: rgba(255,255,255,0.35);
-            font-size: 0.78rem;
-            letter-spacing: 0.06em;
         }
 
         /* ================================================================
@@ -1162,6 +1062,7 @@
         ================================================================ */
         .founder-head { text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
+        .idx-sim-title,
         .founder-eyebrow {
             display: inline-flex;
             align-items: center;
@@ -1387,12 +1288,9 @@
 
         @media (max-width: 480px) {
             .stats-tiles-inner { grid-template-columns: 1fr 1fr; }
-            .closed-tape-head { padding: 0 1rem 0.5rem; font-size: 0.6rem; }
-            .ct-tape-item { padding: 0.5rem 1rem; font-size: 0.74rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .closed-tape-track,
             .numbers-eyebrow .numbers-dot,
             .founder-eyebrow .founder-dot {
                 animation: none !important;
@@ -1428,20 +1326,18 @@
         .idx-sim-head {
             text-align: center;
             max-width: 800px;
-            margin: 0 auto 2rem;
+            margin: 0 auto 16px;
         }
         .idx-sim-title {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.4em;
             margin: 0;
-            font-size: clamp(20px, 6vw, 40px);
-            font-weight: 600;
-            letter-spacing: -0.035em;
-            color: var(--light-text);
+            gap: .75em;
+            padding: .85em 1.65em;
+            font-size: clamp(10px, 2.95vw, 14px);
+            letter-spacing: .17em;
+            line-height: 1.35;
+            color: #f1ede6;
         }
-        .idx-sim-title svg { width: 1.3em; height: 1em; color: var(--secondary-gold); }
+        .idx-sim-title svg { width: 1.65em; height: 1.25em; color: var(--secondary-gold); }
         .idx-sim-section {
             --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
@@ -1455,30 +1351,24 @@
         .sim-slider.is-dragging .fill, .sim-slider.is-dragging .handle, .sim-slider.is-dragging .val { transition: none; }
         .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
 
-        /* custom escape hatch — blooms at the $100k ceiling, opens an inline input for any larger amount */
-        .sim-custom { display: flex; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 0.45rem; min-height: 1.5rem; opacity: 0; transform: translateY(-5px); pointer-events: none; transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2,0.85,0.25,1); }
-        .sim-slider.is-max .sim-custom, .sim-slider.is-custom .sim-custom { opacity: 1; transform: none; pointer-events: auto; }
-        .sim-custom-chip { display: none; align-items: center; gap: 0.4rem; font-family: inherit; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-gold); background: rgba(201,176,55,0.08); border: 1px solid rgba(201,176,55,0.42); border-radius: 999px; padding: 0.36rem 0.74rem; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
-        .sim-custom-chip:hover { background: rgba(201,176,55,0.16); border-color: rgba(201,176,55,0.7); transform: translateY(-1px); }
-        .sim-custom-chip i { font-size: 0.62em; opacity: 0.85; }
-        .sim-slider.is-max .sim-custom-chip { display: inline-flex; }
-        .sim-slider.is-editing .sim-custom-chip, .sim-slider.is-custom .sim-custom-chip { display: none; }
-        .sim-custom-edit { display: none; align-items: center; gap: 0.3rem; font-family: inherit; background: rgba(8,11,18,0.92); border: 1px solid rgba(201,176,55,0.45); border-radius: 999px; padding: 0.18rem 0.22rem 0.18rem 0.6rem; }
-        .sim-slider.is-editing .sim-custom-edit { display: inline-flex; }
-        .sim-custom-edit .cc-cur { color: var(--primary-gold); font-weight: 800; font-size: 0.74rem; }
-        .sim-custom-edit input { all: unset; width: 5.6em; color: #fff; font-weight: 700; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-        .sim-custom-edit input::placeholder { color: rgba(255,255,255,0.3); font-weight: 600; }
-        .cc-go { font-family: inherit; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0c0f16; background: var(--primary-gold); border: none; border-radius: 999px; padding: 0.34rem 0.66rem; cursor: pointer; }
-        .cc-go:hover { filter: brightness(1.08); }
-        .cc-x { font-family: inherit; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 0.3rem; }
-        .cc-x:hover { color: #fff; }
-        .sim-custom-pill { display: none; align-items: center; gap: 0.45rem; font-family: inherit; font-size: 0.66rem; font-weight: 800; color: #0c0f16; background: var(--primary-gold); border: none; border-radius: 999px; padding: 0.3rem 0.3rem 0.3rem 0.72rem; cursor: pointer; font-variant-numeric: tabular-nums; }
-        .sim-slider.is-custom .sim-custom-pill { display: inline-flex; }
-        .sim-slider.is-editing .sim-custom-pill { display: none; }
-        .sim-custom-pill .ccp-x { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; border-radius: 50%; background: rgba(12,15,22,0.18); font-size: 0.82rem; line-height: 1; }
-        .sim-custom-pill .ccp-x:hover { background: rgba(12,15,22,0.36); }
+        .sim-custom-edit {
+            display: flex; align-items: center; gap: 4px; margin-top: 8px;
+            background: var(--field-bg); border-radius: 10px; padding: 2px 4px 2px 10px;
+        }
+        .sim-custom-edit[hidden] { display: none; }
+        .sim-custom-edit input {
+            min-width: 0; width: 100%; color: white; background: transparent;
+            border: 0; font-size: 16px; font-variant-numeric: tabular-nums;
+        }
+        .sim-custom-edit button, #simSliderVal, .replay-btn {
+            font: inherit; background: none; border: 0; color: var(--secondary-gold);
+            cursor: pointer; min-height: 44px; min-width: 44px;
+        }
+        .sim-custom-edit button { font-size: 14px; font-weight: 600; }
+        #simCustomCancel { font-size: 20px; color: #bac0ca; }
+        #simCustomError, #simStatus { color: #e7a59e; font-size: 12px; }
         @media (prefers-reduced-motion: reduce) {
-            .sim-custom, .sim-custom-chip, .sim-slider .fill, .sim-slider .handle, .sim-slider .val { transition: none; }
+            .sim-slider .fill, .sim-slider .handle, .sim-slider .val { transition: none; }
         }
 
         @media (max-width:560px) {
@@ -1591,23 +1481,22 @@
             gap: clamp(32px, 5vw, 88px);
         }
         .chart-panel { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
-        .sim-context { display: none; }
-        .sim-context > div, .replay-btn { display: flex; align-items: center; }
-        .sim-context { justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #33353c; }
-        .sim-context > div { flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: #b0b6c1; }
         .sim-context strong, .sim-slider-wrap label {
             color: var(--secondary-gold); font-size: 11px; font-weight: 650;
             text-transform: uppercase; letter-spacing: .13em;
         }
-        .sim-context span + span { padding-left: 16px; border-left: 1px solid #424550; }
-        .replay-btn {
-            gap: 7px; padding: 0 16px; min-height: 38px; border-radius: 99px; cursor: pointer;
-            font: inherit; font-size: 13px; font-weight: 600; background: #15151a;
-            color: var(--secondary-gold); border: 1px solid #514638;
+        .sim-context, .sim-context > div, .replay-btn {
+            display: flex; align-items: center; gap: 8px;
         }
-        .replay-btn:hover { border-color: var(--secondary-gold); }
-        .replay-btn:disabled { opacity: .5; cursor: default; }
-        .chart-svg-wrap { width: 100%; position: relative; height: clamp(295px,23vw,360px); margin: 8px 0 18px; }
+        .sim-context { min-height: 44px; justify-content: space-between; color: #abb3c2; font-size: 12px; }
+        .sim-context strong { font-size: 10px; letter-spacing: .09em; }
+        .replay-btn { justify-content: center; padding: 0; font-weight: 600; }
+        .replay-btn:disabled { visibility: hidden; }
+        @media (prefers-reduced-motion: reduce) { .replay-btn { display: none; } }
+        @media (max-width: 420px) { .replay-btn span { display: none; } }
+        #simModeNote:empty { display: none; }
+        #simAxCount, #simModeNote { margin: 14px 0 0; text-wrap: pretty; font-size: 13px; color: #bac0ca; line-height: 1.5; }
+        .chart-svg-wrap { width: 100%; position: relative; height: clamp(315px,26vw,400px); margin: 2px 0 18px; }
         .chart-svg-wrap svg, #simInspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
         #simInspect { opacity: 0; pointer-events: none; }
         .chart-svg-wrap:has(#simInspect:enabled) { cursor: crosshair; touch-action: pan-y pinch-zoom; }
@@ -1615,6 +1504,8 @@
         #simGrid line { stroke: #222631; stroke-width: 1; }
         #simGrid text { font-size: 12px; fill: #929cae; }
         #simNotes text { font-size: 12px; fill: var(--secondary-gold); font-weight: 600; paint-order: stroke; stroke: var(--darker-bg); stroke-width: 4px; }
+        #simNotes .end-tag { fill: var(--secondary-gold); }
+        #simNotes .end-value { fill: var(--darker-bg); stroke: none; font-weight: 700; }
         #simNotes .loss { fill: #e7a59e; }
         #simNotes circle, .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: var(--secondary-gold); stroke: var(--darker-bg); stroke-width: 1.8; }
         .chart-svg-wrap .eq-line { fill: none; stroke: var(--secondary-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1623,7 +1514,7 @@
         .chart-tip {
             position: absolute; background: #11161f; border: 1px solid #424550; border-radius: 8px;
             padding: 9px 12px; font-size: 14px; font-weight: 600; line-height: 1.55; color: white;
-            white-space: nowrap; pointer-events: none;
+            max-width: 100%; pointer-events: none;
         }
         #simTipI { color: #bac0ca; font-size: 12px; font-weight: 450; }
         .sim-slider-wrap { display: grid; grid-template-columns: minmax(185px, 1fr) 1.6fr; align-items: start;
@@ -1631,12 +1522,11 @@
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
         .sim-slider { padding-top: 17px; }
-        .sim-slider .val { position: absolute; right: 10px; top: -2px; font-size: 14px; color: #fff; font-weight: 600; }
+        #simSliderVal { position: absolute; right: 10px; top: -14px; padding: 0; font-size: 15px; font-weight: 600; }
+        #simSliderVal svg { margin-left: 5px; vertical-align: middle; }
         .sim-slider .track { background: #303641; }
         .sim-slider .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a1a9b6; margin-top: 10px; }
-        #simRange { position: absolute; top: 23px; left: 0; width: 100%; height: 40px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
-        .sim-custom { min-height: 0; margin: 0; }
-        .sim-slider:is(.is-max,.is-custom) .sim-custom { margin-top: 6px; }
+        #simRange { position: absolute; top: 18px; left: 0; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
         .sim-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
         .sim-seg-group { min-width: 0; }
         .sim-select-wrap { position: relative; }
@@ -1651,6 +1541,8 @@
             border: 1px solid #303540; border-radius: 8px; color-scheme: dark;
         }
         .sim-select:hover { border-color: var(--primary-gold); }
+        .chart-panel #simRange:focus-visible { outline: none; }
+        .sim-slider:has(#simRange:focus-visible) .handle { outline: 2px solid white; outline-offset: 3px; }
         .chart-panel :focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
         /* Keep the modeled-results disclosure outside the printout. */
         @media (max-width: 1100px) {
@@ -1660,19 +1552,14 @@
         @media (max-width: 930px) {
             .idx-sim-results { grid-template-columns: minmax(0,1fr); max-width: 730px; margin: auto; }
             .idx-sim-section { padding: 100px 5vw 38px; }
-            .idx-sim-head { margin-bottom: 24px; }
+            .idx-sim-head { margin-bottom: 8px; }
             .sim-chart-floral { height: 50%; }
         }
         @media (max-width: 620px) {
             .idx-sim-section { padding: 80px 16px 36px; }
-            .sim-context { padding-bottom: 13px; }
-            .sim-context > div { gap: 5px 10px; font-size: 12px; }
-            .sim-context strong { width: 100%; }
-            .sim-context span + span { padding-left: 10px; }
-            .replay-btn { font-size: 12px; padding: 0 12px; min-height: 42px; }
-            .chart-svg-wrap { height: 244px; margin: 6px 0 12px; }
-            .chart-svg-wrap .eq-line { stroke-width: 1.65; }
-            #simGrid text, #simNotes text { font-size: 10.5px; }
+            .chart-svg-wrap { height: clamp(270px, 75vw, 330px); margin: 0 0 16px; }
+            .chart-svg-wrap .eq-line { stroke-width: 1.55; }
+            #simGrid text, #simNotes text { font-size: 11px; }
             .sim-slider-wrap { padding-top: 15px; gap: 12px; }
             .sim-controls { gap: 7px; }
             .sim-select { padding: 0 18px 0 8px; font-size: 12px; height: 44px; }
@@ -1681,15 +1568,11 @@
             .receipt .r-rule, .receipt .r-rule.double { margin: 12px 0; }
         }
         @media (max-width: 359px) {
-            .sim-context > div { font-size: 11px; gap: 4px 6px; }
-            .sim-context span + span { padding-left: 6px; }
             .sim-select { font-size: 11px; padding-left: 6px; }
-            .replay-btn { padding: 0 9px; }
             .receipt .r-line { font-size: 11px; }
             .receipt .r-total .v { font-size: 14px; }
         }
         @media (prefers-reduced-motion:reduce) {
-            .replay-btn { display: none; }
         }
 
         /* ================================================================
@@ -1943,7 +1826,6 @@
             }
             /* Cover the next panel’s 12px corners plus a pixel for subpixel rounding. */
             .home-deck > .numbers-sim-band { box-shadow: 0 13px 0 var(--darker-bg); }
-            .home-deck > .home-tape { top: 88px; overflow: clip; }
             .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
@@ -1952,7 +1834,6 @@
             .home-deck .signal-journey::before { display: none; }
 
             @media (max-width: 767px) {
-                .home-deck > .home-tape { top: 68px; }
                 .home-deck > .opening {
                     /* Hold the comparison and its milestones when the next card enters. */
                     top: min(0px, calc(100svh - var(--layer-height, 100svh)));
@@ -2117,22 +1998,6 @@
         </div>
     </section>
 
-    <!-- ================================================================
-         LIVE CLOSED-SIGNAL TAPE STRIP
-         ================================================================ -->
-    <div class="home-tape">
-    <section class="closed-tape-section ix-reveal">
-        <div class="closed-tape-head">
-            <span class="cts-label">Recent Closed · Modeled Contract Return</span>
-        </div>
-        <div class="closed-tape-wrap">
-            <div class="closed-tape-track" id="closedTapeTrack">
-                <div class="ct-tape-empty">Loading recent closes…</div>
-            </div>
-        </div>
-    </section>
-
-    </div><!-- /.home-tape -->
 
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
@@ -2173,7 +2038,7 @@
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
-                <h2 class="idx-sim-title">
+                <h2 class="idx-sim-title botanical-glass">
                     <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
                         <circle cx="29" cy="8" r="1.5" fill="currentColor"/>
@@ -2190,13 +2055,14 @@
                 </div>
                 <div class="chart-panel">
                     <div class="sim-context">
-                        <div><strong>Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></strong><span id="simPeriod"></span><span id="simAxCount"></span></div>
-                        <button type="button" class="replay-btn" id="simReplayBtn" disabled>
+                        <div><strong>Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></strong><span id="simPeriod"></span></div>
+                        <button type="button" class="replay-btn" id="simReplayBtn" aria-label="Replay equity curve" disabled>
                             <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M3 3v5h5M3 8a7 7 0 1 1 .7 6"/>
-                            </svg>Replay
+                            </svg><span>Replay</span>
                         </button>
                     </div>
+                    <div id="simStatus" role="status"></div>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
                             <defs><clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath></defs>
@@ -2215,21 +2081,21 @@
                         <div class="sim-slider-row">
                             <label for="simRange">Account size</label>
                             <div class="sim-slider">
-                                <div class="val" id="simSliderVal">$10,000</div>
+                                <button class="val" id="simSliderVal" type="button" aria-controls="simCustom" aria-expanded="false">
+                                    <span id="simAmount">$10,000</span>
+                                    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11l9-9 3 3-9 9H2zM9 4l3 3"/></svg>
+                                </button>
                                 <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
                                 <div class="ends"><span>$1</span><span>$100k</span></div>
                                 <input type="range" min="0" max="1000" step="1" value="100" id="simRange" aria-label="Account size">
-                                <div class="sim-custom" id="simCustom">
-                                    <button type="button" class="sim-custom-chip" id="simCustomChip">Custom? <img class="bcs-icon" src="/assets/icons/add.svg" width="24" height="24" alt="" aria-hidden="true"></button>
-                                    <div class="sim-custom-edit" id="simCustomEdit">
-                                        <span class="cc-cur">$</span>
-                                        <input type="text" inputmode="numeric" id="simCustomInput" placeholder="250,000" aria-label="Custom account size">
-                                        <button type="button" class="cc-go" id="simCustomGo">Set</button>
-                                        <button type="button" class="cc-x" id="simCustomCancel" title="Cancel" aria-label="Cancel">&times;</button>
-                                    </div>
-                                    <button type="button" class="sim-custom-pill" id="simCustomPill"><span id="simCustomPillVal">$250,000</span><span class="ccp-x" id="simCustomReset" role="button" aria-label="Back to slider">&times;</span></button>
-                                </div>
                             </div>
+                            <form class="sim-custom-edit" id="simCustom" hidden>
+                                <span aria-hidden="true">$</span>
+                                <input type="text" inputmode="numeric" enterkeyhint="done" id="simCustomInput" aria-label="Custom account size" aria-describedby="simCustomError">
+                                <button type="submit">Set</button>
+                                <button type="button" id="simCustomCancel" aria-label="Cancel">&times;</button>
+                            </form>
+                            <div id="simCustomError" role="alert"></div>
                         </div>
                         <div class="sim-controls">
                             <div class="sim-seg-group">
@@ -2265,6 +2131,8 @@
                             </div>
                         </div>
                     </div>
+                    <p id="simAxCount"></p>
+                    <p id="simModeNote"></p>
                 </div>
 
                 <!-- Receipt -->
@@ -2392,7 +2260,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-mobile-journey-stop"></script>
+    <script src="assets/js/pages/index.js?v=20261213-curve2"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
@@ -2400,7 +2268,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve2"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
