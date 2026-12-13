@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 213.5" id="footer">
+  <style>
+    svg { --cycle: 12s }
+    svg:target { --cycle: 15s }
+    g {
+      opacity: 0;
+      animation: bloom var(--cycle) ease-in-out infinite;
+      animation-delay: calc(var(--cycle) * var(--phase));
+    }
+    @keyframes bloom {
+      0%, 34%, 100% { opacity: 0 }
+      10% { opacity: var(--peak, .62) }
+      21% { opacity: calc(var(--peak, .62) * .4) }
+    }
+  </style>
+  <defs>
+    <radialGradient id="gold">
+      <stop stop-color="#fff1ca"/>
+      <stop offset=".48" stop-color="#f1c678" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#db9d41" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Fixed pools of color follow the veins of wrapped-flower-2-h.
+       The page masks these shapes with the original engraving. -->
+  <g fill="url(#gold)" style="--phase:0; --peak:.85">
+    <ellipse cx="406" cy="100" rx="36" ry="34"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.075">
+    <ellipse rx="53" ry="21" transform="translate(366 73) rotate(36)"/>
+    <ellipse rx="44" ry="17" transform="translate(406 63) rotate(-63)"/>
+    <ellipse rx="47" ry="19" transform="translate(449 74) rotate(-22)"/>
+    <ellipse rx="41" ry="20" transform="translate(377 118) rotate(-30)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.16; --peak:.4">
+    <ellipse rx="55" ry="16" transform="translate(309 69) rotate(33)"/>
+    <ellipse rx="55" ry="13" transform="translate(318 123) rotate(26)"/>
+    <ellipse rx="41" ry="15" transform="translate(472 74) rotate(9)"/>
+    <ellipse rx="46" ry="14" transform="translate(467 127) rotate(-18)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.235; --peak:.48">
+    <ellipse rx="46" ry="19" transform="translate(261 107) rotate(33)"/>
+    <ellipse rx="48" ry="17" transform="translate(512 112) rotate(-10)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.31; --peak:.83">
+    <ellipse cx="219" cy="110" rx="37" ry="38"/>
+    <ellipse cx="560" cy="114" rx="36" ry="36"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.39">
+    <ellipse rx="50" ry="23" transform="translate(204 65) rotate(79)"/>
+    <ellipse rx="42" ry="16" transform="translate(246 84) rotate(-40)"/>
+    <ellipse rx="50" ry="18" transform="translate(180 82) rotate(45)"/>
+    <ellipse rx="49" ry="22" transform="translate(527 77) rotate(46)"/>
+    <ellipse rx="41" ry="17" transform="translate(566 81) rotate(-57)"/>
+    <ellipse rx="36" ry="17" transform="translate(583 133) rotate(40)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.48; --peak:.42">
+    <ellipse rx="55" ry="16" transform="translate(136 83) rotate(42)"/>
+    <ellipse rx="49" ry="14" transform="translate(143 108) rotate(-9)"/>
+    <ellipse rx="47" ry="17" transform="translate(612 109) rotate(24)"/>
+  </g>
+  <g fill="url(#gold)" style="--phase:.56; --peak:.3">
+    <ellipse rx="69" ry="18" transform="translate(78 113) rotate(12)"/>
+    <ellipse rx="49" ry="15" transform="translate(654 109) rotate(-13)"/>
+  </g>
+</svg>

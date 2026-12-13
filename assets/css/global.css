@@ -517,6 +517,32 @@ footer {
     .bcs-top-floral { display: none; }
 }
 
+/* The same engraving appears in flipped headers and upright footers. */
+@media (prefers-reduced-motion: no-preference) {
+    :is(.bcs-top-floral, .tr-top-floral, .clarity-hero-floral, .pr-hero-floral, .ff-floral)::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        aspect-ratio: 1400 / 427;
+        pointer-events: none;
+        mask: url("../images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
+        background: url("../images/ornaments/vine-trace.svg") center / 100% 100% no-repeat;
+        opacity: .76;
+    }
+    /* These two headers flip the image inside a clipped container. */
+    :is(.clarity-hero-floral, .pr-hero-floral)::after {
+        left: 50%;
+        width: min(1400px, 160%);
+        transform: translate(-50%, -48%) scaleY(-1);
+    }
+    .bcs-footer .ff-floral::after {
+        opacity: .52;
+        background-image: url("../images/ornaments/vine-trace.svg#footer");
+    }
+}
+
 .bcs-footer .ff-eyebrow {
     display: block;
     font-family: var(--ff-mono);
