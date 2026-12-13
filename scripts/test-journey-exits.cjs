@@ -57,7 +57,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
                 const stamp=new Date(ts).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
                 check(data.stamp===stamp,'Wrong event time '+item.key);
                 check(data.visible&&data.text.includes(money(r[id+'_price'])),'Update price mismatch '+item.key);
-                check(data.text.includes(id==='exit'?({'Initial Stop Hit':'Initial stop','Trailing Stop Hit':'Trailing stop','Thursday Force Close':'Thursday close','SPY End Of Day Close':'Session close'})[r.exit_reason]:id.toUpperCase()),'Incorrect reason '+item.key+' '+data.text);
+                check(data.text.includes(id==='exit'?({'Initial Stop Hit':'INITIAL STOP','Trailing Stop Hit':'TRAILING STOP','Thursday Force Close':'EOD CLOSE','SPY End Of Day Close':'EOD CLOSE'})[r.exit_reason]:id.toUpperCase()),'Incorrect reason '+item.key+' '+data.text);
                 check(data.bars.length>0&&data.bars.every(last=>last+60000<=Date.parse(ts)),'Lookahead in '+item.key);
             }
             for (const [width,height] of [[390,844],[320,568],[430,932],[1440,1000]]) {

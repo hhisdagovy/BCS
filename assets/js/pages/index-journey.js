@@ -264,7 +264,7 @@
         delete frame.dataset.storyReady;
         shell.setAttribute('aria-busy', 'true');
         frame.title = `BCS signal journey: ${story.label}`;
-        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261212-replay`;
+        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261212-chain`;
         frame.src = frame.dataset.src;
     }
     const compact = matchMedia('(max-width: 767px)');

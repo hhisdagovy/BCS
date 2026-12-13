@@ -14,5 +14,5 @@ text { letter-spacing: -.25px; text-rendering: geometricPrecision; font-variant-
     time { display: block; color: white; }
 }
 .up, .down { fill: currentColor; stroke: currentColor; stroke-width: .65; }
-.up { color: #85e3c5; }
-.down { color: #ff8b86; }
+.up { color: #22c55e; }
+.down { color: #ef4444; }

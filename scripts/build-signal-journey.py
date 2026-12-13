@@ -9,6 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from journey_screens import screens
+from journey_svg import compact_text
 
 ROOT = Path(__file__).resolve().parents[1] / 'assets/animations/signal-journey'
 ET = ZoneInfo('America/New_York')
@@ -86,6 +87,8 @@ def build(key, row, snapshot):
         stamp = date.strftime('%b %-d · %-I:%M %p')
         candles = list(recorded_bars(bars, int(start.timestamp() * 1000), ms))
         updates.append(dict(id=name, stamp=stamp, title=title, ms=ms, price=price,
+                            premium=premium, day=date.strftime('%B %-d'), expiry=expiry.strftime('%b %-d'),
+                            fired=start.strftime('%b %d, %Y  ·  Fired %-I:%M %p ET'),
                             cents=tick, clock=date.strftime('%-I:%M'), candles=candles))
         summary.append(f'<li><time>{stamp} ET</time>{escape(title)} · Stock ${price:.2f} · Premium ${tick/100:.2f}</li>')
     debit, credit = updates[0]['cents'], updates[-1]['cents']
@@ -93,13 +96,13 @@ def build(key, row, snapshot):
     dates = start.strftime('%b %-d') + (end.strftime('–%-d') if start.date() != end.date() else '')
     record = f"{row['stock']} · {dates}, {end.year}"
     content = screens(row, contract, expiry.strftime('%b %-d, %Y'), start, updates, bars)
-    phone = (ROOT / 'device.svg').read_text().replace('<!--SCREENS-->', content)
+    phone = (ROOT / 'device.svg').read_text().replace('<!--SCREENS-->', compact_text(content))
     filename = 'index' if key == 'targets' else key
     page = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BCS · {contract} · Recorded alerts and simulated orders</title>
-<link rel="stylesheet" href="journey.css?v=20261212">
+<link rel="stylesheet" href="journey.css?v=20261212-chain">
 </head>
 <body data-story="{key}" data-record="{record}">
 <div class="journey-stage">{phone}</div>
@@ -112,7 +115,7 @@ def build(key, row, snapshot):
 <p>Assumes fills at rounded alert premiums. No real orders or customer returns.</p>
 </section>
 <script src="gsap.min.js"></script>
-<script src="journey-player.js?v=20261212"></script>
+<script src="journey-player.js?v=20261212-chain"></script>
 </body></html>
 """
     if re.search(r'\bn/a\b|\b(?:undefined|null|NaN)\b', page, re.I):

@@ -33,8 +33,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await frame.evaluate(()=>!tl.paused()),'Play did not resume the replay');
   await page.click('#journey-replay');await wait(100);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()<1),'Replay failed');
-  check(await frame.$eval('#notification-entry',e=>e.textContent.includes('CRM | BCS')&&e.textContent.includes('Put Momentum')),'Entry banner missing');
-  check(await frame.$eval('#exit',e=>e.textContent.includes('TP3 hit')&&e.textContent.includes('$172.67')),'Recorded close missing');
+  check(await frame.$eval('#notification-entry',e=>e.textContent.includes('CRM | BCS')&&e.textContent.includes('♦️ PUT MOMENTUM ♦️')),'Entry banner missing');
+  check(await frame.$eval('#exit',e=>e.textContent.includes('🎯 TP3 HIT | (+93.1%) 🎯')&&e.textContent.includes('$172.67')),'Recorded close missing');
   check(!await frame.$('#broker-buy,#broker-close,#tap-hand,#pipeline,#signal-packet,.phone-closeup'),'Legacy scene returned');
   for(const width of [1440,1024,768,390,320]){
    await page.setViewport({width,height:width===320?568:width===390?844:1000});await wait(200);
@@ -92,7 +92,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const stats=await page.evaluate(async()=>{const {getSupabase}=await import('/src/lib/supabase-browser.js');const client=await getSupabase();const {data,error}=await client.rpc('bcs_signals_marketing_stats');return {ok:!error,rendered:document.getElementById('numHero').textContent,hasData:!!data,cls:window.__journeyCLS}});
   check(stats.ok&&stats.hasData&&stats.rendered!=='0','Existing public homepage data failed');
   check(errors.length===0,'Browser errors: '+errors.join('; '));check(warnings.length===0,'Browser warnings: '+warnings.join('; '));
-  const files=['assets/animations/signal-journey/journey.css','assets/animations/signal-journey/index.html','assets/animations/signal-journey/journey-player.js','assets/animations/signal-journey/gsap.min.js','assets/animations/signal-journey/crest.webp','assets/js/pages/index-journey.js'];const payload=files.reduce((sum,f)=>sum+fs.statSync(f).size,0);
+  const files=['assets/logos/CRM.svg','assets/animations/signal-journey/journey.css','assets/animations/signal-journey/index.html','assets/animations/signal-journey/journey-player.js','assets/animations/signal-journey/gsap.min.js','assets/animations/signal-journey/crest.webp','assets/js/pages/index-journey.js'];const payload=files.reduce((sum,f)=>sum+fs.statSync(f).size,0);
   check(payload<210000,'Runtime assets unexpectedly large');
   const report={checks,viewports:[1440,1024,768,390,320],publicData:stats,rawRuntimeBytes:payload,errors,warnings,base};fs.writeFileSync(out+'/verification.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }finally{await browser.close();}
