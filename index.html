@@ -66,7 +66,8 @@
             pointer-events: none;
             overflow: clip;
         }
-        .clarity-hero-floral img {
+        .clarity-hero-floral img,
+        .clarity-hero-floral::after {
             position: absolute;
             left: 50%;
             width: min(1400px, 160%);
@@ -74,6 +75,46 @@
             max-width: none;
             transform: translate(-50%, -48%) scaleY(-1);
             opacity: .19;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .clarity-hero-floral::after,
+            .bcs-footer .ff-floral::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                aspect-ratio: 1400 / 427;
+                pointer-events: none;
+                mask: url("assets/images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
+                background: radial-gradient(circle closest-side, #fff3d5, #ffda91 3%, #edbd70a3 8%, #e6af5640 17%, transparent 28%)
+                            no-repeat 0 0 / 200% 200%;
+                animation: engraving-light 9s linear infinite;
+            }
+            .bcs-footer .ff-floral::after {
+                left: 0;
+                width: 100%;
+                --glint: .36;
+                animation-duration: 12s;
+                animation-delay: -4s;
+            }
+        }
+        /* On a double-size background, 100% minus each position gives the
+           light's center on the original vine, before the header flip. */
+        @keyframes engraving-light {
+            0%, 100% { opacity: 0; background-position: 94% 53%; }
+            7%, 75% { opacity: var(--glint, .54); }
+            7%  { background-position: 84% 49%; }
+            14% { background-position: 79% 64%; }
+            20% { background-position: 72% 79%; }
+            26% { background-position: 69% 55%; }
+            32% { background-position: 64% 68%; }
+            38% { background-position: 57% 73%; }
+            44% { background-position: 51% 57%; }
+            50% { background-position: 46% 68%; }
+            56% { background-position: 41% 82%; }
+            62% { background-position: 34% 73%; }
+            68% { background-position: 28% 57%; }
+            75% { background-position: 20% 53%; }
+            83% { opacity: 0; background-position: 12% 64%; }
         }
         .opening-inner {
             position: relative;
