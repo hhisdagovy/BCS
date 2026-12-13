@@ -3555,3 +3555,6 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ### 2026-12-13 · Founder card bloom
 - Self-grade: 9/10. Solve 10, conventions 9, restraint 10, efficiency 8. Reused the botanical motifs and deck coverage logic. Measure card visibility above the footer instead of relying on footer arrival on tall screens. Verified six widths, re-entry, links and reduced motion.
+
+### 2026-12-13 · Numbers floral edges
+- Self-grade: 9/10. Expanded the mask area while preserving SVG placement. Checked four widths and all 36 homepage assertions.
