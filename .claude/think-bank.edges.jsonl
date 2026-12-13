@@ -1314,3 +1314,5 @@
 {"from":"sg-homepage-credibility-counts-20261212","to":"performance-numbers-must-be-fenced","rel":"complements"}
 {"from":"sg-homepage-credibility-counts-20261212","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
 {"from":"sg-homepage-credibility-counts-20261212","to":"dont-hardcode-derived-data","rel":"relates-to"}
+{"from":"homepage-native-performance-notes","to":"nav-footer-injection","rel":"complements"}
+{"from":"homepage-native-performance-notes","to":"sg-homepage-credibility-counts-20261212","rel":"complements"}

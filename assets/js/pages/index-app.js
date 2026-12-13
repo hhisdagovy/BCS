@@ -240,7 +240,7 @@
         });
 
         /* ---- Render: editorial "Numbers" scoreboard.
-               The HTML starts at 0 while the RPC is pending. If the RPC failed
+               The HTML shows a dash while the RPC is pending. If the RPC failed
                (stats === null) or the database has no resolved signals yet,
                every supporting tile shows '—' so we never publish unbacked
                numbers. ---- */
@@ -267,13 +267,12 @@
             const resolvedCount = get('resolved');
             const resolvedLabel = resolvedCount != null
                 ? Math.round(resolvedCount).toLocaleString() + ' closed signals with a computable stock move' + through + '.'
-                : 'Closed signals with a computable stock move' + through + '.';
+                : 'closed signals with a computable stock move' + through + '.';
             const pf = get('profit_factor');
             const wl = get('win_loss_ratio');
             setStatText('numPF', pf == null ? '—' : pf.toFixed(2));
-            setStatText('numPFScope', resolvedLabel);
+            setStatText('numPFScope', 'Includes ' + resolvedLabel);
             setStatText('numWlRatio', wl == null ? '—' : wl.toFixed(1) + '×');
-            setStatText('numWlScope', 'Average winning stock move divided by average losing stock move. ' + resolvedLabel);
 
             const edgeSummary = aggregateModeledContractEdge(normalizeSignals(resolvedRows));
             if (edgeSummary.edge == null) {
@@ -283,23 +282,8 @@
                 setStatText('numEdge', (edgeSummary.edge >= 0 ? '+' : '')
                     + (edgeSummary.edge * 100).toFixed(2) + '%');
                 setStatText('numEdgeScope', 'Average modeled contract return per priced closed signal. '
-                    + edgeSummary.modeledCount.toLocaleString() + ' priced of '
-                    + resolvedRows.length.toLocaleString() + ' resolved' + through + '.');
-            }
-
-            const note = document.getElementById('numbersScopeNote');
-            if (note) {
-                const totalText = headline != null && Number.isFinite(headline)
-                    ? Math.round(headline).toLocaleString() : 'The headline';
-                const resolvedText = resolvedCount != null
-                    ? Math.round(resolvedCount).toLocaleString() : resolvedRows.length.toLocaleString();
-                note.innerHTML = '<strong>Why the counts differ:</strong> '
-                    + totalText + ' Signals Delivered counts every recorded signal, open and closed' + through + '. '
-                    + 'Profit Factor and Win / Loss use ' + resolvedText + ' closed signals with a computable stock move. '
-                    + 'Edge is the average modeled contract return across '
-                    + edgeSummary.modeledCount.toLocaleString() + ' priced closed signals. '
-                    + 'The simulator below sizes in a subset of priced signals under its exposure caps. '
-                    + 'The public track record table shows the latest 50 closed signals, and its filters apply inside that window.';
+                    + edgeSummary.modeledCount.toLocaleString() + ' of '
+                    + resolvedRows.length.toLocaleString() + ' resolved signals could be priced' + through + '.');
             }
         }
 
@@ -690,7 +674,7 @@
                 const drawdownText = replaySummary.maxDrawdown < 0 && segment.length
                     ? ' The deepest fall ran across ' + segment.length.toLocaleString()
                         + ' sized signals (' + losses.toLocaleString() + ' modeled losses and '
-                        + gains.toLocaleString() + ' modeled gains) before the replay recovered to its ending equity.'
+                        + gains.toLocaleString() + ' modeled gains).'
                     : '';
                 explain.innerHTML = '<strong>Modeled replay, not a real account.</strong> '
                     + 'Period: ' + periodText + '. '
