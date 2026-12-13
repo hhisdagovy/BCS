@@ -1320,3 +1320,4 @@
 {"from":"sim-receipt-results-coverage","to":"receipt-sign-colors-from-value","rel":"complements"}
 {"from":"public-replay-premium-projection","to":"sim-receipt-results-coverage","rel":"complements"}
 {"from":"public-replay-premium-projection","to":"bcs-replay-engine","rel":"supports"}
+{"from":"public-replay-premium-projection","to":"edit-source-not-mirror","rel":"relates-to"}

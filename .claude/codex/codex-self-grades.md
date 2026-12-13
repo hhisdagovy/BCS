@@ -3579,3 +3579,4 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-chart-plot-insets, sim-receipt-results-coverage, modeled-disclaimer-outside-the-skin.
 - What I did: Unified closed history, portfolio options and gain rounding. Verified 1,820 rendered scenarios, 60 shared ledger results and six widths.
 - Gap: Two test harness retries for SVG measurement and a retired section selector. Use SVG textContent and explicit bounding box fields on the first pass.
+- CI follow-up: Regenerated track-record/index.html from the source. Run the 15 mirror checks before the first push whenever a public HTML page changes.
