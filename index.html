@@ -286,6 +286,11 @@
             body { background: var(--darker-bg); }
             .clarity-hero-floral { display: none; }
         }
+        @media (max-width: 767px) {
+            .opening-tools { justify-content: center; }
+            .opening-tools .opening-context,
+            .opening-example .opening-tools .opening-play { display: none; }
+        }
         @media (max-width: 540px) {
             .opening { padding: 94px 4vw 32px; }
             .opening-inner { gap: 38px; }
@@ -298,9 +303,7 @@
             .opening-actions a:first-child { padding: 0 16px; }
             .opening-switch { gap: 18px; }
             .opening-switch button { font-size: .82rem; min-height: 44px; }
-            .opening-context { text-align: right; }
-            .opening-context time { display: block; }
-            .opening-context, .opening-example small { font-size: .735rem; }
+            .opening-example small { font-size: .735rem; }
             .opening-contract { margin: 23px 0 18px; gap: 10px; }
             .opening-contract strong, .opening-chat strong { font-size: 1.1rem; }
             .opening-logo img { width: 33px; }
