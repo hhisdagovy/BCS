@@ -584,22 +584,46 @@
         /* ================================================================
            NUMBERS SECTION — editorial scoreboard
         ================================================================ */
+        .numbers-section button.numbers-eyebrow {
+            font-family: inherit;
+            line-height: inherit;
+        }
+        .numbers-section button:enabled { cursor: pointer; }
+        .numbers-section button:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 4px; }
         /* Clip only the artwork. The sticky band retains its opaque seam below. */
-        .numbers-sim-band .bcs-florals { overflow: clip; }
+        .numbers-sim-band .bcs-florals {
+            overflow: clip;
+            color: var(--secondary-gold);
+        }
+        .numbers-bloom-top, .numbers-bloom-base {
+            position: absolute;
+            overflow: visible;
+            opacity: 0.27;
+        }
         .numbers-bloom-top {
-            width: min(81vw, 1400px);
-            right: 36%;
-            top: 29%;
-            transform: translateY(-50%) rotate(-13deg);
-            opacity: 0.36;
-            mask-image: linear-gradient(169deg, black 50%, transparent 81%);
+            width: 63%; left: 0; top: clamp(-42px, 120px - 8.3vw, 54px);
+            mask-image: linear-gradient(160deg, black 40%, transparent 75%);
         }
         .numbers-bloom-base {
-            width: clamp(450px, 47vw, 780px);
-            left: 62%;
-            bottom: -20%;
-            opacity: 0.4;
-            mask-image: linear-gradient(140deg, transparent 24%, black 56%);
+            width: 43%; right: 0; bottom: clamp(-90px, 210px - 14.6vw, 86px);
+            mask-image: linear-gradient(140deg, transparent 17%, black 55%);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .numbers-sim-band .bcs-florals:not(.growing) { visibility: hidden; }
+            .growing .nb-stem {
+                stroke-dasharray: 1;
+                animation: trace-stem var(--span) linear var(--at) backwards;
+            }
+            .growing .nb-leaf, .growing .nb-petal {
+                animation: open-bloom 1050ms cubic-bezier(.22,.6,.25,1) var(--at) backwards;
+            }
+            .growing .nb-leaf { animation-duration: 810ms; }
+            @keyframes trace-stem { from { stroke-dashoffset: 1; } }
+            @keyframes open-bloom {
+                from { transform: rotate(-24deg) scale(.01); }
+                45% { transform: rotate(-8deg) scale(.48,.82); }
+                to { transform: none; }
+            }
         }
         .numbers-section {
             padding: 6.25rem 2rem 4rem;
@@ -687,19 +711,8 @@
         @media (max-width: 720px) {
             .numbers-section { padding: 78px 1rem 1.5rem; }
             .numbers-hero { margin-bottom: 1.8rem; }
-            .numbers-bloom-top {
-                top: 0.15rem; right: 50%;
-                width: clamp(200px, 72vw, 300px);
-                opacity: 0.36;
-                transform: translateX(50%) rotate(180deg);
-                mask-image: none;
-            }
-            .numbers-bloom-base {
-                left: 50%; bottom: 4.5rem; width: 112%;
-                transform: translate(-50%, 50%);
-                opacity: 0.28;
-                mask-image: none;
-            }
+            .numbers-bloom-top { width: min(106%, 580px); top: 2.3rem; left: -10%; }
+            .numbers-bloom-base { width: min(85%, 435px); right: -8%; bottom: -20%; opacity: 0.21; }
             .numbers-row { padding: 1.25rem 0; border-radius: 16px; }
         }
 
@@ -2081,22 +2094,13 @@
 
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
-        <div class="bcs-florals" aria-hidden="true">
-            <picture class="bcs-floral numbers-bloom-top">
-                <source media="(max-width: 720px)" srcset="assets/images/ornaments/magnolia.webp" width="900" height="858">
-                <img src="assets/images/ornaments/wrapped-flower-1-h.webp" alt="" width="1400" height="458" decoding="async" fetchpriority="low">
-            </picture>
-            <picture class="bcs-floral numbers-bloom-base">
-                <source media="(max-width: 720px)" srcset="assets/images/ornaments/wrapped-flower-3-h.webp" width="1000" height="300">
-                <img src="assets/images/ornaments/chrysanthemum.webp" alt="" width="900" height="851" decoding="async" fetchpriority="low">
-            </picture>
-        </div>
+        <div class="bcs-florals" aria-hidden="true"></div>
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow botanical-glass ix-reveal" style="--ix-delay:0.05s">
+            <button type="button" class="numbers-eyebrow botanical-glass ix-reveal" style="--ix-delay:0.05s" disabled>
                 <span class="numbers-dot"></span>
                 The Numbers
-            </div>
+            </button>
 
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">&mdash;</div>
@@ -2360,6 +2364,7 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-notes"></script>
+    <script src="assets/js/pages/index-botanical.js" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261212-chain" defer></script>
 

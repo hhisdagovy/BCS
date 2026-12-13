@@ -3544,3 +3544,8 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9.
 - Applied prior lessons: numbers-ornament-lineart-gold-corners, overflow-x-clip-rule, homepage-native-performance-notes.
 - Verified live values at nine widths, desktop and mobile footnote jumps, and a forced sticky gap. The first blur hid too much detail. Compare at full scale over the actual assets before setting the radius.
+
+### 2026-12-13 · Animate The Numbers engravings
+- Task: Draw original botanical stems, unfold petals on entry and support replay.
+- Self-grade: 9/10. Solve 10, conventions 9, restraint 9, efficiency 8. Applied scroll-motion-must-degrade-visible and numbers-glass-over-engraving.
+- Verified intermediate frames, scroll re-entry, keyboard replay, reduced motion and the phone seam. Match leaf anchors to stem path lengths before evaluating motion to avoid disconnected mid-growth frames.
