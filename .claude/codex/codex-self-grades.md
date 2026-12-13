@@ -3535,3 +3535,6 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: nav-footer-injection, modeled-disclaimer-outside-the-skin, sg-homepage-credibility-counts-20261212.
 - Verified five native footnote jumps and changing replay counts on desktop and mobile. Checked the founder crop and 320px layout.
 - Cost: The working homepage was on a feature branch. Check branch ancestry before fetching shallow history next time.
+
+### 2026-12-13 · Founder contacts
+- Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9. Reused published founder destinations and footer glyphs. Verified 320, 390 and 1440px. Capture all widths in one browser pass next time.

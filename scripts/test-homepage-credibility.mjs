@@ -15,6 +15,10 @@ const ok = (label, cond) => { if (cond) passed++; else { failed++; console.log('
 
 ok('audit section replaced by founder', !index.includes('Closed Signal Audit') && index.includes('Meet the Founder'));
 ok('founder photo and facts present', index.includes('Hamza%20H.png') && index.includes('Founder and Architect') && index.includes('<h2>Hamza Hanifi</h2>'));
+const contacts = index.match(/<address class="founder-contacts"[\s\S]*?<\/address>/)?.[0] || '';
+for (const href of ['https://www.linkedin.com/in/hhisdagovy/', 'https://t.me/hhisdagovy', 'mailto:hamza@bcs.ad']) {
+  ok('founder contact matches due diligence ' + href, [contacts, dd].every(html => html.includes(`href="${href}"`)));
+}
 ok('founder CTAs present', index.includes('href="about/due-diligence"') && index.includes('href="book-demo"'));
 ok('no pricing or join path added in founder section', !/founder[\s\S]{0,2500}\$1,995|founder[\s\S]{0,2500}Join now/i.test(index));
 ok('stats do not start at zero', !/id="num(Hero|PF|WlRatio|Edge)">0</.test(index));
