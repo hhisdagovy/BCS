@@ -254,8 +254,10 @@
             : Math.max(490, innerHeight - 146);
         const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
         if (compact.matches) {
-            // Keep the title, not just the tabs, below the fixed mobile nav.
-            const controlsHeight = shell.getBoundingClientRect().top - (badge || tabs[0]).getBoundingClientRect().top;
+            // Measure the layout anchor, excluding the pill's visual tuck behind the nav.
+            const dock = badge?.parentElement;
+            const shift = dock ? parseFloat(getComputedStyle(dock).getPropertyValue('--journey-pill-shift')) || 0 : 0;
+            const controlsHeight = shell.getBoundingClientRect().top - (badge || tabs[0]).getBoundingClientRect().top + shift;
             section.style.setProperty('--journey-controls-height', `${Math.ceil(controlsHeight)}px`);
         }
         frame.style.height = `${height}px`;
