@@ -3501,3 +3501,23 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ### 2026-12-12 · Flight visibility
 - Self-grade: **9/10**. Scope 10, conventions 10, restraint 10, efficiency 9. Verified enlarged return and bezel occlusion in Chrome at 1440 and no flight at 390.
+
+### 2026-12-12 · Recorded iPhone trade replays
+- Task: Upgrade the homepage phone experience and eliminate unavailable prices across all outcomes.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, opening-exit-roster-snapshots, modeled-disclaimer-outside-the-skin.
+- What I did: Verified six public records, replaced incomplete examples, built common inert order views and chart playback. Recorded six full runs. Passed 2,773 browser assertions and 2,965 candle checks.
+- What cost the points: The first visual pass missed GSAP rewind visibility until the second seek. Exercise forward, backward and repeated jumps in the first smoke test. No fully priced failed-continuation record existed, so the overnight session example shows its actual Thursday close.
+
+### 2026-12-12 · Open homepage replay preview
+- Task: Show the full homepage at the iPhone replay.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: journey-rewind-layer-visibility.
+- What I did: Verified the PR revision and visible CRM timer advancing from zero to three seconds. Left the local tab open.
+
+### 2026-12-12 · Restore BCS alerts and follow the brokerage reference
+- Task: Restore the Telegram post and show each tap from Investing to swipe submission.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: journey-rewind-layer-visibility, alert-plan-and-update-are-separate.
+- What I did: Restored the Telegram captions, chart and trade levels. Built the stock search, Trade menu, options chain and keypad with review, swipe and receipt for both orders. Verified six recordings, 3,271 browser assertions and 2,965 candle checks.
+- What cost the points: The prior pass restyled actual alerts. Keep the source post as a reference before changing any adjacent screens. Neighboring strikes are illustrative because the archive contains a single selected option.

@@ -1,95 +1,130 @@
-"""Port the owner-approved SVG story into a contained homepage component."""
+"""Render the homepage replays offline from closed signals and minute bars."""
+import json
+import re
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
+from html import escape
+from itertools import groupby
 from pathlib import Path
-import re,json,copy,xml.etree.ElementTree as ET
-from journey_phone_ui import phone_ui
-from journey_stories import right_hands, MOBILE_STYLE, mobile_markup, template, build_variants
+from zoneinfo import ZoneInfo
 
-root=Path(__file__).resolve().parent.parent
-dest=root/'assets/animations/signal-journey';dest.mkdir(parents=True,exist_ok=True)
-source=(dest/'approved-draft-3.html.source').read_text()
-svgtext=re.search(r'<svg\b.*?</svg>',source,re.S).group(0)
-svgtext=re.sub(r' data-hf-id="[^"]*"','',svgtext)
-for a,b in [('lineargradient','linearGradient'),('radialgradient','radialGradient'),('clippath','clipPath'),('fedropshadow','feDropShadow')]:svgtext=svgtext.replace(a,b)
-N='http://www.w3.org/2000/svg';ET.register_namespace('',N)
-svg=ET.fromstring(svgtext)
-def find(i):return next(e for e in svg.iter() if e.get('id')==i)
-for i in ['brand-header','captions','footer']:
- e=find(i);svg.remove(e)
-svg.set('viewBox','36 144 1528 670');svg.set('class','desktop-scene');svg.set('aria-hidden','true');svg.attrib.pop('aria-label',None);svg.attrib.pop('role',None)
-for e in svg.iter():
- for a in list(e.attrib):
-  if a.startswith('data-'):del e.attrib[a]
-# Keep axis labels above the target chips, including at the larger mobile type size.
-for e in find('plot'):
- if e.tag.endswith('text') and e.get('y')=='166':e.set('y','157')
-# Center the exit checklist on the settled BCS/Telegram logo midpoint.
-parents={child:parent for parent in svg.iter() for child in parent}
-def translate_x(element):
- return float(re.search(r'translate\(([-\d.]+)',element.get('transform','')).group(1))
-logo_midpoint=(translate_x(parents[find('origin')])+translate_x(parents[find('telegram')]))/2
-exit_panel=find('actions-exit');exit_width=float(next(iter(exit_panel)).get('width'))
-exit_position=parents[exit_panel];exit_position.set('class','exit-panel-position')
-exit_position.set('transform',f'translate({logo_midpoint-exit_width/2:g} 493)')
-right_hands(svg)
-styles=re.search(r'<style>(.*?)</style>',source,re.S).group(1)
-styles=re.sub(r'\*\{.*?\}html,body\{.*?\}body\{.*?\}#journey\{.*?\}', '',styles,count=1)
-# A filter around the phone flattens the vector screen into a bitmap while it
-# scales. Keep the screen in the vector pipeline; the separate desk shadow remains.
-styles=styles.replace('.device-base{filter:url(#shadow)}','.device-base{filter:none}#photo-screen{text-rendering:geometricPrecision}')
-styles+='''
-*{box-sizing:border-box}html,body{margin:0;background:#050810;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
-body{width:100%;height:auto}.journey-content{width:100%}.journey-stage{position:relative}.desktop-scene{display:block;width:100%;height:auto;aspect-ratio:1528/670}.mobile-scenes{display:none}
-.static-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border-radius:18px}.static-summary h3{margin:0 0 14px;font-size:22px;font-weight:500}.static-summary p,.static-summary li{font-size:15px;line-height:1.7;color:#b8bcc6}.static-summary ol{padding-left:22px;margin-bottom:0}
-@media(prefers-reduced-motion:reduce){.journey-content{opacity:1!important}.journey-stage{display:none}.static-summary{display:block;position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;padding:20px;border:1px solid #35414c}}
-'''
-styles+=MOBILE_STYLE
-code=source.split('<script>\nwindow.__timelines',1)[1].split('</script>',1)[0]
-code='window.__timelines'+code
-code=re.sub(r"tl\.from\('#brand-header'.*?;\n",'',code)
-code=code.replace("tl.from('#footer',{opacity:0,duration:.6},.6);",'')
-code=re.sub(r"tl\.set\('#stage-\d'.*?;",'',code)
-# Remove narration transitions; the SVG phone-screen transitions keep their timeline.
-code=re.sub(r"crossfade\('#cap-[^;]+;",'',code)
-code=re.sub(r"tl\.from\('#cap-0'.*?;",'',code)
-code=code.replace("'#grip'","'#grip,#grip-thumb'")
-# The left support stays attached. The right index follows a continuous reach/press/retreat.
-code=re.sub(r"function pickup\(t\)\{.*?\n\}","""function pickup(t){
- // Reach to the resting phone, establish the grip, then lift together.
- tl.fromTo('#left-approach',{opacity:0,x:-45,y:175,rotation:-5,svgOrigin:'155 295',smoothOrigin:false},{opacity:1,x:0,y:0,rotation:0,duration:.45,ease:'sine.out',immediateRender:false},t);
- tl.set('#grip',{opacity:1},t+.45);tl.set('#left-approach',{opacity:0},t+.45);
- tl.to('#rest-shadow',{opacity:.13,scaleX:.84,transformOrigin:'center',duration:.85,ease:'sine.inOut'},t+.5);
- tl.to('#carried-phone',{x:-81,y:-24,scale:1,rotation:-1.2,duration:1.1,ease:'power3.inOut'},t+.5);
- tl.to('#carried-phone',{rotation:0,duration:.24,ease:'sine.out'},t+1.6);
- tl.fromTo('#tap-hand',{opacity:0,x:170,y:400,rotation:3,svgOrigin:'138 389',smoothOrigin:false},{opacity:1,x:140,y:100,rotation:3,duration:.65,ease:'power2.out',immediateRender:false},t+1.1);
-}""",code,flags=re.S)
-code=re.sub(r"function putdown\(t\)\{.*?\n\}","""function putdown(t){
- tl.to('#tap-hand',{x:170,y:400,opacity:0,duration:.65,ease:'power2.in'},t-.55);
- tl.to('#carried-phone',{x:30,y:32,scale:.72,rotation:16,duration:1.02,ease:'power3.inOut'},t);
- tl.to('#carried-phone',{y:30,duration:.16,ease:'sine.out'},t+1.02);
- tl.to('#rest-shadow',{opacity:.35,scaleX:1,duration:.8,ease:'sine.inOut'},t+.3);
- // Release only after the phone settles. The hardware and coded screen stay.
- tl.set('#left-approach',{opacity:1,x:0,y:0,rotation:0},t+1.18);
- tl.set('#grip',{opacity:0},t+1.18);
- tl.to('#left-approach',{opacity:0,x:-45,y:200,rotation:-8,duration:.6,ease:'sine.in'},t+1.18);
+from journey_screens import screens
+from journey_svg import compact_text
 
-}""",code,flags=re.S)
-code=re.sub(r"function tap\(t,x,y\)\{.*?\n\}","""function tap(t,x,y){
- const p={x:.986*x+.06814*y+10.57,y:-.03374*x+.9817*y+11.84};x=p.x;y=p.y;
- tl.to('#tap-hand',{x:x-138,y:y-389,rotation:0,svgOrigin:'138 389',smoothOrigin:false,duration:.46,ease:'sine.inOut'},t);
- tl.fromTo('#touch',{opacity:.45,scale:.35,x:x-138,y:y-389},{opacity:0,scale:.85,duration:.42,immediateRender:false},t+.48);
- tl.to('#tap-hand',{y:y-389+4,duration:.11,yoyo:true,repeat:1,ease:'sine.inOut'},t+.48);
- tl.to('#tap-hand',{x:140,y:100,rotation:3,duration:.6,ease:'sine.inOut'},t+.75);
-}""",code,flags=re.S)
-code=code.replace("rotation:-.6,transformOrigin:'50% 50%',duration:.075,repeat:5","rotation:-.35,transformOrigin:'50% 50%',duration:.09,repeat:3")
-code=code.replace("opacity:0,duration:.24,ease:'sine.in'","opacity:0,duration:.32,ease:'sine.inOut'").replace("opacity:0,y:7","opacity:0,y:4").replace("},t+.24);}","},t+.1);}")
-code=code.replace("tl.set('#carried-phone',{rotation:6,scale:.85,svgOrigin:'155 295'},0);","tl.set('#carried-phone',{x:30,y:30,rotation:16,scale:.72,svgOrigin:'155 295'},0);")
-code=code.replace("tl.set('#grip,#grip-thumb',{y:500},0);","tl.set('#grip,#left-approach',{opacity:0},0);")
-mobile=mobile_markup()
-summary='''<div class="static-summary"><h3>One recorded signal. Every target update.</h3><p>META · $710 Call · 21 Sep 2026</p><ol><li>11:20 AM ET: BCS sends the entry alert to Telegram. You review it and place the trade in your account.</li><li>11:50 AM ET: TP1 reaches $718.86. You receive a Telegram update.</li><li>12:00 PM ET: TP2 reaches $721.29. You receive another update.</li><li>12:20 PM ET: TP3 reaches $725.54. BCS sends the close alert. You submit the close in your account.</li></ol></div>'''
-meta={'key':'targets','label':'Target progression','watchTitle':'Target updates','watchText':'TP1 → TP2 → TP3. An alert at each target.','exitTitle':'TP3 reached','exitStart':39.7,'readExit':49.3,'closeOrder':52.58}
-target_scene=copy.deepcopy(svg)
-r=json.loads((dest/'recorded-trade.json').read_text())['row']
-phone_ui(target_scene,r,r.get('exit_reason') or 'TP3 Final Target')
-(dest/'index.html').write_text(template(target_scene,styles,code,meta,summary,mobile))
-build_variants(dest,svg,styles,code)
-print('Built target journey and five recorded exit examples with one mobile player.')
+ROOT = Path(__file__).resolve().parents[1] / 'assets/animations/signal-journey'
+ET = ZoneInfo('America/New_York')
+MINUTE = 60000
+REASONS = {
+    'TP3 Final Target': 'TP3 hit', 'Initial Stop Hit': 'Initial stop',
+    'Trailing Stop Hit': 'Trailing stop', 'Thursday Force Close': 'Thursday close',
+    'SPY End Of Day Close': 'Session close'
+}
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def timestamp(value):
+    value = re.sub(r'\.(\d{1,5})(?=[+-])', lambda m: '.' + m[1].ljust(6, '0'), value)
+    return datetime.fromisoformat(value).astimezone(ET)
+
+
+def cents(price):
+    if not price or price <= 0:
+        raise ValueError('Missing positive price')
+    # Strip binary float noise before rounding the simulated limit to cents.
+    return int((Decimal(str(round(price, 8))) * 100).quantize(1, rounding=ROUND_HALF_UP))
+
+
+def recorded_bars(bars, entry, at):
+    if at == entry:
+        selected = [b for b in bars if b[0] + MINUTE <= entry]
+        interval = MINUTE
+    else:
+        selected = [b for b in bars if entry <= b[0] and b[0] + MINUTE <= at]
+        interval = 5 * MINUTE
+    if not selected or at - selected[-1][0] > MINUTE * 2:
+        raise ValueError('Missing market history at event')
+    for _, bucket in groupby(selected, key=lambda b: b[0] // interval):
+        group = list(bucket)
+        yield [group[0][0], group[-1][0], group[0][1], max(b[2] for b in group),
+               min(b[3] for b in group), group[-1][4]]
+
+
+def build(key, row, snapshot):
+    if (row['status'] != 'Closed' or row['contract_type'] not in ('Call', 'Put')
+            or not re.fullmatch('[A-Z]{1,5}', row['stock']) or row['strike'] <= 0
+            or snapshot.get('record_id', row['id']) != row['id']):
+        raise ValueError(key)
+    bars = []
+    for session in snapshot['sessions']:
+        if session['symbol'] != row['stock'] or session['source'] != 'yahoo-1m':
+            raise ValueError('Unexpected data source')
+        bars.extend(session['bars'])
+    if any(a[0] >= b[0] for a, b in zip(bars, bars[1:])):
+        raise ValueError('Bars out of sequence')
+    expiry = datetime.fromisoformat(row['expiration'])
+    start = timestamp(row['timestamp'])
+    end = timestamp(row['closed_at'])
+    if end.date() > expiry.date() or end <= start:
+        raise ValueError('Invalid trade dates')
+    strike = f"{row['strike']:.2f}" if row['strike'] % 1 else str(int(row['strike']))
+    contract = f"{row['stock']} ${strike} {row['contract_type']}"
+    events = [('entry', start, row['signal_title'], row['price'], row['premium'])]
+    for tp in ('tp1', 'tp2'):
+        if row[tp + '_at']:
+            events.append((tp, timestamp(row[tp + '_at']), tp.upper() + ' hit',
+                           row[tp + '_price'], row[tp + '_premium']))
+    events.append(('exit', end, REASONS[row['exit_reason']], row['exit_price'], row['exit_premium']))
+    updates, summary = [], []
+    for name, date, title, stock, premium in events:
+        ms = int(date.timestamp() * 1000)
+        if updates and ms <= updates[-1]['ms']:
+            raise ValueError('Alert out of sequence')
+        tick = cents(premium)
+        price = cents(stock) / 100
+        stamp = date.strftime('%b %-d · %-I:%M %p')
+        candles = list(recorded_bars(bars, int(start.timestamp() * 1000), ms))
+        updates.append(dict(id=name, stamp=stamp, title=title, ms=ms, price=price,
+                            premium=premium, day=date.strftime('%B %-d'), expiry=expiry.strftime('%b %-d'),
+                            fired=start.strftime('%b %d, %Y  ·  Fired %-I:%M %p ET'),
+                            cents=tick, clock=date.strftime('%-I:%M'), candles=candles))
+        summary.append(f'<li><time>{stamp} ET</time>{escape(title)} · Stock ${price:.2f} · Premium ${tick/100:.2f}</li>')
+    debit, credit = updates[0]['cents'], updates[-1]['cents']
+    result = credit - debit
+    dates = start.strftime('%b %-d') + (end.strftime('–%-d') if start.date() != end.date() else '')
+    record = f"{row['stock']} · {dates}, {end.year}"
+    content = screens(row, contract, expiry.strftime('%b %-d, %Y'), start, updates, bars)
+    phone = (ROOT / 'device.svg').read_text().replace('<!--SCREENS-->', compact_text(content))
+    filename = 'index' if key == 'targets' else key
+    page = f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BCS · {contract} · Recorded alerts and simulated orders</title>
+<link rel="stylesheet" href="journey.css?v=20261212-chain">
+</head>
+<body data-story="{key}" data-record="{record}">
+<div class="journey-stage">{phone}</div>
+<section class="static-summary">
+<h3>{contract}</h3><p>Expires {expiry.strftime('%b %-d, %Y')}</p>
+<p>Recorded alerts · Eastern time</p><ol>{''.join(summary)}</ol>
+<h4>Simulated orders · 1 contract</h4>
+<p>Buy to open for ${debit}. Sell to close for ${credit}. Position closed.</p>
+<p>Simulated {'gain' if result >= 0 else 'loss'} before fees · ${abs(result)}</p>
+<p>Assumes fills at rounded alert premiums. No real orders or customer returns.</p>
+</section>
+<script src="gsap.min.js"></script>
+<script src="journey-player.js?v=20261212-chain"></script>
+</body></html>
+"""
+    if re.search(r'\bn/a\b|\b(?:undefined|null|NaN)\b', page, re.I):
+        raise ValueError('Incomplete replay ' + key)
+    (ROOT / (filename + '.html')).write_text(page)
+    print(record, contract, row['exit_reason'], len(updates), 'events')
+
+
+target = load('crm-tp3.json')
+build('targets', target['row'], target)
+for case in load('exit-stories.json')['cases']:
+    build(case['key'], case['record'], load('candles-' + case['key'] + '.json'))

@@ -1307,3 +1307,7 @@
 {"from":"sim-header-lags-behind-replay-animation","to":"sim-chart-plot-insets","rel":"refines"}
 {"from":"opening-exit-roster-snapshots","to":"alert-plan-and-update-are-separate","rel":"refines"}
 {"from":"opening-exit-roster-snapshots","to":"live-data-must-survive-its-own-edge-cases","rel":"refines"}
+{"from":"journey-rewind-layer-visibility","to":"opening-exit-roster-snapshots","rel":"complements"}
+{"from":"journey-rewind-layer-visibility","to":"sim-header-lags-behind-replay-animation","rel":"relates-to"}
+{"from":"journey-preserve-source-alerts","to":"alert-plan-and-update-are-separate","rel":"complements"}
+{"from":"journey-preserve-source-alerts","to":"journey-rewind-layer-visibility","rel":"relates-to"}

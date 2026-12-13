@@ -20,14 +20,13 @@ checks=0
 for key,expected in [('entry',60),('tp1',20),('tp2',46),('exit',70)]:
  if key.startswith('tp'):end=parse_time(r[key+'_at']).timestamp()*1000
  elif key=='exit':end=parse_time(r['closed_at']).timestamp()*1000
- candles=svg.findall(f".//{{*}}g[@id='plot-{key}']/{{*}}path[@data-ohlc]")
+ candles=json.loads(svg.find(f".//{{*}}g[@id='plot-{key}']").get("data-bars"))
  assert len(candles)==expected
  seen=[]
- for e in candles:
-  first,last=[float(e.get('data-'+k)) for k in ('first','last')]
+ for first,last,*ohlc in candles:
   bars=[b for b in source if first<=b[0]<=last]
   assert last-first<300000 and bars
-  assert list(map(float,e.get('data-ohlc').split(',')))==[bars[0][1],max(b[2] for b in bars),min(b[3] for b in bars),bars[-1][4]]
+  assert ohlc==[bars[0][1],max(b[2] for b in bars),min(b[3] for b in bars),bars[-1][4]]
   seen.extend(b[0] for b in bars)
   checks+=5
  assert seen==[b[0] for b in source if (b[0]+60000<=start if key=='entry' else start<=b[0] and b[0]+60000<=end)]
@@ -38,13 +37,12 @@ for case in json.loads((root/'exit-stories.json').read_text())['cases']:
  assert all(s['source']=='yahoo-1m' and s['symbol']==r['stock'] for s in snapshot['sessions'])
  allbars={b[0]:b for session in snapshot['sessions'] for b in session['bars']}
  source=(root/(case['key']+'.html')).read_text();svg=ET.fromstring(re.search(r'<svg\b.*?</svg>',source,re.S)[0]);count=0;previous=None
- for e in svg.findall(".//{*}g[@id='plot-exit']/{*}path[@data-ohlc]"):
-  start,end=float(e.get('data-first')),float(e.get('data-last'))
+ for start,end,*ohlc in json.loads(svg.find(".//{*}g[@id='plot-exit']").get('data-bars')):
   assert previous is None or start>previous
   bars=[b for t,b in sorted(allbars.items()) if start<=t<=end]
   assert bars and end-start<300000
   expected=[bars[0][1],max(b[2] for b in bars),min(b[3] for b in bars),bars[-1][4]]
-  assert expected==list(map(float,e.get('data-ohlc').split(',')))
+  assert expected==ohlc
   assert start>=parse_time(r['timestamp']).timestamp()*1000//60000*60000
   assert end+60000<=parse_time(r['closed_at']).timestamp()*1000
   previous=end;count+=1;checks+=5
