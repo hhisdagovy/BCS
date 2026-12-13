@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 213.5" id="footer">
+  <style>
+    use {
+      stroke-dasharray: var(--length) 1400;
+      animation: trace 9s linear infinite;
+    }
+    :target use { animation-duration: 12s; animation-delay: -4s }
+    @keyframes trace {
+      from { stroke-dashoffset: var(--length) }
+      86%, to { stroke-dashoffset: calc(var(--length) - 1100px) }
+    }
+  </style>
+  <!-- Upper silhouette of wrapped-flower-2-h, in half-size image coordinates. -->
+  <defs>
+    <path id="edge" pathLength="1000" d="
+      M45 99 Q63 104 76 114 Q92 125 119 117
+      Q77 114 72 76 Q98 108 139 108
+      Q107 70 103 44 C107 61 136 63 148 80
+      Q146 58 154 46 C158 61 174 58 185 78
+      C176 54 185 22 216 23 C203 37 227 57 224 75
+      Q237 57 273 69 Q251 82 255 95 Q259 114 288 130
+      Q277 96 265 82 Q285 110 310 104 L342 90
+      Q296 92 277 44 C298 50 316 64 340 86
+      Q330 66 342 46 Q329 25 313 24 Q356 26 383 55
+      Q398 41 425 35 Q400 55 414 78
+      Q436 44 495 73 Q488 39 511 44 Q493 51 535 79
+      Q537 54 522 42 Q551 50 561 65 Q576 59 589 62
+      Q565 92 598 116 Q580 95 579 82 Q613 113 648 114
+      Q679 114 696 94"/>
+  </defs>
+  <g fill="none" stroke="#e9b965" stroke-linecap="round">
+    <use href="#edge" style="--length:78px" stroke-width="1" opacity=".24"/>
+    <use href="#edge" style="--length:42px" stroke-width="2.8" opacity=".15"/>
+    <use href="#edge" style="--length:34px" stroke-width=".85" opacity=".72"/>
+    <use href="#edge" style="--length:12px" stroke-width=".8" stroke="#fff6da"/>
+  </g>
+</svg>
