@@ -1746,7 +1746,7 @@
         .signal-journey-eyebrow .numbers-dot { animation: none; box-shadow: none; }
         .signal-journey-eyebrow { margin: 0; }
         .journey-dock { display: contents; }
-        .journey-crest { display: none; }
+        .journey-crest, .journey-plane { display: none; }
         @media (min-width: 768px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
             .journey-dock { display: block; position: relative; }
             .journey-crest {
@@ -1877,24 +1877,38 @@
             .journey-steps li { transition: color .2s; }
         }
         @media (max-width: 767px) {
+            .journey-dock { position: relative; display: block; padding-block: 20px; }
+            .journey-crest {
+                display: block; position: absolute; top: 50%; left: 50%;
+                width: min(100vw, 460px); transform: translate(-50%, -50%);
+                color: var(--secondary-gold); opacity: .54; pointer-events: none;
+            }
             .signal-journey .signal-journey-eyebrow {
-                border: 0; background: transparent; padding: 0; margin: 0;
-                color: #c4cad3; font-size: 11px; line-height: 18px;
+                position: relative; margin: 0; padding: 12px 20px;
+                font-size: clamp(11px, 3vw, 14px); line-height: 18px;
+                backdrop-filter: blur(5px); background: rgba(11,14,21,.62);
+                border-color: rgba(226,207,181,.38); color: var(--secondary-gold);
             }
-            .journey-heading { display: none; }
-            .journey-tabs { margin: 10px auto 2px; }
-            .journey-guide { margin: 0 auto; max-width: 352px; }
-            .journey-steps { display: none; }
-            .journey-transport { margin: 0; gap: 8px; }
+            @media (prefers-reduced-motion: no-preference) {
+                .mobile-bloom-ready .journey-crest .nb-stem {
+                    stroke-dasharray: 1; stroke-dashoffset: 1;
+                    transition: stroke-dashoffset .32s ease-in;
+                }
+                .mobile-bloom-ready .journey-crest :is(.nb-petal, .nb-leaf) {
+                    transform: scale(0); transition: transform .32s ease-in-out;
+                }
+                .journey-dock.mobile-bloom .nb-stem {
+                    stroke-dashoffset: 0; transition: stroke-dashoffset var(--span) ease-out var(--at);
+                }
+                .journey-dock.mobile-bloom :is(.nb-petal, .nb-leaf) {
+                    transform: scale(1); transition: transform .55s cubic-bezier(.2,.7,.28,1) var(--at);
+                }
+            }
+            .journey-plane { display: block; color: #26A5E4; }
+            .signal-journey-eyebrow .numbers-dot, .journey-heading, .journey-guide,
+            .journey-tools .journey-record, .journey-tools .journey-example { display: none; }
+            .journey-tabs { margin: 12px auto 6px; }
             .journey-tools { margin: 0 auto 6px; min-height: 24px; }
-            .journey-tools:has(select:enabled) { margin: 0 auto 6px; }
-            .journey-example select { max-width: 43vw; }
-            .journey-record { font-size: 11.5px; }
-            @media (max-width: 359px) {
-                .journey-clock { display: none; }
-                .journey-tools:has(select:enabled) { gap: 4px; }
-                .journey-example select { max-width: 41vw; }
-            }
         }
         .journey-steps button {
             position: relative; z-index: 2; cursor: pointer; font: inherit; color: inherit;
@@ -2057,7 +2071,7 @@
         <div class="signal-journey-inner">
             <header class="signal-journey-head">
                 <div class="journey-dock">
-                    <h2 class="signal-journey-eyebrow numbers-eyebrow" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span>How BCS works</h2>
+                    <h2 class="signal-journey-eyebrow numbers-eyebrow" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span><svg class="journey-plane" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.8 18.7 20c-.2 1.1-1 1.4-1.9.8L10 15.7c-.7-.5-.7-1.1-.1-1.7l7-6.5c.5-.5.2-.7-.3-.4L7 13.2c-.5.3-1 .4-1.6.2l-4-1.3c-1-.3-1-1.1.1-1.5L20.3 3c1-.4 1.7-.2 1.5.8Z"/></svg>How BCS works</h2>
                 </div>
                 <p class="journey-heading">One signal. <em>Every step.</em></p>
                 <div class="journey-tabs" role="tablist" aria-label="Signal journey examples">
@@ -2376,7 +2390,7 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-garden"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-founder" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-crest" defer></script>
 

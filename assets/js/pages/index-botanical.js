@@ -151,7 +151,7 @@
         art.classList.add('growing');
     });
 
-    // Mirror two sprays around the landing badge. The plane owns the open state.
+    // Desktop opens on landing. Mobile uses the same art, driven by title visibility.
     const dock = document.querySelector('.journey-dock');
     if (dock) {
         const fan = (count, step, scale, lag, shape = 'petal') => repeat(count, i => {
@@ -177,6 +177,39 @@
                 ${fan(9, 21, .92, 0, 'lance')}${fan(5, 32, .72, 110)}
                 <g transform="rotate(180)">${fan(5, 32, .49, 120)}</g>
             </svg>`);
+    }
+
+    const journey = dock?.closest('.signal-journey');
+    const title = dock?.querySelector('.signal-journey-eyebrow');
+    if (journey && title) {
+        const mobileMotion = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
+        const nextPanel = journey.parentElement.querySelector('.home-tape');
+        let frame = 0;
+        let open = false;
+        dock.classList.add('mobile-bloom-ready');
+
+        function updateBloom() {
+            frame = 0;
+            if (!mobileMotion.matches) {
+                open = false;
+            } else {
+                const badge = title.getBoundingClientRect();
+                const next = nextPanel?.getBoundingClientRect();
+                // A sticky panel can still be in the viewport after the next card covers it.
+                const edge = Math.min(innerHeight, next && next.bottom > badge.top ? next.top : innerHeight);
+                const visible = Math.max(0, Math.min(badge.bottom, edge) - Math.max(badge.top, 0));
+                open = badge.height > 0 && visible / badge.height >= (open ? .35 : .65);
+            }
+            dock.classList.toggle('mobile-bloom', open);
+        }
+        function queueBloom() {
+            if (mobileMotion.matches && !frame) frame = requestAnimationFrame(updateBloom);
+        }
+        mobileMotion.addEventListener('change', updateBloom);
+        window.addEventListener('scroll', queueBloom, { passive: true });
+        window.addEventListener('resize', queueBloom);
+        new ResizeObserver(queueBloom).observe(title);
+        updateBloom();
     }
 
     // Frame the portrait with two flowering branches and two lighter sprays.
