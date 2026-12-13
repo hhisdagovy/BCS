@@ -75,11 +75,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await frame.evaluate(()=>!document.body.textContent.includes('ANIMATION PREVIEW')),'Draft/replay chrome leaked');
   // Neither comparison view should move the journey below it.
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
-  for(const width of [1440,390,320]){
+  for(const width of [1440,1280,390,320]){
     await page.setViewport({width,height:1000});
     const stable=await page.evaluate(()=>{
       const top=()=>document.getElementById('signal-journey').offsetTop;
       const initial=top();
+      const center=selector=>{
+        const rect=document.querySelector(selector).getBoundingClientRect();
+        return rect.left+rect.width/2;
+      };
+      if(Math.abs(center('.opening-tools')-center('.opening-switch'))>1) return false;
+      if(document.querySelector('.opening-play,.opening-context')) return false;
+      const name=document.querySelector('.nav-brand-line-1');
+      if(innerWidth>768 && name.offsetHeight>parseFloat(getComputedStyle(name).lineHeight)+1) return false;
       const buttons=[...document.querySelectorAll('.opening-switch button')];
       return buttons.length===2 && buttons.every(button=>{
         button.click();
@@ -87,7 +95,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
         return !pane.hidden && top()===initial && document.documentElement.scrollWidth===innerWidth;
       });
     });
-    check(stable,'Comparison shifted the journey at '+width);
+    check(stable,'Check wordmark, comparison controls and journey position at '+width);
   }
   const stats=await page.evaluate(async()=>{const {getSupabase}=await import('/src/lib/supabase-browser.js');const client=await getSupabase();const {data,error}=await client.rpc('bcs_signals_marketing_stats');return {ok:!error,rendered:document.getElementById('numHero').textContent,hasData:!!data,cls:window.__journeyCLS}});
   check(stats.ok&&stats.hasData&&stats.rendered!=='0','Existing public homepage data failed');

@@ -150,7 +150,8 @@
             line-height: 1.35;
             font-variant-numeric: tabular-nums;
         }
-        .opening-tools { justify-content: space-between; border-bottom: 1px solid var(--rule); }
+        .nav-brand-line-1 { white-space: nowrap; }
+        .opening-tools { justify-content: center; border-bottom: 1px solid var(--rule); }
         .opening-switch { gap: 24px; }
         .opening-example button {
             cursor: pointer;
@@ -173,8 +174,7 @@
             height: 2px;
             background: #d7b887;
         }
-        .opening-context, .opening-example small { color: var(--muted); font-size: .82rem; }
-        .opening-context { letter-spacing: .02em; }
+        .opening-example small { color: var(--muted); font-size: .82rem; }
         .opening-example small { display: block; margin-top: 3px; font-weight: 400; }
         .opening-panes { display: grid; }
         .opening-panes > div { grid-area: 1 / 1; min-width: 0; }
@@ -185,18 +185,6 @@
         .opening-contract strong, .opening-chat strong { font-size: 1.5rem; font-weight: 560; letter-spacing: -.03em; }
         .opening-contract > div:last-child { text-align: right; margin-left: auto; }
         .opening-contract > div:last-child strong { font-weight: 480; }
-        .opening-tools { gap: 10px; }
-        .opening-context { margin-left: auto; }
-        .opening-example .opening-play {
-            display: grid;
-            place-items: center;
-            width: 40px;
-            min-height: 44px;
-            margin-right: -5px;
-            color: var(--secondary-gold);
-        }
-        .opening-play svg { width: 29px; height: 29px; padding: 6px; border: 1px solid #585043; border-radius: 50%; }
-        .opening-play:hover svg { border-color: currentColor; }
         .opening-key {
             display: flex;
             justify-content: space-between;
@@ -286,11 +274,6 @@
             body { background: var(--darker-bg); }
             .clarity-hero-floral { display: none; }
         }
-        @media (max-width: 767px) {
-            .opening-tools { justify-content: center; }
-            .opening-tools .opening-context,
-            .opening-example .opening-tools .opening-play { display: none; }
-        }
         @media (max-width: 540px) {
             .opening { padding: 94px 4vw 32px; }
             .opening-inner { gap: 38px; }
@@ -307,7 +290,7 @@
             .opening-contract { margin: 23px 0 18px; gap: 10px; }
             .opening-contract strong, .opening-chat strong { font-size: 1.1rem; }
             .opening-logo img { width: 33px; }
-            .opening-tools { gap: 6px; padding-bottom: 4px; }
+            .opening-tools { padding-bottom: 4px; }
             .opening-key { font-size: .71rem; }
             .opening-key strong { font-size: .61rem; letter-spacing: .1em; }
             .opening-chart { --rail: 98px; height: clamp(254px, 68vw, 315px); }
@@ -366,7 +349,7 @@
             .opening-actions a + a:is(:hover,:focus-visible) svg { transform: translateY(3px); }
         }
 
-        .opening-example:not(.has-record) :is(.opening-contract,.opening-key,.opening-steps,.opening-levels,.opening-context:first-of-type) {
+        .opening-example:not(.has-record) :is(.opening-contract,.opening-key,.opening-steps,.opening-levels) {
             visibility: hidden;
         }
         .opening-logo img { aspect-ratio: 1; object-fit: contain; }
@@ -396,7 +379,6 @@
             .opening-key { gap: 10px; }
             .opening-exit select { min-height: 42px; margin-block: -9px; }
             .opening-contract strong { font-size: clamp(.86rem, 4.55vw, 1.1rem); white-space: nowrap; }
-            .opening-tools .opening-context { letter-spacing: 0; }
             .opening-steps button { white-space: nowrap; font-size: clamp(.66rem, 3.1vw, .78rem); }
         }
         @media (max-width: 360px) {
@@ -404,7 +386,6 @@
             .opening-levels div { left: 9px; }
             .opening-levels dd { font-size: .75rem; }
             .opening-key strong { font-size: .56rem; }
-            .opening-context time { font-size: .67rem; }
             .opening-steps strong { font-size: .84rem; }
         }
 
@@ -1888,13 +1869,6 @@
                         <button type="button" aria-controls="tapePaneChaos" aria-pressed="false">Without BCS</button>
                         <button type="button" aria-controls="tapePaneClarity" aria-pressed="true">BCS signal</button>
                     </div>
-                    <span class="opening-context">Recorded <time></time></span>
-                    <span class="opening-context" hidden>Illustrative chat</span>
-                    <button class="opening-play" type="button" aria-label="Pause chart" disabled>
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path d="M5 3h3v14H5zm7 0h3v14h-3z"/>
-                        </svg>
-                    </button>
                 </div>
                 <div class="opening-panes">
                     <div id="tapePaneClarity" class="opening-record">
@@ -2259,7 +2233,7 @@
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-curve2"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs"></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
 
     <!-- ================================================================

@@ -3587,3 +3587,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-receipt-results-coverage, sim-chart-plot-insets.
 - What I did: Separated chart animation completion from hidden receipt geometry. Verified eight widths, 47 checks and live replay across the breakpoint.
 - Gap: Touch testing used Chrome emulation. Physical Safari remains unverified.
+
+### 2026-12-13 · MacBook homepage comparison
+- Task: Keep BLUE CHIP on one line, center the comparison controls and remove date and pause chrome.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: mobile-lockup-must-name-the-brand, journey-rewind-layer-visibility.
+- What I did: Tested both modes at six widths and added 1280px coverage. All 682 journey checks passed on the project server.
+- Gap: The restricted preview proxy blocks the standalone animation directory URL used by the suite. Use the project server for that test.

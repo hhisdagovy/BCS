@@ -1322,3 +1322,4 @@
 {"from":"public-replay-premium-projection","to":"bcs-replay-engine","rel":"supports"}
 {"from":"public-replay-premium-projection","to":"edit-source-not-mirror","rel":"relates-to"}
 {"from":"sim-receipt-results-coverage","to":"sim-chart-plot-insets","rel":"complements"}
+{"from":"desktop-brand-line-nowrap","to":"mobile-lockup-must-name-the-brand","rel":"complements"}
