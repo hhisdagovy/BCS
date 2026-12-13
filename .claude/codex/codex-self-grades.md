@@ -3538,3 +3538,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ### 2026-12-13 · Founder contacts
 - Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9. Reused published founder destinations and footer glyphs. Verified 320, 390 and 1440px. Capture all widths in one browser pass next time.
+
+### 2026-12-13 · The Numbers botanical glass
+- Task: Frame the live figures with existing engravings and a shared frosted panel. Keep the mobile composition and scroll seam.
+- Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: numbers-ornament-lineart-gold-corners, overflow-x-clip-rule, homepage-native-performance-notes.
+- Verified live values at nine widths, desktop and mobile footnote jumps, and a forced sticky gap. The first blur hid too much detail. Compare at full scale over the actual assets before setting the radius.

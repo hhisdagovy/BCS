@@ -512,8 +512,7 @@
         }
 
         /* ================================================================
-           NUMBERS + RISK SIM — shared band so corner florals can bleed
-           across the seam with no hard section clip.
+           NUMBERS — clipped artwork inside an opaque sticky panel
         ================================================================ */
         .numbers-sim-band {
             position: relative;
@@ -565,10 +564,6 @@
             right: -0.75rem;
             bottom: auto;
         }
-        /* Magnolia — mobile only (above hero count); hidden on desktop */
-        .numbers-sim-band .bcs-floral--mag {
-            display: none;
-        }
         @media (max-width: 900px) {
             .bcs-floral--md,
             .bcs-floral--sm,
@@ -577,21 +572,6 @@
             }
         }
         @media (max-width: 720px) {
-            /*
-             * Magnolia: centered directly above the hero count (852),
-             * rotated so the blooms open downward toward the number.
-             */
-            .numbers-sim-band .bcs-floral--mag {
-                display: block;
-                top: 0.15rem;
-                left: 50%;
-                right: auto;
-                bottom: auto;
-                width: clamp(200px, 72vw, 300px);
-                opacity: 0.36;
-                transform: translateX(-50%) rotate(180deg);
-                transform-origin: center center;
-            }
             .founder-section .bcs-floral--lg {
                 width: clamp(160px, 48vw, 240px);
                 opacity: 0.28;
@@ -604,11 +584,26 @@
         /* ================================================================
            NUMBERS SECTION — editorial scoreboard
         ================================================================ */
+        /* Clip only the artwork. The sticky band retains its opaque seam below. */
+        .numbers-sim-band .bcs-florals { overflow: clip; }
+        .numbers-bloom-top {
+            width: min(81vw, 1400px);
+            right: 36%;
+            top: 29%;
+            transform: translateY(-50%) rotate(-13deg);
+            opacity: 0.36;
+            mask-image: linear-gradient(169deg, black 50%, transparent 81%);
+        }
+        .numbers-bloom-base {
+            width: clamp(450px, 47vw, 780px);
+            left: 62%;
+            bottom: -20%;
+            opacity: 0.4;
+            mask-image: linear-gradient(140deg, transparent 24%, black 56%);
+        }
         .numbers-section {
-            background: transparent;
-            padding: 5.5rem 2rem 5.5rem;
+            padding: 6.25rem 2rem 4rem;
             position: relative;
-            /* No section stacking context / overflow — band owns x-clip and florals. */
         }
         .numbers-section::before {
             content: '';
@@ -620,79 +615,12 @@
             pointer-events: none;
             opacity: 0.45;
         }
-        .numbers-section::after {
-            content: '';
-            position: absolute;
-            top: -8%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 1000px;
-            height: 520px;
-            background: none;
-            pointer-events: none;
-            z-index: 0;
-        }
         .numbers-inner {
             position: relative;
             z-index: 2;
             max-width: 1100px;
             margin: 0 auto;
             text-align: center;
-        }
-        /* Wrapped flower 3 — behind PF / W-L / Edge; mobile only */
-        .numbers-row-wrap {
-            position: relative;
-        }
-        .numbers-stats-floral {
-            display: none;
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: min(1000px, 120%);
-            z-index: 0;
-            pointer-events: none;
-            user-select: none;
-        }
-        .numbers-stats-floral img {
-            display: block;
-            width: 100%;
-            height: auto;
-            max-width: none;
-            opacity: 0.14;
-        }
-        .numbers-row-wrap .numbers-row,
-        .numbers-row-wrap .numbers-trust {
-            position: relative;
-            z-index: 1;
-        }
-        @media (max-width: 720px) {
-            .numbers-stats-floral {
-                display: block;
-            }
-        }
-        }
-        .numbers-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.55rem;
-            font-size: 0.66rem;
-            font-weight: 800;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            padding: 0.42rem 0.95rem;
-            border: 1px solid rgba(201,176,55,0.28);
-            border-radius: 999px;
-            background: rgba(201,176,55,0.04);
-            margin-bottom: 2.4rem;
-        }
-        .numbers-eyebrow .ne-dot {
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--primary-gold);
-            box-shadow: 0 0 8px rgba(201,176,55,0.7);
-            animation: pulse-dot 2.4s ease-in-out infinite;
         }
         .numbers-hero { margin-bottom: 2.6rem; }
         .nh-value {
@@ -718,29 +646,26 @@
             color: var(--light-text);
             font-weight: 800;
         }
-        .numbers-rule {
-            border: none;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(201,176,55,0.45), transparent);
-            margin: 0 auto 2.4rem;
-            max-width: 600px;
-        }
         .numbers-row {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 0 auto;
+            max-width: 980px;
+            padding: clamp(1.5rem, 2.2vw, 2rem) 0;
+            border-radius: 20px;
         }
         .nr-stat {
             position: relative;
-            padding: 0 1.5rem;
+            min-width: 0;
+            padding: 0 clamp(0.75rem, 1.75vw, 1.5rem);
         }
         .nr-stat + .nr-stat::before {
             content: '';
             position: absolute;
             left: 0;
-            top: 12%; bottom: 12%;
+            top: 5%; bottom: 5%;
             width: 1px;
-            background: rgba(201,176,55,0.18);
+            background: rgba(226,207,181,0.24);
         }
         .nr-value {
             font-size: clamp(1.85rem, 3.6vw, 2.8rem);
@@ -757,29 +682,25 @@
             font-weight: 700;
             letter-spacing: 0.18em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.64);
+            color: rgba(255,255,255,0.74);
         }
-        .numbers-trust {
-            font-size: 0.78rem;
-            color: rgba(255,255,255,0.42);
-            line-height: 1.6;
-            font-style: italic;
-            max-width: 560px;
-            margin: 0 auto;
-        }
-        .numbers-trust strong { font-variant-numeric: tabular-nums; }
-        .numbers-trust a {
-            color: var(--primary-gold);
-            text-decoration: none;
-            border-bottom: 1px dotted rgba(201,176,55,0.4);
-            font-style: normal;
-        }
-        .numbers-trust a:hover { border-bottom-style: solid; }
-        /* Mobile: close the dead space between The Numbers and the Risk Simulator
-           so the simulator sits right under the trust line. */
-        @media (max-width: 768px) {
-            .numbers-section { padding: 3.5rem 1.25rem 1.25rem; }
+        @media (max-width: 720px) {
+            .numbers-section { padding: 78px 1rem 1.5rem; }
             .numbers-hero { margin-bottom: 1.8rem; }
+            .numbers-bloom-top {
+                top: 0.15rem; right: 50%;
+                width: clamp(200px, 72vw, 300px);
+                opacity: 0.36;
+                transform: translateX(50%) rotate(180deg);
+                mask-image: none;
+            }
+            .numbers-bloom-base {
+                left: 50%; bottom: 4.5rem; width: 112%;
+                transform: translate(-50%, 50%);
+                opacity: 0.28;
+                mask-image: none;
+            }
+            .numbers-row { padding: 1.25rem 0; border-radius: 16px; }
         }
 
         /* ================================================================
@@ -1310,6 +1231,15 @@
             background: rgba(201,176,55,0.04);
         }
         .numbers-eyebrow { margin-bottom: 1.6rem; }
+        .botanical-glass {
+            color: rgba(255,255,255,0.82);
+            border: 1px solid rgba(226,207,181,0.2);
+            border-top-color: rgba(226,207,181,0.29);
+            background: linear-gradient(115deg, rgba(226,207,181,0.07), rgba(255,255,255,0.02) 60%), rgba(11,14,21,0.26);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.075);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+        }
         .founder-eyebrow { margin-bottom: 1.4rem; }
         .idx-sim-eyebrow { margin-bottom: 0; }
         .numbers-eyebrow .numbers-dot,
@@ -1321,6 +1251,7 @@
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
+        .botanical-glass .numbers-dot { animation: none; box-shadow: none; }
         .founder-card {
             display: grid;
             grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
@@ -1446,9 +1377,9 @@
         /* Keep the 3-stat row on one line at every width; tighten padding and let
            the value's own clamp() do the shrinking instead of wrapping to a 2nd row. */
         @media (max-width: 640px) {
-            .nr-stat { padding: 0 0.25rem; min-width: 0; }
+            .nr-stat { padding: 0 0.45rem; }
             .nr-value { font-size: clamp(1.2rem, 6.6vw, 1.85rem); }
-            .nr-label { font-size: 0.625rem; letter-spacing: 0.08em; text-wrap: balance; }
+            .nr-label { font-size: 0.625rem; letter-spacing: 0.035em; text-wrap: balance; }
         }
 
         @media (max-width: 480px) {
@@ -1973,8 +1904,8 @@
                 padding-top: 96px;
                 padding-bottom: 30px;
             }
-            /* Cover fractional pixel gaps between independently composited sticky panels. */
-            .home-deck > .numbers-sim-band { box-shadow: 0 3px 0 var(--darker-bg); }
+            /* Cover the next panel’s 12px corners plus a pixel for subpixel rounding. */
+            .home-deck > .numbers-sim-band { box-shadow: 0 13px 0 var(--darker-bg); }
             .home-deck > .home-tape { top: 88px; overflow: clip; }
             .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
@@ -2151,15 +2082,18 @@
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
         <div class="bcs-florals" aria-hidden="true">
-            <!-- Magnolia (Other flower 2) — top-left under closed-tape ticker -->
-            <picture class="bcs-floral bcs-floral--mag">
-                <source srcset="assets/images/ornaments/magnolia.webp" type="image/webp">
-                <img src="assets/images/ornaments/magnolia.png" alt="" width="900" height="858" decoding="async" fetchpriority="low">
+            <picture class="bcs-floral numbers-bloom-top">
+                <source media="(max-width: 720px)" srcset="assets/images/ornaments/magnolia.webp" width="900" height="858">
+                <img src="assets/images/ornaments/wrapped-flower-1-h.webp" alt="" width="1400" height="458" decoding="async" fetchpriority="low">
+            </picture>
+            <picture class="bcs-floral numbers-bloom-base">
+                <source media="(max-width: 720px)" srcset="assets/images/ornaments/wrapped-flower-3-h.webp" width="1000" height="300">
+                <img src="assets/images/ornaments/chrysanthemum.webp" alt="" width="900" height="851" decoding="async" fetchpriority="low">
             </picture>
         </div>
     <section class="numbers-section">
         <div class="numbers-inner">
-            <div class="numbers-eyebrow ix-reveal" style="--ix-delay:0.05s">
+            <div class="numbers-eyebrow botanical-glass ix-reveal" style="--ix-delay:0.05s">
                 <span class="numbers-dot"></span>
                 The Numbers
             </div>
@@ -2169,27 +2103,18 @@
                 <div class="nh-label"><strong>Signals Delivered<a class="note-ref" href="#performance-note-1" aria-label="Signals Delivered footnote 1">1</a></strong></div>
             </div>
 
-            <hr class="numbers-rule ix-reveal" style="--ix-delay:0.2s">
-
-            <div class="numbers-row-wrap ix-reveal" style="--ix-delay:0.25s">
-                <!-- Wrapped flower 3 — horizontal, native size, behind the stats -->
-                <div class="numbers-stats-floral" aria-hidden="true">
-                    <img src="assets/images/ornaments/wrapped-flower-3-h.webp"
-                         alt="" width="1000" height="300" decoding="async" loading="lazy">
+            <div class="numbers-row botanical-glass ix-reveal" style="--ix-delay:0.2s">
+                <div class="nr-stat">
+                    <div class="nr-value gold" id="numPF">&mdash;</div>
+                    <div class="nr-label">Profit Factor<a class="note-ref" href="#performance-note-2" aria-label="Profit Factor footnote 2">2</a></div>
                 </div>
-                <div class="numbers-row">
-                    <div class="nr-stat">
-                        <div class="nr-value gold" id="numPF">&mdash;</div>
-                        <div class="nr-label">Profit Factor<a class="note-ref" href="#performance-note-2" aria-label="Profit Factor footnote 2">2</a></div>
-                    </div>
-                    <div class="nr-stat">
-                        <div class="nr-value" id="numWlRatio">&mdash;</div>
-                        <div class="nr-label">Win / Loss Ratio<a class="note-ref" href="#performance-note-3" aria-label="Win / Loss Ratio footnote 3">3</a></div>
-                    </div>
-                    <div class="nr-stat">
-                        <div class="nr-value" id="numEdge">&mdash;</div>
-                        <div class="nr-label">Edge<a class="note-ref" href="#performance-note-4" aria-label="Edge footnote 4">4</a></div>
-                    </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numWlRatio">&mdash;</div>
+                    <div class="nr-label">Win / Loss Ratio<a class="note-ref" href="#performance-note-3" aria-label="Win / Loss Ratio footnote 3">3</a></div>
+                </div>
+                <div class="nr-stat">
+                    <div class="nr-value" id="numEdge">&mdash;</div>
+                    <div class="nr-label">Edge<a class="note-ref" href="#performance-note-4" aria-label="Edge footnote 4">4</a></div>
                 </div>
             </div>
         </div>
