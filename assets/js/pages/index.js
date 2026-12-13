@@ -2,18 +2,6 @@
 const performanceNotes = document.querySelector('.performance-notes');
 if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(performanceNotes);
 
-        /* Smooth scrolling for any anchor link */
-        document.querySelectorAll('a[href^="#"]:not(.note-ref)').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-                if (!href || href === '#') return; // bare '#' is not a valid selector
-                const target = document.querySelector(href);
-                if (!target) return;
-                e.preventDefault();
-                target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-            });
-        });
-
 // Follow dashboard-deck's native sticky layers and small post-scroll settle.
 // The footer remains in normal flow so the page releases without a spacer.
 (() => {
@@ -50,11 +38,13 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const journeyTitle = deck.querySelector('#signal-journey-title');
     const journeyDock = journeyTitle?.closest('.journey-dock');
     const journey = journeyDock?.closest('.signal-journey');
+    const journeyFrame = journey?.querySelector('.signal-journey-frame');
     function tuckJourneyTitle() {
         if (!journeyDock) return;
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
         if (!nav) {
             journeyDock.style.removeProperty('--journey-pill-shift');
+            journey.style.removeProperty('--journey-phone-lift');
             return;
         }
         const pin = parseFloat(getComputedStyle(journey).top);
@@ -62,17 +52,25 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const previousShift = parseFloat(journeyDock.style.getPropertyValue('--journey-pill-shift')) || 0;
         const title = journeyTitle.getBoundingClientRect();
         const navRect = nav.getBoundingClientRect();
-        const titleAtStop = pin + title.top - journey.getBoundingClientRect().top - previousShift + title.height / 2;
+        const sectionTop = journey.getBoundingClientRect().top;
+        const titleAtStop = pin + title.top - sectionTop - previousShift + title.height / 2;
         const navCenter = (navRect.top + navRect.bottom) / 2;
         const shift = Math.min(0, Math.round(navCenter - titleAtStop));
         journeyDock.style.setProperty('--journey-pill-shift', `${shift}px`);
+
+        // Split the space above the phone without changing its size or the tab order.
+        const lift = parseFloat(journey.style.getPropertyValue('--journey-phone-lift')) || 0;
+        const flowerEdge = navRect.bottom + Math.min(17, journeyDock.clientWidth * .045);
+        const naturalPhoneTop = pin + journeyFrame.getBoundingClientRect().top - sectionTop + lift;
+        const nextLift = Math.min(80, Math.max(0, Math.round((naturalPhoneTop - flowerEdge) / 2)));
+        if (Math.abs(nextLift - lift) > 1) journey.style.setProperty('--journey-phone-lift', `${nextLift}px`);
     }
     const observer = new ResizeObserver(entries => {
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
         clipOpeningActions();
         tuckJourneyTitle();
     });
-    layers.forEach(layer => observer.observe(layer));
+    layers.forEach(layer => observer.observe(layer, {box: layer === journey ? 'border-box' : 'content-box'}));
 
     // Count only the portion of the portrait still above the incoming footer.
     const garden = deck.querySelector('.founder-garden');
@@ -106,6 +104,25 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     clipOpeningActions();
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
+    // Use the same stop for the mobile CTA as for a swipe into the journey.
+    document.querySelectorAll('a[href^="#"]:not(.note-ref)').forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const href = link.getAttribute('href');
+            if (href === '#') return;
+            const target = document.getElementById(href.slice(1));
+            if (!target) return;
+            event.preventDefault();
+            const index = layers.indexOf(target);
+            if (target === journey && index >= 0 && compact.matches && enabled.matches) {
+                skipUntil = performance.now() + 1000;
+                start = null;
+                window.scrollBy({top: distance(index), behavior: 'smooth'});
+            } else {
+                target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+            }
+        });
+    });
     function settle() {
         if (touching || start === null) return;
         const from = start;

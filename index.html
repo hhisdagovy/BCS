@@ -1975,7 +1975,7 @@
                 }
                 .home-deck > .signal-journey {
                     --journey-end-inset: 4px;
-                    padding-bottom: 12px;
+                    padding-bottom: calc(12px + var(--journey-phone-lift, 0px));
                     /* Stop with the phone and its controls fully in view. */
                     top: calc(100svh + var(--journey-end-inset) - var(--layer-height, 100svh));
                 }
@@ -2410,7 +2410,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-full-pill-tuck"></script>
+    <script src="assets/js/pages/index.js?v=20261213-mobile-journey-stop"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
