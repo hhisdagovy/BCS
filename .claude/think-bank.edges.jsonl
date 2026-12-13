@@ -1325,3 +1325,4 @@
 {"from":"desktop-brand-line-nowrap","to":"mobile-lockup-must-name-the-brand","rel":"complements"}
 {"from":"one-mobile-heading-token","to":"desktop-brand-line-nowrap","rel":"complements"}
 {"from":"sim-toolbar-independent-animation","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
+{"from":"sim-sprig-motion","to":"numbers-ornament-lineart-gold-corners","rel":"complements"}

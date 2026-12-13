@@ -135,6 +135,16 @@
     const svg = (name, bounds, body) =>
         `<svg class="numbers-bloom-${name}" viewBox="0 0 ${bounds}" fill="${ink}" stroke="currentColor" stroke-linejoin="round" focusable="false">${body}</svg>`;
     art.innerHTML = svg('top', '900 450', definitions + upper) + svg('base', '620 510', lower);
+    const sprig = document.querySelector('.sim-sprig');
+    if (sprig) {
+        sprig.innerHTML = stem('M18 164 Q92 53 199 103 Q252 124 290 74', 0, 950)
+            + foliage([[90,102,-32,.79,275],[116,98,16,.86,350],[213,108,65,.78,710],[223,108,105,.62,760],[211,105,32,.8,670,'sprig']])
+            + bloom(167,92,.76,-16,510);
+        new IntersectionObserver(([entry]) => {
+            sprig.classList.toggle('growing', entry.isIntersecting);
+        }).observe(sprig);
+    }
+
 
     const replay = band.querySelector('button.numbers-eyebrow');
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');

@@ -418,7 +418,7 @@
             const skips = [];
             if (blockedAffordCash) skips.push(blockedAffordCash + ' over budget');
             if (blockedExposureCaps) skips.push(blockedExposureCaps + ' over exposure limits');
-            simEl('simCountText').textContent = pricedCount
+            const coverage = pricedCount
                 ? count + ' of ' + pricedCount + ' signals fit.' + (skips.length ? ' Skipped ' + skips.join(' and ') + '.' : '')
                 : 'No priced signals match these filters.';
             simEl('simModeNote').textContent = _exitMode === 'actual' ? ''
@@ -444,8 +444,7 @@
                     : '';
                 explain.innerHTML = '<strong>Modeled replay, not a real account.</strong> '
                     + 'Period: ' + periodText + '. '
-                    + count.toLocaleString() + ' of ' + pricedCount.toLocaleString()
-                    + ' priced signals were sized in. Each accepted signal risks up to 10% of modeled equity, '
+                    + coverage + ' Each accepted signal risks up to 10% of modeled equity, '
                     + 'subject to 50% total and 40% directional exposure caps. '
                     + 'Whole contracts are sized using realized results from positions already closed at entry. Each position is limited to 50 contracts. The simplified curve adds each result in entry order, with equal spacing per accepted signal. Dates use Eastern time. '
                     + 'Windows count back from the latest priced close for the selected ticker. Recorded exits use recorded premiums when available and modeled contract prices otherwise. '

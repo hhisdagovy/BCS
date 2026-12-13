@@ -1305,11 +1305,30 @@
             margin: 0 auto;
         }
         .idx-sim-head {
+            position: relative;
+            width: fit-content;
             text-align: center;
             max-width: 800px;
             margin: 0 auto 16px;
         }
+        @media (prefers-reduced-motion: no-preference) {
+            .sim-sprig:not(.growing) { visibility: hidden; }
+            .sim-sprig.growing {
+                transform-origin: 6% 91%;
+                animation: sim-sway 5s ease-in-out 1.7s infinite alternate;
+            }
+            @keyframes sim-sway { to { transform: rotate(-2deg); } }
+        }
+        .sim-sprig {
+            position: absolute; pointer-events: none;
+            width: 190px; right: -95px; bottom: 12%;
+            color: var(--secondary-gold); opacity: .56;
+        }
+        @media (max-width: 680px) {
+            .sim-sprig { width: 130px; right: -12px; bottom: 64%; }
+        }
         .idx-sim-title {
+            position: relative;
             margin: 0;
             line-height: inherit;
             color: #f1ede6;
@@ -1998,6 +2017,7 @@
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
+                <svg class="sim-sprig" viewBox="0 0 300 180" aria-hidden="true" fill="#080a10" stroke="currentColor"></svg>
                 <h2 class="idx-sim-title botanical-glass">
                     <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
@@ -2083,7 +2103,7 @@
                             </div>
                         </div>
                     </div>
-                    <p id="simAxCount">Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a> · <span id="simCountText"></span></p>
+                    <p id="simAxCount">Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></p>
                     <p id="simModeNote"></p>
                 </div>
 
@@ -2213,14 +2233,14 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-curve2"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-mobile-bloom" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-bloom2" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve4"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve5"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
