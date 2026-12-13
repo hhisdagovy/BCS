@@ -1755,6 +1755,37 @@
         .signal-journey-head { text-align: center; }
         .signal-journey-eyebrow .numbers-dot { animation: none; box-shadow: none; }
         .signal-journey-eyebrow { margin: 0; }
+        .journey-dock { display: contents; }
+        .journey-crest { display: none; }
+        @media (min-width: 768px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+            .journey-dock { display: block; position: relative; }
+            .journey-crest {
+                display: block; position: absolute; top: 50%; left: 50%;
+                width: min(100%, 480px); transform: translate(-50%, -50%);
+                color: var(--secondary-gold); opacity: .54; pointer-events: none;
+            }
+            .journey-crest .nb-stem {
+                stroke-dasharray: 1; stroke-dashoffset: 1;
+                transition: stroke-dashoffset .4s ease-in 80ms;
+            }
+            .journey-crest :is(.nb-petal, .nb-leaf) {
+                transform: scale(0); transition: transform .42s ease-in-out;
+            }
+            .plane-landed .nb-stem {
+                stroke-dashoffset: 0; transition: stroke-dashoffset var(--span) ease-out var(--at);
+            }
+            .plane-landed :is(.nb-petal, .nb-leaf) {
+                transform: scale(1); transition: transform .7s cubic-bezier(.2,.7,.28,1) var(--at);
+            }
+            .journey-dock .signal-journey-eyebrow {
+                position: relative; backdrop-filter: blur(5px);
+                transition: background-color .4s, border-color .4s, color .4s;
+            }
+            .plane-landed .signal-journey-eyebrow {
+                background-color: rgba(11,14,21,.62);
+                border-color: rgba(226,207,181,.38); color: var(--secondary-gold);
+            }
+        }
         .journey-tabs { display: flex; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin: 20px auto 6px; padding: 4px; border: 1px solid rgba(201, 169, 97, 0.22); border-radius: 24px; background: rgba(201, 169, 97, 0.03); }
         .journey-tab { border: 0; border-radius: 20px; padding: 10px 18px; background: transparent; color: #969aa3; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
         .journey-tab[aria-selected="true"] { color: #E2CFB5; background: rgba(201, 169, 97, 0.12); }
@@ -2035,7 +2066,9 @@
     <section class="signal-journey" id="signal-journey" aria-labelledby="signal-journey-title">
         <div class="signal-journey-inner">
             <header class="signal-journey-head">
-                <h2 class="signal-journey-eyebrow numbers-eyebrow" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span>How BCS works</h2>
+                <div class="journey-dock">
+                    <h2 class="signal-journey-eyebrow numbers-eyebrow" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span>How BCS works</h2>
+                </div>
                 <p class="journey-heading">One signal. <em>Every step.</em></p>
                 <div class="journey-tabs" role="tablist" aria-label="Signal journey examples">
                     <button class="journey-tab" id="journey-tab-targets" type="button" role="tab" aria-selected="true" aria-controls="signal-journey-shell" data-journey-group="targets">Targets</button>
@@ -2364,9 +2397,9 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-notes"></script>
-    <script src="assets/js/pages/index-botanical.js" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-crest" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261212-chain" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261213-crest" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows

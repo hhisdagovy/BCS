@@ -71,6 +71,7 @@
     function positionPlane() {
         if (!canFly) return;
         if (!stacked.matches) {
+            head.classList.remove('plane-landed');
             flight.hidden = true;
             source.style.visibility = '';
             delivered = atPhone = false;
@@ -89,7 +90,9 @@
             sendVisibility(rewind);
         }
         // Keep the phone's playback threshold independent of the desktop flight.
-        if (document.documentElement.clientWidth <= 767) {
+        const mobile = document.documentElement.clientWidth <= 767;
+        head.classList.toggle('plane-landed', landed && !mobile);
+        if (mobile) {
             flight.hidden = true;
             source.style.visibility = '';
             return;

@@ -3549,3 +3549,6 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Task: Draw original botanical stems, unfold petals on entry and support replay.
 - Self-grade: 9/10. Solve 10, conventions 9, restraint 9, efficiency 8. Applied scroll-motion-must-degrade-visible and numbers-glass-over-engraving.
 - Verified intermediate frames, scroll re-entry, keyboard replay, reduced motion and the phone seam. Match leaf anchors to stem path lengths before evaluating motion to avoid disconnected mid-growth frames.
+
+### 2026-12-13 · Telegram landing flower
+- Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9. Reused the flight state and etched motifs. Verified fast reversals, reduced motion and six viewport sizes. Check shared SVG clip visibility while the source section is offscreen on the first pass.
