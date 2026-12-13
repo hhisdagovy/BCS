@@ -345,16 +345,8 @@
             setText('[data-hero]', money(target.end));
             setText('[data-ret]', (target.ret > 0 ? '+' : '') + target.ret.toFixed(1) + '%');
             setText('[data-gain]', (target.gain >= 0 ? '+' : '-') + money(Math.abs(target.gain)));
-            function metric(id, text, n) {
-                const node = simEl(id);
-                node.textContent = text;
-                node.classList.toggle('long-value', text.length > 9);
-                paintSign(node, n);
-            }
-            metric('simAcctTitle', money(account), 0);
-            metric('simEndEq', money(target.end), 0);
-            metric('simReturn', retEl.textContent, target.ret);
-            metric('simDrawdown', pctLabel(summary.maxDrawdown), summary.maxDrawdown);
+            setText('[data-drawdown]', pctLabel(summary.maxDrawdown));
+            paintSign(simReceipt.querySelector('[data-drawdown]'), summary.maxDrawdown);
         }
 
         /* ---------------- timeframe + date labels ---------------- */

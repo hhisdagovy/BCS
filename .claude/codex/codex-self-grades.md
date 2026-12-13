@@ -3558,3 +3558,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ### 2026-12-13 · Numbers floral edges
 - Self-grade: 9/10. Expanded the mask area while preserving SVG placement. Checked four widths and all 36 homepage assertions.
+
+### 2026-12-13 · Chart-first simulator
+- Task: Remove repeated results and improve the simulator heading.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, sim-chart-plot-insets.
+- What I did: Moved max drawdown to the receipt, removed duplicate fields and writers, checked Chrome at 320, 390 and 1440 with the replay fixture and switched tickers.
+- What cost the point: The local Supabase stub lacked an auth export. Isolate fixture injection from auth imports next time.

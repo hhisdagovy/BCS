@@ -1162,7 +1162,6 @@
         ================================================================ */
         .founder-head { text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
-        .idx-sim-eyebrow,
         .founder-eyebrow {
             display: inline-flex;
             align-items: center;
@@ -1188,9 +1187,7 @@
             backdrop-filter: blur(4px);
         }
         .founder-eyebrow { margin-bottom: 1.4rem; }
-        .idx-sim-eyebrow { margin-bottom: 0; }
         .numbers-eyebrow .numbers-dot,
-        .idx-sim-eyebrow-dot,
         .founder-eyebrow .founder-dot {
             width: 8px; height: 8px;
             border-radius: 50%;
@@ -1397,7 +1394,6 @@
         @media (prefers-reduced-motion: reduce) {
             .closed-tape-track,
             .numbers-eyebrow .numbers-dot,
-            .idx-sim-eyebrow-dot,
             .founder-eyebrow .founder-dot {
                 animation: none !important;
             }
@@ -1434,8 +1430,18 @@
             max-width: 800px;
             margin: 0 auto 2rem;
         }
-        /* Sizing for this pill lives in the shared .numbers-eyebrow /
-           .idx-sim-eyebrow / .founder-eyebrow rule above. */
+        .idx-sim-title {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4em;
+            margin: 0;
+            font-size: clamp(20px, 6vw, 40px);
+            font-weight: 600;
+            letter-spacing: -0.035em;
+            color: var(--light-text);
+        }
+        .idx-sim-title svg { width: 1.3em; height: 1em; color: var(--secondary-gold); }
         .idx-sim-section {
             --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
@@ -1476,13 +1482,9 @@
         }
 
         @media (max-width:560px) {
-            /* All three section eyebrows shrink together, same as they size
-               together above. */
             .numbers-eyebrow,
-            .idx-sim-eyebrow,
             .founder-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
             .numbers-eyebrow .numbers-dot,
-            .idx-sim-eyebrow-dot,
             .founder-eyebrow .founder-dot { width: 6px; height: 6px; }
         }
         /* ===== receipt column ===== */
@@ -1605,17 +1607,6 @@
         }
         .replay-btn:hover { border-color: var(--secondary-gold); }
         .replay-btn:disabled { opacity: .5; cursor: default; }
-        .sim-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 23px 0 8px; }
-        .sim-metrics > div + div { border-left: 1px solid #2c303a; padding-left: clamp(12px,2vw,36px); }
-        .sim-metrics dt { font-size: 13px; color: #b5bac6; font-weight: 500; }
-        .sim-metrics dd {
-            margin: 6px 0 0; font-size: clamp(24px,2.45vw,40px); font-weight: 550;
-            letter-spacing: -.045em; color: #eff1f5; line-height: 1.12; white-space: nowrap;
-        }
-        .sim-metrics .long-value { font-size: clamp(17px,1.65vw,26px); line-height: 1.55; }
-        #simEndEq { color: var(--secondary-gold); }
-        #simReturn.pos { color: #8cc7aa; }
-        #simReturn.neg, #simDrawdown.neg { color: #e7a59e; }
         .chart-svg-wrap { width: 100%; position: relative; height: clamp(295px,23vw,360px); margin: 8px 0 18px; }
         .chart-svg-wrap svg, #simInspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
         #simInspect { opacity: 0; pointer-events: none; }
@@ -1664,10 +1655,7 @@
         /* Keep the modeled-results disclosure outside the printout. */
         @media (max-width: 1100px) {
             .idx-sim-results { gap: 30px; }
-            .sim-metrics > div + div { padding-left: 14px; }
             .sim-slider-wrap { grid-template-columns: 1fr; gap: 16px; }
-            .sim-metrics dt { font-size: 12px; }
-            .sim-metrics dd { font-size: 23px; }
         }
         @media (max-width: 930px) {
             .idx-sim-results { grid-template-columns: minmax(0,1fr); max-width: 730px; margin: auto; }
@@ -1682,11 +1670,6 @@
             .sim-context strong { width: 100%; }
             .sim-context span + span { padding-left: 10px; }
             .replay-btn { font-size: 12px; padding: 0 12px; min-height: 42px; }
-            .sim-metrics { grid-template-columns: 1fr 1fr; margin: 18px 0 0; row-gap: 17px; }
-            .sim-metrics > div:nth-child(odd) { border: none; padding: 0; }
-            .sim-metrics > div:nth-child(even) { padding-left: 20px; }
-            .sim-metrics dd { font-size: clamp(24px,7vw,32px); margin-top: 4px; }
-            .sim-metrics .long-value { font-size: clamp(17px,4.8vw,23px); }
             .chart-svg-wrap { height: 244px; margin: 6px 0 12px; }
             .chart-svg-wrap .eq-line { stroke-width: 1.65; }
             #simGrid text, #simNotes text { font-size: 10.5px; }
@@ -2190,8 +2173,11 @@
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
-                <h2 class="idx-sim-eyebrow">
-                    <span class="idx-sim-eyebrow-dot"></span>
+                <h2 class="idx-sim-title">
+                    <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
+                        <circle cx="29" cy="8" r="1.5" fill="currentColor"/>
+                    </svg>
                     Equity Curve Simulator
                 </h2>
             </div>
@@ -2211,12 +2197,6 @@
                             </svg>Replay
                         </button>
                     </div>
-                    <dl class="sim-metrics" aria-label="Modeled results">
-                        <div><dt>Starting balance</dt><dd id="simAcctTitle">$10,000</dd></div>
-                        <div><dt>Ending equity</dt><dd id="simEndEq">&mdash;</dd></div>
-                        <div><dt>Total return</dt><dd id="simReturn">&mdash;</dd></div>
-                        <div><dt>Max drawdown</dt><dd id="simDrawdown">&mdash;</dd></div>
-                    </dl>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
                             <defs><clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath></defs>
@@ -2308,6 +2288,7 @@
                             <hr class="r-rule">
                             <div class="r-line"><span class="l">TOTAL RETURN</span><span class="d"></span><span class="v" data-ret>&mdash;</span></div>
                             <div class="r-line"><span class="l">MODELED GAIN</span><span class="d"></span><span class="v" data-gain>&mdash;</span></div>
+                            <div class="r-line"><span class="l">MAX DRAWDOWN</span><span class="d"></span><span class="v" data-drawdown>&mdash;</span></div>
                             <hr class="r-rule double">
                             <div class="r-line r-total"><span class="l">ENDING EQUITY</span><span class="d"></span><span class="v" data-hero>&mdash;</span></div>
                             <hr class="r-rule double">
@@ -2419,7 +2400,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-notes"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
