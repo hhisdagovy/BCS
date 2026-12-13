@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 213.5" id="footer">
   <style>
-    svg { --cycle: 12s }
-    svg:target { --cycle: 15s }
+    svg { --rate: 1.15; --cycle: calc(12s / var(--rate)) }
+    svg:target { --cycle: calc(15s / var(--rate)) }
     g {
       opacity: 0;
       animation: bloom var(--cycle) ease-in-out infinite;

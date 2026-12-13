@@ -3622,3 +3622,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: performance-story-prefers-botanical-growth, numbers-ornament-lineart-gold-corners.
 - What I did: Replaced the swaying group with two rooted branches, independent leaves and staggered blossoms. Checked intermediate frames and direct section links with the sticky navigation visible.
 - Gap: The previous review missed a collision by centering the heading in isolation. Verify full viewport and in-motion compositions first. Physical iPhone Safari remains untested.
+
+### 2026-12-13 · Header and footer lighting
+- Task: Increase the frequency of the shared floral lighting by 15%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: hero-floral-ornament-recipe, disable-animated-nav-glow-without-touching-art.
+- What I did: Applied one rate multiplier to both SVG cycles. Checked all eight phases, opacity, reduced motion and 12 footer tests.
+- Gap: Verified in Chrome only.
