@@ -3615,3 +3615,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: numbers-ornament-lineart-gold-corners, modeled-disclaimer-outside-the-skin.
 - What I did: Reused the botanical shapes and growth animation. Checked 1012, 390 and 320px.
 - Gap: Browser emulation only.
+
+### 2026-12-13 · Rework the simulator flower and motion
+- Task: Rethink the single flower after the operator rejected both design and motion.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 8, efficiency 7.
+- Applied prior lessons: performance-story-prefers-botanical-growth, numbers-ornament-lineart-gold-corners.
+- What I did: Replaced the swaying group with two rooted branches, independent leaves and staggered blossoms. Checked intermediate frames and direct section links with the sticky navigation visible.
+- Gap: The previous review missed a collision by centering the heading in isolation. Verify full viewport and in-motion compositions first. Physical iPhone Safari remains untested.

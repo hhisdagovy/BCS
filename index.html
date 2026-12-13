@@ -1311,21 +1311,32 @@
             max-width: 800px;
             margin: 0 auto 16px;
         }
+        .sim-garden {
+            position: absolute; inset: 0; pointer-events: none;
+            color: color-mix(in srgb, var(--secondary-gold) 65%, #080a10);
+        }
+        .sim-branch {
+            --branch-width: clamp(135px, calc(50vw - 222px), 252px);
+            position: absolute;
+            /* The stem starts 80 units down a 300-unit-wide drawing. */
+            top: calc(50% - var(--branch-width) * 80 / 300);
+            width: var(--branch-width);
+        }
+        .sim-branch.left { right: calc(100% - 10px); }
+        .sim-branch.right { left: calc(100% - 10px); }
         @media (prefers-reduced-motion: no-preference) {
-            .sim-sprig:not(.growing) { visibility: hidden; }
-            .sim-sprig.growing {
-                transform-origin: 6% 91%;
-                animation: sim-sway 5s ease-in-out 1.7s infinite alternate;
+            .sim-garden:not(.growing) { visibility: hidden; }
+            .sim-garden.growing .sim-leaf {
+                animation: sim-leaf-turn 4.5s ease-in-out calc(1.5s + var(--delay)) infinite alternate;
             }
-            @keyframes sim-sway { to { transform: rotate(-2deg); } }
+            .sim-garden.growing .right .sim-leaf { animation-duration: 5.3s; }
+            @keyframes sim-leaf-turn { to { transform: rotate(5deg); } }
         }
-        .sim-sprig {
-            position: absolute; pointer-events: none;
-            width: 190px; right: -95px; bottom: 12%;
-            color: var(--secondary-gold); opacity: .56;
-        }
-        @media (max-width: 680px) {
-            .sim-sprig { width: 130px; right: -12px; bottom: 64%; }
+        @media (max-width: 740px) {
+            .sim-branch { width: 51%; top: auto; bottom: calc(100% - 21px); overflow: visible; }
+            .sim-shoot { transform-origin: 0 80px; transform: rotate(-10deg); }
+            .sim-branch.left { right: 49%; }
+            .sim-branch.right { left: 49%; }
         }
         .idx-sim-title {
             position: relative;
@@ -1543,6 +1554,9 @@
             .idx-sim-head { margin-bottom: 8px; }
             .idx-sim-receipt-col { display: none; }
         }
+        @media (max-width: 740px) {
+            .idx-sim-head { margin-top: 68px; }
+        }
         @media (max-width: 620px) {
             .idx-sim-section { padding: 80px 16px 36px; }
             .chart-svg-wrap { height: clamp(270px, 75vw, 330px); margin: 0 0 16px; }
@@ -1553,6 +1567,9 @@
             .sim-select { padding: 0 18px 0 8px; font-size: 12px; height: 44px; }
             .sim-select-wrap::after { right: 9px; width: 5px; height: 5px; }
             .sim-slider-wrap label { letter-spacing: .09em; margin-bottom: 5px; }
+        }
+        @media (max-width: 560px) {
+            .idx-sim-head { margin-top: 38px; }
         }
         @media (max-width: 359px) {
             .idx-sim-title { letter-spacing: .14em; }
@@ -2017,7 +2034,7 @@
     <section class="idx-sim-section" id="risk-simulator">
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
-                <svg class="sim-sprig" viewBox="0 0 300 180" aria-hidden="true" fill="#080a10" stroke="currentColor"></svg>
+                <span class="sim-garden" aria-hidden="true"></span>
                 <h2 class="idx-sim-title botanical-glass">
                     <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
@@ -2233,7 +2250,7 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261213-curve2"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-bloom2" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-garden2" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
 
