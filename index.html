@@ -1461,27 +1461,6 @@
         .receipt .stamp-ring { fill: none; stroke: #b23a2f; }
         .receipt .stamp-text { fill: #b23a2f; font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 8.6px; font-weight: 700; letter-spacing: 1.4px; }
         .receipt .stamp-star { fill: #b23a2f; }
-        @media (min-width: 821px) { .sim-chart-floral { display: none; } }
-        .sim-chart-floral {
-            position: absolute;
-            left: 50%;
-            bottom: 0;
-            z-index: 0;
-            width: 100%;
-            height: 100%;
-            overflow: clip;
-            transform: translateX(-50%);
-            pointer-events: none;
-            user-select: none;
-        }
-        .sim-chart-floral img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: center bottom;
-            opacity: 0.18;
-        }
         /* The chart and the receipt share a replay. Only the chart owns the inputs. */
         .idx-sim-results {
             display: grid; position: relative; align-items: center;
@@ -2046,10 +2025,6 @@
 
             <!-- Modeled equity and corresponding printout -->
             <div class="idx-sim-results">
-                <!-- Mobile ornament -->
-                <div class="sim-chart-floral" aria-hidden="true">
-                    <img src="assets/images/ornaments/lily.webp" alt="" width="844" height="900" decoding="async" loading="lazy">
-                </div>
                 <div class="chart-panel">
                     <div id="simStatus" role="status"></div>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">

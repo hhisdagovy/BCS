@@ -3636,3 +3636,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: shared-vine-trace-rate.
 - What I did: Compounded the rate to 1.265. Verified both cycles in Chrome and ran 48 checks.
 - Gap: Physical Safari was not tested.
+
+### 2026-12-13 · Remove static simulator lily
+- Task: Remove the screenshot background flower and merge the pending PR.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: sim-sprig-motion, branch-isolation-posture.
+- What I did: Removed the static image and its CSS. Checked 390, 820 and 1280px for image requests and both animated branches. Passed 47 local checks.
+- Gap: Verified in desktop Chrome with viewport emulation.
