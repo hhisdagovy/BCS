@@ -40,8 +40,20 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     });
     layers.forEach(layer => observer.observe(layer));
 
+    // Count only the portion of the portrait still above the incoming footer.
+    const garden = deck.querySelector('.founder-garden');
+    const footer = deck.querySelector('.bcs-footer');
+    function updateGarden() {
+        if (!garden || !footer) return;
+        const card = garden.getBoundingClientRect();
+        const edge = Math.min(innerHeight, footer.getBoundingClientRect().top);
+        const visible = Math.min(edge, card.bottom) - Math.max(0, card.top);
+        garden.classList.toggle('open', visible > Math.min(card.height, innerHeight) * .38);
+    }
+
     // Sticky elements still intersect the viewport underneath the next layer.
     function updateCoverage() {
+        updateGarden();
         for (const [index, layer] of layers.entries()) {
             const next = layers[index + 1];
             const covered = enabled.matches && !!next &&
@@ -76,7 +88,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         timer = setTimeout(settle, 145);
     }
     window.addEventListener('scroll', () => {
-        if (!enabled.matches) return;
+        if (!enabled.matches) return updateGarden();
         updateCoverage();
         if (start === null) start = last;
         last = scrollY;

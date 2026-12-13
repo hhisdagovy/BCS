@@ -527,60 +527,6 @@
             z-index: 1;
             pointer-events: none;
         }
-        .bcs-floral {
-            position: absolute;
-            display: block;
-            height: auto;
-            max-width: none;
-            user-select: none;
-            -webkit-user-drag: none;
-            opacity: 0.43;
-        }
-        .bcs-floral img {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-        .bcs-floral--lg { width: clamp(260px, 36vw, 480px); }
-        .bcs-floral--md { width: clamp(200px, 28vw, 360px); }
-        .bcs-floral--sm { width: clamp(150px, 22vw, 280px); }
-        .bcs-floral--vine {
-            width: clamp(70px, 9vw, 130px);
-            height: auto;
-        }
-        .bcs-floral--soft { opacity: 0.31; }
-        .bcs-floral--muted { opacity: 0.23; }
-        .bcs-floral--tl { top: -1.1rem; left: -2rem; }
-        .bcs-floral--tr { top: -1.1rem; right: -2rem; }
-        .bcs-floral--bl { bottom: -1.25rem; left: -2rem; }
-        .bcs-floral--br { bottom: -1.5rem; right: -2rem; }
-        .bcs-floral--vine-l {
-            top: 12%;
-            left: -0.75rem;
-            bottom: auto;
-        }
-        .bcs-floral--vine-r {
-            top: 18%;
-            right: -0.75rem;
-            bottom: auto;
-        }
-        @media (max-width: 900px) {
-            .bcs-floral--md,
-            .bcs-floral--sm,
-            .bcs-floral--vine {
-                display: none;
-            }
-        }
-        @media (max-width: 720px) {
-            .founder-section .bcs-floral--lg {
-                width: clamp(160px, 48vw, 240px);
-                opacity: 0.28;
-            }
-            .founder-section .bcs-floral--md,
-            .founder-section .bcs-floral--vine {
-                display: none;
-            }
-        }
         /* ================================================================
            NUMBERS SECTION — editorial scoreboard
         ================================================================ */
@@ -740,27 +686,6 @@
             z-index: 2;
             max-width: 1180px;
             margin: 0 auto;
-        }
-        .founder-section .bcs-florals {
-            z-index: 1;
-        }
-        .founder-section .bcs-floral--tl {
-            top: 0.5rem;
-            left: -1.5rem;
-        }
-        .founder-section .bcs-floral--br {
-            bottom: -1rem;
-            right: -1.75rem;
-            transform: rotate(-90deg);
-            transform-origin: center center;
-        }
-        .founder-section .bcs-floral--tr {
-            top: 8%;
-            right: -1.5rem;
-        }
-        .founder-section .bcs-floral--bl {
-            bottom: 6%;
-            left: -1.75rem;
         }
         .anatomy-head {
             text-align: center;
@@ -1265,15 +1190,72 @@
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
         .botanical-glass .numbers-dot { animation: none; box-shadow: none; }
+        .founder-frame {
+            position: relative;
+            max-width: 980px;
+            margin: auto;
+            isolation: isolate;
+        }
+        .founder-garden {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            color: var(--secondary-gold);
+            opacity: .34;
+        }
+        /* Each SVG has its origin at the card corner, 50% across and 35% down. */
+        .founder-garden svg {
+            position: absolute;
+            width: clamp(310px, 30vw, 510px);
+            overflow: visible;
+            transform-origin: 50% 35%;
+            transform: translate(-50%, -35%) scale(var(--sx, 1), var(--sy, 1));
+        }
+        .flower-left { left: 0; }
+        .flower-right { left: 100%; --sx: -1; }
+        .flower-top { top: 0; }
+        .flower-bottom { top: calc(100% - 21px); --sy: -1; }
+        @media (max-width: 1200px) {
+            .founder-garden { inset-inline: 7%; }
+        }
+        @media (max-width: 720px) {
+            .founder-garden { inset: 13px 11% 0; }
+            .founder-garden svg { width: min(62vw, 245px); }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .founder-garden svg {
+                translate: calc(var(--sx, 1) * 29%) calc(var(--sy, 1) * 32%);
+                transition: translate .72s ease-in-out;
+            }
+            .founder-garden.open svg {
+                translate: 0 0;
+                transition: translate 1.5s cubic-bezier(.2,.65,.22,1);
+            }
+            .founder-garden .nb-stem {
+                stroke-dasharray: 1; stroke-dashoffset: 1;
+                transition: stroke-dashoffset .55s ease-in .15s;
+            }
+            .founder-garden :is(.nb-leaf, .nb-petal) {
+                transform: scale(0);
+                transition: transform .48s ease-in-out;
+            }
+            .founder-garden.open .nb-stem {
+                stroke-dashoffset: 0;
+                transition: stroke-dashoffset var(--span) ease-out var(--at);
+            }
+            .founder-garden.open :is(.nb-leaf, .nb-petal) {
+                transform: scale(1);
+                transition: transform .85s cubic-bezier(.2,.72,.24,1) var(--at);
+            }
+        }
         .founder-card {
             display: grid;
             grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
-            max-width: 980px;
-            margin: 0 auto;
             overflow-x: clip;
             border: 1px solid rgba(201,176,55,0.22);
             border-radius: 20px;
-            background: rgba(10,14,22,0.82);
+            background: #0a0e16;
             text-align: left;
         }
         .founder-photo { position: relative; min-height: 440px; border-radius: 19px 0 0 19px; }
@@ -2321,41 +2303,30 @@
          COMPANY AND FOUNDER
          ================================================================ -->
     <section id="features" class="anatomy founder-section">
-        <div class="bcs-florals" aria-hidden="true">
-            <picture class="bcs-floral bcs-floral--tl bcs-floral--lg bcs-floral--soft">
-                <source srcset="assets/images/ornaments/orchid.webp" type="image/webp">
-                <img src="assets/images/ornaments/orchid.png" alt="" width="767" height="880" decoding="async" loading="lazy">
-            </picture>
-            <picture class="bcs-floral bcs-floral--br bcs-floral--lg bcs-floral--soft">
-                <source srcset="assets/images/ornaments/anemone.webp" type="image/webp">
-                <img src="assets/images/ornaments/anemone.png" alt="" width="880" height="831" decoding="async" loading="lazy">
-            </picture>
-            <picture class="bcs-floral bcs-floral--vine bcs-floral--vine-l bcs-floral--muted">
-                <source srcset="assets/images/ornaments/vine-lily.webp" type="image/webp">
-                <img src="assets/images/ornaments/vine-lily.png" alt="" width="309" height="1000" decoding="async" loading="lazy">
-            </picture>
-        </div>
         <div class="anatomy-inner founder-inner">
             <div class="founder-head ix-reveal">
                 <span class="founder-eyebrow"><span class="founder-dot"></span>Meet the Founder</span>
             </div>
-            <div class="founder-card ix-reveal" style="--ix-delay:0.15s">
-                <div class="founder-photo">
-                    <img src="assets/images/Hamza%20H.png" alt="Hamza Hanifi, founder of Blue Chip Signals" width="1206" height="1806" loading="lazy">
-                </div>
-                <div class="founder-copy">
-                    <h2>Hamza Hanifi</h2>
-                    <p class="founder-role">Founder and Architect</p>
-                    <address class="founder-contacts" aria-label="Contact Hamza Hanifi">
-                        <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg>LinkedIn</a>
-                        <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg>Telegram</a>
-                        <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
-                    </address>
-                    <p class="founder-text">Between college and work, Hamza couldn’t watch the market all day. He taught himself to code and built the first version of Blue Chip Signals to track the moves he was missing.</p>
-                    <p class="founder-text">At the urging of friends and family, he redesigned the alerts for other traders. Each alert puts the contract, trade direction and entry details in one place.</p>
-                    <div class="founder-actions">
-                        <a class="founder-action secondary" href="about/due-diligence">Read Due Diligence</a>
-                        <a class="founder-action primary" href="book-demo">Book a Demo</a>
+            <div class="founder-frame ix-reveal" style="--ix-delay:0.15s">
+                <div class="founder-garden" aria-hidden="true"></div>
+                <div class="founder-card">
+                    <div class="founder-photo">
+                        <img src="assets/images/Hamza%20H.png" alt="Hamza Hanifi, founder of Blue Chip Signals" width="1206" height="1806" loading="lazy">
+                    </div>
+                    <div class="founder-copy">
+                        <h2>Hamza Hanifi</h2>
+                        <p class="founder-role">Founder and Architect</p>
+                        <address class="founder-contacts" aria-label="Contact Hamza Hanifi">
+                            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg>LinkedIn</a>
+                            <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg>Telegram</a>
+                            <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
+                        </address>
+                        <p class="founder-text">Between college and work, Hamza couldn’t watch the market all day. He taught himself to code and built the first version of Blue Chip Signals to track the moves he was missing.</p>
+                        <p class="founder-text">At the urging of friends and family, he redesigned the alerts for other traders. Each alert puts the contract, trade direction and entry details in one place.</p>
+                        <div class="founder-actions">
+                            <a class="founder-action secondary" href="about/due-diligence">Read Due Diligence</a>
+                            <a class="founder-action primary" href="book-demo">Book a Demo</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2396,8 +2367,8 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-notes"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-crest" defer></script>
+    <script src="assets/js/pages/index.js?v=20261213-garden"></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-founder" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-crest" defer></script>
 

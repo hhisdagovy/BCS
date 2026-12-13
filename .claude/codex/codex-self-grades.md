@@ -3552,3 +3552,6 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 
 ### 2026-12-13 · Telegram landing flower
 - Self-grade: 9/10. Solve 10, conventions 10, restraint 10, efficiency 9. Reused the flight state and etched motifs. Verified fast reversals, reduced motion and six viewport sizes. Check shared SVG clip visibility while the source section is offscreen on the first pass.
+
+### 2026-12-13 · Founder card bloom
+- Self-grade: 9/10. Solve 10, conventions 9, restraint 10, efficiency 8. Reused the botanical motifs and deck coverage logic. Measure card visibility above the footer instead of relying on footer arrival on tall screens. Verified six widths, re-entry, links and reduced motion.
