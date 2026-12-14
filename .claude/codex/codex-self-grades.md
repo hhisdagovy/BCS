@@ -3657,3 +3657,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: profile-first-flight-with-phone-ready, one-scroll-story-one-progress-owner, verify-in-a-real-browser.
 - What I did: Prepared the phone before flight, synchronized SVG screen display with replay opacity, interpolated wheel input, culled covered cards and batched etched lines. Verified the same SVG geometry, styles and data for six replays. All 3,276 journey checks passed. The installed browsers averaged 60 animation callbacks/s through each section on the final Mac runs. Safari's longest first-flight gap fell from 147 ms to 18 ms.
 - What cost the points: A 31 ms reverse-scroll interval remained in Safari. Earlier runs varied during other desktop activity. Add sustained physical trackpad traces and high-refresh hardware to the next motion pass.
+
+### 2026-12-13 · Safari physical wheel follow-up
+- Task: Smooth notched wheel scrolling on Mac Safari without changing artwork or animation.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: profile-first-flight-with-phone-ready, verify-in-a-real-browser, batch-engraving-within-moving-parts.
+- What I did: Measured actual scroll positions, eased coarse Mac WebKit wheel bursts across the page and phone demo, and prevented deck settle from reversing a wheel step. Checked Safari fractional input replay and 686 checks each in Chrome and Brave.
+- What cost the points: Prior timed scrolling missed wheel behavior. Native simulated input and fractional replay cannot confirm the feel of the user's exact mouse.
