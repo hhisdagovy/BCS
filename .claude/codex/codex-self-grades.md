@@ -3671,3 +3671,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, deck-lip-refraction-test.
 - What I did: Tested 6, 12 and 18px lips. Used 12px on desktop and 9px on phones. Compared displacement on and off in Chromium and WebKit, verified five transitions, equal panel heights and reduced motion.
 - What cost the points: Mobile WebKit emulation cannot establish native iPhone scroll compositing. Verify on a physical phone before claiming native parity.
+
+### 2026-12-14 · Liquid Glass v2
+- Task: Enlarge the glass lip, improve the bend and keep the flowers clear of the lens.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, numbers-glass-over-engraving, client-service-need-first.
+- What I did: Compared 32px and 24px convex lips with v1. Verified the chart, crest, controls, reverse scroll, reduced motion and local Chrome frame timing.
+- What cost the points: The first mobile translation changed the controls measurement. Fixed it with a single measured offset. Physical iPhone parity remains unverified.

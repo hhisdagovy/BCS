@@ -67,17 +67,29 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             canvas.width = w;
             canvas.height = h;
             const map = ctx.createImageData(w, h);
-            // R/G encode horizontal/vertical offsets around neutral gray.
-            // The faces pull inward, strongest along the two curved edges.
+            // Trace a ray through a convex cross-section. Red and green hold
+            // signed sample offsets, with half a strip of travel in each direction.
+            const half = h / 2;
+            lens.querySelector('feDisplacementMap').setAttribute('scale', h);
             for (let y = 0; y < h; y++) {
-                const v = 1 - 2 * (y + .5) / h;
-                const bend = v * (.45 + .55 * v * v);
+                const v = 1 - (y + .5) / half;
+                const arc = Math.sqrt(1 - v * v);
+                const incidence = Math.asin(v);
+                const refracted = Math.asin(v / 1.48);
+                // The curved face thins at the rim. Fade the offset there
+                // so a line crosses the leading edge without a hard jump.
+                const bend = Math.tan(incidence - refracted) * (1.42 * arc);
+                const bulge = arc ** 3;
                 for (let x = 0; x < w; x++) {
                     const i = 4 * (y * w + x);
                     const side = 1 - 2 * (x + .5) / w;
-                    const corner = Math.max(0, 1 - Math.min(x, w - x - 1) / 12);
-                    map.data[i] = 128 + 120 * (bend * (.88 * side - .23) + corner * side * .65);
-                    map.data[i + 1] = 128 + 127 * bend;
+                    // Follow the quarter circle at each end. Perspective bows
+                    // vertical strokes through the middle instead of shearing them.
+                    const end = Math.max(0, h - Math.min(x + .5, w - x - .5));
+                    const angle = end ? Math.atan2(end, h - y - .5) : 0;
+                    const dx = side * (.5 * bulge + Math.sin(angle) * Math.abs(bend));
+                    map.data[i] = 128 + 127 * dx;
+                    map.data[i + 1] = 128 + 127 * (bend * Math.cos(angle) + .24 * bulge * side * side);
                     map.data[i + 3] = 255;
                 }
             }
@@ -116,10 +128,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const journeyDock = journeyTitle?.closest('.journey-dock');
     const journey = journeyDock?.closest('.signal-journey');
     const journeyFrame = journey?.querySelector('.signal-journey-frame');
+    let dockRoom = 0, dockTuck = 0;
+    function positionDock() {
+        journeyDock.style.setProperty('--journey-pill-shift', (dockTuck + dockRoom) + 'px');
+    }
     function tuckJourneyTitle() {
         if (!journeyDock) return;
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
         if (!nav) {
+            dockTuck = 0;
             journeyDock.style.removeProperty('--journey-pill-shift');
             journey.style.removeProperty('--journey-phone-lift');
             return;
@@ -132,8 +149,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const sectionTop = journey.getBoundingClientRect().top;
         const titleAtStop = pin + title.top - sectionTop - previousShift + title.height / 2;
         const navCenter = (navRect.top + navRect.bottom) / 2;
-        const shift = Math.min(0, Math.round(navCenter - titleAtStop));
-        journeyDock.style.setProperty('--journey-pill-shift', `${shift}px`);
+        dockTuck = Math.min(0, Math.round(navCenter - titleAtStop));
+        positionDock();
 
         // Split the space above the phone without changing its size or the tab order.
         const lift = parseFloat(journey.style.getPropertyValue('--journey-phone-lift')) || 0;
@@ -168,6 +185,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             tops[1] > -depth && chart.getBoundingClientRect();
         updateGarden(tops.at(-1));
         if (chart) alignChart(tops[1], chartRect);
+        // Leave space between the moving rim and the floral crest. Return the
+        // label to its measured nav position as the panel reaches its stop.
+        if (journeyDock) {
+            const room = compact.matches && enabled.matches ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
+            if (dockRoom !== room) {
+                dockRoom = room;
+                positionDock();
+            }
+        }
         for (const [index, layer] of layers.entries()) {
             const gap = (tops[index + 1] ?? Infinity) - Math.max(0, tops[index]);
             const covered = enabled.matches && gap <= .5;

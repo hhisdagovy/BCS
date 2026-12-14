@@ -1803,9 +1803,9 @@
             /* Reserve the original 1px border. Only the rounded lip can sample
                the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {
-                --lip-depth: 12px;
+                --lip-depth: 32px;
                 border-top: 1px solid transparent;
-                border-radius: 12px 12px 0 0;
+                border-radius: var(--lip-depth) var(--lip-depth) 0 0;
                 background: linear-gradient(transparent var(--lip-depth), var(--darker-bg) 0) border-box;
             }
             .deck-lip {
@@ -1817,12 +1817,13 @@
                 height: var(--lip-depth);
                 border-radius: inherit;
                 background:
-                    linear-gradient(to bottom, #d8ebff40, #9cbade0f 23%, #0c14221f 49%, #04070e70 75%, var(--darker-bg)),
-                    radial-gradient(ellipse 18% 100% at 4% 0, #fff4e42b, transparent),
-                    radial-gradient(ellipse 26% 100% at 94% 0, #d2eaff24, transparent),
+                    linear-gradient(to bottom, #dbeaff36, #aec8e610 10%, #6886a50a 38%, #0d162142 63%,
+                        #05081084 78%, #050810df 91%, var(--darker-bg)),
+                    radial-gradient(ellipse 17% 86% at 1% 0, #fff3d82a, transparent),
+                    radial-gradient(ellipse 24% 82% at 93% 0, #ceecff28, transparent),
                     rgb(5 8 16 / var(--lip-cover, 0));
-                -webkit-backdrop-filter: saturate(145%) blur(1px);
-                backdrop-filter: saturate(145%) blur(1px);
+                -webkit-backdrop-filter: saturate(128%) blur(1.5px);
+                backdrop-filter: saturate(128%) blur(1.5px);
             }
             @supports not (mask-composite: exclude) {
                 .deck-lip { box-shadow: inset 0 1px #b8d2f077; }
@@ -1842,12 +1843,16 @@
             .deck-lip::after {
                 content: "";
                 position: absolute;
-                inset: auto 0 16%;
-                height: 1px;
-                background: linear-gradient(90deg, transparent, #cddfff26 19%, #eaf4ff0a 56%, #e2efff29 89%, transparent);
+                inset: 0;
+                border-radius: inherit;
+                background:
+                    radial-gradient(ellipse 18% 4% at 18% 82%, #fff5d82b, transparent),
+                    radial-gradient(ellipse 36% 11% at 25% 83%, #cddfff20, transparent),
+                    radial-gradient(ellipse 28% 7% at 83% 82%, #fff2d923, transparent);
+                box-shadow: inset 0 2px 3px -2px #eef7ff8a, inset 0 -6px 7px -6px var(--darker-bg);
             }
             .home-deck.has-lens .deck-lip {
-                backdrop-filter: url(#deck-lens) saturate(140%) blur(.35px);
+                backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
             }
             .deck-lip svg { display: block; }
             .deck-lip > span {
@@ -1855,18 +1860,24 @@
                 inset: 0;
                 width: 100%;
                 height: 100%;
-                mask-image: linear-gradient(transparent, black 24% 50%, transparent 95%);
+                mask-image: linear-gradient(transparent, black 10% 60%, transparent 95%);
             }
             @media (max-width: 767px) {
-                .home-deck > .home-layer:not(.opening) { --lip-depth: 9px; }
+                .home-deck > .home-layer:not(.opening) { --lip-depth: 24px; }
             }
             .home-deck > .signal-journey {
                 scroll-margin-top: 0;
                 padding-top: 96px;
                 padding-bottom: 30px;
             }
-            /* Cover the next panel’s 12px corners plus a pixel for subpixel rounding. */
-            .home-deck > .numbers-sim-band { box-shadow: 0 13px 0 var(--darker-bg); }
+            /* Give the curved ends an opaque backing between short panels. */
+            .home-deck > .numbers-sim-band { box-shadow: 0 calc(var(--lip-depth) + 1px) 0 var(--darker-bg); }
+            .home-deck .bcs-florals {
+                mask-image: linear-gradient(transparent calc(var(--lip-depth) + 12px), black 125px);
+            }
+            .home-deck .clarity-hero-floral {
+                mask-image: linear-gradient(#000d, #0009 48%, transparent);
+            }
             .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
@@ -1891,8 +1902,11 @@
                 /* Tuck just the pill and floral art; keep the tabs, phone and stop in place. */
                 .home-deck > .signal-journey .journey-dock {
                     translate: 0 var(--journey-pill-shift, 0px);
-                    /* Keep the oversize flower below the moving glass. */
-                    clip-path: inset(calc(var(--lip-depth) - 78px - var(--journey-pill-shift, 0px)) -100vw -100vh);
+                }
+                .home-deck .journey-crest {
+                    width: min(91vw, 385px);
+                    opacity: .38;
+                    mask-image: linear-gradient(transparent 12%, black 40% 80%, transparent);
                 }
                 .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
@@ -1909,7 +1923,8 @@
         <defs>
             <filter id="deck-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <feImage preserveAspectRatio="none" result="lensMap"/>
-                <feDisplacementMap in="SourceGraphic" in2="lensMap" xChannelSelector="R" yChannelSelector="G" scale="8"/>
+                <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>
+                <feDisplacementMap in="surface" in2="lensMap" xChannelSelector="R" yChannelSelector="G" scale="0"/>
             </filter>
         </defs>
     </svg>
@@ -2305,7 +2320,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261214-glass"></script>
+    <script src="assets/js/pages/index.js?v=20261214-glass2"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-motion" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
