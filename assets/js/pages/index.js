@@ -109,6 +109,67 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     clipOpeningActions();
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
+    // Mac WebKit delivers notched wheels in large pixel steps. Animate only
+    // those bursts. Leave continuous gestures and other browsers native.
+    if (navigator.vendor === 'Apple Computer, Inc.' && navigator.platform.startsWith('Mac') &&
+        !navigator.maxTouchPoints) {
+        const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+        let frame = 0, goal = 0, lastY = 0, previous = 0, end = 0;
+        let lastInput = -Infinity, continuous = false;
+
+        function cancelWheel() {
+            cancelAnimationFrame(frame);
+            frame = 0;
+        }
+        function advance(now) {
+            frame = 0;
+            if (!motion.matches || Math.abs(scrollY - lastY) > 1) return;
+            // A callback timestamp can precede the wheel event in the same frame.
+            now = Math.max(previous, now);
+            const remaining = Math.max(0, end - now);
+            const fraction = (remaining / Math.max(1, end - previous)) ** 2;
+            window.scrollTo({top: goal + (lastY - goal) * fraction, behavior: 'instant'});
+            lastY = scrollY;
+            previous = now;
+            if (remaining && Math.round(goal) !== lastY) frame = requestAnimationFrame(advance);
+        }
+        function wheel(event) {
+            const now = performance.now();
+            const dy = event.deltaY * (event.deltaMode === 1 ? 40 : 1);
+            if (now - lastInput > 180) continuous = false;
+            lastInput = now;
+            // Accelerated mouse wheels can report fractional pixels, starting
+            // near 4 px and growing past 200 px. Keep fine gesture tails native.
+            if (event.deltaX || Math.abs(dy) < 4) continuous = true;
+            if (continuous || !motion.matches || !event.cancelable || event.defaultPrevented ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.deltaMode > 1 ||
+                document.querySelector('dialog[open]') || document.body.style.position === 'fixed' ||
+                event.target.closest?.('select,textarea,input,[contenteditable],nav')) return cancelWheel();
+
+            const max = document.documentElement.scrollHeight - innerHeight;
+            if (!frame || Math.abs(scrollY - lastY) > 1 || (goal - scrollY) * dy < 0) goal = scrollY;
+            goal = Math.max(0, Math.min(max, goal + dy));
+            if (goal === scrollY) return cancelWheel();
+            event.preventDefault();
+            // The 145 ms deck settle must not reverse a deliberate wheel step.
+            skipUntil = now + 400;
+            end = now + 180;
+            if (!frame) {
+                previous = now;
+                lastY = scrollY;
+                frame = requestAnimationFrame(advance);
+            }
+        }
+        function listen(target) {
+            target.addEventListener('wheel', wheel, {passive: false});
+            for (const type of ['pointerdown', 'keydown', 'blur']) target.addEventListener(type, cancelWheel);
+        }
+        listen(window);
+        journeyFrame?.addEventListener('load', () => {
+            if (journeyFrame.contentDocument) listen(journeyFrame.contentWindow);
+        });
+    }
+
     // Use the same stop for the mobile CTA as for a swipe into the journey.
     document.querySelectorAll('a[href^="#"]:not(.note-ref)').forEach(link => {
         link.addEventListener('click', event => {
