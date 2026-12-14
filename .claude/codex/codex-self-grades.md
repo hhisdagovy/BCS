@@ -3664,3 +3664,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: profile-first-flight-with-phone-ready, verify-in-a-real-browser, batch-engraving-within-moving-parts.
 - What I did: Measured actual scroll positions, eased coarse Mac WebKit wheel bursts across the page and phone demo, and prevented deck settle from reversing a wheel step. Checked Safari fractional input replay and 686 checks each in Chrome and Brave.
 - What cost the points: Prior timed scrolling missed wheel behavior. Native simulated input and fractional replay cannot confirm the feel of the user's exact mouse.
+
+### 2026-12-14 · Homepage Liquid Glass lip
+- Task: Implement and preview the glass edge on the homepage panels.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, deck-lip-refraction-test.
+- What I did: Tested 6, 12 and 18px lips. Used 12px on desktop and 9px on phones. Compared displacement on and off in Chromium and WebKit, verified five transitions, equal panel heights and reduced motion.
+- What cost the points: Mobile WebKit emulation cannot establish native iPhone scroll compositing. Verify on a physical phone before claiming native parity.
+
+### 2026-12-14 · Liquid Glass v2
+- Task: Enlarge the glass lip, improve the bend and keep the flowers clear of the lens.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, numbers-glass-over-engraving, client-service-need-first.
+- What I did: Compared 32px and 24px convex lips with v1. Verified the chart, crest, controls, reverse scroll, reduced motion and local Chrome frame timing.
+- What cost the points: The first mobile translation changed the controls measurement. Fixed it with a single measured offset. Physical iPhone parity remains unverified.
+
+### 2026-12-14 · Feather the lower glass edge
+- Task: Blend the refracted lip into the panel while keeping the leading edge.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, no-gold-outline-panel-borders.
+- What I did: Replaced the lower highlights with a single opacity ramp. Verified all five lips, reverse scrolling, reduced motion and the phone SVG fallback.
+- What cost the points: Tested a second mask first. A direct panel-color gradient does the job with fewer layers.
+
+### 2026-12-14 · Isolate The Numbers lens
+- Task: Prevent opening milestones from appearing through The Numbers and land the PR at the owner's request.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
+- What I did: Reproduced at 820 and 960px. Extended the journey backing by the glass depth plus one pixel. Verified 33 fixed-position comparisons with and without milestones, then checked that the phone and chart still refract in their own transitions.
+- What cost the points: The initial comparison caught scroll settling. Hold a gesture during pixel comparisons and test settling separately.

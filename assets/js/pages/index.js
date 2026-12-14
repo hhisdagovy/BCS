@@ -33,6 +33,91 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         layer.classList.add('home-layer');
         return anchor;
     });
+    // Share one displacement texture across the deck. Only resize rasterizes it.
+    const lips = layers.slice(1).map(layer => {
+        const lip = document.createElement('span');
+        lip.className = 'deck-lip';
+        lip.setAttribute('aria-hidden', 'true');
+        layer.append(lip);
+        return lip;
+    });
+    const lens = document.querySelector('#deck-lens');
+    let depth = 0, chart, sample;
+    if (lens && lips.length && CSS.supports('backdrop-filter', 'blur(1px)')) {
+        const webkit = CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
+        // CSS.supports(url(...)) also returns true on engines that ignore
+        // displacement. Restrict the backdrop path to Blink.
+        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (webkit) {
+            // WebKit filters SVG content but ignores SVG backdrop displacement.
+            // Reference the live candles inside the strip without copying chart state.
+            chart = deck.querySelector('#opening-candles');
+            const fragment = document.querySelector('#deck-chart-lens').content.cloneNode(true);
+            sample = fragment.querySelector('g > g');
+            lips[0].append(fragment);
+            lens.setAttribute('filterUnits', 'userSpaceOnUse');
+        }
+        const resizeLens = () => {
+            const { offsetWidth: w, offsetHeight: h } = lips[0];
+            depth = h;
+            if (!w || !h || !ctx || (!webkit && !backdrop)) return;
+            if (w === canvas.width && h === canvas.height) return;
+            canvas.width = w;
+            canvas.height = h;
+            const map = ctx.createImageData(w, h);
+            // Trace a ray through a convex cross-section. Red and green hold
+            // signed sample offsets, with half a strip of travel in each direction.
+            const half = h / 2;
+            lens.querySelector('feDisplacementMap').setAttribute('scale', h);
+            for (let y = 0; y < h; y++) {
+                const v = 1 - (y + .5) / half;
+                const arc = Math.sqrt(1 - v * v);
+                const incidence = Math.asin(v);
+                const refracted = Math.asin(v / 1.48);
+                // The curved face thins at the rim. Fade the offset there
+                // so a line crosses the leading edge without a hard jump.
+                const bend = Math.tan(incidence - refracted) * (1.42 * arc);
+                const bulge = arc ** 3;
+                for (let x = 0; x < w; x++) {
+                    const i = 4 * (y * w + x);
+                    const side = 1 - 2 * (x + .5) / w;
+                    // Follow the quarter circle at each end. Perspective bows
+                    // vertical strokes through the middle instead of shearing them.
+                    const end = Math.max(0, h - Math.min(x + .5, w - x - .5));
+                    const angle = end ? Math.atan2(end, h - y - .5) : 0;
+                    const dx = side * (.5 * bulge + Math.sin(angle) * Math.abs(bend));
+                    map.data[i] = 128 + 127 * dx;
+                    map.data[i + 1] = 128 + 127 * (bend * Math.cos(angle) + .24 * bulge * side * side);
+                    map.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            if (webkit) {
+                lens.setAttribute('width', w);
+                lens.setAttribute('height', h);
+            }
+            lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
+            if (backdrop) deck.classList.add('has-lens');
+            updateCoverage();
+        };
+        new ResizeObserver(resizeLens).observe(lips[0]);
+    }
+    function alignChart(top, rect) {
+        if (!rect || rect.bottom <= top || rect.top >= top + depth) {
+            if (!sample.style.display) sample.style.display = 'none';
+            return;
+        }
+        sample.style.display = '';
+        sample.setAttribute('transform', 'translate(' + rect.left + ' ' + (rect.top - top) + ')');
+        if (sample.firstElementChild.getAttribute('width') === String(rect.width) &&
+            sample.firstElementChild.getAttribute('height') === String(rect.height)) return;
+        for (const node of sample.children) {
+            node.setAttribute('width', rect.width);
+            node.setAttribute('height', rect.height);
+        }
+    }
     function distance(index) {
         const layer = layers[index];
         const pinned = compact.matches && layer.matches('.opening, .signal-journey');
@@ -43,10 +128,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const journeyDock = journeyTitle?.closest('.journey-dock');
     const journey = journeyDock?.closest('.signal-journey');
     const journeyFrame = journey?.querySelector('.signal-journey-frame');
+    let dockRoom = 0, dockTuck = 0;
+    function positionDock() {
+        journeyDock.style.setProperty('--journey-pill-shift', (dockTuck + dockRoom) + 'px');
+    }
     function tuckJourneyTitle() {
         if (!journeyDock) return;
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
         if (!nav) {
+            dockTuck = 0;
             journeyDock.style.removeProperty('--journey-pill-shift');
             journey.style.removeProperty('--journey-phone-lift');
             return;
@@ -59,8 +149,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const sectionTop = journey.getBoundingClientRect().top;
         const titleAtStop = pin + title.top - sectionTop - previousShift + title.height / 2;
         const navCenter = (navRect.top + navRect.bottom) / 2;
-        const shift = Math.min(0, Math.round(navCenter - titleAtStop));
-        journeyDock.style.setProperty('--journey-pill-shift', `${shift}px`);
+        dockTuck = Math.min(0, Math.round(navCenter - titleAtStop));
+        positionDock();
 
         // Split the space above the phone without changing its size or the tab order.
         const lift = parseFloat(journey.style.getPropertyValue('--journey-phone-lift')) || 0;
@@ -91,10 +181,28 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     function updateCoverage() {
         // Sample once before any coverage change starts or stops an animation.
         const tops = layers.map(layer => layer.getBoundingClientRect().top);
+        const chartRect = chart && enabled.matches && tops[1] < innerHeight &&
+            tops[1] > -depth && chart.getBoundingClientRect();
         updateGarden(tops.at(-1));
+        if (chart) alignChart(tops[1], chartRect);
+        // Leave space between the moving rim and the floral crest. Return the
+        // label to its measured nav position as the panel reaches its stop.
+        if (journeyDock) {
+            const room = compact.matches && enabled.matches ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
+            if (dockRoom !== room) {
+                dockRoom = room;
+                positionDock();
+            }
+        }
         for (const [index, layer] of layers.entries()) {
-            const covered = enabled.matches && index + 1 < layers.length &&
-                tops[index + 1] <= Math.max(0, tops[index]) + .5;
+            const gap = (tops[index + 1] ?? Infinity) - Math.max(0, tops[index]);
+            const covered = enabled.matches && gap <= .5;
+            // Fade the sample before the previous surface stops painting.
+            const lip = lips[index];
+            if (lip && depth) {
+                const cover = gap < depth ? String(Math.min(1, 1 - gap / depth)) : '';
+                if (lip.style.getPropertyValue('--lip-cover') !== cover) lip.style.setProperty('--lip-cover', cover);
+            }
             if (layer.hasAttribute('data-covered') === covered) continue;
             layer.toggleAttribute('data-covered', covered);
             layer.dispatchEvent(new Event('deckvisibility'));

@@ -1787,6 +1787,7 @@
         }
         @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
+        .deck-lip { display: none; }
         /* Dashboard deck behavior, with the public nav inside the landing inset. */
         .home-anchor { height: 0; }
         @media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
@@ -1799,17 +1800,86 @@
             }
             /* Preserve sticky geometry and keyboard focus while a later card covers this one. */
             .home-deck > .home-layer[data-covered] { opacity: 0; }
+            /* Reserve the original 1px border. Only the rounded lip can sample
+               the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {
-                border-top: 1px solid #303540;
-                border-radius: 12px 12px 0 0;
+                --lip-depth: 32px;
+                border-top: 1px solid transparent;
+                border-radius: var(--lip-depth) var(--lip-depth) 0 0;
+                background: linear-gradient(transparent var(--lip-depth), var(--darker-bg) 0) border-box;
+            }
+            .deck-lip {
+                display: block;
+                position: absolute;
+                z-index: 2;
+                pointer-events: none;
+                inset: -1px 0 auto;
+                height: var(--lip-depth);
+                border-radius: inherit;
+                box-shadow: inset 0 2px 3px -2px #eef7ff8a;
+                background:
+                    linear-gradient(#dbeaff36, #aec8e610 10%, #6886a50a 38%, transparent 75%),
+                    radial-gradient(ellipse 17% 86% at 1% 0, #fff3d82a, transparent),
+                    radial-gradient(ellipse 24% 82% at 93% 0, #ceecff28, transparent),
+                    rgb(5 8 16 / var(--lip-cover, 0));
+                -webkit-backdrop-filter: saturate(128%) blur(1.5px);
+                backdrop-filter: saturate(128%) blur(1.5px);
+            }
+            @supports not (mask-composite: exclude) {
+                .deck-lip { box-shadow: inset 0 1px #b8d2f077; }
+                .deck-lip::before { display: none; }
+            }
+            .deck-lip::before {
+                z-index: 1;
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                padding: 1px 1px 0;
+                background: linear-gradient(108deg, #ecf6ffdc, #f7ecd995 9%, #bbd6f52b 32%, #e0efff75 61%, #b9d4f533 79%, #fff6e2cd);
+                mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+                mask-composite: exclude;
+            }
+            /* Feather the lens, rim and WebKit chart together into the panel. */
+            .deck-lip::after {
+                content: "";
+                position: absolute;
+                z-index: 1;
+                inset: 0;
+                border-radius: inherit;
+                background: linear-gradient(transparent 32%, #0508100d 42%, #05081030 52%,
+                    #05081080 65%, #050810cf 78%, #050810f5 89%, var(--darker-bg) 97%);
+            }
+            .home-deck.has-lens .deck-lip {
+                backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
+            }
+            .deck-lip svg { display: block; }
+            .deck-lip > span {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                mask-image: linear-gradient(transparent, black 10% 60%, transparent 95%);
+            }
+            @media (max-width: 767px) {
+                .home-deck > .home-layer:not(.opening) { --lip-depth: 24px; }
             }
             .home-deck > .signal-journey {
                 scroll-margin-top: 0;
                 padding-top: 96px;
                 padding-bottom: 30px;
             }
-            /* Cover the next panel’s 12px corners plus a pixel for subpixel rounding. */
-            .home-deck > .numbers-sim-band { box-shadow: 0 13px 0 var(--darker-bg); }
+            /* Before a short panel pins, back the next lip with its surface
+               so it cannot sample the chart two layers below. Allow 1px for rounding. */
+            .home-deck > :is(.signal-journey, .numbers-sim-band) {
+                box-shadow: 0 calc(var(--lip-depth) + 1px) 0 var(--darker-bg);
+            }
+            .home-deck .bcs-florals {
+                mask-image: linear-gradient(transparent calc(var(--lip-depth) + 12px), black 125px);
+            }
+            .home-deck .clarity-hero-floral {
+                mask-image: linear-gradient(#000d, #0009 48%, transparent);
+            }
             .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
@@ -1835,6 +1905,11 @@
                 .home-deck > .signal-journey .journey-dock {
                     translate: 0 var(--journey-pill-shift, 0px);
                 }
+                .home-deck .journey-crest {
+                    width: min(91vw, 385px);
+                    opacity: .38;
+                    mask-image: linear-gradient(transparent 12%, black 40% 80%, transparent);
+                }
                 .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
@@ -1846,6 +1921,27 @@
     <div id="nav-placeholder" data-nav-type="public"><!--nav-fallback-start--><nav class="nav-premium"><div class="nav-shimmer-shell"><div class="nav-shimmer-ring" aria-hidden="true"></div><div class="nav-shell-inner"><div class="nav-container"><div class="logo"><a class="nav-brand-lockup" href="https://bcs.ad/index"><picture class="nav-brand-crest"><source srcset="https://bcs.ad/assets/images/crest-logo.webp" type="image/webp"><img src="https://bcs.ad/assets/images/Crest logo.png" alt="" width="40" height="40"></picture><span class="nav-brand-divider" aria-hidden="true"></span><span class="nav-brand-wordmark"><span class="nav-brand-line-1">BLUE CHIP</span><span class="nav-brand-rule" aria-hidden="true"></span><span class="nav-brand-line-2"><span class="nav-brand-dash" aria-hidden="true"></span><span>SIGNALS</span><span class="nav-brand-dash" aria-hidden="true"></span></span></span></a></div><button class="hamburger-menu" aria-label="Toggle menu"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button><ul class="nav-links"><li class="nav-stocks-item magnetic-dropdown"><a href="#" class="nav-stocks-trigger" role="button" aria-haspopup="true" aria-expanded="false">SUPPORTED EQUITIES <span class="stocks-caret">&#9660;</span></a><ul class="nav-stocks-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></li><li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li><li><a href="https://bcs.ad/track-record">TRACK RECORD</a></li><li><a href="https://bcs.ad/briefings">BRIEFINGS</a></li><li class="nav-about-item magnetic-dropdown"><a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a><ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link" role="menuitem">Contact</a></li></ul></li><li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li><li class="nav-auth-gap" aria-hidden="true"></li><li><a href="https://bcs.ad/login" class="nav-auth-chip"><span>Login</span></a></li></ul><div class="nav-sub-panel"><button class="sub-panel-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/pages/signals/spy-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">SPY</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/meta-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">META</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/aapl-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AAPL</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/tsla-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">TSLA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/nvda-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">NVDA</span></a></li><li role="none"><a href="https://bcs.ad/pages/signals/amzn-signal" class="magnetic-dropdown__link sub-panel-link" role="menuitem"><span class="sd-ticker">AMZN</span></a></li></ul></div><div class="nav-sub-panel nav-about-sub-panel"><button class="sub-panel-back sub-panel-about-back">&#8592; Back</button><ul class="sub-panel-list"><li role="none"><a href="https://bcs.ad/about/due-diligence" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Due Diligence</a></li><li role="none"><a href="https://bcs.ad/faq" class="magnetic-dropdown__link sub-panel-link" role="menuitem">FAQ</a></li><li role="none"><a href="https://bcs.ad/contact" class="magnetic-dropdown__link sub-panel-link" role="menuitem">Contact</a></li></ul></div></div></div></div></nav><!--nav-fallback-end--></div>
     <script src="assets/js/nav-component.js"></script>
 
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+            <filter id="deck-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage preserveAspectRatio="none" result="lensMap"/>
+                <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>
+                <feDisplacementMap in="surface" in2="lensMap" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+            </filter>
+        </defs>
+    </svg>
+    <template id="deck-chart-lens">
+        <span>
+            <svg width="100%" height="100%" aria-hidden="true">
+                <g filter="url(#deck-lens)">
+                    <g>
+                        <rect fill="#101621"/>
+                        <use href="#opening-candles"/>
+                    </g>
+                </g>
+            </svg>
+        </span>
+    </template>
     <div class="home-deck">
     <section class="opening" id="tapeHero" aria-labelledby="opening-title">
         <div class="clarity-hero-floral" aria-hidden="true">
@@ -1896,7 +1992,7 @@
                             <strong>Plan at entry</strong>
                         </div>
                         <div class="opening-chart">
-                            <svg role="img" aria-label="Recorded stock chart"></svg>
+                            <svg id="opening-candles" role="img" aria-label="Recorded stock chart"></svg>
                             <span>Loading stock chart…</span>
                             <dl class="opening-levels" aria-label="Original stock price levels">
                                 <div><dt>Stop</dt><dd></dd></div>
@@ -2226,7 +2322,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-wheel"></script>
+    <script src="assets/js/pages/index.js?v=20261214-glass2"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-motion" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
