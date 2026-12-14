@@ -1339,3 +1339,4 @@
 {"from":"wheel-cadence-is-not-raf","to":"profile-first-flight-with-phone-ready","rel":"refines"}
 {"from":"wheel-cadence-is-not-raf","to":"batch-engraving-within-moving-parts","rel":"refines"}
 {"from":"wheel-cadence-is-not-raf","to":"verify-in-a-real-browser","rel":"refines"}
+{"from":"deck-lip-refraction-test","to":"no-gold-outline-panel-borders","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}

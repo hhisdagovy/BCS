@@ -3664,3 +3664,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: profile-first-flight-with-phone-ready, verify-in-a-real-browser, batch-engraving-within-moving-parts.
 - What I did: Measured actual scroll positions, eased coarse Mac WebKit wheel bursts across the page and phone demo, and prevented deck settle from reversing a wheel step. Checked Safari fractional input replay and 686 checks each in Chrome and Brave.
 - What cost the points: Prior timed scrolling missed wheel behavior. Native simulated input and fractional replay cannot confirm the feel of the user's exact mouse.
+
+### 2026-12-14 · Homepage Liquid Glass lip
+- Task: Implement and preview the glass edge on the homepage panels.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, deck-lip-refraction-test.
+- What I did: Tested 6, 12 and 18px lips. Used 12px on desktop and 9px on phones. Compared displacement on and off in Chromium and WebKit, verified five transitions, equal panel heights and reduced motion.
+- What cost the points: Mobile WebKit emulation cannot establish native iPhone scroll compositing. Verify on a physical phone before claiming native parity.

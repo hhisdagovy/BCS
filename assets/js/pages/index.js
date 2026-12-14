@@ -33,6 +33,79 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         layer.classList.add('home-layer');
         return anchor;
     });
+    // Share one displacement texture across the deck. Only resize rasterizes it.
+    const lips = layers.slice(1).map(layer => {
+        const lip = document.createElement('span');
+        lip.className = 'deck-lip';
+        lip.setAttribute('aria-hidden', 'true');
+        layer.append(lip);
+        return lip;
+    });
+    const lens = document.querySelector('#deck-lens');
+    let depth = 0, chart, sample;
+    if (lens && lips.length && CSS.supports('backdrop-filter', 'blur(1px)')) {
+        const webkit = CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
+        // CSS.supports(url(...)) also returns true on engines that ignore
+        // displacement. Restrict the backdrop path to Blink.
+        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (webkit) {
+            // WebKit filters SVG content but ignores SVG backdrop displacement.
+            // Reference the live candles inside the strip without copying chart state.
+            chart = deck.querySelector('#opening-candles');
+            const fragment = document.querySelector('#deck-chart-lens').content.cloneNode(true);
+            sample = fragment.querySelector('g > g');
+            lips[0].append(fragment);
+            lens.setAttribute('filterUnits', 'userSpaceOnUse');
+        }
+        const resizeLens = () => {
+            const { offsetWidth: w, offsetHeight: h } = lips[0];
+            depth = h;
+            if (!w || !h || !ctx || (!webkit && !backdrop)) return;
+            if (w === canvas.width && h === canvas.height) return;
+            canvas.width = w;
+            canvas.height = h;
+            const map = ctx.createImageData(w, h);
+            // R/G encode horizontal/vertical offsets around neutral gray.
+            // The faces pull inward, strongest along the two curved edges.
+            for (let y = 0; y < h; y++) {
+                const v = 1 - 2 * (y + .5) / h;
+                const bend = v * (.45 + .55 * v * v);
+                for (let x = 0; x < w; x++) {
+                    const i = 4 * (y * w + x);
+                    const side = 1 - 2 * (x + .5) / w;
+                    const corner = Math.max(0, 1 - Math.min(x, w - x - 1) / 12);
+                    map.data[i] = 128 + 120 * (bend * (.88 * side - .23) + corner * side * .65);
+                    map.data[i + 1] = 128 + 127 * bend;
+                    map.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            if (webkit) {
+                lens.setAttribute('width', w);
+                lens.setAttribute('height', h);
+            }
+            lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
+            if (backdrop) deck.classList.add('has-lens');
+            updateCoverage();
+        };
+        new ResizeObserver(resizeLens).observe(lips[0]);
+    }
+    function alignChart(top, rect) {
+        if (!rect || rect.bottom <= top || rect.top >= top + depth) {
+            if (!sample.style.display) sample.style.display = 'none';
+            return;
+        }
+        sample.style.display = '';
+        sample.setAttribute('transform', 'translate(' + rect.left + ' ' + (rect.top - top) + ')');
+        if (sample.firstElementChild.getAttribute('width') === String(rect.width) &&
+            sample.firstElementChild.getAttribute('height') === String(rect.height)) return;
+        for (const node of sample.children) {
+            node.setAttribute('width', rect.width);
+            node.setAttribute('height', rect.height);
+        }
+    }
     function distance(index) {
         const layer = layers[index];
         const pinned = compact.matches && layer.matches('.opening, .signal-journey');
@@ -91,10 +164,19 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     function updateCoverage() {
         // Sample once before any coverage change starts or stops an animation.
         const tops = layers.map(layer => layer.getBoundingClientRect().top);
+        const chartRect = chart && enabled.matches && tops[1] < innerHeight &&
+            tops[1] > -depth && chart.getBoundingClientRect();
         updateGarden(tops.at(-1));
+        if (chart) alignChart(tops[1], chartRect);
         for (const [index, layer] of layers.entries()) {
-            const covered = enabled.matches && index + 1 < layers.length &&
-                tops[index + 1] <= Math.max(0, tops[index]) + .5;
+            const gap = (tops[index + 1] ?? Infinity) - Math.max(0, tops[index]);
+            const covered = enabled.matches && gap <= .5;
+            // Fade the sample before the previous surface stops painting.
+            const lip = lips[index];
+            if (lip && depth) {
+                const cover = gap < depth ? String(Math.min(1, 1 - gap / depth)) : '';
+                if (lip.style.getPropertyValue('--lip-cover') !== cover) lip.style.setProperty('--lip-cover', cover);
+            }
             if (layer.hasAttribute('data-covered') === covered) continue;
             layer.toggleAttribute('data-covered', covered);
             layer.dispatchEvent(new Event('deckvisibility'));
