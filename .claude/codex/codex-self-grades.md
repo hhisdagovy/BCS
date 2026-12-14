@@ -3664,3 +3664,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: profile-first-flight-with-phone-ready, verify-in-a-real-browser, batch-engraving-within-moving-parts.
 - What I did: Measured actual scroll positions, eased coarse Mac WebKit wheel bursts across the page and phone demo, and prevented deck settle from reversing a wheel step. Checked Safari fractional input replay and 686 checks each in Chrome and Brave.
 - What cost the points: Prior timed scrolling missed wheel behavior. Native simulated input and fractional replay cannot confirm the feel of the user's exact mouse.
+### 2026-12-13 · Founding members section, hidden until real
+- Task: Build the "What founding members say" section on the homepage and pricing page, hidden until the first real quote exists. No placeholder quotes, no stars, no Review schema.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, performance-numbers-must-be-fenced, dont-hardcode-derived-data.
+- What I did: Empty reviews data file, shared renderer that requires recorded permission and complete fields, hidden section shells on both pages, shared card styles. Flip-on is a data edit only. Verified hidden with empty data and visible with one permitted test quote intercepted in the browser, unpermitted quote never rendered, 390px, zero page errors. Full glob 355 pass, 10 fail, same known set.
+- What cost the points: Built stacked on the homepage credibility branch, then rebased onto main after PR #818 merged and its branch was deleted. One script cache-bust conflict resolved keeping main.
