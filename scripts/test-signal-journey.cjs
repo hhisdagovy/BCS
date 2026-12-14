@@ -17,7 +17,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await page.evaluate(()=>!window.gsap&&!window.__timelines),'Story globals escaped into homepage');
   const sectionOrder=await page.evaluate(()=>{const a=document.getElementById('tapeHero'),b=document.getElementById('signal-journey'),c=document.getElementById('numbers');return Boolean(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING)});
   check(sectionOrder,'Journey placement differs from approved plan');
-  await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView({block:'start'}));
+  await page.setViewport({width:1440,height:1000});
+  await page.waitForSelector('.journey-ready');
+  check(await page.$eval('#signal-journey-frame', f => f.loading !== 'lazy' && scrollY === 0 &&
+    f.contentDocument.getElementById('order-open').style.display === 'none'),
+    'Prepare the phone before scrolling, with inactive screens out of layout');
+  const poses = await page.evaluate(async () => {
+    const plane = document.querySelector('.telegram-flight svg');
+    const transforms = new Set();
+    const observer = new MutationObserver(() => transforms.add(plane.style.transform));
+    observer.observe(plane, { attributes: true, attributeFilter: ['style'] });
+    scrollTo({top: 100, behavior: 'instant'});
+    for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+    observer.disconnect();
+    return transforms.size;
+  });
+  check(poses > 1, 'One wheel step must have intermediate flight positions');
+  await page.$eval('#signal-journey',e=>e.scrollIntoView({block:'start'}));
+  await page.waitForSelector('.signal-journey-head.plane-landed');
+  check(await page.$eval('#tapeHero', e => getComputedStyle(e).opacity === '0'),
+    'A covered opening must stop painting');
   await page.waitForSelector('.journey-ready');await page.click('#journey-tab-targets');await page.waitForFunction(()=>document.getElementById('signal-journey-frame').dataset.storyReady==='targets');const frame=page.frames().find(f=>f.url().includes('/animations/signal-journey/'));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
@@ -55,6 +74,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   check(await frame.evaluate(()=>Object.keys(window.__timelines).length===1),'Multiple story clocks');
   await page.setViewport({width:1440,height:1000});await page.$eval('#signal-journey',e=>e.scrollIntoView());await frame.evaluate(()=>{tl.play()});await wait(100);check(await frame.evaluate(()=>!tl.paused()),'Playback failed');
   await page.evaluate(()=>scrollTo(0,0));await wait(150);check(await frame.evaluate(()=>tl.paused()),'Offscreen playback continues');
+  check(await page.$eval('#tapeHero', e => getComputedStyle(e).opacity === '1' &&
+    !e.hasAttribute('data-covered')), 'Opening must return on reverse scroll');
   const frozen=await frame.evaluate(()=>tl.time());await wait(120);check(await frame.evaluate(()=>tl.time())===frozen,'Offscreen clock moves');
   await page.$eval('#signal-journey',e=>e.scrollIntoView());await wait(150);check(await frame.evaluate(()=>!tl.paused()),'Return to viewport did not resume');
   await frame.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});check(await frame.evaluate(()=>tl.paused()),'Hidden-tab pause failed');

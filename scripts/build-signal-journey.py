@@ -115,7 +115,7 @@ def build(key, row, snapshot):
 <p>Assumes fills at rounded alert premiums. No real orders or customer returns.</p>
 </section>
 <script src="gsap.min.js"></script>
-<script src="journey-player.js?v=20261212-chain"></script>
+<script src="journey-player.js?v=20261213-motion"></script>
 </body></html>
 """
     if re.search(r'\bn/a\b|\b(?:undefined|null|NaN)\b', page, re.I):

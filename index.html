@@ -1797,6 +1797,8 @@
                 isolation: isolate;
                 background: var(--darker-bg);
             }
+            /* Preserve sticky geometry and keyboard focus while a later card covers this one. */
+            .home-deck > .home-layer[data-covered] { opacity: 0; }
             .home-deck > .home-layer:not(.opening) {
                 border-top: 1px solid #303540;
                 border-radius: 12px 12px 0 0;
@@ -1966,9 +1968,9 @@
                     <p>Follow the entry, target updates, protective stops and session closes in Telegram.</p>
                 </div>
                 <iframe class="signal-journey-frame" id="signal-journey-frame"
-                    data-src="assets/animations/signal-journey/index.html?v=20261212-chain"
+                    data-src="assets/animations/signal-journey/index.html?v=20261213-motion"
                     title="BCS signal journey: recorded target updates"
-                    scrolling="no" loading="lazy"></iframe>
+                    scrolling="no"></iframe>
             </div>
         </div>
     </section>
@@ -2224,10 +2226,10 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261213-curve2"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-garden2" defer></script>
+    <script src="assets/js/pages/index.js?v=20261213-motion"></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261213-motion" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261213-mobile-bottom-tabs" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows

@@ -9,7 +9,19 @@
     const use = (part, transform) => `<use href="#nb-${part}" transform="${transform}"/>`;
     const ink = '#080a10';
 
-    // Reuse the same etched contours throughout. Each motif is rooted at (0, 0).
+    function seedHead(count, radius, width, seed) {
+        let stalks = '', dots = '';
+        for (let i = 0; i < count; i++) {
+            const [line, x, y] = seed(i);
+            stalks += line;
+            const arc = `a${radius} ${radius} 0 0 1 `;
+            dots += `M${x} ${y}m-${radius} 0${arc}${2*radius} 0${arc}-${2*radius} 0Z`;
+        }
+        return vein(stalks, width) + `<path fill="currentColor" d="${dots}"/>`;
+    }
+
+    // Paint equal-weight veins as one compound path per motif. Each petal
+    // keeps its own transform and timing, without a paint per etched line.
     const definitions = `<defs>
         <path id="nb-blade" d="M0 0 C-14 -35 -35 -58 8 -102 C5 -75 44 -41 0 0Z"/>
         <clipPath id="nb-outline" visibility="visible"><use href="#nb-blade"/></clipPath>
@@ -17,43 +29,42 @@
             <use href="#nb-blade"/>
             <g clip-path="url(#nb-outline)">
             ${vein('M0 0 C6 -41 -12 -44 8 -102', 1.6)}
-            ${repeat(16, i => {
+            ${vein(repeat(16, i => {
                 const t = (i + 1) / 18;
                 const y = -85 * t;
                 const w = 17 * Math.sin(t * Math.PI);
-                return vein(`M0 ${y} q${w * .8} -10 ${w} -20 M0 ${y} q${-w * .7} -8 ${-w} -18`, .7);
-            })}
+                return `M0 ${y} q${w * .8} -10 ${w} -20 M0 ${y} q${-w * .7} -8 ${-w} -18`;
+            }), .7)}
             </g>
         </g>
         <g id="nb-lance" stroke-width="1.2">
             <path d="M0 3 C-10 -12 -38 -48 -19 -80 Q-14 -94 -6 -106 C-5 -89 40 -83 18 -40 Q16 -31 0 3Z"/>
             ${vein('M-3 0 Q-25 -58 -6 -102 Q-8 -86 11 -73 Q24 -52 -1 -6')}
-            ${repeat(12, i => vein(`M0 0 Q${(i-6)*6} -50 -6 ${-67-i*3}`, .68))}
+            ${vein(repeat(12, i => `M0 0 Q${(i-6)*6} -50 -6 ${-67-i*3}`), .68)}
         </g>
         <g id="nb-petal" stroke-width="1.25">
             <path d="M0 4 C-10 -20 -48 -31 -42 -68 Q-42 -81 -33 -86 Q-30 -99 -17 -95 Q-9 -104 3 -99 Q18 -107 24 -95 C50 -87 43 -65 34 -50 Q28 -32 0 4Z"/>
             ${vein('M-41 -67 Q-38 -85 -24 -87 Q-16 -96 -4 -93 Q17 -101 26 -89 Q40 -84 39 -70 M-33 -86 Q-28 -81 -26 -64 M22 -96 Q19 -86 24 -79')}
-            ${repeat(28, i => {
+            ${vein(repeat(28, i => {
                 const x = (i - 13.5) * 2.45;
                 const y = -62 + 15 * Math.sin(i * 13) + 6 * Math.cos(i * 43);
-                return vein(`M${x * .08} -3 Q${x * .7} -29 ${x} ${y} M${x} ${-90 + x*x/100} l${-x * .08} ${5 + i*7%15}`, .66);
-            })}
+                return `M${x * .08} -3 Q${x * .7} -29 ${x} ${y} M${x} ${-90 + x*x/100} l${-x * .08} ${5 + i*7%15}`;
+            }), .66)}
         </g>
         <g id="nb-heart" fill="currentColor">
-            ${repeat(47, i => {
+            ${seedHead(47, 1.25, .9, i => {
                 const a = i * 2.4;
                 const r = 3 * Math.sqrt(i);
                 const x = (r * Math.cos(a)).toFixed(1), y = (r * Math.sin(a)).toFixed(1);
-                return vein(`M0 0 L${x} ${y}`, .9) + `<circle cx="${x}" cy="${y}" r="1.25"/>`;
+                return [`M0 0 L${x} ${y}`, x, y];
             })}
         </g>
         <g id="nb-sprig" stroke-width="1.25">
             ${vein('M0 0 Q-16 -64 16 -106', 1.6)}
-            ${repeat(9, i => {
+            ${seedHead(9, 3.4, 1, i => {
                 const x = (i%2 ? -1 : 1) * (31 - i * 2), y = -9 * i - 9;
                 const base = -3 + i * (i - 3) * .24;
-                return vein(`M${base} ${y} q${x} -12 ${x} -32`, 1) +
-                    `<circle cx="${base+x}" cy="${y-34}" r="3.4" fill="currentColor"/>`;
+                return [`M${base} ${y} q${x} -12 ${x} -32`, base + x, y - 34];
             })}
         </g>
     </defs>`;

@@ -260,9 +260,9 @@ addEventListener('message', event => {
         if (stage) tl.seek(stage[2] ?? stage[0] + .64, false);
     }
     if (event.data?.type === 'bcs-journey-visibility') {
-        if (event.data.rewind === true && !reduced.matches) tl.pause(0);
+        if (event.data.rewind === true && !reduced.matches) tl.pause(0, false);
         // A new example selected while paused should open on a legible alert.
-        if (event.data.paused && !reduced.matches && tl.time() === 0) tl.pause(1);
+        if (event.data.paused && !reduced.matches && tl.time() === 0) tl.pause(1, false);
         inView = event.data.visible === true;
         reconcile();
     }
@@ -279,8 +279,20 @@ tl.eventCallback('onComplete', () => {
     if (inView && !document.hidden && !reduced.matches) advance();
 });
 new ResizeObserver(reportHeight).observe(document.body);
+// Opacity alone leaves hundreds of SVG text runs in WebKit's render tree.
+// Keep both screens during crossfades and app switches, including on backward seeks.
+const screens = document.querySelectorAll('#lock, g[opacity="0"]');
+function syncScreens() {
+    for (const screen of screens) {
+        const visible = Number(screen.style.opacity || screen.getAttribute('opacity') || 1) > 0;
+        const display = visible ? '' : 'none';
+        if (screen.style.display !== display) screen.style.display = display;
+    }
+}
+
 let lastTick = -1;
 function publishProgress() {
+    syncScreens();
     drawPosition();
     const time = tl.time();
     const tick = Math.floor(time * 20);

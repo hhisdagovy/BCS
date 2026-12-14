@@ -69,20 +69,38 @@
     function anchor(el) {
         return el.previousElementSibling?.classList.contains('home-anchor') ? el.previousElementSibling : el;
     }
-    function positionPlane() {
+    // Fill the gaps between wheel ticks along the original curves. Keep native
+    // scrolling untouched and settle exactly at the last input within 65 ms.
+    let flightProgress = 0, goal = 0, finish = 0, previous = 0;
+    function positionPlane(now) {
         if (!canFly) return;
         if (!stacked.matches) {
             head.classList.remove('plane-landed');
             flight.hidden = true;
             source.style.visibility = '';
             delivered = atPhone = false;
+            flightProgress = goal = 0;
             return;
         }
         const mobile = compact.matches;
         const from = anchor(opening).getBoundingClientRect().top;
         const pin = mobile ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
         const to = anchor(section).getBoundingClientRect().top - pin;
-        const p = clamp(-from / Math.max(1, to - from));
+        const target = clamp(-from / Math.max(1, to - from));
+        if (now && target === 1 && atPhone && flightProgress === 1) return;
+        if (target !== goal) {
+            goal = target;
+            finish = (now || 0) + 65;
+        }
+        if (!now || mobile || now >= finish || Math.abs(target - flightProgress) > .35) {
+            flightProgress = target;
+        } else if (flightProgress !== target) {
+            const dt = Math.min(1000 / 60, now - previous);
+            flightProgress += (target - flightProgress) * dt / (finish - now + dt);
+            scheduleFlight();
+        }
+        previous = now || 0;
+        const p = flightProgress;
         const home = p <= .005;
         const landed = p >= .98;
         const rewind = home && delivered;
@@ -126,7 +144,7 @@
         const dock = Math.min(w - 16, title.right + 24);
         // Grow in open space and settle back to the badge size at the dock.
         let pose, scale = 1.55 + .35 * smooth((.98 - p) / .16);
-        flight.style.clipPath = '';
+        let clip = '';
         // Both return curves meet at the moving seam between sticky layers.
         const seamX = Math.max(24, start[0] * .52);
         const seamY = (to - from) * .45;
@@ -156,7 +174,7 @@
             const pastBadge = x < (title.left + title.right) / 2;
             const low = pastBadge ? right : title.right;
             const high = pastBadge ? title.left : w;
-            flight.style.clipPath = 'inset(0 ' + (w - high) + 'px 0 ' + low + 'px)';
+            clip = 'inset(0 ' + (w - high) + 'px 0 ' + low + 'px)';
         } else if (p > .55) {
             const t = (.79 - p) / .24;
             const localY = y - (to - (to - from) * .21);
@@ -175,21 +193,26 @@
         // the phone, including on narrow desktops with little space on the left.
         if (delivered && p <= .79) {
             const phoneTop = phone.top + (phone.height - 666 * unit) / 2;
-            flight.style.clipPath = 'polygon(0 0, 100% 0, 100% ' + phoneTop + 'px, ' +
+            clip = 'polygon(0 0, 100% 0, 100% ' + phoneTop + 'px, ' +
                 left + 'px ' + phoneTop + 'px, ' + left + 'px 100%, 0 100%)';
         }
+        flight.style.clipPath = clip;
         const [px, py, angle] = pose;
         plane.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) translate(-50%,-50%) rotate(' + angle + 'deg) scale(' + (scale * size / 18) + ')';
     }
     let pending = 0;
     function scheduleFlight() {
         if (pending) return;
-        pending = requestAnimationFrame(() => { pending = 0; positionPlane(); });
+        pending = requestAnimationFrame(now => { pending = 0; positionPlane(now); });
     }
     window.addEventListener('scroll', scheduleFlight, { passive: true });
-    window.addEventListener('resize', scheduleFlight);
-    stacked.addEventListener('change', () => { positionPlane(); sendVisibility(); });
-    if (canFly) new ResizeObserver(scheduleFlight).observe(opening);
+    const alignPlane = () => positionPlane();
+    window.addEventListener('resize', alignPlane);
+    stacked.addEventListener('change', () => { alignPlane(); sendVisibility(); });
+    if (canFly) {
+        const observer = new ResizeObserver(alignPlane);
+        for (const el of [opening, head, frame]) observer.observe(el);
+    }
     positionPlane();
 
     const heading = head.querySelector('.journey-heading');
@@ -278,7 +301,7 @@
         delete frame.dataset.storyReady;
         shell.setAttribute('aria-busy', 'true');
         frame.title = `BCS signal journey: ${story.label}`;
-        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261212-chain`;
+        frame.dataset.src = `assets/animations/signal-journey/${story.file}?v=20261213-motion`;
         frame.src = frame.dataset.src;
     }
     const shortLabels = {
@@ -355,6 +378,7 @@
         }
     });
     if ('IntersectionObserver' in window) {
+        // This is the only preload gate. Native lazy loading waits until mid-flight in WebKit.
         const approaching = new IntersectionObserver(entries => {
             if (entries.some(entry => entry.isIntersecting)) { load(); approaching.disconnect(); }
         }, { rootMargin: '350px 0px' });

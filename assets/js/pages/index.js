@@ -12,7 +12,11 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const openingActions = deck.querySelector('.opening-actions');
     function clipOpeningActions() {
         if (!openingActions) return;
-        const nav = compact.matches ? document.querySelector('.nav-premium') : null;
+        if (!compact.matches) {
+            openingActions.style.removeProperty('clip-path');
+            return;
+        }
+        const nav = document.querySelector('.nav-premium');
         const actions = openingActions.getBoundingClientRect();
         const overlap = nav ? Math.max(0, nav.getBoundingClientRect().bottom - actions.top) : 0;
         const clip = overlap ? `inset(${Math.min(actions.height, overlap)}px 0 0)` : '';
@@ -75,21 +79,22 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     // Count only the portion of the portrait still above the incoming footer.
     const garden = deck.querySelector('.founder-garden');
     const footer = deck.querySelector('.bcs-footer');
-    function updateGarden() {
+    function updateGarden(footerTop) {
         if (!garden || !footer) return;
         const card = garden.getBoundingClientRect();
-        const edge = Math.min(innerHeight, footer.getBoundingClientRect().top);
+        const edge = Math.min(innerHeight, footerTop ?? footer.getBoundingClientRect().top);
         const visible = Math.min(edge, card.bottom) - Math.max(0, card.top);
         garden.classList.toggle('open', visible > Math.min(card.height, innerHeight) * .38);
     }
 
     // Sticky elements still intersect the viewport underneath the next layer.
     function updateCoverage() {
-        updateGarden();
+        // Sample once before any coverage change starts or stops an animation.
+        const tops = layers.map(layer => layer.getBoundingClientRect().top);
+        updateGarden(tops.at(-1));
         for (const [index, layer] of layers.entries()) {
-            const next = layers[index + 1];
-            const covered = enabled.matches && !!next &&
-                next.getBoundingClientRect().top <= Math.max(0, layer.getBoundingClientRect().top);
+            const covered = enabled.matches && index + 1 < layers.length &&
+                tops[index + 1] <= Math.max(0, tops[index]) + .5;
             if (layer.hasAttribute('data-covered') === covered) continue;
             layer.toggleAttribute('data-covered', covered);
             layer.dispatchEvent(new Event('deckvisibility'));
@@ -143,7 +148,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         timer = setTimeout(settle, 145);
     }
     window.addEventListener('scroll', () => {
-        clipOpeningActions();
+        if (compact.matches) clipOpeningActions();
         if (!enabled.matches) return updateGarden();
         updateCoverage();
         if (start === null) start = last;
