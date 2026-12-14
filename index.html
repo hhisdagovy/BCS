@@ -1816,9 +1816,9 @@
                 inset: -1px 0 auto;
                 height: var(--lip-depth);
                 border-radius: inherit;
+                box-shadow: inset 0 2px 3px -2px #eef7ff8a;
                 background:
-                    linear-gradient(to bottom, #dbeaff36, #aec8e610 10%, #6886a50a 38%, #0d162142 63%,
-                        #05081084 78%, #050810df 91%, var(--darker-bg)),
+                    linear-gradient(#dbeaff36, #aec8e610 10%, #6886a50a 38%, transparent 75%),
                     radial-gradient(ellipse 17% 86% at 1% 0, #fff3d82a, transparent),
                     radial-gradient(ellipse 24% 82% at 93% 0, #ceecff28, transparent),
                     rgb(5 8 16 / var(--lip-cover, 0));
@@ -1840,16 +1840,15 @@
                 mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
                 mask-composite: exclude;
             }
+            /* Feather the lens, rim and WebKit chart together into the panel. */
             .deck-lip::after {
                 content: "";
                 position: absolute;
+                z-index: 1;
                 inset: 0;
                 border-radius: inherit;
-                background:
-                    radial-gradient(ellipse 18% 4% at 18% 82%, #fff5d82b, transparent),
-                    radial-gradient(ellipse 36% 11% at 25% 83%, #cddfff20, transparent),
-                    radial-gradient(ellipse 28% 7% at 83% 82%, #fff2d923, transparent);
-                box-shadow: inset 0 2px 3px -2px #eef7ff8a, inset 0 -6px 7px -6px var(--darker-bg);
+                background: linear-gradient(transparent 32%, #0508100d 42%, #05081030 52%,
+                    #05081080 65%, #050810cf 78%, #050810f5 89%, var(--darker-bg) 97%);
             }
             .home-deck.has-lens .deck-lip {
                 backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);

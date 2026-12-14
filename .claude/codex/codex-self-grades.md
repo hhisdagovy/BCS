@@ -3678,3 +3678,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, numbers-glass-over-engraving, client-service-need-first.
 - What I did: Compared 32px and 24px convex lips with v1. Verified the chart, crest, controls, reverse scroll, reduced motion and local Chrome frame timing.
 - What cost the points: The first mobile translation changed the controls measurement. Fixed it with a single measured offset. Physical iPhone parity remains unverified.
+
+### 2026-12-14 · Feather the lower glass edge
+- Task: Blend the refracted lip into the panel while keeping the leading edge.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, no-gold-outline-panel-borders.
+- What I did: Replaced the lower highlights with a single opacity ramp. Verified all five lips, reverse scrolling, reduced motion and the phone SVG fallback.
+- What cost the points: Tested a second mask first. A direct panel-color gradient does the job with fewer layers.
