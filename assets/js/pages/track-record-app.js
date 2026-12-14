@@ -470,7 +470,7 @@
             const cost = Number.isFinite(rep.deployed) ? rep.deployed : modelContractCost * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
-                + '<span class="tr-pr-sub">' + count + ' · $' + modelContractCost.toFixed(0) + ' each</span></td>';
+                + '<span class="tr-pr-sub">' + count + ' · $' + (modelContractCost / CONTRACT_MULTIPLIER).toFixed(2) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and

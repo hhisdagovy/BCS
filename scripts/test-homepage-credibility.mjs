@@ -46,6 +46,7 @@ for (const ticker of ['GOOGL','CRM','MSFT','TSM','AMD','SPCX']) {
 ok('track filter rebuilt from latest-50 rows', trackApp.includes('populateTickerFilter()') && trackApp.includes('_allRows.slice(0, PAGE_SIZE)'));
 ok('track cards show entry date and time', trackApp.includes('formatEntered(r.timestamp)') && trackApp.includes("timeZone: 'America/New_York'") && trackApp.includes("' ET'"));
 ok('track cards show closed date and time', trackApp.includes('formatEntered(closedAt, false)') && trackApp.includes('tr-closed-exact'));
+ok('per-contract cost shows premium, not dollars', trackApp.includes('(modelContractCost / CONTRACT_MULTIPLIER).toFixed(2)') && !trackApp.includes('modelContractCost.toFixed(0)'));
 ok('footer wordmark has clipping headroom', css.includes('/ 9.9)') && css.includes('min-width: 0;'));
 ok('due diligence hero muted text brightened', dd.includes('--dd-muted: rgba(255,255,255,0.72)') && dd.includes('--dd-soft: rgba(255,255,255,0.62)'));
 console.log(`\n${passed} passed, ${failed} failed`);
