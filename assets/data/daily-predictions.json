@@ -1,6 +1,8 @@
 {
   "date": "2026-12-14",
   "thesis": "The S&P 500 closes Monday green, but only just, with the Dow ahead of the Nasdaq as buyers wait for Oracle tonight.",
+  "thesis_grade": "Broken. The S&P 500 fell more than 1% instead of closing green.",
+  "thesis_verdict": "Broken",
   "predictions": [
     {
       "symbol": "SPY",
