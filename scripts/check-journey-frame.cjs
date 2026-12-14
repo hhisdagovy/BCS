@@ -49,7 +49,10 @@ module.exports = async function verify(page, frame, row, check, out, width) {
             tl.pause().seek(at, false);
             const node = document.getElementById(id);
             function shown(n) {
-                for (; n; n = n.parentElement) if (+getComputedStyle(n).opacity < .95) return false;
+                for (; n; n = n.parentElement) {
+                    const style = getComputedStyle(n);
+                    if (style.display === 'none' || +style.opacity < .95) return false;
+                }
                 return true;
             }
             const phone = document.querySelector('#device-front > rect[width="310"]').getBoundingClientRect();

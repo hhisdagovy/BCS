@@ -35,11 +35,13 @@ def compact_text(svg):
     styles = re.compile(r'font-size="([.0-9]+)" fill="(#[a-zA-Z0-9]+)" font-weight="(\d+)" text-anchor="(\w+)" >')
     rules = []
     for style, count in Counter(styles.findall(svg)).items():
-        if count < 3:
+        if count < 2:
             continue
         size, color, weight, anchor = style
         name = f't{len(rules)}'
         rules.append(f'.{name}{{font-size:{size}px;fill:{color};font-weight:{weight};text-anchor:{anchor}}}')
         svg = svg.replace(f'font-size="{size}" fill="{color}" font-weight="{weight}" text-anchor="{anchor}" >',
                           f'class="{name}">')
-    return '<style>' + ''.join(rules) + '</style>' + svg
+    # Start alignment is already the default in these standalone SVG screens.
+    svg = svg.replace(' text-anchor="start"', '')
+    return '<style>' + ''.join(rules).replace(';text-anchor:start', '') + '</style>' + svg

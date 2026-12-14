@@ -3650,3 +3650,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: verify-in-a-real-browser, one-scroll-story-one-progress-owner, inspect-data-before-querying.
 - What I did: Matched the live frontend to 39239d66. Timed the first scroll in native macOS WebKit, Chrome and Brave. Isolated late iframe startup, inactive SVG screens, covered sticky panels and floral motion. Verified wheel steps and plane updates independently. Used temporary controls only.
 - What cost the points: Safari WebDriver was disabled. A native Safari trace and matching wheel input in the affected browser profiles would resolve the remaining Chrome and Brave difference.
+
+### 2026-12-13 · Smooth Mac homepage motion
+- Task: Keep the design and every animation while smoothing Safari, Chrome and Brave.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: profile-first-flight-with-phone-ready, one-scroll-story-one-progress-owner, verify-in-a-real-browser.
+- What I did: Prepared the phone before flight, synchronized SVG screen display with replay opacity, interpolated wheel input, culled covered cards and batched etched lines. Verified the same SVG geometry, styles and data for six replays. All 3,276 journey checks passed. The installed browsers averaged 60 animation callbacks/s through each section on the final Mac runs. Safari's longest first-flight gap fell from 147 ms to 18 ms.
+- What cost the points: A 31 ms reverse-scroll interval remained in Safari. Earlier runs varied during other desktop activity. Add sustained physical trackpad traces and high-refresh hardware to the next motion pass.
