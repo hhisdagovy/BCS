@@ -51,7 +51,7 @@
             if (d < 30)    return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
-        function formatEntered(iso) {
+        function formatEntered(iso, withYear = true) {
             const date = new Date(iso);
             if (isNaN(date.getTime())) return null;
             const parts = new Intl.DateTimeFormat('en-US', {
@@ -62,7 +62,7 @@
             const day = Number(get('day'));
             const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th'
                 : day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th';
-            return 'Entered ' + get('month') + ' ' + day + suffix + ', ' + get('year')
+            return get('month') + ' ' + day + suffix + (withYear ? ', ' + get('year') : '')
                 + ' · ' + get('hour') + ':' + get('minute') + ' ' + get('dayPeriod') + ' ET';
         }
         function formatExpiration(expiration) {
@@ -301,7 +301,13 @@
                 const entry  = r.price != null ? Number(r.price) : null;
                 const exit   = chooseExit(r);
                 const dir    = (r.contract_type || 'Call').toLowerCase();
-                const closedRel = relTime(chooseClosedAt(r));
+                const closedAt = chooseClosedAt(r);
+                const closedExact = formatEntered(closedAt, false);
+                const closedRel = relTime(closedAt);
+                const closedCell = closedExact
+                    ? '<span class="tr-closed-exact">Closed ' + closedExact + '</span>'
+                        + '<span class="tr-pr-sub">' + closedRel + '</span>'
+                    : closedRel;
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
                     + tradeCell(r, dir, strike)
@@ -309,7 +315,7 @@
                     + projectedContractReturnCell(r, entry, exit)
                     + potentialReturnCell(r)
                     + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
-                    + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
+                    + '<td class="tr-closed-time" data-label="Closed">' + closedCell + '</td>'
                     + '</tr>';
             }).join('');
 
@@ -473,7 +479,8 @@
             const sub = [];
             if (strike && strike !== '—') sub.push(strike + ' strike');
             if (r.expiration) sub.push(formatExpiration(r.expiration));
-            const entered = formatEntered(r.timestamp);
+            const enteredAt = formatEntered(r.timestamp);
+            const entered = enteredAt ? 'Entered ' + enteredAt : null;
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
