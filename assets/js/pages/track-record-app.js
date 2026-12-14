@@ -51,6 +51,20 @@
             if (d < 30)    return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
+        function formatEntered(iso) {
+            const date = new Date(iso);
+            if (isNaN(date.getTime())) return null;
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+                hour: 'numeric', minute: '2-digit', hour12: true
+            }).formatToParts(date);
+            const get = type => parts.find(part => part.type === type)?.value;
+            const day = Number(get('day'));
+            const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th'
+                : day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th';
+            return 'Entered ' + get('month') + ' ' + day + suffix + ', ' + get('year')
+                + ' · ' + get('hour') + ':' + get('minute') + ' ' + get('dayPeriod') + ' ET';
+        }
         function formatExpiration(expiration) {
             const match = String(expiration || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
             return match ? match[2] + '/' + match[3] + '/' + match[1] : (expiration || '—');
@@ -459,12 +473,14 @@
             const sub = [];
             if (strike && strike !== '—') sub.push(strike + ' strike');
             if (r.expiration) sub.push(formatExpiration(r.expiration));
+            const entered = formatEntered(r.timestamp);
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
                 + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
                 + '</div>'
                 + (sub.length ? '<div class="tr-trade-sub">' + sub.join(' · ') + '</div>' : '')
+                + (entered ? '<div class="tr-trade-sub tr-entered">' + entered + '</div>' : '')
                 + '</td>';
         }
 
