@@ -1342,3 +1342,4 @@
 {"from":"deck-lip-refraction-test","to":"no-gold-outline-panel-borders","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}
 {"from":"journey-dock-shift-measurement","to":"deck-lip-refraction-test","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}
 {"from":"deck-lip-fade","to":"deck-lip-refraction-test","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}
+{"from":"deck-short-panel-backing","to":"deck-lip-refraction-test","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}

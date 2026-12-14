@@ -1869,8 +1869,11 @@
                 padding-top: 96px;
                 padding-bottom: 30px;
             }
-            /* Give the curved ends an opaque backing between short panels. */
-            .home-deck > .numbers-sim-band { box-shadow: 0 calc(var(--lip-depth) + 1px) 0 var(--darker-bg); }
+            /* Before a short panel pins, back the next lip with its surface
+               so it cannot sample the chart two layers below. Allow 1px for rounding. */
+            .home-deck > :is(.signal-journey, .numbers-sim-band) {
+                box-shadow: 0 calc(var(--lip-depth) + 1px) 0 var(--darker-bg);
+            }
             .home-deck .bcs-florals {
                 mask-image: linear-gradient(transparent calc(var(--lip-depth) + 12px), black 125px);
             }

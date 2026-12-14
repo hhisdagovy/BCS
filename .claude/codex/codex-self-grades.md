@@ -3685,3 +3685,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, no-gold-outline-panel-borders.
 - What I did: Replaced the lower highlights with a single opacity ramp. Verified all five lips, reverse scrolling, reduced motion and the phone SVG fallback.
 - What cost the points: Tested a second mask first. A direct panel-color gradient does the job with fewer layers.
+
+### 2026-12-14 · Isolate The Numbers lens
+- Task: Prevent opening milestones from appearing through The Numbers and land the PR at the owner's request.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
+- What I did: Reproduced at 820 and 960px. Extended the journey backing by the glass depth plus one pixel. Verified 33 fixed-position comparisons with and without milestones, then checked that the phone and chart still refract in their own transitions.
+- What cost the points: The initial comparison caught scroll settling. Hold a gesture during pixel comparisons and test settling separately.
