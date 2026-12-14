@@ -1554,3 +1554,16 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
 @media (prefers-reduced-motion: reduce) {
     .bcs-skeleton { animation: none; }
 }
+
+/* What founding members say. Hidden until the first real quote exists. */
+.bcs-reviews[hidden] { display: none; }
+.bcs-reviews-inner { max-width: 1080px; margin: 0 auto; padding: 4.5rem 2rem; }
+.bcs-reviews-eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 1.6rem; }
+.bcs-reviews-title { font-size: clamp(2.1rem, 4.6vw, 3.15rem); font-weight: 650; color: var(--light-text); line-height: 1.12; letter-spacing: -.03em; margin: 0 0 2.5rem; }
+.bcs-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; }
+.bcs-review-card { margin: 0; padding: 1.75rem; border: 1px solid rgba(255,255,255,.09); border-radius: 18px; background: rgba(17,21,33,.55); }
+.bcs-review-card blockquote { margin: 0 0 1.5rem; color: rgba(255,255,255,.88); font-size: 1.02rem; line-height: 1.65; }
+.bcs-review-card figcaption { display: flex; flex-direction: column; gap: .25rem; }
+.bcs-review-name { color: var(--secondary-gold); font-weight: 650; }
+.bcs-review-meta { color: rgba(255,255,255,.55); font-size: .85rem; }
+@media (max-width: 640px) { .bcs-reviews-inner { padding: 3.5rem 1.25rem; } }
