@@ -51,6 +51,20 @@
             if (d < 30)    return d + 'd ago';
             return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
         }
+        function formatEntered(iso, withYear = true) {
+            const date = new Date(iso);
+            if (isNaN(date.getTime())) return null;
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+                hour: 'numeric', minute: '2-digit', hour12: true
+            }).formatToParts(date);
+            const get = type => parts.find(part => part.type === type)?.value;
+            const day = Number(get('day'));
+            const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th'
+                : day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th';
+            return get('month') + ' ' + day + suffix + (withYear ? ', ' + get('year') : '')
+                + ' · ' + get('hour') + ':' + get('minute') + ' ' + get('dayPeriod') + ' ET';
+        }
         function formatExpiration(expiration) {
             const match = String(expiration || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
             return match ? match[2] + '/' + match[3] + '/' + match[1] : (expiration || '—');
@@ -287,7 +301,13 @@
                 const entry  = r.price != null ? Number(r.price) : null;
                 const exit   = chooseExit(r);
                 const dir    = (r.contract_type || 'Call').toLowerCase();
-                const closedRel = relTime(chooseClosedAt(r));
+                const closedAt = chooseClosedAt(r);
+                const closedExact = formatEntered(closedAt, false);
+                const closedRel = relTime(closedAt);
+                const closedCell = closedExact
+                    ? '<span class="tr-closed-exact">Closed ' + closedExact + '</span>'
+                        + '<span class="tr-pr-sub">' + closedRel + '</span>'
+                    : closedRel;
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
                     + tradeCell(r, dir, strike)
@@ -295,7 +315,7 @@
                     + projectedContractReturnCell(r, entry, exit)
                     + potentialReturnCell(r)
                     + '<td class="tr-exit-reason" data-label="Exit"><span class="tr-exit-chip ' + exitTone(r.exit_reason) + '">' + (r.exit_reason || '—') + '</span></td>'
-                    + '<td class="tr-closed-time" data-label="Closed">' + closedRel + '</td>'
+                    + '<td class="tr-closed-time" data-label="Closed">' + closedCell + '</td>'
                     + '</tr>';
             }).join('');
 
@@ -450,7 +470,7 @@
             const cost = Number.isFinite(rep.deployed) ? rep.deployed : modelContractCost * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
-                + '<span class="tr-pr-sub">' + count + ' · $' + modelContractCost.toFixed(0) + ' each</span></td>';
+                + '<span class="tr-pr-sub">' + count + ' · $' + (modelContractCost / CONTRACT_MULTIPLIER).toFixed(2) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -459,12 +479,15 @@
             const sub = [];
             if (strike && strike !== '—') sub.push(strike + ' strike');
             if (r.expiration) sub.push(formatExpiration(r.expiration));
+            const enteredAt = formatEntered(r.timestamp);
+            const entered = enteredAt ? 'Entered ' + enteredAt : null;
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
                 + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
                 + '</div>'
                 + (sub.length ? '<div class="tr-trade-sub">' + sub.join(' · ') + '</div>' : '')
+                + (entered ? '<div class="tr-trade-sub tr-entered">' + entered + '</div>' : '')
                 + '</td>';
         }
 

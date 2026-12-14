@@ -689,6 +689,7 @@
             margin-top: 0.25rem;
             font-variant-numeric: tabular-nums;
         }
+        .tr-entered { white-space: nowrap; }
         /* Underlying entry → exit context beneath projected contract return */
         .tr-pnl-sub {
             display: block;

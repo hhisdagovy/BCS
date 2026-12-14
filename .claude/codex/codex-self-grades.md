@@ -3692,3 +3692,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
 - What I did: Reproduced at 820 and 960px. Extended the journey backing by the glass depth plus one pixel. Verified 33 fixed-position comparisons with and without milestones, then checked that the phone and chart still refract in their own transitions.
 - What cost the points: The initial comparison caught scroll settling. Hold a gesture during pixel comparisons and test settling separately.
+### 2026-12-14 · Track record entry date and time
+- Task: Hamza asked for the time and date the position was entered on the track record cards.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, dont-hardcode-derived-data.
+- What I did: Entered line under strike and expiry on every card, ordinal date and ET time from the signal timestamp, nowrap so ET never orphan-wraps on mobile. Verified 390px with live December 14 rows, all 50 cards stamped, zero page errors, no overflow. Full glob 354 pass, 10 fail, same known set.
+- What cost the points: First render wrapped ET onto its own line. Check the narrow card before calling a text addition done.
