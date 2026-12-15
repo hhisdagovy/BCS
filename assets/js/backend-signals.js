@@ -2054,6 +2054,7 @@
             play_tp2:     row.play_tp2 != null ? row.play_tp2 : null,
             play_tp3:     row.play_tp3 != null ? row.play_tp3 : null,
             play_stop:    row.play_stop != null ? row.play_stop : null,
+            active_stop_price: row.active_stop_price != null ? row.active_stop_price : null,
             exit_reason:  row.exit_reason || null,
             exit_price:   row.exit_price  != null ? row.exit_price : null,
             closed_at:    row.closed_at   || null,
