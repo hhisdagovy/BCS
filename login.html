@@ -101,5 +101,9 @@
     <script src="assets/js/pages/login.js"></script>
 
     <script type="module" src="assets/js/pages/login-app.js"></script>
+<script>
+(function(){var q=new URLSearchParams(location.search);
+var next=q.get('next');if(next&&next.charAt(0)==='/'){try{sessionStorage.setItem('bcs-login-next',next);}catch(_){}}})();
+</script>
 </body>
 </html>

@@ -99,7 +99,10 @@ export function clearLegacyLoginFlags(opts) {
 /** Go to login and drop stale member-nav flags so chrome matches auth state. */
 export function redirectToLogin(loginPath) {
     clearLegacyLoginFlags({ all: true });
-    window.location.href = loginPath || 'login.html';
+    const target = loginPath || 'login.html';
+    const sep = target.indexOf('?') >= 0 ? '&' : '?';
+    const back = encodeURIComponent(window.location.pathname + window.location.hash);
+    window.location.href = target + sep + 'reason=session&next=' + back;
 }
 
 /**
