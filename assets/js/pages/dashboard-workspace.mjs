@@ -332,8 +332,8 @@ function filterAlerts(motion=false){
         const direction=String(row.direction||'').toUpperCase();
         const identity=make('span');identity.className='dd-alert-identity';
         const expShort=row.expiration?String(row.expiration).slice(5).replace('-','/'):null;
-        const titleEl=make('strong');
-        const dirEl=make('span',direction);dirEl.className=direction==='PUT'?'dd-alert-dir-put':'dd-alert-dir-call';
+        const titleEl=make('strong');titleEl.className='dd-alert-row-title';
+        const dirEl=make('span',direction);
         const strikeEl=make('span','$'+row.strike);strikeEl.className='dd-alert-detail-strike';
         titleEl.append(row.symbol+' · ',dirEl);
         if(row.strike>0)titleEl.append(' · ',strikeEl);
