@@ -324,7 +324,7 @@ function filterAlerts(motion=false){
     progress.textContent='';
     if(inspectedAlertKey!==null&&!rows.some(row=>row.key===inspectedAlertKey))exitAlert();
     $('dd-alert-count').textContent=rows.length+' recent alerts';
-    if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable.':'No recent alerts match.'));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
+    if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable. Check back in a few minutes.':noAlertsMessage()));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
     root.replaceChildren(...rows.map(row=>{
         const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';
@@ -665,4 +665,15 @@ if(widget&&tape){
     paintSession();setInterval(paintSession,60000);
     if(sectorCapture)renderSectors();
     renderBreadth();
+}
+
+function noAlertsMessage(){
+  const now=new Date();
+  const et=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit',hour12:false}).formatToParts(now);
+  const get=t=>et.find(x=>x.type===t)?.value;
+  const day=get('weekday'),mins=Number(get('hour'))*60+Number(get('minute'));
+  if(day==='Sat'||day==='Sun')return 'Market is closed for the weekend. New signals start Monday at 9:30 AM ET.';
+  if(mins<570)return 'Market opens at 9:30 AM ET. Signals appear here as setups trigger.';
+  if(mins>=960)return 'Market is closed for today. New signals start tomorrow at 9:30 AM ET.';
+  return 'No signals yet today. Setups are being watched and alerts appear here as they trigger.';
 }
