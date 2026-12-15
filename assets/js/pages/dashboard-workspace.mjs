@@ -379,8 +379,7 @@ function filterAlerts(motion=false){
         const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
         summary.append(tickerLogo(row.symbol),identity,badge,arrow);
         const detail=make('div');detail.className='dd-alert-detail';
-        const contract=[row.strike>0?'$'+row.strike+' strike':null,row.expiration?'exp '+new Date(row.expiration+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):null].filter(Boolean).join(' · ');
-        const descriptor=[row.label,row.name,contract].filter(Boolean).join(' · ');
+        const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
         if(descriptor)detail.append(make('p',descriptor));
         const execution=make('div');execution.className='dd-alert-detail-facts';
         const fact=(label,value)=>{
@@ -402,8 +401,11 @@ function filterAlerts(motion=false){
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
         detail.append(link);
         item.append(summary);
-        summary.addEventListener('click',()=>inspectAlert(row.key,title,detail));
-        if(inspectedAlertKey===row.key)paintAlertDetail(title,detail);
+        const expDate=row.expiration?new Date(row.expiration+'T12:00:00'):null;
+        const expText=expDate?expDate.toLocaleDateString('en-US',{month:'short'})+' '+expDate.getDate()+(['th','st','nd','rd'][(expDate.getDate()%100>10&&expDate.getDate()%100<14)?0:Math.min(expDate.getDate()%10,4)]||'th')+' '+expDate.getFullYear():null;
+        const detailTitle=[row.symbol,direction||null,row.strike>0?'$'+row.strike+' STRIKE':null,expText?'EXP: '+expText.toUpperCase():null].filter(Boolean).join(' · ');
+        summary.addEventListener('click',()=>inspectAlert(row.key,detailTitle,detail));
+        if(inspectedAlertKey===row.key)paintAlertDetail(detailTitle,detail);
         return item;
     }));
     if(alertPnlRefresh.length){
