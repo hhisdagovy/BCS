@@ -337,7 +337,7 @@ function filterAlerts(motion=false){
         const strikeEl=make('span','$'+row.strike);strikeEl.className='dd-alert-detail-strike';
         titleEl.append(row.symbol+' · ',dirEl);
         if(row.strike>0)titleEl.append(' · ',strikeEl);
-        if(expShort)titleEl.append(' · EXP: '+expShort);
+        if(expShort)titleEl.append(' · '+expShort);
         identity.append(titleEl);
         if(row.label)identity.append(make('span',row.label));
         const targets=make('div');targets.className='dd-alert-targets';
