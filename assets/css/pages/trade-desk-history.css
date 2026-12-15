@@ -2001,7 +2001,7 @@ table.hist-table tbody tr.hist-expansion-row > td {
 }
 
 }
-.jn-ledger .desk-nav .tab-bar { grid-template-columns:repeat(var(--desk-tabs,7),minmax(0,1fr)); width:min(575px,100%); margin-inline:auto; }
+.jn-ledger .desk-nav .tab-bar { grid-template-columns:repeat(var(--desk-tabs,7),minmax(0,1fr)); width:min(640px,100%); margin-inline:auto; }
 @media(min-width:761px){.jn-ledger .jn-masthead{display:grid;grid-template-columns:1fr auto 1fr;}.jn-ledger .jn-masthead h1{grid-column:2;text-align:center;}.jn-ledger .jn-masthead .jn-add-btn{grid-column:3;grid-row:1;justify-self:end;}.jn-ledger .jn-masthead #desk-log-trade{margin-right:96px;}}
 .jn-ledger .desk-nav .tab-bar::after { width:calc(100% / var(--desk-tabs,7)); }
 .jn-ledger[data-desk-view=history] .desk-journal-stats { display:none; }

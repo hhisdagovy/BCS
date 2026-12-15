@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=20261215-masthead-actions">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=20261215-tab-order">
 </head>
 <body class="jn-ledger">
     <div id="desk-auth-shell"><span class="bcs-load-status" role="status">Checking membership…</span></div>
@@ -55,10 +55,10 @@
         <div class="tab-bar-row desk-nav">
             <div class="tab-bar" role="group" aria-label="Trade Desk views">
                 <button class="tab-btn active" data-journal-tab="overview" aria-controls="tab-overview" aria-pressed="true" onclick="switchTab('overview', this)">Overview</button>
-                <button type="button" class="tab-btn" data-journal-tab="activity" aria-controls="tab-activity" aria-pressed="false" onclick="switchTab('activity',this)">Activity</button>
-                <button type="button" class="tab-btn" data-journal-tab="sectors" aria-controls="tab-sectors" aria-pressed="false" onclick="switchTab('sectors',this)">Sectors</button>
-                <button type="button" class="tab-btn" data-journal-tab="history" aria-controls="tab-history" aria-pressed="false" onclick="switchTab('history',this)">History</button>
                 <button class="tab-btn" data-journal-tab="trades" aria-controls="tab-trades" aria-pressed="false" onclick="switchTab('trades', this)">Trades</button>
+                <button type="button" class="tab-btn" data-journal-tab="history" aria-controls="tab-history" aria-pressed="false" onclick="switchTab('history',this)">History</button>
+                <button type="button" class="tab-btn" data-journal-tab="sectors" aria-controls="tab-sectors" aria-pressed="false" onclick="switchTab('sectors',this)">Sectors</button>
+                <button type="button" class="tab-btn" data-journal-tab="activity" aria-controls="tab-activity" aria-pressed="false" onclick="switchTab('activity',this)">Unusual Activity</button>
                 <button type="button" class="tab-btn" data-journal-tab="connections" aria-controls="tab-connections" aria-pressed="false" aria-label="Connections" onclick="switchTab('connections', this)"><span class="desk-connections-wide">Connections</span><span class="desk-connections-narrow" aria-hidden="true">Connect</span></button>
             </div>
         </div>
