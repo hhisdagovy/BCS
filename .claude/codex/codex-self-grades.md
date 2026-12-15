@@ -3712,3 +3712,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first.
 - What I did: Eleven jobs became two, changes plus one test job with 27 steps. Every old check kept its path condition as a step condition. Playwright installs once for both E2E suites. Track-record filter also gained public-replay and the simulator premium test.
 - What cost the points: Wall clock gets longer because checks run in sequence. Billed minutes drop. That is the trade Hamza approved.
+
+### 2026-12-15 · Signal detail stop loss
+- Task: Hamza screenshot of the AMD Put detail. Targets showed, stop loss did not.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, live stop display only.
+- What I did: Compact alert row carries stop, live trailing while open, planned otherwise, closed rows never show live. Detail grid goes four across with Stop loss in red. Heading reads Targets and stop loss.
+- What cost the points: Preview dashboard auth state differs from his phone, so his phone stays the verdict.
