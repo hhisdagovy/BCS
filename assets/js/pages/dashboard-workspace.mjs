@@ -252,10 +252,18 @@ function changeAlertPane(open,focus,{instant=false}={}){
 function paintAlertDetail(title,detail){
     const titleEl=$('dd-alert-detail-title');
     const expAt=title.indexOf(' · EXP:');
+    const head=expAt>0?title.slice(0,expAt):title;
+    const strikeAt=head.indexOf(' · $');
+    const parts=[];
+    if(strikeAt>0){
+        const strike=make('span',head.slice(strikeAt+3));strike.className='dd-alert-detail-strike';
+        parts.push(head.slice(0,strikeAt+3),strike);
+    }else parts.push(head);
     if(expAt>0){
         const exp=make('span',title.slice(expAt+3));exp.className='dd-alert-detail-exp';
-        titleEl.replaceChildren(title.slice(0,expAt),exp);
-    }else titleEl.textContent=title;
+        parts.push(exp);
+    }
+    titleEl.replaceChildren(...parts);
     alertDetailBody.replaceChildren(detail);
 }
 function inspectAlert(key,title,detail){
