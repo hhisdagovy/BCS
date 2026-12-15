@@ -104,6 +104,13 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                 return null;
             }
 
+            try {
+                const next = sessionStorage.getItem('bcs-login-next');
+                if (next && next.charAt(0) === '/') {
+                    sessionStorage.removeItem('bcs-login-next');
+                    return next;
+                }
+            } catch (_e) {}
             return 'dashboard.html';
         }
 
@@ -112,6 +119,8 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                 const reason = new URLSearchParams(window.location.search).get('reason') || '';
                 if (reason === INACTIVE_ACCOUNT_REASON) {
                     showError('This account is inactive. Contact support@bcs.ad if you need help.');
+                } else if (reason === 'session') {
+                    showError('Your session ended. Sign in again and you will go right back to where you were.');
                 }
             } catch (_e) {
                 // Ignore malformed query strings.
