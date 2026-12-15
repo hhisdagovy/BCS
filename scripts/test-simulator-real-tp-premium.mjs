@@ -1,5 +1,6 @@
 // Simulator real TP premium guard: recorded premium first, BS before that.
-import { hypotheticalBsReturn, normalizeSignals, realPremiumReturn } from '../assets/js/bcs-replay.mjs';
+import { hypotheticalBsReturn, normalizeSignals, realPremiumReturn, filterUsableModeledTrades } from '../assets/js/bcs-replay.mjs';
+import { resolvedSignals, publicTrades, replayPortfolio } from '../assets/js/public-replay.mjs';
 let passed = 0, failed = 0;
 const ok = (label, cond) => { if (cond) passed++; else { failed++; console.log('  FAIL ' + label); } };
 
@@ -29,5 +30,16 @@ const oldTrade = { ...realTrade, entry_at: '2026-11-01T15:20:30Z' };
 ok('pre Nov 30 entry never counts as real', realPremiumReturn(oldTrade, 9.5, 'midpoint') === null);
 const oldTp1 = hypotheticalBsReturn(oldTrade, 'TP3', { exitMode: 'tp1' });
 ok('pre Nov 30 trade still prices through BS path', oldTp1 == null || Math.abs(oldTp1 - (9.5 - 8.475) / 8.475) > 1e-9);
+// Homepage simulator and Track Record consume the same ledger through the
+// same replay. Same account, same mode, same numbers, every mode.
+const ledger = [realRow, { ...realRow, stock: 'AAPL', timestamp: '2026-06-12T14:05:14Z', closed_at: '2026-06-12T14:55:17Z', expiration: '2026-06-18', entry_premium_real: null, entry_premium_source: null, entry_premium_origin: null, tp1_premium_source: 'bs_model', exit_premium_source: 'bs_model' }];
+const homeTrades = filterUsableModeledTrades(normalizeSignals(resolvedSignals(ledger)));
+const trackTrades = filterUsableModeledTrades(publicTrades(ledger));
+for (const mode of ['actual', 'tp1', 'tp2', 'scaled']) {
+  const home = replayPortfolio(homeTrades, 10000, mode).summary;
+  const track = replayPortfolio(trackTrades, 10000, mode).summary;
+  ok('simulator and track record match in ' + mode + ' mode',
+    home.endingEquity === track.endingEquity && home.accepted === track.accepted);
+}
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
