@@ -3705,3 +3705,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, modeled-disclaimer-outside-the-skin, performance-numbers-must-be-fenced.
 - What I did: Premium source columns selected in the shared ledger fetch, normalized with provenance, real-leg guard matching the P&L definition (entry at or after Nov 30, 2026 11:05 AM ET, midpoint or lastPrice, live-quote origin). Modeled legs never count as real. Methodology copy states the rule with no vendor names. Verified exact TP1, TP2, and scaled returns on the December 14 MSFT trade and BS fallback on a pre-Nov 30 trade. Full glob 355 pass, 10 fail, same known set.
 - What cost the points: Two older tests treated any exit_premium as recorded. Fixtures now carry real provenance. A premium without provenance is not proof.
+
+### 2026-12-14 · Trim Test workflow jobs
+- Task: Consolidate the Test workflow so Actions minutes stop rounding up eleven small jobs per push. No coverage dropped.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first.
+- What I did: Eleven jobs became two, changes plus one test job with 27 steps. Every old check kept its path condition as a step condition. Playwright installs once for both E2E suites. Track-record filter also gained public-replay and the simulator premium test.
+- What cost the points: Wall clock gets longer because checks run in sequence. Billed minutes drop. That is the trade Hamza approved.
