@@ -292,7 +292,8 @@ export function contractReturnFromTrade(trade) {
      fall through to the existing BS logic unchanged. */
   const entryPremium = Number(trade.premium);
   const exitPremium = trade.exit_premium != null ? Number(trade.exit_premium) : null;
-  if (entryPremium > 0 && exitPremium != null && exitPremium > 0) {
+  const realExitReturn = realPremiumReturn(trade, exitPremium, trade.exit_premium_source);
+  if (realExitReturn != null) {
     return {
       ok: true,
       flag: 'actual-premiums',
@@ -304,7 +305,7 @@ export function contractReturnFromTrade(trade) {
       exitPremium: exitPremium,
       exitBasis: exitPremium,
       exitBasisSource: 'recorded-exit-premium',
-      contractReturn: (exitPremium - entryPremium) / entryPremium,
+      contractReturn: realExitReturn,
       underlyingReturn: null,
       tEntry: null,
       tExit: null,
@@ -395,6 +396,24 @@ export function aggregateModeledContractEdge(trades) {
   };
 }
 
+/* Real recorded premium legs. Same definition as the P&L path: entry at or
+   after Nov 30, 2026 11:05 AM ET, real entry premium from a live quote
+   midpoint or last price, and the leg premium recorded the same way.
+   Modeled legs (bs_model) never count as real. */
+const REAL_PREMIUM_START = Date.parse('2026-11-30T16:05:00Z');
+const REAL_PREMIUM_SOURCES = new Set(['midpoint', 'lastPrice']);
+const REAL_PREMIUM_ORIGINS = new Set(['moomoo_live', 'moomoo_store']);
+export function realPremiumReturn(trade, legPremium, legSource) {
+  const entry = Number(trade?.entry_premium_real);
+  const leg = Number(legPremium);
+  if (!(entry > 0) || !(leg > 0)) return null;
+  if (toEpoch(trade.entry_at) < REAL_PREMIUM_START) return null;
+  if (!REAL_PREMIUM_SOURCES.has(trade.entry_premium_source)) return null;
+  if (!REAL_PREMIUM_ORIGINS.has(trade.entry_premium_origin)) return null;
+  if (!REAL_PREMIUM_SOURCES.has(legSource)) return null;
+  return (leg - entry) / entry;
+}
+
 /**
  * BS return for hypothetical exit modes (tp1 / tp2 / scaled). Losers reprice at
  * the actual exit. Winners reprice at the target underlying + timestamp for
@@ -405,10 +424,14 @@ export function hypotheticalBsReturn(trade, bucket, assumptions) {
   if (!mode || mode === 'actual') return null;
 
   const level = reachedLevel(trade, bucket);
-  const actual = () => repriceAt(trade, trade.exit_price, trade.closed_at);
-  const atTp1 = () => repriceAt(trade, trade.tp1_price, trade.tp1_at);
-  const atTp2 = () => repriceAt(trade, trade.tp2_price, trade.tp2_at);
-  const atFinal = () => repriceAt(trade, trade.exit_price, trade.closed_at);
+  const actual = () => realPremiumReturn(trade, trade.exit_premium, trade.exit_premium_source)
+    ?? repriceAt(trade, trade.exit_price, trade.closed_at);
+  const atTp1 = () => realPremiumReturn(trade, trade.tp1_premium, trade.tp1_premium_source)
+    ?? repriceAt(trade, trade.tp1_price, trade.tp1_at);
+  const atTp2 = () => realPremiumReturn(trade, trade.tp2_premium, trade.tp2_premium_source)
+    ?? repriceAt(trade, trade.tp2_price, trade.tp2_at);
+  const atFinal = () => realPremiumReturn(trade, trade.tp3_premium, trade.tp3_premium_source)
+    ?? actual();
 
   if (level === 0) return actual();
 
@@ -592,6 +615,13 @@ export function normalizeSignals(rows) {
       tp2_premium: r.tp2_premium != null ? Number(r.tp2_premium) : null,
       tp3_premium: r.tp3_premium != null ? Number(r.tp3_premium) : null,
       exit_premium: r.exit_premium != null ? Number(r.exit_premium) : null,
+      entry_premium_real: r.entry_premium_real != null ? Number(r.entry_premium_real) : null,
+      entry_premium_source: r.entry_premium_source || null,
+      entry_premium_origin: r.entry_premium_origin || null,
+      tp1_premium_source: r.tp1_premium_source || null,
+      tp2_premium_source: r.tp2_premium_source || null,
+      tp3_premium_source: r.tp3_premium_source || null,
+      exit_premium_source: r.exit_premium_source || null,
     });
   }
   return trades;

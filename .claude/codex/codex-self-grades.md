@@ -3698,3 +3698,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, dont-hardcode-derived-data.
 - What I did: Entered line under strike and expiry on every card, ordinal date and ET time from the signal timestamp, nowrap so ET never orphan-wraps on mobile. Verified 390px with live December 14 rows, all 50 cards stamped, zero page errors, no overflow. Full glob 354 pass, 10 fail, same known set.
 - What cost the points: First render wrapped ET onto its own line. Check the narrow card before calling a text addition done.
+
+### 2026-12-14 · Simulator real TP premiums
+- Task: Homepage Risk Simulator uses the real recorded TP1 premium where it exists, Black-Scholes only for the days without one. Same rule for TP2, TP3, scaled, and actual exit legs.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, modeled-disclaimer-outside-the-skin, performance-numbers-must-be-fenced.
+- What I did: Premium source columns selected in the shared ledger fetch, normalized with provenance, real-leg guard matching the P&L definition (entry at or after Nov 30, 2026 11:05 AM ET, midpoint or lastPrice, live-quote origin). Modeled legs never count as real. Methodology copy states the rule with no vendor names. Verified exact TP1, TP2, and scaled returns on the December 14 MSFT trade and BS fallback on a pre-Nov 30 trade. Full glob 355 pass, 10 fail, same known set.
+- What cost the points: Two older tests treated any exit_premium as recorded. Fixtures now carry real provenance. A premium without provenance is not proof.

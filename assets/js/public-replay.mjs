@@ -5,7 +5,9 @@ const columns = [
     'id', 'stock', 'contract_type', 'signal_title', 'status', 'strike', 'expiration',
     'premium', 'price', 'vwap', 'tp1_price', 'tp2_price', 'tp1_at', 'tp2_at',
     'exit_price', 'exit_reason', 'closed_at', 'timestamp',
-    'tp1_premium', 'tp2_premium', 'tp3_premium', 'exit_premium'
+    'tp1_premium', 'tp2_premium', 'tp3_premium', 'exit_premium',
+    'entry_premium_real', 'entry_premium_source', 'entry_premium_origin',
+    'tp1_premium_source', 'tp2_premium_source', 'tp3_premium_source', 'exit_premium_source'
 ].join(',');
 
 export async function loadClosedSignals(sb) {

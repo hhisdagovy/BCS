@@ -105,7 +105,7 @@ function fakeClient(rows, count = rows.length) {
   };
 }
 const full = [
-  { ...rawRows[0], id: 1, exit_premium: 2 },
+  { ...rawRows[0], id: 1, exit_premium: 2, timestamp: '2026-12-12 14:05:14+00', closed_at: '2026-12-12 14:55:17+00', expiration: '2026-12-18', entry_premium_real: 4, entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live', exit_premium_source: 'midpoint' },
   { ...rawRows[0], id: 2, stock: 'META', exit_reason: ' ' },
   { ...rawRows[0], id: 3, stock: 'TSLA', premium: null },
 ];
@@ -120,8 +120,8 @@ assert.equal(replayPortfolio(selected, 10000).summary.endingEquity, 9600);
 assert.equal(replayPortfolio(selected, 1).summary.accepted, 0);
 assert.equal(replayPortfolio([], 1000).summary.endingEquity, 1000);
 assert.equal(formatReplayGain(-13.5), '−$13');
-const older = { ...selected[0], entry_at: '2026-06-05T14:55:17Z', closed_at: '2026-06-05T15:00:00Z' };
-const before = { ...older, entry_at: '2026-06-05T14:55:16Z' };
+const older = { ...selected[0], entry_at: '2026-12-05T14:55:17Z', closed_at: '2026-12-05T15:00:00Z' };
+const before = { ...older, entry_at: '2026-12-05T14:55:16Z' };
 assert.deepEqual(replayWindow([before, older, ...selected], 'SPY', '1W'), [older, ...selected]);
 assert.deepEqual(replayWindow(selected, 'META', 'ALL'), []);
 ok('premium precedence, complete pagination, window boundary and loss rounding', true);

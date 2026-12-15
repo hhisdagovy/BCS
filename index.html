@@ -2307,7 +2307,7 @@
             <p id="simExplain">
                 <strong>Modeled replay, not a real account.</strong>
                 Each accepted signal risks up to 10% of modeled equity, subject to 50% total and 40% directional exposure caps.
-                Total return compares modeled ending equity with the starting balance.
+                Target exits use the recorded premium where one exists and a modeled contract price before that. Total return compares modeled ending equity with the starting balance.
                 Max drawdown is the largest peak-to-trough fall in modeled equity.
             </p>
             <p>Modeled outcome from a historical replay of priceable resolved signals at balanced risk. Rows the contract model cannot price are excluded. The exit models (actual, TP1, TP2, scaled) are hypothetical illustrations applied to recorded signal outcomes. They are not a real account, not a measured fill, and not a guarantee of future performance. Past performance is not indicative of future results. <a href="disclaimer">Risk Disclaimer</a>.</p>
@@ -2330,7 +2330,7 @@
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261213-curve5"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261214-real-tp"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
