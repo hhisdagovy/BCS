@@ -77,7 +77,7 @@ test('expanded detail spans every archive column', () => {
     assert.ok(html.includes('>Action</th>'), 'table has an Action column');
     const historyTable = html.match(/<table class="hist-table"[\s\S]*?<\/thead>/)?.[0] || '';
     const thCount = (historyTable.match(/<th[\s>]/g) || []).length;
-    assert.equal(thCount, 10, 'archive includes entry and exit premium');
+    assert.equal(thCount, 11, 'archive includes entry and exit premium');
     assert.ok(appJs.includes('expCell.colSpan = ' + thCount + ';'), 'expansion spans the whole archive');
 });
 
@@ -140,8 +140,8 @@ test('history table has a Trend column and the Action header sits above the acti
         'Action header is right-aligned, above the right-aligned buttons');
     const skeletonRows = [...html.matchAll(/<tr class="hist-skeleton-row"[^>]*>([\s\S]*?)<\/tr>/g)];
     assert.ok(skeletonRows.length > 0, 'loading table has a static skeleton');
-    for (const row of skeletonRows) assert.equal((row[1].match(/<td[\s>]/g) || []).length, 10);
-    assert.ok(appJs.includes('colspan="10"'), 'empty state spans all ten columns');
+    for (const row of skeletonRows) assert.equal((row[1].match(/<td[\s>]/g) || []).length, 11);
+    assert.ok(appJs.includes('colspan="11"'), 'empty state spans all eleven columns');
     // Each row carries a trend cell with the data the sparkline needs.
     assert.ok(appJs.includes('hist-trend-cell'), 'rows render a trend cell');
     assert.ok(appJs.includes('data-entry-date'), 'trend cell carries the entry date');

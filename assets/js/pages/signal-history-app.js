@@ -1267,7 +1267,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 expRow.className = 'hist-expansion-row';
                 expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
-                expCell.colSpan = 10;
+                expCell.colSpan = 11;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true, demoMode: _demoMode })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';
