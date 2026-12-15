@@ -331,7 +331,8 @@ function filterAlerts(motion=false){
         summary.setAttribute('aria-controls','dd-alert-inspector');
         const direction=String(row.direction||'').toUpperCase();
         const identity=make('span');identity.className='dd-alert-identity';
-        const title=row.symbol+(direction==='CALL'?' · Call':direction==='PUT'?' · Put':'');
+        const expShort=row.expiration?String(row.expiration).slice(5).replace('-','/'):null;
+        const title=[row.symbol,direction||null,row.strike>0?'$'+row.strike+' STRIKE':null,expShort?'EXP: '+expShort:null].filter(Boolean).join(' · ');
         identity.append(make('strong',title));
         if(row.label)identity.append(make('span',row.label));
         const targets=make('div');targets.className='dd-alert-targets';
