@@ -250,7 +250,20 @@ function changeAlertPane(open,focus,{instant=false}={}){
     alertTrack.addEventListener('transitionend',onEnd);
 }
 function paintAlertDetail(title,detail){
-    $('dd-alert-detail-title').textContent=title;
+    const titleEl=$('dd-alert-detail-title');
+    const expAt=title.indexOf(' · EXP:');
+    const head=expAt>0?title.slice(0,expAt):title;
+    const strikeAt=head.indexOf(' · $');
+    const parts=[];
+    if(strikeAt>0){
+        const strike=make('span',head.slice(strikeAt+3));strike.className='dd-alert-detail-strike';
+        parts.push(head.slice(0,strikeAt+3),strike);
+    }else parts.push(head);
+    if(expAt>0){
+        const exp=make('span',title.slice(expAt+3));exp.className='dd-alert-detail-exp';
+        parts.push(exp);
+    }
+    titleEl.replaceChildren(...parts);
     alertDetailBody.replaceChildren(detail);
 }
 function inspectAlert(key,title,detail){
@@ -322,9 +335,13 @@ function filterAlerts(motion=false){
         identity.append(make('strong',title));
         if(row.label)identity.append(make('span',row.label));
         const targets=make('div');targets.className='dd-alert-targets';
+        const stop=make('span');stop.className='dd-alert-target dd-alert-stop';
+        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)));
+        if(row.stop?.live)stop.title='Live trailing stop';
+        targets.append(stop);
         row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
-            const target=make('span');target.className='dd-alert-target';
+            const target=make('span');target.className='dd-alert-target dd-alert-tp'+(i+1);
             target.dataset.hit=String(hit);
             target.append(make('span',label),make('b',(level==null?'—':currency.format(level))+(hit?' ✓':'')));
             if(hit)target.title=label+' reached';
@@ -387,8 +404,8 @@ function filterAlerts(motion=false){
             fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
         detail.append(execution);
         const plans=make('section');plans.className='dd-alert-detail-targets';
-        plans.append(make('h4','Take-profit targets'),
-            row.levels.some(({level,hit})=>level!=null||hit)?targets:make('p','Not recorded'));
+        plans.append(make('h4','Stop loss and targets'),
+            (row.levels.some(({level,hit})=>level!=null||hit)||row.stop?.level!=null)?targets:make('p','Not recorded'));
         detail.append(plans);
         if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';
@@ -397,8 +414,11 @@ function filterAlerts(motion=false){
         }else link.href='/trade-desk.html?'+new URLSearchParams({historyTicker:row.symbol})+'#history';
         detail.append(link);
         item.append(summary);
-        summary.addEventListener('click',()=>inspectAlert(row.key,title,detail));
-        if(inspectedAlertKey===row.key)paintAlertDetail(title,detail);
+        const expDate=row.expiration?new Date(row.expiration+'T12:00:00'):null;
+        const expText=expDate?expDate.toLocaleDateString('en-US',{month:'short'})+' '+expDate.getDate()+(['th','st','nd','rd'][(expDate.getDate()%100>10&&expDate.getDate()%100<14)?0:Math.min(expDate.getDate()%10,4)]||'th')+' '+expDate.getFullYear():null;
+        const detailTitle=[row.symbol,direction||null,row.strike>0?'$'+row.strike+' STRIKE':null,expText?'EXP: '+expText.toUpperCase():null].filter(Boolean).join(' · ');
+        summary.addEventListener('click',()=>inspectAlert(row.key,detailTitle,detail));
+        if(inspectedAlertKey===row.key)paintAlertDetail(detailTitle,detail);
         return item;
     }));
     if(alertPnlRefresh.length){

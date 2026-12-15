@@ -1347,3 +1347,4 @@
 {"from":"sg-real-premium-first-simulator-20261214","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
 {"from":"sg-real-premium-first-simulator-20261214","to":"performance-numbers-must-be-fenced","rel":"complements"}
 {"from":"sg-one-job-many-steps-ci-20261214","to":"client-service-need-first","rel":"complements"}
+{"from":"sg-detail-shows-stop-loss-20261215","to":"sg-live-stop-display-only-20261209","rel":"complements"}

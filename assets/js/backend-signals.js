@@ -1813,6 +1813,8 @@
             key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
             symbol: stockUpper(s.stock),
             direction: s.contract?.type,
+            strike: finiteAlertNumber(s.contract?.strike),
+            expiration: s.contract?.expiration || null,
             name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
             entryAt: compactEntryDate(s)?.toISOString(),
             exitAt: closed ? parseSignalDate(s.closed_at || s.closedAt)?.toISOString() : null,
@@ -1824,6 +1826,14 @@
                 const level = finiteAlertNumber(value);
                 return {level:level > 0 ? level : null,hit:!!flags?.['tp'+(i+1)+'Done']};
             }),
+            // Stop loss: the live trailing stop while open, planned stop
+            // otherwise. Display only, never recomputed here.
+            stop: (() => {
+                const live = closed ? null : finiteAlertNumber(s.active_stop_price);
+                const planned = finiteAlertNumber(s.play_stop);
+                const level = live > 0 ? live : planned;
+                return {level: level > 0 ? level : null, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
+            })(),
             pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
             readOpenPnl: !closed && entryPremium > 0 ? () => readCompactOpenPnl(s, entryPremium) : null
         };
@@ -2044,6 +2054,7 @@
             play_tp2:     row.play_tp2 != null ? row.play_tp2 : null,
             play_tp3:     row.play_tp3 != null ? row.play_tp3 : null,
             play_stop:    row.play_stop != null ? row.play_stop : null,
+            active_stop_price: row.active_stop_price != null ? row.active_stop_price : null,
             exit_reason:  row.exit_reason || null,
             exit_price:   row.exit_price  != null ? row.exit_price : null,
             closed_at:    row.closed_at   || null,
