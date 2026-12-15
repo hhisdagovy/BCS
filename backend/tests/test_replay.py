@@ -1,6 +1,10 @@
 # harness-visible:2026-09-30T00:00:00Z
 """Tests for the trade replay intraday bars route (/api/replay/bars)."""
 import json
+from datetime import date, timedelta
+
+RECENT = (date.today() - timedelta(days=7)).isoformat()
+RECENT_NEXT = (date.today() - timedelta(days=6)).isoformat()
 
 
 def test_replay_bars_rejects_bad_symbol(client):
@@ -30,7 +34,7 @@ def test_replay_bars_serves_cached_day(client, tmp_path, monkeypatch):
     monkeypatch.setattr(replay_module, "CACHE_DIR", str(tmp_path))
     payload = {
         "symbol": "TSLA",
-        "date": "2026-09-28",
+        "date": RECENT,
         "source": "yahoo-1m",
         "bars": [
             [1759090200000, 440.10, 440.50, 439.80, 440.20, 1000],
@@ -39,13 +43,13 @@ def test_replay_bars_serves_cached_day(client, tmp_path, monkeypatch):
         "fetched_at": 1759090200,
         "cached": False,
     }
-    (tmp_path / "TSLA_2026-09-28.json").write_text(json.dumps(payload))
+    (tmp_path / f"TSLA_{RECENT}.json").write_text(json.dumps(payload))
 
-    res = client.get("/api/replay/bars?symbol=tsla&date=2026-09-28")
+    res = client.get(f"/api/replay/bars?symbol=tsla&date={RECENT}")
     assert res.status_code == 200
     body = res.get_json()
     assert body["symbol"] == "TSLA"
-    assert body["date"] == "2026-09-28"
+    assert body["date"] == RECENT
     assert body["cached"] is True
     assert len(body["bars"]) == 2
     assert body["bars"][0] == [1759090200000, 440.10, 440.50, 439.80, 440.20, 1000]
@@ -61,5 +65,5 @@ def test_replay_bars_rate_limits_yahoo_burst(client, tmp_path, monkeypatch):
     now = time.time()
     monkeypatch.setattr(replay_module, "_fetch_times", [now, now])
     # A date with no cache forces a live fetch, which must be refused.
-    res = client.get("/api/replay/bars?symbol=TSLA&date=2026-09-29")
+    res = client.get(f"/api/replay/bars?symbol=TSLA&date={RECENT_NEXT}")
     assert res.status_code == 429
