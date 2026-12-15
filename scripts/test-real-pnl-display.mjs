@@ -109,8 +109,8 @@ test('history table shows entry premium, exit premium and P&L', () => {
     assert.ok(HISTORY_HTML.includes('<th>P&amp;L</th>'), 'no P&L header cell');
     assert.match(HISTORY_HTML, /data-col="archiveEntryPremium"[^>]*>Entry Prem/);
     assert.match(HISTORY_HTML, /data-col="archiveExitPremium"[^>]*>Exit Prem/);
-    assert.ok(HISTORY_APP.includes('colspan="10"'), 'empty state must span all columns');
-    assert.ok(HISTORY_APP.includes('expCell.colSpan = 10'), 'expanded row must span all columns');
+    assert.ok(HISTORY_APP.includes('colspan="11"'), 'empty state must span all columns');
+    assert.ok(HISTORY_APP.includes('expCell.colSpan = 11'), 'expanded row must span all columns');
     assert.ok(HISTORY_APP.includes('const pnlVal'), 'row render has no P&L value');
 });
 

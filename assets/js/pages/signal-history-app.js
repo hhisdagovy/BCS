@@ -823,7 +823,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 console.error('[BCS History]', err);
                 tbody.querySelectorAll('.hist-skeleton-row').forEach(row => row.remove());
                 if (reset) {
-                    tbody.innerHTML = '<tr><td colspan="10" class="hist-state">Could not load signals. Please refresh to retry.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="11" class="hist-state">Could not load signals. Please refresh to retry.</td></tr>';
                     setHistoryStatus('hist-archive-status', 'Signals unavailable');
                 } else {
                     setHistoryStatus('hist-more-status', 'Could not load more. Try again.');
@@ -956,7 +956,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const countEl = document.getElementById('hist-row-count');
 
             if (replace && signals.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="11" class="hist-state"><i class="fas fa-satellite-dish"></i> No signals found for this filter.</td></tr>';
                 if (countEl) countEl.textContent = '0';
                 updateLoadedExportCount(0);
                 return;
@@ -1018,6 +1018,11 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const pnlStr = pnlVal == null ? '—'
                     : (pnlVal >= 0 ? '+' : '−') + '$' + Math.abs(pnlVal).toFixed(2);
                 const pnlStyle = pnlVal == null ? '' : ' style="color:' + (pnlVal >= 0 ? '#22c55e' : '#ef4444') + ';font-weight:600;"';
+                const contractPct = (archiveEntryPremium > 0 && archiveExitPremium != null)
+                    ? (archiveExitPremium - archiveEntryPremium) / archiveEntryPremium * 100 : null;
+                const contractPctStr = contractPct == null ? '—'
+                    : (contractPct >= 0 ? '+' : '−') + Math.abs(contractPct).toFixed(1) + '%';
+                const contractPctStyle = contractPct == null ? '' : ' style="color:' + (contractPct >= 0 ? '#22c55e' : '#ef4444') + ';font-weight:600;"';
 
                 const signalData = JSON.stringify({
                     stock:        s.stock,
@@ -1050,6 +1055,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     <td class="hist-num-cell hist-entry-prem"${entryPremTitle}>${entryPremStr}</td>
                     <td class="hist-num-cell hist-exit-prem${exitTone}"${exitPremTitle}>${exitPremStr}</td>
                     <td class="hist-num-cell"${pnlStyle}>${pnlStr}</td>
+                    <td class="hist-num-cell"${contractPctStyle}>${contractPctStr}</td>
                     <td class="hist-trend-cell"><span class="hist-trend" data-stock="${s.stock || ''}" data-entry-date="${entryDate}" data-close-date="${closeDate}"></span></td>
                     <td class="hist-action-cell">
                         <button class="hist-log-btn" onclick='event.stopPropagation(); logSignalToJournal(this)' data-signal='${signalData}'><i class="fas fa-book-open"></i> Log</button>
@@ -1261,7 +1267,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 expRow.className = 'hist-expansion-row';
                 expRow.dataset.fullSignal = tr.dataset.fullSignal;
                 const expCell = document.createElement('td');
-                expCell.colSpan = 10;
+                expCell.colSpan = 11;
                 expCell.innerHTML = (typeof window.buildSignalDetailHtml === 'function')
                     ? window.buildSignalDetailHtml(signal, expCell, { playBreakdownFirst: true, demoMode: _demoMode })
                     : '<div style="padding:1rem;color:rgba(255,255,255,0.5)">Detail panel unavailable.</div>';

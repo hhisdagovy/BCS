@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=per-symbol-return">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=20261215-tab-order">
 </head>
 <body class="jn-ledger">
     <div id="desk-auth-shell"><span class="bcs-load-status" role="status">Checking membership…</span></div>
@@ -55,12 +55,10 @@
         <div class="tab-bar-row desk-nav">
             <div class="tab-bar" role="group" aria-label="Trade Desk views">
                 <button class="tab-btn active" data-journal-tab="overview" aria-controls="tab-overview" aria-pressed="true" onclick="switchTab('overview', this)">Overview</button>
-                <button type="button" class="tab-btn" data-journal-tab="activity" aria-controls="tab-activity" aria-pressed="false" onclick="switchTab('activity',this)">Activity</button>
-                <button type="button" class="tab-btn" data-journal-tab="sectors" aria-controls="tab-sectors" aria-pressed="false" onclick="switchTab('sectors',this)">Sectors</button>
-                <button type="button" class="tab-btn" data-journal-tab="history" aria-controls="tab-history" aria-pressed="false" onclick="switchTab('history',this)">History</button>
-                <button type="button" class="tab-btn" data-journal-tab="plan" aria-controls="desk-planner" aria-pressed="false" onclick="switchTab('plan',this)">Plan</button>
                 <button class="tab-btn" data-journal-tab="trades" aria-controls="tab-trades" aria-pressed="false" onclick="switchTab('trades', this)">Trades</button>
-                <button class="tab-btn" data-journal-tab="analytics" aria-controls="tab-analytics" aria-pressed="false" onclick="switchTab('analytics', this)">Analytics</button>
+                <button type="button" class="tab-btn" data-journal-tab="history" aria-controls="tab-history" aria-pressed="false" onclick="switchTab('history',this)">History</button>
+                <button type="button" class="tab-btn" data-journal-tab="sectors" aria-controls="tab-sectors" aria-pressed="false" onclick="switchTab('sectors',this)">Sectors</button>
+                <button type="button" class="tab-btn" data-journal-tab="activity" aria-controls="tab-activity" aria-pressed="false" onclick="switchTab('activity',this)">Unusual Activity</button>
                 <button type="button" class="tab-btn" data-journal-tab="connections" aria-controls="tab-connections" aria-pressed="false" aria-label="Connections" onclick="switchTab('connections', this)"><span class="desk-connections-wide">Connections</span><span class="desk-connections-narrow" aria-hidden="true">Connect</span></button>
             </div>
         </div>
@@ -469,7 +467,7 @@
         <section class="tab-panel" id="tab-sectors" aria-labelledby="desk-sectors-title">
             <div class="desk-tool-heading"><h2 id="desk-sectors-title">Sector Rotation</h2></div>
             <div id="desk-sector-research" hidden></div>
-            <details class="sdr-analysis" id="sdr-analysis">
+            <details class="sdr-analysis" id="sdr-analysis" open>
                 <summary>Explore all sectors <span aria-hidden="true">⌄</span></summary>
             <div class="sf-status-block">
                 <span class="sf-market-chip" id="sf-market-chip" data-state="closed">—</span>
@@ -919,6 +917,7 @@
                             <th data-col="archiveEntryPremium" title="Option entry premium per share">Entry Prem <i class="fas fa-sort sort-icon"></i></th>
                             <th data-col="archiveExitPremium" title="Recorded option exit premium per share">Exit Prem <i class="fas fa-sort sort-icon"></i></th>
                             <th>P&amp;L</th>
+                            <th title="Contract premium change, entry to exit">Contract %</th>
                             <th>Trend</th>
                             <th style="text-align:right">Action</th>
                         </tr>
@@ -933,17 +932,6 @@
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
-                        </tr>
-                        <tr class="hist-skeleton-row" aria-hidden="true">
-                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
-                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-trend"></span></td>
                             <td><span class="bcs-skeleton hist-sk-badge"></span></td>
@@ -957,6 +945,7 @@
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-trend"></span></td>
                             <td><span class="bcs-skeleton hist-sk-badge"></span></td>
                         </tr>
@@ -965,6 +954,20 @@
                             <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
                             <td><span class="bcs-skeleton hist-sk-badge"></span></td>
                             <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-trend"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                        </tr>
+                        <tr class="hist-skeleton-row" aria-hidden="true">
+                            <td><span class="bcs-skeleton hist-sk-main"></span><span class="bcs-skeleton hist-sk-sub"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span><span class="bcs-skeleton hist-sk-sub hist-sk-type"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-badge"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-outcome"></span><span class="bcs-skeleton hist-sk-sub"></span><span class="bcs-skeleton hist-sk-sub hist-sk-mobile"></span></td>
+                            <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>
                             <td><span class="bcs-skeleton hist-sk-number"></span></td>

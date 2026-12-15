@@ -2292,18 +2292,31 @@
             window.openPlanModal();
         };
 
+        // Analytics lives inside Overview, Plan inside Trades.
+        const analyticsPanel = document.getElementById('tab-analytics');
+        const overviewPanel = document.getElementById('tab-overview');
+        if (analyticsPanel && overviewPanel) {
+            analyticsPanel.classList.remove('tab-panel');
+            overviewPanel.append(analyticsPanel);
+        }
+        const plannerPanel = document.getElementById('desk-planner');
+        const tradesPanel = document.getElementById('tab-trades');
+        if (plannerPanel && tradesPanel) tradesPanel.prepend(plannerPanel);
+
         // Tab switching
         window.switchTab = function(tabName, btnEl) {
+            if (tabName === 'analytics') tabName = 'overview';
+            if (tabName === 'plan') tabName = 'trades';
             if (!workspaceAccess?.views.includes(tabName)) return;
-            const isPlan = tabName === 'plan';
+            const isPlan = tabName === 'trades';
             const planner = document.getElementById('desk-planner');
-            const panel = isPlan ? planner : document.getElementById('tab-' + tabName);
+            const panel = document.getElementById('tab-' + tabName);
             deskRoot.dataset.deskView = tabName;
-            planner.hidden = !isPlan;
-            document.getElementById('desk-new-plan').hidden = !isPlan;
+            planner.hidden = false;
+            document.getElementById('desk-new-plan').hidden = tabName !== 'trades';
             document.getElementById('desk-log-trade').hidden = !['overview','trades'].includes(tabName);
             if (!panel) return;
-            const changed = isPlan || !panel.classList.contains('active');
+            const changed = !panel.classList.contains('active');
             deskRoot.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             deskRoot.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
             panel.classList.add('active');
@@ -2329,7 +2342,7 @@
                 { opacity: 1, transform: 'translateY(0)' }
             ], 260);
             if (btnEl) { btnEl.classList.add('active'); btnEl.setAttribute('aria-pressed', 'true'); }
-            if (tabName === 'analytics') {
+            if (tabName === 'overview') {
                 // Opening Analytics is a chart trigger: build the charts if scroll never reached
                 // the Overview chart, then refit the now-visible lightweight-charts.
                 if (!chartsActivated) {

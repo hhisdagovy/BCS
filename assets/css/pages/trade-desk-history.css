@@ -2001,7 +2001,8 @@ table.hist-table tbody tr.hist-expansion-row > td {
 }
 
 }
-.jn-ledger .desk-nav .tab-bar { grid-template-columns:repeat(var(--desk-tabs,7),minmax(0,1fr)); width:min(575px,100%); }
+.jn-ledger .desk-nav .tab-bar { grid-template-columns:repeat(var(--desk-tabs,7),minmax(0,1fr)); width:min(640px,100%); margin-inline:auto; }
+@media(min-width:761px){.jn-ledger .jn-masthead{display:grid;grid-template-columns:1fr auto 1fr;}.jn-ledger .jn-masthead h1{grid-column:2;text-align:center;}.jn-ledger .jn-masthead .jn-add-btn{grid-column:3;grid-row:1;justify-self:end;}.jn-ledger .jn-masthead #desk-log-trade{margin-right:96px;}}
 .jn-ledger .desk-nav .tab-bar::after { width:calc(100% / var(--desk-tabs,7)); }
 .jn-ledger[data-desk-view=history] .desk-journal-stats { display:none; }
 #tab-history .desk-history-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 0 12px; }
@@ -2028,12 +2029,12 @@ table.hist-table tbody tr.hist-expansion-row > td {
 #tab-history .desk-history-insights { display:block; width:100%; min-width:0; margin:0 0 14px; }
 #tab-history .desk-history-insights > summary { display:none; }
 #tab-history .hist-overview {
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(235px,.5fr); align-items:start;
+    display:grid; grid-template-columns:minmax(235px,.5fr) minmax(0,1fr); align-items:start;
     gap:22px; margin:0; padding:14px 16px; width:100%; max-width:none;
     background:var(--ledger-panel); border:1px solid var(--history-line); border-radius:10px;
 }
-#tab-history .hist-overview > .hist-stats-card { order:0; grid-column:auto; grid-row:auto; padding:0; border:0; min-width:0; }
-#tab-history .hist-overview > .pa-panel { order:1; grid-column:auto; grid-row:auto; max-width:none; width:100%; margin:0; padding:0 0 0 16px; border-inline-start:1px solid var(--history-line); }
+#tab-history .hist-overview > .hist-stats-card { order:1; grid-column:auto; grid-row:auto; padding:0; border:0; min-width:0; }
+#tab-history .hist-overview > .pa-panel { order:0; grid-column:auto; grid-row:auto; max-width:none; width:100%; margin:0; padding:0 16px 0 0; border-inline-end:1px solid var(--history-line); }
 #tab-history .hist-overview :is(.pa-header,.hist-stats-header) { min-height:30px; margin:0 0 8px; gap:5px 9px; }
 #tab-history .hist-overview :is(.hist-stats-title,.pa-header-label) { letter-spacing:0; text-transform:none; color:var(--ledger-text); font-size:.94rem; }
 #tab-history .hist-stats-header { flex-direction:row; align-items:center; }
@@ -2101,7 +2102,7 @@ table.hist-table tbody tr.hist-expansion-row > td {
     #tab-history .desk-history-insights[open] > summary span { rotate:180deg; }
     #tab-history .hist-overview, #tab-history .hist-table-card { background:none; border:0; border-radius:0; }
     #tab-history .hist-overview { grid-template-columns:minmax(0,1fr); gap:14px; padding:3px 0 10px; }
-    #tab-history .hist-overview > .pa-panel { padding:10px 0 0; border:0; border-top:1px solid var(--history-line); }
+    #tab-history .hist-overview > .pa-panel { padding:0 0 10px; border:0; border-bottom:1px solid var(--history-line); }
     #tab-history .hist-overview .pa-wheel-container { max-width:255px; }
     #tab-history .hsp-ticker-card { min-height:44px; gap:4px 5px; }
     #tab-history .hsp-cards-row { column-gap:10px; }

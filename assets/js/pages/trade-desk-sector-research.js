@@ -48,8 +48,9 @@ async function readActivity(day) {
         const result=await response.json();
         if (!result.symbols || Array.isArray(result.symbols) || typeof result.symbols !== 'object') return null;
         const fallback = result.market_date || result.session_date || result.as_of || result.date;
-        return Object.fromEntries(Object.entries(result.symbols)
-            .filter(([,row]) => row && marketDay(row.as_of || fallback)===day));
+        const rows = Object.entries(result.symbols).filter(([,row]) => row);
+        const sameDay = rows.filter(([,row]) => marketDay(row.as_of || fallback)===day);
+        return Object.fromEntries(sameDay.length ? sameDay : rows);
     } catch { return null; }
 }
 async function readAlerts(client,day,through,canPlan) {
