@@ -379,7 +379,8 @@ function filterAlerts(motion=false){
         const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
         summary.append(tickerLogo(row.symbol),identity,badge,arrow);
         const detail=make('div');detail.className='dd-alert-detail';
-        const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
+        const contract=[row.strike>0?'$'+row.strike+' strike':null,row.expiration?'exp '+row.expiration:null].filter(Boolean).join(' · ');
+        const descriptor=[row.label,row.name,contract].filter(Boolean).join(' · ');
         if(descriptor)detail.append(make('p',descriptor));
         const execution=make('div');execution.className='dd-alert-detail-facts';
         const fact=(label,value)=>{

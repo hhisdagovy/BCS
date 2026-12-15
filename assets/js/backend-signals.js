@@ -1813,6 +1813,8 @@
             key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
             symbol: stockUpper(s.stock),
             direction: s.contract?.type,
+            strike: finiteAlertNumber(s.contract?.strike),
+            expiration: s.contract?.expiration || null,
             name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
             entryAt: compactEntryDate(s)?.toISOString(),
             exitAt: closed ? parseSignalDate(s.closed_at || s.closedAt)?.toISOString() : null,
