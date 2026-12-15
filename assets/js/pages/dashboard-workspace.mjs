@@ -250,7 +250,12 @@ function changeAlertPane(open,focus,{instant=false}={}){
     alertTrack.addEventListener('transitionend',onEnd);
 }
 function paintAlertDetail(title,detail){
-    $('dd-alert-detail-title').textContent=title;
+    const titleEl=$('dd-alert-detail-title');
+    const expAt=title.indexOf(' · EXP:');
+    if(expAt>0){
+        const exp=make('span',title.slice(expAt+3));exp.className='dd-alert-detail-exp';
+        titleEl.replaceChildren(title.slice(0,expAt),exp);
+    }else titleEl.textContent=title;
     alertDetailBody.replaceChildren(detail);
 }
 function inspectAlert(key,title,detail){
