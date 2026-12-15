@@ -1,6 +1,8 @@
 {
   "date": "2026-12-15",
   "thesis": "The S&P 500 closes Tuesday green, with the Nasdaq ahead of the Dow, but the index gives back part of the futures gain by the close.",
+  "thesis_grade": "Broken. The S&P 500 closed red despite Oracle rising about 10%.",
+  "thesis_verdict": "Broken",
   "predictions": [
     {
       "symbol": "SPY",
