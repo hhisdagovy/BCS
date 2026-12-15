@@ -1823,8 +1823,11 @@
             closed,
             label: status.label,
             levels: [s.play_tp1,s.play_tp2,s.play_tp3].map((value,i)=>{
-                const level = finiteAlertNumber(value);
-                return {level:level > 0 ? level : null,hit:!!flags?.['tp'+(i+1)+'Done']};
+                const planned = finiteAlertNumber(value);
+                const hit = !!flags?.['tp'+(i+1)+'Done'];
+                const actual = finiteAlertNumber(s['tp'+(i+1)+'_price']);
+                const level = hit && actual > 0 ? actual : planned;
+                return {level:level > 0 ? level : null,hit};
             }),
             // Stop loss: the live trailing stop while open, planned stop
             // otherwise. Display only, never recomputed here.
