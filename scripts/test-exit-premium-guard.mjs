@@ -55,7 +55,7 @@ for (const row of BAD_ROWS) {
 const good = repriceSignal(GOOD_ROW);
 ok('normal row still BS reprices', good.ok === true && good.flag !== 'recorded-exit-premium', good.flag);
 ok('normal row keeps black-scholes exit basis', good.exitBasisSource === 'black-scholes', good.exitBasisSource);
-const recorded = contractReturnFromTrade({ premium: 4, exit_premium: 3 });
+const recorded = contractReturnFromTrade({ premium: 4, exit_premium: 3, entry_at: '2026-12-14T15:00:00Z', entry_premium_real: 4, entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live', exit_premium_source: 'midpoint' });
 ok('explicit recorded exit takes precedence over spot modeling',
   recorded.flag === 'actual-premiums' && recorded.contractReturn === -0.25);
 ok('homepage excludes unusable contract results', homeSource.includes('filterUsableModeledTrades(trades)'));
