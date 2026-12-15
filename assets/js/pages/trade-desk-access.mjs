@@ -1,4 +1,4 @@
-const bundleViews = ['overview','activity','sectors','history','trades','connections'];
+const bundleViews = ['overview','trades','history','sectors','activity','connections'];
 const viewAliases = {plan:'trades', analytics:'overview'};
 const researchViews = ['activity','sectors'];
 
