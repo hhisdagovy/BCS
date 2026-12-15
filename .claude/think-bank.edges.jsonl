@@ -1344,3 +1344,5 @@
 {"from":"deck-lip-fade","to":"deck-lip-refraction-test","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}
 {"from":"deck-short-panel-backing","to":"deck-lip-refraction-test","rel":"supports","source":"codex-self-grade","created":"2026-12-14","updated":"2026-12-14"}
 {"from":"sg-entry-date-time-cards-20261214","to":"sg-homepage-credibility-counts-20261212","rel":"complements"}
+{"from":"sg-real-premium-first-simulator-20261214","to":"modeled-disclaimer-outside-the-skin","rel":"complements"}
+{"from":"sg-real-premium-first-simulator-20261214","to":"performance-numbers-must-be-fenced","rel":"complements"}
