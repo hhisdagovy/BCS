@@ -330,6 +330,10 @@ function filterAlerts(motion=false){
             if(hit)target.title=label+' reached';
             targets.append(target);
         });
+        const stop=make('span');stop.className='dd-alert-target dd-alert-stop';
+        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)));
+        if(row.stop?.live)stop.title='Live trailing stop';
+        targets.append(stop);
         const badge=make('span');badge.className='dd-alert-pnl';
         const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
         if(row.closed)pnlLabel.className='dd-visually-hidden';
@@ -387,8 +391,8 @@ function filterAlerts(motion=false){
             fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
         detail.append(execution);
         const plans=make('section');plans.className='dd-alert-detail-targets';
-        plans.append(make('h4','Take-profit targets'),
-            row.levels.some(({level,hit})=>level!=null||hit)?targets:make('p','Not recorded'));
+        plans.append(make('h4','Targets and stop loss'),
+            (row.levels.some(({level,hit})=>level!=null||hit)||row.stop?.level!=null)?targets:make('p','Not recorded'));
         detail.append(plans);
         if(!row.closed)detail.append(markNote);
         const link=make('a',alerts.filtered?'View '+row.symbol+' chart ↗':'Open in History ↗');link.className='dd-link';

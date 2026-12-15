@@ -1824,6 +1824,14 @@
                 const level = finiteAlertNumber(value);
                 return {level:level > 0 ? level : null,hit:!!flags?.['tp'+(i+1)+'Done']};
             }),
+            // Stop loss: the live trailing stop while open, planned stop
+            // otherwise. Display only, never recomputed here.
+            stop: (() => {
+                const live = closed ? null : finiteAlertNumber(s.active_stop_price);
+                const planned = finiteAlertNumber(s.play_stop);
+                const level = live > 0 ? live : planned;
+                return {level: level > 0 ? level : null, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
+            })(),
             pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
             readOpenPnl: !closed && entryPremium > 0 ? () => readCompactOpenPnl(s, entryPremium) : null
         };
