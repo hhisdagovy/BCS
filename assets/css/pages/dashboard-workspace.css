@@ -88,7 +88,7 @@
 #dd-alert-detail-title { margin:0 0 8px; color:var(--dd-text); font-size:1.13rem; text-align:center; }
 .dd-alert-detail-exp::before {content:' · ';}
 .dd-alert-detail-strike {color:#c9b037;}
-.dd-alert-row-title {white-space:nowrap; font-size:.82rem; letter-spacing:-.01em;}
+.dd-alert-row-title {white-space:nowrap; font-size:.82rem; letter-spacing:-.01em; text-align:right;}
 @media (max-width:640px) {
   .dd-alert-detail-exp {display:block; padding-left:.55em;}
   .dd-alert-detail-exp::before {content:'';}
