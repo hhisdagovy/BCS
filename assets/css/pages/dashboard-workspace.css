@@ -88,7 +88,7 @@
 #dd-alert-detail-title { margin:0 0 8px; color:var(--dd-text); font-size:1.13rem; text-align:center; }
 .dd-alert-detail-exp::before {content:' · ';}
 .dd-alert-detail-strike {color:#c9b037;}
-.dd-alert-row-title {white-space:nowrap; font-size:.82rem; letter-spacing:-.01em; text-align:right;}
+.dd-alert-row-title {white-space:nowrap; font-size:.78rem; letter-spacing:-.02em; text-align:right;}
 @media (max-width:640px) {
   .dd-alert-detail-exp {display:block; padding-left:.55em;}
   .dd-alert-detail-exp::before {content:'';}
@@ -782,7 +782,7 @@
 
 /* Keep the alert list to signal, status, and P&L. */
 .dd-alert-trigger {min-height:48px; padding-block:7px; grid-template-columns:24px minmax(0,1fr) 96px 10px;}
-.dd-alert-identity {display:flex; flex-direction:column; align-items:flex-end; gap:2px; min-width:0; text-align:right;}
+.dd-alert-identity {display:flex; flex-direction:column; align-items:flex-end; gap:2px; min-width:0; text-align:right; overflow:hidden;}
 .dd-alert-identity > span {color:var(--dd-muted); font-size:.69rem; line-height:1.2;}
 .dd-alert-pnl {text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; width:96px;}
 .dd-alert .dd-alert-pnl small {font-size:.65rem;}
