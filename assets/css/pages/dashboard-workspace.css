@@ -88,6 +88,8 @@
 #dd-alert-detail-title { margin:0 0 8px; color:var(--dd-text); font-size:1.13rem; text-align:center; }
 .dd-alert-detail-exp::before {content:' · ';}
 .dd-alert-detail-strike {color:#c9b037;}
+.dd-alert-dir-put {color:#ff5c7a;}
+.dd-alert-dir-call {color:#4ade80;}
 @media (max-width:640px) {
   .dd-alert-detail-exp {display:block; padding-left:.55em;}
   .dd-alert-detail-exp::before {content:'';}
