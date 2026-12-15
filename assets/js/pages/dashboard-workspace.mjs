@@ -328,7 +328,7 @@ function filterAlerts(motion=false){
         targets.append(stop);
         row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
-            const target=make('span');target.className='dd-alert-target';
+            const target=make('span');target.className='dd-alert-target dd-alert-tp'+(i+1);
             target.dataset.hit=String(hit);
             target.append(make('span',label),make('b',(level==null?'—':currency.format(level))+(hit?' ✓':'')));
             if(hit)target.title=label+' reached';
