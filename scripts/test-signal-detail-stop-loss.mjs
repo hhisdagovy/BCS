@@ -9,7 +9,7 @@ const ok = (label, cond) => { if (cond) passed++; else { failed++; console.log('
 ok('row carries stop from live then planned', backend.includes('finiteAlertNumber(s.active_stop_price)') && backend.includes('finiteAlertNumber(s.play_stop)'));
 ok('closed rows never show live stop', backend.includes('const live = closed ? null'));
 ok('detail renders Stop loss', workspace.includes("make('span','Stop loss')") && workspace.includes('dd-alert-stop'));
-ok('heading covers targets and stop', workspace.includes('Targets and stop loss'));
+ok('heading covers targets and stop', workspace.includes('Stop loss and targets'));
 ok('grid fits four levels', css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
