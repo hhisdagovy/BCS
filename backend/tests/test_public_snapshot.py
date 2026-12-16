@@ -21,3 +21,33 @@ def test_public_snapshot_freshness_and_compression(client, monkeypatch):
     views._store('stats', now - 31000, {'count': 11})
     expired = client.get(path)
     assert expired.status_code == 204 and expired.cache_control.no_store
+
+
+def test_unchanged_and_failed_revalidation(monkeypatch):
+    import json
+    import subprocess
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(views, '_cache', {})
+    monkeypatch.setattr(views, '_previous', None)
+    monkeypatch.setenv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test')
+    monkeypatch.setenv('VITE_SUPABASE_URL', 'https://example.invalid')
+    calls = []
+
+    def worker(*args, env, **kwargs):
+        calls.append(env.get('PREVIOUS_DIGEST'))
+        if len(calls) == 1:
+            data = dict(asOf=1000, digest='abc', stats={'count': 7}, ledger={'rows': []})
+        elif len(calls) == 2:
+            data = dict(asOf=25000, unchanged=True)
+        else:
+            raise subprocess.TimeoutExpired('node', 18)
+        return SimpleNamespace(stdout=json.dumps(data))
+
+    monkeypatch.setattr(views.subprocess, 'run', worker)
+    for expected in (1, 25, 25):
+        assert views._lock.acquire(False)
+        views._build()
+        assert views._cache['stats'][0] == expected
+        assert json.loads(views._cache['stats'][1])['count'] == 7
+    assert calls == [None, 'abc', 'abc']

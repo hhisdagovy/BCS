@@ -3837,3 +3837,24 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: oracle-public-api-runtime, session-tab-for-member-timing.
 - What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
 - What cost the points: Cold visits retain the old latency and homepage blocking increased.
+
+### 2026-12-16 · Public cache and dashboard startup
+- Task: Keep data ready through idle periods and remove quote traffic from dashboard verification.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 7.
+- Applied prior lessons: oracle-public-api-runtime, dashboard-ready-after-membership.
+- What I did: Verified unchanged-input reuse on Oracle, deployed the warmer and prepared paired signed-in measurements.
+- What cost the points: A complete compressed read remains necessary to detect historical edits without a reliable revision field.
+
+### 2026-12-16 · Prove dashboard readiness
+- Task: Diagnose the live CI profiler timeout.
+- Self-grade: **7/10**. Solve 6, conventions 9, restraint 10, efficiency 6.
+- Applied prior lessons: session-tab-for-member-timing.
+- What I did: Tracked network failures without query strings and required readiness on every measured visit.
+- What cost the points: The login destination alone did not establish readiness.
+
+### 2026-12-16 · Oracle parity and idle verification
+- Task: Finish deployment and report cold browser measurements.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: snapshot-input-revalidation, session-tab-for-member-timing.
+- What I did: Matched the public replay module to the merged site, verified nine idle-test responses and removed temporary profiling from CI.
+- What cost the points: Live dashboard readiness timed out before the comparison. Frontend merge remains with the owner.
