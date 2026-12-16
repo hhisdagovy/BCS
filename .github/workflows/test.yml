@@ -17,20 +17,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Detects which areas changed so conditional steps can skip when their
-  # sources are untouched. Guard steps (pages artifact, legal guards)
-  # always run regardless.
-  changes:
+  # One job for every check. GitHub rounds each job up to a whole billed
+  # minute, so eleven small jobs cost at least eleven minutes per push
+  # before real test time. Steps keep their old path conditions, so
+  # coverage is unchanged. Only the billing shape changes.
+  test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      agents: ${{ steps.filter.outputs.agents }}
-      backend: ${{ steps.filter.outputs.backend }}
-      edge: ${{ steps.filter.outputs.edge }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-      track_record: ${{ steps.filter.outputs.track_record }}
     steps:
       - uses: actions/checkout@v4
 
@@ -72,29 +67,19 @@ jobs:
               - 'scripts/replay-fixture-206.json'
               - '.github/workflows/test.yml'
 
-  # One job for every check. GitHub rounds each job up to a whole billed
-  # minute, so eleven small jobs cost at least eleven minutes per push
-  # before real test time. Steps keep their old path conditions, so
-  # coverage is unchanged. Only the billing shape changes.
-  test:
-    needs: changes
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - uses: actions/setup-python@v5
-        if: needs.changes.outputs.agents == 'true' || needs.changes.outputs.backend == 'true'
+        if: steps.filter.outputs.agents == 'true' || steps.filter.outputs.backend == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
 
       - uses: denoland/setup-deno@v2
-        if: needs.changes.outputs.edge == 'true'
+        if: steps.filter.outputs.edge == 'true'
         with:
           deno-version: v2.x
 
@@ -160,7 +145,7 @@ jobs:
 
       # Conditional steps, same path gates the old jobs had.
       - name: Run replay and methodology audits
-        if: needs.changes.outputs.track_record == 'true'
+        if: steps.filter.outputs.track_record == 'true'
         run: |
           node scripts/audit-track-record.mjs
           node scripts/methodology-check.mjs
@@ -169,53 +154,53 @@ jobs:
           node scripts/test-simulator-real-tp-premium.mjs
 
       - name: Run controller routing tests
-        if: needs.changes.outputs.agents == 'true'
+        if: steps.filter.outputs.agents == 'true'
         run: PYTHONPATH=. python -m agent_system.controller.tests.test_queue_router
 
       - name: Run readiness scanner tests
-        if: needs.changes.outputs.agents == 'true'
+        if: steps.filter.outputs.agents == 'true'
         run: PYTHONPATH=. python -m agent_system.scanner.tests.smoke_checks
 
       - name: Install backend dependencies
-        if: needs.changes.outputs.backend == 'true'
+        if: steps.filter.outputs.backend == 'true'
         working-directory: backend
         run: pip install -r requirements-dev.txt
 
       - name: Run backend pytest
-        if: needs.changes.outputs.backend == 'true'
+        if: steps.filter.outputs.backend == 'true'
         working-directory: backend
         run: pytest tests/ -q
 
       - name: Run shared edge function unit tests
-        if: needs.changes.outputs.edge == 'true'
+        if: steps.filter.outputs.edge == 'true'
         run: deno test --node-modules-dir=none --allow-env supabase/functions/_shared/
 
       - name: Run Stripe webhook integration tests
-        if: needs.changes.outputs.edge == 'true'
+        if: steps.filter.outputs.edge == 'true'
         run: deno test --allow-net --allow-env --allow-run --allow-read supabase/functions/tests/
 
       - name: Verify Edge Function deploy manifest
-        if: needs.changes.outputs.edge == 'true'
+        if: steps.filter.outputs.edge == 'true'
         run: node scripts/check-edge-function-manifest.mjs
 
       - name: Install Playwright
-        if: needs.changes.outputs.frontend == 'true'
+        if: steps.filter.outputs.frontend == 'true'
         run: |
           npm i --prefix scripts --no-save playwright@1.61.1
           npx --prefix scripts playwright install --with-deps chromium
 
       - name: Write .env for serve-local config injection
-        if: needs.changes.outputs.frontend == 'true'
+        if: steps.filter.outputs.frontend == 'true'
         run: |
           printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' \
             "${{ secrets.VITE_SUPABASE_URL }}" "${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" > .env
 
       - name: Run Playwright smoke suite
-        if: needs.changes.outputs.frontend == 'true'
+        if: steps.filter.outputs.frontend == 'true'
         run: node scripts/smoke-e2e.mjs
 
       - name: Run member journey E2E
-        if: needs.changes.outputs.frontend == 'true'
+        if: steps.filter.outputs.frontend == 'true'
         env:
           E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
           E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
