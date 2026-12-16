@@ -3719,3 +3719,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, live stop display only.
 - What I did: Compact alert row carries stop, live trailing while open, planned otherwise, closed rows never show live. Detail grid goes four across with Stop loss in red. Heading reads Targets and stop loss.
 - What cost the points: Preview dashboard auth state differs from his phone, so his phone stays the verdict.
+
+### 2026-12-15 · WebKit panel refraction
+- Task: Restore refraction on Safari and iPhone.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 6.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing.
+- What I did: Replaced chart-only sampling with a moving SVG filter on the outgoing WebKit panel. Checked five transitions, reduced motion and milestone bleed.
+- What cost the points: Native Safari control stalled. Stop earlier and separate WebKit emulation from native verification.
