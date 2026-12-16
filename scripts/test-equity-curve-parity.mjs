@@ -16,7 +16,7 @@ import {
 const root = new URL('..', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const indexApp = read('assets/js/pages/index-app.js');
-const trackRecordApp = read('assets/js/pages/track-record-app.js');
+const trackRecordApp = read('assets/js/pages/track-record-app.js') + read('assets/js/public-ledger.mjs');
 const indexHtml = read('index.html');
 
 let passed = 0;

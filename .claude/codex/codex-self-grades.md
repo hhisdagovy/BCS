@@ -3816,3 +3816,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: session-tab-for-member-timing.
 - What I did: Matched the actual destination pathname.
 - What cost the points: The previous test could accept a login query string.
+
+### 2026-12-16 · Public data delivery
+- Task: Precompute the summary, latest trades and first chart, then profile the member dashboard.
+- Self-grade: **7/10**. Solve 7, conventions 9, restraint 10, efficiency 5.
+- Applied prior lessons: perf-report-triage, dashboard-ready-after-membership.
+- What I did: Verified public data parity, fallback and three paired mobile runs. Prepared the signed-in profiler.
+- What cost the points: Early paint regressed. Supabase rejected the CI test credentials. A changed SSH host key blocked VPS verification.

@@ -55,6 +55,7 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
+  let profiled = false;
   page.on('pageerror', (error) => {
     // Cross-document transitions may be skipped during auth redirects. Chromium
     // can report the cancellation before the destination listener is installed.
@@ -119,8 +120,7 @@ try {
       throw new Error('valid login never completed after 3 attempts');
     } else {
       pass('authenticated member path loads');
-      console.log('Member landing', new URL(page.url()).pathname);
-      {
+      if (process.env.PROFILE_DASHBOARD === '1') {
         // Keep sessionStorage in the original tab. The login destination may be setup.
         const profile = page;
         await profile.setViewportSize({width:390,height:844});
@@ -144,17 +144,20 @@ try {
           await profile.waitForFunction(() => window.readyAt || !location.pathname.startsWith('/dashboard'), null, {timeout:25000});
           if (!new URL(profile.url()).pathname.startsWith('/dashboard')) {
             console.log('Dashboard gated',new URL(profile.url()).pathname);
-            break;
+            throw new Error('Member did not reach the dashboard');
           }
           console.log('Dashboard ready ms',preload?'after':'before',await profile.evaluate(()=>window.readyAt));
         }
-        await profile.close();
+        profiled = true;
       }
     }
   } else {
     pass('authenticated member path skipped without E2E_TEST_EMAIL/E2E_TEST_PASSWORD');
   }
 
+  if (process.env.PROFILE_DASHBOARD === '1' && !profiled) {
+    throw new Error('Dashboard profile needs a valid member session');
+  }
   if (errors.length) throw new Error(`page errors: ${errors.join(' | ')}`);
   console.log('\nMEMBER E2E OK');
 } catch (error) {
