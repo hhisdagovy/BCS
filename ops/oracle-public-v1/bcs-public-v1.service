@@ -1,0 +1,14 @@
+[Unit]
+Description=BCS public snapshot API
+After=network-online.target
+[Service]
+User=opc
+WorkingDirectory=/opt/bcs/public-v1/backend
+EnvironmentFile=/opt/bcs/public-v1/public.env
+Environment=PATH=/opt/bcs/public-v1/bin:/usr/bin:/bin
+ExecStart=/opt/bcs/venv/bin/gunicorn public_app:app --bind 127.0.0.1:18763 --workers 1 --threads 4
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
