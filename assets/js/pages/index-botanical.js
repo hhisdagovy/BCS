@@ -381,7 +381,6 @@
         document.documentElement.classList.add('has-portrait-lens');
         if (!document.querySelector('.home-deck.webkit-glass') && CSS.supports('selector(::-webkit-scrollbar)')) {
             addLens('control-lens', 168, 44, 22, 22, 21);
-            addLens('nav-lens', 720, 62, 31, 31, 38);
             addLens('card-lens', 490, 240, 10, 17, 32);
             document.documentElement.classList.add('surface-lenses');
         }

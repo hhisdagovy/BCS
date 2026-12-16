@@ -1127,12 +1127,8 @@ nav.bcs-v2-nav-shell {
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-1) var(--space-2);
-    background: rgba(5, 8, 16, 0.96) !important;
     border: 1px solid var(--v2-line-strong);
     border-radius: 6px;
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
 }
 /* mechanical verify hook */
 .bcs-v2-bottom-nav[data-bcs-stationary="true"] { outline: none; }

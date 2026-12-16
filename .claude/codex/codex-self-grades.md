@@ -3893,3 +3893,16 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: homepage-nav-backdrop-isolation, bcs-replay-engine.
 - What I did: Used a numeric keyboard text field with existing validation and replay logic. Tested editing, cancellation and slider sync in Chromium and WebKit at 320, 390, 1101 and 1440.
 - What cost the points: The initial row crop missed the pill top. Capture the controls wrapper first.
+
+### 2026-12-16 · Homepage PR handoff
+- Task: Create the review for the homepage changes.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: pr-handoff-human-merge.
+- What I did: Verified the existing PR head, updated scope, checked CI and marked #854 ready for human review.
+
+### 2026-12-16 · Shared navigation glass
+- Task: Apply homepage navigation glass throughout the site.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: homepage-nav-backdrop-isolation, nav-footer-injection.
+- What I did: Moved the lens into shared navigation. Checked public pages, internal fixtures, setup and bottom tabs, Chromium displacement and WebKit touch.
+- What cost the points: The WebKit mouse driver reported offscreen coordinates even on baseline. Check event coordinates earlier. Premium verification stopped at a Supabase import in the harness.

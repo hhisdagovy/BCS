@@ -1799,23 +1799,8 @@
                 pointer-events: none;
             }
         }
-        /* Chromium isolates named transition snapshots from SVG backdrop displacement. */
-        .surface-lenses nav.nav-premium { view-transition-name: none; backdrop-filter: none; }
-        /* Keep the lens on a separate layer so the mobile drawer stays viewport-fixed. */
-        .nav-premium .nav-shell-inner { background: transparent; box-shadow: none; }
-        .nav-premium .nav-shimmer-ring { animation: none; background: none; }
-        .nav-shell-inner::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            border-radius: inherit;
-            background-color: rgb(5 8 16 / 70%);
-        }
-        .surface-lenses .nav-shell-inner::before { --refraction: url(#nav-lens); }
         .surface-lenses .founder-card { --refraction: url(#card-lens); }
-        .surface-lenses :is(.home-deck, nav) { --control-filter: url(#control-lens); }
+        .surface-lenses .home-deck { --control-filter: url(#control-lens); }
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
         .opening-switch, #simSliderVal { border-radius: 999px; }
         .opening-switch { padding-inline: 12px; }
@@ -1824,7 +1809,7 @@
             .opening-actions { gap: 6px; }
         }
         .opening-actions a + a { padding-inline: clamp(6px, 10vw - 25px, 12px); }
-        :is(.opening-actions a, .founder-action, .nav-auth-chip, .login-btn, .logout-btn, .glass-action) {
+        :is(.opening-actions a, .founder-action, .glass-action) {
             border-radius: 999px;
             background-color: rgb(16 22 33 / 48%);
         }
@@ -1834,9 +1819,8 @@
         .home-deck :is(.founder-action.primary, .opening-actions a:first-child):hover {
             background-color: #f1dfc5;
         }
-        .nav-shell-inner::before, .founder-card,
-        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch), #simSliderVal,
-        nav :is(.nav-auth-chip, .login-btn, .logout-btn) {
+        .founder-card,
+        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch), #simSliderVal {
             border-color: transparent;
             background-image:
                 radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),

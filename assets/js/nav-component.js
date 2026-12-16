@@ -349,12 +349,58 @@ function buildNav(navType, base, opts) {
     nav.setAttribute('data-nav-preparing', 'true');
     if (type === 'member-v2') {
         nav.className = 'bcs-v2-nav-shell';
-    } else if (type !== 'minimal') {
-        nav.className = workspace ? 'nav-premium nav-workspace' : 'nav-premium';
+    } else if (type === 'minimal') {
+        nav.className = 'nav-minimal';
+    } else {
+        nav.className = 'nav-premium';
+        if (workspace) nav.classList.add('nav-workspace');
     }
     nav.innerHTML = buildNav(type, base, readNavContext());
     /* sync inject: nav.nav-premium in DOM when this classic script returns */
     placeholder.parentNode.replaceChild(nav, placeholder);
+
+    // One small displacement map per document. Stretch it with the expanding
+    // bar instead of rebuilding it on scroll or during a width transition.
+    function installNavLens() {
+        if (!window.CSS || !CSS.supports('backdrop-filter', 'blur(1px)') ||
+            !CSS.supports('selector(::-webkit-scrollbar)') ||
+            CSS.supports('-webkit-touch-callout', 'none') || navigator.vendor === 'Apple Computer, Inc.') return;
+        const canvas = document.createElement('canvas');
+        const w = canvas.width = 360;
+        const h = canvas.height = 32;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const map = ctx.createImageData(w, h);
+        const radius = h / 2;
+        for (let y = 0; y < h; y++) {
+            const dy = y + .5 - radius;
+            for (let x = 0; x < w; x++) {
+                const dx = x + .5 - Math.max(radius, Math.min(w - radius, x + .5));
+                const distance = Math.hypot(dx, dy);
+                const inset = Math.max(0, 1 - distance / radius);
+                const bend = 100 * Math.sin(Math.PI * inset ** .55) / distance;
+                const i = (y * w + x) * 4;
+                map.data[i] = 128 - dx * bend;
+                map.data[i + 1] = 128 - dy * bend;
+                map.data[i + 3] = 255;
+            }
+        }
+        ctx.putImageData(map, 0, 0);
+        nav.insertAdjacentHTML('afterend', `
+            <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+                <defs>
+                    <filter id="bcs-nav-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                        <feImage href="${canvas.toDataURL()}" preserveAspectRatio="none" result="rays"/>
+                        <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>
+                        <feDisplacementMap in="surface" in2="rays" xChannelSelector="R" yChannelSelector="G" scale="38"/>
+                    </filter>
+                </defs>
+            </svg>`);
+        document.documentElement.classList.add('has-nav-lens');
+    }
+    try { installNavLens(); } catch {
+        // Keep the CSS blur and all menu behavior if canvas export is blocked.
+    }
 
     if (workspace) {
         var workspaceProfileButton = nav.querySelector('.nav-member-avatar');
