@@ -41,24 +41,17 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         layer.append(lip);
         return lip;
     });
-    const lens = document.querySelector('#deck-lens');
-    let depth = 0, chart, sample;
-    if (lens && lips.length && CSS.supports('backdrop-filter', 'blur(1px)')) {
-        const webkit = CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
-        // CSS.supports(url(...)) also returns true on engines that ignore
-        // displacement. Restrict the backdrop path to Blink.
-        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)');
+    // WebKit can parse an SVG backdrop URL without applying its displacement.
+    // Apply the same map to the outgoing panel on Safari and iOS browsers.
+    const webkit = lips.length && (navigator.vendor === 'Apple Computer, Inc.' ||
+        CSS.supports('-webkit-touch-callout', 'none') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
+    const lens = document.querySelector(webkit ? '#deck-source-lens' : '#deck-lens');
+    let depth = 0, strip, source, stripY;
+    if (lens && lips.length) {
+        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)') &&
+            CSS.supports('backdrop-filter', 'blur(1px)');
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        if (webkit) {
-            // WebKit filters SVG content but ignores SVG backdrop displacement.
-            // Reference the live candles inside the strip without copying chart state.
-            chart = deck.querySelector('#opening-candles');
-            const fragment = document.querySelector('#deck-chart-lens').content.cloneNode(true);
-            sample = fragment.querySelector('g > g');
-            lips[0].append(fragment);
-            lens.setAttribute('filterUnits', 'userSpaceOnUse');
-        }
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
@@ -95,8 +88,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             }
             ctx.putImageData(map, 0, 0);
             if (webkit) {
-                lens.setAttribute('width', w);
-                lens.setAttribute('height', h);
+                strip = lens.querySelectorAll('feImage, feGaussianBlur, feDisplacementMap');
+                for (const part of strip) part.setAttribute('height', h);
+                deck.classList.add('has-source-lens');
             }
             lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
             if (backdrop) deck.classList.add('has-lens');
@@ -104,19 +98,24 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         };
         new ResizeObserver(resizeLens).observe(lips[0]);
     }
-    function alignChart(top, rect) {
-        if (!rect || rect.bottom <= top || rect.top >= top + depth) {
-            if (!sample.style.display) sample.style.display = 'none';
-            return;
+    function alignSource(bounds) {
+        // A short panel can expose multiple lips, but only the pinned one
+        // overlaps the next panel. Never filter an empty intersection.
+        const index = enabled.matches && depth ? bounds.findIndex((rect, i) => {
+            const edge = bounds[i + 1]?.top;
+            return edge > Math.max(0, rect.top) + .5 && edge < Math.min(innerHeight, rect.bottom) - 1;
+        }) : -1;
+        const next = layers[index];
+        if (source !== next) {
+            source?.classList.remove('deck-refracting');
+            source = next;
+            source?.classList.add('deck-refracting');
         }
-        sample.style.display = '';
-        sample.setAttribute('transform', 'translate(' + rect.left + ' ' + (rect.top - top) + ')');
-        if (sample.firstElementChild.getAttribute('width') === String(rect.width) &&
-            sample.firstElementChild.getAttribute('height') === String(rect.height)) return;
-        for (const node of sample.children) {
-            node.setAttribute('width', rect.width);
-            node.setAttribute('height', rect.height);
-        }
+        if (!source) return;
+        const y = Math.round(bounds[index + 1].top - bounds[index].top);
+        if (stripY === y) return;
+        stripY = y;
+        for (const part of strip) part.setAttribute('y', y);
     }
     function distance(index) {
         const layer = layers[index];
@@ -180,11 +179,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     // Sticky elements still intersect the viewport underneath the next layer.
     function updateCoverage() {
         // Sample once before any coverage change starts or stops an animation.
-        const tops = layers.map(layer => layer.getBoundingClientRect().top);
-        const chartRect = chart && enabled.matches && tops[1] < innerHeight &&
-            tops[1] > -depth && chart.getBoundingClientRect();
+        const bounds = layers.map(layer => layer.getBoundingClientRect());
+        const tops = bounds.map(rect => rect.top);
         updateGarden(tops.at(-1));
-        if (chart) alignChart(tops[1], chartRect);
+        if (strip) alignSource(bounds);
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
         if (journeyDock) {

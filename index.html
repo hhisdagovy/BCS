@@ -1853,13 +1853,14 @@
             .home-deck.has-lens .deck-lip {
                 backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
             }
-            .deck-lip svg { display: block; }
-            .deck-lip > span {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                mask-image: linear-gradient(transparent, black 10% 60%, transparent 95%);
+            /* WebKit needs a local coordinate system for the moving SVG strip. */
+            .home-deck > .home-layer.deck-refracting {
+                transform: translateZ(0);
+                filter: url(#deck-source-lens);
+            }
+            .home-deck.has-source-lens .deck-lip {
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
             }
             @media (max-width: 767px) {
                 .home-deck > .home-layer:not(.opening) { --lip-depth: 24px; }
@@ -1928,20 +1929,18 @@
                 <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>
                 <feDisplacementMap in="surface" in2="lensMap" xChannelSelector="R" yChannelSelector="G" scale="0"/>
             </filter>
+            <!-- WebKit: composite only the overlapping strip over the original panel. -->
+            <filter id="deck-source-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage x="0" width="100%" preserveAspectRatio="none" result="lensMap"/>
+                <feGaussianBlur x="0" width="100%" in="SourceGraphic" stdDeviation=".85" result="surface"/>
+                <feDisplacementMap x="0" width="100%" in="surface" in2="lensMap" xChannelSelector="R" yChannelSelector="G" scale="0" result="strip"/>
+                <feMerge>
+                    <feMergeNode in="SourceGraphic"/>
+                    <feMergeNode in="strip"/>
+                </feMerge>
+            </filter>
         </defs>
     </svg>
-    <template id="deck-chart-lens">
-        <span>
-            <svg width="100%" height="100%" aria-hidden="true">
-                <g filter="url(#deck-lens)">
-                    <g>
-                        <rect fill="#101621"/>
-                        <use href="#opening-candles"/>
-                    </g>
-                </g>
-            </svg>
-        </span>
-    </template>
     <div class="home-deck">
     <section class="opening" id="tapeHero" aria-labelledby="opening-title">
         <div class="clarity-hero-floral" aria-hidden="true">
@@ -2322,7 +2321,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261214-glass2"></script>
+    <script src="assets/js/pages/index.js?v=20261214-webkit1"></script>
     <script src="assets/js/pages/index-botanical.js?v=20261213-motion" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
