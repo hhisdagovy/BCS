@@ -244,66 +244,15 @@
         dock.insertAdjacentHTML('afterbegin', `
             <svg class="journey-crest" viewBox="-240 -100 480 200" aria-hidden="true"
                  fill="${ink}" stroke="currentColor" stroke-linejoin="round">
-                <defs>
-                    <filter id="journey-lens" filterUnits="userSpaceOnUse" x="-240" y="-100" width="480" height="200" color-interpolation-filters="sRGB">
-                        <feImage x="-240" y="-100" width="480" height="200" preserveAspectRatio="none" result="rays"/>
-                        <feDisplacementMap in="SourceGraphic" in2="rays" scale="32" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-                        <feGaussianBlur in="bent" stdDeviation=".85" result="soft"/>
-                        <feColorMatrix in="rays" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="inside"/>
-                        <feComposite in="soft" in2="inside" operator="in" result="glass"/>
-                        <feComposite in="SourceGraphic" in2="inside" operator="out"/>
-                        <feMerge><feMergeNode/><feMergeNode in="glass"/></feMerge>
-                    </filter>
-                </defs>
-                <g class="journey-engraving">
                 ${spray}<g transform="scale(-1 1)">${spray}</g>
                 ${fan(9, 21, .92, 0, 'lance')}${fan(5, 32, .72, 110)}
                 <g transform="rotate(180)">${fan(5, 32, .49, 120)}</g>
-                </g>
             </svg>`);
     }
 
     const journey = dock?.closest('.signal-journey');
     const title = dock?.querySelector('.signal-journey-eyebrow');
     if (journey && title) {
-        // Bend only the line art under the capsule. The label, plane and
-        // surrounding panel stay outside the filter on every browser.
-        const crest = dock.querySelector('.journey-crest');
-        const texture = document.createElement('canvas');
-        texture.width = 480;
-        texture.height = 200;
-        const ctx = texture.getContext('2d');
-        function fitGlass() {
-            const art = crest.getBoundingClientRect();
-            if (!art.width || !ctx) return;
-            const badge = title.getBoundingClientRect();
-            const unit = 480 / art.width;
-            const radius = badge.height * unit / 2;
-            const straight = badge.width * unit / 2 - radius;
-            const map = ctx.createImageData(480, 200);
-            for (let y = 0; y < 200; y++) {
-                for (let x = 0; x < 480; x++) {
-                    const dx = Math.sign(x - 240) * Math.max(0, Math.abs(x - 240) - straight);
-                    const dy = y - 100;
-                    const distance = Math.hypot(dx, dy);
-                    const rim = Math.min(1, Math.max(0, 1 - distance / radius));
-                    const bend = Math.sin(Math.PI * rim ** .55) * 12 / Math.max(1, distance);
-                    const i = (y * 480 + x) * 4;
-                    map.data[i] = 128 - 8 * dx * bend;
-                    map.data[i + 1] = 128 - 8 * dy * bend;
-                    // Blue masks the blur so the surrounding engraving stays sharp.
-                    map.data[i + 2] = 255 * Math.min(1, rim * radius);
-                    map.data[i + 3] = 255;
-                }
-            }
-            ctx.putImageData(map, 0, 0);
-            crest.querySelector('feImage').setAttribute('href', texture.toDataURL());
-            crest.querySelector('.journey-engraving').setAttribute('filter', 'url(#journey-lens)');
-        }
-        const glassSize = new ResizeObserver(fitGlass);
-        glassSize.observe(crest);
-        glassSize.observe(title, {box: 'border-box'});
-
         const mobileMotion = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
         const nextPanel = journey.parentElement.querySelector('.home-tape');
         let frame = 0;
@@ -361,6 +310,99 @@
             + branch('flower-right flower-top', 380, false, true)
             + branch('flower-left flower-bottom', 480, false, false);
     }
+
+    const founder = document.querySelector('.founder-head');
+    founder?.insertAdjacentHTML('afterbegin', `
+        <svg class="founder-crest" viewBox="-240 -70 480 140" aria-hidden="true"
+             fill="${ink}" stroke="currentColor" stroke-linejoin="round">
+            ${bloom(-156, 0, .52, -12, 0)}
+            ${bloom(156, 0, .52, 12, 0)}
+            ${foliage([[-174,0,-67,.62,0],[-175,0,-127,.5,0],[174,0,67,.62,0],[175,0,127,.5,0]])}
+        </svg>`);
+
+    // Refract the live floral drawing only. Map the pill from CSS pixels into
+    // each SVG's coordinates, including the two separate simulator branches.
+    function glass(artwork, pill, id) {
+        if (!artwork || !pill) return;
+        const texture = document.createElement('canvas');
+        const ctx = texture.getContext('2d');
+        if (!ctx) return;
+        const drawing = document.createElementNS(artwork.namespaceURI, 'g');
+        for (const child of [...artwork.children]) {
+            if (child.localName !== 'defs') drawing.append(child);
+        }
+        artwork.append(drawing);
+        artwork.insertAdjacentHTML('afterbegin', `
+            <defs>
+                <filter id="${id}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                    <feImage preserveAspectRatio="none" result="rays"/>
+                    <feDisplacementMap in="SourceGraphic" in2="rays" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+                    <feGaussianBlur in="bent" result="soft"/>
+                    <feColorMatrix in="rays" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="inside"/>
+                    <feComposite in="soft" in2="inside" operator="in" result="glass"/>
+                    <feComposite in="SourceGraphic" in2="inside" operator="out"/>
+                    <feMerge><feMergeNode/><feMergeNode in="glass"/></feMerge>
+                </filter>
+            </defs>`);
+        const filter = artwork.querySelector('filter');
+        const rays = filter.querySelector('feImage');
+        const view = artwork.viewBox.baseVal;
+        // Give leaves that extend beyond the viewBox room to open.
+        for (const key of ['x', 'y', 'width', 'height']) {
+            filter.setAttribute(key, view[key] + (key === 'x' || key === 'y' ? -160 : 320));
+        }
+        function fitGlass() {
+            const matrix = artwork.getScreenCTM();
+            if (!matrix?.a || !artwork.clientWidth) return;
+            const box = pill.getBoundingClientRect();
+            const unit = 1 / matrix.a;
+            const origin = new DOMPoint(box.left, box.top).matrixTransform(matrix.inverse());
+            rays.setAttribute('x', origin.x);
+            rays.setAttribute('y', origin.y);
+            rays.setAttribute('width', box.width * unit);
+            rays.setAttribute('height', box.height * unit);
+            filter.querySelector('feDisplacementMap').setAttribute('scale', box.height * .56 * unit);
+            filter.querySelector('feGaussianBlur').setAttribute('stdDeviation', .4 * unit);
+
+            const w = Math.round(box.width), h = Math.round(box.height);
+            if (!w || !h || (rays.hasAttribute('href') && texture.width === w && texture.height === h)) return;
+            texture.width = w;
+            texture.height = h;
+            const radius = h / 2;
+            const straight = w / 2 - radius;
+            const map = ctx.createImageData(w, h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const offset = x + .5 - w / 2;
+                    const dx = Math.sign(offset) * Math.max(0, Math.abs(offset) - straight);
+                    const dy = y + .5 - radius;
+                    const distance = Math.hypot(dx, dy);
+                    const rim = Math.max(0, 1 - distance / radius);
+                    const bend = Math.sin(Math.PI * rim ** .55) * 100 / Math.max(1, distance);
+                    const i = (y * w + x) * 4;
+                    map.data[i] = 128 - dx * bend;
+                    map.data[i + 1] = 128 - dy * bend;
+                    // Blue confines the blur and distortion to the rounded interior.
+                    map.data[i + 2] = 255 * Math.min(1, rim * radius);
+                    map.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            rays.setAttribute('href', texture.toDataURL());
+            drawing.setAttribute('filter', 'url(#' + id + ')');
+        }
+        const size = new ResizeObserver(fitGlass);
+        size.observe(artwork);
+        size.observe(pill, {box: 'border-box'});
+        // The Numbers slides independently of its engraving on reveal.
+        if (pill === replay) pill.addEventListener('transitionend', fitGlass);
+    }
+    glass(dock?.querySelector('.journey-crest'), title, 'journey-lens');
+    glass(art.querySelector('.numbers-bloom-top'), replay, 'numbers-lens');
+    for (const side of ['left', 'right']) {
+        glass(simGarden?.querySelector('.' + side), document.querySelector('.idx-sim-title'), 'sim-lens-' + side);
+    }
+    glass(founder?.querySelector('.founder-crest'), founder?.querySelector('.founder-eyebrow'), 'founder-lens');
 
     // Sticky panels stay in the viewport when covered. Restart only after leaving.
     let inView = false;

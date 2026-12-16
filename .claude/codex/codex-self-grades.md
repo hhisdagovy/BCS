@@ -3747,3 +3747,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, journey-dock-shift-measurement.
 - What I did: Bent the floral engraving under the capsule and kept text sharp. Checked desktop Chromium and WebKit, phone-sized WebKit, return scrolling and reduced motion.
 - What cost the points: Physical iPhone fidelity remains unverified. Compare the bloom on device.
+
+### 2026-12-15 · Floral refraction on all four section labels
+- Task: Carry the glass treatment across the remaining pills and visibly bend the flowers behind them.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: journey-capsule-refraction, numbers-glass-over-engraving, deck-lip-refraction-test.
+- What I did: Shared one pill lens across five SVG drawings. Compared displacement on and off in Chromium and desktop and mobile WebKit. Checked replay, resize alignment and reduced motion.
+- What cost the points: Device Safari remains unverified. The founder heading needed additional floral art for the effect.

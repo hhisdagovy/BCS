@@ -1352,3 +1352,4 @@
 {"from":"deck-lip-refraction-test","to":"deck-short-panel-backing","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"deck-glass-button-sample","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"journey-capsule-refraction","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"journey-capsule-refraction","to":"numbers-glass-over-engraving","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
