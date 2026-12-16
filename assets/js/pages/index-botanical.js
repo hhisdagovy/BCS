@@ -244,15 +244,66 @@
         dock.insertAdjacentHTML('afterbegin', `
             <svg class="journey-crest" viewBox="-240 -100 480 200" aria-hidden="true"
                  fill="${ink}" stroke="currentColor" stroke-linejoin="round">
+                <defs>
+                    <filter id="journey-lens" filterUnits="userSpaceOnUse" x="-240" y="-100" width="480" height="200" color-interpolation-filters="sRGB">
+                        <feImage x="-240" y="-100" width="480" height="200" preserveAspectRatio="none" result="rays"/>
+                        <feDisplacementMap in="SourceGraphic" in2="rays" scale="32" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+                        <feGaussianBlur in="bent" stdDeviation=".85" result="soft"/>
+                        <feColorMatrix in="rays" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="inside"/>
+                        <feComposite in="soft" in2="inside" operator="in" result="glass"/>
+                        <feComposite in="SourceGraphic" in2="inside" operator="out"/>
+                        <feMerge><feMergeNode/><feMergeNode in="glass"/></feMerge>
+                    </filter>
+                </defs>
+                <g class="journey-engraving">
                 ${spray}<g transform="scale(-1 1)">${spray}</g>
                 ${fan(9, 21, .92, 0, 'lance')}${fan(5, 32, .72, 110)}
                 <g transform="rotate(180)">${fan(5, 32, .49, 120)}</g>
+                </g>
             </svg>`);
     }
 
     const journey = dock?.closest('.signal-journey');
     const title = dock?.querySelector('.signal-journey-eyebrow');
     if (journey && title) {
+        // Bend only the line art under the capsule. The label, plane and
+        // surrounding panel stay outside the filter on every browser.
+        const crest = dock.querySelector('.journey-crest');
+        const texture = document.createElement('canvas');
+        texture.width = 480;
+        texture.height = 200;
+        const ctx = texture.getContext('2d');
+        function fitGlass() {
+            const art = crest.getBoundingClientRect();
+            if (!art.width || !ctx) return;
+            const badge = title.getBoundingClientRect();
+            const unit = 480 / art.width;
+            const radius = badge.height * unit / 2;
+            const straight = badge.width * unit / 2 - radius;
+            const map = ctx.createImageData(480, 200);
+            for (let y = 0; y < 200; y++) {
+                for (let x = 0; x < 480; x++) {
+                    const dx = Math.sign(x - 240) * Math.max(0, Math.abs(x - 240) - straight);
+                    const dy = y - 100;
+                    const distance = Math.hypot(dx, dy);
+                    const rim = Math.min(1, Math.max(0, 1 - distance / radius));
+                    const bend = Math.sin(Math.PI * rim ** .55) * 12 / Math.max(1, distance);
+                    const i = (y * 480 + x) * 4;
+                    map.data[i] = 128 - 8 * dx * bend;
+                    map.data[i + 1] = 128 - 8 * dy * bend;
+                    // Blue masks the blur so the surrounding engraving stays sharp.
+                    map.data[i + 2] = 255 * Math.min(1, rim * radius);
+                    map.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            crest.querySelector('feImage').setAttribute('href', texture.toDataURL());
+            crest.querySelector('.journey-engraving').setAttribute('filter', 'url(#journey-lens)');
+        }
+        const glassSize = new ResizeObserver(fitGlass);
+        glassSize.observe(crest);
+        glassSize.observe(title, {box: 'border-box'});
+
         const mobileMotion = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
         const nextPanel = journey.parentElement.querySelector('.home-tape');
         let frame = 0;

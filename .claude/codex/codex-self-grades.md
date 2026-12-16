@@ -3740,3 +3740,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
 - What I did: Reproduced the missing gold fill. Painted the button background and arrow paths into the existing sample. Compared desktop Chromium with desktop and mobile WebKit at five offsets and a reverse scroll.
 - What cost the points: Physical iPhone fidelity remains unverified. Include filled controls in future deck checks.
+
+### 2026-12-15 · How BCS works glass pill
+- Task: Extend the glass treatment to the journey heading.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, journey-dock-shift-measurement.
+- What I did: Bent the floral engraving under the capsule and kept text sharp. Checked desktop Chromium and WebKit, phone-sized WebKit, return scrolling and reduced motion.
+- What cost the points: Physical iPhone fidelity remains unverified. Compare the bloom on device.
