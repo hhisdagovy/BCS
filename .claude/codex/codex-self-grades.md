@@ -3795,3 +3795,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: perf-report-triage, github-pages-cdn-cold-cache-ttfb, decorative-image-can-be-the-lcp-element, client-service-need-first.
 - What I did: Measured the live public funnel and compared compressed branch builds under the same mobile limits. Removed blocking font CSS, duplicate downloads and offscreen art requests. Reserved the ledger space and removed the repeated row scan. Compared 4,525 map entries and rendered rows across 60 combinations. Checked Chromium and WebKit at both widths.
 - What cost the points: The first CSS-only pass still fetched the mask in WebKit. Test native lazy images and CSS masks in both engines together. Field timing and authenticated member performance remain unmeasured.
+
+### 2026-12-16 · Dashboard timing
+- Task: Profile the member dashboard before and after preloads.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: verify-in-a-real-browser, member-portal-features.
+- What I did: Paired authenticated browser runs using the existing test session and the dashboard-ready event.
+- What cost the points: CI timing must complete before calling the dashboard faster.

@@ -119,6 +119,31 @@ try {
       throw new Error('valid login never completed after 3 attempts');
     } else {
       pass('authenticated member path loads');
+      if (new URL(page.url()).pathname === '/dashboard.html') {
+        const profile = await browser.newPage({viewport: {width:390,height:844}, isMobile:true,
+          storageState: await page.context().storageState()});
+        const cdp = await profile.context().newCDPSession(profile);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+        await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:120,
+          downloadThroughput:200000,uploadThroughput:93750});
+        await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+        await profile.addInitScript(() => document.addEventListener('bcs:dashboard-ready', () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => window.readyAt = Math.round(performance.now())));
+        }));
+        let preload = false;
+        await profile.route('**/dashboard.html', async route => {
+          const response = await route.fetch();
+          const html = await response.text();
+          await route.fulfill({response, body: preload ? html : html.replace(/<!-- dashboard preload start -->[\s\S]*?<!-- dashboard preload end -->/, '')});
+        });
+        for (preload of [false,true,true,false,false,true]) {
+          await profile.goto(base + '/dashboard.html', {waitUntil:'commit'});
+          await profile.waitForFunction(() => window.readyAt, null, {timeout:25000});
+          console.log('Dashboard ready ms',preload?'after':'before',await profile.evaluate(()=>window.readyAt));
+        }
+        await profile.close();
+      }
     }
   } else {
     pass('authenticated member path skipped without E2E_TEST_EMAIL/E2E_TEST_PASSWORD');
