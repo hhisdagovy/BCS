@@ -680,10 +680,9 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     }
     const equityBefore = a.startingAccount + realizedPnl;
 
-    const totalHeadroom = a.maxTotalExposure * equityBefore - openDeployed;
-    const dirHeadroom = a.maxDirectionalExposure * equityBefore - sameDirDeployed;
-    const freeCash = equityBefore - openDeployed;
-    const budget = Math.min(a.baseRisk * equityBefore, totalHeadroom, dirHeadroom, freeCash);
+    // Hamza rule Dec 16: budget is baseRisk of current equity, compounding
+    // as the account grows. No exposure caps, no free-cash shrink.
+    const budget = a.baseRisk * equityBefore;
     const contractCap = (a.maxContractsPerTrade ?? Infinity);
     const contracts = contractCost > 0 ? Math.min(contractCap, Math.max(0, Math.floor(budget / contractCost))) : 0;
 
@@ -714,11 +713,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
 
     if (contracts === 0) {
       blocked += 1;
-      let reason;
-      if (totalHeadroom < contractCost) reason = 'Total Exposure Cap Hit';
-      else if (dirHeadroom < contractCost) reason = `${direction} Exposure Cap Hit`;
-      else if (freeCash < contractCost) reason = 'Cash Tied Up In Open Trades';
-      else reason = 'Cannot Afford 1 Contract';
+      const reason = 'Cannot Afford 1 Contract';
       row.blockReason = reason;
       blockReasons[reason] = (blockReasons[reason] || 0) + 1;
       rows.push(row);
@@ -728,7 +723,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const deployed = contracts * contractCost;
     const pnl = deployed * modeledReturn;
     const stressPnl = deployed * stressReturn;
-    const decision = (a.baseRisk * equityBefore - deployed) < contractCost ? 'Full' : 'Partial';
+    const decision = (budget - deployed) < contractCost ? 'Full' : 'Partial';
 
     accepted += 1;
     if (decision === 'Full') full += 1; else partial += 1;

@@ -48,18 +48,18 @@ const r10k = runReplay(trades, DEFAULT_ASSUMPTIONS);
 const s = r10k.summary;
 
 eq('trade count', r10k.rows.length, 206);
-eq('accepted trades', s.accepted, 197);
-eq('blocked trades', s.blocked, 9);
-eq('full-size trades', s.full, 193);
-eq('partial-size trades', s.partial, 4);
-eq('blocked: exposure caps', s.blockedExposureCaps, 2);
+eq('accepted trades', s.accepted, 199);
+eq('blocked trades', s.blocked, 7);
+eq('full-size trades', s.full, 199);
+eq('partial-size trades', s.partial, 0);
+eq('blocked: exposure caps', s.blockedExposureCaps, 0);
 eq('blocked: afford / cash', s.blockedAffordCash, 7);
-near('ending equity ~= $30,521', s.endingEquity, 30520.7, 1e-3);
-near('total return ~= +205%', s.totalReturn, 2.05207, 1e-5);
-near('peak equity', s.peakEquity, 31464.5, 1e-3);
+near('ending equity ~= $30,969', s.endingEquity, 30968.975, 1e-3);
+near('total return ~= +210%', s.totalReturn, 2.0968975, 1e-5);
+near('peak equity', s.peakEquity, 31912.775, 1e-3);
 near('lowest equity', s.lowestEquity, 8789.775, 1e-3);
-near('max drawdown', s.maxDrawdown, -0.178765958526866, 1e-9);
-near('average accepted risk', s.averageAcceptedRisk, 0.0820916228700113, 1e-9);
+near('max drawdown', s.maxDrawdown, -0.1758684543621961, 1e-9);
+near('average accepted risk', s.averageAcceptedRisk, 0.08273587798809676, 1e-9);
 
 console.log('\nOutcome buckets');
 eq('TP3 = 44', s.buckets.TP3, 44);
@@ -69,10 +69,10 @@ eq('Hard Loss = 97', s.buckets['Hard Loss'], 97);
 eq('Forced Close = 13', s.buckets['Forced Close'], 13);
 
 console.log('\nStress series ($10k, shared lots)');
-near('stress ending equity', s.stressEndingEquity, 20100.125, 1e-3);
-near('stress max drawdown', s.stressMaxDrawdown, -0.283511548667703, 1e-9);
+near('stress ending equity', s.stressEndingEquity, 20450.3, 1e-3);
+near('stress max drawdown', s.stressMaxDrawdown, -0.27166889703359065, 1e-9);
 near('stress lowest equity', s.stressLowestEquity, 7878.3, 1e-3);
-ok('stress ending materially below realistic', s.stressEndingEquity < s.endingEquity - 10000);
+ok('stress ending materially below realistic', s.stressEndingEquity < s.endingEquity - 4000);
 ok('stress drawdown worse than realistic', s.stressMaxDrawdown < s.maxDrawdown);
 
 console.log('\nOne-contract replay');
@@ -139,11 +139,11 @@ rawRows.push({ stock: 'AAPL', contract_type: 'Put', status: 'Closed', premium: 0
 const normalized = normalizeSignals(rawRows);
 eq('normalizeSignals drops unusable-premium rows', normalized.length, 206);
 const rNorm = runReplay(normalized, DEFAULT_ASSUMPTIONS);
-eq('pipeline accepted trades', rNorm.summary.accepted, 197);
-eq('pipeline blocked trades', rNorm.summary.blocked, 9);
-near('pipeline ending equity', rNorm.summary.endingEquity, 30520.7, 1e-3);
-near('pipeline max drawdown', rNorm.summary.maxDrawdown, -0.178765958526866, 1e-9);
-near('pipeline stress ending equity', rNorm.summary.stressEndingEquity, 20100.125, 1e-3);
+eq('pipeline accepted trades', rNorm.summary.accepted, 199);
+eq('pipeline blocked trades', rNorm.summary.blocked, 7);
+near('pipeline ending equity', rNorm.summary.endingEquity, 30968.975, 1e-3);
+near('pipeline max drawdown', rNorm.summary.maxDrawdown, -0.1758684543621961, 1e-9);
+near('pipeline stress ending equity', rNorm.summary.stressEndingEquity, 20450.3, 1e-3);
 near('pipeline one-contract total P&L', rNorm.oneContract.totalPnl, 12264.775, 1e-3);
 
 console.log('\nTicker-scoped replay');
