@@ -3879,3 +3879,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-glass-button-sample.
 - What I did: Removed the toolbar border. Scaled both displacement renderers by 1.5 and compared identical offsets in Chromium and WebKit at 390 and 1440. Checked both tab states.
 - What cost the points: Captured a different element at each breakpoint. Anchor both captures to the same text next time.
+
+### 2026-12-16 · Align the homepage flower and deepen the glass
+- Task: Correct desktop lighting and increase the clear area by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: shared-vine-trace-rate, deck-lip-refraction-test.
+- What I did: Matched mask and image geometry at 900, 1240 and 1680. Verified 60px and 45px lips with the existing displacement scale in Chromium and WebKit.
+- What cost the points: The earlier pass interpreted size as strength. Measure visible strip height alongside ray travel.

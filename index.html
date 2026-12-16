@@ -75,13 +75,17 @@
             pointer-events: none;
             overflow: clip;
         }
+        /* The shared light mask must match the engraving, including its width cap. */
+        .opening .clarity-hero-floral::after,
         .clarity-hero-floral img {
             position: absolute;
             left: 50%;
             width: min(1400px, 160%);
+            transform: translate(-50%, -48%) scaleY(-1);
+        }
+        .clarity-hero-floral img {
             height: auto;
             max-width: none;
-            transform: translate(-50%, -48%) scaleY(-1);
             opacity: .19;
         }
         .opening-inner {
@@ -1878,7 +1882,7 @@
             /* Reserve the original 1px border. Only the rounded lip can sample
                the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {
-                --lip-depth: 40px;
+                --lip-depth: 60px;
                 border-top: 1px solid transparent;
                 border-radius: var(--lip-depth) var(--lip-depth) 0 0;
                 background: linear-gradient(transparent var(--lip-depth), var(--darker-bg) 0) border-box;
@@ -1943,7 +1947,7 @@
                 mask-image: linear-gradient(transparent, black 14%, black 76%, transparent);
             }
             @media (max-width: 767px) {
-                .home-deck > .home-layer:not(.opening) { --lip-depth: 30px; }
+                .home-deck > .home-layer:not(.opening) { --lip-depth: 45px; }
             }
             .home-deck > .signal-journey {
                 scroll-margin-top: 0;
@@ -2378,7 +2382,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261216-lip"></script>
+    <script src="assets/js/pages/index.js?v=20261216-clear"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

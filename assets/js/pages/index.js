@@ -46,8 +46,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         CSS.supports('-webkit-touch-callout', 'none') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
     const lens = document.querySelector('#deck-lens');
     if (webkit) deck.classList.add('webkit-glass');
-    // Scale ray travel independently of the visible lip height in both renderers.
-    const lipStrength = 1.5;
+    // The taller lip already includes the 50% increase in ray travel.
     let depth = 0, strip;
     if (lens && lips.length) {
         const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)') &&
@@ -64,9 +63,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             canvas.height = h;
             const map = ctx.createImageData(w, h);
             // Trace a ray through a convex cross-section. Red and green hold
-            // signed sample offsets before applying the shared strength.
+            // signed sample offsets, with half a strip of travel in each direction.
             const half = h / 2;
-            lens.querySelector('feDisplacementMap').setAttribute('scale', h * lipStrength);
+            lens.querySelector('feDisplacementMap').setAttribute('scale', h);
             for (let y = 0; y < h; y++) {
                 const v = 1 - (y + .5) / half;
                 const arc = Math.sqrt(1 - v * v);
@@ -114,10 +113,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const pixels = new Uint32Array(frame.data.buffer);
         const lookup = new Uint32Array(pixels.length);
         for (let i = 0; i < lookup.length; i++) {
-            const x = i % width + Math.round((map.data[4 * i] / 255 - .5) * height * lipStrength);
+            const x = i % width + Math.round((map.data[4 * i] / 255 - .5) * height);
             // Start at the actual edge so small labels never skip the first rows.
             const row = Math.floor(i / width);
-            const travel = Math.min(height, row * 4) * lipStrength;
+            const travel = Math.min(height, row * 4);
             const y = row + Math.round((map.data[4 * i + 1] / 255 - .5) * travel);
             lookup[i] = Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x));
         }
