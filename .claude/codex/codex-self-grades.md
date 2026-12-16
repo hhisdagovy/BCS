@@ -3830,3 +3830,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: public-snapshot-parity, e2e-skip-on-invalid-credentials-20260929.
 - What I did: Confirmed Oracle via pinned SSH, checked service dependencies and verified the live endpoint returns 404.
 - What cost the points: The test identity cannot be confirmed from secret metadata. Deployment and account changes remain with the owner.
+
+### 2026-12-16 · Live Oracle rollout and member measurement
+- Task: Deploy on Oracle, replace test credentials and measure live changes.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: oracle-public-api-runtime, session-tab-for-member-timing.
+- What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
+- What cost the points: Cold visits retain the old latency and homepage blocking increased.
