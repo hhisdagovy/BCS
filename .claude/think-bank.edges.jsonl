@@ -1361,3 +1361,4 @@
 {"from":"footer-ornament-sitewide-weight-cost","to":"perf-report-triage","rel":"complements"}
 {"from":"footer-ornament-sitewide-weight-cost","to":"verify-in-a-real-browser","rel":"complements"}
 {"from": "dashboard-ready-after-membership", "to": "verify-in-a-real-browser", "rel": "example-of"}
+{"from":"session-tab-for-member-timing","to":"dashboard-ready-after-membership","rel":"complements"}

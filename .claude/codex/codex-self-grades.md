@@ -3802,3 +3802,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: verify-in-a-real-browser, member-portal-features.
 - What I did: Paired authenticated browser runs using the existing test session and the dashboard-ready event.
 - What cost the points: CI timing must complete before calling the dashboard faster.
+
+### 2026-12-16 · Signed-in navigation
+- Task: Capture dashboard timing in the member journey.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: dashboard-ready-after-membership.
+- What I did: Kept navigation in the signed-in tab and logged redirects.
+- What cost the points: The initial journey passed without timing evidence.
