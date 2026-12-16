@@ -3906,3 +3906,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: homepage-nav-backdrop-isolation, nav-footer-injection.
 - What I did: Moved the lens into shared navigation. Checked public pages, internal fixtures, setup and bottom tabs, Chromium displacement and WebKit touch.
 - What cost the points: The WebKit mouse driver reported offscreen coordinates even on baseline. Check event coordinates earlier. Premium verification stopped at a Supabase import in the harness.
+
+### 2026-12-16 · Mobile panel refraction
+- Task: Improve distortion fluidity during homepage swipes.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: deck-lip-refraction-test, client-service-need-first.
+- What I did: Cached a bounded source band, blended fractional rows, verified reversals and measured all five overlaps. WebKit paint time fell from 4072 to 286 ms in the local sweep.
+- What cost the points: Phone playback still averaged 26 fps in emulation. Profile a physical iPhone before claiming a perceptual multiplier.

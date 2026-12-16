@@ -53,14 +53,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             CSS.supports('backdrop-filter', 'blur(1px)');
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: !!webkit });
+        let mapHeight;
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
             if (!w || !h || !ctx || (!webkit && !backdrop)) return;
             // Returning from reduced motion can reveal the same dimensions.
-            if (w === canvas.width && h === canvas.height) return updateCoverage();
+            if (w === canvas.width && h === mapHeight) return updateCoverage();
             canvas.width = w;
-            canvas.height = h;
+            canvas.height = mapHeight = h;
             const map = ctx.createImageData(w, h);
             // Trace a ray through a convex cross-section. Red and green hold
             // signed sample offsets, with half a strip of travel in each direction.
@@ -101,7 +102,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         };
         new ResizeObserver(resizeLens).observe(lips[0]);
     }
-    // Never filter a sticky panel. Keep both the sample and output lip-sized.
+    // Never filter a sticky panel. Only the moving lip receives pixels.
     function createStrip(buffer, map) {
         const { width, height } = map;
         const glass = document.createElement('canvas');
@@ -109,6 +110,12 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         glass.height = height;
         const output = glass.getContext('2d');
         if (!output) return;
+        // Mobile WebKit: keep four lips of travel on either side of the rim.
+        // The source stays in panel coordinates, even when the panel unpins.
+        const pad = compact.matches ? height * 4 : 0;
+        const rows = height + 2 * pad;
+        if (pad) buffer.canvas.height = rows;
+        let source, sourceLayer, origin;
         const frame = output.createImageData(width, height);
         const pixels = new Uint32Array(frame.data.buffer);
         const lookup = new Uint32Array(pixels.length);
@@ -181,7 +188,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         function drawText(node, top) {
             range.selectNodeContents(node);
             const rect = range.getBoundingClientRect();
-            if (!rect.width || rect.bottom < top || rect.top > top + height) return;
+            if (!rect.width || rect.bottom < top || rect.top > top + rows) return;
             const style = getComputedStyle(node.parentElement);
             if (style.visibility !== 'visible') return;
             buffer.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
@@ -244,7 +251,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 const v = svg.viewBox.baseVal;
                 const y = m.f + v.y * m.d;
                 const bottom = y + v.height * m.d;
-                if (Math.min(y, bottom) > top + height + 96 || Math.max(y, bottom) < top - 96) continue;
+                if (Math.min(y, bottom) > top + rows + 96 || Math.max(y, bottom) < top - 96) continue;
                 const style = getComputedStyle(svg);
                 if (style.visibility !== 'visible') continue;
                 if (svg.matches('.journey-crest') && !svg.closest('.mobile-bloom, .plane-landed') && !compact.matches) continue;
@@ -284,7 +291,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             const selector = '.founder-card, .founder-action, .glass-pill, .receipt, .r-rule, .r-barcode, .r-stamp, .sim-slider .track, .sim-slider .fill, .sim-slider .handle, select, .chart-tip';
             for (const el of layer.querySelectorAll(selector)) {
                 const box = el.getBoundingClientRect();
-                if (!box.width || box.bottom <= top || box.top >= top + height) continue;
+                if (!box.width || box.bottom <= top || box.top >= top + rows) continue;
                 const style = getComputedStyle(el);
                 if (style.visibility !== 'visible' || style.opacity === '0') continue;
                 const { left, top: y, width: w, height: h } = box;
@@ -341,16 +348,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 buffer.restore();
             }
         }
-        function paint(layer, top) {
+        function sample(layer, top, inset) {
             let sampling = false;
-            buffer.clearRect(0, 0, width, height);
+            buffer.clearRect(0, 0, width, rows);
             buffer.save();
             buffer.translate(0, -top);
             if (bloomObserver.takeRecords().length) syncBloom();
             // Match the Numbers fade at the leading edge of the lens.
             // Never pull petals into the clear margin from farther below.
             if (layer.contains(florals)) {
-                const inset = top - layer.getBoundingClientRect().top;
                 const clear = height + 12;
                 if (inset > clear) {
                     buffer.save();
@@ -364,7 +370,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             // pill and both arrows into the same sample as their labels.
             for (const link of layer.querySelectorAll('.opening-actions a')) {
                 const box = link.getBoundingClientRect();
-                if (box.bottom <= top || box.top >= top + height) continue;
+                if (box.bottom <= top || box.top >= top + rows) continue;
                 const style = getComputedStyle(link);
                 buffer.fillStyle = style.backgroundColor;
                 buffer.beginPath();
@@ -385,7 +391,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 const box = item.getBoundingClientRect();
                 // Start decoding before a fast scroll reaches an animated graphic.
                 const lead = item instanceof HTMLImageElement ? 0 : height * 3;
-                if (!box.width || box.bottom <= top - lead || box.top >= top + height + lead) continue;
+                if (!box.width || box.bottom <= top - lead || box.top >= top + rows + lead) continue;
                 if (item instanceof HTMLImageElement) {
                     if (!item.naturalWidth || new URL(item.src).origin !== location.origin) continue;
                     if (item.closest('.clarity-hero-floral')) {
@@ -425,7 +431,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             const stats = layer.querySelector('.numbers-row');
             if (stats) {
                 const box = stats.getBoundingClientRect();
-                if (box.top < top + height && box.bottom > top) {
+                if (box.top < top + rows && box.bottom > top) {
                     buffer.beginPath();
                     buffer.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(stats).borderRadius));
                     buffer.fillStyle = 'rgba(135, 155, 180, .09)';
@@ -450,8 +456,33 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             });
             while (walker.nextNode()) drawText(walker.currentNode, top);
             buffer.restore();
-            const samples = new Uint32Array(buffer.getImageData(0, 0, width, height).data.buffer);
-            for (let i = 0; i < pixels.length; i++) pixels[i] = samples[lookup[i]];
+            return new Uint32Array(buffer.getImageData(0, 0, width, rows).data.buffer);
+        }
+        function paint(layer, top, layerTop, scrolling) {
+            const inset = top - layerTop;
+            // The Numbers engraving changes opacity with the rim itself.
+            const fading = layer.contains(florals) && inset < 125;
+            if (!pad || !scrolling || fading || sourceLayer !== layer ||
+                inset < origin || inset - origin > rows - height) {
+                origin = inset - pad;
+                source = sample(layer, top - pad, inset);
+                sourceLayer = fading ? null : layer;
+            }
+            const row = inset - origin;
+            const base = Math.floor(row) * width;
+            const mix = row - Math.floor(row);
+            if (mix > .001) {
+                // Interpolate between rows on fractional scroll steps.
+                const bytes = new Uint8ClampedArray(source.buffer);
+                for (let i = 0; i < pixels.length; i++) {
+                    const at = (base + lookup[i]) * 4;
+                    for (let c = 0; c < 4; c++) {
+                        frame.data[i * 4 + c] = bytes[at + c] * (1 - mix) + bytes[at + width * 4 + c] * mix;
+                    }
+                }
+            } else {
+                for (let i = 0; i < pixels.length; i++) pixels[i] = source[base + lookup[i]];
+            }
             output.putImageData(frame, 0, 0);
         }
         function releaseGraphic() {
@@ -471,12 +502,20 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 return edge > Math.max(0, rect.top) + .5 && edge < Math.min(innerHeight, rect.bottom) - 1;
             }) : -1;
             if (index < 0) {
-                if (graphic) releaseGraphic();
+                sourceLayer = source = null;
+                releaseGraphic();
                 glass.remove();
                 return;
             }
             try {
-                paint(layers[index], bounds[index + 1].top);
+                paint(layers[index], bounds[index + 1].top, bounds[index].top, scrolling);
+                // Reconcile after the drag. Phone mutations can share this timer
+                // because the moving lens already uses the last decoded frame.
+                // Leave chart refreshes on their own cadence.
+                if (pad && scrolling && (!graphic || graphic.id === 'journey-phone')) {
+                    clearTimeout(timer);
+                    timer = setTimeout(refresh, 140);
+                }
             } catch (error) {
                 // A blocked canvas read must never interrupt sticky coverage or scrolling.
                 releaseGraphic();
