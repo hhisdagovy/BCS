@@ -167,6 +167,15 @@
     /* ── Behavior ──────────────────────────────────────────────────────── */
 
     function wirePublicFooter(root) {
+        // A CSS mask fetches its image even when the underlying image is lazy.
+        // Start the footer animation only after the native image request finishes.
+        var floral = root.querySelector('.ff-floral img');
+        if (floral) {
+            function showTrace() { floral.parentElement.classList.add('is-loaded'); }
+            if (floral.naturalWidth) showTrace();
+            else floral.addEventListener('load', showTrace, { once: true });
+        }
+
         var toTop = root.querySelector('#ff-totop');
         if (toTop) {
             toTop.addEventListener('click', function () {

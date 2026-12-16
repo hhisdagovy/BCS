@@ -445,6 +445,9 @@ footer {
 /* Wrapped Flower 2 — horizontal vine along the footer bottom edge.
    translateY(50%) parks half the art below the footer so it reads cut off. */
 .bcs-footer .ff-floral {
+    /* Reserve the engraving's box without rendering its contents while far offscreen. */
+    aspect-ratio: 1400 / 427;
+    content-visibility: auto;
     position: absolute;
     left: 50%;
     bottom: 0;
@@ -519,7 +522,7 @@ footer {
 
 /* The same engraving appears in flipped headers and upright footers. */
 @media (prefers-reduced-motion: no-preference) {
-    :is(.bcs-top-floral, .tr-top-floral, .clarity-hero-floral, .pr-hero-floral, .ff-floral)::after {
+    :is(.bcs-top-floral, .tr-top-floral, .clarity-hero-floral, .pr-hero-floral, .ff-floral.is-loaded)::after {
         content: "";
         position: absolute;
         top: 0;

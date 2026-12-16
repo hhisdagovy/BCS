@@ -1,6 +1,16 @@
 /* Premium command bar: traveling border glow, brand lockup, auth chip */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
+/* Only the desktop wordmark uses Playfair. Reference the same Latin variable
+   font directly so the font stylesheet never blocks the rest of the page. */
+@media (min-width: 769px) {
+    @font-face {
+        font-family: 'Playfair Display';
+        font-style: normal;
+        font-weight: 600 700;
+        font-display: swap;
+        src: url('https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2') format('woff2');
+    }
+}
 
 @property --nav-border-glow-angle {
     syntax: '<angle>';

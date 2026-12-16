@@ -3788,3 +3788,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
 - What I did: Confirmed PR #843 contains the latest commits, marked it ready for review, and verified it is mergeable with required checks passing.
 - What cost the points: The repository rule reserves merging into `main` for a human, so I did not merge it.
+
+### 2026-12-16 · Public site speed audit and measured changes
+- Task: Find how to make the website 10x faster.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: perf-report-triage, github-pages-cdn-cold-cache-ttfb, decorative-image-can-be-the-lcp-element, client-service-need-first.
+- What I did: Measured the live public funnel and compared compressed branch builds under the same mobile limits. Removed blocking font CSS, duplicate downloads and offscreen art requests. Reserved the ledger space and removed the repeated row scan. Compared 4,525 map entries and rendered rows across 60 combinations. Checked Chromium and WebKit at both widths.
+- What cost the points: The first CSS-only pass still fetched the mask in WebKit. Test native lazy images and CSS masks in both engines together. Field timing and authenticated member performance remain unmeasured.

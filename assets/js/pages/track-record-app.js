@@ -36,6 +36,12 @@
             if (!el) return;
             el.textContent = text;
         }
+        // Reuse the same formatters for all rows and filter changes.
+        const localDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const easternTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+            hour: 'numeric', minute: '2-digit', hour12: true
+        });
         function relTime(iso) {
             if (!iso) return '—';
             const then = new Date(iso).getTime();
@@ -49,15 +55,12 @@
             if (h < 24)    return h + 'h ago';
             const d = Math.floor(h / 24);
             if (d < 30)    return d + 'd ago';
-            return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            return localDate.format(then);
         }
         function formatEntered(iso, withYear = true) {
             const date = new Date(iso);
             if (isNaN(date.getTime())) return null;
-            const parts = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
-                hour: 'numeric', minute: '2-digit', hour12: true
-            }).formatToParts(date);
+            const parts = easternTime.formatToParts(date);
             const get = type => parts.find(part => part.type === type)?.value;
             const day = Number(get('day'));
             const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th'
@@ -365,7 +368,6 @@
             _replaySummary = null;
             const trades = filterReplayTradesByTicker(publicTrades(_allRows), _filterTicker);
             if (!trades.length) { updateModeledReadout(); return; }
-            const contractModels = new Map();
             const modeledTrades = filterUsableModeledTrades(trades);
             for (const trade of trades) {
                 const result = contractReturnFromTrade(trade);
@@ -375,7 +377,11 @@
                 const modelCost = usable ? contractCostFromTrade(trade)
                     : Number(trade.premium) * CONTRACT_MULTIPLIER;
                 const modelKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type, modelCost);
+                // Both cost keys point to one display record. Filling it once
+                // updates both lookups without rescanning the entire ledger.
                 const model = {
+                    pnl: null,
+                    accepted: false,
                     contractReturn: usable ? result.contractReturn : null,
                     contractFlag: result.flag || (usable ? 'modeled' : 'unavailable'),
                     entryBasis: result.entryBasis ?? null,
@@ -383,19 +389,17 @@
                     exitBasis: result.exitBasis ?? null,
                     exitBasisSource: result.exitBasisSource || null,
                 };
-                contractModels.set(rawKey, model);
-                contractModels.set(modelKey, model);
-            }
-            for (const [key, model] of contractModels) {
-                _replayMap.set(key, { ...model, pnl: null, accepted: false });
+                _replayMap.set(rawKey, model);
+                _replayMap.set(modelKey, model);
             }
             if (!modeledTrades.length) { updateModeledReadout(); return; }
             const result = replayPortfolio(modeledTrades, _modelAccount);
             _replaySummary = result.summary;
             for (const row of result.rows) {
-                const contractModel = contractModels.get(
+                const model = _replayMap.get(
                     replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost));
-                const hydrated = {
+                if (!model) continue;
+                Object.assign(model, {
                     pnl: row.pnl,
                     modeledReturn: row.modeledReturn,
                     contracts: row.contracts,
@@ -403,19 +407,7 @@
                     accepted: row.accepted,
                     blockReason: row.blockReason,
                     contractCost: row.contractCost,
-                    contractReturn: contractModel?.contractReturn ?? null,
-                    contractFlag: contractModel?.contractFlag || 'unavailable',
-                    entryBasis: contractModel?.entryBasis ?? null,
-                    entryBasisSource: contractModel?.entryBasisSource || null,
-                    exitBasis: contractModel?.exitBasis ?? null,
-                    exitBasisSource: contractModel?.exitBasisSource || null,
-                };
-                // Outlier rows are indexed by both the recorded-premium key and
-                // the intrinsic-basis cost key so every table column sees the
-                // same sizing and return result.
-                for (const [key, model] of contractModels) {
-                    if (model === contractModel) _replayMap.set(key, hydrated);
-                }
+                });
             }
             updateModeledReadout();
         }

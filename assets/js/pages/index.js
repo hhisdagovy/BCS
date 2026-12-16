@@ -537,7 +537,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const observer = new ResizeObserver(entries => {
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
         clipOpeningActions();
-        tuckJourneyTitle();
+        // The lift changes the observed panel's padding. Apply it after resize delivery.
+        requestAnimationFrame(tuckJourneyTitle);
         updateCoverage();
     });
     layers.forEach(layer => observer.observe(layer, {box: layer === journey ? 'border-box' : 'content-box'}));

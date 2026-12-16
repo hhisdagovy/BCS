@@ -1,6 +1,6 @@
 // Closed signal data — fetch real Supabase rows
         import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { createHeroPlay, preparePlay } from './index-play.mjs';
+        import { createHeroPlay, preparePlay } from './index-play.mjs?v=20261212-archive';
         import { aggregateModeledContractEdge, filterUsableModeledTrades, normalizeSignals } from '../bcs-replay.mjs';
         import { loadClosedSignals, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs';
 
