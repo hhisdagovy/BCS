@@ -37,7 +37,9 @@
     let atPhone = false;
     const sendVisibility = (rewind = false) => post({
         type: 'bcs-journey-visibility', rewind: rewind === true, paused: false,
-        visible: (atPhone || !stacked.matches || !canFly) && visible && !document.hidden && section.hasAttribute('data-active-panel')
+        // Hamza Dec 16: play as soon as the panel scrolls in, never gated
+        // on the plane landing. Once playing it does not stop for scroll.
+        visible: visible && !document.hidden
     });
     const flight = document.createElement('div');
     flight.className = 'telegram-flight';
@@ -354,7 +356,8 @@
         }, { rootMargin: '350px 0px' });
         approaching.observe(section);
         const playback = new IntersectionObserver(entries => {
-            visible = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.2;
+            // Latch on first sight: once playing, scroll never stops it.
+            if (entries[0].isIntersecting && entries[0].intersectionRatio >= 0.2) visible = true;
             sendVisibility();
         }, { threshold: 0.2 });
         playback.observe(frame);
