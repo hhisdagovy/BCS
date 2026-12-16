@@ -154,13 +154,12 @@
         /* An open market chart. The selected milestone is annotated in the plot. */
         .opening-example {
             --muted: #a8b2c0;
-            --rule: #2b313b;
             min-width: 0;
             line-height: 1.35;
             font-variant-numeric: tabular-nums;
         }
         .nav-brand-line-1 { white-space: nowrap; }
-        .opening-tools { justify-content: center; border-bottom: 1px solid var(--rule); }
+        .opening-tools { justify-content: center; }
         .opening-switch { gap: 24px; }
         .opening-example button {
             cursor: pointer;
@@ -2379,7 +2378,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261216-resize"></script>
+    <script src="assets/js/pages/index.js?v=20261216-lip"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

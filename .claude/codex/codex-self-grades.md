@@ -3872,3 +3872,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: nav-footer-injection, fixed-overlays-need-viewport-containing-block, deck-lip-refraction-test.
 - What I did: Shared the engraving lens map, separated the navbar lens from menus and verified pixel differences at 390 and 1440. Checked WebKit and Chromium.
 - What cost the points: WebKit uses softer backdrop blur. A native WebKit sampling pass would be needed for matching navigation refraction.
+
+### 2026-12-16 · Comparison divider and stronger panel lips
+- Task: Remove the divider under the comparison pill, preserve the gold indicator and increase lip distortion by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-glass-button-sample.
+- What I did: Removed the toolbar border. Scaled both displacement renderers by 1.5 and compared identical offsets in Chromium and WebKit at 390 and 1440. Checked both tab states.
+- What cost the points: Captured a different element at each breakpoint. Anchor both captures to the same text next time.
