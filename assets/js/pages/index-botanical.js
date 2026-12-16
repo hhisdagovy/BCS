@@ -196,15 +196,14 @@
                 ${bud(142,86,-119,1060)}
                 </g></g>
             </svg>`).join('');
-        const section = simGarden.closest('section');
-        let visible = false;
-        const sync = () => simGarden.classList.toggle('growing', visible && !section.hasAttribute('data-covered'));
+        animateGarden(simGarden);
+    }
+
+    function animateGarden(engraving) {
+        const section = engraving.closest('.home-layer');
+        const sync = () => engraving.classList.toggle('growing', section.hasAttribute('data-entered'));
         section.addEventListener('deckvisibility', sync);
-        new IntersectionObserver(([entry]) => {
-            if (entry.intersectionRatio >= .8) visible = true;
-            else if (!entry.isIntersecting) visible = false;
-            sync();
-        }, { threshold: [0, .8] }).observe(simGarden.parentElement);
+        sync();
     }
 
     const replay = band.querySelector('button.numbers-eyebrow');
@@ -261,7 +260,7 @@
 
         function updateBloom() {
             frame = 0;
-            if (!mobileMotion.matches) {
+            if (!mobileMotion.matches || !journey.hasAttribute('data-entered')) {
                 open = false;
             } else {
                 const badge = title.getBoundingClientRect();
@@ -276,6 +275,7 @@
         function queueBloom() {
             if (mobileMotion.matches && !frame) frame = requestAnimationFrame(updateBloom);
         }
+        journey.addEventListener('deckvisibility', updateBloom);
         mobileMotion.addEventListener('change', updateBloom);
         window.addEventListener('scroll', queueBloom, { passive: true });
         window.addEventListener('resize', queueBloom);
@@ -311,13 +311,113 @@
             + branch('flower-left flower-bottom', 480, false, false);
     }
 
-    // Sticky panels stay in the viewport when covered. Restart only after leaving.
-    let inView = false;
-    const update = () => art.classList.toggle('growing', inView && !band.hasAttribute('data-covered'));
-    band.addEventListener('deckvisibility', update);
-    new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= .45) inView = true;
-        else if (!entry.isIntersecting) inView = false;
-        update();
-    }, {threshold: [0, .45]}).observe(band);
+    const founder = document.querySelector('.founder-head');
+    founder?.insertAdjacentHTML('afterbegin', `
+        <svg class="founder-crest" viewBox="-240 -70 480 140" aria-hidden="true"
+             fill="${ink}" stroke="currentColor" stroke-linejoin="round">
+            ${bloom(-156, 0, .52, -12, 140)}
+            ${bloom(156, 0, .52, 12, 280)}
+            ${foliage([[-174,0,-67,.62,0],[-175,0,-127,.5,80],[174,0,67,.62,140],[175,0,127,.5,220]])}
+        </svg>`);
+
+    if (founder) animateGarden(founder.querySelector('.founder-crest'));
+
+    // Refract the live floral drawing only. Map the pill from CSS pixels into
+    // each SVG's coordinates, including the two separate simulator branches.
+    function glass(artwork, pill, id) {
+        if (!artwork || !pill) return;
+        const texture = document.createElement('canvas');
+        const ctx = texture.getContext('2d');
+        if (!ctx) return;
+        const drawing = document.createElementNS(artwork.namespaceURI, 'g');
+        for (const child of [...artwork.children]) {
+            if (child.localName !== 'defs') drawing.append(child);
+        }
+        artwork.append(drawing);
+        artwork.insertAdjacentHTML('afterbegin', `
+            <defs>
+                <filter id="${id}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                    <feImage preserveAspectRatio="none" result="rays"/>
+                    <feDisplacementMap in="SourceGraphic" in2="rays" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+                    <feGaussianBlur in="bent" result="soft"/>
+                    <feColorMatrix in="rays" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="inside"/>
+                    <feComposite in="soft" in2="inside" operator="in" result="glass"/>
+                    <feComposite in="SourceGraphic" in2="inside" operator="out"/>
+                    <feMerge><feMergeNode/><feMergeNode in="glass"/></feMerge>
+                </filter>
+            </defs>`);
+        const filter = artwork.querySelector('filter');
+        const rays = filter.querySelector('feImage');
+        const view = artwork.viewBox.baseVal;
+        // Give leaves that extend beyond the viewBox room to open.
+        for (const key of ['x', 'y', 'width', 'height']) {
+            filter.setAttribute(key, view[key] + (key === 'x' || key === 'y' ? -160 : 320));
+        }
+        function fitGlass() {
+            const matrix = artwork.getScreenCTM();
+            if (!matrix?.a || !artwork.clientWidth) return;
+            const box = pill.getBoundingClientRect();
+            const unit = 1 / matrix.a;
+            const origin = new DOMPoint(box.left, box.top).matrixTransform(matrix.inverse());
+            rays.setAttribute('x', origin.x);
+            rays.setAttribute('y', origin.y);
+            rays.setAttribute('width', box.width * unit);
+            rays.setAttribute('height', box.height * unit);
+            filter.querySelector('feDisplacementMap').setAttribute('scale', box.height * .56 * unit);
+            filter.querySelector('feGaussianBlur').setAttribute('stdDeviation', (pill === stats ? 1 : .4) * unit);
+
+            const w = Math.round(box.width), h = Math.round(box.height);
+            if (!w || !h || (rays.hasAttribute('href') && texture.width === w && texture.height === h)) return;
+            texture.width = w;
+            texture.height = h;
+            const radius = h / 2;
+            const corner = Math.min(radius, parseFloat(getComputedStyle(pill).borderTopLeftRadius));
+            const straight = w / 2 - corner;
+            const map = ctx.createImageData(w, h);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const offset = x + .5 - w / 2;
+                    const dx = Math.sign(offset) * Math.max(0, Math.abs(offset) - straight);
+                    const vertical = y + .5 - radius;
+                    const dy = Math.sign(vertical) * Math.max(0, Math.abs(vertical) - radius + corner);
+                    // Distance to the rounded rectangle, including its flat interior.
+                    const side = Math.abs(offset) - straight;
+                    const edge = Math.abs(vertical) - radius + corner;
+                    const distance = Math.hypot(dx, dy);
+                    const inset = corner - distance - Math.min(0, Math.max(side, edge));
+                    const rim = Math.max(0, inset / radius);
+                    const bend = Math.sin(Math.PI * rim ** .55) * 100;
+                    // Blend adjacent face normals across the card's interior.
+                    // A hard switch between the two creates a diagonal seam.
+                    const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
+                    const weight = horizontal / (horizontal + Math.abs(vertical) || 1);
+                    const nx = corner === radius ? dx / (distance || 1) : weight * Math.sign(offset);
+                    const ny = corner === radius ? dy / (distance || 1) : (1 - weight) * Math.sign(vertical);
+                    const i = (y * w + x) * 4;
+                    map.data[i] = 128 - nx * bend;
+                    map.data[i + 1] = 128 - ny * bend;
+                    map.data[i + 2] = 255 * Math.min(1, inset);
+                    map.data[i + 3] = 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            rays.setAttribute('href', texture.toDataURL());
+            drawing.setAttribute('filter', 'url(#' + id + ')');
+        }
+        const size = new ResizeObserver(fitGlass);
+        size.observe(artwork);
+        size.observe(pill, {box: 'border-box'});
+        // The Numbers slides independently of its engraving on reveal.
+        if (pill.classList.contains('ix-reveal')) pill.addEventListener('transitionend', fitGlass);
+    }
+    glass(dock?.querySelector('.journey-crest'), title, 'journey-lens');
+    const stats = band.querySelector('.numbers-row');
+    glass(art.querySelector('.numbers-bloom-base'), stats, 'stats-lens');
+    glass(art.querySelector('.numbers-bloom-top'), replay, 'numbers-lens');
+    for (const side of ['left', 'right']) {
+        glass(simGarden?.querySelector('.' + side), document.querySelector('.idx-sim-title'), 'sim-lens-' + side);
+    }
+    glass(founder?.querySelector('.founder-crest'), founder?.querySelector('.founder-eyebrow'), 'founder-lens');
+
+    animateGarden(art);
 })();

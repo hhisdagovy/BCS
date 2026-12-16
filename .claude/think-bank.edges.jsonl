@@ -1348,3 +1348,12 @@
 {"from":"sg-real-premium-first-simulator-20261214","to":"performance-numbers-must-be-fenced","rel":"complements"}
 {"from":"sg-one-job-many-steps-ci-20261214","to":"client-service-need-first","rel":"complements"}
 {"from":"sg-detail-shows-stop-loss-20261215","to":"sg-live-stop-display-only-20261209","rel":"complements"}
+{"from":"deck-lip-refraction-test","to":"deck-lip-fade","rel":"supports","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"deck-lip-refraction-test","to":"deck-short-panel-backing","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"deck-glass-button-sample","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"journey-capsule-refraction","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"journey-capsule-refraction","to":"numbers-glass-over-engraving","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"founder-pill-bloom","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"stats-glass-layers","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"deck-entry-before-sample","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"numbers-bloom-snapshot","to":"deck-entry-before-sample","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}

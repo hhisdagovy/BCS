@@ -507,6 +507,7 @@
             font-weight: 800;
         }
         .numbers-row {
+            position: relative;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             margin: 0 auto;
@@ -1041,7 +1042,16 @@
         /* ================================================================
            FOUNDER
         ================================================================ */
-        .founder-head { text-align: center; margin: 0 0 2.2rem; }
+        .founder-crest {
+            position: absolute;
+            left: 50%; top: calc(50% - .7rem);
+            transform: translate(-50%, -50%);
+            width: min(100%, 480px);
+            color: var(--secondary-gold);
+            opacity: .4;
+            pointer-events: none;
+        }
+        .founder-head { position: relative; text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
         .idx-sim-title,
         .founder-eyebrow {
@@ -1077,7 +1087,7 @@
             box-shadow: 0 0 8px rgba(201,176,55,0.7);
             animation: pulse-dot 2.4s ease-in-out infinite;
         }
-        .botanical-glass .numbers-dot { animation: none; box-shadow: none; }
+        .glass-pill :is(.numbers-dot, .founder-dot) { animation: none; box-shadow: none; }
         .founder-frame {
             position: relative;
             max-width: 980px;
@@ -1322,10 +1332,10 @@
             top: calc(50% - var(--branch-width) * 80 / 300);
             width: var(--branch-width);
         }
-        .sim-branch.left { right: calc(100% - 10px); }
-        .sim-branch.right { left: calc(100% - 10px); }
+        .sim-branch.left { right: calc(100% - 58px); }
+        .sim-branch.right { left: calc(100% - 58px); }
         @media (prefers-reduced-motion: no-preference) {
-            .sim-garden:not(.growing) { visibility: hidden; }
+            :is(.sim-garden, .founder-crest):not(.growing) { visibility: hidden; }
             .sim-garden.growing .sim-leaf {
                 animation: sim-leaf-turn 4.5s ease-in-out calc(1.5s + var(--delay)) infinite alternate;
             }
@@ -1333,7 +1343,7 @@
             @keyframes sim-leaf-turn { to { transform: rotate(5deg); } }
         }
         @media (max-width: 740px) {
-            .sim-branch { width: 51%; top: auto; bottom: calc(100% - 21px); overflow: visible; }
+            .sim-branch { width: 51%; top: auto; bottom: calc(100% - 32px); overflow: visible; }
             .sim-shoot { transform-origin: 0 80px; transform: rotate(-10deg); }
             .sim-branch.left { right: 49%; }
             .sim-branch.right { left: 49%; }
@@ -1561,8 +1571,8 @@
            SCROLL REVEAL — lightweight fade-up on enter
         ================================================================ */
         .ix-reveal {
-            opacity: 0;
-            transform: translateY(28px);
+            opacity: .78;
+            transform: translateY(8px);
             transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1),
                         transform 0.65s cubic-bezier(0.22,1,0.36,1);
             transition-delay: var(--ix-delay, 0s);
@@ -1619,29 +1629,16 @@
             .plane-landed :is(.nb-petal, .nb-leaf) {
                 transform: scale(1); transition: transform .7s cubic-bezier(.2,.7,.28,1) var(--at);
             }
-            .journey-dock .signal-journey-eyebrow {
-                position: relative; backdrop-filter: blur(5px);
-                transition: background-color .4s, border-color .4s, color .4s;
-            }
-            .plane-landed .signal-journey-eyebrow {
-                background-color: rgba(11,14,21,.62);
-                border-color: rgba(226,207,181,.38); color: var(--secondary-gold);
-            }
         }
         .journey-tabs { display: flex; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin: 20px auto 6px; padding: 4px; border: 1px solid rgba(201, 169, 97, 0.22); border-radius: 24px; background: rgba(201, 169, 97, 0.03); }
         .journey-tab { border: 0; border-radius: 20px; padding: 10px 18px; background: transparent; color: #969aa3; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
         .journey-tab[aria-selected="true"] { color: #E2CFB5; background: rgba(201, 169, 97, 0.12); }
-        .journey-tab:focus-visible, .journey-example select:focus-visible, #journey-pause:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
+        .journey-tab:focus-visible, .journey-example select:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 3px; }
         .journey-tools, .journey-example { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; color: #a6adb7; font-size: 12px; }
         .journey-tools { min-height: 40px; }
         .journey-example select { min-width: 0; max-width: 230px; padding: 6px 8px; border: 1px solid #35414c; border-radius: 8px; background: #0d1520; color: #E2CFB5; font: inherit; cursor: pointer; }
         .journey-example select:disabled { appearance: none; opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; background: transparent; border: 0; padding: 0; cursor: default; }
         .journey-example:has(select:disabled) .journey-example-label { display: none; }
-        .journey-context { border-left: 1px solid #39404b; padding-left: 9px; color: #e2cfb5; white-space: nowrap; }
-        #journey-pause { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; margin: 0 -6px; background: transparent; color: #c4cad3; border: 0; border-radius: 50%; cursor: pointer; }
-        #journey-pause svg { box-sizing: border-box; width: 26px; height: 26px; padding: 6px; border-radius: 50%; border: 1px solid #39404b; }
-        #journey-pause:hover svg { color: #e2cfb5; border-color: #a38d68; }
-        #journey-pause[aria-label="Pause example"] .journey-play, #journey-pause[aria-label="Play example"] .journey-stop { display:none; }
         .signal-journey-shell { order: -1; position: relative; container-type: inline-size; }
         .signal-journey-frame { display: block; width: 100%; height: min(193.82cqw, 740px); border: 0; opacity: 0; transition: opacity 0.2s; background: #050810; }
         .journey-ready .signal-journey-frame { opacity: 1; }
@@ -1672,11 +1669,9 @@
             .journey-tab { padding: 8px; font-size: 11px; }
             .journey-tools, .journey-example { font-size: 11.5px; gap: 6px; }
             .journey-example-label { display: none; }
-            .journey-context { padding-left: 7px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .signal-journey-frame { height: 395px; transition: none; }
-            #journey-pause { display:none; }
         }
         .journey-heading {
             margin: 26px 0; color: #f7f7f5; font-size: clamp(42px,4.3vw,64px);
@@ -1711,17 +1706,7 @@
         .journey-steps [aria-current]::before { background: var(--secondary-gold); }
         .journey-steps [aria-current]::before { outline: 1px solid #c5ac81; outline-offset: 4px; }
         .journey-steps [aria-current] { color: var(--secondary-gold); }
-        .journey-transport { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
-        .journey-transport button {
-            display: grid; place-items: center; width: 40px; height: 40px; flex: none;
-            color: #e2cfb5; background: transparent; border: 0; border-radius: 50%; cursor: pointer;
-        }
-        .journey-transport button:hover { background: #ffffff0d; }
-        .journey-track { flex: 1; height: 2px; background: #343945; }
-        .journey-track span { display: block; height: 100%; background: var(--secondary-gold); transform: scaleX(0); transform-origin: left; }
-        .journey-clock { color: #bcc3cf; font-size: 12px; font-variant-numeric: tabular-nums; }
-        .journey-record { color: #a6adb7; font-size: 12px; }
-        .journey-example:has(select:disabled) { display:none; }
+        .journey-tools:has(select:disabled) { display:none; }
         .journey-tools:has(select:enabled) { flex-wrap: wrap; gap: 6px 12px; }
         .journey-tools .journey-example-label { display: none; }
         @media (prefers-reduced-motion: no-preference) {
@@ -1741,8 +1726,6 @@
             .signal-journey .signal-journey-eyebrow {
                 position: relative; margin: 0; padding: 12px 20px;
                 font-size: clamp(11px, 3vw, 14px); line-height: 18px;
-                backdrop-filter: blur(5px); background: rgba(11,14,21,.62);
-                border-color: rgba(226,207,181,.38); color: var(--secondary-gold);
             }
             @media (prefers-reduced-motion: no-preference) {
                 .mobile-bloom-ready .journey-crest .nb-stem {
@@ -1769,10 +1752,8 @@
             width: 100%; padding: 21px 0 3px; margin-top: -21px; background: transparent; border: 0; white-space: pre-line;
         }
         .journey-steps button:hover { color: var(--secondary-gold); }
-        .journey-steps button:focus-visible, .journey-jump:focus-visible { outline: 2px solid var(--secondary-gold); }
-        .journey-jump { display: none; }
+        .journey-steps button:focus-visible { outline: 2px solid var(--secondary-gold); }
         .journey-tools { flex-wrap: wrap; margin-top: 7px; row-gap: 5px; }
-        .journey-context { flex-basis: 100%; border: 0; padding: 0; font-size: 12px; }
         @media (min-width: 961px) {
             .signal-journey .signal-journey-inner { max-width: 1040px; grid-template-columns: 1fr 1fr; gap: 2%; }
             .journey-guide { width: min(100%, 462px); }
@@ -1781,12 +1762,36 @@
             .journey-steps li { font-size: 11px; padding-inline: 0; }
         }
         @media (max-width: 767px) {
-            .journey-jump { display: block; font: inherit; font-size: 12px; background: #050810; color: var(--secondary-gold); border: 0; padding: 6px 0; }
             .journey-tools { margin-top: 0; }
-            .journey-context { font-size: 11px; }
         }
         @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
+        .home-deck .numbers-row, .home-deck .glass-pill {
+            position: relative;
+            border-color: transparent;
+            color: var(--secondary-gold);
+            background:
+                radial-gradient(ellipse 30% 85% at 6% 0, #ffe9bf30, transparent),
+                radial-gradient(ellipse 32% 80% at 96% 100%, #cedeef21, transparent),
+                linear-gradient(#c8dff52b, #8093aa0d 19%, #06091133 55%, #10182322 80%, #cde3ff15),
+                rgb(7 11 19 / .26);
+            box-shadow: inset 0 2px 4px -2px #eff7ff9c, inset 0 -2px 4px -2px #c3d6ee57;
+            -webkit-backdrop-filter: blur(.45px) saturate(120%);
+            backdrop-filter: blur(.45px) saturate(120%);
+        }
+        @supports (mask-composite: exclude) {
+            .numbers-row::before, .glass-pill::before {
+                content: "";
+                position: absolute;
+                inset: -1px;
+                border-radius: inherit;
+                padding: 1px;
+                background: linear-gradient(125deg, #fff8e6df, #d5e5fa40 32%, #eaf3ff8c 60%, #a8c0de36 76%, #fff4dcce);
+                mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+                mask-composite: exclude;
+                pointer-events: none;
+            }
+        }
         .deck-lip { display: none; }
         /* Dashboard deck behavior, with the public nav inside the landing inset. */
         .home-anchor { height: 0; }
@@ -1803,10 +1808,13 @@
             /* Reserve the original 1px border. Only the rounded lip can sample
                the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {
-                --lip-depth: 32px;
+                --lip-depth: 40px;
                 border-top: 1px solid transparent;
                 border-radius: var(--lip-depth) var(--lip-depth) 0 0;
                 background: linear-gradient(transparent var(--lip-depth), var(--darker-bg) 0) border-box;
+            }
+            .home-deck.webkit-glass > .home-layer:not(.opening) {
+                background: linear-gradient(transparent calc(var(--lip-depth) - 3px), var(--darker-bg) calc(var(--lip-depth) - 1px)) border-box;
             }
             .deck-lip {
                 display: block;
@@ -1840,7 +1848,7 @@
                 mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
                 mask-composite: exclude;
             }
-            /* Feather the lens, rim and WebKit chart together into the panel. */
+            /* Feather the lens, rim and WebKit sample together into the panel. */
             .deck-lip::after {
                 content: "";
                 position: absolute;
@@ -1853,16 +1861,19 @@
             .home-deck.has-lens .deck-lip {
                 backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
             }
-            .deck-lip svg { display: block; }
-            .deck-lip > span {
+            .deck-lip canvas {
                 position: absolute;
                 inset: 0;
                 width: 100%;
                 height: 100%;
-                mask-image: linear-gradient(transparent, black 10% 60%, transparent 95%);
+                border-radius: inherit;
+                background: rgb(5 8 16 / .94);
+                filter: saturate(125%) blur(.95px);
+                opacity: calc(1 - var(--lip-cover, 0));
+                mask-image: linear-gradient(transparent, black 14%, black 76%, transparent);
             }
             @media (max-width: 767px) {
-                .home-deck > .home-layer:not(.opening) { --lip-depth: 24px; }
+                .home-deck > .home-layer:not(.opening) { --lip-depth: 30px; }
             }
             .home-deck > .signal-journey {
                 scroll-margin-top: 0;
@@ -1930,18 +1941,6 @@
             </filter>
         </defs>
     </svg>
-    <template id="deck-chart-lens">
-        <span>
-            <svg width="100%" height="100%" aria-hidden="true">
-                <g filter="url(#deck-lens)">
-                    <g>
-                        <rect fill="#101621"/>
-                        <use href="#opening-candles"/>
-                    </g>
-                </g>
-            </svg>
-        </span>
-    </template>
     <div class="home-deck">
     <section class="opening" id="tapeHero" aria-labelledby="opening-title">
         <div class="clarity-hero-floral" aria-hidden="true">
@@ -2030,7 +2029,7 @@
         <div class="signal-journey-inner">
             <header class="signal-journey-head">
                 <div class="journey-dock">
-                    <h2 class="signal-journey-eyebrow numbers-eyebrow" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span><svg class="journey-plane" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.8 18.7 20c-.2 1.1-1 1.4-1.9.8L10 15.7c-.7-.5-.7-1.1-.1-1.7l7-6.5c.5-.5.2-.7-.3-.4L7 13.2c-.5.3-1 .4-1.6.2l-4-1.3c-1-.3-1-1.1.1-1.5L20.3 3c1-.4 1.7-.2 1.5.8Z"/></svg>How BCS works</h2>
+                    <h2 class="signal-journey-eyebrow numbers-eyebrow glass-pill" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span><svg class="journey-plane" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.8 18.7 20c-.2 1.1-1 1.4-1.9.8L10 15.7c-.7-.5-.7-1.1-.1-1.7l7-6.5c.5-.5.2-.7-.3-.4L7 13.2c-.5.3-1 .4-1.6.2l-4-1.3c-1-.3-1-1.1.1-1.5L20.3 3c1-.4 1.7-.2 1.5.8Z"/></svg>How BCS works</h2>
                 </div>
                 <p class="journey-heading">One signal. <em>Every step.</em></p>
                 <div class="journey-tabs" role="tablist" aria-label="Signal journey examples">
@@ -2040,22 +2039,9 @@
                 </div>
                 <div class="journey-guide">
                     <ol class="journey-steps" aria-label="Example milestones"></ol>
-                    <div class="journey-transport">
-                    <button id="journey-pause" type="button" aria-label="Pause example">
-                        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="journey-stop" d="M4 2h2.5v12H4zM10 2h2.5v12H10z"/><path class="journey-play" d="M4 2l10 6-10 6z"/></svg>
-                    </button>
-                        <select class="journey-jump" aria-label="Jump to trade stage"></select>
-                        <div class="journey-track" aria-hidden="true"><span></span></div>
-                        <span class="journey-clock"></span>
-                        <button id="journey-replay" type="button" aria-label="Replay example">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6"/></svg>
-                        </button>
-                    </div>
                 </div>
                 <div class="journey-tools">
-                    <span class="journey-record"></span>
                     <label class="journey-example"><span class="journey-example-label">Example</span><select id="journey-example" aria-label="Recorded example" disabled><option value="targets">CRM · Dec 9–10, 2026</option></select></label>
-                    <span class="journey-context">Recorded alerts · Simulated orders</span>
                 </div>
             </header>
             <div class="signal-journey-shell" id="signal-journey-shell" role="tabpanel" aria-labelledby="journey-tab-targets">
@@ -2077,7 +2063,7 @@
         <div class="bcs-florals" aria-hidden="true"></div>
     <section class="numbers-section">
         <div class="numbers-inner">
-            <button type="button" class="numbers-eyebrow botanical-glass ix-reveal" style="--ix-delay:0.05s" disabled>
+            <button type="button" class="numbers-eyebrow botanical-glass glass-pill ix-reveal" style="--ix-delay:0.05s" disabled>
                 <span class="numbers-dot"></span>
                 The Numbers
             </button>
@@ -2112,7 +2098,7 @@
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
                 <span class="sim-garden" aria-hidden="true"></span>
-                <h2 class="idx-sim-title botanical-glass">
+                <h2 class="idx-sim-title botanical-glass glass-pill">
                     <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
                         <circle cx="29" cy="8" r="1.5" fill="currentColor"/>
@@ -2260,7 +2246,7 @@
     <section id="features" class="anatomy founder-section">
         <div class="anatomy-inner founder-inner">
             <div class="founder-head ix-reveal">
-                <span class="founder-eyebrow"><span class="founder-dot"></span>Meet the Founder</span>
+                <span class="founder-eyebrow glass-pill"><span class="founder-dot"></span>Meet the Founder</span>
             </div>
             <div class="founder-frame ix-reveal" style="--ix-delay:0.15s">
                 <div class="founder-garden" aria-hidden="true"></div>
@@ -2322,15 +2308,15 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261214-glass2"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261213-motion" defer></script>
+    <script src="assets/js/pages/index.js?v=20261215-webkit6"></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261215-webkit5" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261215-webkit6" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261214-real-tp"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261215-webkit5"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
@@ -2339,20 +2325,7 @@
         updateAuthButton('login.html');
     </script>
 
-    <script>
-        /* Scroll-reveal observer for .ix-reveal elements */
-        (function () {
-            var io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    if (e.isIntersecting) {
-                        e.target.classList.add('visible');
-                        io.unobserve(e.target);
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.ix-reveal').forEach(function (el) { io.observe(el); });
-        })();
-    </script>
+
 
 </body>
 </html>

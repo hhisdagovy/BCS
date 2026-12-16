@@ -3719,3 +3719,72 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, live stop display only.
 - What I did: Compact alert row carries stop, live trailing while open, planned otherwise, closed rows never show live. Detail grid goes four across with Stop loss in red. Heading reads Targets and stop loss.
 - What cost the points: Preview dashboard auth state differs from his phone, so his phone stays the verdict.
+
+### 2026-12-15 · WebKit panel refraction
+- Task: Restore refraction on Safari and iPhone.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 6.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing.
+- What I did: Replaced chart-only sampling with a moving SVG filter on the outgoing WebKit panel. Checked five transitions, reduced motion and milestone bleed.
+- What cost the points: Native Safari control stalled. Stop earlier and separate WebKit emulation from native verification.
+
+### 2026-12-15 · Isolate the WebKit glass edge
+- Task: Stop pictures flashing black and restore distortion across the homepage deck.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 9, efficiency 7.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, deck-lip-fade.
+- What I did: Removed the filter from sticky content. Drew the adjacent content into a single 24px or 32px strip. Sampled 130 moving frames across five transitions, checked the short-panel gap and restored the lens after reduced motion.
+- What cost the points: The earlier stopped frames missed a hardware failure. Test motion first. This renderer approximates the content at the lip. Native Safari and physical iPhone checks remain open.
+
+### 2026-12-15 · Opening button through glass
+- Task: Diagnose the dark track record button under the WebKit lens.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
+- What I did: Reproduced the missing gold fill. Painted the button background and arrow paths into the existing sample. Compared desktop Chromium with desktop and mobile WebKit at five offsets and a reverse scroll.
+- What cost the points: Physical iPhone fidelity remains unverified. Include filled controls in future deck checks.
+
+### 2026-12-15 · How BCS works glass pill
+- Task: Extend the glass treatment to the journey heading.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, journey-dock-shift-measurement.
+- What I did: Bent the floral engraving under the capsule and kept text sharp. Checked desktop Chromium and WebKit, phone-sized WebKit, return scrolling and reduced motion.
+- What cost the points: Physical iPhone fidelity remains unverified. Compare the bloom on device.
+
+### 2026-12-15 · Floral refraction on all four section labels
+- Task: Carry the glass treatment across the remaining pills and visibly bend the flowers behind them.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: journey-capsule-refraction, numbers-glass-over-engraving, deck-lip-refraction-test.
+- What I did: Shared one pill lens across five SVG drawings. Compared displacement on and off in Chromium and desktop and mobile WebKit. Checked replay, resize alignment and reduced motion.
+- What cost the points: Device Safari remains unverified. The founder heading needed additional floral art for the effect.
+
+### 2026-12-15 · Deeper glass and founder bloom
+- Task: Increase the panel distortion by 25% and animate the founder pill flowers.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, journey-capsule-refraction.
+- What I did: Set lens depth to 40px and 30px. Shared the branch visibility observer with the founder crest. Confirmed bloom replay, static reduced motion and zero chart bleed at 11 positions.
+- What cost the points: One early chart click ran before its data arrived under parallel testing. Rechecked with the chart loaded. No physical phone test.
+
+### 2026-12-15 · Stats flower through both surfaces
+- Task: Restore refraction at the bottom of The Numbers.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: journey-capsule-refraction, deck-lip-refraction-test.
+- What I did: Applied rounded rectangle displacement to the lower flower and included the engraving and card boundaries in the WebKit lip. Checked three crossing positions in desktop Chromium and mobile and desktop WebKit.
+- What cost the points: Native iPhone verification remains open. The WebKit lip samples the completed engraving while its entrance animation can still be running.
+
+### 2026-12-15 · Safari surface coverage and animation timing
+- Task: Address nine Safari glass reports and delay automatic animation until full section entry.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 9, efficiency 7.
+- Applied prior lessons: deck-lip-refraction-test, stats-glass-layers, founder-pill-bloom.
+- What I did: Restored missing surfaces and controls, cached artwork and phone frames, sealed the lower seam, skipped invisible tooltips and gated animation on panel geometry. Compared nine screenshot areas and 65 phone-sized scroll samples. Verified tooltip suppression with visible and hidden controls.
+- What cost the points: WebKit emulation cannot certify native compositor performance. Small receipt stamp details and moving flowers are approximated. Fast scrolls can still drop frames.
+
+### 2026-12-15 · Clear Numbers margin and simplify the journey
+- Task: Stop early flowers on reverse scroll and remove the transport row, record and caption.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-entry-before-sample, deck-lip-refraction-test.
+- What I did: Held snapshots through the bloom and applied the leading margin fade. Checked the return at 50px in desktop and mobile WebKit, and verified the journey milestone and layout checks in Chrome.
+- What cost the points: The WebKit copy waits until the bloom finishes. Physical iPhone verification remains open.
+
+### 2026-12-16 · PR handoff
+- Task: Create and merge the homepage Safari glass PR.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- What I did: Confirmed PR #843 contains the latest commits, marked it ready for review, and verified it is mergeable with required checks passing.
+- What cost the points: The repository rule reserves merging into `main` for a human, so I did not merge it.

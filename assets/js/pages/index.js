@@ -41,29 +41,23 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         layer.append(lip);
         return lip;
     });
+    // WebKit can parse an SVG backdrop URL without applying its displacement.
+    const webkit = lips.length && (navigator.vendor === 'Apple Computer, Inc.' ||
+        CSS.supports('-webkit-touch-callout', 'none') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
     const lens = document.querySelector('#deck-lens');
-    let depth = 0, chart, sample;
-    if (lens && lips.length && CSS.supports('backdrop-filter', 'blur(1px)')) {
-        const webkit = CSS.supports('-webkit-backdrop-filter', 'blur(1px)');
-        // CSS.supports(url(...)) also returns true on engines that ignore
-        // displacement. Restrict the backdrop path to Blink.
-        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)');
+    if (webkit) deck.classList.add('webkit-glass');
+    let depth = 0, strip;
+    if (lens && lips.length) {
+        const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)') &&
+            CSS.supports('backdrop-filter', 'blur(1px)');
         const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (webkit) {
-            // WebKit filters SVG content but ignores SVG backdrop displacement.
-            // Reference the live candles inside the strip without copying chart state.
-            chart = deck.querySelector('#opening-candles');
-            const fragment = document.querySelector('#deck-chart-lens').content.cloneNode(true);
-            sample = fragment.querySelector('g > g');
-            lips[0].append(fragment);
-            lens.setAttribute('filterUnits', 'userSpaceOnUse');
-        }
+        const ctx = canvas.getContext('2d', { willReadFrequently: !!webkit });
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
             if (!w || !h || !ctx || (!webkit && !backdrop)) return;
-            if (w === canvas.width && h === canvas.height) return;
+            // Returning from reduced motion can reveal the same dimensions.
+            if (w === canvas.width && h === canvas.height) return updateCoverage();
             canvas.width = w;
             canvas.height = h;
             const map = ctx.createImageData(w, h);
@@ -93,30 +87,411 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     map.data[i + 3] = 255;
                 }
             }
-            ctx.putImageData(map, 0, 0);
             if (webkit) {
-                lens.setAttribute('width', w);
-                lens.setAttribute('height', h);
+                strip?.dispose();
+                deck.querySelector('.deck-lip canvas')?.remove();
+                strip = createStrip(ctx, map);
+            } else {
+                ctx.putImageData(map, 0, 0);
+                lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
+                deck.classList.add('has-lens');
             }
-            lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
-            if (backdrop) deck.classList.add('has-lens');
             updateCoverage();
         };
         new ResizeObserver(resizeLens).observe(lips[0]);
     }
-    function alignChart(top, rect) {
-        if (!rect || rect.bottom <= top || rect.top >= top + depth) {
-            if (!sample.style.display) sample.style.display = 'none';
-            return;
+    // Never filter a sticky panel. Keep both the sample and output lip-sized.
+    function createStrip(buffer, map) {
+        const { width, height } = map;
+        const glass = document.createElement('canvas');
+        glass.width = width;
+        glass.height = height;
+        const output = glass.getContext('2d');
+        if (!output) return;
+        const frame = output.createImageData(width, height);
+        const pixels = new Uint32Array(frame.data.buffer);
+        const lookup = new Uint32Array(pixels.length);
+        for (let i = 0; i < lookup.length; i++) {
+            const x = i % width + Math.round((map.data[4 * i] / 255 - .5) * height);
+            // Start at the actual edge so small labels never skip the first rows.
+            const row = Math.floor(i / width);
+            const travel = Math.min(height, row * 4);
+            const y = row + Math.round((map.data[4 * i + 1] / 255 - .5) * travel);
+            lookup[i] = Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x));
         }
-        sample.style.display = '';
-        sample.setAttribute('transform', 'translate(' + rect.left + ' ' + (rect.top - top) + ')');
-        if (sample.firstElementChild.getAttribute('width') === String(rect.width) &&
-            sample.firstElementChild.getAttribute('height') === String(rect.height)) return;
-        for (const node of sample.children) {
-            node.setAttribute('width', rect.width);
-            node.setAttribute('height', rect.height);
+
+        // The charts and the recorded phone are inline SVGs. Keep the previous
+        // decoded frame while the next one loads, even during fast scrolling.
+        let graphic, decoded, pending, refreshed, timer, dirty, lastScroll = 0;
+        const observer = new MutationObserver(() => {
+            dirty = true;
+            if (!timer && !pending) timer = setTimeout(refresh, 120);
+        });
+        function drawGraphic(svg, box) {
+            if (graphic !== svg) {
+                graphic = svg;
+                decoded = pending = null;
+                refreshed = 0;
+                dirty = true;
+                observer.disconnect();
+                observer.observe(svg, { attributes: true, childList: true, subtree: true, characterData: true });
+            }
+            const moving = decoded && svg.id === 'journey-phone' && performance.now() - lastScroll < 100;
+            if (!moving && dirty && !pending && (!refreshed || performance.now() - refreshed >= 120)) {
+                dirty = false;
+                refreshed = performance.now();
+                const copy = svg.cloneNode(true);
+                copy.setAttribute('width', Math.round(box.width));
+                copy.setAttribute('height', Math.round(box.height));
+                if (svg.id === 'journey-phone') {
+                    for (const screen of copy.querySelectorAll('g[style]')) {
+                        if (screen.style.display === 'none') screen.remove();
+                    }
+                }
+                if (svg.id === 'simChart') {
+                    // The simulator inherits its line and grid styles from the page.
+                    const originals = svg.querySelectorAll('path, line, text, circle');
+                    copy.querySelectorAll('path, line, text, circle').forEach((node, i) => {
+                        const style = getComputedStyle(originals[i]);
+                        for (const prop of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size']) {
+                            node.setAttribute(prop, style.getPropertyValue(prop));
+                        }
+                    });
+                }
+                const image = pending = new Image();
+                image.onload = () => {
+                    if (pending !== image) return;
+                    // Rasterize once per update, never on every scroll frame.
+                    const bitmap = document.createElement('canvas');
+                    bitmap.width = image.naturalWidth;
+                    bitmap.height = image.naturalHeight;
+                    bitmap.getContext('2d').drawImage(image, 0, 0);
+                    decoded = bitmap;
+                    pending = null;
+                    requestAnimationFrame(refresh);
+                };
+                image.onerror = () => { if (pending === image) pending = null; };
+                image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+            }
+            if (dirty && !timer && !pending) timer = setTimeout(refresh, 120);
+            if (decoded) buffer.drawImage(decoded, box.left, box.top, box.width, box.height);
         }
+        const range = document.createRange();
+        function drawText(node, top) {
+            range.selectNodeContents(node);
+            const rect = range.getBoundingClientRect();
+            if (!rect.width || rect.bottom < top || rect.top > top + height) return;
+            const style = getComputedStyle(node.parentElement);
+            if (style.visibility !== 'visible') return;
+            buffer.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+            buffer.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+            buffer.fillStyle = style.backgroundClip === 'text' ? '#e2cfb5' : style.color;
+            buffer.textBaseline = 'middle';
+            const paint = (str, box) => {
+                const label = style.textTransform === 'uppercase' ? str.toUpperCase() : str;
+                buffer.fillText(label, box.left, box.top + box.height / 2, box.width);
+            };
+            // Canvas uses proportional digits even when the page sets tabular numbers.
+            if (style.fontVariantNumeric.includes('tabular-nums') && parseFloat(style.fontSize) > 50) {
+                for (let i = 0; i < node.length; i++) {
+                    range.setStart(node, i);
+                    range.setEnd(node, i + 1);
+                    const cell = range.getBoundingClientRect();
+                    const offset = (cell.width - buffer.measureText(node.data[i]).width) / 2;
+                    buffer.fillText(node.data[i], cell.left + offset, cell.top + cell.height / 2);
+                }
+                return;
+            }
+            if (range.getClientRects().length === 1) return paint(node.data.trim(), rect);
+            for (const word of node.data.matchAll(/\S+/g)) {
+                range.setStart(node, word.index);
+                range.setEnd(node, word.index + word[0].length);
+                paint(word[0], range.getBoundingClientRect());
+            }
+        }
+        // Cache each engraving separately. Several can cross a lip at once.
+        const artwork = new WeakMap();
+        // The Numbers snapshots contain the final petal geometry. Sample
+        // only after the live animation completes, including on replay.
+        const florals = deck.querySelector('.bcs-florals');
+        const blooming = new WeakSet();
+        const syncBloom = () => {
+            for (const svg of florals.children) {
+                const animations = svg.getAnimations({subtree: true});
+                if (!animations.length) continue;
+                blooming.add(svg);
+                Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+                    if (svg.getAnimations({subtree: true}).length) return;
+                    blooming.delete(svg);
+                    requestAnimationFrame(refresh);
+                });
+            }
+        };
+        const bloomObserver = new MutationObserver(() => {
+            syncBloom();
+            requestAnimationFrame(refresh);
+        });
+        if (florals) {
+            bloomObserver.observe(florals, {attributes: true, attributeFilter: ['class']});
+            syncBloom();
+        }
+        function drawFlowers(layer, top) {
+            for (const svg of layer.querySelectorAll('.bcs-florals.growing svg, .journey-crest, .sim-garden.growing svg, .founder-crest.growing, .founder-garden.open svg')) {
+                if (blooming.has(svg)) continue;
+                const m = svg.getScreenCTM();
+                if (!m?.a || !svg.clientWidth) continue;
+                const v = svg.viewBox.baseVal;
+                const y = m.f + v.y * m.d;
+                const bottom = y + v.height * m.d;
+                if (Math.min(y, bottom) > top + height + 96 || Math.max(y, bottom) < top - 96) continue;
+                const style = getComputedStyle(svg);
+                if (style.visibility !== 'visible') continue;
+                if (svg.matches('.journey-crest') && !svg.closest('.mobile-bloom, .plane-landed') && !compact.matches) continue;
+                let image = artwork.get(svg);
+                if (!image) {
+                    const copy = svg.cloneNode(true);
+                    copy.setAttribute('color', style.color);
+                    copy.setAttribute('width', v.width);
+                    copy.setAttribute('height', v.height);
+                    // The lip supplies its own displacement. Keep the shared
+                    // petal paths, without embedding another lens texture.
+                    copy.querySelector('filter')?.parentNode.remove();
+                    copy.querySelector('g[filter]')?.removeAttribute('filter');
+                    const defs = document.getElementById('nb-blade')?.parentNode;
+                    if (defs && !copy.querySelector('#nb-blade')) copy.prepend(defs.cloneNode(true));
+                    image = new Image();
+                    artwork.set(svg, image);
+                    image.onload = () => {
+                        const raster = document.createElement('canvas');
+                        raster.width = v.width;
+                        raster.height = v.height;
+                        raster.getContext('2d').drawImage(image, 0, 0);
+                        artwork.set(svg, raster);
+                        requestAnimationFrame(refresh);
+                    };
+                    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+                }
+                if (image instanceof HTMLImageElement) continue;
+                buffer.save();
+                buffer.globalAlpha *= Number(style.opacity) * (svg.closest('.founder-garden') ? .34 : 1);
+                buffer.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+                buffer.drawImage(image, v.x, v.y, v.width, v.height);
+                buffer.restore();
+            }
+        }
+        function drawSurfaces(layer, top) {
+            const selector = '.founder-card, .founder-action, .glass-pill, .receipt, .r-rule, .r-barcode, .r-stamp, .sim-slider .track, .sim-slider .fill, .sim-slider .handle, select, .chart-tip';
+            for (const el of layer.querySelectorAll(selector)) {
+                const box = el.getBoundingClientRect();
+                if (!box.width || box.bottom <= top || box.top >= top + height) continue;
+                const style = getComputedStyle(el);
+                if (style.visibility !== 'visible' || style.opacity === '0') continue;
+                const { left, top: y, width: w, height: h } = box;
+                buffer.save();
+                buffer.beginPath();
+                buffer.fillStyle = style.backgroundColor;
+                if (el.matches('.receipt')) {
+                    const tooth = parseFloat(style.getPropertyValue('--tooth'));
+                    for (const side of [1, -1]) {
+                        const edge = side === 1 ? y : y + h;
+                        for (let x = 0; x < w; x += tooth) {
+                            const start = left + (side === 1 ? x : w - x);
+                            buffer.lineTo(start, edge + side * tooth / 2);
+                            buffer.lineTo(start + side * tooth / 2, edge);
+                        }
+                    }
+                    buffer.closePath();
+                } else {
+                    buffer.roundRect(left, y, w, h, parseFloat(style.borderTopLeftRadius) || 0);
+                }
+                if (el.matches('.founder-action.primary, .sim-slider .fill')) buffer.fillStyle = '#d3bf9d';
+                if (el.matches('.glass-pill')) buffer.fillStyle = 'rgba(20,25,35,.45)';
+                buffer.fill();
+                if (parseFloat(style.borderTopWidth)) {
+                    buffer.strokeStyle = style.borderTopColor;
+                    buffer.stroke();
+                }
+                if (el.matches('.r-barcode')) {
+                    buffer.clip();
+                    buffer.fillStyle = style.color;
+                    for (let x = left; x < left + w; x += 17) {
+                        for (const [at, size] of [[0,2],[4,1],[9,3],[13,1]]) buffer.fillRect(x + at, y, size, h);
+                    }
+                } else if (el.matches('.r-stamp')) {
+                    const svg = el.querySelector('svg');
+                    const m = svg.getScreenCTM();
+                    buffer.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+                    buffer.strokeStyle = '#b23a2f';
+                    for (const circle of svg.querySelectorAll('circle')) {
+                        buffer.beginPath();
+                        buffer.arc(circle.cx.baseVal.value, circle.cy.baseVal.value, circle.r.baseVal.value, 0, Math.PI * 2);
+                        buffer.lineWidth = parseFloat(getComputedStyle(circle).strokeWidth);
+                        buffer.stroke();
+                    }
+                } else if (el instanceof HTMLSelectElement) {
+                    buffer.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+                    buffer.fillStyle = buffer.strokeStyle = style.color;
+                    buffer.textBaseline = 'middle';
+                    const pad = parseFloat(style.paddingLeft);
+                    buffer.fillText(el.selectedOptions[0]?.label || '', left + pad, y + h / 2, w - pad - parseFloat(style.paddingRight));
+                    buffer.translate(box.right - parseFloat(style.paddingRight) / 2, y + h / 2);
+                    buffer.stroke(new Path2D('M-3 -2 L0 1 L3 -2'));
+                }
+                buffer.restore();
+            }
+        }
+        function paint(layer, top) {
+            let sampling = false;
+            buffer.clearRect(0, 0, width, height);
+            buffer.save();
+            buffer.translate(0, -top);
+            if (bloomObserver.takeRecords().length) syncBloom();
+            // Match the Numbers fade at the leading edge of the lens.
+            // Never pull petals into the clear margin from farther below.
+            if (layer.contains(florals)) {
+                const inset = top - layer.getBoundingClientRect().top;
+                const clear = height + 12;
+                if (inset > clear) {
+                    buffer.save();
+                    buffer.globalAlpha = Math.min(1, (inset - clear) / (125 - clear));
+                    drawFlowers(layer, top);
+                    buffer.restore();
+                }
+            } else drawFlowers(layer, top);
+            drawSurfaces(layer, top);
+            // The text pass skips CSS backgrounds and inline icons. Paint the
+            // pill and both arrows into the same sample as their labels.
+            for (const link of layer.querySelectorAll('.opening-actions a')) {
+                const box = link.getBoundingClientRect();
+                if (box.bottom <= top || box.top >= top + height) continue;
+                const style = getComputedStyle(link);
+                buffer.fillStyle = style.backgroundColor;
+                buffer.beginPath();
+                buffer.roundRect(box.left, box.top, box.width, box.height, parseFloat(style.borderTopLeftRadius));
+                buffer.fill();
+                const path = link.querySelector('svg path');
+                const matrix = path?.getScreenCTM();
+                if (!matrix) continue;
+                buffer.save();
+                buffer.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+                buffer.strokeStyle = style.color;
+                buffer.lineWidth = parseFloat(getComputedStyle(path).strokeWidth);
+                buffer.lineCap = buffer.lineJoin = 'round';
+                buffer.stroke(new Path2D(path.getAttribute('d')));
+                buffer.restore();
+            }
+            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img')) {
+                const box = item.getBoundingClientRect();
+                // Start decoding before a fast scroll reaches an animated graphic.
+                const lead = item instanceof HTMLImageElement ? 0 : height * 3;
+                if (!box.width || box.bottom <= top - lead || box.top >= top + height + lead) continue;
+                if (item instanceof HTMLImageElement) {
+                    if (!item.naturalWidth || new URL(item.src).origin !== location.origin) continue;
+                    if (item.closest('.clarity-hero-floral')) {
+                        const parent = item.parentElement.getBoundingClientRect();
+                        buffer.save();
+                        buffer.beginPath();
+                        buffer.rect(parent.left, parent.top, parent.width, parent.height);
+                        buffer.clip();
+                        buffer.globalAlpha = parseFloat(getComputedStyle(item).opacity) * .7;
+                        buffer.translate(box.left, box.bottom);
+                        buffer.scale(1, -1);
+                        buffer.drawImage(item, 0, 0, box.width, box.height);
+                        buffer.restore();
+                        continue;
+                    }
+                    const scale = Math.max(box.width / item.naturalWidth, box.height / item.naturalHeight);
+                    const w = item.naturalWidth * scale, h = item.naturalHeight * scale;
+                    buffer.save();
+                    buffer.beginPath();
+                    buffer.rect(box.left, box.top, box.width, box.height);
+                    buffer.clip();
+                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * .3, w, h);
+                    buffer.restore();
+                } else if (item instanceof HTMLIFrameElement) {
+                    const phone = item.contentDocument?.querySelector('#journey-phone');
+                    if (phone) {
+                        sampling = true;
+                        const screen = phone.getBoundingClientRect();
+                        drawGraphic(phone, { left: box.left + screen.left, top: box.top + screen.top,
+                            width: screen.width, height: screen.height });
+                    }
+                } else {
+                    sampling = true;
+                    drawGraphic(item, box);
+                }
+            }
+            const stats = layer.querySelector('.numbers-row');
+            if (stats) {
+                const box = stats.getBoundingClientRect();
+                if (box.top < top + height && box.bottom > top) {
+                    buffer.beginPath();
+                    buffer.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(stats).borderRadius));
+                    buffer.fillStyle = 'rgba(135, 155, 180, .09)';
+                    buffer.fill();
+                    buffer.strokeStyle = 'rgba(226, 235, 250, .55)';
+                    buffer.stroke();
+                    for (const stat of stats.querySelectorAll('.nr-stat + .nr-stat')) {
+                        const cell = stat.getBoundingClientRect();
+                        buffer.fillStyle = 'rgba(226, 207, 181, .24)';
+                        buffer.fillRect(cell.left, cell.top + cell.height * .05, 1, cell.height * .9);
+                    }
+                }
+            }
+            if (!sampling && graphic) releaseGraphic();
+            const walker = document.createTreeWalker(layer, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (node.nodeType === Node.TEXT_NODE) return node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+                    if (node.matches('.chart-tip, [aria-hidden="true"], .ix-reveal') && getComputedStyle(node).opacity === '0') return NodeFilter.FILTER_REJECT;
+                    return node.matches('svg, [hidden], select, .deck-lip, .signal-journey-fallback') ?
+                        NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+                }
+            });
+            while (walker.nextNode()) drawText(walker.currentNode, top);
+            buffer.restore();
+            const samples = new Uint32Array(buffer.getImageData(0, 0, width, height).data.buffer);
+            for (let i = 0; i < pixels.length; i++) pixels[i] = samples[lookup[i]];
+            output.putImageData(frame, 0, 0);
+        }
+        function releaseGraphic() {
+            observer.disconnect();
+            clearTimeout(timer);
+            timer = graphic = decoded = pending = null;
+        }
+        function refresh() {
+            clearTimeout(timer);
+            timer = null;
+            if (strip === align && glass.isConnected) align(layers.map(layer => layer.getBoundingClientRect()));
+        }
+        function align(bounds, scrolling = false) {
+            if (scrolling) lastScroll = performance.now();
+            const index = enabled.matches && depth ? bounds.findIndex((rect, i) => {
+                const edge = bounds[i + 1]?.top;
+                return edge > Math.max(0, rect.top) + .5 && edge < Math.min(innerHeight, rect.bottom) - 1;
+            }) : -1;
+            if (index < 0) {
+                if (graphic) releaseGraphic();
+                glass.remove();
+                return;
+            }
+            try {
+                paint(layers[index], bounds[index + 1].top);
+            } catch (error) {
+                // A blocked canvas read must never interrupt sticky coverage or scrolling.
+                releaseGraphic();
+                glass.remove();
+                bloomObserver.disconnect();
+                strip = null;
+                console.warn('Glass sample unavailable', error);
+                return;
+            }
+            if (glass.parentNode !== lips[index]) lips[index].append(glass);
+        }
+        align.dispose = () => {
+            bloomObserver.disconnect();
+            releaseGraphic();
+        };
+        return align;
     }
     function distance(index) {
         const layer = layers[index];
@@ -163,6 +538,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
         clipOpeningActions();
         tuckJourneyTitle();
+        updateCoverage();
     });
     layers.forEach(layer => observer.observe(layer, {box: layer === journey ? 'border-box' : 'content-box'}));
 
@@ -174,17 +550,15 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const card = garden.getBoundingClientRect();
         const edge = Math.min(innerHeight, footerTop ?? footer.getBoundingClientRect().top);
         const visible = Math.min(edge, card.bottom) - Math.max(0, card.top);
-        garden.classList.toggle('open', visible > Math.min(card.height, innerHeight) * .38);
+        garden.classList.toggle('open', garden.closest('.home-layer').hasAttribute('data-entered') && visible > Math.min(card.height, innerHeight) * .38);
     }
 
     // Sticky elements still intersect the viewport underneath the next layer.
     function updateCoverage() {
         // Sample once before any coverage change starts or stops an animation.
-        const tops = layers.map(layer => layer.getBoundingClientRect().top);
-        const chartRect = chart && enabled.matches && tops[1] < innerHeight &&
-            tops[1] > -depth && chart.getBoundingClientRect();
-        updateGarden(tops.at(-1));
-        if (chart) alignChart(tops[1], chartRect);
+        const bounds = layers.map(layer => layer.getBoundingClientRect());
+        const tops = bounds.map(rect => rect.top);
+
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
         if (journeyDock) {
@@ -203,10 +577,24 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 const cover = gap < depth ? String(Math.min(1, 1 - gap / depth)) : '';
                 if (lip.style.getPropertyValue('--lip-cover') !== cover) lip.style.setProperty('--lip-cover', cover);
             }
-            if (layer.hasAttribute('data-covered') === covered) continue;
+            // A tall section fills the viewport before it pins. Once revealed,
+            // keep its artwork until it leaves, but pause playback on overlap.
+            const rect = bounds[index];
+            const inFrame = !covered && rect.top < innerHeight && rect.bottom > 0;
+            const full = inFrame && (rect.bottom <= innerHeight + 4 || rect.top <= 1);
+            const entered = inFrame && (full || layer.hasAttribute('data-entered'));
+            const active = full && (tops[index + 1] ?? Infinity) >= Math.min(innerHeight, rect.bottom) - 1;
+            if (layer.hasAttribute('data-covered') === covered &&
+                layer.hasAttribute('data-entered') === entered &&
+                layer.hasAttribute('data-active-panel') === active) continue;
             layer.toggleAttribute('data-covered', covered);
+            layer.toggleAttribute('data-entered', entered);
+            layer.toggleAttribute('data-active-panel', active);
+            if (entered) layer.querySelectorAll('.ix-reveal').forEach(el => el.classList.add('visible'));
             layer.dispatchEvent(new Event('deckvisibility'));
         }
+        updateGarden(tops.at(-1));
+        strip?.(bounds, true);
     }
     enabled.addEventListener('change', updateCoverage);
     window.addEventListener('resize', () => { updateCoverage(); clipOpeningActions(); tuckJourneyTitle(); });
@@ -318,7 +706,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     }
     window.addEventListener('scroll', () => {
         if (compact.matches) clipOpeningActions();
-        if (!enabled.matches) return updateGarden();
+        if (!enabled.matches) return updateCoverage();
         updateCoverage();
         if (start === null) start = last;
         last = scrollY;

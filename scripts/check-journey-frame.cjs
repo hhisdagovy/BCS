@@ -76,9 +76,9 @@ module.exports = async function verify(page, frame, row, check, out, width) {
             await new Promise(resolve => setTimeout(resolve, 65));
             const sync = await page.evaluate(() => {
                 const stage = document.querySelector('.journey-steps').dataset.stage;
-                return document.querySelector('.journey-jump').selectedIndex === Number(stage);
+                return [...document.querySelectorAll('.journey-steps li')].findIndex(el => el.hasAttribute('aria-current')) === Number(stage);
             });
-            check(sync, label + ' stage menu out of sync');
+            check(sync, label + ' milestone highlight out of sync');
             await page.screenshot({path: out + '/' + key + '-' + width + '-' + id + '.png'});
         }
     }
