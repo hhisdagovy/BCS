@@ -1,6 +1,8 @@
 {
   "date": "2026-12-16",
   "thesis": "The S&P 500 closes Wednesday green, with the Nasdaq ahead of the Dow, as the chip bounce holds this time.",
+  "thesis_grade": "Confirmed. Stocks closed green, led by chips, and the gain held.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
