@@ -3733,3 +3733,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, deck-lip-fade.
 - What I did: Removed the filter from sticky content. Drew the adjacent content into a single 24px or 32px strip. Sampled 130 moving frames across five transitions, checked the short-panel gap and restored the lens after reduced motion.
 - What cost the points: The earlier stopped frames missed a hardware failure. Test motion first. This renderer approximates the content at the lip. Native Safari and physical iPhone checks remain open.
+
+### 2026-12-15 · Opening button through glass
+- Task: Diagnose the dark track record button under the WebKit lens.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-lip-fade.
+- What I did: Reproduced the missing gold fill. Painted the button background and arrow paths into the existing sample. Compared desktop Chromium with desktop and mobile WebKit at five offsets and a reverse scroll.
+- What cost the points: Physical iPhone fidelity remains unverified. Include filled controls in future deck checks.

@@ -199,6 +199,27 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             buffer.clearRect(0, 0, width, height);
             buffer.save();
             buffer.translate(0, -top);
+            // The text pass skips CSS backgrounds and inline icons. Paint the
+            // pill and both arrows into the same sample as their labels.
+            for (const link of layer.querySelectorAll('.opening-actions a')) {
+                const box = link.getBoundingClientRect();
+                if (box.bottom <= top || box.top >= top + height) continue;
+                const style = getComputedStyle(link);
+                buffer.fillStyle = style.backgroundColor;
+                buffer.beginPath();
+                buffer.roundRect(box.left, box.top, box.width, box.height, parseFloat(style.borderTopLeftRadius));
+                buffer.fill();
+                const path = link.querySelector('svg path');
+                const matrix = path?.getScreenCTM();
+                if (!matrix) continue;
+                buffer.save();
+                buffer.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+                buffer.strokeStyle = style.color;
+                buffer.lineWidth = parseFloat(getComputedStyle(path).strokeWidth);
+                buffer.lineCap = buffer.lineJoin = 'round';
+                buffer.stroke(new Path2D(path.getAttribute('d')));
+                buffer.restore();
+            }
             for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img')) {
                 const box = item.getBoundingClientRect();
                 // Start decoding before a fast scroll reaches an animated graphic.
