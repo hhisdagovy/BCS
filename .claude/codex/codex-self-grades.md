@@ -3782,3 +3782,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-entry-before-sample, deck-lip-refraction-test.
 - What I did: Held snapshots through the bloom and applied the leading margin fade. Checked the return at 50px in desktop and mobile WebKit, and verified the journey milestone and layout checks in Chrome.
 - What cost the points: The WebKit copy waits until the bloom finishes. Physical iPhone verification remains open.
+
+### 2026-12-16 · PR handoff
+- Task: Create and merge the homepage Safari glass PR.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- What I did: Confirmed PR #843 contains the latest commits, marked it ready for review, and verified it is mergeable with required checks passing.
+- What cost the points: The repository rule reserves merging into `main` for a human, so I did not merge it.
