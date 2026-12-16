@@ -3830,3 +3830,16 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, iris-cls-root-cause, real browser verification.
 - What I did: Featured Full Bundle between Single Channel and the existing demo. Verified checkout URLs, unchanged disclosure, FAQ and mobile jumps in Chrome across four widths.
 - What cost the points: The first stacked layout buried the second price. Plan for both prices in the first mobile viewport from the start.
+### 2026-12-16 · Oracle runtime and dashboard diagnosis
+- Task: Identify the real VPS and dashboard profiling blockers.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: public-snapshot-parity, e2e-skip-on-invalid-credentials-20260929.
+- What I did: Confirmed Oracle via pinned SSH, checked service dependencies and verified the live endpoint returns 404.
+- What cost the points: The test identity cannot be confirmed from secret metadata. Deployment and account changes remain with the owner.
+
+### 2026-12-16 · Live Oracle rollout and member measurement
+- Task: Deploy on Oracle, replace test credentials and measure live changes.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: oracle-public-api-runtime, session-tab-for-member-timing.
+- What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
+- What cost the points: Cold visits retain the old latency and homepage blocking increased.
