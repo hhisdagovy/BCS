@@ -3858,3 +3858,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: snapshot-input-revalidation, session-tab-for-member-timing.
 - What I did: Matched the public replay module to the merged site, verified nine idle-test responses and removed temporary profiling from CI.
 - What cost the points: Live dashboard readiness timed out before the comparison. Frontend merge remains with the owner.
+
+### 2026-12-16 · Dashboard release measurement
+- Task: Verify #849, measure actual readiness and improve it.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: session-tab-for-member-timing, dashboard-ready-after-membership.
+- What I did: Captured both deployed versions, timed five visits each and alternated three variants with the same member. Advanced dependency loading.
+- What cost the points: Live readiness regressed. The 434 ms gain is experimental until the follow-up ships.
