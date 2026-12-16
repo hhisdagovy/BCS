@@ -357,9 +357,9 @@
         }).observe(chartWrap);
 
         /* ---------------- account size ---------------- */
-        const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle'), sval = simEl('simSliderVal');
+        const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle');
         const sliderEl = range.closest('.sim-slider');
-        const editor = simEl('simCustom'), cInput = simEl('simCustomInput'), error = simEl('simCustomError');
+        const cInput = simEl('simCustomInput'), error = simEl('simCustomError');
         let _customAccount = null;
 
         // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
@@ -371,31 +371,27 @@
             const pos = +range.value, pct = pos / RSTEPS * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
             const acct = money(selectedAccount());
-            simEl('simAmount').textContent = acct;
-            sval.setAttribute('aria-label', 'Edit account size, ' + acct);
+            cInput.value = acct;
+            error.textContent = '';
             range.setAttribute('aria-valuetext', acct);
         }
 
-        function closeCustom() {
-            editor.hidden = true;
-            error.textContent = '';
-            sval.setAttribute('aria-expanded', 'false');
-        }
-
-        function commitCustom(event) {
-            event.preventDefault();
+        function commitCustom() {
             const raw = cInput.value.trim().replace(/^\$/, '');
             const n = Number(raw.replaceAll(',', ''));
             if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) || n < RMIN || n > CUSTOM_CAP) {
                 error.textContent = 'Enter whole dollars from $1 to $10,000,000.';
-                return;
+                return false;
+            }
+            if (n === selectedAccount()) {
+                paintSlider();
+                return true;
             }
             _customAccount = n;
             range.value = Math.round(Math.min(n, RMAX) / RMAX * RSTEPS);
-            closeCustom();
             paintSlider();
             recomputeSim();
-            sval.focus();
+            return true;
         }
 
         /* ---------------- recompute ---------------- */
@@ -493,7 +489,6 @@
             paintSlider();
             range.addEventListener('input', () => {
                 _customAccount = null;
-                closeCustom();
                 paintSlider(); recomputeSimDebounced();
             });
             range.addEventListener('pointerdown', () => sliderEl.classList.add('is-dragging'));
@@ -502,18 +497,27 @@
             range.addEventListener('blur', () => sliderEl.classList.remove('is-dragging'));
             range.addEventListener('keyup', () => sliderEl.classList.remove('is-dragging'));
             range.addEventListener('pointercancel', () => sliderEl.classList.remove('is-dragging'));
-            sval.addEventListener('click', () => {
-                if (!editor.hidden) return closeCustom();
-                editor.hidden = false;
-                sval.setAttribute('aria-expanded', 'true');
-                cInput.value = selectedAccount().toLocaleString('en-US');
+            // Keep the first click from collapsing WebKit's selection to a caret.
+            cInput.addEventListener('mousedown', event => {
+                if (event.button !== 0 || document.activeElement === cInput) return;
+                event.preventDefault();
                 cInput.focus();
-                cInput.select();
             });
-            editor.addEventListener('submit', commitCustom);
-            const cancel = () => { closeCustom(); sval.focus(); };
-            simEl('simCustomCancel').addEventListener('click', cancel);
-            cInput.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+            cInput.addEventListener('focus', () => cInput.select());
+            cInput.addEventListener('input', () => { error.textContent = ''; });
+            cInput.addEventListener('blur', () => {
+                if (!commitCustom()) cInput.value = money(selectedAccount());
+            });
+            cInput.addEventListener('keydown', event => {
+                if (event.isComposing) return;
+                if (event.key === 'Escape') {
+                    paintSlider();
+                    cInput.blur();
+                } else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (commitCustom()) cInput.blur();
+                }
+            });
             bindSeg('simTfSeg', v => { _timeframe = v; });
             bindSeg('simExitSeg', v => { _exitMode = v; });
             bindSeg('simTickerSeg', v => { _ticker = v; });

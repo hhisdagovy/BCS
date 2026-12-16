@@ -3865,3 +3865,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: session-tab-for-member-timing, dashboard-ready-after-membership.
 - What I did: Captured both deployed versions, timed five visits each and alternated three variants with the same member. Advanced dependency loading.
 - What cost the points: Live readiness regressed. The 434 ms gain is experimental until the follow-up ships.
+
+### 2026-12-16 · Homepage glass navigation and founder card
+- Task: Extend panel distortion to navigation, calls to action and the founder card. Preview the result.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: nav-footer-injection, fixed-overlays-need-viewport-containing-block, deck-lip-refraction-test.
+- What I did: Shared the engraving lens map, separated the navbar lens from menus and verified pixel differences at 390 and 1440. Checked WebKit and Chromium.
+- What cost the points: WebKit uses softer backdrop blur. A native WebKit sampling pass would be needed for matching navigation refraction.
+
+### 2026-12-16 · Comparison divider and stronger panel lips
+- Task: Remove the divider under the comparison pill, preserve the gold indicator and increase lip distortion by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-glass-button-sample.
+- What I did: Removed the toolbar border. Scaled both displacement renderers by 1.5 and compared identical offsets in Chromium and WebKit at 390 and 1440. Checked both tab states.
+- What cost the points: Captured a different element at each breakpoint. Anchor both captures to the same text next time.
+
+### 2026-12-16 · Align the homepage flower and deepen the glass
+- Task: Correct desktop lighting and increase the clear area by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: shared-vine-trace-rate, deck-lip-refraction-test.
+- What I did: Matched mask and image geometry at 900, 1240 and 1680. Verified 60px and 45px lips with the existing displacement scale in Chromium and WebKit.
+- What cost the points: The earlier pass interpreted size as strength. Measure visible strip height alongside ray travel.
+
+### 2026-12-16 · Edit account size in the glass pill
+- Task: Remove the separate editor and give the amount and pencil space.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: homepage-nav-backdrop-isolation, bcs-replay-engine.
+- What I did: Used a numeric keyboard text field with existing validation and replay logic. Tested editing, cancellation and slider sync in Chromium and WebKit at 320, 390, 1101 and 1440.
+- What cost the points: The initial row crop missed the pill top. Capture the controls wrapper first.

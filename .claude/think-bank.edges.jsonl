@@ -1366,3 +1366,7 @@
 {"from":"oracle-public-api-runtime","to":"public-snapshot-parity","rel":"complements"}
 {"from":"snapshot-input-revalidation","to":"oracle-public-api-runtime","rel":"complements"}
 {"from":"dashboard-release-hash-before-timing","to":"session-tab-for-member-timing","rel":"complements"}
+{"from":"homepage-nav-backdrop-isolation","to":"deck-lip-refraction-test","rel":"complements"}
+{"from":"homepage-nav-backdrop-isolation","to":"nav-footer-injection","rel":"complements"}
+{"from":"homepage-vine-mask-position","to":"shared-vine-trace-rate","rel":"complements"}
+{"from":"homepage-account-pill-hit-area","to":"homepage-nav-backdrop-isolation","rel":"complements"}
