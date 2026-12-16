@@ -55,7 +55,7 @@
     <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
     <script src="assets/js/pages/index-journey.js?v=20261216-resize" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261216-snapshot"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
     <style>
         body { background: #000; }
 
@@ -1380,21 +1380,6 @@
         .sim-slider.is-dragging .fill, .sim-slider.is-dragging .handle, .sim-slider.is-dragging .val { transition: none; }
         .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
 
-        .sim-custom-edit {
-            display: flex; align-items: center; gap: 4px; margin-top: 8px;
-            background: var(--field-bg); border-radius: 10px; padding: 2px 4px 2px 10px;
-        }
-        .sim-custom-edit[hidden] { display: none; }
-        .sim-custom-edit input {
-            min-width: 0; width: 100%; color: white; background: transparent;
-            border: 0; font-size: 16px; font-variant-numeric: tabular-nums;
-        }
-        .sim-custom-edit button, #simSliderVal {
-            font: inherit; background: none; border: 0; color: var(--secondary-gold);
-            cursor: pointer; min-height: 44px; min-width: 44px;
-        }
-        .sim-custom-edit button { font-size: 14px; font-weight: 600; }
-        #simCustomCancel { font-size: 20px; color: #bac0ca; }
         #simCustomError, #simStatus { color: #e7a59e; font-size: 12px; }
         @media (prefers-reduced-motion: reduce) {
             .sim-slider .fill, .sim-slider .handle, .sim-slider .val { transition: none; }
@@ -1519,16 +1504,24 @@
             backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
         }
         #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
-        .sim-slider-wrap { display: grid; grid-template-columns: minmax(185px, 1fr) 1.6fr; align-items: start;
+        .sim-slider-wrap { display: grid; grid-template-columns: minmax(258px, 1fr) 1.6fr; align-items: start;
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
-        .sim-slider { padding-top: 17px; }
-        #simSliderVal { position: absolute; right: 10px; top: -14px; padding: 0; font-size: 15px; font-weight: 600; }
-        #simSliderVal svg { margin-left: 5px; vertical-align: middle; }
+        .sim-account-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: -12px; }
+        .sim-account-header label { margin: 0; }
+        #simSliderVal { position: relative; display: flex; align-items: center; color: var(--secondary-gold); }
+        #simCustomInput {
+            width: calc(10ch + 46px); height: 44px; box-sizing: border-box;
+            padding: 0 32px 0 12px; border: 0; border-radius: inherit;
+            background: transparent; color: inherit; text-align: center;
+            font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+        }
+        #simSliderVal svg { position: absolute; right: 12px; pointer-events: none; }
+        .sim-slider { position: relative; padding-top: 20px; }
         .sim-slider .track { background: #303641; }
         .sim-slider .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a1a9b6; margin-top: 10px; }
-        #simRange { position: absolute; top: 18px; left: 0; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
+        #simRange { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 44px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
         .sim-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
         .sim-seg-group { min-width: 0; }
         .sim-select-wrap { position: relative; }
@@ -1569,7 +1562,7 @@
             .sim-controls { gap: 7px; }
             .sim-select { padding: 0 18px 0 8px; font-size: 12px; height: 44px; }
             .sim-select-wrap::after { right: 9px; width: 5px; height: 5px; }
-            .sim-slider-wrap label { letter-spacing: .09em; margin-bottom: 5px; }
+            .sim-slider-wrap label { letter-spacing: .09em; }
         }
         @media (max-width: 560px) {
             .idx-sim-head { margin-top: 38px; }
@@ -1824,7 +1817,7 @@
         .surface-lenses .founder-card { --refraction: url(#card-lens); }
         .surface-lenses :is(.home-deck, nav) { --control-filter: url(#control-lens); }
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
-        .opening-switch, .sim-custom-edit button, #simSliderVal { border-radius: 999px; }
+        .opening-switch, #simSliderVal { border-radius: 999px; }
         .opening-switch { padding-inline: 12px; }
         .opening-switch [aria-pressed="true"]::after { inset-inline: 10%; bottom: 4px; }
         @media (max-width: 370px) {
@@ -1842,7 +1835,7 @@
             background-color: #f1dfc5;
         }
         .nav-shell-inner::before, .founder-card,
-        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch, .sim-custom-edit button), #simSliderVal,
+        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch), #simSliderVal,
         nav :is(.nav-auth-chip, .login-btn, .logout-btn) {
             border-color: transparent;
             background-image:
@@ -2201,22 +2194,18 @@
                     </div>
                     <div class="sim-slider-wrap">
                         <div class="sim-slider-row">
-                            <label for="simRange">Account size</label>
-                            <div class="sim-slider">
-                                <button class="val" id="simSliderVal" type="button" aria-controls="simCustom" aria-expanded="false">
-                                    <span id="simAmount">$10,000</span>
+                            <div class="sim-account-header">
+                                <label for="simCustomInput">Account size</label>
+                                <div id="simSliderVal">
+                                    <input type="text" inputmode="numeric" enterkeyhint="done" id="simCustomInput" value="$10,000" autocomplete="off" aria-describedby="simCustomError">
                                     <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11l9-9 3 3-9 9H2zM9 4l3 3"/></svg>
-                                </button>
+                                </div>
+                            </div>
+                            <div class="sim-slider">
                                 <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
                                 <div class="ends"><span>$1</span><span>$100k</span></div>
                                 <input type="range" min="0" max="1000" step="1" value="100" id="simRange" aria-label="Account size">
                             </div>
-                            <form class="sim-custom-edit" id="simCustom" hidden>
-                                <span aria-hidden="true">$</span>
-                                <input type="text" inputmode="numeric" enterkeyhint="done" id="simCustomInput" aria-label="Custom account size" aria-describedby="simCustomError">
-                                <button type="submit">Set</button>
-                                <button type="button" id="simCustomCancel" aria-label="Cancel">&times;</button>
-                            </form>
                             <div id="simCustomError" role="alert"></div>
                         </div>
                         <div class="sim-controls">

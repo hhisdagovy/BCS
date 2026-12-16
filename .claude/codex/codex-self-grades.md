@@ -3886,3 +3886,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: shared-vine-trace-rate, deck-lip-refraction-test.
 - What I did: Matched mask and image geometry at 900, 1240 and 1680. Verified 60px and 45px lips with the existing displacement scale in Chromium and WebKit.
 - What cost the points: The earlier pass interpreted size as strength. Measure visible strip height alongside ray travel.
+
+### 2026-12-16 · Edit account size in the glass pill
+- Task: Remove the separate editor and give the amount and pencil space.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: homepage-nav-backdrop-isolation, bcs-replay-engine.
+- What I did: Used a numeric keyboard text field with existing validation and replay logic. Tested editing, cancellation and slider sync in Chromium and WebKit at 320, 390, 1101 and 1440.
+- What cost the points: The initial row crop missed the pill top. Capture the controls wrapper first.
