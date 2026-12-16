@@ -3823,3 +3823,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: perf-report-triage, dashboard-ready-after-membership.
 - What I did: Verified public data parity, fallback and three paired mobile runs. Prepared the signed-in profiler.
 - What cost the points: Early paint regressed. Supabase rejected the CI test credentials. A changed SSH host key blocked VPS verification.
+
+### 2026-12-16 · Oracle runtime and dashboard diagnosis
+- Task: Identify the real VPS and dashboard profiling blockers.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: public-snapshot-parity, e2e-skip-on-invalid-credentials-20260929.
+- What I did: Confirmed Oracle via pinned SSH, checked service dependencies and verified the live endpoint returns 404.
+- What cost the points: The test identity cannot be confirmed from secret metadata. Deployment and account changes remain with the owner.
