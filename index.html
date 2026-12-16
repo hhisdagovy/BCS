@@ -1924,8 +1924,8 @@
                 .home-deck > :is(.signal-journey, .idx-sim-section, .founder-section),
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
                 /* Pills tuck fully behind the nav when the panel stops. */
-                .home-deck > :is(.idx-sim-section, .founder-section) {
-                    top: min(0px, calc(100svh - 20px - var(--layer-height, 100svh) - 64px));
+                .home-deck > .home-layer:is(.idx-sim-section, .founder-section) {
+                    top: calc(100svh - 20px - var(--layer-height, 100svh) - 64px);
                 }
             }
         }
