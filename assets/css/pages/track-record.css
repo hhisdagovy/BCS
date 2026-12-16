@@ -693,7 +693,7 @@
             margin-top: 0.25rem;
             font-variant-numeric: tabular-nums;
         }
-        .tr-entered { white-space: nowrap; text-align: center; }
+        .tr-entered { white-space: nowrap; text-align: center; width: calc(100% + 1.25rem + 180px); max-width: calc(100vw - 4rem); }
         /* Underlying entry → exit context beneath projected contract return */
         .tr-pnl-sub {
             display: block;
