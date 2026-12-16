@@ -3851,3 +3851,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: session-tab-for-member-timing.
 - What I did: Tracked network failures without query strings and required readiness on every measured visit.
 - What cost the points: The login destination alone did not establish readiness.
+
+### 2026-12-16 · Oracle parity and idle verification
+- Task: Finish deployment and report cold browser measurements.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: snapshot-input-revalidation, session-tab-for-member-timing.
+- What I did: Matched the public replay module to the merged site, verified nine idle-test responses and removed temporary profiling from CI.
+- What cost the points: Live dashboard readiness timed out before the comparison. Frontend merge remains with the owner.

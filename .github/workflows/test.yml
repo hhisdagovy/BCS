@@ -205,10 +205,3 @@ jobs:
           E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
           E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
         run: node scripts/member-e2e.mjs
-
-      - name: Compare live dashboard and candidate
-        if: github.head_ref == 'codex/2026-12-16/warm-dashboard' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: node scripts/profile-live-dashboard.mjs
