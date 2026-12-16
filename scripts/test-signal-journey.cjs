@@ -41,17 +41,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await frame.waitForFunction(()=>!!window.__timelines?.journey);await wait(350);
   check(await frame.evaluate(()=>!tl.paused()&&tl.time()>0),'Viewport did not start playback');
   const seek=async t=>frame.evaluate(t=>{tl.pause().seek(t,false)},t);
-  await page.click('#journey-pause');await wait(90);
-  check(await frame.evaluate(()=>tl.paused()),'Pause did not stop the replay');
+  check(!await page.$('.journey-transport,.journey-record,.journey-context'), 'Removed playback controls or caption returned');
+  check(await page.$eval('.journey-tools',e=>!e.getClientRects().length),'Empty example picker occupies space');
   for (const index of [5, 1, 3, 0]) {
    await page.click('.journey-steps li:nth-child(' + (index + 1) + ') button');
    await page.waitForFunction(i=>document.querySelector('.journey-steps').dataset.stage===String(i),{},index);
-   check(await frame.evaluate(()=>tl.paused()), 'Seek resumed paused playback');
+   check(await frame.evaluate(()=>!tl.paused()), 'Milestone navigation stopped playback');
   }
-  await page.click('#journey-pause');await wait(90);
-  check(await frame.evaluate(()=>!tl.paused()),'Play did not resume the replay');
-  await page.click('#journey-replay');await wait(100);
-  check(await frame.evaluate(()=>!tl.paused()&&tl.time()<1),'Replay failed');
   check(await frame.$eval('#notification-entry',e=>e.textContent.includes('CRM | BCS')&&e.textContent.includes('♦️ PUT MOMENTUM ♦️')),'Entry banner missing');
   check(await frame.$eval('#exit',e=>e.textContent.includes('🎯 TP3 HIT | (+93.1%) 🎯')&&e.textContent.includes('$172.67')),'Recorded close missing');
   check(!await frame.$('#broker-buy,#broker-close,#tap-hand,#pipeline,#signal-packet,.phone-closeup'),'Legacy scene returned');
@@ -60,11 +56,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    await page.$eval('#signal-journey',e=>e.scrollIntoView());
    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Homepage overflow '+width);
    check(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Frame overflow '+width);
-   if (width === 390) {
-    await page.select('.journey-jump', '4');
-    await page.waitForFunction(()=>document.querySelector('.journey-steps').dataset.stage==='4');
-    check(await frame.evaluate(()=>getComputedStyle(el('banner-exit')).opacity==='1'),'Mobile stage jump failed');
-   }
    const row = require('../assets/animations/signal-journey/crm-tp3.json').row;
    await require('./check-journey-frame.cjs')(page,frame,row,check,out,width);
    const height=await frame.evaluate(()=>document.body.getBoundingClientRect().height);

@@ -3775,3 +3775,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, stats-glass-layers, founder-pill-bloom.
 - What I did: Restored missing surfaces and controls, cached artwork and phone frames, sealed the lower seam, skipped invisible tooltips and gated animation on panel geometry. Compared nine screenshot areas and 65 phone-sized scroll samples. Verified tooltip suppression with visible and hidden controls.
 - What cost the points: WebKit emulation cannot certify native compositor performance. Small receipt stamp details and moving flowers are approximated. Fast scrolls can still drop frames.
+
+### 2026-12-15 · Clear Numbers margin and simplify the journey
+- Task: Stop early flowers on reverse scroll and remove the transport row, record and caption.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-entry-before-sample, deck-lip-refraction-test.
+- What I did: Held snapshots through the bloom and applied the leading margin fade. Checked the return at 50px in desktop and mobile WebKit, and verified the journey milestone and layout checks in Chrome.
+- What cost the points: The WebKit copy waits until the bloom finishes. Physical iPhone verification remains open.

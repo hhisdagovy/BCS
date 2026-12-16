@@ -211,8 +211,33 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         }
         // Cache each engraving separately. Several can cross a lip at once.
         const artwork = new WeakMap();
+        // The Numbers snapshots contain the final petal geometry. Sample
+        // only after the live animation completes, including on replay.
+        const florals = deck.querySelector('.bcs-florals');
+        const blooming = new WeakSet();
+        const syncBloom = () => {
+            for (const svg of florals.children) {
+                const animations = svg.getAnimations({subtree: true});
+                if (!animations.length) continue;
+                blooming.add(svg);
+                Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+                    if (svg.getAnimations({subtree: true}).length) return;
+                    blooming.delete(svg);
+                    requestAnimationFrame(refresh);
+                });
+            }
+        };
+        const bloomObserver = new MutationObserver(() => {
+            syncBloom();
+            requestAnimationFrame(refresh);
+        });
+        if (florals) {
+            bloomObserver.observe(florals, {attributes: true, attributeFilter: ['class']});
+            syncBloom();
+        }
         function drawFlowers(layer, top) {
             for (const svg of layer.querySelectorAll('.bcs-florals.growing svg, .journey-crest, .sim-garden.growing svg, .founder-crest.growing, .founder-garden.open svg')) {
+                if (blooming.has(svg)) continue;
                 const m = svg.getScreenCTM();
                 if (!m?.a || !svg.clientWidth) continue;
                 const v = svg.viewBox.baseVal;
@@ -248,7 +273,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 }
                 if (image instanceof HTMLImageElement) continue;
                 buffer.save();
-                buffer.globalAlpha = Number(style.opacity) * (svg.closest('.founder-garden') ? .34 : 1);
+                buffer.globalAlpha *= Number(style.opacity) * (svg.closest('.founder-garden') ? .34 : 1);
                 buffer.transform(m.a, m.b, m.c, m.d, m.e, m.f);
                 buffer.drawImage(image, v.x, v.y, v.width, v.height);
                 buffer.restore();
@@ -320,7 +345,19 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             buffer.clearRect(0, 0, width, height);
             buffer.save();
             buffer.translate(0, -top);
-            drawFlowers(layer, top);
+            if (bloomObserver.takeRecords().length) syncBloom();
+            // Match the Numbers fade at the leading edge of the lens.
+            // Never pull petals into the clear margin from farther below.
+            if (layer.contains(florals)) {
+                const inset = top - layer.getBoundingClientRect().top;
+                const clear = height + 12;
+                if (inset > clear) {
+                    buffer.save();
+                    buffer.globalAlpha = Math.min(1, (inset - clear) / (125 - clear));
+                    drawFlowers(layer, top);
+                    buffer.restore();
+                }
+            } else drawFlowers(layer, top);
             drawSurfaces(layer, top);
             // The text pass skips CSS backgrounds and inline icons. Paint the
             // pill and both arrows into the same sample as their labels.
@@ -443,13 +480,17 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 // A blocked canvas read must never interrupt sticky coverage or scrolling.
                 releaseGraphic();
                 glass.remove();
+                bloomObserver.disconnect();
                 strip = null;
                 console.warn('Glass sample unavailable', error);
                 return;
             }
             if (glass.parentNode !== lips[index]) lips[index].append(glass);
         }
-        align.dispose = releaseGraphic;
+        align.dispose = () => {
+            bloomObserver.disconnect();
+            releaseGraphic();
+        };
         return align;
     }
     function distance(index) {

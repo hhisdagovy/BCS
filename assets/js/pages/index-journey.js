@@ -23,14 +23,7 @@
     let current = groups.targets[0];
     let ready = false;
     let visible = false;
-    let paused = false;
-    const pause = document.getElementById('journey-pause');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    pause.addEventListener('click', () => {
-        paused = !paused;
-        pause.setAttribute('aria-label', paused ? 'Play example' : 'Pause example');
-        sendVisibility();
-    });
     const post = data => { if (ready) frame.contentWindow.postMessage(data, location.origin); };
     // One viewport-space plane, driven by the same two anchors as the sticky deck.
     // Latch the route at the endpoints so a mid-flight reversal never teleports.
@@ -43,8 +36,8 @@
     let delivered = false;
     let atPhone = false;
     const sendVisibility = (rewind = false) => post({
-        type: 'bcs-journey-visibility', rewind: rewind === true, paused,
-        visible: (atPhone || !stacked.matches || !canFly) && visible && !paused && !document.hidden && section.hasAttribute('data-active-panel')
+        type: 'bcs-journey-visibility', rewind: rewind === true, paused: false,
+        visible: (atPhone || !stacked.matches || !canFly) && visible && !document.hidden && section.hasAttribute('data-active-panel')
     });
     const flight = document.createElement('div');
     flight.className = 'telegram-flight';
@@ -217,11 +210,7 @@
 
     const heading = head.querySelector('.journey-heading');
     const tablist = head.querySelector('.journey-tabs');
-    const record = head.querySelector('.journey-record');
     const steps = head.querySelector('.journey-steps');
-    const progress = head.querySelector('.journey-track span');
-    const jump = head.querySelector('.journey-jump');
-    const clock = head.querySelector('.journey-clock');
     const headlines = {
         targets: ['One signal.', 'Every step.'],
         stops: ['Risk defined.', 'Stops in action.'],
@@ -237,36 +226,19 @@
         const [first, second] = headlines[group];
         heading.firstChild.textContent = first + ' ';
         heading.querySelector('em').textContent = second;
-        record.textContent = '';
-        progress.style.transform = 'scaleX(0)';
-        clock.textContent = '';
         steps.replaceChildren();
-        jump.replaceChildren();
         alignTab();
     }
     const seek = index => post({ type: 'bcs-journey-seek', key: current.key, index });
-    jump.addEventListener('change', () => seek(Number(jump.value)));
-    function stamp(seconds) {
-        return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
-    }
-    function updateGuide({ time, duration, stage }) {
-        progress.style.transform = 'scaleX(' + time / duration + ')';
-        const text = stamp(time) + ' / ' + stamp(Math.round(duration));
-        if (clock.textContent !== text) clock.textContent = text;
+    function updateGuide({ stage }) {
         if (steps.dataset.stage === String(stage)) return;
         steps.dataset.stage = stage;
-        jump.selectedIndex = Math.max(0, stage);
         Array.from(steps.children).forEach((item, i) => {
             item.classList.toggle('passed', i < stage);
             if (i === stage) item.setAttribute('aria-current', 'step');
             else item.removeAttribute('aria-current');
         });
     }
-    head.querySelector('#journey-replay').addEventListener('click', () => {
-        paused = false;
-        pause.setAttribute('aria-label', 'Pause example');
-        sendVisibility(true);
-    });
     resetGuide();
     function layout() {
         if (reduced.matches) return;
@@ -356,8 +328,6 @@
                 item.append(button);
                 return item;
             }));
-            record.textContent = event.data.record;
-            jump.replaceChildren(...event.data.labels.map((label, i) => new Option(label, i)));
             ready = true;
             frame.dataset.storyReady = current.key;
             shell.setAttribute('aria-busy', 'false');
@@ -372,7 +342,7 @@
             const height = Number(event.data.height);
             if (reduced.matches && event.data.key === current.key && Number.isFinite(height) && height >= 150 && height <= 2300) frame.style.height = `${height}px`;
         }
-        if (event.data?.type === 'bcs-journey-next' && event.data.key === current.key && visible && !paused && !document.hidden) {
+        if (event.data?.type === 'bcs-journey-next' && event.data.key === current.key && visible && !document.hidden) {
             const stories = groups[group];
             choose(stories[(stories.findIndex(story => story.key === current.key) + 1) % stories.length].key);
         }

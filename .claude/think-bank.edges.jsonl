@@ -1356,3 +1356,4 @@
 {"from":"founder-pill-bloom","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"stats-glass-layers","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"deck-entry-before-sample","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"numbers-bloom-snapshot","to":"deck-entry-before-sample","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
