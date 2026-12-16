@@ -119,9 +119,10 @@ try {
       throw new Error('valid login never completed after 3 attempts');
     } else {
       pass('authenticated member path loads');
-      if (new URL(page.url()).pathname === '/dashboard.html') {
-        const profile = await browser.newPage({viewport: {width:390,height:844}, isMobile:true,
-          storageState: await page.context().storageState()});
+      {
+        // Keep sessionStorage in the original tab. The login destination may be setup.
+        const profile = page;
+        await profile.setViewportSize({width:390,height:844});
         const cdp = await profile.context().newCDPSession(profile);
         await cdp.send('Network.enable');
         await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
@@ -139,7 +140,11 @@ try {
         });
         for (preload of [false,true,true,false,false,true]) {
           await profile.goto(base + '/dashboard.html', {waitUntil:'commit'});
-          await profile.waitForFunction(() => window.readyAt, null, {timeout:25000});
+          await profile.waitForFunction(() => window.readyAt || !location.pathname.startsWith('/dashboard'), null, {timeout:25000});
+          if (!new URL(profile.url()).pathname.startsWith('/dashboard')) {
+            console.log('Dashboard gated',new URL(profile.url()).pathname);
+            break;
+          }
           console.log('Dashboard ready ms',preload?'after':'before',await profile.evaluate(()=>window.readyAt));
         }
         await profile.close();
