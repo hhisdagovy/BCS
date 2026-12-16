@@ -445,7 +445,7 @@
                     : '';
                 explain.innerHTML = '<strong>Modeled replay, not a real account.</strong> '
                     + 'Period: ' + periodText + '. '
-                    + coverage + ' Each accepted signal risks up to 10% of the starting account, the same fixed budget on every trade. '
+                    + coverage + ' Each accepted signal risks up to 10% of the account at entry, compounding as equity grows. '
                     + 'Whole contracts are sized using realized results from positions already closed at entry. Each position is limited to 50 contracts. The simplified curve adds each result in entry order, with equal spacing per accepted signal. Dates use Eastern time. '
                     + 'Windows count back from the latest priced close for the selected ticker. Target exits use the recorded premium where one exists and a modeled contract price before that. '
                     + 'Total return is modeled ending equity versus the starting balance. '

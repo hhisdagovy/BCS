@@ -680,9 +680,9 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     }
     const equityBefore = a.startingAccount + realizedPnl;
 
-    // Hamza rule Dec 16: budget is baseRisk of the starting account, fixed
-    // every trade. No compounding, no exposure caps, no free-cash shrink.
-    const budget = a.baseRisk * a.startingAccount;
+    // Hamza rule Dec 16: budget is baseRisk of current equity, compounding
+    // as the account grows. No exposure caps, no free-cash shrink.
+    const budget = a.baseRisk * equityBefore;
     const contractCap = (a.maxContractsPerTrade ?? Infinity);
     const contracts = contractCost > 0 ? Math.min(contractCap, Math.max(0, Math.floor(budget / contractCost))) : 0;
 
