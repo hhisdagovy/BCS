@@ -3809,3 +3809,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: dashboard-ready-after-membership.
 - What I did: Kept navigation in the signed-in tab and logged redirects.
 - What cost the points: The initial journey passed without timing evidence.
+
+### 2026-12-16 · Destination checks
+- Task: Isolate member navigation from the login return URL.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: session-tab-for-member-timing.
+- What I did: Matched the actual destination pathname.
+- What cost the points: The previous test could accept a login query string.

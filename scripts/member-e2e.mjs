@@ -101,7 +101,7 @@ try {
       await page.fill('input[type="password"]', password);
       await page.locator('button', { hasText: /log in/i }).first().click({ force: true });
       try {
-        await page.waitForURL(/dashboard\.html|welcome-setup\.html|account\.html/, { timeout: 30000 });
+        await page.waitForURL(url => /^\/(dashboard|welcome-setup|account)\.html$/.test(url.pathname), { timeout: 30000 });
         authenticated = true;
       } catch (_) {
         const errText = await page.locator('#errorMessage').textContent().catch(() => '');
@@ -119,6 +119,7 @@ try {
       throw new Error('valid login never completed after 3 attempts');
     } else {
       pass('authenticated member path loads');
+      console.log('Member landing', new URL(page.url()).pathname);
       {
         // Keep sessionStorage in the original tab. The login destination may be setup.
         const profile = page;
