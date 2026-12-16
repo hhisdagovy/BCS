@@ -6,13 +6,20 @@ const root = 'https://bcs.ad';
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 });
+  const safe = url => new URL(url).pathname.split('/').pop().slice(0,50);
+  page.on('response', res => {
+    if (res.status() >= 400) console.log('HTTP', res.status(), safe(res.url()));
+  });
+  page.on('requestfailed', req => console.log('Failed', safe(req.url()), req.failure()?.errorText));
+  page.on('pageerror', e => console.log('Page error', e.name));
   await page.goto(root + '/login', { waitUntil: 'domcontentloaded' });
   if (new URL(page.url()).origin !== root) throw Error('Unexpected login origin');
   await page.fill('input[type=email]', process.env.E2E_TEST_EMAIL);
   await page.fill('input[type=password]', process.env.E2E_TEST_PASSWORD);
   await page.locator('#loginForm').evaluate(form => form.requestSubmit());
   await page.waitForURL(url => url.origin === root && url.pathname.startsWith('/dashboard'));
-  await page.waitForFunction(() => !document.documentElement.classList.contains('bcs-auth-pending'));
+  await page.waitForFunction(() => !document.documentElement.classList.contains('bcs-auth-pending'), null, {timeout: 12000})
+    .catch(() => console.log('Initial navigation pending', safe(page.url())));
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.enable');
   await cdp.send('Network.setCacheDisabled', {cacheDisabled: true});
@@ -33,7 +40,7 @@ try {
   }
   for (candidate of [false,true,true,false,false,true]) {
     await page.goto(root + '/dashboard', {waitUntil:'commit'});
-    await page.waitForFunction(() => window.readyAt);
+    await page.waitForFunction(() => window.readyAt, null, {timeout: 15000});
     console.log('Dashboard ready ms', candidate ? 'candidate' : 'live', await page.evaluate(() => window.readyAt));
   }
 } finally {

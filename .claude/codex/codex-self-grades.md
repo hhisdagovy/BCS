@@ -3844,3 +3844,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: oracle-public-api-runtime, dashboard-ready-after-membership.
 - What I did: Verified unchanged-input reuse on Oracle, deployed the warmer and prepared paired signed-in measurements.
 - What cost the points: A complete compressed read remains necessary to detect historical edits without a reliable revision field.
+
+### 2026-12-16 · Prove dashboard readiness
+- Task: Diagnose the live CI profiler timeout.
+- Self-grade: **7/10**. Solve 6, conventions 9, restraint 10, efficiency 6.
+- Applied prior lessons: session-tab-for-member-timing.
+- What I did: Tracked network failures without query strings and required readiness on every measured visit.
+- What cost the points: The login destination alone did not establish readiness.
