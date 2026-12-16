@@ -44,9 +44,16 @@
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     <link rel="preload" as="image" href="assets/images/crest-logo.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="style" href="assets/css/global.css?v=member-loading">
+    <link rel="preload" as="style" href="assets/css/nav-premium.css">
+    <link rel="preconnect" href="https://esm.sh" crossorigin>
+    <link rel="modulepreload" href="/src/lib/supabase-browser.js">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
-    <link rel="stylesheet" href="assets/css/global.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
+    <script src="assets/js/pages/index-botanical.js?v=20261215-webkit5" defer></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
+    <script src="assets/js/pages/index-journey.js?v=20261216-resize" defer></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261216-play"></script>
     <style>
         body { background: #000; }
 
@@ -1944,7 +1951,7 @@
     <div class="home-deck">
     <section class="opening" id="tapeHero" aria-labelledby="opening-title">
         <div class="clarity-hero-floral" aria-hidden="true">
-            <img src="assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" fetchpriority="low">
+            <img src="assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" fetchpriority="low" loading="lazy">
         </div>
         <div class="opening-inner">
             <div class="opening-copy">
@@ -2308,16 +2315,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261215-webkit6"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261215-webkit5" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261215-webkit6" defer></script>
-
-    <!-- ================================================================
-         Closed signal data — fetch real Supabase rows
-         ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261215-webkit5"></script>
-
+    <script src="assets/js/pages/index.js?v=20261216-resize"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

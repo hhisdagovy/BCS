@@ -602,6 +602,10 @@
             position: relative;
             -webkit-overflow-scrolling: touch;
         }
+        /* Keep the demo link below the fold until the ledger resolves. */
+        .tr-table-shell:has(.tr-loading) {
+            min-height: calc(100svh - 7.25rem);
+        }
         .tr-table-shell::before {
             content: '';
             position: absolute;

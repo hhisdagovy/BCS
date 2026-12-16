@@ -257,7 +257,7 @@
             section.style.setProperty('--journey-controls-height', `${Math.ceil(controlsHeight)}px`);
         }
         const height = Math.round(Math.min(available, 740, frame.clientWidth * 690 / 356));
-        frame.style.height = `${height}px`;
+        if (frame.style.height !== `${height}px`) frame.style.height = `${height}px`;
         post({ type: 'bcs-journey-layout', height: frame.clientHeight });
     }
     function load() {
@@ -359,13 +359,23 @@
         }, { threshold: 0.2 });
         playback.observe(frame);
     } else { visible = true; load(); }
-    const resize = new ResizeObserver(layout);
+    // Changing the frame height also resizes its observed shell. Write outside
+    // observer delivery and coalesce viewport and element changes into one pass.
+    let layoutFrame = 0;
+    function queueLayout() {
+        if (layoutFrame) return;
+        layoutFrame = requestAnimationFrame(() => {
+            layoutFrame = 0;
+            layout();
+        });
+    }
+    const resize = new ResizeObserver(queueLayout);
     resize.observe(shell);
     resize.observe(head);
     resize.observe(tablist);
     reduced.addEventListener('change', layout);
-    window.addEventListener('resize', layout);
-    window.visualViewport?.addEventListener('resize', layout);
+    window.addEventListener('resize', queueLayout);
+    window.visualViewport?.addEventListener('resize', queueLayout);
     section.addEventListener('deckvisibility', sendVisibility);
     document.addEventListener('visibilitychange', sendVisibility);
 })();
