@@ -1,5 +1,6 @@
 // Closed signal data — fetch real Supabase rows
-        import { getSupabase } from '/src/lib/supabase-browser.js';
+        import { snapshot } from '../public-snapshot.mjs';
+        async function getSupabase() { return (await import('/src/lib/supabase-browser.js')).getSupabase(); }
         import { createHeroPlay, preparePlay } from './index-play.mjs?v=20261212-archive';
         import { aggregateModeledContractEdge, filterUsableModeledTrades, normalizeSignals } from '../bcs-replay.mjs';
         import { loadClosedSignals, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs';
@@ -36,8 +37,8 @@
             }
         }
 
-        function renderStats(stats, resolvedRows, trades) {
-            const latestClosed = resolvedRows.reduce((latest, row) =>
+        function renderStats(stats, resolvedRows, trades, prepared) {
+            const latestClosed = prepared ? Date.parse(prepared.latest) : resolvedRows.reduce((latest, row) =>
                 Math.max(latest, Date.parse(chooseClosedAt(row)) || 0), 0);
             const through = latestClosed ? ' through ' + ordinalDate(latestClosed) : '';
             const headline = stats && stats.total_alerts != null
@@ -61,7 +62,7 @@
             setStatText('numPFScope', 'Includes ' + resolvedLabel);
             setStatText('numWlRatio', wl == null ? '—' : wl.toFixed(1) + '×');
 
-            const edgeSummary = aggregateModeledContractEdge(trades);
+            const edgeSummary = prepared?.edge ?? aggregateModeledContractEdge(trades);
             if (edgeSummary.edge == null) {
                 setStatText('numEdge', '—');
                 setStatText('numEdgeScope', 'Average modeled contract return. No priced closed signals' + through + '.');
@@ -70,7 +71,7 @@
                     + (edgeSummary.edge * 100).toFixed(2) + '%');
                 setStatText('numEdgeScope', 'Average modeled contract return per priced closed signal. '
                     + edgeSummary.modeledCount.toLocaleString() + ' of '
-                    + resolvedRows.length.toLocaleString() + ' resolved signals could be priced' + through + '.');
+                    + (prepared?.count ?? resolvedRows.length).toLocaleString() + ' resolved signals could be priced' + through + '.');
             }
         }
 
@@ -550,6 +551,9 @@
         }
 
         setupSimulator();
+        snapshot('stats').then(data => {
+            if (data && !_simTrades) renderStats(data.stats, null, null, data);
+        });
         refreshHistory();
 
         /* ============================================================

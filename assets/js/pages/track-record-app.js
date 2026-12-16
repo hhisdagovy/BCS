@@ -1,6 +1,8 @@
-        import { getSupabase } from '/src/lib/supabase-browser.js';
-        import { aggregateModeledContractEdge, contractCostFromTrade, contractReturnFromTrade, isUsableModeledContractResult, filterUsableModeledTrades, filterReplayTradesByTicker, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
-        import { loadClosedSignals, publicTrades, replayPortfolio, resolvedSignals, formatReplayGain } from '../public-replay.mjs';
+        import { ledgerModel, replayKey } from '../public-ledger.mjs';
+        import { snapshot } from '../public-snapshot.mjs';
+        async function getSupabase() { return (await import('/src/lib/supabase-browser.js')).getSupabase(); }
+        import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
+        import { loadClosedSignals, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs';
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -355,60 +357,16 @@
         let _modelDebounce = null;
 
         const mdlEl = id => document.getElementById(id);
-        function replayKey(entryAt, ticker, contractType, contractCost) {
-            return [entryAt, String(ticker || '').toUpperCase(),
-                    String(contractType || '').toLowerCase(),
-                    Math.round(Number(contractCost) || 0)].join('|');
-        }
-
-        /* Build the per-trade replay once for the current account size. Only
-           resolved signals (those with a confirmed exit_reason) are modeled. */
         function buildReplayMap() {
-            _replayMap = new Map();
-            _replaySummary = null;
-            const trades = filterReplayTradesByTicker(publicTrades(_allRows), _filterTicker);
-            if (!trades.length) { updateModeledReadout(); return; }
-            const modeledTrades = filterUsableModeledTrades(trades);
-            for (const trade of trades) {
-                const result = contractReturnFromTrade(trade);
-                const usable = isUsableModeledContractResult(result);
-                const rawKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type,
-                    Number(trade.premium) * CONTRACT_MULTIPLIER);
-                const modelCost = usable ? contractCostFromTrade(trade)
-                    : Number(trade.premium) * CONTRACT_MULTIPLIER;
-                const modelKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type, modelCost);
-                // Both cost keys point to one display record. Filling it once
-                // updates both lookups without rescanning the entire ledger.
-                const model = {
-                    pnl: null,
-                    accepted: false,
-                    contractReturn: usable ? result.contractReturn : null,
-                    contractFlag: result.flag || (usable ? 'modeled' : 'unavailable'),
-                    entryBasis: result.entryBasis ?? null,
-                    entryBasisSource: result.entryBasisSource || null,
-                    exitBasis: result.exitBasis ?? null,
-                    exitBasisSource: result.exitBasisSource || null,
-                };
-                _replayMap.set(rawKey, model);
-                _replayMap.set(modelKey, model);
+            if (preview) {
+                _replayMap.clear();
+                _replaySummary = null;
+                updateModeledReadout();
+                return refreshPreview();
             }
-            if (!modeledTrades.length) { updateModeledReadout(); return; }
-            const result = replayPortfolio(modeledTrades, _modelAccount);
-            _replaySummary = result.summary;
-            for (const row of result.rows) {
-                const model = _replayMap.get(
-                    replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost));
-                if (!model) continue;
-                Object.assign(model, {
-                    pnl: row.pnl,
-                    modeledReturn: row.modeledReturn,
-                    contracts: row.contracts,
-                    deployed: row.deployed,
-                    accepted: row.accepted,
-                    blockReason: row.blockReason,
-                    contractCost: row.contractCost,
-                });
-            }
+            const model = ledgerModel(_allRows, _filterTicker, _modelAccount);
+            _replayMap = model.map;
+            _replaySummary = model.summary;
             updateModeledReadout();
         }
 
@@ -598,7 +556,8 @@
             input.addEventListener('input', () => {
                 _modelAccount = TR_ACCOUNTS[Number(input.value)] || 10000;
                 paintSlider();
-                refreshModelDebounced();
+                if (preview) refreshModel();
+                else refreshModelDebounced();
             });
             paintSlider();
         }
@@ -607,8 +566,10 @@
            must not replace a valid history with a partial page. */
         let loaded = false;
         async function refreshLedger() {
+            if (fetching) return;
+            fetching = true;
             try {
-                if (loaded && document.hidden) return;
+                if (loaded && !preview && document.hidden) return;
                 const sb = await getSupabase();
                 const [rows, stats] = await Promise.all([
                     loadClosedSignals(sb),
@@ -616,7 +577,8 @@
                 ]);
                 if (mdlEl('trHero')) renderStats(stats, rows);
                 mdlEl('trRefreshStatus').textContent = '';
-                if (loaded && JSON.stringify(rows) === JSON.stringify(_allRows)) return;
+                if (loaded && !preview && JSON.stringify(rows) === JSON.stringify(_allRows)) return;
+                preview = false;
                 _allRows = rows;
                 loaded = true;
                 populateTickerFilter();
@@ -626,7 +588,9 @@
                 renderOutcomeTiles();
             } catch (error) {
                 console.error('[BCS Track Record]', error);
-                mdlEl('trRefreshStatus').textContent = loaded
+                mdlEl('trRefreshStatus').textContent = preview && !_replaySummary
+                    ? 'History unavailable. Change the account or ticker to retry.'
+                    : loaded
                     ? 'Refresh failed. Showing the last complete ledger.'
                     : 'Could not load signals. Retrying shortly.';
                 if (!loaded) {
@@ -634,7 +598,8 @@
                     mdlEl('trCounter').textContent = '';
                 }
             } finally {
-                setTimeout(refreshLedger, 90000);
+                fetching = false;
+                previewTimer = setTimeout(refreshLedger, 90000);
             }
         }
 
@@ -642,4 +607,25 @@
         wireSelect('trDirSelect', v => _filterDir = v);
         wireSelect('trOutcomeSelect', v => _filterOutcome = v);
         setupSlider();
-        refreshLedger();
+        let preview = false, fetching = false;
+        function refreshPreview() {
+            if (fetching) return;
+            clearTimeout(previewTimer);
+            mdlEl('trRefreshStatus').textContent = 'Loading complete history…';
+            refreshLedger();
+        }
+        let previewTimer;
+        async function startLedger() {
+            const data = await snapshot('ledger');
+            if (!data || _modelAccount !== 10000 || _filterTicker !== 'ALL') return refreshLedger();
+            preview = true;
+            _allRows = data.rows;
+            _replayMap = new Map(data.models);
+            _replaySummary = data.summary;
+            loaded = true;
+            populateTickerFilter();
+            updateModeledReadout();
+            renderTable();
+            previewTimer = setTimeout(refreshPreview, Math.max(0, 90000 - (Date.now() - data.asOf)));
+        }
+        startLedger();

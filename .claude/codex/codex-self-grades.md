@@ -3795,3 +3795,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: perf-report-triage, github-pages-cdn-cold-cache-ttfb, decorative-image-can-be-the-lcp-element, client-service-need-first.
 - What I did: Measured the live public funnel and compared compressed branch builds under the same mobile limits. Removed blocking font CSS, duplicate downloads and offscreen art requests. Reserved the ledger space and removed the repeated row scan. Compared 4,525 map entries and rendered rows across 60 combinations. Checked Chromium and WebKit at both widths.
 - What cost the points: The first CSS-only pass still fetched the mask in WebKit. Test native lazy images and CSS masks in both engines together. Field timing and authenticated member performance remain unmeasured.
+
+### 2026-12-16 · Dashboard timing
+- Task: Profile the member dashboard before and after preloads.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: verify-in-a-real-browser, member-portal-features.
+- What I did: Paired authenticated browser runs using the existing test session and the dashboard-ready event.
+- What cost the points: CI timing must complete before calling the dashboard faster.
+
+### 2026-12-16 · Signed-in navigation
+- Task: Capture dashboard timing in the member journey.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: dashboard-ready-after-membership.
+- What I did: Kept navigation in the signed-in tab and logged redirects.
+- What cost the points: The initial journey passed without timing evidence.
+
+### 2026-12-16 · Destination checks
+- Task: Isolate member navigation from the login return URL.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: session-tab-for-member-timing.
+- What I did: Matched the actual destination pathname.
+- What cost the points: The previous test could accept a login query string.
+
+### 2026-12-16 · Public data delivery
+- Task: Precompute the summary, latest trades and first chart, then profile the member dashboard.
+- Self-grade: **7/10**. Solve 7, conventions 9, restraint 10, efficiency 5.
+- Applied prior lessons: perf-report-triage, dashboard-ready-after-membership.
+- What I did: Verified public data parity, fallback and three paired mobile runs. Prepared the signed-in profiler.
+- What cost the points: Early paint regressed. Supabase rejected the CI test credentials. A changed SSH host key blocked VPS verification.

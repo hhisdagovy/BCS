@@ -136,6 +136,7 @@ from routes.briefing import morning_brief_ingest  # noqa: E402,F401
 from routes.sector import sector_constituents  # noqa: E402,F401
 from routes.darkpool import darkpool_data  # noqa: E402,F401
 from routes.replay import replay_bars  # noqa: E402,F401
+from routes.public_snapshot import public_snapshot  # noqa: E402,F401
 from routes.agents import home, run_production_ready  # noqa: E402,F401
 
 

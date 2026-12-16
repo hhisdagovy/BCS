@@ -55,6 +55,7 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
+  let profiled = false;
   page.on('pageerror', (error) => {
     // Cross-document transitions may be skipped during auth redirects. Chromium
     // can report the cancellation before the destination listener is installed.
@@ -101,7 +102,7 @@ try {
       await page.fill('input[type="password"]', password);
       await page.locator('button', { hasText: /log in/i }).first().click({ force: true });
       try {
-        await page.waitForURL(/dashboard\.html|welcome-setup\.html|account\.html/, { timeout: 30000 });
+        await page.waitForURL(url => /^\/(dashboard|welcome-setup|account)\.html$/.test(url.pathname), { timeout: 30000 });
         authenticated = true;
       } catch (_) {
         const errText = await page.locator('#errorMessage').textContent().catch(() => '');
@@ -119,11 +120,44 @@ try {
       throw new Error('valid login never completed after 3 attempts');
     } else {
       pass('authenticated member path loads');
+      if (process.env.PROFILE_DASHBOARD === '1') {
+        // Keep sessionStorage in the original tab. The login destination may be setup.
+        const profile = page;
+        await profile.setViewportSize({width:390,height:844});
+        const cdp = await profile.context().newCDPSession(profile);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+        await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:120,
+          downloadThroughput:200000,uploadThroughput:93750});
+        await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+        await profile.addInitScript(() => document.addEventListener('bcs:dashboard-ready', () => {
+          requestAnimationFrame(() => requestAnimationFrame(() => window.readyAt = Math.round(performance.now())));
+        }));
+        let preload = false;
+        await profile.route('**/dashboard.html', async route => {
+          const response = await route.fetch();
+          const html = await response.text();
+          await route.fulfill({response, body: preload ? html : html.replace(/<!-- dashboard preload start -->[\s\S]*?<!-- dashboard preload end -->/, '')});
+        });
+        for (preload of [false,true,true,false,false,true]) {
+          await profile.goto(base + '/dashboard.html', {waitUntil:'commit'});
+          await profile.waitForFunction(() => window.readyAt || !location.pathname.startsWith('/dashboard'), null, {timeout:25000});
+          if (!new URL(profile.url()).pathname.startsWith('/dashboard')) {
+            console.log('Dashboard gated',new URL(profile.url()).pathname);
+            throw new Error('Member did not reach the dashboard');
+          }
+          console.log('Dashboard ready ms',preload?'after':'before',await profile.evaluate(()=>window.readyAt));
+        }
+        profiled = true;
+      }
     }
   } else {
     pass('authenticated member path skipped without E2E_TEST_EMAIL/E2E_TEST_PASSWORD');
   }
 
+  if (process.env.PROFILE_DASHBOARD === '1' && !profiled) {
+    throw new Error('Dashboard profile needs a valid member session');
+  }
   if (errors.length) throw new Error(`page errors: ${errors.join(' | ')}`);
   console.log('\nMEMBER E2E OK');
 } catch (error) {

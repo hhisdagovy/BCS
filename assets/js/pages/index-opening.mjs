@@ -1,6 +1,8 @@
 // Homepage comparison. Only recorded, closed trades with an original plan qualify.
 import { fetchDay, tradingDates } from './index-play.mjs?v=20261212-archive';
 
+import { snapshot } from '../public-snapshot.mjs';
+
 const minute = 60000;
 const zone = 'America/New_York';
 const day = new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short', day: 'numeric' });
@@ -107,7 +109,7 @@ async function archivedCRM() {
     return record && withCandles(record, sessions.map(s => s.bars));
 }
 
-const fields = 'id,stock,status,contract_type,strike,expiration,premium,price,timestamp,play_entry,play_stop,play_tp1,play_tp2,play_tp3,tp1_at,tp1_price,tp2_at,tp2_price,exit_price,exit_reason,closed_at';
+export const fields = 'id,stock,status,contract_type,strike,expiration,premium,price,timestamp,play_entry,play_stop,play_tp1,play_tp2,play_tp3,tp1_at,tp1_price,tp2_at,tp2_price,exit_price,exit_reason,closed_at';
 async function fetchCandidates() {
     const { getSupabase } = await import('/src/lib/supabase-browser.js');
     const client = await getSupabase();
@@ -135,7 +137,7 @@ async function latestPlayable(candidates, previous) {
     // Bound provider work when several days of minute history are unavailable.
     for (const candidate of candidates.slice(0, 3)) {
         if (previous && previous.close > candidate.close) return previous;
-        if (previous && JSON.stringify(previous.row) === JSON.stringify(candidate.row)) return previous;
+        if (previous && fields.split(',').every(field => previous.row[field] === candidate.row[field])) return previous;
         try {
             const dates = tradingDates(candidate.start, candidate.close);
             const sessions = await Promise.all(dates.map(date => fetchDay(candidate.row.stock, date)));
@@ -450,7 +452,7 @@ function mountOpening(hero) {
         else sync();
     }
 
-    let busy = false, lastCheck = 0;
+    let busy = true, lastCheck = 0;
     const refreshMs = 30000;
     async function refresh() {
         if (busy || document.hidden || (record && (!inView() || chat)) || Date.now() - lastCheck < refreshMs - 100) return;
@@ -484,7 +486,24 @@ function mountOpening(hero) {
     document.addEventListener('visibilitychange', () => { sync(); refresh(); });
     hero.closest('.opening').addEventListener('deckvisibility', sync);
     setInterval(refresh, refreshMs);
-    refresh();
+    async function start() {
+        const data = await snapshot('chart');
+        try {
+            if (data && !record) {
+                const replay = openingRecord(data.row);
+                if (replay?.category.key === 'tp3') {
+                    const dates = tradingDates(replay.start, replay.close);
+                    if (dates.length === data.sessions.length && dates.every((date, i) =>
+                        data.sessions[i].symbol === data.row.stock && data.sessions[i].date === date)) {
+                        register(withCandles(replay, data.sessions.map(session => session.bars)));
+                    }
+                }
+            }
+        } catch { /* Discard incomplete sessions and request the original data. */ }
+        busy = false;
+        refresh();
+    }
+    start();
     // A slow or unavailable provider cannot leave an empty opening indefinitely.
     setTimeout(async () => {
         if (record) return;

@@ -1,7 +1,7 @@
 // Both public views consume one complete, newest-close-first ledger per refresh.
 import { MEASURED_ASSUMPTIONS, runReplay, normalizeSignals, filterReplayTradesByTicker } from './bcs-replay.mjs';
 
-const columns = [
+export const columns = [
     'id', 'stock', 'contract_type', 'signal_title', 'status', 'strike', 'expiration',
     'premium', 'price', 'vwap', 'tp1_price', 'tp2_price', 'tp1_at', 'tp2_at',
     'exit_price', 'exit_reason', 'closed_at', 'timestamp',
