@@ -1354,3 +1354,4 @@
 {"from":"journey-capsule-refraction","to":"deck-lip-refraction-test","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"journey-capsule-refraction","to":"numbers-glass-over-engraving","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
 {"from":"founder-pill-bloom","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}
+{"from":"stats-glass-layers","to":"journey-capsule-refraction","rel":"complements","source":"codex-self-grade","created":"2026-12-15","updated":"2026-12-15"}

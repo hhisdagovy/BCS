@@ -507,6 +507,7 @@
             font-weight: 800;
         }
         .numbers-row {
+            position: relative;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             margin: 0 auto;
@@ -1786,7 +1787,7 @@
         }
         @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
-        .home-deck .glass-pill {
+        .home-deck .numbers-row, .home-deck .glass-pill {
             position: relative;
             border-color: transparent;
             color: var(--secondary-gold);
@@ -1800,7 +1801,7 @@
             backdrop-filter: blur(.45px) saturate(120%);
         }
         @supports (mask-composite: exclude) {
-            .glass-pill::before {
+            .numbers-row::before, .glass-pill::before {
                 content: "";
                 position: absolute;
                 inset: -1px;
@@ -2338,8 +2339,8 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261215-strip3"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261215-bloom" defer></script>
+    <script src="assets/js/pages/index.js?v=20261215-stats"></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261215-stats" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
     <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
 

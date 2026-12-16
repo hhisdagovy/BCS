@@ -3761,3 +3761,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, journey-capsule-refraction.
 - What I did: Set lens depth to 40px and 30px. Shared the branch visibility observer with the founder crest. Confirmed bloom replay, static reduced motion and zero chart bleed at 11 positions.
 - What cost the points: One early chart click ran before its data arrived under parallel testing. Rechecked with the chart loaded. No physical phone test.
+
+### 2026-12-15 · Stats flower through both surfaces
+- Task: Restore refraction at the bottom of The Numbers.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: journey-capsule-refraction, deck-lip-refraction-test.
+- What I did: Applied rounded rectangle displacement to the lower flower and included the engraving and card boundaries in the WebKit lip. Checked three crossing positions in desktop Chromium and mobile and desktop WebKit.
+- What cost the points: Native iPhone verification remains open. The WebKit lip samples the completed engraving while its entrance animation can still be running.

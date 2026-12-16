@@ -368,28 +368,39 @@
             rays.setAttribute('width', box.width * unit);
             rays.setAttribute('height', box.height * unit);
             filter.querySelector('feDisplacementMap').setAttribute('scale', box.height * .56 * unit);
-            filter.querySelector('feGaussianBlur').setAttribute('stdDeviation', .4 * unit);
+            filter.querySelector('feGaussianBlur').setAttribute('stdDeviation', (pill === stats ? 1 : .4) * unit);
 
             const w = Math.round(box.width), h = Math.round(box.height);
             if (!w || !h || (rays.hasAttribute('href') && texture.width === w && texture.height === h)) return;
             texture.width = w;
             texture.height = h;
             const radius = h / 2;
-            const straight = w / 2 - radius;
+            const corner = Math.min(radius, parseFloat(getComputedStyle(pill).borderTopLeftRadius));
+            const straight = w / 2 - corner;
             const map = ctx.createImageData(w, h);
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
                     const offset = x + .5 - w / 2;
                     const dx = Math.sign(offset) * Math.max(0, Math.abs(offset) - straight);
-                    const dy = y + .5 - radius;
+                    const vertical = y + .5 - radius;
+                    const dy = Math.sign(vertical) * Math.max(0, Math.abs(vertical) - radius + corner);
+                    // Distance to the rounded rectangle, including its flat interior.
+                    const side = Math.abs(offset) - straight;
+                    const edge = Math.abs(vertical) - radius + corner;
                     const distance = Math.hypot(dx, dy);
-                    const rim = Math.max(0, 1 - distance / radius);
-                    const bend = Math.sin(Math.PI * rim ** .55) * 100 / Math.max(1, distance);
+                    const inset = corner - distance - Math.min(0, Math.max(side, edge));
+                    const rim = Math.max(0, inset / radius);
+                    const bend = Math.sin(Math.PI * rim ** .55) * 100;
+                    // Blend adjacent face normals across the card's interior.
+                    // A hard switch between the two creates a diagonal seam.
+                    const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
+                    const weight = horizontal / (horizontal + Math.abs(vertical) || 1);
+                    const nx = corner === radius ? dx / (distance || 1) : weight * Math.sign(offset);
+                    const ny = corner === radius ? dy / (distance || 1) : (1 - weight) * Math.sign(vertical);
                     const i = (y * w + x) * 4;
-                    map.data[i] = 128 - dx * bend;
-                    map.data[i + 1] = 128 - dy * bend;
-                    // Blue confines the blur and distortion to the rounded interior.
-                    map.data[i + 2] = 255 * Math.min(1, rim * radius);
+                    map.data[i] = 128 - nx * bend;
+                    map.data[i + 1] = 128 - ny * bend;
+                    map.data[i + 2] = 255 * Math.min(1, inset);
                     map.data[i + 3] = 255;
                 }
             }
@@ -401,9 +412,11 @@
         size.observe(artwork);
         size.observe(pill, {box: 'border-box'});
         // The Numbers slides independently of its engraving on reveal.
-        if (pill === replay) pill.addEventListener('transitionend', fitGlass);
+        if (pill.classList.contains('ix-reveal')) pill.addEventListener('transitionend', fitGlass);
     }
     glass(dock?.querySelector('.journey-crest'), title, 'journey-lens');
+    const stats = band.querySelector('.numbers-row');
+    glass(art.querySelector('.numbers-bloom-base'), stats, 'stats-lens');
     glass(art.querySelector('.numbers-bloom-top'), replay, 'numbers-lens');
     for (const side of ['left', 'right']) {
         glass(simGarden?.querySelector('.' + side), document.querySelector('.idx-sim-title'), 'sim-lens-' + side);

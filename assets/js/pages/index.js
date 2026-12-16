@@ -138,6 +138,11 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 const copy = svg.cloneNode(true);
                 copy.setAttribute('width', Math.round(box.width));
                 copy.setAttribute('height', Math.round(box.height));
+                if (svg.classList.contains('numbers-bloom-base')) {
+                    // The lower engraving borrows petal paths from the upper SVG.
+                    copy.prepend(document.getElementById('nb-blade').parentNode.cloneNode(true));
+                    copy.setAttribute('color', getComputedStyle(svg).color);
+                }
                 if (svg.id === 'simChart') {
                     // The simulator inherits its line and grid styles from the page.
                     const originals = svg.querySelectorAll('path, line, text, circle');
@@ -246,6 +251,34 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 } else {
                     sampling = true;
                     drawGraphic(item, box);
+                }
+            }
+            const stats = layer.querySelector('.numbers-row');
+            if (stats) {
+                const flower = layer.querySelector('.bcs-florals.growing .numbers-bloom-base');
+                const matrix = flower?.getScreenCTM();
+                if (matrix && matrix.f < top + height) {
+                    const view = flower.viewBox.baseVal;
+                    sampling = true;
+                    buffer.save();
+                    buffer.globalAlpha = Number(getComputedStyle(flower).opacity);
+                    drawGraphic(flower, { left: matrix.e, top: matrix.f,
+                        width: view.width * matrix.a, height: view.height * matrix.d });
+                    buffer.restore();
+                }
+                const box = stats.getBoundingClientRect();
+                if (box.top < top + height && box.bottom > top) {
+                    buffer.beginPath();
+                    buffer.roundRect(box.left, box.top, box.width, box.height, parseFloat(getComputedStyle(stats).borderRadius));
+                    buffer.fillStyle = 'rgba(135, 155, 180, .09)';
+                    buffer.fill();
+                    buffer.strokeStyle = 'rgba(226, 235, 250, .55)';
+                    buffer.stroke();
+                    for (const stat of stats.querySelectorAll('.nr-stat + .nr-stat')) {
+                        const cell = stat.getBoundingClientRect();
+                        buffer.fillStyle = 'rgba(226, 207, 181, .24)';
+                        buffer.fillRect(cell.left, cell.top + cell.height * .05, 1, cell.height * .9);
+                    }
                 }
             }
             if (!sampling && graphic) releaseGraphic();
