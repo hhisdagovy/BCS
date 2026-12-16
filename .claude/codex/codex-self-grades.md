@@ -3865,3 +3865,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: session-tab-for-member-timing, dashboard-ready-after-membership.
 - What I did: Captured both deployed versions, timed five visits each and alternated three variants with the same member. Advanced dependency loading.
 - What cost the points: Live readiness regressed. The 434 ms gain is experimental until the follow-up ships.
+
+### 2026-12-16 · Homepage glass navigation and founder card
+- Task: Extend panel distortion to navigation, calls to action and the founder card. Preview the result.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: nav-footer-injection, fixed-overlays-need-viewport-containing-block, deck-lip-refraction-test.
+- What I did: Shared the engraving lens map, separated the navbar lens from menus and verified pixel differences at 390 and 1440. Checked WebKit and Chromium.
+- What cost the points: WebKit uses softer backdrop blur. A native WebKit sampling pass would be needed for matching navigation refraction.
