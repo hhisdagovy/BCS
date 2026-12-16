@@ -3823,3 +3823,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: perf-report-triage, dashboard-ready-after-membership.
 - What I did: Verified public data parity, fallback and three paired mobile runs. Prepared the signed-in profiler.
 - What cost the points: Early paint regressed. Supabase rejected the CI test credentials. A changed SSH host key blocked VPS verification.
+
+### 2026-12-16 · Pricing comparison
+- Task: Adapt Statamic's tier layout to BCS with the existing floral header, navigation and footer.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, iris-cls-root-cause, real browser verification.
+- What I did: Featured Full Bundle between Single Channel and the existing demo. Verified checkout URLs, unchanged disclosure, FAQ and mobile jumps in Chrome across four widths.
+- What cost the points: The first stacked layout buried the second price. Plan for both prices in the first mobile viewport from the start.
