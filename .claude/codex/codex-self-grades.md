@@ -3754,3 +3754,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: journey-capsule-refraction, numbers-glass-over-engraving, deck-lip-refraction-test.
 - What I did: Shared one pill lens across five SVG drawings. Compared displacement on and off in Chromium and desktop and mobile WebKit. Checked replay, resize alignment and reduced motion.
 - What cost the points: Device Safari remains unverified. The founder heading needed additional floral art for the effect.
+
+### 2026-12-15 · Deeper glass and founder bloom
+- Task: Increase the panel distortion by 25% and animate the founder pill flowers.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, journey-capsule-refraction.
+- What I did: Set lens depth to 40px and 30px. Shared the branch visibility observer with the founder crest. Confirmed bloom replay, static reduced motion and zero chart bleed at 11 positions.
+- What cost the points: One early chart click ran before its data arrived under parallel testing. Rechecked with the chart loaded. No physical phone test.

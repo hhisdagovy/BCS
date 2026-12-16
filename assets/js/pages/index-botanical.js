@@ -196,15 +196,19 @@
                 ${bud(142,86,-119,1060)}
                 </g></g>
             </svg>`).join('');
-        const section = simGarden.closest('section');
+        animateGarden(simGarden, .8);
+    }
+
+    function animateGarden(engraving, threshold) {
+        const section = engraving.closest('section');
         let visible = false;
-        const sync = () => simGarden.classList.toggle('growing', visible && !section.hasAttribute('data-covered'));
+        const sync = () => engraving.classList.toggle('growing', visible && !section.hasAttribute('data-covered'));
         section.addEventListener('deckvisibility', sync);
         new IntersectionObserver(([entry]) => {
-            if (entry.intersectionRatio >= .8) visible = true;
+            if (entry.intersectionRatio >= threshold) visible = true;
             else if (!entry.isIntersecting) visible = false;
             sync();
-        }, { threshold: [0, .8] }).observe(simGarden.parentElement);
+        }, { threshold: [0, threshold] }).observe(engraving.parentElement);
     }
 
     const replay = band.querySelector('button.numbers-eyebrow');
@@ -315,10 +319,12 @@
     founder?.insertAdjacentHTML('afterbegin', `
         <svg class="founder-crest" viewBox="-240 -70 480 140" aria-hidden="true"
              fill="${ink}" stroke="currentColor" stroke-linejoin="round">
-            ${bloom(-156, 0, .52, -12, 0)}
-            ${bloom(156, 0, .52, 12, 0)}
-            ${foliage([[-174,0,-67,.62,0],[-175,0,-127,.5,0],[174,0,67,.62,0],[175,0,127,.5,0]])}
+            ${bloom(-156, 0, .52, -12, 140)}
+            ${bloom(156, 0, .52, 12, 280)}
+            ${foliage([[-174,0,-67,.62,0],[-175,0,-127,.5,80],[174,0,67,.62,140],[175,0,127,.5,220]])}
         </svg>`);
+
+    if (founder) animateGarden(founder.querySelector('.founder-crest'), .55);
 
     // Refract the live floral drawing only. Map the pill from CSS pixels into
     // each SVG's coordinates, including the two separate simulator branches.
