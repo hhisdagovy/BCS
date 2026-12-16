@@ -1405,7 +1405,7 @@
             .founder-eyebrow .founder-dot { width: 6px; height: 6px; }
         }
         /* ===== receipt column ===== */
-        .idx-sim-receipt-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+        .idx-sim-receipt-col { display: none; }
         .printer {
             width: 320px; max-width: 100%; height: 15px; margin: 0 auto;
             border-radius: 9px 9px 3px 3px;
@@ -1483,7 +1483,7 @@
         /* The chart and the receipt share a replay. Only the chart owns the inputs. */
         .idx-sim-results {
             display: grid; position: relative; align-items: center;
-            grid-template-columns: minmax(0, 1fr) clamp(292px, 23vw, 320px);
+            grid-template-columns: minmax(0,1fr);
             gap: clamp(32px, 5vw, 88px);
         }
         .chart-panel { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
@@ -1509,11 +1509,13 @@
         .chart-svg-wrap .baseline, .chart-svg-wrap .cross { stroke: #686d79; stroke-width: 1; stroke-dasharray: 3 5; }
         .chart-svg-wrap .hover-dot, .chart-svg-wrap .cross, .chart-tip, .chart-svg-wrap .eq-dot { opacity: 0; }
         .chart-tip {
-            position: absolute; background: #11161f; border: 1px solid #424550; border-radius: 8px;
-            padding: 9px 12px; font-size: 14px; font-weight: 600; line-height: 1.55; color: white;
-            max-width: 100%; pointer-events: none;
+            position: absolute; background: rgba(13,17,25,.92); border: 1px solid rgba(201,176,55,.35);
+            border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.45;
+            color: white; max-width: 100%; pointer-events: none; white-space: nowrap;
+            box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+            backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
         }
-        #simTipI { color: #bac0ca; font-size: 12px; font-weight: 450; }
+        #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
         .sim-slider-wrap { display: grid; grid-template-columns: minmax(185px, 1fr) 1.6fr; align-items: start;
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }

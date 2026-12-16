@@ -315,7 +315,8 @@
             const trade = accepted[i - 1];
             const label = trade ? fmtEntry.format(toEpochLocal(sample.entry_at)) + ' ET · '
                 + trade.ticker + ' ' + trade.contract_type + ' · ' + i + ' / ' + accepted.length : 'Starting balance';
-            const value = money(sample.equity) + (i ? ' · ' + pctLabel(sample.drawdown) + ' drawdown' : '');
+            const ret = series[0]?.equity ? sample.equity / series[0].equity - 1 : 0;
+            const value = money(sample.equity) + (i ? ' · ' + (ret > 0 ? '+' : '') + pctLabel(ret) + ' total return' : '');
             inspect.value = i;
             inspect.setAttribute('aria-valuetext', label + ', ' + value);
             if (!show) return hideInspection();
@@ -326,7 +327,9 @@
             cross.setAttribute('y1', 32);
             cross.setAttribute('y2', height - 45);
             setPoint(simEl('simHoverDot'), point);
-            simEl('simTipEq').textContent = value;
+            const eqEl = simEl('simTipEq');
+            eqEl.textContent = value;
+            eqEl.style.color = !i ? '' : ret > 0 ? '#22c55e' : ret < 0 ? '#ef4444' : '';
             simEl('simTipI').textContent = label;
             tip.style.left = Math.max(0, Math.min(point.x - tip.offsetWidth / 2, width - tip.offsetWidth)) + 'px';
             tip.style.top = (point.y < 86 ? point.y + 14 : point.y - tip.offsetHeight - 14) + 'px';
