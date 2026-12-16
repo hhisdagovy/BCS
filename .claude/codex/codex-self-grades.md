@@ -3768,3 +3768,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: journey-capsule-refraction, deck-lip-refraction-test.
 - What I did: Applied rounded rectangle displacement to the lower flower and included the engraving and card boundaries in the WebKit lip. Checked three crossing positions in desktop Chromium and mobile and desktop WebKit.
 - What cost the points: Native iPhone verification remains open. The WebKit lip samples the completed engraving while its entrance animation can still be running.
+
+### 2026-12-15 · Safari surface coverage and animation timing
+- Task: Address nine Safari glass reports and delay automatic animation until full section entry.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 9, efficiency 7.
+- Applied prior lessons: deck-lip-refraction-test, stats-glass-layers, founder-pill-bloom.
+- What I did: Restored missing surfaces and controls, cached artwork and phone frames, sealed the lower seam, skipped invisible tooltips and gated animation on panel geometry. Compared nine screenshot areas and 65 phone-sized scroll samples. Verified tooltip suppression with visible and hidden controls.
+- What cost the points: WebKit emulation cannot certify native compositor performance. Small receipt stamp details and moving flowers are approximated. Fast scrolls can still drop frames.

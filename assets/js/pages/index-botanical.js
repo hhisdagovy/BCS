@@ -196,19 +196,14 @@
                 ${bud(142,86,-119,1060)}
                 </g></g>
             </svg>`).join('');
-        animateGarden(simGarden, .8);
+        animateGarden(simGarden);
     }
 
-    function animateGarden(engraving, threshold) {
-        const section = engraving.closest('section');
-        let visible = false;
-        const sync = () => engraving.classList.toggle('growing', visible && !section.hasAttribute('data-covered'));
+    function animateGarden(engraving) {
+        const section = engraving.closest('.home-layer');
+        const sync = () => engraving.classList.toggle('growing', section.hasAttribute('data-entered'));
         section.addEventListener('deckvisibility', sync);
-        new IntersectionObserver(([entry]) => {
-            if (entry.intersectionRatio >= threshold) visible = true;
-            else if (!entry.isIntersecting) visible = false;
-            sync();
-        }, { threshold: [0, threshold] }).observe(engraving.parentElement);
+        sync();
     }
 
     const replay = band.querySelector('button.numbers-eyebrow');
@@ -265,7 +260,7 @@
 
         function updateBloom() {
             frame = 0;
-            if (!mobileMotion.matches) {
+            if (!mobileMotion.matches || !journey.hasAttribute('data-entered')) {
                 open = false;
             } else {
                 const badge = title.getBoundingClientRect();
@@ -280,6 +275,7 @@
         function queueBloom() {
             if (mobileMotion.matches && !frame) frame = requestAnimationFrame(updateBloom);
         }
+        journey.addEventListener('deckvisibility', updateBloom);
         mobileMotion.addEventListener('change', updateBloom);
         window.addEventListener('scroll', queueBloom, { passive: true });
         window.addEventListener('resize', queueBloom);
@@ -324,7 +320,7 @@
             ${foliage([[-174,0,-67,.62,0],[-175,0,-127,.5,80],[174,0,67,.62,140],[175,0,127,.5,220]])}
         </svg>`);
 
-    if (founder) animateGarden(founder.querySelector('.founder-crest'), .55);
+    if (founder) animateGarden(founder.querySelector('.founder-crest'));
 
     // Refract the live floral drawing only. Map the pill from CSS pixels into
     // each SVG's coordinates, including the two separate simulator branches.
@@ -423,13 +419,5 @@
     }
     glass(founder?.querySelector('.founder-crest'), founder?.querySelector('.founder-eyebrow'), 'founder-lens');
 
-    // Sticky panels stay in the viewport when covered. Restart only after leaving.
-    let inView = false;
-    const update = () => art.classList.toggle('growing', inView && !band.hasAttribute('data-covered'));
-    band.addEventListener('deckvisibility', update);
-    new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= .45) inView = true;
-        else if (!entry.isIntersecting) inView = false;
-        update();
-    }, {threshold: [0, .45]}).observe(band);
+    animateGarden(art);
 })();

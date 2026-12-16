@@ -1571,8 +1571,8 @@
            SCROLL REVEAL — lightweight fade-up on enter
         ================================================================ */
         .ix-reveal {
-            opacity: 0;
-            transform: translateY(28px);
+            opacity: .78;
+            transform: translateY(8px);
             transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1),
                         transform 0.65s cubic-bezier(0.22,1,0.36,1);
             transition-delay: var(--ix-delay, 0s);
@@ -1833,6 +1833,9 @@
                 border-top: 1px solid transparent;
                 border-radius: var(--lip-depth) var(--lip-depth) 0 0;
                 background: linear-gradient(transparent var(--lip-depth), var(--darker-bg) 0) border-box;
+            }
+            .home-deck.webkit-glass > .home-layer:not(.opening) {
+                background: linear-gradient(transparent calc(var(--lip-depth) - 3px), var(--darker-bg) calc(var(--lip-depth) - 1px)) border-box;
             }
             .deck-lip {
                 display: block;
@@ -2339,15 +2342,15 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261215-stats"></script>
-    <script src="assets/js/pages/index-botanical.js?v=20261215-stats" defer></script>
+    <script src="assets/js/pages/index.js?v=20261215-webkit5"></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261215-webkit5" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261213-centered"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261213-motion" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261215-webkit5" defer></script>
 
     <!-- ================================================================
          Closed signal data — fetch real Supabase rows
          ================================================================ -->
-    <script type="module" src="assets/js/pages/index-app.js?v=20261214-real-tp"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261215-webkit5"></script>
 
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
@@ -2356,20 +2359,7 @@
         updateAuthButton('login.html');
     </script>
 
-    <script>
-        /* Scroll-reveal observer for .ix-reveal elements */
-        (function () {
-            var io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    if (e.isIntersecting) {
-                        e.target.classList.add('visible');
-                        io.unobserve(e.target);
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.ix-reveal').forEach(function (el) { io.observe(el); });
-        })();
-    </script>
+
 
 </body>
 </html>

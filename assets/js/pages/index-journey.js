@@ -44,7 +44,7 @@
     let atPhone = false;
     const sendVisibility = (rewind = false) => post({
         type: 'bcs-journey-visibility', rewind: rewind === true, paused,
-        visible: (atPhone || !stacked.matches || !canFly) && visible && !paused && !document.hidden && !section.hasAttribute('data-covered')
+        visible: (atPhone || !stacked.matches || !canFly) && visible && !paused && !document.hidden && section.hasAttribute('data-active-panel')
     });
     const flight = document.createElement('div');
     flight.className = 'telegram-flight';

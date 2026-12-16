@@ -400,7 +400,7 @@
         let initialReplay = null;
         function recomputeSim(animate = false, changed = true) {
             if (!_simTrades) return;
-            initialReplay?.disconnect();
+            initialReplay?.abort();
             const account = selectedAccount();
             const trades = replayWindow(_simTrades, _ticker, _timeframe);
             const span = dataSpan(trades);
@@ -459,12 +459,15 @@
                 svgEl.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
             }
             if (animate && count && !motion.matches) {
-                initialReplay = new IntersectionObserver(([entry]) => {
-                    if (entry.intersectionRatio < 0.35) return;
-                    initialReplay.disconnect();
+                const panel = chartWrap.closest('.home-layer');
+                initialReplay = new AbortController();
+                const startReplay = () => {
+                    if (panel && !panel.hasAttribute('data-active-panel')) return;
+                    initialReplay.abort();
                     replay();
-                }, {threshold: 0.35});
-                initialReplay.observe(chartWrap);
+                };
+                panel?.addEventListener('deckvisibility', startReplay, { signal: initialReplay.signal });
+                startReplay();
             }
         }
 
