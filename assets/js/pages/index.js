@@ -42,21 +42,21 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         return lip;
     });
     // WebKit can parse an SVG backdrop URL without applying its displacement.
-    // Apply the same map to the outgoing panel on Safari and iOS browsers.
     const webkit = lips.length && (navigator.vendor === 'Apple Computer, Inc.' ||
         CSS.supports('-webkit-touch-callout', 'none') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
-    const lens = document.querySelector(webkit ? '#deck-source-lens' : '#deck-lens');
-    let depth = 0, strip, source, stripY;
+    const lens = document.querySelector('#deck-lens');
+    let depth = 0, strip;
     if (lens && lips.length) {
         const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)') &&
             CSS.supports('backdrop-filter', 'blur(1px)');
         const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: !!webkit });
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
             if (!w || !h || !ctx || (!webkit && !backdrop)) return;
-            if (w === canvas.width && h === canvas.height) return;
+            // Returning from reduced motion can reveal the same dimensions.
+            if (w === canvas.width && h === canvas.height) return updateCoverage();
             canvas.width = w;
             canvas.height = h;
             const map = ctx.createImageData(w, h);
@@ -86,36 +86,195 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     map.data[i + 3] = 255;
                 }
             }
-            ctx.putImageData(map, 0, 0);
             if (webkit) {
-                strip = lens.querySelectorAll('feImage, feGaussianBlur, feDisplacementMap');
-                for (const part of strip) part.setAttribute('height', h);
-                deck.classList.add('has-source-lens');
+                strip?.dispose();
+                deck.querySelector('.deck-lip canvas')?.remove();
+                strip = createStrip(ctx, map);
+            } else {
+                ctx.putImageData(map, 0, 0);
+                lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
+                deck.classList.add('has-lens');
             }
-            lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
-            if (backdrop) deck.classList.add('has-lens');
             updateCoverage();
         };
         new ResizeObserver(resizeLens).observe(lips[0]);
     }
-    function alignSource(bounds) {
-        // A short panel can expose multiple lips, but only the pinned one
-        // overlaps the next panel. Never filter an empty intersection.
-        const index = enabled.matches && depth ? bounds.findIndex((rect, i) => {
-            const edge = bounds[i + 1]?.top;
-            return edge > Math.max(0, rect.top) + .5 && edge < Math.min(innerHeight, rect.bottom) - 1;
-        }) : -1;
-        const next = layers[index];
-        if (source !== next) {
-            source?.classList.remove('deck-refracting');
-            source = next;
-            source?.classList.add('deck-refracting');
+    // Never filter a sticky panel. Keep both the sample and output lip-sized.
+    function createStrip(buffer, map) {
+        const { width, height } = map;
+        const glass = document.createElement('canvas');
+        glass.width = width;
+        glass.height = height;
+        const output = glass.getContext('2d');
+        if (!output) return;
+        const frame = output.createImageData(width, height);
+        const pixels = new Uint32Array(frame.data.buffer);
+        const lookup = new Uint32Array(pixels.length);
+        for (let i = 0; i < lookup.length; i++) {
+            const x = i % width + Math.round((map.data[4 * i] / 255 - .5) * height);
+            const y = Math.floor(i / width) + Math.round((map.data[4 * i + 1] / 255 - .5) * height);
+            lookup[i] = Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x));
         }
-        if (!source) return;
-        const y = Math.round(bounds[index + 1].top - bounds[index].top);
-        if (stripY === y) return;
-        stripY = y;
-        for (const part of strip) part.setAttribute('y', y);
+
+        // The charts and the recorded phone are inline SVGs. Keep the previous
+        // decoded frame while the next one loads, even during fast scrolling.
+        let graphic, decoded, pending, refreshed, timer, dirty;
+        const observer = new MutationObserver(() => {
+            dirty = true;
+            if (!timer && !pending) timer = setTimeout(refresh, 120);
+        });
+        function drawGraphic(svg, box) {
+            if (graphic !== svg) {
+                graphic = svg;
+                decoded = pending = null;
+                refreshed = 0;
+                dirty = true;
+                observer.disconnect();
+                observer.observe(svg, { attributes: true, childList: true, subtree: true, characterData: true });
+            }
+            if (dirty && !pending && (!refreshed || performance.now() - refreshed >= 120)) {
+                dirty = false;
+                refreshed = performance.now();
+                const copy = svg.cloneNode(true);
+                copy.setAttribute('width', Math.round(box.width));
+                copy.setAttribute('height', Math.round(box.height));
+                if (svg.id === 'simChart') {
+                    // The simulator inherits its line and grid styles from the page.
+                    const originals = svg.querySelectorAll('path, line, text, circle');
+                    copy.querySelectorAll('path, line, text, circle').forEach((node, i) => {
+                        const style = getComputedStyle(originals[i]);
+                        for (const prop of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size']) {
+                            node.setAttribute(prop, style.getPropertyValue(prop));
+                        }
+                    });
+                }
+                const image = pending = new Image();
+                image.onload = () => {
+                    if (pending !== image) return;
+                    decoded = image;
+                    pending = null;
+                    requestAnimationFrame(refresh);
+                };
+                image.onerror = () => { if (pending === image) pending = null; };
+                image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+            }
+            if (dirty && !timer && !pending) timer = setTimeout(refresh, 120);
+            if (decoded) buffer.drawImage(decoded, box.left, box.top, box.width, box.height);
+        }
+        const range = document.createRange();
+        function drawText(node, top) {
+            range.selectNodeContents(node);
+            const rect = range.getBoundingClientRect();
+            if (!rect.width || rect.bottom < top || rect.top > top + height) return;
+            const style = getComputedStyle(node.parentElement);
+            if (style.visibility !== 'visible') return;
+            buffer.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+            buffer.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+            buffer.fillStyle = style.backgroundClip === 'text' ? '#e2cfb5' : style.color;
+            buffer.textBaseline = 'middle';
+            const paint = (str, box) => {
+                const label = style.textTransform === 'uppercase' ? str.toUpperCase() : str;
+                buffer.fillText(label, box.left, box.top + box.height / 2, box.width);
+            };
+            // Canvas uses proportional digits even when the page sets tabular numbers.
+            if (style.fontVariantNumeric.includes('tabular-nums') && parseFloat(style.fontSize) > 50) {
+                for (let i = 0; i < node.length; i++) {
+                    range.setStart(node, i);
+                    range.setEnd(node, i + 1);
+                    const cell = range.getBoundingClientRect();
+                    const offset = (cell.width - buffer.measureText(node.data[i]).width) / 2;
+                    buffer.fillText(node.data[i], cell.left + offset, cell.top + cell.height / 2);
+                }
+                return;
+            }
+            if (range.getClientRects().length === 1) return paint(node.data.trim(), rect);
+            for (const word of node.data.matchAll(/\S+/g)) {
+                range.setStart(node, word.index);
+                range.setEnd(node, word.index + word[0].length);
+                paint(word[0], range.getBoundingClientRect());
+            }
+        }
+        function paint(layer, top) {
+            let sampling = false;
+            buffer.clearRect(0, 0, width, height);
+            buffer.save();
+            buffer.translate(0, -top);
+            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img')) {
+                const box = item.getBoundingClientRect();
+                // Start decoding before a fast scroll reaches an animated graphic.
+                const lead = item instanceof HTMLImageElement ? 0 : height * 3;
+                if (!box.width || box.bottom <= top - lead || box.top >= top + height + lead) continue;
+                if (item instanceof HTMLImageElement) {
+                    if (!item.naturalWidth || new URL(item.src).origin !== location.origin) continue;
+                    const scale = Math.max(box.width / item.naturalWidth, box.height / item.naturalHeight);
+                    const w = item.naturalWidth * scale, h = item.naturalHeight * scale;
+                    buffer.save();
+                    buffer.beginPath();
+                    buffer.rect(box.left, box.top, box.width, box.height);
+                    buffer.clip();
+                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * .3, w, h);
+                    buffer.restore();
+                } else if (item instanceof HTMLIFrameElement) {
+                    const phone = item.contentDocument?.querySelector('#journey-phone');
+                    if (phone) {
+                        sampling = true;
+                        const screen = phone.getBoundingClientRect();
+                        drawGraphic(phone, { left: box.left + screen.left, top: box.top + screen.top,
+                            width: screen.width, height: screen.height });
+                    }
+                } else {
+                    sampling = true;
+                    drawGraphic(item, box);
+                }
+            }
+            if (!sampling && graphic) releaseGraphic();
+            const walker = document.createTreeWalker(layer, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (node.nodeType === Node.TEXT_NODE) return node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+                    return node.matches('svg, [hidden], select, .deck-lip, .signal-journey-fallback') ?
+                        NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+                }
+            });
+            while (walker.nextNode()) drawText(walker.currentNode, top);
+            buffer.restore();
+            const samples = new Uint32Array(buffer.getImageData(0, 0, width, height).data.buffer);
+            for (let i = 0; i < pixels.length; i++) pixels[i] = samples[lookup[i]];
+            output.putImageData(frame, 0, 0);
+        }
+        function releaseGraphic() {
+            observer.disconnect();
+            clearTimeout(timer);
+            timer = graphic = decoded = pending = null;
+        }
+        function refresh() {
+            clearTimeout(timer);
+            timer = null;
+            if (strip === align && glass.isConnected) align(layers.map(layer => layer.getBoundingClientRect()));
+        }
+        function align(bounds) {
+            const index = enabled.matches && depth ? bounds.findIndex((rect, i) => {
+                const edge = bounds[i + 1]?.top;
+                return edge > Math.max(0, rect.top) + .5 && edge < Math.min(innerHeight, rect.bottom) - 1;
+            }) : -1;
+            if (index < 0) {
+                if (graphic) releaseGraphic();
+                glass.remove();
+                return;
+            }
+            try {
+                paint(layers[index], bounds[index + 1].top);
+            } catch (error) {
+                // A blocked canvas read must never interrupt sticky coverage or scrolling.
+                releaseGraphic();
+                glass.remove();
+                strip = null;
+                console.warn('Glass sample unavailable', error);
+                return;
+            }
+            if (glass.parentNode !== lips[index]) lips[index].append(glass);
+        }
+        align.dispose = releaseGraphic;
+        return align;
     }
     function distance(index) {
         const layer = layers[index];
@@ -182,7 +341,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const bounds = layers.map(layer => layer.getBoundingClientRect());
         const tops = bounds.map(rect => rect.top);
         updateGarden(tops.at(-1));
-        if (strip) alignSource(bounds);
+        strip?.(bounds);
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
         if (journeyDock) {

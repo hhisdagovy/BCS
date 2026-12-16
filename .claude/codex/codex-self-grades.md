@@ -3726,3 +3726,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing.
 - What I did: Replaced chart-only sampling with a moving SVG filter on the outgoing WebKit panel. Checked five transitions, reduced motion and milestone bleed.
 - What cost the points: Native Safari control stalled. Stop earlier and separate WebKit emulation from native verification.
+
+### 2026-12-15 · Isolate the WebKit glass edge
+- Task: Stop pictures flashing black and restore distortion across the homepage deck.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 9, efficiency 7.
+- Applied prior lessons: deck-lip-refraction-test, deck-short-panel-backing, deck-lip-fade.
+- What I did: Removed the filter from sticky content. Drew the adjacent content into a single 24px or 32px strip. Sampled 130 moving frames across five transitions, checked the short-panel gap and restored the lens after reduced motion.
+- What cost the points: The earlier stopped frames missed a hardware failure. Test motion first. This renderer approximates the content at the lip. Native Safari and physical iPhone checks remain open.
