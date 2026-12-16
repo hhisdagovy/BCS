@@ -3837,3 +3837,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: oracle-public-api-runtime, session-tab-for-member-timing.
 - What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
 - What cost the points: Cold visits retain the old latency and homepage blocking increased.
+
+### 2026-12-16 · Public cache and dashboard startup
+- Task: Keep data ready through idle periods and remove quote traffic from dashboard verification.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 7.
+- Applied prior lessons: oracle-public-api-runtime, dashboard-ready-after-membership.
+- What I did: Verified unchanged-input reuse on Oracle, deployed the warmer and prepared paired signed-in measurements.
+- What cost the points: A complete compressed read remains necessary to detect historical edits without a reliable revision field.

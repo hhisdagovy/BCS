@@ -1,4 +1,5 @@
 // Run in a worker process with only the public Supabase configuration.
+import { createHash } from 'node:crypto';
 import { columns, resolvedSignals, publicTrades } from '../assets/js/public-replay.mjs';
 import { ledgerModel, replayKey } from '../assets/js/public-ledger.mjs';
 import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../assets/js/bcs-replay.mjs';
@@ -37,6 +38,15 @@ async function history() {
 
 const [rows, marketing] = await Promise.all([history(), read('rpc/bcs_signals_marketing_stats', {method:'POST'})]);
 const {total_alerts, resolved, profit_factor, win_loss_ratio} = marketing.data;
+const candidate = rows.find(r => r.exit_reason === 'TP3 Final Target' &&
+    Date.parse(r.timestamp) >= asOf - 75 * 86400000 && openingRecord(r));
+const record = candidate && openingRecord(candidate);
+// Include the rolling chart cutoff and every input, including historical edits.
+const digest = createHash('sha256').update(JSON.stringify([rows, marketing.data, candidate?.id])).digest('hex');
+if (digest === process.env.PREVIOUS_DIGEST) {
+    console.log(JSON.stringify({asOf, unchanged: true}));
+    process.exit(0);
+}
 const closed = resolvedSignals(rows);
 const stats = {total_alerts, resolved, profit_factor, win_loss_ratio};
 const {edge, modeledCount} = aggregateModeledContractEdge(publicTrades(rows));
@@ -52,11 +62,8 @@ for (const r of latest) {
     const id = replayKey(r.timestamp, r.stock, r.contract_type || 'Call', Number(r.premium) * CONTRACT_MULTIPLIER);
     if (map.has(id)) models.push([id,map.get(id)]);
 }
-const candidate = rows.find(r => r.exit_reason === 'TP3 Final Target' &&
-    Date.parse(r.timestamp) >= asOf - 75 * 86400000 && openingRecord(r));
-const record = candidate && openingRecord(candidate);
 console.log(JSON.stringify({
-    asOf, stats: {stats, edge: {edge, modeledCount}, count: closed.length, latest: new Date(lastClose).toISOString()},
+    asOf, digest, stats: {stats, edge: {edge, modeledCount}, count: closed.length, latest: new Date(lastClose).toISOString()},
     ledger: {rows: latest, models, summary: summary && {
         startingEquity: summary.startingEquity, endingEquity: summary.endingEquity}},
     chart: record && {row: pick(candidate, fields), dates: tradingDates(record.start, record.close)}
