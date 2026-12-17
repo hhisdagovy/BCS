@@ -937,6 +937,14 @@ function buildNav(navType, base, opts) {
         revealPreparedNav();
     }
 
+    // Book a Demo opens the Calendly calendar in a modal on every page.
+    (function () {
+        var cal = document.createElement('script');
+        cal.src = base + 'assets/js/calendly-modal.js?v=20261217';
+        cal.defer = true;
+        document.head.appendChild(cal);
+    })();
+
     if (type === 'internal' || (type === 'public' && readNavContext().isLoggedIn)) {
         setTimeout(function () {
             try {
