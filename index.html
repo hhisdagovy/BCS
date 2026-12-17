@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-optics" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-switch"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261217-fill" defer></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-fluid"></script>
+    <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261217-slider"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261217-fluid"></script>
     <style>
         body { background: #000; }
 
@@ -185,11 +185,26 @@
         .opening-switch button { position: relative; }
         .opening-switch [aria-pressed="true"] { color: #f3dcb7; }
         .opening-switch { position: relative; }
+        /* The indicator is a droplet of the same glass, not a rule drawn
+           under the words. It stretches a little on the way across and
+           settles, because liquid doesn't arrive all at once. */
+        .opening-switch button { z-index: 1; padding-inline: 14px; }
         .opening-switch .switch-line {
-            position: absolute; bottom: 4px; left: 0; height: 2px;
-            background: #d7b887; border-radius: 2px; pointer-events: none;
-            transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1),
-                        width 250ms cubic-bezier(0.77, 0, 0.175, 1);
+            position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px;
+            pointer-events: none; transform-origin: 50% 50%;
+            background:
+                radial-gradient(ellipse 60% 90% at 22% 0%, #ffe9bf38, transparent 70%),
+                linear-gradient(180deg, #d7b8872e, #d7b88712 55%, #d7b8871f);
+            box-shadow: inset 1px 1px 1px #fff8e6a8, inset -1px -1px 1px #c3d6ee40,
+                        inset 0 0 0 1px #e8d9b52e, inset 0 -6px 10px -6px #d7b88759,
+                        0 2px 8px -2px rgb(0 0 0 / .45);
+            transition: transform 340ms cubic-bezier(0.22, 1.18, 0.36, 1),
+                        width 340ms cubic-bezier(0.22, 1.18, 0.36, 1);
+        }
+        .opening-switch .switch-line::after {
+            content: ""; position: absolute; left: 12%; right: 12%; top: 2px; height: 38%;
+            border-radius: 999px; pointer-events: none;
+            background: linear-gradient(180deg, #ffffff2b, transparent);
         }
         .opening-switch button { transition: color 200ms ease; }
         @media (prefers-reduced-motion: reduce) {
@@ -1381,9 +1396,13 @@
         }
 
         .sim-slider .track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
-        .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: var(--primary-gold); transition: width 0.36s cubic-bezier(0.12,1,0.28,1); }
-        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%) scale(1);
-            transition: left 0.36s cubic-bezier(0.12,1,0.28,1),
+        .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #f6e3b8, #d7b887 42%, #a98a52);
+            box-shadow: 0 0 8px #d7b8874d, inset 0 1px 0 #fff6ddb3;
+            transition: width 0.42s cubic-bezier(0.22,1.12,0.36,1); }
+        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 17px; height: 17px; border-radius: 50%; border: 0;
+            background: radial-gradient(circle at calc(34% + var(--lean, 0) * 22%) 24%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+            box-shadow: inset 0 -2px 3px -1px #6d5626b3, inset 0 1px 1px #fff8e6cc, 0 0 10px #d7b88759, 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%) scale(1);
+            transition: left 0.42s cubic-bezier(0.22,1.12,0.36,1),
                         transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
                         box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); }
         .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 22px; opacity: 0; cursor: grab; }
@@ -1533,7 +1552,10 @@
         }
         #simSliderVal svg { position: absolute; right: 12px; pointer-events: none; }
         .sim-slider { position: relative; padding-top: 20px; }
-        .sim-slider .track { background: #303641; }
+        .sim-slider .track {
+            background: linear-gradient(180deg, #ffffff12, #ffffff06 45%, #0000002b);
+            box-shadow: inset 0 1px 1px #d5e5fa1f, inset 0 2px 3px -1px rgb(0 0 0 / .55);
+        }
         .sim-slider .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a1a9b6; margin-top: 10px; }
         #simRange { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 44px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
         .sim-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
@@ -1711,27 +1733,54 @@
         .journey-tabs[style] .journey-tab { background: transparent; }
         .journey-guide { width: min(100%, 400px); margin: 32px auto 0; }
         .journey-steps { position: relative; min-height: 57px; list-style: none; display: flex; margin: 0; padding: 0; }
+        /* A thin glass channel with liquid gold moving through it. The
+           channel catches light along its top edge the way the pills do,
+           and the liquid is brighter at its surface than at its floor. */
+        .journey-channel {
+            position: absolute; top: 2.5px; height: 6px; border-radius: 999px;
+            left: calc(100% / 12); width: calc(100% * 10 / 12); pointer-events: none;
+            background: linear-gradient(180deg, #ffffff14, #ffffff05 45%, #00000030);
+            box-shadow: inset 0 1px 1px #d5e5fa26, inset 0 -1px 1px #ffffff10,
+                        inset 0 2px 3px -1px rgb(0 0 0 / .6);
+        }
         .journey-fill {
-            position: absolute; top: 5px; height: 1px; background: var(--secondary-gold);
-            left: calc(100% / 12); width: calc(100% * 10 / 12);
+            position: absolute; inset: 1px 0; border-radius: 999px;
+            background: linear-gradient(180deg, #f6e3b8, #d7b887 42%, #a98a52);
+            box-shadow: 0 0 8px #d7b88759, inset 0 1px 0 #fff6ddcc;
             transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
         }
+        /* The meniscus: a bead riding the head of the liquid, stretching
+           with speed and settling when the trade finishes. */
+        .journey-bead {
+            position: absolute; top: 50%; left: 0; width: 11px; height: 11px;
+            border-radius: 50%; pointer-events: none; z-index: 2;
+            background:
+                radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+            box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 10px #d7b88773,
+                        0 1px 3px rgb(0 0 0 / .5);
+            transform: translate(-50%, -50%);
+        }
+        .journey-steps.is-full .journey-bead { box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 14px #d7b887a6, 0 1px 3px rgb(0 0 0 / .5); }
         .journey-steps li {
             flex: 1; position: relative; padding: 21px 4px 0; font-size: 13px;
             line-height: 1.35; font-weight: 500; color: #a6afbd; white-space: pre-line;
         }
-        .journey-steps li:not(:last-of-type)::after {
-            content: ""; position: absolute; height: 1px; width: 100%;
-            top: 5px; left: 50%; background: #343945;
-        }
+        /* The channel owns the track now, so the gray segments are gone. */
         .journey-steps li::before {
             content: ""; position: absolute; z-index: 1; top: 2px; left: calc(50% - 3.5px);
             width: 7px; height: 7px; border-radius: 50%; background: #66707e;
         }
         .journey-steps .passed::before,
         .journey-steps [aria-current]::before { background: var(--secondary-gold); }
-        .journey-steps li::before { transition: background-color 200ms ease, box-shadow 200ms ease; }
-        .journey-steps [aria-current]::before { box-shadow: 0 0 0 4px #050810, 0 0 0 5px #c5ac81; }
+        /* Dots don't recolor, the liquid absorbs them: each one swells
+           into the channel as the fill arrives, then rests flush. */
+        .journey-steps li::before {
+            transition: background-color 260ms ease, box-shadow 260ms ease,
+                        transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+        }
+        .journey-steps .passed::before { transform: scale(.72); box-shadow: 0 0 6px #d7b88766; }
+        .journey-steps [aria-current]::before { transform: scale(1.25); }
+        .journey-steps [aria-current]::before { box-shadow: 0 0 0 3px #05081066, 0 0 0 4px #c5ac81, 0 0 10px #d7b88780; }
         .journey-steps [aria-current] { color: var(--secondary-gold); }
         .journey-tools:has(select:disabled) { display:none; }
         .journey-tools:has(select:enabled) { flex-wrap: wrap; gap: 6px 12px; }

@@ -490,8 +490,16 @@
 
         function setupSimulator() {
             paintSlider();
+            let lastVal = Number(range.value), leanTimer;
             range.addEventListener('input', () => {
                 _customAccount = null;
+                // The bead tracks the finger exactly. Only its light leans
+                // with direction, and it drifts back to center at rest.
+                const v = Number(range.value);
+                shandle.style.setProperty('--lean', Math.max(-1, Math.min(1, (v - lastVal) / 18)));
+                lastVal = v;
+                clearTimeout(leanTimer);
+                leanTimer = setTimeout(() => shandle.style.setProperty('--lean', 0), 140);
                 paintSlider(); recomputeSimDebounced();
             });
             // A click on the track should glide the handle there with the

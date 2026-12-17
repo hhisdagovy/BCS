@@ -162,9 +162,21 @@ function mountOpening(hero) {
     function placeLine(instant = false) {
         const active = modes.find(b => b.getAttribute('aria-pressed') === 'true') || modes[0];
         if (!active || !switchBox) return;
-        const x = active.offsetLeft + active.offsetWidth * .1;
+        const x = active.offsetLeft - 2;
         if (instant) switchLine.style.transition = 'none';
-        switchLine.style.width = active.offsetWidth * .8 + 'px';
+        // Liquid stretches toward where it's going, then the damped ease
+        // lets it settle a touch past and come back.
+        if (!instant && switchLine.dataset.x !== undefined) {
+            const from = Number(switchLine.dataset.x);
+            const dir = Math.sign(x - from) || 1;
+            switchLine.animate([
+                { scale: '1 1' },
+                { scale: (1 + Math.min(.22, Math.abs(x - from) / 700)) + ' .92', offset: .38 },
+                { scale: '1 1' }
+            ], { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
+        switchLine.dataset.x = x;
+        switchLine.style.width = active.offsetWidth + 4 + 'px';
         switchLine.style.transform = 'translateX(' + x + 'px)';
         if (instant) requestAnimationFrame(() => { switchLine.style.transition = ''; });
     }
