@@ -56,10 +56,11 @@
             document.dispatchEvent(new CustomEvent('bcs:quotes', { detail: window.bcsLiveQuotes }));
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
+        // Let the member request finish before the 14 market quote requests.
+        document.addEventListener('bcs:dashboard-ready', function () {
             refresh();
             setInterval(refresh, 60000);
-        });
+        }, { once: true });
     })();
 
 // Member dashboard auth/state

@@ -3885,3 +3885,71 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-preview-first-paint, verify in a real browser.
 - What I did: Matched the gradient to the footer token and sampled four rows across the boundary at 390 and 1148 px.
 - What cost the points: None.
+### 2026-12-16 · Public cache and dashboard startup
+- Task: Keep data ready through idle periods and remove quote traffic from dashboard verification.
+- Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 7.
+- Applied prior lessons: oracle-public-api-runtime, dashboard-ready-after-membership.
+- What I did: Verified unchanged-input reuse on Oracle, deployed the warmer and prepared paired signed-in measurements.
+- What cost the points: A complete compressed read remains necessary to detect historical edits without a reliable revision field.
+
+### 2026-12-16 · Prove dashboard readiness
+- Task: Diagnose the live CI profiler timeout.
+- Self-grade: **7/10**. Solve 6, conventions 9, restraint 10, efficiency 6.
+- Applied prior lessons: session-tab-for-member-timing.
+- What I did: Tracked network failures without query strings and required readiness on every measured visit.
+- What cost the points: The login destination alone did not establish readiness.
+
+### 2026-12-16 · Oracle parity and idle verification
+- Task: Finish deployment and report cold browser measurements.
+- Self-grade: **8/10**. Solve 7, conventions 10, restraint 10, efficiency 7.
+- Applied prior lessons: snapshot-input-revalidation, session-tab-for-member-timing.
+- What I did: Matched the public replay module to the merged site, verified nine idle-test responses and removed temporary profiling from CI.
+- What cost the points: Live dashboard readiness timed out before the comparison. Frontend merge remains with the owner.
+
+### 2026-12-16 · Dashboard release measurement
+- Task: Verify #849, measure actual readiness and improve it.
+- Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: session-tab-for-member-timing, dashboard-ready-after-membership.
+- What I did: Captured both deployed versions, timed five visits each and alternated three variants with the same member. Advanced dependency loading.
+- What cost the points: Live readiness regressed. The 434 ms gain is experimental until the follow-up ships.
+
+### 2026-12-16 · Homepage glass navigation and founder card
+- Task: Extend panel distortion to navigation, calls to action and the founder card. Preview the result.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: nav-footer-injection, fixed-overlays-need-viewport-containing-block, deck-lip-refraction-test.
+- What I did: Shared the engraving lens map, separated the navbar lens from menus and verified pixel differences at 390 and 1440. Checked WebKit and Chromium.
+- What cost the points: WebKit uses softer backdrop blur. A native WebKit sampling pass would be needed for matching navigation refraction.
+
+### 2026-12-16 · Comparison divider and stronger panel lips
+- Task: Remove the divider under the comparison pill, preserve the gold indicator and increase lip distortion by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: deck-lip-refraction-test, deck-glass-button-sample.
+- What I did: Removed the toolbar border. Scaled both displacement renderers by 1.5 and compared identical offsets in Chromium and WebKit at 390 and 1440. Checked both tab states.
+- What cost the points: Captured a different element at each breakpoint. Anchor both captures to the same text next time.
+
+### 2026-12-16 · Align the homepage flower and deepen the glass
+- Task: Correct desktop lighting and increase the clear area by 50%.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: shared-vine-trace-rate, deck-lip-refraction-test.
+- What I did: Matched mask and image geometry at 900, 1240 and 1680. Verified 60px and 45px lips with the existing displacement scale in Chromium and WebKit.
+- What cost the points: The earlier pass interpreted size as strength. Measure visible strip height alongside ray travel.
+
+### 2026-12-16 · Edit account size in the glass pill
+- Task: Remove the separate editor and give the amount and pencil space.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: homepage-nav-backdrop-isolation, bcs-replay-engine.
+- What I did: Used a numeric keyboard text field with existing validation and replay logic. Tested editing, cancellation and slider sync in Chromium and WebKit at 320, 390, 1101 and 1440.
+- What cost the points: The initial row crop missed the pill top. Capture the controls wrapper first.
+
+### 2026-12-16 · Homepage PR handoff
+- Task: Create the review for the homepage changes.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: pr-handoff-human-merge.
+- What I did: Verified the existing PR head, updated scope, checked CI and marked #854 ready for human review.
+
+### 2026-12-16 · Shared navigation glass
+- Task: Apply homepage navigation glass throughout the site.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: homepage-nav-backdrop-isolation, nav-footer-injection.
+- What I did: Moved the lens into shared navigation. Checked public pages, internal fixtures, setup and bottom tabs, Chromium displacement and WebKit touch.
+- What cost the points: The WebKit mouse driver reported offscreen coordinates even on baseline. Check event coordinates earlier. Premium verification stopped at a Supabase import in the harness.

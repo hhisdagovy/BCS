@@ -16,6 +16,7 @@ app = state.app
 _cache = {}
 _lock = threading.Lock()
 _next_refresh = 0
+_previous = None
 
 
 def _store(name, as_of, data):
@@ -24,13 +25,20 @@ def _store(name, as_of, data):
 
 
 def _build():
+    global _previous
     try:
         env = {key: os.environ[key] for key in ('PATH', 'VITE_SUPABASE_PUBLISHABLE_KEY')}
         env['VITE_SUPABASE_URL'] = os.getenv('VITE_SUPABASE_URL') or os.environ['SUPABASE_URL']
+        if _previous:
+            env['PREVIOUS_DIGEST'] = _previous['digest']
         worker = Path(__file__).resolve().parents[1] / 'public-snapshot.mjs'
         result = subprocess.run(['node', str(worker)], env=env, timeout=18,
                                 capture_output=True, check=True)
         payload = json.loads(result.stdout)
+        if payload.get('unchanged'):
+            payload = dict(_previous, asOf=payload['asOf'])
+        else:
+            _previous = payload
         for key in ('stats', 'ledger'):
             _store(key, payload['asOf'], payload[key])
         chart = payload.get('chart')
@@ -52,20 +60,35 @@ def _build():
         _lock.release()
 
 
-@app.get('/api/public/v1/<view>')
-def public_snapshot(view):
+def _schedule():
     global _next_refresh
-    if view not in ('ledger', 'stats', 'chart'):
-        return '', 404
     now = time.time()
     if (now >= _next_refresh and os.getenv('VITE_SUPABASE_PUBLISHABLE_KEY', '').startswith('sb_publishable_')
             and _lock.acquire(False)):
-        _next_refresh = now + 20
+        _next_refresh = now + 24
         try:
             threading.Thread(target=_build, daemon=True).start()
         except RuntimeError:
             _lock.release()
             app.logger.warning('Cannot schedule public snapshot refresh')
+
+
+def start_warmer():
+    """Only the single-worker public service opts into background revalidation."""
+    def warm():
+        while True:
+            _schedule()
+            time.sleep(max(1, _next_refresh - time.time()))
+
+    threading.Thread(target=warm, daemon=True, name='snapshot-warmer').start()
+
+
+@app.get('/api/public/v1/<view>')
+def public_snapshot(view):
+    if view not in ('ledger', 'stats', 'chart'):
+        return '', 404
+    _schedule()
+    now = time.time()
     item = _cache.get(view)
     if not item or not 0 <= now - item[0] < 30:
         return '', 204, {'Cache-Control': 'no-store'}

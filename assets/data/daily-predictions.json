@@ -1,148 +1,148 @@
 {
-  "date": "2026-12-15",
-  "thesis": "The S&P 500 closes Tuesday green, with the Nasdaq ahead of the Dow, but the index gives back part of the futures gain by the close.",
-  "thesis_grade": "Broken. The S&P 500 closed red despite Oracle rising about 10%.",
-  "thesis_verdict": "Broken",
+  "date": "2026-12-16",
+  "thesis": "The S&P 500 closes Wednesday green, with the Nasdaq ahead of the Dow, as the chip bounce holds this time.",
+  "thesis_grade": "Confirmed. Stocks closed green, led by chips, and the gain held.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (699.98) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (690.67) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "AAPL",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.20% below its average price for today (331.75), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 0.17% below its average price for today (324.72), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
     },
     {
       "symbol": "AMZN",
-      "direction": "BULL",
-      "score": 5,
+      "direction": "BEAR",
+      "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (256.73) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is trading 0.46% below its average price for today (247.4), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
     },
     {
       "symbol": "META",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (671.32) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (666.38) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "TSLA",
-      "direction": "BULL",
-      "score": 5,
-      "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (376.03) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
-    },
-    {
-      "symbol": "NVDA",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.15% below its average price for today (122.64), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 0.74% below its average price for today (365.4), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is just below its average price for today (122.82) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "CRM",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.51% below its average price for today (162.78), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 1.66% below its average price for today (157.68), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
     },
     {
       "symbol": "TSM",
-      "direction": "BEAR",
-      "score": 4,
+      "direction": "BULL",
+      "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.77% below its average price for today (323.84), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is just below its average price for today (330.87) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "BABA",
-      "direction": "BEAR",
-      "score": 4,
+      "direction": "BULL",
+      "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.47% below its average price for today (85.04), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is holding above its average price for today (83.19), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
     },
     {
       "symbol": "GOOGL",
-      "direction": "BULL",
-      "score": 5,
-      "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (268.34) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
-    },
-    {
-      "symbol": "SPCX",
-      "direction": "BULL",
-      "score": 5,
-      "horizon": "1D",
-      "reasoning": "The price is holding above its average price for today (148.4), and the stock is up from Monday's close, so the tape points up. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
-    },
-    {
-      "symbol": "MSFT",
-      "direction": "BULL",
-      "score": 5,
-      "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (433.54) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
-    },
-    {
-      "symbol": "NFLX",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.78% below its average price for today (59.08), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 0.29% below its average price for today (261.68), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.46% below its average price for today (149.56), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The price is trading 0.28% below its average price for today (421.77), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The price is holding above its average price for today (58.84), and the stock is up from Tuesday's close, so the tape points up. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
     },
     {
       "symbol": "AMD",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (415.22) after an early spike faded, but the stock is about flat vs Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (438.64) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "QQQ",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (636.88) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (634.42) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "AVGO",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is just below its average price for today (355.92) after an early spike faded, but the stock is up from Monday's close and holding up better than most names. The morning brief expects a green close with tech leading, even if part of the early gain fades, so this name fits that picture, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (362.27) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "PLTR",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is holding above its average price for today (177.79), and the stock is up from Monday's close, so the tape points up. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (179.65) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     },
     {
       "symbol": "COIN",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.79% below its average price for today (93.42), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 0.67% below its average price for today (88.17), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
     },
     {
       "symbol": "JPM",
       "direction": "BEAR",
       "score": 4,
       "horizon": "1D",
-      "reasoning": "The price is trading 0.06% below its average price for today (292.88), and the stock is down from Monday's close, so the tape points down. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
+      "reasoning": "The price is trading 0.19% below its average price for today (289.28), and the stock is down from Tuesday's close, so the tape points down. The morning brief expects a green close with the Nasdaq and chips leading, so the tape and the bigger picture point in different directions, and confidence is 4 out of 10."
     },
     {
       "symbol": "ORCL",
       "direction": "BULL",
       "score": 5,
       "horizon": "1D",
-      "reasoning": "The price is holding above its average price for today (107.05), and the stock is up from Monday's close, so the tape points up. The morning brief expects a green close with tech leading, even if part of the early gain fades, so the tape and the bigger picture point the same way, and confidence is 5 out of 10."
+      "reasoning": "The price is just below its average price for today (113.17) after an early spike faded, but the stock is up from Tuesday's close and holding up better than most names. The morning brief expects a green close with the Nasdaq and chips leading, so this name fits that picture, and confidence is 5 out of 10."
     }
   ]
 }

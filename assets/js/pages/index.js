@@ -46,6 +46,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         CSS.supports('-webkit-touch-callout', 'none') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'));
     const lens = document.querySelector('#deck-lens');
     if (webkit) deck.classList.add('webkit-glass');
+    // The taller lip already includes the 50% increase in ray travel.
     let depth = 0, strip;
     if (lens && lips.length) {
         const backdrop = !webkit && CSS.supports('selector(::-webkit-scrollbar)') &&

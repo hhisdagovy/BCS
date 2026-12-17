@@ -322,6 +322,70 @@
 
     if (founder) animateGarden(founder.querySelector('.founder-crest'));
 
+    // Blue masks the engraving. Red and green bend the backdrop toward
+    // the surface interior. Limit the depth on large cards to keep the center flat.
+    function lensMap(ctx, w, h, rounding, depth = h / 2) {
+        ctx.canvas.width = w;
+        ctx.canvas.height = h;
+        const radius = Math.min(depth, h / 2);
+        const corner = Math.min(radius, rounding);
+        const straight = w / 2 - corner;
+        const map = ctx.createImageData(w, h);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const offset = x + .5 - w / 2;
+                const dx = Math.sign(offset) * Math.max(0, Math.abs(offset) - straight);
+                const vertical = y + .5 - h / 2;
+                const dy = Math.sign(vertical) * Math.max(0, Math.abs(vertical) - h / 2 + corner);
+                // Distance to the rounded rectangle, including its flat interior.
+                const side = Math.abs(offset) - straight;
+                const edge = Math.abs(vertical) - h / 2 + corner;
+                const distance = Math.hypot(dx, dy);
+                const inset = corner - distance - Math.min(0, Math.max(side, edge));
+                const rim = Math.min(1, Math.max(0, inset / radius));
+                const bend = Math.sin(Math.PI * rim ** .55) * 100;
+                // Blend adjacent face normals across the card's interior.
+                // A hard switch between the two creates a diagonal seam.
+                const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
+                const upright = Math.max(0, Math.abs(vertical) - h / 2 + radius);
+                const weight = horizontal / (horizontal + upright || 1);
+                const nx = corner === h / 2 ? dx / (distance || 1) : weight * Math.sign(offset);
+                const ny = corner === h / 2 ? dy / (distance || 1) : (1 - weight) * Math.sign(vertical);
+                const i = (y * w + x) * 4;
+                map.data[i] = 128 - nx * bend;
+                map.data[i + 1] = 128 - ny * bend;
+                map.data[i + 2] = 255 * Math.min(1, inset);
+                map.data[i + 3] = 255;
+            }
+        }
+        ctx.putImageData(map, 0, 0);
+        return ctx.canvas.toDataURL();
+    }
+
+    // Scale shared maps with the surface. Expanding the nav never
+    // rasterizes a texture per frame or filters its menu descendants.
+    const lens = document.querySelector('#deck-lens');
+    const surface = document.createElement('canvas').getContext('2d');
+    if (lens && surface) {
+        function addLens(id, w, h, radius, depth, scale) {
+            const filter = lens.cloneNode(true);
+            filter.id = id;
+            filter.querySelector('feImage').setAttribute('href', lensMap(surface, w, h, radius, depth));
+            filter.querySelector('feDisplacementMap').setAttribute('scale', scale);
+            lens.parentNode.append(filter);
+            return filter;
+        }
+        // Bend the portrait edge itself, leaving the face and lettering sharp.
+        const portrait = addLens('portrait-lens', 180, 240, 9, 8, 14);
+        portrait.querySelector('feGaussianBlur').setAttribute('stdDeviation', '0');
+        document.documentElement.classList.add('has-portrait-lens');
+        if (!document.querySelector('.home-deck.webkit-glass') && CSS.supports('selector(::-webkit-scrollbar)')) {
+            addLens('control-lens', 168, 44, 22, 22, 21);
+            addLens('card-lens', 490, 240, 10, 17, 32);
+            document.documentElement.classList.add('surface-lenses');
+        }
+    }
+
     // Refract the live floral drawing only. Map the pill from CSS pixels into
     // each SVG's coordinates, including the two separate simulator branches.
     function glass(artwork, pill, id) {
@@ -368,40 +432,7 @@
 
             const w = Math.round(box.width), h = Math.round(box.height);
             if (!w || !h || (rays.hasAttribute('href') && texture.width === w && texture.height === h)) return;
-            texture.width = w;
-            texture.height = h;
-            const radius = h / 2;
-            const corner = Math.min(radius, parseFloat(getComputedStyle(pill).borderTopLeftRadius));
-            const straight = w / 2 - corner;
-            const map = ctx.createImageData(w, h);
-            for (let y = 0; y < h; y++) {
-                for (let x = 0; x < w; x++) {
-                    const offset = x + .5 - w / 2;
-                    const dx = Math.sign(offset) * Math.max(0, Math.abs(offset) - straight);
-                    const vertical = y + .5 - radius;
-                    const dy = Math.sign(vertical) * Math.max(0, Math.abs(vertical) - radius + corner);
-                    // Distance to the rounded rectangle, including its flat interior.
-                    const side = Math.abs(offset) - straight;
-                    const edge = Math.abs(vertical) - radius + corner;
-                    const distance = Math.hypot(dx, dy);
-                    const inset = corner - distance - Math.min(0, Math.max(side, edge));
-                    const rim = Math.max(0, inset / radius);
-                    const bend = Math.sin(Math.PI * rim ** .55) * 100;
-                    // Blend adjacent face normals across the card's interior.
-                    // A hard switch between the two creates a diagonal seam.
-                    const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
-                    const weight = horizontal / (horizontal + Math.abs(vertical) || 1);
-                    const nx = corner === radius ? dx / (distance || 1) : weight * Math.sign(offset);
-                    const ny = corner === radius ? dy / (distance || 1) : (1 - weight) * Math.sign(vertical);
-                    const i = (y * w + x) * 4;
-                    map.data[i] = 128 - nx * bend;
-                    map.data[i + 1] = 128 - ny * bend;
-                    map.data[i + 2] = 255 * Math.min(1, inset);
-                    map.data[i + 3] = 255;
-                }
-            }
-            ctx.putImageData(map, 0, 0);
-            rays.setAttribute('href', texture.toDataURL());
+            rays.setAttribute('href', lensMap(ctx, w, h, parseFloat(getComputedStyle(pill).borderTopLeftRadius)));
             drawing.setAttribute('filter', 'url(#' + id + ')');
         }
         const size = new ResizeObserver(fitGlass);
