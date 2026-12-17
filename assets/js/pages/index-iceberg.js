@@ -45,36 +45,102 @@
         pin.querySelector('.ice-stage').append(d);
         return d;
     });
-    // Phone turntable layers, built here so desktops never download the
-    // cut-out. Two lit faces and three dark core layers between them: the
-    // core is what keeps the crystal from vanishing to a line edge-on.
+    // Phones get a camera shot, not a trick with a flat picture. The
+    // shot is rendered in HyperFrames (bcs-iceberg/hyperframes-orbit)
+    // from generated angles of this same crystal: close on the tip,
+    // orbiting and descending past the waterline, tracking along the
+    // facets in the deep with bubbles drifting in front, then pulling
+    // back to the whole iceberg. The scroll scrubs the 66 rendered
+    // frames here, and the shot list below stays only so the dots can
+    // be registered to the ice exactly as the camera framed it.
     const stage = pin.querySelector('.ice-stage');
-    const scene = document.createElement('div'); scene.className = 'ice-scene'; scene.setAttribute('aria-hidden', 'true');
-    const spin = document.createElement('div'); spin.className = 'ice-spin'; spin.setAttribute('aria-hidden', 'true');
-    const turn = document.createElement('div'); turn.className = 'ice-turn'; spin.append(turn);
-    const DEPTH = 88, faces = {};
-    let spinBuilt = false;
-    function buildSpin() {
-        if (spinBuilt) return; spinBuilt = true;
-        const src = art.getAttribute('src').replace('iceberg.webp', 'crystal.webp');
-        // One lit crystal over a darker core offset behind it. CSS planes
-        // were the first attempt and the screenshots killed them: edge-on,
-        // extruded planes separate into slices because a plane has no
-        // thickness of its own. A volume squash keeps the peak and the
-        // facets at every angle, and the core peeking out on the trailing
-        // side is what gives the ice depth while it turns.
-        for (const kind of ['core', 'main']) {
-            const face = document.createElement('div');
-            face.className = 'ice-face' + (kind === 'core' ? ' ice-core' : '');
-            const imgEl = document.createElement('img'); imgEl.src = src; imgEl.alt = ''; imgEl.decoding = 'async';
-            face.append(imgEl); turn.append(face); faces[kind] = face;
-            if (kind === 'main') {
-                const shade = document.createElement('span'); shade.className = 'ice-faceshade';
-                const spec = document.createElement('span'); spec.className = 'ice-spec';
-                face.append(shade, spec); faces.shade = shade; faces.spec = spec;
-            }
-        }
-        stage.insertBefore(scene, canvas); stage.insertBefore(spin, canvas);
+    // [t0, t1, zoom0, zoom1, focusX0, focusX1, focusY0, focusY1]
+    const SHOTS = [
+        [0,   .12, 1.28, 1.10, .57, .50, .36, .45], // close on the tip, easing back and down
+        [.12, .21, 1.12, 1.03, .45, .55, .40, .49], // orbiting the peak toward the waterline
+        [.21, .30, 1.20, 1.06, .55, .47, .45, .55], // split level, the mass below appears
+        [.30, .40, 1.04, 1.20, .48, .56, .40, .56], // under the surface, pushing in as it sinks
+        [.40, .51, 1.00, 1.08, .38, .62, .50, .50], // tracking close along the facets (wide frame)
+        [.51, .61, 1.08, 1.00, .60, .40, .50, .52], // and around the other side, deeper
+        [.61, .71, 1.18, 1.04, .44, .50, .34, .46], // low beside the tapering bottom tip
+        [.71, .80, 1.14, 1.04, .50, .50, .47, .50], // pulling back, the crystal comes whole again
+        [.80, .89, 1.09, 1.01, .50, .50, .50, .51], // wider still
+        [.89, 1,   .96,  .90, .50, .50, .52, .52], // rest: the entire iceberg, margin around it
+    ];
+    const FADE = .05; // dissolve length at the head of each shot
+    // Cards arrive when the camera reaches their depth. Dots sit on the
+    // ice in a named shot's image coordinates, so they ride that shot's
+    // camera move exactly, then fade with it instead of floating.
+    const CARDS = [[.02, .16], [.19, .305], [.32, .43], [.455, .60], [.63, .76], [.80, 1.02]];
+    const ORBIT_DOTS = [
+        { shot: 0, u: .605, v: .30, win: [.03, .145] },
+        { shot: 2, u: .36,  v: .66, win: [.22, .315] },
+        { shot: 3, u: .60,  v: .44, win: [.335, .435] },
+        { shot: 4, u: .52,  v: .40, win: [.455, .565] },
+        { shot: 6, u: .44,  v: .40, win: [.64, .745] },
+        { shot: 9, u: .50,  v: .79, win: [.865, 1.02] },
+    ];
+    // Measured on the final frame: where each point lives on the whole
+    // crystal, for the resting picture at the end.
+    const FINAL_DOTS = [[.575, .315], [.38, .49], [.625, .555], [.42, .645], [.565, .72], [.50, .79]];
+    const PLATE = [[576,1024],[576,1024],[576,1024],[576,1024],[900,446],[900,446],
+        [576,1024],[576,1024],[576,1024],[576,1024]];
+    const NFRAMES = 66;              // HyperFrames render, 12fps over the shot
+    const frames = Array.from({ length: NFRAMES }, () => null);
+    let orbitBuilt = false;
+    function buildOrbit() {
+        if (orbitBuilt) return; orbitBuilt = true;
+        const base = art.getAttribute('src').replace('iceberg.webp', 'orbit/');
+        const load = i => {
+            const im = new Image(); im.decoding = 'async';
+            im.onload = () => { frames[i] = im; wake(); };
+            im.src = base + String(i).padStart(2, '0') + '.webp';
+        };
+        // Every sixth frame first, so the whole shot scrubs within a
+        // moment, then the rest fill the gaps when the phone is idle.
+        const order = [];
+        for (let i = 0; i < NFRAMES; i += 6) order.push(i);
+        order.push(NFRAMES - 1);
+        order.forEach(load);
+        const rest = () => { for (let i = 0; i < NFRAMES; i++) if (!order.includes(i)) load(i); };
+        if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 3000 });
+        else setTimeout(rest, 700);
+    }
+    // Where a shot sat inside the 480x1040 HyperFrames composition,
+    // mapped through the same cover fit the rendered frames get on this
+    // phone. Dots computed this way stay on the ice at any phone ratio.
+    function seqRect() {
+        const scale = Math.max(W / 480, H / 1040);
+        return { x: (W - 480 * scale) / 2, y: (H - 1040 * scale) / 2, s: scale };
+    }
+    function shotRect(i, p) {
+        const [t0, t1, z0, z1, fx0, fx1, fy0, fy1] = SHOTS[i];
+        const [nw, nh] = PLATE[i], CW = 480, CH = 1040;
+        const t = easeInOut(seg(p, t0 - FADE * .6, t1 + FADE * .4));
+        const z = z0 + (z1 - z0) * t, fx = fx0 + (fx1 - fx0) * t, fy = fy0 + (fy1 - fy0) * t;
+        const scale = (nw > nh ? CW * 2.45 / nw : Math.max(CW / nw, CH / nh)) * z;
+        const w = nw * scale, h = nh * scale;
+        let x = CW / 2 - fx * w, y = CH / 2 - fy * h;
+        x = w > CW ? clamp(x, CW - w, 0) : (CW - w) / 2;
+        y = h > CH ? clamp(y, CH - h, 0) : (CH - h) / 2;
+        const q = seqRect();
+        return { x: q.x + x * q.s, y: q.y + y * q.s, w: w * q.s, h: h * q.s };
+    }
+    function drawOrbit(p) {
+        ctx.fillStyle = '#050810'; ctx.fillRect(0, 0, W, H);
+        const q = seqRect();
+        const f = clamp(p) * (NFRAMES - 1), i = Math.min(NFRAMES - 2, f | 0), k = f - i;
+        const nearest = n => frames[n] ? n
+            : frames.map((v, j) => v ? j : -1).filter(j => j >= 0)
+                .sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0];
+        const draw = (n, a) => {
+            const j = nearest(n); if (j === undefined || a <= 0) return;
+            ctx.globalAlpha = a;
+            ctx.drawImage(frames[j], q.x, q.y, 480 * q.s, 1040 * q.s);
+            ctx.globalAlpha = 1;
+        };
+        draw(i, 1);
+        if (k > .02) draw(i + 1, k); // blend neighbours, so 66 frames scrub like film
     }
     const NS = 'http://www.w3.org/2000/svg';
     const lines = POINTS.map(() => {
@@ -87,7 +153,7 @@
     const easeOut = t => 1 - (1 - t) ** 3;
     const easeInOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
-    let W = 0, H = 0, img = null, mobile = false, bubbles = [], angle = 0;
+    let W = 0, H = 0, img = null, mobile = false, bubbles = [];
 
     // Caustic filaments, painted once offscreen and drifted in two layers.
     // Bright thin cells on black, drawn back with 'screen' at very low
@@ -126,30 +192,19 @@
         // with the picture the browser actually painted.
         const nw = art.naturalWidth || 2048, nh = art.naturalHeight || 1152;
         if (mobile) {
-            buildSpin();
-            // Three measured zones, no guessed offsets: headline, the
-            // whole crystal, then the tallest card. The crystal is fitted
-            // into what is left, so its peak, sides and bottom tip are in
-            // frame on a tall phone and a short one alike.
-            const head = stage.querySelector('.ice-head');
-            const zoneTop = head.offsetTop + head.offsetHeight + 12;
-            const cardH = Math.max(...labels.map(l => l.offsetHeight));
-            const zoneBot = H - cardH - 46;
-            // Crystal cut-out bounds in image space (measured in the cut).
-            const CB = [.2856, .1094, .7104, .9436];
-            const cw = (CB[2] - CB[0]) * nw, ch = (CB[3] - CB[1]) * nh;
-            const fit = Math.min((W - 40) / cw, Math.max(180, zoneBot - zoneTop) / ch);
-            img = { nw, nh, w: nw * fit, h: nh * fit };
-            img.x = W / 2 - .505 * img.w;
-            img.y = zoneTop + (Math.max(180, zoneBot - zoneTop) - ch * fit) / 2 - CB[1] * img.h;
-            turn.style.cssText = `left:${img.x + CB[0] * img.w}px;top:${img.y + CB[1] * img.h}px;`
-                + `width:${cw * fit}px;height:${ch * fit}px;transform-origin:${(.505 - CB[0]) / (CB[2] - CB[0]) * 100}% 50%`;
-            scene.style.setProperty('--wl', (img.y + WL * img.h) + 'px');
-            img.crystalW = cw * fit;
-        } else {
+            buildOrbit();
             const scale = Math.max(W / nw, H / nh);
             img = { nw, nh, w: nw * scale, h: nh * scale };
             img.x = (W - img.w) / 2; img.y = (H - img.h) / 2;
+        } else {
+            // About 15% under cover, at Hamza's call: at full bleed the
+            // deck lip's glass band sliced straight through the peak as
+            // the section covered the walkthrough. Smaller, the tip sits
+            // clear of the distortion, and the art's edges feather into
+            // the section's dark instead of ending in a rectangle.
+            const scale = Math.max(W / nw, H / nh) * .85;
+            img = { nw, nh, w: nw * scale, h: nh * scale };
+            img.x = (W - img.w) / 2; img.y = (H - img.h) / 2 + H * .015;
         }
         art.style.cssText = `left:${img.x}px;top:${img.y}px;width:${img.w}px;height:${img.h}px;object-fit:fill`;
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -180,28 +235,15 @@
     }
 
     function drawWater(t) {
-        if (!img || !art.naturalWidth) return;
+        if (!img || !art.naturalWidth || mobile) return; // phones: the canvas is the camera
         ctx.clearRect(0, 0, W, H);
         const px = u => img.x + u * img.w, py = v => img.y + v * img.h;
         const wlY = py(WL);
         // Refraction: redraw the submerged picture in strips. The sway
         // grows with depth and stays inside a few pixels, because the ice
         // is heavy and the water is calm.
-        // Phones: the crystal is a turning DOM layer, so the canvas owns
-        // only what belongs to the water. A soft contact glow at the
-        // surface tracks how wide the ice currently presents, which is
-        // most of what sells the turn as happening in water.
-        if (mobile) {
-            const half = ((img.crystalW || 300) * Math.abs(Math.cos(angle)) + DEPTH * Math.abs(Math.sin(angle))) / 2 + 16;
-            const cx = img.x + .505 * img.w;
-            const g = ctx.createRadialGradient(cx, wlY, 0, cx, wlY, half);
-            g.addColorStop(0, 'rgba(226,207,181,.16)'); g.addColorStop(1, 'rgba(226,207,181,0)');
-            ctx.save(); ctx.translate(cx, wlY); ctx.scale(1, .10); ctx.translate(-cx, -wlY);
-            ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(cx, wlY, half, 0, 7); ctx.fill(); ctx.restore();
-        }
         const strip = 7;
-        for (let y = mobile ? H : wlY + 1; y < H; y += strip) {
+        for (let y = wlY + 1; y < H; y += strip) {
             const depth = clamp((y - wlY) / (H - wlY || 1));
             const off = (Math.sin(y * .022 + t * .55) + Math.sin(y * .007 - t * .31) * .7)
                 * (1.2 + depth * 2.6);
@@ -230,7 +272,7 @@
         ctx.beginPath();
         HULL.forEach(([u, v], i) => i ? ctx.lineTo(px(u), py(v)) : ctx.moveTo(px(u), py(v)));
         ctx.closePath(); ctx.clip();
-        (mobile ? [] : caustics).forEach((tex, i) => {
+        caustics.forEach((tex, i) => {
             const s = mobile ? 300 : 430;
             const dx = Math.sin(t * (i ? -.07 : .09) + i * 3) * 26;
             const dy = Math.cos(t * (i ? .06 : -.05)) * 14;
@@ -281,7 +323,7 @@
         // One glint, rarely: about a second and a half of travel down the
         // central facet, then several seconds of nothing. Ice, not jewelry.
         const cycle = 9.5, gt = (t % cycle) / 1.6;
-        if (gt < 1 && !mobile) {
+        if (gt < 1) {
             const e = easeInOut(gt), alpha = Math.sin(gt * Math.PI) * .55;
             const total = EDGE.length - 1, f = e * total, i = Math.min(total - 1, f | 0), k = f - i;
             const x = px(EDGE[i][0] + (EDGE[i + 1][0] - EDGE[i][0]) * k);
@@ -299,82 +341,63 @@
     // spare so the section rests on the full picture before Numbers covers it.
     const START = .02, SPAN = .13;
     const step = () => mobile ? .138 : .118; // desktop finishes early, so the full picture gets a real rest before Numbers slides over the lowest label
-    // One full turn, scrubbed, resting front-facing at both ends. The
-    // sine term slows the ice where it faces you and carries it through
-    // edge-on with weight, the way the phone turn does, instead of a
-    // linear spin that reads as a card trick.
-    function applySpin(p) {
-        if (!mobile || !img) { angle = 0; return; }
-        const t = seg(p, .055, .895);
-        const eased = t - Math.sin(4 * Math.PI * t) / (4 * Math.PI) * .34;
-        angle = eased * Math.PI * 2;
-        const cos = Math.cos(angle), sin = Math.sin(angle);
-        // Presented width of a real volume: never a line, narrowest
-        // edge-on at a bit over a third, which is about how deep this
-        // crystal reads. The image itself doesn't mirror on the back
-        // half, because a hard flip at edge-on pops worse than a crystal
-        // whose back resembles its front.
-        const w = Math.sqrt(cos * cos + .145 * sin * sin);
-        if (faces.main) {
-            faces.main.style.transform = `scaleX(${w})`;
-            faces.core.style.transform = `translateX(${-sin * 24}px) scale(${w * .97}, .985)`;
-            faces.core.style.opacity = Math.abs(sin);
-            // Light stays top-left in the world: cylindrical shading
-            // deepens toward edge-on, the back half sits a little dimmer,
-            // and a specular band crosses the facets as they catch it.
-            faces.shade.style.opacity = Math.abs(sin) * .8 + clamp(-cos) * .25;
-            faces.shade.style.transform = `scaleX(${sin < 0 ? -1 : 1})`;
-            faces.spec.style.opacity = Math.max(0, Math.abs(sin) - .35) * 1.1;
-            faces.spec.style.backgroundPositionX = `${50 + sin * 42}%`; // band moves, mask doesn't
-        }
-    }
+    const head = stage.querySelector('.ice-head');
     function applyProgress(p) {
-        applySpin(p);
+        if (mobile) {
+            // The headline belongs to the tip. Once the camera leaves the
+            // surface it gets out of the shot's way.
+            const ha = 1 - easeOut(seg(p, .10, .20));
+            head.style.opacity = ha;
+            head.style.transform = `translateY(${-(1 - ha) * 18}px)`;
+            head.style.visibility = ha > .01 ? 'visible' : 'hidden';
+        } else { head.style.opacity = ''; head.style.transform = ''; head.style.visibility = ''; }
         POINTS.forEach((_, i) => {
             const t = seg(p, START + i * step(), START + i * step() + SPAN);
             const dot = dots[i], lab = labels[i];
             const settle = easeOut(seg(t, 0, .3));
-            if (mobile && img) {
-                // Dots live on the front face, projected by hand so they
-                // can stay faintly visible through the crystal when it has
-                // turned away. Ice is translucent; a dot that vanishes for
-                // half the scroll would read as a bug, not as depth.
-                const cx = img.x + .505 * img.w;
-                const X = img.x + POINTS[i][0] * img.w - cx, Z = 26;
-                const xr = X * Math.cos(angle) + Z * Math.sin(angle);
-                const zr = -X * Math.sin(angle) + Z * Math.cos(angle);
-                const persp = 1050 / (1050 - zr);
-                const facing = .30 + .70 * clamp((Math.cos(angle) + .18) / .36);
-                dot.style.left = (cx + xr * persp) + 'px';
-                dot.style.opacity = settle * facing;
-                dot.style.transform = `scale(${(.4 + settle * .6) * persp * (.82 + .18 * facing)})`;
-            } else {
-                dot.style.opacity = settle;
-                dot.style.transform = `scale(${.4 + settle * .6})`;
+            if (mobile) {
+                const d = ORBIT_DOTS[i];
+                const active = easeOut(seg(p, d.win[0], d.win[0] + .025))
+                    * (1 - easeOut(seg(p, d.win[1] - .03, d.win[1])));
+                const fin = easeOut(seg(p, .915 + i * .008, .955 + i * .008));
+                const useFinal = fin > active;
+                const r = shotRect(useFinal ? 9 : d.shot, p);
+                if (r) {
+                    const [u, v] = useFinal ? FINAL_DOTS[i] : [d.u, d.v];
+                    dot.style.left = (r.x + u * r.w) + 'px';
+                    dot.style.top = (r.y + v * r.h) + 'px';
+                }
+                const a = Math.max(active, fin);
+                dot.style.opacity = a;
+                dot.style.transform = `scale(${.4 + a * .6})`;
+                const pulse = seg(p, d.win[0] + .005, d.win[0] + .07);
+                dot.style.boxShadow = pulse > 0 && pulse < 1 && !useFinal
+                    ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
+                    : '';
+                // One frosted card at a time, arriving as the camera
+                // reaches its depth and holding while you read.
+                const [inAt, outAt] = CARDS[i];
+                let ca = easeOut(seg(p, inAt, inAt + .035));
+                if (i < POINTS.length - 1) ca *= 1 - easeOut(seg(p, outAt - .03, outAt + .01));
+                lab.style.opacity = ca;
+                lab.style.transform = `translateY(${(1 - ca) * 14}px) scale(${.985 + ca * .015})`;
+                lab.style.visibility = ca > .01 ? 'visible' : 'hidden';
+                lab.style.zIndex = ca > .5 ? 4 : 3;
+                return;
             }
+            dot.style.opacity = settle;
+            dot.style.transform = `scale(${.4 + settle * .6})`;
             const pulse = seg(t, .05, .55);
             dot.style.boxShadow = pulse > 0 && pulse < 1
                 ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
                 : '';
-            if (!mobile) {
-                const len = +lines[i].dataset.len || 0;
-                lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .12, .62)));
-                lines[i].style.opacity = t > 0 ? 1 : 0;
-                const a = easeOut(seg(t, .42, 1));
-                lab.style.opacity = a;
-                lab.style.transform = `translateY(${(1 - a) * 16}px)`;
-                lab.style.visibility = a ? 'visible' : 'hidden';
-            } else {
-                // One card at a time. It arrives with its dot, holds while
-                // you read, and gives the spot to the next point.
-                const inAt = START + i * step(), outAt = START + (i + 1) * step();
-                let a = easeOut(seg(p, inAt + .02, inAt + .085));
-                if (i < POINTS.length - 1) a *= 1 - easeOut(seg(p, outAt - .015, outAt + .045));
-                lab.style.opacity = a;
-                lab.style.transform = `translateY(${(1 - a) * 14}px) scale(${.985 + a * .015})`;
-                lab.style.visibility = a > .01 ? 'visible' : 'hidden';
-                lab.style.zIndex = a > .5 ? 4 : 3;
-            }
+            const len = +lines[i].dataset.len || 0;
+            lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .12, .62)));
+            lines[i].style.opacity = t > 0 ? 1 : 0;
+            const a = easeOut(seg(t, .42, 1));
+            lab.style.opacity = a;
+            lab.style.transform = `translateY(${(1 - a) * 16}px)`;
+            lab.style.visibility = a ? 'visible' : 'hidden';
         });
     }
 
@@ -406,7 +429,8 @@
         smooth = smooth === null ? raw : smooth + (raw - smooth) * .22;
         if (Math.abs(raw - smooth) < .0004) smooth = raw;
         applyProgress(smooth);
-        if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
+        if (mobile) drawOrbit(smooth);
+        else if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
         raf = requestAnimationFrame(frame);
     }
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
@@ -419,5 +443,5 @@
     layout(); updateLip();
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
-    section._ice = { progress: () => smooth, layout, angle: () => angle, img: () => img };
+    section._ice = { progress: () => smooth, layout, frames: () => frames.filter(Boolean).length, img: () => img };
 })();
