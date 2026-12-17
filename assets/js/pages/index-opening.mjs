@@ -152,6 +152,37 @@ async function latestPlayable(candidates, previous) {
 function mountOpening(hero) {
     const $ = selector => hero.querySelector(selector);
     const modes = [...hero.querySelectorAll('.opening-switch button')];
+    // One underline that travels between labels. It was an ::after on
+    // whichever button was pressed, so switching blinked it across.
+    const switchBox = hero.querySelector('.opening-switch');
+    const switchLine = document.createElement('span');
+    switchLine.className = 'switch-line';
+    switchLine.setAttribute('aria-hidden', 'true');
+    switchBox?.append(switchLine);
+    function placeLine(instant = false) {
+        const active = modes.find(b => b.getAttribute('aria-pressed') === 'true') || modes[0];
+        if (!active || !switchBox) return;
+        const x = active.offsetLeft - 2;
+        if (instant) switchLine.style.transition = 'none';
+        // Liquid stretches toward where it's going, then the damped ease
+        // lets it settle a touch past and come back.
+        if (!instant && switchLine.dataset.x !== undefined) {
+            const from = Number(switchLine.dataset.x);
+            const dir = Math.sign(x - from) || 1;
+            switchLine.animate([
+                { scale: '1 1' },
+                { scale: (1 + Math.min(.22, Math.abs(x - from) / 700)) + ' .92', offset: .38 },
+                { scale: '1 1' }
+            ], { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
+        switchLine.dataset.x = x;
+        switchLine.style.width = active.offsetWidth + 4 + 'px';
+        switchLine.style.transform = 'translateX(' + x + 'px)';
+        if (instant) requestAnimationFrame(() => { switchLine.style.transition = ''; });
+    }
+    placeLine(true);
+    window.addEventListener('resize', () => placeLine(true));
+    document.fonts?.ready.then(() => placeLine(true));
     const chooser = $('.opening-exit select');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
@@ -422,6 +453,7 @@ function mountOpening(hero) {
             mode.setAttribute('aria-pressed', mode === button);
             document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
         });
+        placeLine();
         reset();
         if (!chat) refresh();
     }));

@@ -56,11 +56,11 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261217-original-flight" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-fluid"></script>
+    <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261217-fluid"></script>
     <style>
         body { background: #000; }
 
@@ -169,7 +169,7 @@
         }
         .nav-brand-line-1 { white-space: nowrap; }
         .opening-tools { justify-content: center; }
-        .opening-switch { gap: 24px; }
+        .opening-switch { gap: 4px; }
         .opening-example button {
             cursor: pointer;
             padding: 0;
@@ -184,12 +184,31 @@
         .opening-example button:hover { color: white; }
         .opening-switch button { position: relative; }
         .opening-switch [aria-pressed="true"] { color: #f3dcb7; }
-        .opening-switch [aria-pressed="true"]::after {
-            content: "";
-            position: absolute;
-            inset: auto 0 -1px;
-            height: 2px;
-            background: #d7b887;
+        .opening-switch { position: relative; }
+        /* The indicator is a droplet of the same glass, not a rule drawn
+           under the words. It stretches a little on the way across and
+           settles, because liquid doesn't arrive all at once. */
+        .opening-switch button { z-index: 1; padding-inline: 11px; }
+        .opening-switch .switch-line {
+            position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px;
+            pointer-events: none; transform-origin: 50% 50%;
+            background:
+                radial-gradient(ellipse 60% 90% at 22% 0%, #ffe9bf38, transparent 70%),
+                linear-gradient(180deg, #d7b8872e, #d7b88712 55%, #d7b8871f);
+            box-shadow: inset 1px 1px 1px #fff8e6a8, inset -1px -1px 1px #c3d6ee40,
+                        inset 0 0 0 1px #e8d9b52e, inset 0 -6px 10px -6px #d7b88759,
+                        0 2px 8px -2px rgb(0 0 0 / .45);
+            transition: transform 340ms cubic-bezier(0.22, 1.18, 0.36, 1),
+                        width 340ms cubic-bezier(0.22, 1.18, 0.36, 1);
+        }
+        .opening-switch .switch-line::after {
+            content: ""; position: absolute; left: 12%; right: 12%; top: 2px; height: 38%;
+            border-radius: 999px; pointer-events: none;
+            background: linear-gradient(180deg, #ffffff2b, transparent);
+        }
+        .opening-switch button { transition: color 200ms ease; }
+        @media (prefers-reduced-motion: reduce) {
+            .opening-switch .switch-line { transition: none; }
         }
         .opening-example small { color: var(--muted); font-size: .82rem; }
         .opening-example small { display: block; margin-top: 3px; font-weight: 400; }
@@ -301,7 +320,7 @@
             .opening-actions { gap: 18px; margin-top: 18px; }
             .opening-actions a { min-height: 44px; font-size: .86rem; gap: 6px; }
             .opening-actions a:first-child { padding: 0 16px; }
-            .opening-switch { gap: 18px; }
+            .opening-switch { gap: 2px; }
             .opening-switch button { font-size: .82rem; min-height: 44px; }
             .opening-example small { font-size: .735rem; }
             .opening-contract { margin: 23px 0 18px; gap: 10px; }
@@ -325,13 +344,13 @@
             .opening-chat b { font-size: .7rem; }
         }
         @media (max-width: 360px) {
-            .opening-switch { gap: 13px; }
+            .opening-switch { gap: 2px; }
             .opening-actions { gap: 12px; }
             .opening-actions a:first-child { padding-inline: 12px; }
             .opening-contract { gap: 7px; }
             .opening-contract strong { font-size: .95rem; }
             .opening-steps small { font-size: .655rem; }
-            .opening-switch { gap: 10px; }
+            .opening-switch { gap: 2px; }
             .opening-switch button { font-size: .76rem; }
         }
 
@@ -1171,7 +1190,7 @@
             position: relative;
             border: 1px solid transparent;
             border-radius: 20px;
-            background: rgb(10 14 22 / 48%);
+            background: rgb(10 14 22 / 30%);
             text-align: left;
         }
         .founder-photo { position: relative; min-height: 440px; border-radius: 19px 0 0 19px; }
@@ -1377,13 +1396,22 @@
         }
 
         .sim-slider .track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
-        .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: var(--primary-gold); transition: width 0.36s cubic-bezier(0.12,1,0.28,1); }
-        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%); transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
+        .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #f6e3b8, #d7b887 42%, #a98a52);
+            box-shadow: 0 0 8px #d7b8874d, inset 0 1px 0 #fff6ddb3;
+            transition: width 0.42s cubic-bezier(0.22,1.12,0.36,1); }
+        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 17px; height: 17px; border-radius: 50%; border: 0;
+            background: radial-gradient(circle at calc(34% + var(--lean, 0) * 22%) 24%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+            box-shadow: inset 0 -2px 3px -1px #6d5626b3, inset 0 1px 1px #fff8e6cc, 0 0 10px #d7b88759, 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%) scale(1);
+            transition: left 0.42s cubic-bezier(0.22,1.12,0.36,1),
+                        transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+                        box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); }
         .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 22px; opacity: 0; cursor: grab; }
         .sim-slider input::-moz-range-thumb { width: 22px; height: 22px; opacity: 0; border: none; cursor: grab; }
         /* tactile drag: drop the easing while dragging so the handle tracks the cursor, and grow the grip */
-        .sim-slider.is-dragging .fill, .sim-slider.is-dragging .handle, .sim-slider.is-dragging .val { transition: none; }
-        .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
+        .sim-slider.is-dragging .fill, .sim-slider.is-dragging .val { transition: none; }
+        /* Position stays uneased during a drag, size doesn't snap. */
+        .sim-slider.is-dragging .handle { transition-property: transform, box-shadow; }
+        .sim-slider.is-dragging .handle { transform: translate(-50%,-50%) scale(1.27); box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
 
         #simCustomError, #simStatus { color: #e7a59e; font-size: 12px; }
         @media (prefers-reduced-motion: reduce) {
@@ -1513,18 +1541,22 @@
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
-        .sim-account-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: -12px; }
+        .sim-account-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 0; height: 24px; }
+        .sim-account-header #simSliderVal { margin-top: -4px; }
         .sim-account-header label { margin: 0; }
         #simSliderVal { position: relative; display: flex; align-items: center; color: var(--secondary-gold); }
         #simCustomInput {
-            width: calc(10ch + 46px); height: 44px; box-sizing: border-box;
-            padding: 0 32px 0 12px; border: 0; border-radius: inherit;
+            width: calc(8ch + 38px); height: 38px; box-sizing: border-box;
+            padding: 0 28px 0 10px; border: 0; border-radius: inherit;
             background: transparent; color: inherit; text-align: center;
-            font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+            font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
         }
         #simSliderVal svg { position: absolute; right: 12px; pointer-events: none; }
         .sim-slider { position: relative; padding-top: 20px; }
-        .sim-slider .track { background: #303641; }
+        .sim-slider .track {
+            background: linear-gradient(180deg, #ffffff12, #ffffff06 45%, #0000002b);
+            box-shadow: inset 0 1px 1px #d5e5fa1f, inset 0 2px 3px -1px rgb(0 0 0 / .55);
+        }
         .sim-slider .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a1a9b6; margin-top: 10px; }
         #simRange { position: absolute; top: 0; left: -10px; width: calc(100% + 20px); height: 44px; margin: 0; background: transparent; cursor: pointer; appearance: none; }
         .sim-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
@@ -1535,10 +1567,21 @@
             border: solid var(--primary-gold); border-width: 0 1.5px 1.5px 0;
             transform: rotate(45deg); pointer-events: none;
         }
+        /* One control family: the selects are the same glass pill, at the
+           same height, as the account-size value beside them. */
         .sim-select {
-            width: 100%; height: 42px; padding: 0 26px 0 13px; appearance: none; font: inherit;
-            font-size: 13px; font-weight: 500; color: #eff1f6; cursor: pointer; background: #0f121a;
-            border: 1px solid #303540; border-radius: 8px; color-scheme: dark;
+            width: 100%; height: 38px; padding: 0 32px 0 16px; appearance: none; font: inherit;
+            font-size: 13px; font-weight: 500; color: #eff1f6; cursor: pointer; color-scheme: dark;
+            border: 1px solid transparent; border-radius: 999px;
+            background-color: rgb(16 22 33 / 42%);
+            background-image:
+                radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
+                radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef24, transparent),
+                linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18);
+            box-shadow: inset 1px 1px 1px #fff8e6b8, inset -1px -1px 1px #c3d6ee47,
+                        inset 0 0 0 1px #d5e5fa22;
+            -webkit-backdrop-filter: blur(10px) saturate(150%);
+            backdrop-filter: blur(10px) saturate(150%);
         }
         .sim-select:hover { border-color: var(--primary-gold); }
         .chart-panel #simRange:focus-visible { outline: none; }
@@ -1701,22 +1744,56 @@
         }
         .journey-tabs[style] .journey-tab { background: transparent; }
         .journey-guide { width: min(100%, 400px); margin: 32px auto 0; }
-        .journey-steps { min-height: 57px; list-style: none; display: flex; margin: 0; padding: 0; }
+        .journey-steps { position: relative; min-height: 57px; list-style: none; display: flex; margin: 0; padding: 0; }
+        /* A thin glass channel with liquid gold moving through it. The
+           channel catches light along its top edge the way the pills do,
+           and the liquid is brighter at its surface than at its floor. */
+        .journey-channel {
+            position: absolute; top: 2.5px; height: 6px; border-radius: 999px;
+            left: calc(100% / 12); width: calc(100% * 10 / 12); pointer-events: none;
+            background: linear-gradient(180deg, #ffffff14, #ffffff05 45%, #00000030);
+            box-shadow: inset 0 1px 1px #d5e5fa26, inset 0 -1px 1px #ffffff10,
+                        inset 0 2px 3px -1px rgb(0 0 0 / .6);
+        }
+        .journey-fill {
+            position: absolute; inset: 1px 0; border-radius: 999px;
+            background: linear-gradient(180deg, #f6e3b8, #d7b887 42%, #a98a52);
+            box-shadow: 0 0 8px #d7b88759, inset 0 1px 0 #fff6ddcc;
+            transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
+        }
+        /* The meniscus: a bead riding the head of the liquid, stretching
+           with speed and settling when the trade finishes. */
+        .journey-bead {
+            position: absolute; top: 50%; left: 0; width: 11px; height: 11px;
+            border-radius: 50%; pointer-events: none; z-index: 2;
+            background:
+                radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+            box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 10px #d7b88773,
+                        0 1px 3px rgb(0 0 0 / .5);
+            transform: translate(-50%, -50%);
+        }
+        .journey-steps.is-full .journey-bead { box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 14px #d7b887a6, 0 1px 3px rgb(0 0 0 / .5); }
         .journey-steps li {
             flex: 1; position: relative; padding: 21px 4px 0; font-size: 13px;
             line-height: 1.35; font-weight: 500; color: #a6afbd; white-space: pre-line;
         }
-        .journey-steps li:not(:last-child)::after {
-            content: ""; position: absolute; height: 1px; width: 100%;
-            top: 5px; left: 50%; background: #343945;
-        }
+        /* The channel owns the track now, so the gray segments are gone. */
         .journey-steps li::before {
-            content: ""; position: absolute; z-index: 1; top: 2px; left: calc(50% - 3.5px);
+            content: ""; position: absolute; z-index: 1; top: 5.5px; left: 50%;
             width: 7px; height: 7px; border-radius: 50%; background: #66707e;
         }
-        .journey-steps .passed::before, .journey-steps li.passed::after,
+        .journey-steps .passed::before,
         .journey-steps [aria-current]::before { background: var(--secondary-gold); }
-        .journey-steps [aria-current]::before { outline: 1px solid #c5ac81; outline-offset: 4px; }
+        /* Dots don't recolor, the liquid absorbs them: each one swells
+           into the channel as the fill arrives, then rests flush. */
+        .journey-steps li::before {
+            transition: background-color 260ms ease, box-shadow 260ms ease,
+                        transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+        }
+        .journey-steps li::before { transform: translate(-50%, -50%); }
+        .journey-steps .passed::before { transform: translate(-50%, -50%) scale(.72); box-shadow: 0 0 6px #d7b88766; }
+        .journey-steps [aria-current]::before { transform: translate(-50%, -50%) scale(1.25); }
+        .journey-steps [aria-current]::before { box-shadow: 0 0 0 3px #05081066, 0 0 0 4px #c5ac81, 0 0 10px #d7b88780; }
         .journey-steps [aria-current] { color: var(--secondary-gold); }
         .journey-tools:has(select:disabled) { display:none; }
         .journey-tools:has(select:enabled) { flex-wrap: wrap; gap: 6px 12px; }
@@ -1862,10 +1939,16 @@
         }
         .surface-lenses .founder-card { --refraction: url(#card-lens); }
         .surface-lenses .home-deck { --control-filter: url(#control-lens); }
+        /* The pills only had a soft SVG bend buried under a dark backing,
+           so the flower never visibly bent. Chrome refracts the real page
+           through them now, same lens family as the controls. Safari has
+           no surface-lenses class and keeps its frost. */
+        .surface-lenses .home-deck .glass-pill {
+            backdrop-filter: url(#pill-lens) saturate(135%) brightness(1.08);
+        }
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
         .opening-switch, #simSliderVal { border-radius: 999px; }
-        .opening-switch { padding-inline: 12px; }
-        .opening-switch [aria-pressed="true"]::after { inset-inline: 10%; bottom: 4px; }
+        .opening-switch { padding-inline: 4px; }
         @media (max-width: 370px) {
             .opening-actions { gap: 6px; }
         }
@@ -1887,7 +1970,11 @@
                 radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
                 radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef24, transparent),
                 linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18);
-            box-shadow: inset 0 1px 1px #fff8e694, inset 0 -1px 1px #c3d6ee63, inset 0 0 0 1px #d5e5fa30;
+            /* One light, not an even ring: a bright key along the top and
+               left, a weaker return opposite it. */
+            box-shadow: inset 1px 1px 1px #fff8e6b8, inset -1px -1px 1px #c3d6ee47,
+                        inset 0 0 0 1px #d5e5fa22, inset 2px 3px 6px -3px #fff3d64d,
+                        inset -2px -3px 6px -3px #b9d2f226;
             -webkit-backdrop-filter: blur(3px) saturate(125%);
             backdrop-filter: var(--refraction, var(--control-filter, blur(2px))) saturate(125%) blur(.85px);
         }
@@ -1896,6 +1983,15 @@
             background-image: linear-gradient(165deg, #fff7e575, transparent 48%, #80582838),
                 linear-gradient(#fff9eab0, transparent 22%, transparent 78%, #fff6df55);
         }
+        /* Real frost: the garden glows through the card instead of the
+           card reading solid. Blur stays moderate because the card is
+           large and phones already pay for frosted lips and pills.
+           Chrome keeps its rim refraction under the frost, one pass. */
+        .founder-card {
+            -webkit-backdrop-filter: blur(14px) saturate(150%) brightness(.92);
+            backdrop-filter: var(--refraction, blur(0px)) blur(12px) saturate(150%) brightness(.92);
+        }
+        .founder-copy { text-shadow: 0 1px 12px rgb(3 5 10 / .55); }
         .founder-card::after {
             content: "";
             position: absolute;

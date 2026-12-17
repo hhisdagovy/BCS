@@ -26,17 +26,69 @@
             item.append(button);
             return item;
         }));
-        video?.addEventListener('timeupdate', () => {
-            if (!video.duration) return;
-            const stage = Math.min(5, Math.floor(video.currentTime / video.duration * 6));
+        // The line is the video's progress, so it fills as the trade plays.
+        // No CSS transition on it: that would make the line lag forever, and
+        // a milestone seek should jump with the video rather than sweep.
+        const channel = document.createElement('span');
+        channel.className = 'journey-channel';
+        channel.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('span');
+        fill.className = 'journey-fill';
+        const bead = document.createElement('span');
+        bead.className = 'journey-bead';
+        channel.append(fill, bead);
+        steps.append(channel);
+        let lastP = 0, lastAt = 0, stretch = 0;
+        const paintFill = () => {
+            if (!video?.duration) return;
+            const p = video.currentTime / video.duration;
+            // The liquid rests on each dot for a beat while it opens, then
+            // travels and eases into the next one. A seek still jumps,
+            // because this reads currentTime and nothing else.
+            const seg = Math.min(5, Math.floor(p * 6));
+            const within = Math.min(1, p * 6 - seg);
+            const travel = within < .16 ? 0 : smooth((within - .16) / .84);
+            const x = seg >= 5 ? 1 : Math.min(1, (seg + travel) / 5);
+            fill.style.transform = 'scaleX(' + x + ')';
+            // The bead stretches with real speed and settles on its own.
+            // A seek reads as a jump, not speed, so it doesn't fling.
+            const now = performance.now();
+            if (lastAt && Math.abs(x - lastP) < .05) {
+                const speed = Math.abs(x - lastP) / Math.max(1, now - lastAt) * 1000;
+                stretch += (Math.min(.38, speed * 1.6) - stretch) * .12;
+            } else stretch *= .8;
+            lastP = x; lastAt = now;
+            const full = x >= 1;
+            if (full) stretch *= .85;
+            steps.classList.toggle('is-full', full);
+            bead.style.left = (x * 100) + '%';
+            bead.style.transform = 'translate(-50%, -50%) scale(' + (1 + stretch) + ', ' + (1 - stretch * .45) + ')';
+            const stage = Math.min(5, Math.floor(p * 6));
             if (steps.dataset.stage === String(stage)) return;
             steps.dataset.stage = stage;
-            Array.from(steps.children).forEach((item, i) => {
+            Array.from(steps.querySelectorAll('li')).forEach((item, i) => {
                 item.classList.toggle('passed', i < stage);
                 if (i === stage) item.setAttribute('aria-current', 'step');
                 else item.removeAttribute('aria-current');
             });
-        });
+        };
+        if (video) {
+            let running = false, onScreen = true;
+            const loop = () => {
+                if (video.paused || video.ended || !onScreen) { running = false; return; }
+                paintFill();
+                if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop);
+                else requestAnimationFrame(loop);
+            };
+            const start = () => { if (!running && !video.paused && onScreen) { running = true; loop(); } };
+            video.addEventListener('play', start);
+            video.addEventListener('seeked', paintFill);
+            video.addEventListener('timeupdate', paintFill);
+            new IntersectionObserver(entries => {
+                onScreen = entries[0].isIntersecting;
+                if (onScreen) start();
+            }).observe(section);
+        }
     }
 
     const source = document.querySelector('.opening-source svg');
