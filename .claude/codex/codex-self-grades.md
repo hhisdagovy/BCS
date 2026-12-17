@@ -3995,3 +3995,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: measured sticky stops, nav-footer-injection.
 - What I did: One delegated listener in calendly-modal.js catches Calendly and book-demo links, loaded through the nav component, with the calendar inline on book-demo and a plain-link fallback in the modal footer. Pricing header seal and phone flower fixed on Hamza's screenshots. A later sweep found login and playbook thank-you load no nav, so both load the modal script directly.
 - What cost the points: "Everywhere" was claimed from the nav pages alone. Inventory pages without the nav component before calling a site-wide behavior done.
+
+### 2026-12-17 · Desktop journey back, founder vertical
+- Task: Restore the desktop journey Hamza missed while phones keep the iPhone walkthrough.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: inventory everything a replaced script drove, measured responsive checks.
+- What I did: The Telegram flight and the flower behind the pill both ran off index-journey.js, so restoring that script with the tabs and iframe brought all three back on desktop. Phones keep the walkthrough and never load the iframe. The founder card went vertical everywhere. Verified the split at 1440 and 402, credibility 39 of 39.
+- What cost the points: PR #858 replaced a script without listing what else it animated. Name every behavior a removed script owns before it leaves a page.
