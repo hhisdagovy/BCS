@@ -76,88 +76,122 @@
         .pr-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            padding-block: 16px;
+            gap: 16px;
         }
         .pr-plan, .pr-faq details {
             background: #101419;
-            border: 1px solid rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.1);
             border-radius: 16px;
         }
         .pr-plan {
-            padding: 36px clamp(20px, 2.2vw, 32px);
-            text-align: center;
+            --inset: clamp(20px, 2.2vw, 32px);
+            padding-bottom: 32px;
             color: #bbbfc5;
             font-size: .9rem;
             line-height: 1.5;
         }
-        .pr-featured {
-            position: relative;
-            margin: -16px -1px;
-            padding-block: 52px;
-            background: #1d2127;
-            border-color: rgba(255,255,255,.18);
-            box-shadow: 0 16px 36px rgba(0,0,0,.32);
+        @media (min-width: 901px) {
+            .pr-plan {
+                display: grid;
+                grid-row: span 2;
+                grid-template-rows: subgrid;
+                row-gap: 0;
+            }
+            .pr-tier { min-height: 32px; }
         }
-        .pr-plan h2 {
-            font-size: 1.55rem;
-            font-weight: 550;
-            letter-spacing: -.035em;
-            color: var(--light-text);
-            margin-bottom: 8px;
+        .pr-offer {
+            border-radius: 15px 15px 0 0;
+            padding: 28px var(--inset) 24px;
+            background: #161b21;
+            --ink: var(--light-text);
+            --accent: var(--secondary-gold);
         }
-        .pr-featured h2, .pr-faq a, .pr-note a { color: var(--secondary-gold); }
-        .pr-description { min-height: 3em; text-wrap: balance; }
-        .pr-offer, .pr-mark {
-            min-height: 184px;
-            flex-direction: column;
+        .pr-featured .pr-offer {
+            background: var(--secondary-gold);
+            --ink: var(--dark-bg);
+            --accent: #493719;
+            color: #4d4436;
+        }
+        .pr-tier {
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: space-between;
+            font-size: .69rem;
+            font-weight: 650;
+            letter-spacing: .11em;
+            text-transform: uppercase;
+            color: var(--accent);
         }
-        .pr-rate { font-size: .84rem; }
-        .pr-rate strong { font-weight: 500; color: #dadce0; }
-        .pr-saving { font-size: .84rem; text-wrap: balance; }
-        .pr-saving strong {
-            display: block;
-            font-size: 1.06rem;
-            color: var(--secondary-gold);
+        .pr-tier meter {
+            width: clamp(60px, 6vw, 80px);
+            height: 16px;
+            appearance: none;
+            background: transparent;
+            mask: linear-gradient(90deg, black 60%, transparent 60%) 0 0 / calc(100% / 12) 100% repeat-x;
         }
+        .pr-tier meter::-webkit-meter-bar { border: none; border-radius: 0; background: #383e45; }
+        .pr-tier meter::-webkit-meter-optimum-value { background: var(--accent); }
+        .pr-tier meter::-moz-meter-bar { background: var(--accent); }
+        .pr-plan h2 {
+            color: var(--ink);
+            margin: 16px 0 24px;
+            font-size: clamp(1.42rem, 2vw, 1.7rem);
+            letter-spacing: -.035em;
+            font-weight: 550;
+        }
+        .pr-rate, .pr-unit, .pr-saving { font-size: .84rem; }
         .pr-price {
             display: flex;
             align-items: center;
-            line-height: 1.2;
-            margin: 8px 0 12px;
-            color: var(--light-text);
-            font-size: clamp(2.6rem, 4vw, 3.25rem);
-            letter-spacing: -.05em;
-            font-weight: 500;
             gap: 12px;
+            margin: 4px 0;
+            color: var(--ink);
+            font-size: clamp(2.5rem, 4vw, 3.25rem);
+            font-weight: 550;
+            line-height: 1.2;
+            letter-spacing: -.055em;
         }
         .pr-price span {
-            font-size: .78rem;
+            font-size: .77rem;
+            font-weight: 500;
+            line-height: 1.4;
             letter-spacing: normal;
-            text-align: left;
-            line-height: 1.35;
-            color: #bbbfc5;
         }
-        .pr-mark img { object-fit: contain; }
+        .pr-saving {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(160,154,144,.35);
+            min-height: 66px;
+        }
+        .pr-saving strong {
+            display: block;
+            color: var(--accent);
+            font-size: 1.08rem;
+            letter-spacing: -.015em;
+        }
+        @media (min-width: 901px) and (max-width: 1080px) {
+            .pr-saving { min-height: 84px; }
+        }
+        .pr-content { padding: 24px var(--inset) 0; }
         .pr-action {
             display: block;
+            text-align: center;
             border-radius: 40px;
             border: 1px solid rgba(255,255,255,.38);
-            padding: 12px;
+            padding: 12px 20px;
             font-weight: 600;
             text-decoration: none;
             color: var(--light-text);
         }
-        .pr-featured .pr-action {
+        #bundle .pr-action {
             background: var(--secondary-gold);
             color: var(--dark-bg);
         }
-        .pr-action:hover { background: var(--light-text); color: var(--dark-bg); }
-        .pr-alternative { margin-top: 12px; font-size: .82rem; }
+        .pr-action:hover, #bundle .pr-action:hover { background: var(--light-text); color: var(--dark-bg); }
+        .pr-alternative { text-align: center; margin-top: 12px; font-size: .82rem; }
         .pr-alternative a { color: inherit; }
         .pr-inner a { text-underline-offset: 4px; }
+        .pr-faq a, .pr-note a { color: var(--secondary-gold); }
         .pr-plan h3 {
             border-top: 1px solid rgba(255,255,255,.12);
             margin: 28px 0 16px;
@@ -199,22 +233,8 @@
             color: var(--light-text);
             margin-bottom: 4px;
         }
-        .pr-breakdown dl { flex: 0 1 360px; max-width: 100%; }
-        .pr-breakdown dl div {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            text-align: left;
-        }
-        .pr-breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
-        .pr-breakdown dl div:last-child {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255,255,255,.14);
-            color: var(--secondary-gold);
-            font-size: 1.05rem;
-            font-weight: 600;
-        }
+        .pr-breakdown .pr-action { flex-shrink: 0; }
+        .pr-breakdown div { flex: 1; }
         .pr-note { text-align: center; margin-top: 32px; font-size: .92rem; color: #bbbfc5; }
         .pr-faq {
             display: grid;
@@ -248,7 +268,7 @@
             .pr-hero .pr-inner { padding-block: 112px 32px; }
             .pr-grid, .pr-faq { grid-template-columns: 1fr; gap: 16px; }
             .pr-grid { padding-block: 0; }
-            .pr-plan { margin: 0; padding: 24px; scroll-margin-top: 80px; }
+            .pr-plan { scroll-margin-top: 80px; }
             .pr-shortcuts {
                 display: flex;
                 justify-content: center;
@@ -263,11 +283,8 @@
             }
             .pr-shortcuts a + a { border-left: 1px solid rgba(255,255,255,.18); }
             .pr-shortcuts strong { display: block; color: var(--light-text); margin-top: 4px; }
-            .pr-description { min-height: 0; }
-            .pr-mark { min-height: 112px; }
-            .pr-offer { padding-block: 20px; }
-            .pr-breakdown { flex-direction: column; text-align: center; }
-            .pr-breakdown dl { width: 100%; flex: auto; }
+            .pr-breakdown { flex-direction: column; text-align: center; gap: 16px; }
+            .pr-plan { padding-bottom: 24px; }
             .pr-faq { margin-block: 48px 32px; gap: 24px; }
         }
     </style>
@@ -288,11 +305,12 @@
                          alt="" width="1400" height="427" decoding="async" fetchpriority="low" loading="lazy">
                 </div>
                 <div class="pr-inner">
-                    <h1 class="pr-headline">Membership <em>pricing</em></h1>
-                    <p class="pr-lead">The first 100 members pay once for lifetime access. After that, new members pay annually.</p>
+                    <h1 class="pr-headline">One payment. <em>Lifetime access.</em></h1>
+                    <p class="pr-lead">Founding pricing is limited to 100 members. No annual renewals.</p>
                     <div class="pr-shortcuts">
-                        <a href="#single">Single Channel <strong>$1,995</strong></a>
-                        <a href="#bundle">Full Bundle <strong>$4,995</strong></a>
+                        <a href="#single">1 channel <strong>$1,995</strong></a>
+                        <a href="#bundle">6 channels <strong>$4,995</strong></a>
+                        <a href="#full">12 planned <strong>$7,995</strong></a>
                     </div>
                 </div>
             </section>
@@ -300,76 +318,94 @@
             <div class="pr-inner">
                 <section class="pr-grid" aria-label="Membership options">
                     <article class="pr-plan" id="single">
-                        <h2>Single Channel</h2>
-                        <p class="pr-description">Choose one ticker and follow its alerts on Telegram.</p>
                         <div class="pr-offer">
-                            <p class="pr-rate">Future standard rate <strong>$2,995/year</strong></p>
-                            <p class="pr-price">$1,995 <span>USD once<br>Lifetime access</span></p>
-                            <p class="pr-saving"><strong>Save $1,000</strong> vs. one year at the standard rate</p>
+                            <div class="pr-tier">
+                                1 channel
+                                <meter aria-hidden="true" min="0" max="12" value="1"></meter>
+                            </div>
+                            <h2>Single Channel</h2>
+                            <p class="pr-rate">Future rate · $2,995/year</p>
+                            <p class="pr-price">$1,995 <span>USD<br>paid once</span></p>
+                            <p class="pr-unit">$1,995.00 per channel</p>
+                            <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future rate</p>
                         </div>
-                        <a class="pr-action" href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" aria-label="Pay with Stripe for Single Channel">Pay with Stripe</a>
-                        <p class="pr-alternative">or <a href="https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N" target="_blank" rel="noopener" aria-label="Pay with PayPal for Single Channel">pay with PayPal</a></p>
-                        <h3>Included with Single Channel</h3>
-                        <ul>
-                            <li>1 of 6 signal channels</li>
-                            <li>Real-time entry alerts</li>
-                            <li>Guide for your chosen ticker</li>
-                            <li>Member dashboard and signal history</li>
-                            <li>Updates for the life of the service</li>
-                        </ul>
+                        <div class="pr-content">
+                            <a class="pr-action" href="https://buy.stripe.com/aFafZh6zj9wp46qf4A08g09" target="_blank" rel="noopener" aria-label="Pay with Stripe for Single Channel">Pay with Stripe</a>
+                            <p class="pr-alternative">or <a href="https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N" target="_blank" rel="noopener" aria-label="Pay with PayPal for Single Channel">pay with PayPal</a></p>
+                            <h3>For one ticker</h3>
+                            <ul>
+                                <li>1 Telegram signal channel</li>
+                                <li>Real-time entry alerts</li>
+                                <li>Ticker-specific guide</li>
+                                <li>Member dashboard and history</li>
+                                <li>Lifetime member updates</li>
+                            </ul>
+                        </div>
                     </article>
-                    <article class="pr-plan pr-featured" id="bundle">
-                        <h2>Full Bundle</h2>
-                        <p class="pr-description">Follow all 6 tickers and manage trades in your dashboard.</p>
+                    <article class="pr-plan" id="bundle">
                         <div class="pr-offer">
-                            <p class="pr-rate">Future standard rate <strong>$9,995/year</strong></p>
-                            <p class="pr-price">$4,995 <span>USD once<br>Lifetime access</span></p>
-                            <p class="pr-saving"><strong>Save $5,000</strong> vs. one year at the standard rate</p>
+                            <div class="pr-tier">
+                                6 channels
+                                <meter aria-hidden="true" min="0" max="12" value="6"></meter>
+                            </div>
+                            <h2>6-Channel Bundle</h2>
+                            <p class="pr-rate">Future rate · $9,995/year</p>
+                            <p class="pr-price">$4,995 <span>USD<br>paid once</span></p>
+                            <p class="pr-unit">$832.50 per channel</p>
+                            <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 at the single-channel price</p>
                         </div>
-                        <a class="pr-action" href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" aria-label="Pay with Stripe for Full Bundle">Pay with Stripe</a>
-                        <p class="pr-alternative">or <a href="https://www.paypal.com/ncp/payment/WQBC88N644RCU" target="_blank" rel="noopener" aria-label="Pay with PayPal for Full Bundle">pay with PayPal</a></p>
-                        <h3>Everything in Single Channel, plus</h3>
-                        <ul>
-                            <li>All 6 signal channels</li>
-                            <li>All 13 educational guides</li>
-                            <li>Trading Journal and Trade Planner</li>
-                            <li>Portfolio Overview</li>
-                            <li>Early access to new features at launch</li>
-                        </ul>
+                        <div class="pr-content">
+                            <a class="pr-action" href="https://buy.stripe.com/eVqaEX5vfaAtbyS7C808g0a" target="_blank" rel="noopener" aria-label="Pay with Stripe for 6-Channel Bundle">Pay with Stripe</a>
+                            <p class="pr-alternative">or <a href="https://www.paypal.com/ncp/payment/WQBC88N644RCU" target="_blank" rel="noopener" aria-label="Pay with PayPal for 6-Channel Bundle">pay with PayPal</a></p>
+                            <h3>Everything in Single Channel, plus</h3>
+                            <ul>
+                                <li>6 signal channels in total</li>
+                                <li>All 13 educational guides</li>
+                                <li>Trading Journal and Trade Planner</li>
+                                <li>Portfolio Overview</li>
+                                <li>Early access to new features</li>
+                            </ul>
+                        </div>
                     </article>
-                    <article class="pr-plan">
-                        <h2>Live Demo</h2>
-                        <p class="pr-description">See how a signal works before choosing a membership.</p>
-                        <div class="pr-mark"><img src="assets/images/crest-logo.webp" alt="" width="88" height="88"></div>
-                        <a class="pr-action" href="book-demo">Book a free demo</a>
-                        <p class="pr-alternative">No card required</p>
-                        <h3>In your free 30-minute session</h3>
-                        <ul>
-                            <li>Walk through a real signal</li>
-                            <li>See how Telegram alerts arrive</li>
-                            <li>Explore the member dashboard</li>
-                            <li>Compare channel options</li>
-                            <li>Ask questions about membership</li>
-                        </ul>
+                    <article class="pr-plan pr-featured" id="full">
+                        <div class="pr-offer">
+                            <div class="pr-tier">
+                                12 channels · Best value
+                                <meter aria-hidden="true" min="0" max="12" value="12"></meter>
+                            </div>
+                            <h2>Full Bundle</h2>
+                            <p class="pr-rate">Planned price · Coming soon</p>
+                            <p class="pr-price">$7,995 <span>USD<br>paid once</span></p>
+                            <p class="pr-unit">$666.25 per channel</p>
+                            <p class="pr-saving"><strong>Save $15,945 · 67%</strong>vs. $23,940 at the single-channel price</p>
+                        </div>
+                        <div class="pr-content">
+                            <a class="pr-action" href="contact.html">Ask about the Full Bundle</a>
+                            <p class="pr-alternative">Not yet available for purchase</p>
+                            <h3>Planned Full Bundle access</h3>
+                            <ul>
+                                <li>12 signal channels in total</li>
+                                <li>All features of the 6-channel plan</li>
+                                <li>6 more channels for $3,000</li>
+                                <li>Lowest price per channel</li>
+                            </ul>
+                        </div>
                     </article>
                 </section>
-                <section class="pr-breakdown" aria-labelledby="bundle-savings">
+                <section class="pr-breakdown" aria-labelledby="demo-title">
+                    <img src="assets/images/crest-logo.webp" alt="" width="68" height="68">
                     <div>
-                        <h2 id="bundle-savings">Save 58% with the Full Bundle</h2>
-                        <p>Compare all 6 channels at founding prices. Both options include lifetime access.</p>
+                        <h2 id="demo-title">See a signal from start to finish</h2>
+                        <p>Explore Telegram alerts and the dashboard in a free 30-minute demo. No card required.</p>
                     </div>
-                    <dl>
-                        <div><dt>6 channels at $1,995 each</dt><dd>$11,970</dd></div>
-                        <div><dt>Full Bundle</dt><dd>$4,995</dd></div>
-                        <div><dt>You save</dt><dd>$6,975</dd></div>
-                    </dl>
+                    <a class="pr-action" href="book-demo.html">Book a free demo</a>
                 </section>
-                <p class="pr-note">Follow SPY, AAPL, NVDA, TSLA, META or AMZN. <a href="track-record">View the track record</a></p>
+                <p class="pr-note">Explore past signals. <a href="track-record.html">View the track record</a></p>
 
                 <section class="pr-faq" aria-labelledby="pr-questions">
                     <div>
                         <h2 class="pr-headline" id="pr-questions">Common questions</h2>
-                        <p class="pr-lead">Still have a question? <a href="contact">Contact us</a></p>
+                        <p class="pr-lead">Still have a question? <a href="contact.html">Contact us</a></p>
                     </div>
                     <div>
                         <details name="pricing">
@@ -378,23 +414,23 @@
                         </details>
                         <details name="pricing">
                             <summary>What happens after the first 100 memberships?</summary>
-                            <p>New members pay $2,995 a year for Single Channel or $9,995 a year for Full Bundle. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
+                            <p>New members pay $2,995 a year for Single Channel or $9,995 a year for the 6-Channel Bundle. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
                         </details>
                         <details name="pricing">
                             <summary>How do I choose my channel?</summary>
-                            <p>Choose SPY, AAPL, NVDA, TSLA, META or AMZN. After purchasing Single Channel, <a href="contact">contact us</a> with your choice. Full Bundle includes all 6.</p>
+                            <p>For Single Channel, <a href="contact.html">confirm ticker availability</a> before you buy. After checkout, send us your selection. The 6-Channel Bundle includes the full current set of 6 channels.</p>
                         </details>
                         <details name="pricing">
                             <summary>How do I get access after paying?</summary>
                             <p>Once payment clears, check your welcome email for a link to set your password. Sign in to your dashboard to join your Telegram channels.</p>
                         </details>
                         <details name="pricing">
-                            <summary>Which Full Bundle features are planned?</summary>
-                            <p>Full Bundle members get early access to signal confidence scoring and the iOS and Android apps at launch. Community hub and Discord access are also planned.</p>
+                            <summary>Can I buy the 12-channel Full Bundle now?</summary>
+                            <p>No. The 12-channel plan is a preview. Its $7,995 price and channel list are pending confirmation. The $4,995 checkout covers 6 channels.</p>
                         </details>
                         <details name="pricing">
                             <summary>How can I pay?</summary>
-                            <p>Select Stripe or PayPal under your plan. Your payment provider opens in a new tab to complete checkout.</p>
+                            <p>Select Stripe or PayPal under Single Channel or the 6-Channel Bundle. Your payment provider opens in a new tab to complete checkout.</p>
                         </details>
                     </div>
                 </section>

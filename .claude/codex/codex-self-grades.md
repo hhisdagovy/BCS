@@ -3857,3 +3857,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: stacked-pricing-shortcuts, client-service-need-first.
 - What I did: Separated future annual rates from the six-channel founding comparison. Checked Chrome at four widths.
 - What cost the points: A second pass put lifetime access beside the price. Include the term from the first layout.
+
+### 2026-12-16 · Three membership tiers
+- Task: Assess a six and twelve channel offer alongside Single Channel.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: six-ticker-depth, pricing-comparison-bases.
+- What I did: Checked public channel inventory and compared proposed pricing against two six packs.
+- What cost the points: Twelve-channel fulfillment remains unconfirmed. Verify the roster before publishing.
+
+### 2026-12-16 · Three-tier design
+- Task: Build the single, six and twelve channel comparison.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-comparison-bases, stacked-pricing-shortcuts.
+- What I did: Separated the planned tier from paid checkout, retained the four payment destinations and moved the demo below the plans.
+- What cost the points: Initial wrap at 901px offset the actions. Share offer rows from the first pass.

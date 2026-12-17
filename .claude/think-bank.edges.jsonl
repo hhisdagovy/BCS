@@ -1366,3 +1366,4 @@
 {"from":"stacked-pricing-shortcuts","to":"client-service-need-first","rel":"applies"}
 {"from":"oracle-public-api-runtime","to":"public-snapshot-parity","rel":"complements"}
 {"from":"pricing-comparison-bases","to":"stacked-pricing-shortcuts","rel":"complements"}
+{"from":"pricing-checkout-by-coverage","to":"pricing-comparison-bases","rel":"complements"}
