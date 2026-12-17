@@ -138,8 +138,8 @@ function makeTexture(unit,mips){
 }
 
 function initGL(){
-  gl = canvas.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true})
-    || canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:true});
+  gl = canvas.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true})
+    || canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
   if(!gl) return false;
   stats.webgl = (typeof WebGL2RenderingContext!=="undefined" && gl instanceof WebGL2RenderingContext) ? 2 : 1;
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
