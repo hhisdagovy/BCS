@@ -3974,3 +3974,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: homepage-nav-backdrop-isolation, preview hash verification after split transfers.
 - What I did: Replaced the journey iframe and its tabs with the phone panel on plain black, dissolved the wrist edge, streamed and pre-buffered the screen clip, measured both section pills to stop centered behind the nav, and taught the deck lens painter the timeline, glass controls, and phone canvas. Credibility tests 39 of 39 and opening test pass. Preview only, nothing deployed, awaiting his decision.
 - What cost the points: Pill position was guessed twice before measuring rendered geometry, and the lens painter gaps only surfaced in his screenshots. Inventory everything under the lens and measure at phone width before sending.
+
+### 2026-12-17 · Safari frost and founder card
+- Task: Replace the hand-painted Safari lens with real frosted glass, then tighten the founder card on Hamza's phone rounds.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 8, efficiency 8.
+- Applied prior lessons: deck-lens-painter-inventory, measured sticky stops.
+- What I did: Chrome keeps the liquid displacement while Safari gets real backdrop blur on the deck lips, buttons, and nav, so nothing can go missing in the glass there. The footer flower glow got its missing webkit mask. The founder card lost its bio, gained a measured stop, flat real-color contact logos including X, and buttons that fit one frame at 700 and 874 px.
+- What cost the points: The first logos were glossy app icons when Hamza wanted the old size, flat and professional. Match the size already on the page before adding polish.
