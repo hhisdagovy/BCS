@@ -1197,22 +1197,21 @@
             margin: 0 0 0.9rem; color: rgba(255,255,255,0.72);
             font-size: 0.98rem; line-height: 1.72;
         }
+        /* Real app logos at full color, no labels. Vector, so they stay
+           razor sharp at any size, and the gloss plus shadow makes them pop
+           off the dark card. */
         .founder-contacts {
-            display: flex; flex-wrap: wrap; gap: 0 1.4rem;
-            margin: -0.75rem 0 1rem; font-style: normal;
+            display: flex; gap: 1rem; margin: 0 0 1.1rem; font-style: normal;
         }
         .founder-contacts a {
-            display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px;
-            font-size: 0.84rem; font-weight: 600; color: var(--secondary-gold);
-            text-decoration: none;
+            display: block; width: 52px; height: 52px; border-radius: 12px;
+            filter: drop-shadow(0 8px 16px rgb(0 0 0 / 55%));
+            transition: transform .18s ease;
         }
-        .founder-contacts svg { width: 18px; height: 18px; }
-        .founder-contacts a:is(:hover, :focus-visible) {
-            color: var(--light-text); text-decoration: underline; text-underline-offset: 4px;
-        }
-        @media (max-width: 480px) {
-            .founder-contacts { justify-content: space-between; gap: 0 0.5rem; }
-            .founder-contacts a { flex-direction: column; justify-content: center; font-size: 0.75rem; }
+        .founder-contacts svg { width: 100%; height: 100%; display: block; }
+        .founder-contacts a:is(:hover, :focus-visible) { transform: translateY(-3px) scale(1.06); }
+        @media (max-width: 720px) {
+            .founder-contacts { justify-content: center; gap: 1.15rem; }
         }
         .founder-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
         .founder-action {
@@ -2373,9 +2372,10 @@
                         <h2>Hamza Hanifi</h2>
                         <p class="founder-role">Founder and Architect</p>
                         <address class="founder-contacts" aria-label="Contact Hamza Hanifi">
-                            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg>LinkedIn</a>
-                            <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg>Telegram</a>
-                            <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
+                            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer" aria-label="Hamza on LinkedIn"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-li" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0e7fd6"/><stop offset="1" stop-color="#0959a8"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#fc-li)"/><g transform="translate(9 9) scale(1.25)"><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></g><rect width="48" height="24" rx="11" fill="#fff" opacity=".14"/></svg></a>
+                            <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer" aria-label="Hamza on Telegram"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-tg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#37b6f2"/><stop offset="1" stop-color="#1e96d6"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#fc-tg)"/><g transform="translate(8.5 10) scale(1.2)"><path fill="#fff" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"/></g><ellipse cx="24" cy="10" rx="20" ry="9" fill="#fff" opacity=".16"/></svg></a>
+                            <a href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener noreferrer" aria-label="Blue Chip Signals on X"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="11" fill="#000"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="10.5" fill="none" stroke="#ffffff38" stroke-width="1.5"/><g transform="translate(11 11) scale(1.08)"><path fill="#fff" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"/></g><rect width="48" height="24" rx="11" fill="#fff" opacity=".10"/></svg></a>
+                            <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-ml" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ac8fa"/><stop offset="1" stop-color="#1c6ef2"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#fc-ml)"/><rect x="8" y="13" width="32" height="22" rx="3.5" fill="#fff"/><path d="M9.5 15.5 24 26l14.5-10.5" fill="none" stroke="#2b7de0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect width="48" height="24" rx="11" fill="#fff" opacity=".14"/></svg></a>
                         </address>
                         <div class="founder-actions">
                             <a class="founder-action secondary" href="about/due-diligence">Read Due Diligence</a>
