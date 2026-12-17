@@ -4045,3 +4045,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: improve-animations audit first, Safari frost, measured checks, preview assets curled.
 - What I did: Steep lip shoulder, channel split, and directional light in Chrome; liquid timeline that rests on each dot, droplet switch, bead slider, pill refraction, founder frost, one control size. Hamza judged each round in the preview and approved the merge.
 - What cost the points: Green glass from premultiplied alpha and a timeline tail from :last-child. Both were caught by his screenshots, not my checks.
+
+### 2026-12-17 · Nav drop, split-flap, quiet charts
+- Task: The nav menu as a drop from the bar, a split-flap account number, a minimal equity curve, a draggable switch, and the liquid milestone line.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 8, efficiency 8.
+- Applied prior lessons: improve-animations audit first, overlay open/close/click-through/reopen, preview assets curled, his phone as the verdict.
+- What I did: One continuous silhouette with concave fillets, the panel sampling the pill's own light, one spring driving real height, and iOS frost driven frame by frame. Hamza tuned the frost timing himself and called it perfect.
+- What cost the points: Two rejected chart directions before minimal, and a glass menu that dropped the slide he liked. He caught both.
