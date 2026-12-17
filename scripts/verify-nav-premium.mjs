@@ -49,7 +49,7 @@ function step1SourceInspection() {
         ["nav.setAttribute('data-nav-preparing', 'true')", navComponent],
         ["nav.setAttribute('data-nav-ready', 'true')", navComponent],
         ['window.__bcsNavBuilders', navComponent],
-        ['@import url("nav-premium.css?v=glass-menus")', globalCss],
+        ['@import url("nav-premium.css?v=glass-slide")', globalCss],
         ['prefers-reduced-motion', premiumCss]
     ];
     const forbidden = [

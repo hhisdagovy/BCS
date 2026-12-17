@@ -13,7 +13,8 @@
     var DECK_REVEAL_STEP_MS = 70;
     /* Keep in sync with --deck-panel-duration in global.css */
     var DECK_PANEL_DURATION_MS = 420;
-    var DRAWER_DURATION_MS = 240;
+    var DRAWER_DURATION_MS = 300;
+    var DRAWER_CLOSE_DURATION_MS = 240;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
@@ -181,6 +182,8 @@
     }
 
     function getDeckCloseDuration(dropdown) {
+        var menu = getMenu(dropdown);
+        if (menu && menu.classList.contains('magnetic-dropdown--drawer')) return DRAWER_CLOSE_DURATION_MS;
         return getDeckOpenDuration(dropdown);
     }
 

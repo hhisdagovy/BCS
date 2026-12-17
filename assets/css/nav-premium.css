@@ -773,8 +773,8 @@ body:has(nav.nav-premium) .tape-pane-label {
         -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
         backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
         transform-origin: top center;
-        --drawer-duration: 240ms;
-        will-change: transform, opacity;
+        --drawer-duration: 300ms;
+        will-change: clip-path, transform;
     }
     nav.nav-premium .magnetic-dropdown--drawer::before { content: none; }
     nav.nav-premium .magnetic-dropdown--drawer > li,
@@ -845,28 +845,30 @@ body:has(nav.nav-premium) .tape-pane-label {
     nav.nav-premium .magnetic-dropdown.is-open > [aria-haspopup="true"] {
         color: var(--secondary-gold);
     }
-    /* One motion: the tray comes down from the pill and rests. No clip,
-       because clipping cuts the shadow and the rim light with it. */
+    /* Hamza's slide, back as it was: the drawer reveals downward from
+       the pill's edge while settling 10px, and closing runs it back up
+       a touch faster. The clip's side and bottom insets go negative
+       once open, so the glass keeps its full shadow and rim light; the
+       old version clipped flush and shaved both off. */
     nav.nav-premium .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--drawer {
         animation: bcs-nav-drawer-open var(--drawer-duration) cubic-bezier(0.22,1,0.36,1) both;
     }
     nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer {
-        animation: bcs-nav-drawer-close 160ms cubic-bezier(0.4,0,0.8,1) both;
+        animation: bcs-nav-drawer-close 240ms cubic-bezier(0.4,0,0.8,1) both;
     }
     @keyframes bcs-nav-drawer-open {
-        from { opacity: 0; transform: translateY(-10px) scale(0.985); }
-        55% { opacity: 1; }
-        to { opacity: 1; transform: none; }
+        from { clip-path: inset(0 -64px 100% -64px); transform: translateY(-10px); }
+        to { clip-path: inset(-4px -64px -72px -64px); transform: translateY(0); }
     }
     @keyframes bcs-nav-drawer-close {
-        from { opacity: 1; transform: none; }
-        to { opacity: 0; transform: translateY(-6px) scale(0.99); }
+        from { clip-path: inset(-4px -64px -72px -64px); transform: translateY(0); }
+        to { clip-path: inset(0 -64px 100% -64px); transform: translateY(-10px); }
     }
     /* The member menu opens the same way, workspace tray excepted: that
        one already slides through its own mask. */
     nav.nav-premium:not(.nav-workspace) .nav-member-menu[open] .nav-member-dropdown {
         transform-origin: top right;
-        animation: bcs-nav-drawer-open 240ms cubic-bezier(0.22,1,0.36,1) both;
+        animation: bcs-nav-drawer-open 300ms cubic-bezier(0.22,1,0.36,1) both;
     }
     @media (prefers-reduced-motion: reduce) {
         nav.nav-premium .magnetic-dropdown.is-open .magnetic-dropdown--drawer,
