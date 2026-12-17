@@ -1541,7 +1541,8 @@
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
-        .sim-account-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: -12px; }
+        .sim-account-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 0; height: 24px; }
+        .sim-account-header #simSliderVal { margin-top: -4px; }
         .sim-account-header label { margin: 0; }
         #simSliderVal { position: relative; display: flex; align-items: center; color: var(--secondary-gold); }
         #simCustomInput {
@@ -1566,10 +1567,21 @@
             border: solid var(--primary-gold); border-width: 0 1.5px 1.5px 0;
             transform: rotate(45deg); pointer-events: none;
         }
+        /* One control family: the selects are the same glass pill, at the
+           same height, as the account-size value beside them. */
         .sim-select {
-            width: 100%; height: 42px; padding: 0 26px 0 13px; appearance: none; font: inherit;
-            font-size: 13px; font-weight: 500; color: #eff1f6; cursor: pointer; background: #0f121a;
-            border: 1px solid #303540; border-radius: 8px; color-scheme: dark;
+            width: 100%; height: 44px; padding: 0 34px 0 18px; appearance: none; font: inherit;
+            font-size: 13px; font-weight: 500; color: #eff1f6; cursor: pointer; color-scheme: dark;
+            border: 1px solid transparent; border-radius: 999px;
+            background-color: rgb(16 22 33 / 42%);
+            background-image:
+                radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
+                radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef24, transparent),
+                linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18);
+            box-shadow: inset 1px 1px 1px #fff8e6b8, inset -1px -1px 1px #c3d6ee47,
+                        inset 0 0 0 1px #d5e5fa22;
+            -webkit-backdrop-filter: blur(10px) saturate(150%);
+            backdrop-filter: blur(10px) saturate(150%);
         }
         .sim-select:hover { border-color: var(--primary-gold); }
         .chart-panel #simRange:focus-visible { outline: none; }
