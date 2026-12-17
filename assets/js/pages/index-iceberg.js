@@ -45,59 +45,60 @@
         pin.querySelector('.ice-stage').append(d);
         return d;
     });
-    // Phones get a camera shot, not a trick with a flat picture. The
-    // shot is rendered in HyperFrames (bcs-iceberg/hyperframes-orbit)
-    // from generated angles of this same crystal: close on the tip,
-    // orbiting and descending past the waterline, tracking along the
-    // facets in the deep with bubbles drifting in front, then pulling
-    // back to the whole iceberg. The scroll scrubs the 66 rendered
-    // frames here, and the shot list below stays only so the dots can
-    // be registered to the ice exactly as the camera framed it.
+    // Phones get one unbroken camera shot over the original art,
+    // rendered in HyperFrames (bcs-iceberg/hyperframes-orbit) and
+    // scrubbed here frame by frame. The round before this dissolved
+    // between generated angles, and Hamza killed it for jumping and
+    // for frames that weren't the same crystal, so there are no
+    // plates, no cuts, and no dissolves anywhere in this version.
+    // The camera rides one smooth spline over one image: whole
+    // iceberg, push in to the tip, descend along the ice into the
+    // deep, pull back to rest. This table and spline are the exact
+    // ones the render used, which is how the dots below stay on the
+    // ice and travel with it instead of floating.
     const stage = pin.querySelector('.ice-stage');
-    // [t0, t1, zoom0, zoom1, focusX0, focusX1, focusY0, focusY1]
-    const SHOTS = [
-        [0,   .12, 1.28, 1.10, .57, .50, .36, .45], // close on the tip, easing back and down
-        [.12, .21, 1.12, 1.03, .45, .55, .40, .49], // orbiting the peak toward the waterline
-        [.21, .30, 1.20, 1.06, .55, .47, .45, .55], // split level, the mass below appears
-        [.30, .40, 1.04, 1.20, .48, .56, .40, .56], // under the surface, pushing in as it sinks
-        [.40, .51, 1.00, 1.08, .38, .62, .50, .50], // tracking close along the facets (wide frame)
-        [.51, .61, 1.08, 1.00, .60, .40, .50, .52], // and around the other side, deeper
-        [.61, .71, 1.18, 1.04, .44, .50, .34, .46], // low beside the tapering bottom tip
-        [.71, .80, 1.14, 1.04, .50, .50, .47, .50], // pulling back, the crystal comes whole again
-        [.80, .89, 1.09, 1.01, .50, .50, .50, .51], // wider still
-        [.89, 1,   .96,  .90, .50, .50, .52, .52], // rest: the entire iceberg, margin around it
+    // [p, scale, focusU, focusV, centerY] in the 480x1040 composition
+    const CAM = [
+        [0, .455, .505, .500, 505], [.06, .445, .510, .465, 495],
+        [.14, .920, .520, .220, 440], [.22, .975, .460, .320, 470],
+        [.30, .950, .400, .435, 480], [.38, 1.020, .515, .500, 480],
+        [.46, 1.050, .615, .540, 480], [.54, 1.075, .500, .630, 480],
+        [.62, 1.050, .415, .680, 470], [.70, 1.000, .500, .760, 460],
+        [.77, .870, .540, .800, 450], [.85, .620, .515, .660, 480],
+        [.93, .455, .505, .500, 505], [1, .455, .505, .500, 505],
     ];
-    const FADE = .05; // dissolve length at the head of each shot
-    // Cards arrive when the camera reaches their depth. Dots sit on the
-    // ice in a named shot's image coordinates, so they ride that shot's
-    // camera move exactly, then fade with it instead of floating.
-    const CARDS = [[.02, .16], [.19, .305], [.32, .43], [.455, .60], [.63, .76], [.80, 1.02]];
-    const ORBIT_DOTS = [
-        { shot: 0, u: .605, v: .30, win: [.03, .145] },
-        { shot: 2, u: .36,  v: .66, win: [.22, .315] },
-        { shot: 3, u: .60,  v: .44, win: [.335, .435] },
-        { shot: 4, u: .52,  v: .40, win: [.455, .565] },
-        { shot: 6, u: .44,  v: .40, win: [.64, .745] },
-        { shot: 9, u: .50,  v: .79, win: [.865, 1.02] },
-    ];
-    // Measured on the final frame: where each point lives on the whole
-    // crystal, for the resting picture at the end.
-    const FINAL_DOTS = [[.575, .315], [.38, .49], [.625, .555], [.42, .645], [.565, .72], [.50, .79]];
-    const PLATE = [[576,1024],[576,1024],[576,1024],[576,1024],[900,446],[900,446],
-        [576,1024],[576,1024],[576,1024],[576,1024]];
-    const NFRAMES = 66;              // HyperFrames render, 12fps over the shot
+    function camera(p) {
+        let i = CAM.findIndex((k, j) => j < CAM.length - 1 && p < CAM[j + 1][0]);
+        if (i < 0) i = CAM.length - 2;
+        const a = CAM[Math.max(0, i - 1)], b = CAM[i], c = CAM[i + 1],
+            d = CAM[Math.min(CAM.length - 1, i + 2)];
+        const t = clamp((p - b[0]) / ((c[0] - b[0]) || 1)), t2 = t * t, t3 = t2 * t;
+        const cr = (j, log) => {
+            const f = v => log ? Math.log(v) : v;
+            const m1 = (f(c[j]) - f(a[j])) / 2, m2 = (f(d[j]) - f(b[j])) / 2;
+            const v = (2 * t3 - 3 * t2 + 1) * f(b[j]) + (t3 - 2 * t2 + t) * m1
+                + (-2 * t3 + 3 * t2) * f(c[j]) + (t3 - t2) * m2;
+            return log ? Math.exp(v) : v;
+        };
+        return { s: clamp(cr(1, true), .43, 1.12), u: cr(2), v: cr(3), cy: cr(4) };
+    }
+    // Cards arrive when the camera reaches their depth. Each dot lands
+    // on the ice at its moment and then simply stays there, riding the
+    // camera move, leaving the frame when the ice does and coming back
+    // with it on the pull-back. The rest state earns all six honestly.
+    const CARDS = [[.09, .205], [.24, .365], [.40, .525], [.56, .685], [.71, .815], [.83, 1.02]];
+    const DOT_AT = [.10, .26, .42, .58, .73, .845];
+    const NFRAMES = 84;
     const frames = Array.from({ length: NFRAMES }, () => null);
-    let orbitBuilt = false;
-    function buildOrbit() {
-        if (orbitBuilt) return; orbitBuilt = true;
-        const base = art.getAttribute('src').replace('iceberg.webp', 'orbit/');
+    let shotBuilt = false;
+    function buildShot() {
+        if (shotBuilt) return; shotBuilt = true;
+        const base = art.getAttribute('src').replace('iceberg.webp', 'camera/');
         const load = i => {
             const im = new Image(); im.decoding = 'async';
             im.onload = () => { frames[i] = im; wake(); };
             im.src = base + String(i).padStart(2, '0') + '.webp';
         };
-        // Every sixth frame first, so the whole shot scrubs within a
-        // moment, then the rest fill the gaps when the phone is idle.
         const order = [];
         for (let i = 0; i < NFRAMES; i += 6) order.push(i);
         order.push(NFRAMES - 1);
@@ -106,27 +107,19 @@
         if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 3000 });
         else setTimeout(rest, 700);
     }
-    // Where a shot sat inside the 480x1040 HyperFrames composition,
-    // mapped through the same cover fit the rendered frames get on this
-    // phone. Dots computed this way stay on the ice at any phone ratio.
     function seqRect() {
         const scale = Math.max(W / 480, H / 1040);
         return { x: (W - 480 * scale) / 2, y: (H - 1040 * scale) / 2, s: scale };
     }
-    function shotRect(i, p) {
-        const [t0, t1, z0, z1, fx0, fx1, fy0, fy1] = SHOTS[i];
-        const [nw, nh] = PLATE[i], CW = 480, CH = 1040;
-        const t = easeInOut(seg(p, t0 - FADE * .6, t1 + FADE * .4));
-        const z = z0 + (z1 - z0) * t, fx = fx0 + (fx1 - fx0) * t, fy = fy0 + (fy1 - fy0) * t;
-        const scale = (nw > nh ? CW * 2.45 / nw : Math.max(CW / nw, CH / nh)) * z;
-        const w = nw * scale, h = nh * scale;
-        let x = CW / 2 - fx * w, y = CH / 2 - fy * h;
-        x = w > CW ? clamp(x, CW - w, 0) : (CW - w) / 2;
-        y = h > CH ? clamp(y, CH - h, 0) : (CH - h) / 2;
-        const q = seqRect();
-        return { x: q.x + x * q.s, y: q.y + y * q.s, w: w * q.s, h: h * q.s };
+    // An art coordinate through the camera, then through the cover fit
+    // the frames get on this phone. Same math as the render, so the
+    // dot can't drift off the facet it belongs to.
+    function project(u, v, p) {
+        const c = camera(p), q = seqRect();
+        return [q.x + (240 + (u - c.u) * 2048 * c.s) * q.s,
+                q.y + (c.cy + (v - c.v) * 1152 * c.s) * q.s];
     }
-    function drawOrbit(p) {
+    function drawShot(p) {
         ctx.fillStyle = '#050810'; ctx.fillRect(0, 0, W, H);
         const q = seqRect();
         const f = clamp(p) * (NFRAMES - 1), i = Math.min(NFRAMES - 2, f | 0), k = f - i;
@@ -140,7 +133,7 @@
             ctx.globalAlpha = 1;
         };
         draw(i, 1);
-        if (k > .02) draw(i + 1, k); // blend neighbours, so 66 frames scrub like film
+        if (k > .02) draw(i + 1, k); // neighbouring frames of one move, blended so the scrub reads like film
     }
     const NS = 'http://www.w3.org/2000/svg';
     const lines = POINTS.map(() => {
@@ -192,7 +185,7 @@
         // with the picture the browser actually painted.
         const nw = art.naturalWidth || 2048, nh = art.naturalHeight || 1152;
         if (mobile) {
-            buildOrbit();
+            buildShot();
             const scale = Math.max(W / nw, H / nh);
             img = { nw, nh, w: nw * scale, h: nh * scale };
             img.x = (W - img.w) / 2; img.y = (H - img.h) / 2;
@@ -207,6 +200,17 @@
             img.x = (W - img.w) / 2; img.y = (H - img.h) / 2 + H * .015;
         }
         art.style.cssText = `left:${img.x}px;top:${img.y}px;width:${img.w}px;height:${img.h}px;object-fit:fill`;
+        // The water canvas covers the whole stage but only paints
+        // inside the art's rectangle, so its feather has to be placed
+        // in pixels on that rectangle. Percentage masks on the stage
+        // would leave the refraction strips starting with real alpha
+        // at the art's edge, which is the hard line Hamza saw.
+        if (!mobile) {
+            const m = `linear-gradient(90deg, transparent ${img.x}px, #000 ${img.x + img.w * .17}px, #000 ${img.x + img.w * .83}px, transparent ${img.x + img.w}px),`
+                + `linear-gradient(180deg, transparent ${img.y}px, #000 ${img.y + img.h * .07}px, #000 ${img.y + img.h * .93}px, transparent ${img.y + img.h}px)`;
+            canvas.style.webkitMaskImage = m; canvas.style.maskImage = m;
+            canvas.style.webkitMaskComposite = 'source-in'; canvas.style.maskComposite = 'intersect';
+        } else { canvas.style.webkitMaskImage = ''; canvas.style.maskImage = ''; }
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         const px = u => img.x + u * img.w, py = v => img.y + v * img.h;
         POINTS.forEach(([u, v, side], i) => {
@@ -346,7 +350,7 @@
         if (mobile) {
             // The headline belongs to the tip. Once the camera leaves the
             // surface it gets out of the shot's way.
-            const ha = 1 - easeOut(seg(p, .10, .20));
+            const ha = 1 - easeOut(seg(p, .05, .125));
             head.style.opacity = ha;
             head.style.transform = `translateY(${-(1 - ha) * 18}px)`;
             head.style.visibility = ha > .01 ? 'visible' : 'hidden';
@@ -356,26 +360,15 @@
             const dot = dots[i], lab = labels[i];
             const settle = easeOut(seg(t, 0, .3));
             if (mobile) {
-                const d = ORBIT_DOTS[i];
-                const active = easeOut(seg(p, d.win[0], d.win[0] + .025))
-                    * (1 - easeOut(seg(p, d.win[1] - .03, d.win[1])));
-                const fin = easeOut(seg(p, .915 + i * .008, .955 + i * .008));
-                const useFinal = fin > active;
-                const r = shotRect(useFinal ? 9 : d.shot, p);
-                if (r) {
-                    const [u, v] = useFinal ? FINAL_DOTS[i] : [d.u, d.v];
-                    dot.style.left = (r.x + u * r.w) + 'px';
-                    dot.style.top = (r.y + v * r.h) + 'px';
-                }
-                const a = Math.max(active, fin);
+                const [x, y] = project(POINTS[i][0], POINTS[i][1], p);
+                dot.style.left = x + 'px'; dot.style.top = y + 'px';
+                const a = easeOut(seg(p, DOT_AT[i], DOT_AT[i] + .025));
                 dot.style.opacity = a;
                 dot.style.transform = `scale(${.4 + a * .6})`;
-                const pulse = seg(p, d.win[0] + .005, d.win[0] + .07);
-                dot.style.boxShadow = pulse > 0 && pulse < 1 && !useFinal
+                const pulse = seg(p, DOT_AT[i] + .005, DOT_AT[i] + .07);
+                dot.style.boxShadow = pulse > 0 && pulse < 1
                     ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
                     : '';
-                // One frosted card at a time, arriving as the camera
-                // reaches its depth and holding while you read.
                 const [inAt, outAt] = CARDS[i];
                 let ca = easeOut(seg(p, inAt, inAt + .035));
                 if (i < POINTS.length - 1) ca *= 1 - easeOut(seg(p, outAt - .03, outAt + .01));
@@ -429,7 +422,7 @@
         smooth = smooth === null ? raw : smooth + (raw - smooth) * .22;
         if (Math.abs(raw - smooth) < .0004) smooth = raw;
         applyProgress(smooth);
-        if (mobile) drawOrbit(smooth);
+        if (mobile) drawShot(smooth);
         else if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
         raf = requestAnimationFrame(frame);
     }

@@ -89,12 +89,30 @@
     .iceberg-section.ice-live .ice-head { will-change: transform, opacity; }
 }
 /* Desktop sits the iceberg about 15% under cover so the lip's glass
-   band can't slice the peak. The art and its water canvas feather at
-   the edges, so the scene ends in dark water, not in a rectangle. */
+   band can't slice the peak. That left the art's rectangle visible,
+   and the first feather was a radial mask whose opaque stop ran past
+   the image edge, so Hamza could still see a hard line on both sides.
+   This one reaches fully transparent exactly at every edge: wide
+   feathers left and right, where the bright waterline has to fade
+   into dark water instead of stopping, a short one on top because
+   the peak lives near 10% of the frame, and the deep bottom last.
+   The stage behind it carries a gradient sampled from the art's own
+   edge tones, sky to deep water, since a flat background would
+   betray one of them through the feather. */
 @media (min-width: 821px) {
-    .iceberg-section.ice-live .ice-art, .iceberg-section.ice-live .ice-water {
-        -webkit-mask-image: radial-gradient(ellipse 82% 86% at 50% 52%, #000 58%, transparent 99%);
-        mask-image: radial-gradient(ellipse 82% 86% at 50% 52%, #000 58%, transparent 99%);
+    .iceberg-section.ice-live .ice-stage {
+        background: linear-gradient(180deg, #050810 0%, #040d1a 30%, #081827 40%,
+            #061524 48%, #03101c 72%, #020710 100%);
+    }
+    .iceberg-section.ice-live .ice-art {
+        -webkit-mask-image:
+            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        mask-composite: intersect;
     }
 }
 /* Short phones: the headline and card give a little back so the whole
