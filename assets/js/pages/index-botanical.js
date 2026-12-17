@@ -343,7 +343,10 @@
                 const distance = Math.hypot(dx, dy);
                 const inset = corner - distance - Math.min(0, Math.max(side, edge));
                 const rim = Math.min(1, Math.max(0, inset / radius));
-                const bend = Math.sin(Math.PI * rim ** .55) * 100;
+                // Real glass barely bends across the face and bends hard in
+                // the last few pixels. The old sine hump put the strongest
+                // bend mid-rim, which is what read soft (design plan 001).
+                const bend = (1 - rim) ** 2.2 * 108;
                 // Blend adjacent face normals across the card's interior.
                 // A hard switch between the two creates a diagonal seam.
                 const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
@@ -372,6 +375,26 @@
             filter.id = id;
             filter.querySelector('feImage').setAttribute('href', lensMap(surface, w, h, radius, depth));
             filter.querySelector('feDisplacementMap').setAttribute('scale', scale);
+            // Desktop Chrome gets the channel split: red and blue separate
+            // by a few percent of the bend at the rim, and the face stays
+            // clean because the bend is zero there. Phones keep one pass
+            // until somebody measures the frame cost.
+            if (innerWidth > 767 && id !== 'portrait-lens') {
+                const NS = lens.namespaceURI;
+                const mk = (name, attrs) => { const el = document.createElementNS(NS, name);
+                    for (const k in attrs) el.setAttribute(k, attrs[k]); filter.append(el); return el; };
+                filter.querySelector('feDisplacementMap').remove();
+                const chan = (name, s, row) => {
+                    mk('feDisplacementMap', {in:'surface', in2:'lensMap', xChannelSelector:'R',
+                        yChannelSelector:'G', scale:s, result:name + 'Bent'});
+                    const m = [0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0];
+                    m[row * 5 + row] = 1; if (row === 1) m[18] = 1;
+                    mk('feColorMatrix', {in:name + 'Bent', type:'matrix', values:m.join(' '), result:name});
+                };
+                chan('red', scale * 1.09, 0); chan('green', scale, 1); chan('blue', scale * .91, 2);
+                mk('feComposite', {in:'red', in2:'green', operator:'arithmetic', k1:0, k2:1, k3:1, k4:0, result:'rg'});
+                mk('feComposite', {in:'rg', in2:'blue', operator:'arithmetic', k1:0, k2:1, k3:1, k4:0});
+            }
             lens.parentNode.append(filter);
             return filter;
         }
