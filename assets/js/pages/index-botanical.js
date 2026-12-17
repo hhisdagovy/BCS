@@ -324,7 +324,7 @@
 
     // Blue masks the engraving. Red and green bend the backdrop toward
     // the surface interior. Limit the depth on large cards to keep the center flat.
-    function lensMap(ctx, w, h, rounding, depth = h / 2) {
+    function lensMap(ctx, w, h, rounding, depth = h / 2, steep = false) {
         ctx.canvas.width = w;
         ctx.canvas.height = h;
         const radius = Math.min(depth, h / 2);
@@ -346,7 +346,11 @@
                 // Real glass barely bends across the face and bends hard in
                 // the last few pixels. The old sine hump put the strongest
                 // bend mid-rim, which is what read soft (design plan 001).
-                const bend = (1 - rim) ** 2.2 * 108;
+                // Only Chrome's backdrop controls get the steep shoulder.
+                // Safari renders the portrait and pill SVG filters itself,
+                // and a bend that's still strong at the exact edge tears
+                // there, which was the glitchiness.
+                const bend = steep ? (1 - rim) ** 2.2 * 108 : Math.sin(Math.PI * rim ** .55) * 100;
                 // Blend adjacent face normals across the card's interior.
                 // A hard switch between the two creates a diagonal seam.
                 const horizontal = Math.max(0, Math.abs(offset) - w / 2 + radius);
@@ -373,7 +377,7 @@
         function addLens(id, w, h, radius, depth, scale) {
             const filter = lens.cloneNode(true);
             filter.id = id;
-            filter.querySelector('feImage').setAttribute('href', lensMap(surface, w, h, radius, depth));
+            filter.querySelector('feImage').setAttribute('href', lensMap(surface, w, h, radius, depth, id !== 'portrait-lens'));
             filter.querySelector('feDisplacementMap').setAttribute('scale', scale);
             // Desktop Chrome gets the channel split: red and blue separate
             // by a few percent of the bend at the rim, and the face stays
@@ -388,7 +392,11 @@
                     mk('feDisplacementMap', {in:'surface', in2:'lensMap', xChannelSelector:'R',
                         yChannelSelector:'G', scale:s, result:name + 'Bent'});
                     const m = [0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0];
-                    m[row * 5 + row] = 1; if (row === 1) m[18] = 1;
+                    m[row * 5 + row] = 1;
+                    // Filters run premultiplied, so a channel with zero
+                    // alpha loses its color entirely. That was the green
+                    // glass: only green carried alpha, so only green lived.
+                    m[18] = 1;
                     mk('feColorMatrix', {in:name + 'Bent', type:'matrix', values:m.join(' '), result:name});
                 };
                 chan('red', scale * 1.09, 0); chan('green', scale, 1); chan('blue', scale * .91, 2);
