@@ -4009,3 +4009,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: removed-script-behavior-inventory, no fake controls.
 - What I did: Targets plays the iPhone walkthrough with its six milestones seeking the video, while Stops and Session Exits keep their recorded stories. The founder card is horizontal with its bio on desktop and vertical without it on phones. The flower glow mask went to webkit longhand after the shorthand did not light in Safari.
 - What cost the points: I first split the section by device when Hamza wanted the new simulation inside the old presentation.
+
+### 2026-12-17 · Quick demo and plane arc
+- Task: One recording only, fix the plane flight, find the flower lighting.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: preview asset checks, measured scroll positions.
+- What I did: Tabs and the recorded iframe are gone since the hero already shows stops and session exits. The plane now flies one arc that stays on the page and retraces itself on the way back, measured across the scroll. The flower lighting was not a browser bug: vine-trace.svg never made it into the preview, so it 404ed in every browser Hamza tried.
+- What cost the points: I shipped a preview missing an asset and then chased Safari for it. Check every referenced asset on the preview, not just the page.
