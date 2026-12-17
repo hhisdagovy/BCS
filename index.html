@@ -1767,7 +1767,7 @@
         }
         /* The channel owns the track now, so the gray segments are gone. */
         .journey-steps li::before {
-            content: ""; position: absolute; z-index: 1; top: 2px; left: calc(50% - 3.5px);
+            content: ""; position: absolute; z-index: 1; top: 5.5px; left: 50%;
             width: 7px; height: 7px; border-radius: 50%; background: #66707e;
         }
         .journey-steps .passed::before,
@@ -1778,8 +1778,9 @@
             transition: background-color 260ms ease, box-shadow 260ms ease,
                         transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
         }
-        .journey-steps .passed::before { transform: scale(.72); box-shadow: 0 0 6px #d7b88766; }
-        .journey-steps [aria-current]::before { transform: scale(1.25); }
+        .journey-steps li::before { transform: translate(-50%, -50%); }
+        .journey-steps .passed::before { transform: translate(-50%, -50%) scale(.72); box-shadow: 0 0 6px #d7b88766; }
+        .journey-steps [aria-current]::before { transform: translate(-50%, -50%) scale(1.25); }
         .journey-steps [aria-current]::before { box-shadow: 0 0 0 3px #05081066, 0 0 0 4px #c5ac81, 0 0 10px #d7b88780; }
         .journey-steps [aria-current] { color: var(--secondary-gold); }
         .journey-tools:has(select:disabled) { display:none; }

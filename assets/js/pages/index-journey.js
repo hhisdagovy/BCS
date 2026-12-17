@@ -42,9 +42,13 @@
         const paintFill = () => {
             if (!video?.duration) return;
             const p = video.currentTime / video.duration;
-            // Stage i starts at i/6 and its dot sits at i/5 of the track, so
-            // the fill reaches the last dot when the closing beat begins.
-            const x = Math.min(1, p * 6 / 5);
+            // The liquid rests on each dot for a beat while it opens, then
+            // travels and eases into the next one. A seek still jumps,
+            // because this reads currentTime and nothing else.
+            const seg = Math.min(5, Math.floor(p * 6));
+            const within = Math.min(1, p * 6 - seg);
+            const travel = within < .16 ? 0 : smooth((within - .16) / .84);
+            const x = seg >= 5 ? 1 : Math.min(1, (seg + travel) / 5);
             fill.style.transform = 'scaleX(' + x + ')';
             // The bead stretches with real speed and settles on its own.
             // A seek reads as a jump, not speed, so it doesn't fling.
