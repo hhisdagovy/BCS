@@ -184,8 +184,7 @@
             grid.replaceChildren();
             notes.replaceChildren();
             const endText = money(endingEquity);
-            const tag = mark(notes, 'rect', { class: 'end-tag', rx: 5, height: 23 });
-            const endLabel = mark(notes, 'text', { class: 'end-value', 'text-anchor': 'middle' }, endText);
+            const endLabel = mark(notes, 'text', { class: 'end-value', 'text-anchor': 'end' }, endText);
             const rail = Math.max(small ? 58 : 78, Math.ceil(endLabel.getComputedTextLength()) + 14);
             const left = 7, right = width - rail - 9;
             const top = 34, bottom = height - 56;
@@ -202,10 +201,7 @@
             baseline.setAttribute('y1', y(startingEquity));
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
-            tag.setAttribute('x', width - rail);
-            tag.setAttribute('width', rail);
-            tag.setAttribute('y', endY - 11.5);
-            endLabel.setAttribute('x', width - rail / 2);
+            endLabel.setAttribute('x', width - 5);
             endLabel.setAttribute('y', endY + 4);
             if (last) {
                 const interval = extent / Math.max(4, Math.floor((bottom - top) / 38));
@@ -219,13 +215,6 @@
                     x: width - 5, y: gy + 4, 'text-anchor': 'end'
                 }, axis(v));
                 if (showStart) axisLabel(startingEquity, startY);
-                for (let n = Math.ceil((ceiling - extent) / step) * step; n <= ceiling; n += step) {
-                    const gy = y(n);
-                    if (Math.abs(gy - startY) > 8) {
-                        mark(grid, 'line', { x1: left, x2: right, y1: gy, y2: gy });
-                    }
-                    if (Math.abs(gy - endY) >= 24 && (!showStart || Math.abs(gy - startY) >= 21)) axisLabel(n, gy);
-                }
             }
             // Tick positions use the first included signal each month (or day on short windows).
             const dates = series.slice(1).map(p => new Date(toEpochLocal(p.entry_at)));
@@ -236,7 +225,7 @@
                 const label = fmt.format(date);
                 if (!ticks.has(label)) ticks.set(label, x(i + 1));
             });
-            const gap = fmt === fmtMonth ? 40 : 58;
+            const gap = fmt === fmtMonth ? 72 : 96;
             let nextX = left;
             const lastTick = [...ticks.values()].at(-1);
             for (const [label, tx] of ticks) {
@@ -250,15 +239,7 @@
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
             simEl('simLine').setAttribute('d', 'M' + points.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' L'));
-            function labelAt(index, label, isLoss) {
-                const p = points[index], ty = isLoss ? bottom + 20 : top - 15;
-                const tx = Math.max(69, Math.min(right - 69, p.x));
-                mark(notes, 'line', { x1: p.x, x2: p.x, y1: p.y, y2: isLoss ? ty - 11 : ty + 5, stroke: isLoss ? '#ad7874' : '#b3a17d', 'stroke-dasharray': '2 2' });
-                mark(notes, 'circle', { cx: p.x, cy: p.y, r: 4, class: isLoss ? 'loss' : '' });
-                mark(notes, 'text', { x: tx, y: ty, 'text-anchor': 'middle', class: isLoss ? 'loss' : '' }, label);
-            }
-            if (span) labelAt(series.findIndex(p => p.equity === peakEquity), 'Peak ' + money(peakEquity), false);
-            if (maxDrawdown < 0) labelAt(series.findIndex(p => p.drawdown === maxDrawdown), pctLabel(maxDrawdown) + ' drawdown', true);
+            // Peak and drawdown live in the numbers below. The chart just shows the line.
             inspect.max = last;
             inspect.disabled = !last;
             finalState();

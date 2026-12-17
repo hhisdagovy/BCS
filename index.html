@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-fluid"></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-minimal"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261217-fluid"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261217-minimal"></script>
     <style>
         body { background: #000; }
 
@@ -248,12 +248,13 @@
             left: 14px;
             right: 0;
             transform: translateY(-50%);
-            color: #84d4b7;
+            color: #5f8a7a;
         }
-        .opening-levels dt { font-weight: 550; font-size: .78rem; }
-        .opening-levels dd { margin: 0; font-size: 1rem; font-weight: 550; }
-        .opening-levels div:first-child { color: #f19b92; }
-        .opening-levels div:nth-child(2) { color: #f1d7af; }
+        .opening-levels dt { font-weight: 550; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
+        .opening-levels dd { margin: 0; font-size: .9rem; font-weight: 500; color: #c9d0db; font-variant-numeric: tabular-nums; }
+        .opening-levels div:nth-child(2) dd { color: #e8d2a6; }
+        .opening-levels div:first-child { color: #a5716b; }
+        .opening-levels div:nth-child(2) { color: #b49a6b; }
         .opening-steps { position: relative; margin-top: 19px; display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); }
         .opening-steps button { position: relative; padding: 21px 0 3px; font-size: .86rem; line-height: 1.35; }
         .opening-steps strong { display: block; font-size: 1.13rem; min-height: 1.35em; margin-top: 2px; font-weight: 550; }
@@ -281,8 +282,8 @@
             background: #9299a4;
             border: 4px solid var(--darker-bg);
         }
-        .opening-steps button.reached::after { background: #84d4b7; }
-        .opening-steps button.reached strong { color: #84d4b7; }
+        .opening-steps button.reached::after { background: #63a892; }
+        .opening-steps button.reached strong { color: #c9d0db; }
         .opening-steps button:hover::after, .opening-steps [aria-pressed="true"]::after {
             background: #f8d9a3;
             outline: 1px solid #d6b47c;
@@ -1520,18 +1521,19 @@
         .chart-svg-wrap:has(#simInspect:enabled) { cursor: crosshair; touch-action: pan-y pinch-zoom; }
         .chart-svg-wrap:has(:focus-visible) { outline: 1px solid var(--primary-gold); outline-offset: 3px; }
         #simGrid line { stroke: #222631; stroke-width: 1; }
-        #simGrid text { font-size: 12px; fill: #929cae; }
-        #simNotes text { font-size: 12px; fill: var(--secondary-gold); font-weight: 600; paint-order: stroke; stroke: var(--darker-bg); stroke-width: 4px; }
+        #simGrid text { font-size: 11px; fill: #7d8694; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+        #simNotes text { font-size: 11px; fill: #9a8a68; font-weight: 500; letter-spacing: .04em; paint-order: stroke; stroke: var(--darker-bg); stroke-width: 4px; }
         #simNotes .end-tag { fill: var(--secondary-gold); }
-        #simNotes .end-value { fill: var(--darker-bg); stroke: none; font-weight: 700; }
-        #simNotes .loss { fill: #e7a59e; }
+        #simNotes .end-value { fill: #e8d2a6; stroke: none; font-weight: 600; font-size: 13px; }
+        #simNotes .loss { fill: #a5716b; }
         #simNotes circle, .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: var(--secondary-gold); stroke: var(--darker-bg); stroke-width: 1.8; }
-        .chart-svg-wrap .eq-line { fill: none; stroke: var(--secondary-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .chart-svg-wrap .baseline, .chart-svg-wrap .cross { stroke: #686d79; stroke-width: 1; stroke-dasharray: 3 5; }
+        .chart-svg-wrap .eq-line { fill: none; stroke: #d3ba90; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-svg-wrap .baseline { stroke: #262c38; stroke-width: 1; }
+        .chart-svg-wrap .cross { stroke: #454d5c; stroke-width: 1; stroke-dasharray: 1 4; }
         .chart-svg-wrap .hover-dot, .chart-svg-wrap .cross, .chart-tip, .chart-svg-wrap .eq-dot { opacity: 0; }
         .chart-tip {
-            position: absolute; background: rgba(13,17,25,.92); border: 1px solid rgba(201,176,55,.35);
-            border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.45;
+            position: absolute; background: rgba(13,17,25,.92); border: 1px solid #262c38;
+            border-radius: 8px; padding: 8px 11px; font-size: 13px; font-weight: 600; line-height: 1.45;
             color: white; max-width: 100%; pointer-events: none; white-space: nowrap;
             box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
             backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
@@ -2340,7 +2342,7 @@
                             <line class="baseline" id="simBaseline"/>
                             <path id="simLine" class="eq-line" clip-path="url(#simClip)"></path>
                             <g id="simNotes"></g>
-                            <circle class="eq-dot" id="simEndDot" r="4.5"></circle>
+                            <circle class="eq-dot" id="simEndDot" r="3"></circle>
                             <line class="cross" id="simCross"></line>
                             <circle class="hover-dot" id="simHoverDot" r="5"></circle>
                         </svg>

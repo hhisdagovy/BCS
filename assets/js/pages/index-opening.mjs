@@ -239,26 +239,23 @@ function mountOpening(hero) {
         const start = atCount(events[0].count);
         const line = (d, stroke, dash = '') => draw('path', { d, stroke, fill: 'none', 'stroke-dasharray': dash || 'none' });
         const label = (px, py, content, anchor = 'start') => {
-            const el = draw('text', { x: px, y: py, 'text-anchor': anchor, fill: '#adb7c6', 'font-size': mobile ? 10 : 12 });
+            const el = draw('text', { x: px, y: py, 'text-anchor': anchor, fill: '#7d8694', 'font-size': mobile ? 10 : 11, 'letter-spacing': '.04em' });
             el.textContent = content;
             return el;
         };
-        const tickCount = mobile ? 4 : 6;
+        const tickCount = mobile ? 3 : 4;
         const stride = Math.max(1, Math.round(groups.length / tickCount));
-        line('M0 ' + floor + 'H' + width, '#303845');
+        line('M0 ' + floor + 'H' + width, '#1c212b');
         label(0, height - 5, events[0].day);
         label(width, height - 5, days ? events.at(-1).day : events.at(-1).time, 'end');
         groups.forEach((g, i) => {
             const px = x(i);
-            if (i % Math.max(1, Math.round(stride / 3)) === 0) line('M' + px + ' ' + floor + 'v4', '#47505d');
-            if (i && groups[i - 1].d !== g.d) line('M' + (px - gap / 2) + ' 28V' + floor, '#64616a', '2 4');
             if (i % stride || px < 61 || px > width - (days ? 62 : 78)) return;
             if (days && g.d === days && groups[i - stride].d !== g.d) return;
-            line('M' + px + ' 28V' + floor, '#212733', '2 5');
             const text = groups[i - stride].d !== g.d ? day.format(g.first) : clock.format(g.first).split(/\s/)[0];
             label(px, height - 5, text, 'middle');
         });
-        line('M' + start + ' 28V' + floor, '#96815c', '2 4');
+        line('M' + start + ' 28V' + floor, '#5c5140', '1 5');
 
         // Keep levels at their actual price coordinates. Fan out only the
         // labels in the margin when a wide range would make them collide.
@@ -268,14 +265,14 @@ function mountOpening(hero) {
             const ty = Math.min(floor - 6 - (4 - order) * separation, Math.max(py, lastLabel + separation));
             lastLabel = ty;
             levels[i].style.top = ty + 'px';
-            const color = ['#ba6a68', '#d3ba90'][i] || '#498e78';
+            const color = ['#7d5552', '#c9ad7a'][i] || '#3f5d53';
             const d = 'M' + start + ' ' + py + 'H' + (width - 5) + 'L' + width + ' ' + ty;
-            if (i > 1) line(d, '#102e29').setAttribute('stroke-width', mobile ? 6 : 9);
-            line(d, color, i === 1 ? '' : '5 4');
+            const rule = line(d, color, i === 1 ? '' : '1 5');
+            if (i === 1) rule.setAttribute('stroke-width', 1);
         });
         columns = groups.map((g, i) => {
             const cx = x(i) + pitch / 2;
-            const group = draw('g', { opacity: g.first < record.start ? .72 : 1 });
+            const group = draw('g', { opacity: g.first < record.start ? .42 : 1 });
             const wick = draw('path', { stroke: 'currentColor' }, group);
             const body = draw('rect', { x: cx - pitch * .32, width: pitch * .64, fill: 'currentColor' }, group);
             let count = -1;
@@ -289,20 +286,20 @@ function mountOpening(hero) {
                 const open = slice[0][1], close = slice.at(-1)[4];
                 const hi = Math.max(...slice.map(b => b[2]));
                 const lo = Math.min(...slice.map(b => b[3]));
-                group.style.color = close >= open ? '#76cdb0' : '#e1877a';
+                group.style.color = close >= open ? '#63a892' : '#b9766c';
                 wick.setAttribute('d', 'M' + cx + ' ' + y(hi) + 'V' + y(lo));
                 body.setAttribute('y', y(Math.max(open, close)));
                 body.setAttribute('height', Math.max(1, Math.abs(y(open) - y(close))));
             };
         });
         markers = events.map(event => draw('circle', {
-            cx: atCount(event.count), cy: y(event.price), r: mobile ? 3 : 4,
+            cx: atCount(event.count), cy: y(event.price), r: mobile ? 2.5 : 3,
             stroke: '#060a11', 'stroke-width': 1.4, fill: '#efd2a1'
         }));
-        pin = draw('circle', { r: mobile ? 5.5 : 7, stroke: '#efd2a1', fill: 'none' });
+        pin = draw('circle', { r: mobile ? 5 : 6, stroke: '#a9905f', 'stroke-width': .8, fill: 'none' });
         caption = label(width, 18, '', 'end');
         caption.classList.add('opening-caption');
-        caption.setAttribute('fill', '#e4cfab');
+        caption.setAttribute('fill', '#9a8a68');
         lastStep = lastMinute = -1;
         if (!chat) renderChart();
     }
