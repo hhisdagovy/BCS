@@ -1377,3 +1377,4 @@
 {"from":"homepage-account-pill-hit-area","to":"homepage-nav-backdrop-isolation","rel":"complements"}
 {"from":"public-nav-link-width-and-mirrors","to":"nav-footer-injection","rel":"complements"}
 {"from":"pricing-smoke-selector","to":"pricing-checkout-by-coverage","rel":"complements"}
+{"from":"site-wide-via-nav-misses-navless-pages","to":"nav-footer-injection","rel":"complements"}

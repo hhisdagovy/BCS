@@ -62,7 +62,10 @@
         }
 
         @media (max-width: 768px) {
-            .pr-hero-floral { display: none !important; }
+            /* The flower belongs on phones too, just quieter and cropped
+               tighter so it frames the nav instead of crowding the title. */
+            .pr-hero-floral { height: 190px; mask-image: linear-gradient(black 55%, transparent); }
+            .pr-hero-floral img { width: 200%; opacity: .17; }
         }
 
         .pr-shortcuts { display: none; }
@@ -157,6 +160,7 @@
         .pr-jump a:hover { text-decoration: underline; }
         .pr-compare { margin-top: 112px; scroll-margin-top: 104px; }
         .pr-compare h2, .pr-faq h2, .pr-breakdown h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+        .pr-compare h2 { position: relative; z-index: 6; }
         .pr-compare table {
             width: 100%;
             table-layout: fixed;
@@ -170,11 +174,18 @@
         .pr-compare th:first-child { width: 34%; }
         .pr-compare thead th {
             position: sticky;
+            z-index: 5;
             top: 80px;
             background: #07080b;
             padding: 16px 0;
             font-size: 1rem;
             border-bottom: var(--rule);
+        }
+        /* Rows must not peek through the strip between the nav and the
+           pinned header, or the header reads as if it isn't holding. */
+        .pr-compare thead th::before {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+            height: 90px; background: #07080b;
         }
         .pr-compare thead a { color: var(--light-text); text-decoration: none; }
         .pr-compare thead a:hover { text-decoration: underline; }

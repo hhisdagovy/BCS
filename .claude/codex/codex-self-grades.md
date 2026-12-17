@@ -3988,3 +3988,46 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: a merge is not a deploy, verify production end to end.
 - What I did: Checked the live assets instead of trusting the merge, found the plates at 200 and screen.mp4 at 404, and traced it to the explicit extension allowlist in build-pages-artifact.mjs. Added .mp4 and confirmed the clip lands in the artifact.
 - What cost the points: The allowlist check belonged in PR #858 itself. A new file type on a page means checking the deploy allowlist before the PR opens.
+
+### 2026-12-17 · Calendly modal and pricing header
+- Task: Book a Demo opens the calendar in place anywhere on the site, pricing header holds under the nav, flower back on phones.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: measured sticky stops, nav-footer-injection.
+- What I did: One delegated listener in calendly-modal.js catches Calendly and book-demo links, loaded through the nav component, with the calendar inline on book-demo and a plain-link fallback in the modal footer. Pricing header seal and phone flower fixed on Hamza's screenshots. A later sweep found login and playbook thank-you load no nav, so both load the modal script directly.
+- What cost the points: "Everywhere" was claimed from the nav pages alone. Inventory pages without the nav component before calling a site-wide behavior done.
+
+### 2026-12-17 · Desktop journey back, founder vertical
+- Task: Restore the desktop journey Hamza missed while phones keep the iPhone walkthrough.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: inventory everything a replaced script drove, measured responsive checks.
+- What I did: The Telegram flight and the flower behind the pill both ran off index-journey.js, so restoring that script with the tabs and iframe brought all three back on desktop. Phones keep the walkthrough and never load the iframe. The founder card went vertical everywhere. Verified the split at 1440 and 402, credibility 39 of 39.
+- What cost the points: PR #858 replaced a script without listing what else it animated. Name every behavior a removed script owns before it leaves a page.
+
+### 2026-12-17 · Hybrid journey
+- Task: Put the iPhone walkthrough inside the original desktop presentation.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: removed-script-behavior-inventory, no fake controls.
+- What I did: Targets plays the iPhone walkthrough with its six milestones seeking the video, while Stops and Session Exits keep their recorded stories. The founder card is horizontal with its bio on desktop and vertical without it on phones. The flower glow mask went to webkit longhand after the shorthand did not light in Safari.
+- What cost the points: I first split the section by device when Hamza wanted the new simulation inside the old presentation.
+
+### 2026-12-17 · Quick demo and plane arc
+- Task: One recording only, fix the plane flight, find the flower lighting.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: preview asset checks, measured scroll positions.
+- What I did: Tabs and the recorded iframe are gone since the hero already shows stops and session exits. The plane now flies one arc that stays on the page and retraces itself on the way back, measured across the scroll. The flower lighting was not a browser bug: vine-trace.svg never made it into the preview, so it 404ed in every browser Hamza tried.
+- What cost the points: I shipped a preview missing an asset and then chased Safari for it. Check every referenced asset on the preview, not just the page.
+
+### 2026-12-17 · Original flight, real cause
+- Task: Restore the original Telegram flight and find the initial bug.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 7.
+- Applied prior lessons: removed-script-behavior-inventory, measured scroll positions.
+- What I did: The return path masks the plane behind the device using the phone's rectangle. That rectangle came from the hidden iframe, which measures zero, so the mask collapsed to nothing and the plane stayed invisible until it was home again. The original curves, timing, and occlusion are back verbatim, now reading the iPhone element instead.
+- What cost the points: I replaced a tuned animation with a simpler arc instead of diagnosing why the original broke. Find the cause before redesigning.
+
+### 2026-12-17 · Frosted calendar, centered founder
+- Task: Hamza's final touches before merge.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: glass treatment from the deck lips.
+- What I did: The calendar card is real frosted glass with the header text removed, and the founder name, role, logos, and buttons center around the bio.
+- What cost the points: Calendly's own panel stays white on this plan, so the glass frames it rather than tinting it.
+- Verified before PR.
