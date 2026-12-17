@@ -209,9 +209,33 @@
 
         if (!shouldAnimateClose(dropdown, immediate)) {
             getLinks(dropdown).forEach(resetMagneticLink);
+            stopDrop(getMenu(dropdown));
             clearDeckSettle(dropdown);
             setExpanded(dropdown, false);
             dropdown.classList.remove('is-closing');
+            return;
+        }
+
+        /* The drawer goes back up the way it came down, from wherever it
+           currently is. The timer only exists so a paused tab can't leave
+           a closed overlay sitting on the page. */
+        if (isDropDrawer(getMenu(dropdown)) && getMenu(dropdown)._bcsDrop) {
+            getLinks(dropdown).forEach(resetMagneticLink);
+            dropdown.classList.add('is-closing');
+            var dropTrigger = getTrigger(dropdown);
+            if (dropTrigger) dropTrigger.setAttribute('aria-expanded', 'false');
+            if (dropTrigger && document.activeElement && dropdown.contains(document.activeElement)) {
+                dropTrigger.blur();
+            }
+            var finishDrop = function () {
+                if (!dropdown.classList.contains('is-closing')) return;
+                stopDrop(getMenu(dropdown));
+                dropdown.classList.remove('is-closing');
+                dropdown.classList.remove('is-open');
+                setClosingTimer(dropdown, null);
+            };
+            animateDrop(getMenu(dropdown), 0, finishDrop);
+            setClosingTimer(dropdown, setTimeout(finishDrop, 700));
             return;
         }
 
@@ -278,54 +302,177 @@
        measured from the real menu each time it opens, which is why trigger
        position, width, and page don't need their own cases. */
     var DROP_R = 34;
+    var DROP_B = 24;
     var dropSeq = 0;
-    function dropPaths(w, h, j) {
-        var r = DROP_R, b = 24, y = Math.max(0, j - 2), W = w + 2 * r;
-        var rim = 'M0 ' + y +
-            ' A' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (y + r) +
-            ' L' + r + ' ' + (h - b) +
-            ' A' + b + ' ' + b + ' 0 0 0 ' + (r + b) + ' ' + h +
-            ' L' + (W - r - b) + ' ' + h +
-            ' A' + b + ' ' + b + ' 0 0 0 ' + (W - r) + ' ' + (h - b) +
-            ' L' + (W - r) + ' ' + (y + r) +
-            ' A' + r + ' ' + r + ' 0 0 1 ' + W + ' ' + y;
-        return {
-            rim: rim,
-            skin: 'M' + r + ' 0 L' + (W - r) + ' 0 L' + (W - r) + ' ' + y +
-                ' L' + W + ' ' + y + ' ' +
-                'A' + r + ' ' + r + ' 0 0 0 ' + (W - r) + ' ' + (y + r) +
-                ' L' + (W - r) + ' ' + (h - b) +
-                ' A' + b + ' ' + b + ' 0 0 1 ' + (W - r - b) + ' ' + h +
-                ' L' + (r + b) + ' ' + h +
-                ' A' + b + ' ' + b + ' 0 0 1 ' + r + ' ' + (h - b) +
-                ' L' + r + ' ' + (y + r) +
-                ' A' + r + ' ' + r + ' 0 0 0 0 ' + y +
-                ' L' + r + ' ' + y + ' Z'
-        };
+
+    /* The silhouette at a given depth. It starts at the junction, never
+       behind the pill: the old skin overlapped 16px up there, and the
+       pill's bottom strip across the neck took double tint and read as a
+       dark rectangle inside the bar. Fillets and bottom corners shrink
+       together when the drop is shallow, so the shape stays a drop at
+       every depth instead of a rectangle with impossible corners. */
+    function dropPaths(w, hNow, j) {
+        var y = Math.max(0, j - 1), W = w + 2 * DROP_R;
+        var d = hNow - y;
+        if (d < 0.75) return { skin: '', rim: '', neck: '', ret: '', r: 0 };
+        var k = Math.min(1, d / (DROP_R + DROP_B));
+        var r = DROP_R * k, b = DROP_B * k, h = hNow;
+        var xl = DROP_R - r, xr = W - DROP_R + r;
+        var filletL = 'M' + xl + ' ' + y + ' A' + r + ' ' + r + ' 0 0 1 ' + DROP_R + ' ' + (y + r);
+        var filletR = 'M' + (W - DROP_R) + ' ' + (y + r) + ' A' + r + ' ' + r + ' 0 0 1 ' + xr + ' ' + y;
+        var bottom = 'M' + DROP_R + ' ' + (h - b) +
+            ' A' + b + ' ' + b + ' 0 0 0 ' + (DROP_R + b) + ' ' + h +
+            ' L' + (W - DROP_R - b) + ' ' + h +
+            ' A' + b + ' ' + b + ' 0 0 0 ' + (W - DROP_R) + ' ' + (h - b);
+        var rim = filletL + ' L' + DROP_R + ' ' + (h - b) +
+            bottom.slice(bottom.indexOf(' A')) +
+            ' L' + (W - DROP_R) + ' ' + (y + r) +
+            filletR.slice(filletR.indexOf(' A'));
+        return { skin: rim + ' Z', rim: rim, neck: filletL + ' ' + filletR, ret: bottom, r: r };
     }
 
     function ensureDropSkin(menu) {
         if (menu.querySelector(':scope > .nav-drop-skin')) return;
-        var shadow = document.createElement('span');
-        shadow.className = 'nav-drop-shadow';
+        /* The shadow is a filled path under a real blur, not a clipped box
+           with a CSS filter. Clip runs after filter in CSS, so the old one
+           was a hard-edged silhouette offset 18px down, and on a bright
+           page you could read its whole outline. */
+        var shadow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        shadow.setAttribute('class', 'nav-drop-shadow');
+        shadow.innerHTML = '<defs><filter id="bcs-drop-blur-' + (dropSeq + 1) +
+            '" x="-30%" y="-30%" width="160%" height="160%">' +
+            '<feGaussianBlur stdDeviation="13"/></filter></defs>' +
+            '<path fill="rgba(0,0,0,0.5)" filter="url(#bcs-drop-blur-' + (dropSeq + 1) + ')"/>';
         var skin = document.createElement('span');
         skin.className = 'nav-drop-skin';
         var rim = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         rim.setAttribute('class', 'nav-drop-rim');
         /* An SVG clipPath rather than clip-path: path(), because Safari
            only learned the CSS form recently and the silhouette can't be a
-           Chrome-only shape. */
+           Chrome-only shape. The rim is three strokes in the pill's own
+           inset colors, not a diagonal gradient invented for the panel:
+           the faint edge all around, the cool return on the bottom, and
+           that same return on the fillets, fading down the sides, so the
+           light doesn't change color or strength where the fillet meets
+           the pill's bottom rim. */
         menu._bcsDropClip = 'bcs-drop-clip-' + (++dropSeq);
         rim.innerHTML = '<defs><clipPath id="' + menu._bcsDropClip + '"><path/></clipPath>' +
-            '<linearGradient id="bcs-drop-rim-light" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#fff8e6" stop-opacity=".55"/>' +
-            '<stop offset=".35" stop-color="#d5e5fa" stop-opacity=".22"/>' +
-            '<stop offset="1" stop-color="#c3d6ee" stop-opacity=".4"/></linearGradient></defs><path/>';
+            '<linearGradient id="' + menu._bcsDropClip + '-neck" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="42">' +
+            '<stop offset="0" stop-color="#c3d6ee" stop-opacity=".39"/>' +
+            '<stop offset="1" stop-color="#c3d6ee" stop-opacity="0"/></linearGradient></defs>' +
+            '<path class="rim-base"/><path class="rim-neck" stroke="url(#' + menu._bcsDropClip + '-neck)"/>' +
+            '<path class="rim-return"/>';
         [shadow, skin, rim].forEach(function (el) {
             el.setAttribute('aria-hidden', 'true');
             menu.appendChild(el);
         });
         menu.classList.add('nav-drop');
+    }
+
+    /* Draw the drop at progress p. One function owns the silhouette, the
+       rim, the pill's rim mask, the bottom sheen, and which rows show, so
+       nothing can disagree mid-flight the way the static mask and the
+       scaleX neck used to. */
+    function applyDrop(menu, p) {
+        var d = menu._bcsDrop;
+        if (!d) return;
+        menu._bcsDropP = p;
+        var j0 = Math.max(0, d.j);
+        var hNow = j0 + p * (d.h - j0);
+        var paths = dropPaths(d.w, hNow, d.j);
+        var rim = menu.querySelector(':scope > .nav-drop-rim');
+        rim.querySelector('clipPath path').setAttribute('d', paths.skin);
+        rim.querySelector('.rim-base').setAttribute('d', paths.rim);
+        rim.querySelector('.rim-neck').setAttribute('d', paths.neck);
+        rim.querySelector('.rim-return').setAttribute('d', paths.ret);
+        menu.style.setProperty('--drop-hnow', hNow + 'px');
+        d.shell.style.setProperty('--drop-r-now', paths.r + 'px');
+        var shadow = menu.querySelector(':scope > .nav-drop-shadow');
+        if (shadow) {
+            shadow.querySelector('path').setAttribute('d', paths.skin);
+            shadow.style.opacity = Math.min(1, p * 1.8);
+        }
+        menu.style.pointerEvents = p >= 1 ? '' : 'none';
+        menu.querySelectorAll(':scope > li').forEach(function (li) {
+            if (p >= 1) {
+                li.style.clipPath = '';
+                li.style.opacity = '';
+                li.style.visibility = '';
+                return;
+            }
+            var top = li.offsetTop, bottom = top + li.offsetHeight;
+            if (top >= hNow) {
+                li.style.visibility = 'hidden';
+                li.style.opacity = '0';
+                li.style.clipPath = '';
+                return;
+            }
+            li.style.visibility = '';
+            li.style.clipPath = bottom > hNow ? 'inset(0 0 ' + (bottom - hNow) + 'px 0)' : '';
+            /* A row settles in as the bottom passes it, over 36px of
+               travel. No stagger timers, so reversing the drop reverses
+               the rows with it. */
+            li.style.opacity = Math.max(0, Math.min(1, (hNow - top) / 36));
+        });
+    }
+
+    /* One critically damped spring on the drop's depth, and nothing else
+       animates. Keyframes couldn't do this job: closing mid-open
+       restarted from fully open and reopening mid-close restarted from
+       zero, so going back and forth jumped. The spring carries its
+       velocity through a reversal, it just turns around from wherever it
+       is. No bounce, because a menu that overshoots is a toy, and the
+       close is a touch stiffer so leaving feels quicker than arriving. */
+    function animateDrop(menu, target, onDone) {
+        var omega = target ? 26 : 30;
+        if (menu._bcsDropRaf) cancelAnimationFrame(menu._bcsDropRaf);
+        var last = null;
+        function step(t) {
+            if (last === null) last = t;
+            var dt = Math.min(0.12, (t - last) / 1000);
+            last = t;
+            var p = menu._bcsDropP || 0, v = menu._bcsDropV || 0;
+            /* Substeps, so a dropped frame doesn't stretch the whole
+               motion out or make the integration wobble. */
+            while (dt > 0) {
+                var h = Math.min(dt, 0.004);
+                v += (omega * omega * (target - p) - 2 * omega * v) * h;
+                p += v * h;
+                dt -= h;
+            }
+            if (p < 0) { p = 0; v = Math.max(0, v); }
+            if (p > 1) { p = 1; v = Math.min(0, v); }
+            menu._bcsDropV = v;
+            if (Math.abs(target - p) < 0.004 && Math.abs(v) < 0.15) {
+                menu._bcsDropRaf = null;
+                menu._bcsDropV = 0;
+                applyDrop(menu, target);
+                if (onDone) onDone();
+                return;
+            }
+            applyDrop(menu, p);
+            menu._bcsDropRaf = requestAnimationFrame(step);
+        }
+        menu._bcsDropRaf = requestAnimationFrame(step);
+    }
+
+    function stopDrop(menu) {
+        if (!menu) return;
+        if (menu._bcsDropRaf) cancelAnimationFrame(menu._bcsDropRaf);
+        menu._bcsDropRaf = null;
+        menu._bcsDropV = 0;
+        menu._bcsDropP = 0;
+        menu.style.pointerEvents = '';
+        menu.querySelectorAll(':scope > li').forEach(function (li) {
+            li.style.clipPath = '';
+            li.style.opacity = '';
+            li.style.visibility = '';
+        });
+    }
+
+    function isDropDrawer(menu) {
+        return !!menu && menu.classList.contains('magnetic-dropdown--drawer') &&
+            window.matchMedia('(min-width: 769px)').matches;
     }
 
     /* x and junction are in shell coordinates: where the neck sits, and how
@@ -334,18 +481,31 @@
         if (!menu || !shell || !menu.offsetWidth) return;
         ensureDropSkin(menu);
         var w = menu.offsetWidth, h = menu.offsetHeight;
-        var paths = dropPaths(w, h, junction);
         var rim = menu.querySelector(':scope > .nav-drop-rim');
-        rim.querySelector('clipPath path').setAttribute('d', paths.skin);
         var clip = 'url(#' + menu._bcsDropClip + ')';
         menu.querySelector(':scope > .nav-drop-skin').style.clipPath = clip;
-        menu.querySelector(':scope > .nav-drop-shadow').style.clipPath = clip;
+        var shadowEl = menu.querySelector(':scope > .nav-drop-shadow');
+        shadowEl.setAttribute('viewBox', '-44 0 ' + (w + 2 * DROP_R + 88) + ' ' + (h + 72));
+        shadowEl.setAttribute('preserveAspectRatio', 'none');
         rim.setAttribute('viewBox', '0 0 ' + (w + 2 * DROP_R) + ' ' + h);
         rim.setAttribute('preserveAspectRatio', 'none');
-        rim.querySelector(':scope > path').setAttribute('d', paths.rim);
+        var neck = rim.querySelector('linearGradient');
+        neck.setAttribute('y1', Math.max(0, junction - 1));
+        neck.setAttribute('y2', Math.max(0, junction - 1) + 44);
+        /* The skin samples the pill's light in shell coordinates, so it
+           needs the shell's size and its own origin inside the shell. The
+           stylesheet positions the pill's exact gradients at the negative
+           of that origin, which means the panel simply shows the part of
+           the one light that falls below the bar. */
+        menu.style.setProperty('--drop-sw', shell.clientWidth + 'px');
+        menu.style.setProperty('--drop-sh', shell.clientHeight + 'px');
+        menu.style.setProperty('--drop-lx', (x - DROP_R) + 'px');
+        menu.style.setProperty('--drop-ly', (shell.clientHeight - junction) + 'px');
+        menu.style.setProperty('--drop-j', junction + 'px');
         shell.style.setProperty('--drop-x', x + 'px');
         shell.style.setProperty('--drop-w', w + 'px');
         menu._bcsDrop = { shell: shell, x: x, j: junction, w: w, h: h };
+        applyDrop(menu, menu._bcsDropP == null ? 1 : menu._bcsDropP);
         if (!menu._bcsDropObserved && window.ResizeObserver) {
             menu._bcsDropObserved = true;
             new ResizeObserver(function () {
@@ -379,9 +539,23 @@
     function openDropdown(dropdown) {
         var wasOpen = dropdown.classList.contains('is-open');
         cancelClosing(dropdown);
+        var menu = getMenu(dropdown);
+        if (isDropDrawer(menu)) {
+            /* Reopening mid-close keeps the current depth and velocity;
+               a fresh open starts from the junction. The first frame is
+               drawn synchronously, before paint, so the full panel never
+               flashes. */
+            if (!wasOpen) { menu._bcsDropP = 0; menu._bcsDropV = 0; }
+            setExpanded(dropdown, true);
+            placeDrawer(dropdown);
+            if (!menu._bcsDrop) { settleDeckForMagnetic(dropdown); return; }
+            if (prefersReducedMotion()) applyDrop(menu, 1);
+            else animateDrop(menu, 1);
+            return;
+        }
         clearDeckSettle(dropdown);
         if (!wasOpen) {
-            resetDeckAnimation(getMenu(dropdown));
+            resetDeckAnimation(menu);
         }
         setExpanded(dropdown, true);
         placeDrawer(dropdown);
