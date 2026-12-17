@@ -826,7 +826,7 @@ function buildNav(navType, base, opts) {
     function holdFrostForClose() {
         nav.classList.add('menu-closing');
         clearTimeout(menuCloseTimer);
-        menuCloseTimer = setTimeout(function () { nav.classList.remove('menu-closing'); }, 1460);
+        menuCloseTimer = setTimeout(function () { nav.classList.remove('menu-closing'); }, 2660);
     }
 
     function closeMenu() {

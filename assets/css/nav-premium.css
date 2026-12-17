@@ -1000,7 +1000,7 @@ body:has(nav.nav-premium) .tape-pane-label {
         background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        transition: visibility 0s linear 1.3s;
+        transition: visibility 0s linear 2.6s;
     }
     /* The frost lives on its own layer with a constant blur. Animating the
        blur radius itself is what glitched on iOS: WebKit steps the radius
@@ -1022,18 +1022,20 @@ body:has(nav.nav-premium) .tape-pane-label {
         -webkit-backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
         backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
         opacity: 0;
-        transition: opacity 1.3s cubic-bezier(.42, 0, .58, 1);
+        transition: opacity 2.6s cubic-bezier(.42, 0, .58, 1);
     }
     nav.nav-premium .nav-links.active,
     nav.nav-premium .nav-sub-panel.active { transition: visibility 0s linear 0s; }
     nav.nav-premium .nav-links.active::before,
     nav.nav-premium .nav-sub-panel.active::before {
         opacity: 1;
-        transition: opacity .45s cubic-bezier(.22, 1, .36, 1);
+        transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1);
     }
+    /* Rows arrive with the frost instead of racing ahead of it. */
+    nav.nav-premium .nav-links > li { transition: opacity .9s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
     /* Sub-panel content rides its own fade, like the drawer's rows do. */
-    nav.nav-premium .nav-sub-panel > * { opacity: 0; transition: opacity .3s ease; }
-    nav.nav-premium .nav-sub-panel.active > * { opacity: 1; transition: opacity .35s ease .08s; }
+    nav.nav-premium .nav-sub-panel > * { opacity: 0; transition: opacity .6s ease; }
+    nav.nav-premium .nav-sub-panel.active > * { opacity: 1; transition: opacity .8s ease .15s; }
     @media (prefers-reduced-motion: reduce) {
         nav.nav-premium .nav-links, nav.nav-premium .nav-sub-panel,
         nav.nav-premium .nav-links::before, nav.nav-premium .nav-sub-panel::before {
