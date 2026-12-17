@@ -4016,3 +4016,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: preview asset checks, measured scroll positions.
 - What I did: Tabs and the recorded iframe are gone since the hero already shows stops and session exits. The plane now flies one arc that stays on the page and retraces itself on the way back, measured across the scroll. The flower lighting was not a browser bug: vine-trace.svg never made it into the preview, so it 404ed in every browser Hamza tried.
 - What cost the points: I shipped a preview missing an asset and then chased Safari for it. Check every referenced asset on the preview, not just the page.
+
+### 2026-12-17 · Original flight, real cause
+- Task: Restore the original Telegram flight and find the initial bug.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 7.
+- Applied prior lessons: removed-script-behavior-inventory, measured scroll positions.
+- What I did: The return path masks the plane behind the device using the phone's rectangle. That rectangle came from the hidden iframe, which measures zero, so the mask collapsed to nothing and the plane stayed invisible until it was home again. The original curves, timing, and occlusion are back verbatim, now reading the iPhone element instead.
+- What cost the points: I replaced a tuned animation with a simpler arc instead of diagnosing why the original broke. Find the cause before redesigning.
