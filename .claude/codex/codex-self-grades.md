@@ -3988,3 +3988,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: a merge is not a deploy, verify production end to end.
 - What I did: Checked the live assets instead of trusting the merge, found the plates at 200 and screen.mp4 at 404, and traced it to the explicit extension allowlist in build-pages-artifact.mjs. Added .mp4 and confirmed the clip lands in the artifact.
 - What cost the points: The allowlist check belonged in PR #858 itself. A new file type on a page means checking the deploy allowlist before the PR opens.
+
+### 2026-12-17 · Calendly modal and pricing header
+- Task: Book a Demo opens the calendar in place anywhere on the site, pricing header holds under the nav, flower back on phones.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: measured sticky stops, nav-footer-injection.
+- What I did: One delegated listener in calendly-modal.js catches Calendly and book-demo links, loaded through the nav component, with the calendar inline on book-demo and a plain-link fallback in the modal footer. Pricing header seal and phone flower fixed on Hamza's screenshots. A later sweep found login and playbook thank-you load no nav, so both load the modal script directly.
+- What cost the points: "Everywhere" was claimed from the nav pages alone. Inventory pages without the nav component before calling a site-wide behavior done.
