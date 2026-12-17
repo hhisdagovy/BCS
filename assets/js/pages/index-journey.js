@@ -263,7 +263,7 @@
         post({ type: 'bcs-journey-layout', height: frame.clientHeight });
     }
     function load() {
-        if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
+        if (!compact.matches && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
     }
     function choose(key) {
         const story = groups[group].find(item => item.key === key);
