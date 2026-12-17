@@ -166,7 +166,7 @@ function mountOpening(hero) {
         if (instant) switchLine.style.transition = 'none';
         // Liquid stretches toward where it's going, then the damped ease
         // lets it settle a touch past and come back.
-        if (!instant && switchLine.dataset.x !== undefined) {
+        if (!instant && !reduced.matches && switchLine.dataset.x !== undefined) {
             const from = Number(switchLine.dataset.x);
             const dir = Math.sign(x - from) || 1;
             switchLine.animate([
@@ -446,17 +446,103 @@ function mountOpening(hero) {
         sync();
     }
 
-    modes.forEach(button => button.addEventListener('click', () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
+    // One path for click, drag, and flick. A drag restarts the reveal only
+    // on its first crossing, so wiggling across the midpoint swaps panes
+    // without replaying the candles over and over.
+    function selectMode(button, restart = true) {
+        if (button.getAttribute('aria-pressed') === 'true') return false;
         chat = button === modes[0];
         modes.forEach(mode => {
             mode.setAttribute('aria-pressed', mode === button);
             document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
         });
-        placeLine();
-        reset();
+        if (restart) reset();
+        else {
+            elapsed = Math.min(elapsed, duration());
+            lastStep = -1;
+            if (chat) renderChat();
+            else renderChart();
+            sync();
+        }
         if (!chat) refresh();
+        return true;
+    }
+    modes.forEach(button => button.addEventListener('click', () => {
+        if (selectMode(button)) placeLine();
     }));
+
+    // Grab the capsule and slide it. It tracks the pointer exactly, clamped
+    // to its travel, because this is a switch and not a toy. The pane swaps
+    // as it crosses the midpoint, so the control says where you are while
+    // you're still holding it. Release settles to the nearer side, or the
+    // side a flick was heading, on the same damped ease a click uses.
+    let drag = null, suppressClick = false;
+    const geometry = () => modes.map(b => ({ x: b.offsetLeft - 2, w: b.offsetWidth + 4 }));
+    const capsuleX = () => {
+        try { return new DOMMatrixReadOnly(getComputedStyle(switchLine).transform).m41; }
+        catch { return Number(switchLine.dataset.x || 0); }
+    };
+    function paintCapsule(x, geom) {
+        const progress = (x - geom[0].x) / (geom[1].x - geom[0].x || 1);
+        switchLine.dataset.x = x;
+        switchLine.style.width = geom[0].w + (geom[1].w - geom[0].w) * progress + 'px';
+        switchLine.style.transform = 'translateX(' + x + 'px)';
+        return progress;
+    }
+    switchBox?.addEventListener('click', event => {
+        if (suppressClick && event.detail > 0) { event.preventDefault(); event.stopPropagation(); }
+    }, true);
+    switchBox?.addEventListener('pointerdown', event => {
+        if (drag || event.button > 0) return;
+        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+            geom: geometry(), dragging: false, restarted: false, x: capsuleX(),
+            samples: [{ x: event.clientX, t: performance.now() }] };
+    });
+    switchBox?.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (!drag.dragging) {
+            const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+            if (Math.abs(dx) < 5 || Math.abs(dx) <= Math.abs(dy)) return;
+            drag.dragging = true;
+            drag.baseX = event.clientX;
+            drag.fromX = capsuleX();
+            switchLine.style.transition = 'none';
+            switchBox.classList.add('is-dragging');
+            try { switchBox.setPointerCapture(event.pointerId); } catch { /* Synthetic pointers. */ }
+        }
+        event.preventDefault();
+        const now = performance.now();
+        drag.samples.push({ x: event.clientX, t: now });
+        drag.samples = drag.samples.filter(s => now - s.t <= 100);
+        drag.x = Math.max(drag.geom[0].x,
+            Math.min(drag.geom[1].x, drag.fromX + event.clientX - drag.baseX));
+        const progress = paintCapsule(drag.x, drag.geom);
+        // A little hysteresis, so a finger resting on the midpoint doesn't
+        // flip the pane on jitter.
+        const side = progress > .53 ? 1 : progress < .47 ? 0 : null;
+        if (side !== null && selectMode(modes[side], !drag.restarted)) drag.restarted = true;
+    });
+    function endDrag(event, cancelled = false) {
+        if (!drag || event.pointerId !== drag.id) return;
+        const done = drag;
+        drag = null;
+        if (!done.dragging) return;
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 300);
+        switchBox.classList.remove('is-dragging');
+        const now = performance.now();
+        const recent = done.samples.filter(s => now - s.t <= 100);
+        const velocity = !cancelled && recent.length > 1
+            ? (recent.at(-1).x - recent[0].x) / Math.max(1, recent.at(-1).t - recent[0].t) : 0;
+        const progress = (done.x - done.geom[0].x) / (done.geom[1].x - done.geom[0].x || 1);
+        const side = Math.abs(velocity) > .3 ? (velocity > 0 ? 1 : 0) : (progress >= .5 ? 1 : 0);
+        if (!cancelled) selectMode(modes[side], !done.restarted);
+        switchLine.style.transition = '';
+        void switchLine.offsetWidth;
+        placeLine();
+    }
+    switchBox?.addEventListener('pointerup', event => endDrag(event));
+    switchBox?.addEventListener('pointercancel', event => endDrag(event, true));
     steps.forEach((button, index) => {
         button.addEventListener('click', () => {
             elapsed = record.stops[index];

@@ -57,7 +57,7 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-restored"></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-drag"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261217-flap"></script>
@@ -207,6 +207,11 @@
             background: linear-gradient(180deg, #ffffff2b, transparent);
         }
         .opening-switch button { transition: color 200ms ease; }
+        /* The capsule can be grabbed and slid. Vertical pans stay with the
+           page, so a scroll that starts here still scrolls on a phone. */
+        .opening-switch { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+        .opening-switch [aria-pressed="true"] { cursor: grab; }
+        .opening-switch.is-dragging, .opening-switch.is-dragging button { cursor: grabbing; }
         @media (prefers-reduced-motion: reduce) {
             .opening-switch .switch-line { transition: none; }
         }
