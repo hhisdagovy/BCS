@@ -3871,3 +3871,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-comparison-bases, stacked-pricing-shortcuts.
 - What I did: Separated the planned tier from paid checkout, retained the four payment destinations and moved the demo below the plans.
 - What cost the points: Initial wrap at 901px offset the actions. Share offer rows from the first pass.
+
+### 2026-12-16 · Slash pricing layout
+- Task: Prioritize Slash with Statamic as the secondary reference.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-checkout-by-coverage, stacked-pricing-shortcuts.
+- What I did: Matched the reference hierarchy and built a grouped comparison table. Verified 320 to 1440 px layouts.
+- What cost the points: A screenshot captured an incomplete mobile repaint. Check the first load before scrolling for section captures.
