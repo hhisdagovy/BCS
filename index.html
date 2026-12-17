@@ -57,8 +57,8 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-drag"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
+    <script src="assets/js/pages/index-journey.js?v=20261217-liquid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261217-flap"></script>
     <style>
@@ -263,34 +263,44 @@
         .opening-steps button { position: relative; padding: 21px 0 3px; font-size: .86rem; line-height: 1.35; }
         .opening-steps strong { display: block; font-size: 1.13rem; min-height: 1.35em; margin-top: 2px; font-weight: 550; }
         .opening-steps button:not(:first-of-type):not(.reached) strong { font-weight: 400; }
-        .opening-steps::before, .opening-progress {
-            content: "";
-            position: absolute;
+        /* The same liquid line as How BCS works, geometry only. The
+           channel runs dot to dot however many stops the trade has, so
+           a two-stop stop-out and a four-stop TP3 share one rule. */
+        .opening-channel {
             left: calc(50% / var(--steps, 4));
-            top: 8px;
+            top: 5.5px;
             width: calc(100% - 100% / var(--steps, 4));
-            height: 1px;
-            background: #454852;
-            pointer-events: none;
         }
-        .opening-progress { background: #cfb68a; transform: scaleX(0); transform-origin: left; }
         .opening-steps button::after {
             position: absolute;
             content: "";
-            top: 8px;
+            z-index: 1;
+            top: 8.5px;
             left: 50%;
-            transform: translate(-50%, -45%);
+            transform: translate(-50%, -50%);
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #9299a4;
-            border: 4px solid var(--darker-bg);
+            /* Gray until the candles get there. Planned and Pending
+               never borrow the gold of a milestone the trade reached. */
+            background: #66707e;
         }
+        .opening-steps button.known::after { background: var(--secondary-gold); }
         .opening-steps button.reached::after { background: #84d4b7; }
         .opening-steps button.reached strong { color: #84d4b7; }
-        .opening-steps button:hover::after, .opening-steps [aria-pressed="true"]::after {
-            background: #f8d9a3;
-            outline: 1px solid #d6b47c;
+        /* Dots swell into the channel as the liquid arrives, then rest
+           flush inside it, exactly as the journey dots do. */
+        .opening-steps button.passed::after { transform: translate(-50%, -50%) scale(.72); box-shadow: 0 0 6px #d7b88766; }
+        .opening-steps [aria-pressed="true"]::after {
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 0 0 3px #05081066, 0 0 0 4px #c5ac81, 0 0 10px #d7b88780;
+        }
+        .opening-steps button:hover::after { box-shadow: 0 0 0 3px #05081066, 0 0 0 4px #c5ac8180; }
+        @media (prefers-reduced-motion: no-preference) {
+            .opening-steps button::after {
+                transition: background-color 260ms ease, box-shadow 260ms ease,
+                            transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+            }
         }
         .opening-steps [aria-pressed="true"], .opening-steps [aria-pressed="true"] small { color: #f2d5a4; }
         .opening-chat { padding: 24px 0; align-self: start; }
@@ -1781,14 +1791,16 @@
         /* A thin glass channel with liquid gold moving through it. The
            channel catches light along its top edge the way the pills do,
            and the liquid is brighter at its surface than at its floor. */
-        .journey-channel {
-            position: absolute; top: 2.5px; height: 6px; border-radius: 999px;
-            left: calc(100% / 12); width: calc(100% * 10 / 12); pointer-events: none;
+        .journey-channel { top: 2.5px; left: calc(100% / 12); width: calc(100% * 10 / 12); }
+        /* One material, two lines: the journey and the hero milestones
+           share these classes and keep only their geometry apart. */
+        .liquid-channel {
+            position: absolute; height: 6px; border-radius: 999px; pointer-events: none;
             background: linear-gradient(180deg, #ffffff14, #ffffff05 45%, #00000030);
             box-shadow: inset 0 1px 1px #d5e5fa26, inset 0 -1px 1px #ffffff10,
                         inset 0 2px 3px -1px rgb(0 0 0 / .6);
         }
-        .journey-fill {
+        .liquid-fill {
             position: absolute; inset: 1px 0; border-radius: 999px;
             background: linear-gradient(180deg, #f6e3b8, #d7b887 42%, #a98a52);
             box-shadow: 0 0 8px #d7b88759, inset 0 1px 0 #fff6ddcc;
@@ -1796,7 +1808,7 @@
         }
         /* The meniscus: a bead riding the head of the liquid, stretching
            with speed and settling when the trade finishes. */
-        .journey-bead {
+        .liquid-bead {
             position: absolute; top: 50%; left: 0; width: 11px; height: 11px;
             border-radius: 50%; pointer-events: none; z-index: 2;
             background:
@@ -1805,7 +1817,7 @@
                         0 1px 3px rgb(0 0 0 / .5);
             transform: translate(-50%, -50%);
         }
-        .journey-steps.is-full .journey-bead { box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 14px #d7b887a6, 0 1px 3px rgb(0 0 0 / .5); }
+        .is-full .liquid-bead { box-shadow: inset 0 -2px 3px -1px #6d5626b3, 0 0 14px #d7b887a6, 0 1px 3px rgb(0 0 0 / .5); }
         .journey-steps li {
             flex: 1; position: relative; padding: 21px 4px 0; font-size: 13px;
             line-height: 1.35; font-weight: 500; color: #a6afbd; white-space: pre-line;
@@ -2265,7 +2277,7 @@
                             </dl>
                         </div>
                         <div class="opening-steps" role="group" aria-label="Recorded updates in Eastern time. Choose a point to pause there.">
-                            <span class="opening-progress" aria-hidden="true"></span>
+                            <span class="opening-channel liquid-channel" aria-hidden="true"><span class="opening-progress liquid-fill"></span><span class="opening-bead liquid-bead"></span></span>
                             <button type="button">Entry<strong>&nbsp;</strong><small>&nbsp;</small></button>
                             <button type="button">TP1<strong>&nbsp;</strong><small>&nbsp;</small></button>
                             <button type="button">TP2<strong>&nbsp;</strong><small>&nbsp;</small></button>
@@ -2561,7 +2573,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261217-founder"></script>
+    <script src="assets/js/pages/index.js?v=20261217-liquid"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

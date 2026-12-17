@@ -186,6 +186,8 @@ function mountOpening(hero) {
     const chooser = $('.opening-exit select');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
+    const bead = $('.opening-bead');
+    const stepsBox = $('.opening-steps');
     const levels = [...hero.querySelectorAll('.opening-levels div')];
     const messages = [...hero.querySelectorAll('.opening-chat li')];
     const typing = $('.typing');
@@ -196,6 +198,7 @@ function mountOpening(hero) {
     let record, columns, markers, caption, pin;
     let chat = false, visible = false, paused = reduced.matches;
     let elapsed = 0, previous = 0, frame = 0, lastMinute = -1, lastStep = -1;
+    let liquidX = 0, liquidAt = 0, stretch = 0, liquidJump = true;
     const rotating = () => !!record && !chat && !reduced.matches && (roster.size > 1 || roster.get(record.category.key) !== record);
     function duration() {
         if (chat) return chatStops.at(-1) + 450;
@@ -319,7 +322,27 @@ function mountOpening(hero) {
             progress = Math.max(0, (elapsed - from) / (stops[index + 1] - from));
             count += Math.floor(progress * (events[index + 1].count - count));
         }
-        progressLine.style.transform = 'scaleX(' + (index + progress) / (events.length - 1) + ')';
+        // The liquid reads the reveal itself, never a second clock.
+        // progress already holds at zero through each milestone's rest
+        // (three seconds at entry, 1.8 at the rest) and then tracks the
+        // same fraction that decides how many minutes of candle show,
+        // so the bead can't drift from the chart or run past what the
+        // trade has actually done. No CSS transition: a pane switch, an
+        // exit-model change, or a milestone click jumps, never sweeps.
+        const x = Math.min(1, (index + progress) / (events.length - 1));
+        progressLine.style.transform = 'scaleX(' + x + ')';
+        const now = performance.now();
+        if (liquidJump || reduced.matches || x < liquidX || x - liquidX > .05 || now - liquidAt > 250) stretch = 0;
+        else if (liquidAt) {
+            const speed = (x - liquidX) / Math.max(1, now - liquidAt) * 1000;
+            stretch += (Math.min(.38, speed * 1.6) - stretch) * .12;
+        }
+        liquidJump = false;
+        liquidX = x; liquidAt = now;
+        if (x >= 1) stretch *= .85;
+        stepsBox.classList.toggle('is-full', x >= 1);
+        bead.style.left = (x * 100) + '%';
+        bead.style.transform = 'translate(-50%, -50%) scale(' + (1 + stretch) + ', ' + (1 - stretch * .45) + ')';
         if (count !== lastMinute) {
             columns.forEach(column => column(count));
             lastMinute = count;
@@ -334,6 +357,8 @@ function mountOpening(hero) {
             const step = steps[i], known = i <= index;
             markers[i].style.display = known ? '' : 'none';
             step.setAttribute('aria-pressed', i === index);
+            step.classList.toggle('known', known);
+            step.classList.toggle('passed', i < index);
             step.classList.toggle('reached', !!event.target && known);
             step.classList.toggle('stopped', record.category.key === 'initial' && i > 0 && known);
             step.firstChild.textContent = event.label + (known && event.target && wide ? ' update' : '');
@@ -434,6 +459,7 @@ function mountOpening(hero) {
     function rewind() {
         elapsed = 0;
         lastStep = lastMinute = -1;
+        liquidJump = true;
         messages.forEach(el => { el.style.opacity = el.style.transform = ''; });
     }
 
@@ -547,6 +573,7 @@ function mountOpening(hero) {
         button.addEventListener('click', () => {
             elapsed = record.stops[index];
             paused = true;
+            liquidJump = true;
             renderChart();
             sync();
         });
