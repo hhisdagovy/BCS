@@ -1892,6 +1892,21 @@
             backdrop-filter: var(--refraction, var(--control-filter, blur(2px))) saturate(125%) blur(.85px);
         }
         .founder-action { --refraction: var(--control-filter, blur(2px)); }
+        /* Press prototype, one button (design plan 001). The glass tightens
+           under the finger and the label never moves, so there's no
+           transform here: scaling the element would soften the text in
+           Safari for a frame. */
+        .glass-press {
+            -webkit-tap-highlight-color: transparent;
+            transition: box-shadow 160ms cubic-bezier(.23,1,.32,1),
+                        background-color 160ms cubic-bezier(.23,1,.32,1);
+        }
+        .glass-press:active {
+            background-color: rgb(16 22 33 / 62%);
+            box-shadow: inset 0 1px 1px #fff8e666, inset 0 -1px 1px #c3d6ee40,
+                        inset 0 0 0 1px #d5e5fa30, inset 0 6px 14px -6px rgb(0 0 0 / .55);
+        }
+        @media (prefers-reduced-motion: reduce) { .glass-press { transition: none; } }
         .home-deck :is(.founder-action.primary, .opening-actions a:first-child) {
             background-image: linear-gradient(165deg, #fff7e575, transparent 48%, #80582838),
                 linear-gradient(#fff9eab0, transparent 22%, transparent 78%, #fff6df55);
@@ -2092,7 +2107,7 @@
                     <a href="track-record">View track record
                         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
                     </a>
-                    <a href="#signal-journey">How it works
+                    <a class="glass-press" href="#signal-journey">How it works
                         <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
                     </a>
                 </div>
