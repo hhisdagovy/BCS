@@ -3878,3 +3878,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-checkout-by-coverage, stacked-pricing-shortcuts.
 - What I did: Matched the reference hierarchy and built a grouped comparison table. Verified 320 to 1440 px layouts.
 - What cost the points: A screenshot captured an incomplete mobile repaint. Check the first load before scrolling for section captures.
+
+### 2026-12-16 · Pricing footer transition
+- Task: Remove the hard edge below the demo.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: pricing-preview-first-paint, verify in a real browser.
+- What I did: Matched the gradient to the footer token and sampled four rows across the boundary at 390 and 1148 px.
+- What cost the points: None.

@@ -1368,3 +1368,4 @@
 {"from":"pricing-comparison-bases","to":"stacked-pricing-shortcuts","rel":"complements"}
 {"from":"pricing-checkout-by-coverage","to":"pricing-comparison-bases","rel":"complements"}
 {"from":"pricing-preview-first-paint","to":"stacked-pricing-shortcuts","rel":"complements"}
+{"from":"gradient-footer-endpoint","to":"pricing-preview-first-paint","rel":"complements"}
