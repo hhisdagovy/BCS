@@ -55,53 +55,137 @@
         const tangent = i => u*u*(b[i]-a[i]) + 2*u*t*(c[i]-b[i]) + t*t*(d[i]-c[i]);
         return [point(0), point(1), Math.atan2(tangent(1), tangent(0)) * 180 / Math.PI + 39];
     }
-    let progress = 0, goal = 0, finish = 0, previous = 0, pending = 0;
+    let flightProgress = 0, goal = 0, finish = 0, previous = 0, delivered = false, atPhone = false;
+    const canFly = true;
     function positionPlane(now) {
-        if (!stacked.matches || compact.matches) {
+        if (!canFly) return;
+        if (!stacked.matches) {
+            head.classList.remove('plane-landed');
             flight.hidden = true;
             source.style.visibility = '';
-            if (compact.matches) head.classList.remove('plane-landed');
-            progress = goal = 0;
+            delivered = atPhone = false;
+            flightProgress = goal = 0;
             return;
         }
+        const mobile = compact.matches;
         const from = anchor(opening).getBoundingClientRect().top;
-        const to = anchor(section).getBoundingClientRect().top;
-        progress = clamp(-from / Math.max(1, to - from));
-        const p = progress, home = p <= .005, landed = p >= .985;
-        head.classList.toggle('plane-landed', landed);
-        flight.hidden = home;
+        const pin = mobile ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
+        const to = anchor(section).getBoundingClientRect().top - pin;
+        const target = clamp(-from / Math.max(1, to - from));
+        if (now && target === 1 && atPhone && flightProgress === 1) return;
+        if (target !== goal) {
+            goal = target;
+            finish = (now || 0) + 65;
+        }
+        if (!now || mobile || now >= finish || Math.abs(target - flightProgress) > .35) {
+            flightProgress = target;
+        } else if (flightProgress !== target) {
+            const dt = Math.min(1000 / 60, now - previous);
+            flightProgress += (target - flightProgress) * dt / (finish - now + dt);
+            scheduleFlight();
+        }
+        previous = now || 0;
+        const p = flightProgress;
+        const home = p <= .005;
+        const landed = p >= .98;
+        const rewind = home && delivered;
+        if (landed) delivered = true;
+        if (home) delivered = false;
+        atPhone = landed;
+        // Keep the phone's playback threshold independent of the desktop flight.
+        head.classList.toggle('plane-landed', landed && !mobile);
+        if (mobile) {
+            flight.hidden = true;
+            source.style.visibility = '';
+            return;
+        }
+        const active = !home;
+        flight.hidden = !active;
         source.style.visibility = home ? '' : 'hidden';
-        if (home) return;
+        if (!active) return;
+
+        // Park inside the sticky layer so later sections naturally cover the plane.
         const host = landed ? section : document.body;
-        if (flight.parentElement !== host) { host.append(flight); flight.style.position = landed ? 'absolute' : ''; }
+        if (flight.parentElement !== host) {
+            host.append(flight);
+            flight.style.position = landed ? 'absolute' : '';
+        }
         const w = document.documentElement.clientWidth;
         const origin = source.getBoundingClientRect();
         const start = [origin.left + origin.width / 2, origin.top + origin.height / 2];
         const title = badge.getBoundingClientRect();
-        const dock = [Math.min(w - 28, title.right + 26), title.top + title.height / 2];
-        // One arc that stays on the page the whole way: up out of the hero,
-        // across the open space, then down into the pill. Scrolling back
-        // simply retraces it, so the plane never exits or teleports.
-        const lift = Math.max(70, Math.min(240, Math.abs(dock[1] - start[1]) * .55 + 90));
-        const c1 = [start[0] + (dock[0] - start[0]) * .35 + 120, start[1] - lift];
-        const c2 = [dock[0] + 190, dock[1] - lift * .8];
-        const t = smooth(p);
-        const pose = curve(t, start, c1, c2, dock);
-        pose[0] = Math.max(18, Math.min(w - 18, pose[0]));
-        if (landed) {
-            const bounds = section.getBoundingClientRect();
-            pose[0] = dock[0] - bounds.left - section.clientLeft;
-            pose[1] = dock[1] - bounds.top - section.clientTop;
-            pose[2] = 24;
+        const phone = (document.getElementById('wt-phone') || document.getElementById('wt-panel')).getBoundingClientRect();
+        // The iPhone element is the device itself, so its own edges are
+        // the occlusion bounds the return path masks against.
+        const right = phone.right;
+        const left = phone.left;
+        const y = title.top + title.height / 2;
+        const size = origin.width;
+        const dock = Math.min(w - 16, title.right + 24);
+        // Grow in open space and settle back to the badge size at the dock.
+        let pose, scale = 1.55 + .35 * smooth((.98 - p) / .16);
+        let clip = '';
+        // Both return curves meet at the moving seam between sticky layers.
+        const seamX = Math.max(24, start[0] * .52);
+        const seamY = (to - from) * .45;
+        if (!delivered && p < .55) {
+            const phase = p / .55;
+            // Ease out of the source, then maintain speed through the crest.
+            const t = phase * phase * (2 - phase);
+            const peak = Math.max(12, start[1] * .08);
+            pose = curve(t, start, [w * .53, peak], [w * .86, peak - 52], [w + 24, Math.max(120, start[1] * .94)]);
+            pose[2] *= smooth(phase * 4);
+            scale = 1 + (scale - 1) * smooth(phase * 3);
+        } else if (!delivered || landed) {
+            const t = clamp((p - .55) / .43);
+            const distance = (w + 24 - dock) * (1 - t) ** 2;
+            pose = [dock + distance, y - 24 * (1 - t) ** 2, 210 + 14 * smooth(t)];
+            if (landed) {
+                const bounds = section.getBoundingClientRect();
+                pose[0] -= bounds.left + section.clientLeft;
+                pose[1] -= bounds.top + section.clientTop;
+            }
+        } else if (p > .79) {
+            // Only the return crosses behind the badge and the device.
+            const t = (.98 - p) / .19;
+            const end = left + 18;
+            const x = dock + (end - dock) * smooth(t);
+            pose = [x, y, 224 - 5 * smooth(t)];
+            const pastBadge = x < (title.left + title.right) / 2;
+            const low = pastBadge ? right : title.right;
+            const high = pastBadge ? title.left : w;
+            clip = 'inset(0 ' + (w - high) + 'px 0 ' + low + 'px)';
+        } else if (p > .55) {
+            const t = (.79 - p) / .24;
+            const localY = y - (to - (to - from) * .21);
+            const edge = left + 18;
+            pose = curve(t, [edge, localY], [edge * .34, localY],
+                [seamX, seamY + 92], [seamX, seamY]);
+        } else {
+            const phase = 1 - p / .55;
+            const t = phase + phase * phase * (1 - phase);
+            pose = curve(t, [seamX, seamY], [seamX, seamY - 92],
+                [start[0] * .74, start[1] + 42], start);
+            pose[2] *= smooth((1 - phase) * 4);
+            scale = 1 + (scale - 1) * smooth((1 - phase) * 3);
         }
-        const scale = 1 + .9 * Math.sin(Math.PI * clamp(p));
-        plane.style.transform = 'translate3d(' + pose[0] + 'px,' + pose[1] + 'px,0) translate(-50%,-50%) rotate(' + pose[2] + 'deg) scale(' + (scale * origin.width / 18) + ')';
+        // Keep masking the return arc through the turn. Release only above
+        // the phone, including on narrow desktops with little space on the left.
+        if (delivered && p <= .79) {
+            const phoneTop = phone.top;
+            clip = 'polygon(0 0, 100% 0, 100% ' + phoneTop + 'px, ' +
+                left + 'px ' + phoneTop + 'px, ' + left + 'px 100%, 0 100%)';
+        }
+        flight.style.clipPath = clip;
+        const [px, py, angle] = pose;
+        plane.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) translate(-50%,-50%) rotate(' + angle + 'deg) scale(' + (scale * size / 18) + ')';
     }
-    function schedule() {
+    let pending = 0;
+    function scheduleFlight() {
         if (pending) return;
         pending = requestAnimationFrame(now => { pending = 0; positionPlane(now); });
     }
-    window.addEventListener('scroll', () => positionPlane(), { passive: true });
+    window.addEventListener('scroll', scheduleFlight, { passive: true });
     window.addEventListener('resize', () => positionPlane());
     stacked.addEventListener('change', () => positionPlane());
     compact.addEventListener('change', () => positionPlane());
