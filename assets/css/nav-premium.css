@@ -992,21 +992,63 @@ body:has(nav.nav-premium) .tape-pane-label {
        headline, buttons and chart read straight through whatever tint we
        stacked on. Opening the menu lifts the isolation (and the named
        view-transition snapshot) so the drawer blurs the actual page. */
-    nav.nav-premium.menu-open { view-transition-name: none; }
-    nav.nav-premium.menu-open .nav-shimmer-shell { isolation: auto; }
+    nav.nav-premium:is(.menu-open, .menu-closing) { view-transition-name: none; }
+    nav.nav-premium:is(.menu-open, .menu-closing) .nav-shimmer-shell { isolation: auto; }
     nav.nav-premium .nav-links,
     nav.nav-premium .nav-sub-panel {
         /* Frosted glass, not a dark sheet: a heavy blur dissolves the page
            into soft light and colour, a moderate base keeps big type easy
            to read over it, and the pill's own gradients keep the light
-           language. Nothing back there keeps an edge at this radius. */
+           language. The surface never fades with element opacity, because
+           Safari drops the backdrop the moment opacity animates and the
+           frost jump-cuts. Instead the base colour, the blur itself, and
+           the gradient light each ramp, so closing genuinely defrosts:
+           the page sharpens back into focus as the glass clears. */
+        opacity: 1;
+        background: rgb(5 8 16 / 0%);
+        -webkit-backdrop-filter: blur(0px) saturate(100%) brightness(1);
+        backdrop-filter: blur(0px) saturate(100%) brightness(1);
+        transition:
+            background-color .6s cubic-bezier(.45, 0, .2, 1),
+            -webkit-backdrop-filter .6s cubic-bezier(.45, 0, .2, 1),
+            backdrop-filter .6s cubic-bezier(.45, 0, .2, 1),
+            visibility 0s linear .6s;
+    }
+    nav.nav-premium .nav-links::before,
+    nav.nav-premium .nav-sub-panel::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
         background:
             radial-gradient(ellipse 80% 34% at 0 0, #ffe9bf2b, transparent),
             radial-gradient(ellipse 70% 30% at 100% 100%, #cedeef24, transparent),
-            linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14),
-            rgb(5 8 16 / 76%);
+            linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14);
+        opacity: 0;
+        transition: opacity .6s cubic-bezier(.45, 0, .2, 1);
+    }
+    nav.nav-premium .nav-links.active,
+    nav.nav-premium .nav-sub-panel.active {
+        background: rgb(5 8 16 / 76%);
         -webkit-backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
         backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
+        transition:
+            background-color .45s cubic-bezier(.22, 1, .36, 1),
+            -webkit-backdrop-filter .45s cubic-bezier(.22, 1, .36, 1),
+            backdrop-filter .45s cubic-bezier(.22, 1, .36, 1),
+            visibility 0s linear 0s;
+    }
+    nav.nav-premium .nav-links.active::before,
+    nav.nav-premium .nav-sub-panel.active::before { opacity: 1; transition-duration: .45s; }
+    /* Sub-panel content rides its own fade, like the drawer's rows do. */
+    nav.nav-premium .nav-sub-panel > * { opacity: 0; transition: opacity .3s ease; }
+    nav.nav-premium .nav-sub-panel.active > * { opacity: 1; transition: opacity .35s ease .08s; }
+    @media (prefers-reduced-motion: reduce) {
+        nav.nav-premium .nav-links, nav.nav-premium .nav-sub-panel,
+        nav.nav-premium .nav-links::before, nav.nav-premium .nav-sub-panel::before {
+            transition-duration: .01s;
+        }
     }
     nav.nav-premium .sd-logo { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; display: block; }
     nav.nav-premium .sd-logo--dark { filter: invert(1); }

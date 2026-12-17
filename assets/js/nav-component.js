@@ -818,6 +818,17 @@ function buildNav(navType, base, opts) {
     var subPanelEl = nav.querySelector('.nav-sub-panel');
     var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
 
+    var menuCloseTimer = null;
+    /* The frost needs its backdrop alive while it clears. Restoring the
+       shell's isolation the instant the menu closes killed the blur in
+       one frame, a jump cut. menu-closing holds the backdrop open until
+       the defrost finishes. */
+    function holdFrostForClose() {
+        nav.classList.add('menu-closing');
+        clearTimeout(menuCloseTimer);
+        menuCloseTimer = setTimeout(function () { nav.classList.remove('menu-closing'); }, 660);
+    }
+
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
@@ -825,6 +836,7 @@ function buildNav(navType, base, opts) {
             navLinks.classList.remove('about-open');
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
+            holdFrostForClose();
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
             unlockBodyScroll();
@@ -836,8 +848,9 @@ function buildNav(navType, base, opts) {
             var isOpen = navLinks.classList.toggle('active');
             hamburger.classList.toggle('is-open', isOpen);
             nav.classList.toggle('menu-open', isOpen);
-            if (isOpen) lockBodyScroll();
+            if (isOpen) { nav.classList.remove('menu-closing'); lockBodyScroll(); }
             else {
+                holdFrostForClose();
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
