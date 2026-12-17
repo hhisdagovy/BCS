@@ -834,7 +834,7 @@ function buildNav(navType, base, opts) {
         menuCloseTimer = setTimeout(function () {
             nav.classList.remove('menu-closing', 'menu-open');
             unlockBodyScroll();
-        }, 1900);
+        }, 1300);
     }
 
     /* Frame-driven frost, see the .nav-frost note in nav-premium.css. */
@@ -875,7 +875,7 @@ function buildNav(navType, base, opts) {
             navLinks.classList.remove('about-open');
             hamburger.classList.remove('is-open');
             holdFrostForClose();
-            animateFrost(0, 1800);
+            animateFrost(0, 1200);
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
         }
@@ -889,7 +889,7 @@ function buildNav(navType, base, opts) {
             if (isOpen) { clearTimeout(menuCloseTimer); nav.classList.remove('menu-closing'); if (!document.body.dataset.navScrollY) lockBodyScroll(); animateFrost(1, 1100); }
             else {
                 holdFrostForClose();
-                animateFrost(0, 1800);
+                animateFrost(0, 1200);
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
