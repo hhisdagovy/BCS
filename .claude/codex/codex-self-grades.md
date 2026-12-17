@@ -4002,3 +4002,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: inventory everything a replaced script drove, measured responsive checks.
 - What I did: The Telegram flight and the flower behind the pill both ran off index-journey.js, so restoring that script with the tabs and iframe brought all three back on desktop. Phones keep the walkthrough and never load the iframe. The founder card went vertical everywhere. Verified the split at 1440 and 402, credibility 39 of 39.
 - What cost the points: PR #858 replaced a script without listing what else it animated. Name every behavior a removed script owns before it leaves a page.
+
+### 2026-12-17 · Hybrid journey
+- Task: Put the iPhone walkthrough inside the original desktop presentation.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: removed-script-behavior-inventory, no fake controls.
+- What I did: Targets plays the iPhone walkthrough with its six milestones seeking the video, while Stops and Session Exits keep their recorded stories. The founder card is horizontal with its bio on desktop and vertical without it on phones. The flower glow mask went to webkit longhand after the shorthand did not light in Safari.
+- What cost the points: I first split the section by device when Hamza wanted the new simulation inside the old presentation.
