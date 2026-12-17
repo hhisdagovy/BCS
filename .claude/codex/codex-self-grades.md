@@ -3824,6 +3824,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Verified public data parity, fallback and three paired mobile runs. Prepared the signed-in profiler.
 - What cost the points: Early paint regressed. Supabase rejected the CI test credentials. A changed SSH host key blocked VPS verification.
 
+### 2026-12-16 · Pricing comparison
+- Task: Adapt Statamic's tier layout to BCS with the existing floral header, navigation and footer.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: client-service-need-first, iris-cls-root-cause, real browser verification.
+- What I did: Featured Full Bundle between Single Channel and the existing demo. Verified checkout URLs, unchanged disclosure, FAQ and mobile jumps in Chrome across four widths.
+- What cost the points: The first stacked layout buried the second price. Plan for both prices in the first mobile viewport from the start.
 ### 2026-12-16 · Oracle runtime and dashboard diagnosis
 - Task: Identify the real VPS and dashboard profiling blockers.
 - Self-grade: **8/10**. Solve 8, conventions 10, restraint 10, efficiency 7.
@@ -3838,6 +3844,47 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
 - What cost the points: Cold visits retain the old latency and homepage blocking increased.
 
+### 2026-12-16 · Local pricing review
+- Task: Open desktop and mobile previews.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: stacked-pricing-shortcuts, verify in a real browser.
+- What I did: Matched served bytes to the isolated branch and opened independent 1440 and 390 px views. Verified mobile shortcuts and desktop navigation in the visible tab.
+- What cost the points: None.
+
+### 2026-12-16 · Founding price comparisons
+- Task: Make the value of lifetime membership visible at checkout.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: stacked-pricing-shortcuts, client-service-need-first.
+- What I did: Separated future annual rates from the six-channel founding comparison. Checked Chrome at four widths.
+- What cost the points: A second pass put lifetime access beside the price. Include the term from the first layout.
+
+### 2026-12-16 · Three membership tiers
+- Task: Assess a six and twelve channel offer alongside Single Channel.
+- Self-grade: **9/10**. Solve 9, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: six-ticker-depth, pricing-comparison-bases.
+- What I did: Checked public channel inventory and compared proposed pricing against two six packs.
+- What cost the points: Twelve-channel fulfillment remains unconfirmed. Verify the roster before publishing.
+
+### 2026-12-16 · Three-tier design
+- Task: Build the single, six and twelve channel comparison.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-comparison-bases, stacked-pricing-shortcuts.
+- What I did: Separated the planned tier from paid checkout, retained the four payment destinations and moved the demo below the plans.
+- What cost the points: Initial wrap at 901px offset the actions. Share offer rows from the first pass.
+
+### 2026-12-16 · Slash pricing layout
+- Task: Prioritize Slash with Statamic as the secondary reference.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-checkout-by-coverage, stacked-pricing-shortcuts.
+- What I did: Matched the reference hierarchy and built a grouped comparison table. Verified 320 to 1440 px layouts.
+- What cost the points: A screenshot captured an incomplete mobile repaint. Check the first load before scrolling for section captures.
+
+### 2026-12-16 · Pricing footer transition
+- Task: Remove the hard edge below the demo.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: pricing-preview-first-paint, verify in a real browser.
+- What I did: Matched the gradient to the footer token and sampled four rows across the boundary at 390 and 1148 px.
+- What cost the points: None.
 ### 2026-12-16 · Public cache and dashboard startup
 - Task: Keep data ready through idle periods and remove quote traffic from dashboard verification.
 - Self-grade: **8/10**. Solve 8, conventions 9, restraint 10, efficiency 7.
@@ -3906,3 +3953,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: homepage-nav-backdrop-isolation, nav-footer-injection.
 - What I did: Moved the lens into shared navigation. Checked public pages, internal fixtures, setup and bottom tabs, Chromium displacement and WebKit touch.
 - What cost the points: The WebKit mouse driver reported offscreen coordinates even on baseline. Check event coordinates earlier. Premium verification stopped at a Supabase import in the harness.
+
+### 2026-12-16 · Public pricing navigation
+- Task: Expose pricing in the shared public nav and land the pricing PR.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: nav-footer-injection, pricing-checkout-by-coverage.
+- What I did: Regenerated public fallbacks and mirrors. Clicked through to the pricing route at 390, 769, 900 and 1440 px. Tested the paid and preview tiers separately.
+- What cost the points: The first narrow desktop pass crowded labels. Budget width at 769px before adding a public link.
+
+### 2026-12-16 · Pricing smoke selector
+- Task: Resolve checkout smoke failure before merging.
+- Self-grade: **8/10**. Solve 10, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-checkout-by-coverage.
+- What I did: Restored the checkout selector on the two paid plans and regenerated the slash mirror.
+- What cost the points: URL checks missed the removed selector. Include the repository smoke suite when changing pricing markup.
