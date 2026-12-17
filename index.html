@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261216-resize" defer></script>
+    <script src="assets/js/pages/iphone-scroll.js?v=20261217-v5" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
     <style>
         body { background: #000; }
@@ -1773,6 +1773,46 @@
         }
         @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
+        /* iPhone scroll-turn walkthrough (v5 prototype, Hamza verdict pending).
+           One WebGL canvas holds the hand mesh and the screen video texture. */
+        .wt-panel { position: relative; height: min(82vh, 760px); min-height: 560px; border-radius: 30px;
+            overflow: clip; border: 1px solid rgba(160,182,220,.14);
+            background: radial-gradient(120% 70% at 50% 0%, rgba(64,104,180,.20), transparent 60%),
+              linear-gradient(180deg,#0d1830 0%,#081120 55%,#050a15 100%);
+            box-shadow: 0 40px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(190,210,245,.10); }
+        .wt-tag { position: absolute; top: 20px; left: 22px; z-index: 5; color: rgba(210,222,245,.62);
+            font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+        .wt-glow { position: absolute; left: 50%; top: 52%; width: 78%; aspect-ratio: 1; z-index: 1;
+            border-radius: 50%; background: radial-gradient(circle, rgba(84,130,220,.30), rgba(84,130,220,0) 65%);
+            transform: translate(-50%,-50%); will-change: transform,opacity; }
+        .wt-floor-shadow { position: absolute; left: 50%; bottom: 2.5%; width: 66%; height: 7%; z-index: 1; border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(0,0,0,.72), rgba(0,0,0,0) 68%);
+            transform: translateX(-50%); will-change: transform,opacity; }
+        .wt-phone { position: absolute; left: 50%; bottom: -1.5%; height: 101%; aspect-ratio: 1120/1990; z-index: 2;
+            transform: translateX(-50%); }
+        .wt-phone canvas, .wt-phone .wt-fallback { position: absolute; left: 0; top: -6.03%; width: 100%;
+            height: 112.56%; display: block; }
+        .wt-phone canvas { opacity: 0; transition: opacity .35s ease; }
+        .wt-phone canvas.wt-ready { opacity: 1; }
+        .wt-texture-source { position: absolute; left: 0; top: 0; width: 54px; height: 117px; opacity: 0; pointer-events: none; }
+        .wt-scaler { position: absolute; left: 0; top: 0; width: 1120px; height: 2240px; transform-origin: 0 0; }
+        .wt-screen { position: absolute; left: 0; top: -120px; width: 540px; height: 1170px; overflow: clip;
+            border-radius: 103px 95px 94px 112px/111px 89px 88px 97px; transform-origin: 0 0; background: #040508; }
+        .wt-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .wt-fine { color: #6d7a90; font-size: 12.5px; line-height: 1.55; margin: 14px 6px 0; text-align: center; }
+        .wt-steps { list-style: none; margin: 36px auto 0; padding: 0; max-width: 430px; text-align: left;
+            border-top: 1px solid rgba(160,182,220,.14); }
+        .wt-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 2px;
+            border-bottom: 1px solid rgba(160,182,220,.14); align-items: baseline; }
+        .wt-steps b { color: #c9b037; font-size: 12px; letter-spacing: .12em; }
+        .wt-steps strong { font-size: 16px; font-weight: 650; color: #eef2f8; }
+        .wt-steps p { margin: 3px 0 0; color: #9aa8bf; font-size: 14px; line-height: 1.5; }
+        @media (max-width: 767px) {
+            .wt-panel { height: 80svh; min-height: 540px; }
+            .wt-phone { height: 94%; bottom: 0; }
+            .wt-steps { display: none; }
+        }
+
         .home-deck .numbers-row, .home-deck .glass-pill {
             position: relative;
             border-color: transparent;
@@ -2083,27 +2123,25 @@
                     <h2 class="signal-journey-eyebrow numbers-eyebrow glass-pill" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span><svg class="journey-plane" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.8 18.7 20c-.2 1.1-1 1.4-1.9.8L10 15.7c-.7-.5-.7-1.1-.1-1.7l7-6.5c.5-.5.2-.7-.3-.4L7 13.2c-.5.3-1 .4-1.6.2l-4-1.3c-1-.3-1-1.1.1-1.5L20.3 3c1-.4 1.7-.2 1.5.8Z"/></svg>How BCS works</h2>
                 </div>
                 <p class="journey-heading">One signal. <em>Every step.</em></p>
-                <div class="journey-tabs" role="tablist" aria-label="Signal journey examples">
-                    <button class="journey-tab" id="journey-tab-targets" type="button" role="tab" aria-selected="true" aria-controls="signal-journey-shell" data-journey-group="targets">Targets</button>
-                    <button class="journey-tab" id="journey-tab-stops" type="button" role="tab" aria-selected="false" aria-controls="signal-journey-shell" tabindex="-1" data-journey-group="stops">Stops</button>
-                    <button class="journey-tab" id="journey-tab-session" type="button" role="tab" aria-selected="false" aria-controls="signal-journey-shell" tabindex="-1" data-journey-group="session">Session Exits</button>
-                </div>
-                <div class="journey-guide">
-                    <ol class="journey-steps" aria-label="Example milestones"></ol>
-                </div>
-                <div class="journey-tools">
-                    <label class="journey-example"><span class="journey-example-label">Example</span><select id="journey-example" aria-label="Recorded example" disabled><option value="targets">CRM · Dec 9–10, 2026</option></select></label>
-                </div>
+                <ol class="wt-steps">
+                    <li><b>01</b><div><strong>The alert lands</strong><p>It arrives in the private channel with the contract already picked.</p></div></li>
+                    <li><b>02</b><div><strong>The plan is on the card</strong><p>Entry, three targets, and the stop, before you place anything.</p></div></li>
+                    <li><b>03</b><div><strong>You place the order</strong><p>The walkthrough shows the chain, the strike, and the limit price.</p></div></li>
+                    <li><b>04</b><div><strong>The position gets tracked</strong><p>Target hits post back to the channel as they happen.</p></div></li>
+                    <li><b>05</b><div><strong>The exit closes the loop</strong><p>The close posts with the result, win or lose.</p></div></li>
+                </ol>
             </header>
-            <div class="signal-journey-shell" id="signal-journey-shell" role="tabpanel" aria-labelledby="journey-tab-targets">
-                <div class="signal-journey-fallback">
-                    <strong>Recorded signal example</strong>
-                    <p>Follow the entry, target updates, protective stops and session closes in Telegram.</p>
+            <div class="signal-journey-shell" id="signal-journey-shell">
+                <div class="wt-panel" id="wt-panel">
+                    <div class="wt-tag">Live walkthrough</div>
+                    <div class="wt-glow" id="wt-glow"></div>
+                    <div class="wt-floor-shadow" id="wt-shadow"></div>
+                    <div class="wt-phone" id="wt-phone">
+                        <canvas id="wt-hand" width="700" height="1400" aria-label="A hand holding a phone that turns to face you as you scroll, playing the trade walkthrough"></canvas>
+                        <video id="wt-video" class="wt-texture-source" src="assets/animations/iphone-scroll/screen.mp4" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="metadata"></video>
+                    </div>
                 </div>
-                <iframe class="signal-journey-frame" id="signal-journey-frame"
-                    data-src="assets/animations/signal-journey/index.html?v=20261213-motion"
-                    title="BCS signal journey: recorded target updates"
-                    scrolling="no"></iframe>
+                <p class="wt-fine">The walkthrough replays a simulated CRM trade. Levels and premiums on screen come from the recorded alert; the fill is simulated.</p>
             </div>
         </div>
     </section>

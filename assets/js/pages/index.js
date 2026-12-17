@@ -503,7 +503,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const journeyTitle = deck.querySelector('#signal-journey-title');
     const journeyDock = journeyTitle?.closest('.journey-dock');
     const journey = journeyDock?.closest('.signal-journey');
-    const journeyFrame = journey?.querySelector('.signal-journey-frame');
+    const journeyFrame = journey?.querySelector('.wt-panel, .signal-journey-frame');
     let dockRoom = 0, dockTuck = 0;
     function positionDock() {
         journeyDock.style.setProperty('--journey-pill-shift', (dockTuck + dockRoom) + 'px');
@@ -531,6 +531,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Split the space above the phone without changing its size or the tab order.
         const lift = parseFloat(journey.style.getPropertyValue('--journey-phone-lift')) || 0;
         const flowerEdge = navRect.bottom + Math.min(17, journeyDock.clientWidth * .045);
+        if (!journeyFrame) return;
         const naturalPhoneTop = pin + journeyFrame.getBoundingClientRect().top - sectionTop + lift;
         const nextLift = Math.min(80, Math.max(0, Math.round((naturalPhoneTop - flowerEdge) / 2)));
         if (Math.abs(nextLift - lift) > 1) journey.style.setProperty('--journey-phone-lift', `${nextLift}px`);
