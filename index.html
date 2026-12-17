@@ -50,6 +50,10 @@
     <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="https://api.bcs.ad/api/public/v1/chart">
     <link rel="preconnect" href="https://esm.sh" crossorigin>
     <link rel="modulepreload" href="/src/lib/supabase-browser.js">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-angled.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-mid.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-front.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
@@ -1784,6 +1788,17 @@
             transform: translateX(-50%); }
         .wt-phone canvas, .wt-phone .wt-fallback { position: absolute; left: 0; top: -6.03%; width: 100%;
             height: 112.56%; display: block; }
+        /* The hand runs off the plate at the wrist and the right edge, so
+           dissolve both into the black instead of showing a flat cut. The
+           fade starts just below the phone body and finishes before the
+           panel edge on phone and desktop alike. */
+        .wt-phone canvas, .wt-phone .wt-fallback {
+            -webkit-mask-image: linear-gradient(to bottom, #000 83%, transparent 93%),
+              linear-gradient(to right, #000 95%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, #000 83%, transparent 93%),
+              linear-gradient(to right, #000 95%, transparent 100%);
+            mask-composite: intersect; }
         .wt-phone canvas { opacity: 0; transition: opacity .35s ease; }
         .wt-phone canvas.wt-ready { opacity: 1; }
         .wt-texture-source { position: absolute; left: 0; top: 0; width: 54px; height: 117px; opacity: 0; pointer-events: none; }
@@ -2128,7 +2143,7 @@
                     <div class="wt-floor-shadow" id="wt-shadow"></div>
                     <div class="wt-phone" id="wt-phone">
                         <canvas id="wt-hand" width="700" height="1400" aria-label="A hand holding a phone that turns to face you as you scroll, playing the trade walkthrough"></canvas>
-                        <video id="wt-video" class="wt-texture-source" src="assets/animations/iphone-scroll/screen.mp4" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="metadata"></video>
+                        <video id="wt-video" class="wt-texture-source" src="assets/animations/iphone-scroll/screen.mp4" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="auto"></video>
                     </div>
                 </div>
                 <p class="wt-fine">The walkthrough replays a simulated CRM trade. Levels and premiums on screen come from the recorded alert; the fill is simulated.</p>

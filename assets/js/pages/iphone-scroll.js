@@ -497,11 +497,14 @@ if(params.has("t")){
 } else if(reduced){
   video.pause();
 } else {
-  new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting && video.preload!=="auto"){ video.preload="auto"; }
-  }),{rootMargin:"120% 0px"}).observe($("wt-panel"));
+  // Buffer from page load, not from first sight. The clip is 1.8 MB and
+  // the panel is the second screen, so waiting until it is near meant
+  // Hamza stared at the poster for about five seconds. Setting preload
+  // alone doesn't restart loading on iOS, load() does.
+  video.preload="auto";
+  if(video.readyState<3) video.load();
   new IntersectionObserver(es=>es.forEach(e=>
     e.isIntersecting ? video.play().catch(()=>{}) : video.pause()),
-    {threshold:0.12}).observe($("wt-panel"));
+    {threshold:0.05}).observe($("wt-panel"));
 }
 })();
