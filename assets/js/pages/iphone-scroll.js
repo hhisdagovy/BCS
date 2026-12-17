@@ -381,8 +381,8 @@ function draw(p,force){
     // phone and the shadow tightens under it, both easing out so the settle
     // doesn't have a second movement after the phone has stopped.
     const e=smooth(clamp(p*1.08,0,1));
-    glow.style.transform=`translate(${lerp(-62,-50,e)}%,-50%) scale(${lerp(.92,1.06,e)})`;
-    glow.style.opacity=lerp(.65,1,e);
+    if(glow) glow.style.transform=`translate(${lerp(-62,-50,e)}%,-50%) scale(${lerp(.92,1.06,e)})`;
+    if(glow) glow.style.opacity=lerp(.65,1,e);
     shadow.style.transform=`translateX(${lerp(-43,-50,e)}%) scaleX(${lerp(1.12,.94,e)})`;
     shadow.style.opacity=lerp(.75,1,e);
   }

@@ -1775,16 +1775,8 @@
 
         /* iPhone scroll-turn walkthrough (v5 prototype, Hamza verdict pending).
            One WebGL canvas holds the hand mesh and the screen video texture. */
-        .wt-panel { position: relative; height: min(82vh, 760px); min-height: 560px; border-radius: 30px;
-            overflow: clip; border: 1px solid rgba(160,182,220,.14);
-            background: radial-gradient(120% 70% at 50% 0%, rgba(64,104,180,.20), transparent 60%),
-              linear-gradient(180deg,#0d1830 0%,#081120 55%,#050a15 100%);
-            box-shadow: 0 40px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(190,210,245,.10); }
-        .wt-tag { position: absolute; top: 20px; left: 22px; z-index: 5; color: rgba(210,222,245,.62);
-            font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
-        .wt-glow { position: absolute; left: 50%; top: 52%; width: 78%; aspect-ratio: 1; z-index: 1;
-            border-radius: 50%; background: radial-gradient(circle, rgba(84,130,220,.30), rgba(84,130,220,0) 65%);
-            transform: translate(-50%,-50%); will-change: transform,opacity; }
+        .wt-panel { position: relative; height: min(82vh, 760px); min-height: 560px;
+            overflow: clip; background: transparent; }
         .wt-floor-shadow { position: absolute; left: 50%; bottom: 2.5%; width: 66%; height: 7%; z-index: 1; border-radius: 50%;
             background: radial-gradient(ellipse, rgba(0,0,0,.72), rgba(0,0,0,0) 68%);
             transform: translateX(-50%); will-change: transform,opacity; }
@@ -2133,8 +2125,6 @@
             </header>
             <div class="signal-journey-shell" id="signal-journey-shell">
                 <div class="wt-panel" id="wt-panel">
-                    <div class="wt-tag">Live walkthrough</div>
-                    <div class="wt-glow" id="wt-glow"></div>
                     <div class="wt-floor-shadow" id="wt-shadow"></div>
                     <div class="wt-phone" id="wt-phone">
                         <canvas id="wt-hand" width="700" height="1400" aria-label="A hand holding a phone that turns to face you as you scroll, playing the trade walkthrough"></canvas>
