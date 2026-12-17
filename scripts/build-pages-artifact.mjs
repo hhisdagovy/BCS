@@ -32,7 +32,7 @@ const ROOT_FILES = [
 ];
 
 const PUBLIC_EXTENSIONS = new Set([
-  '.css', '.gif', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.mjs',
+  '.css', '.gif', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.mjs', '.mp4',
   '.pdf', '.png', '.svg', '.txt', '.ttf', '.webp', '.woff', '.woff2', '.xml',
 ]);
 
