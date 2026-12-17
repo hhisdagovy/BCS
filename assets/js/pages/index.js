@@ -510,6 +510,16 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     }
     function tuckJourneyTitle() {
         if (!journeyDock) return;
+        // The walkthrough section fits one screen with its pill in view.
+        // The old tuck pulled HOW BCS WORKS up behind the nav and the lift
+        // then padded the section back out, which is exactly what Hamza
+        // flagged on his phone.
+        if (journeyFrame?.classList.contains('wt-panel')) {
+            dockTuck = 0;
+            journey.style.removeProperty('--journey-phone-lift');
+            positionDock();
+            return;
+        }
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
         if (!nav) {
             dockTuck = 0;
