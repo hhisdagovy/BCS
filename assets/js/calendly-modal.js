@@ -8,7 +8,7 @@
     var embed = CAL + '?embed_type=Inline&embed_domain=' + location.hostname +
         '&hide_gdpr_banner=1&hide_landing_page_details=0' +
         '&background_color=0a0f1c&text_color=ffffff&primary_color=c9b037';
-    var modal, frame, lastFocus;
+    var modal, frame, lastFocus, closeTimer;
 
     function build() {
         var style = document.createElement('style');
@@ -17,6 +17,8 @@
             'background:rgb(3 5 10/.38);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);' +
             'opacity:0;transition:opacity .22s ease}' +
             '.bcs-cal.open{opacity:1}' +
+            '.bcs-cal[hidden]{display:none}' +
+            '.bcs-cal:not(.open){pointer-events:none}' +
             '.bcs-cal-card{width:min(1020px,100%);height:min(760px,100%);display:flex;flex-direction:column;' +
             'border-radius:22px;overflow:clip;background:rgb(18 24 40/.42);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);' +
             'box-shadow:inset 0 1px 1px #fff8e655,inset 0 0 0 1px #d5e5fa2e,0 30px 80px rgb(0 0 0/.6);' +
@@ -63,6 +65,7 @@
             });
             modal.querySelector('.bcs-cal-body').appendChild(frame);
         }
+        clearTimeout(closeTimer);
         modal.hidden = false;
         requestAnimationFrame(function () { modal.classList.add('open'); });
         document.documentElement.style.overflow = 'clip';
@@ -71,7 +74,7 @@
     function close() {
         modal.classList.remove('open');
         document.documentElement.style.overflow = '';
-        setTimeout(function () { modal.hidden = true; }, 230);
+        closeTimer = setTimeout(function () { modal.hidden = true; }, 230);
         lastFocus?.focus?.();
     }
     document.addEventListener('keydown', function (e) {
