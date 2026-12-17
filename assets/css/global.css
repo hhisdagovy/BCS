@@ -530,6 +530,7 @@ footer {
         width: 100%;
         aspect-ratio: 1400 / 427;
         pointer-events: none;
+        -webkit-mask: url("../images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
         mask: url("../images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
         background: url("../images/ornaments/vine-trace.svg") center / 100% 100% no-repeat;
         opacity: .76;

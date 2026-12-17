@@ -855,3 +855,18 @@ nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
     -webkit-backdrop-filter: blur(3px) saturate(125%);
     backdrop-filter: var(--nav-refraction, blur(2px)) saturate(125%) blur(.85px);
 }
+
+/* Safari can't refract, so the nav gets the same real frost as the homepage
+   deck. The old 3px blur behind 70% black never read as glass there. */
+@supports (-webkit-touch-callout: none) {
+    .nav-shell-inner::before, nav.nav-minimal, .bcs-v2-bottom-nav,
+    nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
+        -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+        backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+        background:
+            radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf33, transparent),
+            radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef2b, transparent),
+            linear-gradient(#c8dff53d, #8093aa12 19%, transparent 75%, #cde3ff20),
+            rgb(5 8 16 / 46%);
+    }
+}
