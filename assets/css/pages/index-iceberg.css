@@ -129,3 +129,21 @@
     /* The script refuses .ice-live here, so this is only a belt over braces. */
     .iceberg-section .ice-water { display: none; }
 }
+
+/* The real scan count inside the "hundreds of scans" point. The module
+   (assets/js/scan-counter.js) carries its own type; this seats it in the
+   label under a quiet gold hairline that arrives with the number, so a
+   silent endpoint leaves no furniture behind. One label serves the
+   desktop annotation and the mobile card, so both get the same counter.
+   The number and its caption share a row here, unlike the module's
+   stacked default: stacked, the scans label ran 169px and touched
+   "shadow before live" below it on desktop (measured, bottom 574
+   against top 573 at 1440x900), and it made the mobile card climb
+   into the shot. Side by side reads like an instrument readout and
+   keeps both places clear. */
+.ice-label .bcs-scan-counter { display: flex; align-items: center; gap: 14px; min-height: 40px; margin-top: 14px; padding-top: 13px; border-top: 1px solid transparent; transition: opacity .6s ease, border-color .6s ease; }
+.ice-label .bcs-scan-counter.is-shown { border-top-color: rgba(179,161,125,.24); }
+.ice-label .bcs-scan-counter__label { margin-top: 0; font-size: 11px; letter-spacing: .13em; line-height: 1.5; max-width: 160px; }
+@media (prefers-reduced-motion: reduce) {
+    .ice-label .bcs-scan-counter { transition: none; }
+}
