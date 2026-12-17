@@ -637,7 +637,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             journeyDock.style.setProperty('--journey-pill-shift', '0px');
             const nav = document.querySelector('.nav-premium .nav-shimmer-shell');
             const sim = deck.querySelector('.idx-sim-section');
-            const stops = [[journey, journeyTitle], [sim, sim?.querySelector('.idx-sim-title')]];
+            const founder = deck.querySelector('.founder-section');
+            const stops = [[journey, journeyTitle], [sim, sim?.querySelector('.idx-sim-title')],
+                [founder, founder?.querySelector('.founder-eyebrow')]];
             if (!compact.matches || !enabled.matches || !nav) {
                 stops.forEach(([layer]) => layer?.style.removeProperty('top'));
                 return;
