@@ -3967,3 +3967,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-checkout-by-coverage.
 - What I did: Restored the checkout selector on the two paid plans and regenerated the slash mirror.
 - What cost the points: URL checks missed the removed selector. Include the repository smoke suite when changing pricing markup.
+
+### 2026-12-17 · iPhone scroll walkthrough on homepage
+- Task: Wire Echo's iPhone scroll-turn walkthrough into the real homepage for Hamza's verdict, then iterate on his phone feedback.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 6.
+- Applied prior lessons: homepage-nav-backdrop-isolation, preview hash verification after split transfers.
+- What I did: Replaced the journey iframe and its tabs with the phone panel on plain black, dissolved the wrist edge, streamed and pre-buffered the screen clip, measured both section pills to stop centered behind the nav, and taught the deck lens painter the timeline, glass controls, and phone canvas. Credibility tests 39 of 39 and opening test pass. Preview only, nothing deployed, awaiting his decision.
+- What cost the points: Pill position was guessed twice before measuring rendered geometry, and the lens painter gaps only surfaced in his screenshots. Inventory everything under the lens and measure at phone width before sending.
