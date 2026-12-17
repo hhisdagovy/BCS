@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-minimal"></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-restored"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261217-minimal"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261217-flap"></script>
     <style>
         body { background: #000; }
 
@@ -248,13 +248,12 @@
             left: 14px;
             right: 0;
             transform: translateY(-50%);
-            color: #5f8a7a;
+            color: #84d4b7;
         }
-        .opening-levels dt { font-weight: 550; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; }
-        .opening-levels dd { margin: 0; font-size: .9rem; font-weight: 500; color: #c9d0db; font-variant-numeric: tabular-nums; }
-        .opening-levels div:nth-child(2) dd { color: #e8d2a6; }
-        .opening-levels div:first-child { color: #a5716b; }
-        .opening-levels div:nth-child(2) { color: #b49a6b; }
+        .opening-levels dt { font-weight: 550; font-size: .78rem; }
+        .opening-levels dd { margin: 0; font-size: 1rem; font-weight: 550; }
+        .opening-levels div:first-child { color: #f19b92; }
+        .opening-levels div:nth-child(2) { color: #f1d7af; }
         .opening-steps { position: relative; margin-top: 19px; display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); }
         .opening-steps button { position: relative; padding: 21px 0 3px; font-size: .86rem; line-height: 1.35; }
         .opening-steps strong { display: block; font-size: 1.13rem; min-height: 1.35em; margin-top: 2px; font-weight: 550; }
@@ -282,8 +281,8 @@
             background: #9299a4;
             border: 4px solid var(--darker-bg);
         }
-        .opening-steps button.reached::after { background: #63a892; }
-        .opening-steps button.reached strong { color: #c9d0db; }
+        .opening-steps button.reached::after { background: #84d4b7; }
+        .opening-steps button.reached strong { color: #84d4b7; }
         .opening-steps button:hover::after, .opening-steps [aria-pressed="true"]::after {
             background: #f8d9a3;
             outline: 1px solid #d6b47c;
@@ -1546,14 +1545,40 @@
         .sim-account-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 0; height: 24px; }
         .sim-account-header #simSliderVal { margin-top: -4px; }
         .sim-account-header label { margin: 0; }
-        #simSliderVal { position: relative; display: flex; align-items: center; color: var(--secondary-gold); }
+        /* No bubble. The account size is a split-flap board: dark tiles,
+           one seam each, digits that fall over a hinge when they change.
+           The real input sits invisibly on top, so clicking, typing, the
+           label, and screen readers all keep working exactly as before. */
+        #simSliderVal { position: relative; display: flex; align-items: center; gap: 7px; cursor: text; color: var(--secondary-gold); }
+        .flap-board { display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+        .flap-sym { font-size: 15px; font-weight: 600; color: #b49a6b; margin-right: 3px; }
+        .flap-comma { width: 6px; text-align: center; font-size: 16px; font-weight: 600; color: #77808e; transform: translateY(3px); }
+        .flap { position: relative; width: 19px; height: 30px; perspective: 200px; flex: none; }
+        .flap::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 1px;
+            background: rgb(0 0 0 / 72%); box-shadow: 0 1px 0 rgb(255 246 222 / 7%); pointer-events: none; }
+        .flap .half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden;
+            color: #f0e3c8; font-size: 18px; font-weight: 600; text-align: center; }
+        .flap .half span { display: block; height: 30px; line-height: 31px; }
+        .flap .top { top: 0; border-radius: 4px 4px 0 0; background: linear-gradient(#1a212f, #121722);
+            box-shadow: inset 0 1px 0 rgb(255 248 230 / 13%), inset 1px 0 0 rgb(255 248 230 / 5%); }
+        .flap .bottom { bottom: 0; border-radius: 0 0 4px 4px; background: linear-gradient(#0d121b, #0a0e15);
+            box-shadow: inset 0 -1px 0 rgb(0 0 0 / 60%); }
+        .flap .bottom span { margin-top: -15px; }
+        .flap .leaf { z-index: 2; backface-visibility: hidden; will-change: transform; }
+        .flap .leaf-top { transform-origin: 50% 100%; }
+        .flap .leaf-bottom { transform-origin: 50% 0; }
         #simCustomInput {
-            width: calc(8ch + 38px); height: 38px; box-sizing: border-box;
-            padding: 0 28px 0 10px; border: 0; border-radius: inherit;
-            background: transparent; color: inherit; text-align: center;
-            font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+            position: absolute; inset: -4px 0; width: 100%; box-sizing: border-box;
+            padding: 0 20px 0 4px; border: 0; background: transparent;
+            color: transparent; caret-color: transparent; text-align: right;
+            font: inherit; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: text;
         }
-        #simSliderVal svg { position: absolute; right: 12px; pointer-events: none; }
+        #simSliderVal.editing .flap-board { visibility: hidden; }
+        #simSliderVal.editing #simCustomInput { color: #f0e3c8; caret-color: var(--secondary-gold);
+            box-shadow: inset 0 -1px 0 #b49a6b; outline: none; }
+        #simSliderVal:has(:focus-visible):not(.editing) { outline: 1px solid #b49a6b; outline-offset: 3px; border-radius: 4px; }
+        #simSliderVal svg { flex: none; color: #77808e; transition: color 160ms ease; pointer-events: none; }
+        #simSliderVal:hover svg, #simSliderVal.editing svg { color: var(--secondary-gold); }
         .sim-slider { position: relative; padding-top: 20px; }
         .sim-slider .track {
             background: linear-gradient(180deg, #ffffff12, #ffffff06 45%, #0000002b);
@@ -1949,7 +1974,7 @@
             backdrop-filter: url(#pill-lens) saturate(135%) brightness(1.08);
         }
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
-        .opening-switch, #simSliderVal { border-radius: 999px; }
+        .opening-switch { border-radius: 999px; }
         .opening-switch { padding-inline: 4px; }
         @media (max-width: 370px) {
             .opening-actions { gap: 6px; }
@@ -1966,7 +1991,7 @@
             background-color: #f1dfc5;
         }
         .founder-card,
-        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch), #simSliderVal {
+        .home-deck :is(.opening-actions a, .founder-action, .glass-action, .journey-tabs, .opening-switch) {
             border-color: transparent;
             background-image:
                 radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
@@ -2089,7 +2114,7 @@
             /* Same frost on the glass controls, so Safari reads as one
                material instead of frosted lips over thin buttons. */
             .home-deck.webkit-glass :is(.glass-pill, .glass-action, .opening-switch,
-                .opening-actions a, .founder-action, #simSliderVal, .numbers-row) {
+                .opening-actions a, .founder-action, .numbers-row) {
                 -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
                 backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
             }
@@ -2354,6 +2379,7 @@
                             <div class="sim-account-header">
                                 <label for="simCustomInput">Account size</label>
                                 <div id="simSliderVal">
+                                    <span class="flap-board" aria-hidden="true"><span class="flap-sym">$10,000</span></span>
                                     <input type="text" inputmode="numeric" enterkeyhint="done" id="simCustomInput" value="$10,000" autocomplete="off" aria-describedby="simCustomError">
                                     <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11l9-9 3 3-9 9H2zM9 4l3 3"/></svg>
                                 </div>

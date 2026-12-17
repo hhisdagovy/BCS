@@ -348,11 +348,100 @@
         function niceRound(d) { const s = d < 500 ? 10 : d < 5000 ? 100 : d < 25000 ? 250 : 1000; return Math.max(RMIN, Math.round(d / s) * s); }
         function posToDollars(pos) { return niceRound(RMIN + (pos / RSTEPS) * (RMAX - RMIN)); }
 
-        function paintSlider() {
+
+        /* Split-flap account size. A flap falls under gravity, so the top
+           half accelerates down and the bottom half lands with one small
+           settle. Changed digits cascade left to right. During a drag the
+           board samples the real selected value a few times a second
+           instead of clattering through every intermediate step, and it
+           always finishes on the value the slider settled on. */
+        const flapBoard = cInput.closest('#simSliderVal').querySelector('.flap-board');
+        let flapCells = [], flapPattern = '', flapTimer = null, flapNext = 0;
+        const halfEl = (cls, ch) => {
+            const h = document.createElement('span');
+            h.className = 'half ' + cls;
+            h.innerHTML = '<span></span>';
+            h.firstChild.textContent = ch;
+            return h;
+        };
+        function flipCell(cell, next, delay) {
+            const prev = cell.char;
+            cell.char = next;
+            cell.leaves?.forEach(el => el.remove());
+            cell.top.firstChild.textContent = next;
+            cell.bottom.firstChild.textContent = prev;
+            if (motion.matches) { cell.bottom.firstChild.textContent = next; return; }
+            const leafTop = halfEl('top leaf leaf-top', prev);
+            const leafBottom = halfEl('bottom leaf leaf-bottom', next);
+            cell.leaves = [leafTop, leafBottom];
+            cell.el.append(leafTop, leafBottom);
+            leafTop.animate([
+                { transform: 'rotateX(0deg)', filter: 'brightness(1)' },
+                { transform: 'rotateX(-90deg)', filter: 'brightness(.5)' }
+            ], { duration: 130, delay, easing: 'cubic-bezier(.55,.06,.68,.19)', fill: 'both' });
+            const land = leafBottom.animate([
+                { transform: 'rotateX(90deg)', filter: 'brightness(1.35)', offset: 0 },
+                { transform: 'rotateX(0deg)', filter: 'brightness(1)', offset: .72 },
+                { transform: 'rotateX(7deg)', offset: .88 },
+                { transform: 'rotateX(0deg)', offset: 1 }
+            ], { duration: 180, delay: delay + 126, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both' });
+            const done = () => {
+                if (cell.char !== next) return;
+                cell.bottom.firstChild.textContent = next;
+                cell.leaves?.forEach(el => el.remove());
+                cell.leaves = null;
+            };
+            land.finished.catch(() => {}).then(done);
+            setTimeout(done, delay + 380);
+        }
+        function setBoard(text) {
+            const pattern = text.replace(/\d/g, '#');
+            const digits = [...text].filter(ch => /\d/.test(ch));
+            if (pattern !== flapPattern) {
+                const old = flapCells.map(c => c.char);
+                flapPattern = pattern;
+                flapCells = [];
+                flapBoard.replaceChildren(...[...text].map(ch => {
+                    if (!/\d/.test(ch)) {
+                        const sym = document.createElement('span');
+                        sym.className = ch === '$' ? 'flap-sym' : 'flap-comma';
+                        sym.textContent = ch;
+                        return sym;
+                    }
+                    const el = document.createElement('span');
+                    el.className = 'flap';
+                    const cell = { el, char: ' ', top: halfEl('top', ' '), bottom: halfEl('bottom', ' ') };
+                    el.append(cell.top, cell.bottom);
+                    flapCells.push(cell);
+                    return el;
+                }));
+                // Keep the digits that were showing, aligned to the right,
+                // so gaining a place flips one new tile in from blank.
+                old.slice(-flapCells.length).forEach((ch, i) => {
+                    const cell = flapCells[flapCells.length - Math.min(old.length, flapCells.length) + i];
+                    cell.char = ch;
+                    cell.top.firstChild.textContent = ch;
+                    cell.bottom.firstChild.textContent = ch;
+                });
+            }
+            let step = 0;
+            flapCells.forEach((cell, i) => {
+                if (cell.char !== digits[i]) flipCell(cell, digits[i], step++ * 34);
+            });
+        }
+        function paintBoard(text, immediate) {
+            clearTimeout(flapTimer);
+            const wait = immediate ? 0 : flapNext - performance.now();
+            if (wait <= 0) { flapNext = performance.now() + 150; setBoard(text); }
+            else flapTimer = setTimeout(() => { flapNext = performance.now() + 150; setBoard(text); }, wait);
+        }
+
+        function paintSlider(immediate = false) {
             const pos = +range.value, pct = pos / RSTEPS * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
             const acct = money(selectedAccount());
             cInput.value = acct;
+            paintBoard(acct, immediate);
             error.textContent = '';
             range.setAttribute('aria-valuetext', acct);
         }
@@ -370,7 +459,7 @@
             }
             _customAccount = n;
             range.value = Math.round(Math.min(n, RMAX) / RMAX * RSTEPS);
-            paintSlider();
+            paintSlider(true);
             recomputeSim();
             return true;
         }
@@ -470,7 +559,7 @@
         }
 
         function setupSimulator() {
-            paintSlider();
+            paintSlider(true);
             let lastVal = Number(range.value), leanTimer;
             range.addEventListener('input', () => {
                 _customAccount = null;
@@ -503,15 +592,16 @@
                 event.preventDefault();
                 cInput.focus();
             });
-            cInput.addEventListener('focus', () => cInput.select());
+            cInput.addEventListener('focus', () => { cInput.closest('#simSliderVal').classList.add('editing'); cInput.select(); });
             cInput.addEventListener('input', () => { error.textContent = ''; });
             cInput.addEventListener('blur', () => {
-                if (!commitCustom()) cInput.value = money(selectedAccount());
+                cInput.closest('#simSliderVal').classList.remove('editing');
+                if (!commitCustom()) { cInput.value = money(selectedAccount()); paintBoard(cInput.value, true); }
             });
             cInput.addEventListener('keydown', event => {
                 if (event.isComposing) return;
                 if (event.key === 'Escape') {
-                    paintSlider();
+                    paintSlider(true);
                     cInput.blur();
                 } else if (event.key === 'Enter') {
                     event.preventDefault();
