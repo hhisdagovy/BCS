@@ -413,6 +413,7 @@
         if (!document.querySelector('.home-deck.webkit-glass') && CSS.supports('selector(::-webkit-scrollbar)')) {
             addLens('control-lens', 168, 44, 22, 22, 21);
             addLens('card-lens', 490, 240, 10, 17, 32);
+            addLens('pill-lens', 320, 58, 29, 29, 34);
             document.documentElement.classList.add('surface-lenses');
         }
     }

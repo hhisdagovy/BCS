@@ -56,7 +56,7 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <script src="assets/js/pages/index-botanical.js?v=20261217-optics" defer></script>
+    <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-fluid"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-fluid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
@@ -169,7 +169,7 @@
         }
         .nav-brand-line-1 { white-space: nowrap; }
         .opening-tools { justify-content: center; }
-        .opening-switch { gap: 24px; }
+        .opening-switch { gap: 4px; }
         .opening-example button {
             cursor: pointer;
             padding: 0;
@@ -188,7 +188,7 @@
         /* The indicator is a droplet of the same glass, not a rule drawn
            under the words. It stretches a little on the way across and
            settles, because liquid doesn't arrive all at once. */
-        .opening-switch button { z-index: 1; padding-inline: 14px; }
+        .opening-switch button { z-index: 1; padding-inline: 11px; }
         .opening-switch .switch-line {
             position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 999px;
             pointer-events: none; transform-origin: 50% 50%;
@@ -320,7 +320,7 @@
             .opening-actions { gap: 18px; margin-top: 18px; }
             .opening-actions a { min-height: 44px; font-size: .86rem; gap: 6px; }
             .opening-actions a:first-child { padding: 0 16px; }
-            .opening-switch { gap: 18px; }
+            .opening-switch { gap: 2px; }
             .opening-switch button { font-size: .82rem; min-height: 44px; }
             .opening-example small { font-size: .735rem; }
             .opening-contract { margin: 23px 0 18px; gap: 10px; }
@@ -344,13 +344,13 @@
             .opening-chat b { font-size: .7rem; }
         }
         @media (max-width: 360px) {
-            .opening-switch { gap: 13px; }
+            .opening-switch { gap: 2px; }
             .opening-actions { gap: 12px; }
             .opening-actions a:first-child { padding-inline: 12px; }
             .opening-contract { gap: 7px; }
             .opening-contract strong { font-size: .95rem; }
             .opening-steps small { font-size: .655rem; }
-            .opening-switch { gap: 10px; }
+            .opening-switch { gap: 2px; }
             .opening-switch button { font-size: .76rem; }
         }
 
@@ -1190,7 +1190,7 @@
             position: relative;
             border: 1px solid transparent;
             border-radius: 20px;
-            background: rgb(10 14 22 / 48%);
+            background: rgb(10 14 22 / 30%);
             text-align: left;
         }
         .founder-photo { position: relative; min-height: 440px; border-radius: 19px 0 0 19px; }
@@ -1927,9 +1927,16 @@
         }
         .surface-lenses .founder-card { --refraction: url(#card-lens); }
         .surface-lenses .home-deck { --control-filter: url(#control-lens); }
+        /* The pills only had a soft SVG bend buried under a dark backing,
+           so the flower never visibly bent. Chrome refracts the real page
+           through them now, same lens family as the controls. Safari has
+           no surface-lenses class and keeps its frost. */
+        .surface-lenses .home-deck .glass-pill {
+            backdrop-filter: url(#pill-lens) saturate(135%) brightness(1.08);
+        }
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
         .opening-switch, #simSliderVal { border-radius: 999px; }
-        .opening-switch { padding-inline: 12px; }
+        .opening-switch { padding-inline: 4px; }
         @media (max-width: 370px) {
             .opening-actions { gap: 6px; }
         }
@@ -1964,6 +1971,15 @@
             background-image: linear-gradient(165deg, #fff7e575, transparent 48%, #80582838),
                 linear-gradient(#fff9eab0, transparent 22%, transparent 78%, #fff6df55);
         }
+        /* Real frost: the garden glows through the card instead of the
+           card reading solid. Blur stays moderate because the card is
+           large and phones already pay for frosted lips and pills.
+           Chrome keeps its rim refraction under the frost, one pass. */
+        .founder-card {
+            -webkit-backdrop-filter: blur(14px) saturate(150%) brightness(.92);
+            backdrop-filter: var(--refraction, blur(0px)) blur(12px) saturate(150%) brightness(.92);
+        }
+        .founder-copy { text-shadow: 0 1px 12px rgb(3 5 10 / .55); }
         .founder-card::after {
             content: "";
             position: absolute;
