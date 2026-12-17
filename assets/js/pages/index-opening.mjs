@@ -166,7 +166,7 @@ function mountOpening(hero) {
         if (instant) switchLine.style.transition = 'none';
         // Liquid stretches toward where it's going, then the damped ease
         // lets it settle a touch past and come back.
-        if (!instant && switchLine.dataset.x !== undefined) {
+        if (!instant && !reduced.matches && switchLine.dataset.x !== undefined) {
             const from = Number(switchLine.dataset.x);
             const dir = Math.sign(x - from) || 1;
             switchLine.animate([
@@ -186,6 +186,8 @@ function mountOpening(hero) {
     const chooser = $('.opening-exit select');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
+    const bead = $('.opening-bead');
+    const stepsBox = $('.opening-steps');
     const levels = [...hero.querySelectorAll('.opening-levels div')];
     const messages = [...hero.querySelectorAll('.opening-chat li')];
     const typing = $('.typing');
@@ -196,6 +198,7 @@ function mountOpening(hero) {
     let record, columns, markers, caption, pin;
     let chat = false, visible = false, paused = reduced.matches;
     let elapsed = 0, previous = 0, frame = 0, lastMinute = -1, lastStep = -1;
+    let liquidX = 0, liquidAt = 0, stretch = 0, liquidJump = true;
     const rotating = () => !!record && !chat && !reduced.matches && (roster.size > 1 || roster.get(record.category.key) !== record);
     function duration() {
         if (chat) return chatStops.at(-1) + 450;
@@ -319,7 +322,27 @@ function mountOpening(hero) {
             progress = Math.max(0, (elapsed - from) / (stops[index + 1] - from));
             count += Math.floor(progress * (events[index + 1].count - count));
         }
-        progressLine.style.transform = 'scaleX(' + (index + progress) / (events.length - 1) + ')';
+        // The liquid reads the reveal itself, never a second clock.
+        // progress already holds at zero through each milestone's rest
+        // (three seconds at entry, 1.8 at the rest) and then tracks the
+        // same fraction that decides how many minutes of candle show,
+        // so the bead can't drift from the chart or run past what the
+        // trade has actually done. No CSS transition: a pane switch, an
+        // exit-model change, or a milestone click jumps, never sweeps.
+        const x = Math.min(1, (index + progress) / (events.length - 1));
+        progressLine.style.transform = 'scaleX(' + x + ')';
+        const now = performance.now();
+        if (liquidJump || reduced.matches || x < liquidX || x - liquidX > .05 || now - liquidAt > 250) stretch = 0;
+        else if (liquidAt) {
+            const speed = (x - liquidX) / Math.max(1, now - liquidAt) * 1000;
+            stretch += (Math.min(.38, speed * 1.6) - stretch) * .12;
+        }
+        liquidJump = false;
+        liquidX = x; liquidAt = now;
+        if (x >= 1) stretch *= .85;
+        stepsBox.classList.toggle('is-full', x >= 1);
+        bead.style.left = (x * 100) + '%';
+        bead.style.transform = 'translate(-50%, -50%) scale(' + (1 + stretch) + ', ' + (1 - stretch * .45) + ')';
         if (count !== lastMinute) {
             columns.forEach(column => column(count));
             lastMinute = count;
@@ -334,6 +357,8 @@ function mountOpening(hero) {
             const step = steps[i], known = i <= index;
             markers[i].style.display = known ? '' : 'none';
             step.setAttribute('aria-pressed', i === index);
+            step.classList.toggle('known', known);
+            step.classList.toggle('passed', i < index);
             step.classList.toggle('reached', !!event.target && known);
             step.classList.toggle('stopped', record.category.key === 'initial' && i > 0 && known);
             step.firstChild.textContent = event.label + (known && event.target && wide ? ' update' : '');
@@ -434,6 +459,7 @@ function mountOpening(hero) {
     function rewind() {
         elapsed = 0;
         lastStep = lastMinute = -1;
+        liquidJump = true;
         messages.forEach(el => { el.style.opacity = el.style.transform = ''; });
     }
 
@@ -446,21 +472,108 @@ function mountOpening(hero) {
         sync();
     }
 
-    modes.forEach(button => button.addEventListener('click', () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
+    // One path for click, drag, and flick. A drag restarts the reveal only
+    // on its first crossing, so wiggling across the midpoint swaps panes
+    // without replaying the candles over and over.
+    function selectMode(button, restart = true) {
+        if (button.getAttribute('aria-pressed') === 'true') return false;
         chat = button === modes[0];
         modes.forEach(mode => {
             mode.setAttribute('aria-pressed', mode === button);
             document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
         });
-        placeLine();
-        reset();
+        if (restart) reset();
+        else {
+            elapsed = Math.min(elapsed, duration());
+            lastStep = -1;
+            if (chat) renderChat();
+            else renderChart();
+            sync();
+        }
         if (!chat) refresh();
+        return true;
+    }
+    modes.forEach(button => button.addEventListener('click', () => {
+        if (selectMode(button)) placeLine();
     }));
+
+    // Grab the capsule and slide it. It tracks the pointer exactly, clamped
+    // to its travel, because this is a switch and not a toy. The pane swaps
+    // as it crosses the midpoint, so the control says where you are while
+    // you're still holding it. Release settles to the nearer side, or the
+    // side a flick was heading, on the same damped ease a click uses.
+    let drag = null, suppressClick = false;
+    const geometry = () => modes.map(b => ({ x: b.offsetLeft - 2, w: b.offsetWidth + 4 }));
+    const capsuleX = () => {
+        try { return new DOMMatrixReadOnly(getComputedStyle(switchLine).transform).m41; }
+        catch { return Number(switchLine.dataset.x || 0); }
+    };
+    function paintCapsule(x, geom) {
+        const progress = (x - geom[0].x) / (geom[1].x - geom[0].x || 1);
+        switchLine.dataset.x = x;
+        switchLine.style.width = geom[0].w + (geom[1].w - geom[0].w) * progress + 'px';
+        switchLine.style.transform = 'translateX(' + x + 'px)';
+        return progress;
+    }
+    switchBox?.addEventListener('click', event => {
+        if (suppressClick && event.detail > 0) { event.preventDefault(); event.stopPropagation(); }
+    }, true);
+    switchBox?.addEventListener('pointerdown', event => {
+        if (drag || event.button > 0) return;
+        drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+            geom: geometry(), dragging: false, restarted: false, x: capsuleX(),
+            samples: [{ x: event.clientX, t: performance.now() }] };
+    });
+    switchBox?.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (!drag.dragging) {
+            const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+            if (Math.abs(dx) < 5 || Math.abs(dx) <= Math.abs(dy)) return;
+            drag.dragging = true;
+            drag.baseX = event.clientX;
+            drag.fromX = capsuleX();
+            switchLine.style.transition = 'none';
+            switchBox.classList.add('is-dragging');
+            try { switchBox.setPointerCapture(event.pointerId); } catch { /* Synthetic pointers. */ }
+        }
+        event.preventDefault();
+        const now = performance.now();
+        drag.samples.push({ x: event.clientX, t: now });
+        drag.samples = drag.samples.filter(s => now - s.t <= 100);
+        drag.x = Math.max(drag.geom[0].x,
+            Math.min(drag.geom[1].x, drag.fromX + event.clientX - drag.baseX));
+        const progress = paintCapsule(drag.x, drag.geom);
+        // A little hysteresis, so a finger resting on the midpoint doesn't
+        // flip the pane on jitter.
+        const side = progress > .53 ? 1 : progress < .47 ? 0 : null;
+        if (side !== null && selectMode(modes[side], !drag.restarted)) drag.restarted = true;
+    });
+    function endDrag(event, cancelled = false) {
+        if (!drag || event.pointerId !== drag.id) return;
+        const done = drag;
+        drag = null;
+        if (!done.dragging) return;
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 300);
+        switchBox.classList.remove('is-dragging');
+        const now = performance.now();
+        const recent = done.samples.filter(s => now - s.t <= 100);
+        const velocity = !cancelled && recent.length > 1
+            ? (recent.at(-1).x - recent[0].x) / Math.max(1, recent.at(-1).t - recent[0].t) : 0;
+        const progress = (done.x - done.geom[0].x) / (done.geom[1].x - done.geom[0].x || 1);
+        const side = Math.abs(velocity) > .3 ? (velocity > 0 ? 1 : 0) : (progress >= .5 ? 1 : 0);
+        if (!cancelled) selectMode(modes[side], !done.restarted);
+        switchLine.style.transition = '';
+        void switchLine.offsetWidth;
+        placeLine();
+    }
+    switchBox?.addEventListener('pointerup', event => endDrag(event));
+    switchBox?.addEventListener('pointercancel', event => endDrag(event, true));
     steps.forEach((button, index) => {
         button.addEventListener('click', () => {
             elapsed = record.stops[index];
             paused = true;
+            liquidJump = true;
             renderChart();
             sync();
         });

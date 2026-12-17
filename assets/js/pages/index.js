@@ -445,16 +445,18 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             if (steps) {
                 const box = steps.getBoundingClientRect();
                 if (box.bottom > top && box.top < top + height) {
-                    const buttons = [...steps.querySelectorAll('button')];
+                    const buttons = [...steps.querySelectorAll('button:not([hidden])')];
                     const centers = buttons.map(b => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; });
-                    const lineY = box.top + 8;
-                    buffer.fillStyle = '#454852';
-                    buffer.fillRect(centers[0], lineY, centers.at(-1) - centers[0], 1);
+                    const lineY = box.top + 8.5;
+                    buffer.fillStyle = 'rgba(255,255,255,.08)';
+                    buffer.beginPath();
+                    buffer.roundRect(centers[0], lineY - 3, centers.at(-1) - centers[0], 6, 3);
+                    buffer.fill();
                     const progress = steps.querySelector('.opening-progress');
                     const scale = progress ? new DOMMatrixReadOnly(getComputedStyle(progress).transform).a : 0;
                     if (scale > 0) {
                         buffer.fillStyle = '#cfb68a';
-                        buffer.fillRect(centers[0], lineY, (centers.at(-1) - centers[0]) * Math.min(1, scale), 1);
+                        buffer.beginPath(); buffer.roundRect(centers[0], lineY - 2, Math.max(4, (centers.at(-1) - centers[0]) * Math.min(1, scale)), 4, 2); buffer.fill();
                     }
                     buttons.forEach((button, i) => {
                         const active = button.getAttribute('aria-pressed') === 'true';

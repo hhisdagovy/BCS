@@ -30,12 +30,12 @@
         // No CSS transition on it: that would make the line lag forever, and
         // a milestone seek should jump with the video rather than sweep.
         const channel = document.createElement('span');
-        channel.className = 'journey-channel';
+        channel.className = 'journey-channel liquid-channel';
         channel.setAttribute('aria-hidden', 'true');
         const fill = document.createElement('span');
-        fill.className = 'journey-fill';
+        fill.className = 'liquid-fill';
         const bead = document.createElement('span');
-        bead.className = 'journey-bead';
+        bead.className = 'liquid-bead';
         channel.append(fill, bead);
         steps.append(channel);
         let lastP = 0, lastAt = 0, stretch = 0;

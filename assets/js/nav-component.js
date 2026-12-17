@@ -770,7 +770,7 @@ function buildNav(navType, base, opts) {
         }
         var dropdownScript = document.createElement('script');
         dropdownScript.id = scriptId;
-        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=16';
+        dropdownScript.src = base + 'assets/js/nav-dropdown.js?v=23';
         dropdownScript.onload = boot;
         document.head.appendChild(dropdownScript);
     })();
@@ -818,16 +818,66 @@ function buildNav(navType, base, opts) {
     var subPanelEl = nav.querySelector('.nav-sub-panel');
     var aboutSubPanelEl = nav.querySelector('.nav-about-sub-panel');
 
+    var menuCloseTimer = null;
+    /* The frost needs its backdrop alive while it clears. Restoring the
+       shell's isolation the instant the menu closes killed the blur in
+       one frame, a jump cut. menu-closing holds the backdrop open until
+       the defrost finishes. */
+    function holdFrostForClose() {
+        /* Nothing about the page or the nav changes until the glass has
+           finished clearing. Unlocking the body or dropping menu-open at
+           the start of the close made iOS throw the whole backdrop away
+           in one frame, however the frost itself was animated, while the
+           rows kept fading over a sharp page. Cleanup waits for the end. */
+        nav.classList.add('menu-closing');
+        clearTimeout(menuCloseTimer);
+        menuCloseTimer = setTimeout(function () {
+            nav.classList.remove('menu-closing', 'menu-open');
+            unlockBodyScroll();
+        }, 980);
+    }
+
+    /* Frame-driven frost, see the .nav-frost note in nav-premium.css. */
+    var frostEl = null, frostT = 0, frostRaf = null;
+    if (navLinks) {
+        frostEl = document.createElement('div');
+        frostEl.className = 'nav-frost';
+        frostEl.setAttribute('aria-hidden', 'true');
+        navLinks.prepend(frostEl);
+    }
+    function paintFrost(t) {
+        frostT = t;
+        if (!frostEl) return;
+        var f = 'blur(' + (36 * t).toFixed(2) + 'px) saturate(' + (100 + 70 * t).toFixed(1) + '%) brightness(' + (1 - .22 * t).toFixed(3) + ')';
+        frostEl.style.webkitBackdropFilter = t > 0.001 ? f : '';
+        frostEl.style.backdropFilter = t > 0.001 ? f : '';
+        frostEl.style.background = 'rgb(5 8 16 / ' + (76 * t).toFixed(2) + '%)';
+        frostEl.style.setProperty('--frost-t', t.toFixed(3));
+    }
+    function animateFrost(to, ms) {
+        cancelAnimationFrame(frostRaf);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paintFrost(to); return; }
+        var from = frostT, t0 = performance.now();
+        var dur = Math.max(120, ms * Math.abs(to - from));
+        function frame(now) {
+            var p = Math.min(1, (now - t0) / dur);
+            var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            paintFrost(from + (to - from) * e);
+            if (p < 1) frostRaf = requestAnimationFrame(frame);
+        }
+        frostRaf = requestAnimationFrame(frame);
+    }
+
     function closeMenu() {
         if (navLinks && navLinks.classList.contains('active')) {
             navLinks.classList.remove('active');
             navLinks.classList.remove('stocks-open');
             navLinks.classList.remove('about-open');
             hamburger.classList.remove('is-open');
-            nav.classList.remove('menu-open');
+            holdFrostForClose();
+            animateFrost(0, 900);
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
-            unlockBodyScroll();
         }
     }
 
@@ -835,14 +885,15 @@ function buildNav(navType, base, opts) {
         hamburger.addEventListener('click', function () {
             var isOpen = navLinks.classList.toggle('active');
             hamburger.classList.toggle('is-open', isOpen);
-            nav.classList.toggle('menu-open', isOpen);
-            if (isOpen) lockBodyScroll();
+            if (isOpen) nav.classList.add('menu-open');
+            if (isOpen) { clearTimeout(menuCloseTimer); nav.classList.remove('menu-closing'); if (!document.body.dataset.navScrollY) lockBodyScroll(); animateFrost(1, 1100); }
             else {
+                holdFrostForClose();
+                animateFrost(0, 900);
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');
                 navLinks.classList.remove('about-open');
-                unlockBodyScroll();
             }
         });
         navLinks.addEventListener('click', function (e) {
