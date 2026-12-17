@@ -58,7 +58,7 @@
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261217-desktop" defer></script>
+    <script src="assets/js/pages/index-journey.js?v=20261217-hybrid" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
     <style>
@@ -1175,14 +1175,6 @@
             text-align: left;
         }
         .founder-photo { position: relative; min-height: 440px; border-radius: 19px 0 0 19px; }
-        /* Vertical card at every size: without the bio the side-by-side
-           layout was mostly empty space. */
-        .founder-card { grid-template-columns: 1fr !important; max-width: 460px; margin-inline: auto; }
-        .founder-photo { min-height: 0 !important; height: clamp(300px, 46vh, 420px); border-radius: 19px 19px 0 0 !important; }
-        .founder-copy h2, .founder-copy .founder-role { text-align: center; }
-        .founder-contacts { justify-content: center; }
-        .founder-actions { flex-wrap: nowrap; }
-        .founder-actions .founder-action { flex: 1 1 0; white-space: nowrap; }
         .founder-photo img {
             width: 100%; height: 100%; display: block;
             position: absolute; inset: 0; border-radius: inherit;
@@ -1202,6 +1194,7 @@
             font-size: 0.66rem; font-weight: 850;
             letter-spacing: 0.14em; text-transform: uppercase;
         }
+        @media (max-width: 720px) { .founder-text { display: none; } }
         .founder-copy p.founder-text {
             margin: 0 0 0.9rem; color: rgba(255,255,255,0.72);
             font-size: 0.98rem; line-height: 1.72;
@@ -1814,7 +1807,13 @@
         .wt-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
         /* Desktop keeps the recorded journey, its tabs, the Telegram
            flight and the flower. Phones get the iPhone walkthrough. */
-        @media (min-width: 768px) { .wt-panel, .wt-fine { display: none; } }
+        @media (min-width: 768px) {
+            /* Targets is the iPhone walkthrough; Stops and Session Exits
+               keep their recorded stories, so every tab shows real work. */
+            .signal-journey:not(.journey-story) :is(.signal-journey-frame, .signal-journey-fallback) { display: none; }
+            .signal-journey.journey-story :is(.wt-panel, .wt-fine) { display: none; }
+            .wt-panel { height: min(78vh, 720px); }
+        }
         @media (max-width: 767px) {
             .signal-journey-frame, .signal-journey-fallback, .journey-tabs { display: none !important; }
         }
@@ -2402,6 +2401,8 @@
                             <a href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener noreferrer" aria-label="Blue Chip Signals on X"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="11" fill="#000"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="10.5" fill="none" stroke="#ffffff38" stroke-width="1.5"/><g transform="translate(11 11) scale(1.08)"><path fill="#fff" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"/></g></svg></a>
                             <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-ml" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ac8fa"/><stop offset="1" stop-color="#1c6ef2"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#fc-ml)"/><rect x="8" y="13" width="32" height="22" rx="3.5" fill="#fff"/><path d="M9.5 15.5 24 26l14.5-10.5" fill="none" stroke="#2b7de0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                         </address>
+                        <p class="founder-text">Between college and work, Hamza couldn’t watch the market all day. He taught himself to code and built the first version of Blue Chip Signals to track the moves he was missing.</p>
+                        <p class="founder-text">At the urging of friends and family, he redesigned the alerts for other traders. Each alert puts the contract, trade direction and entry details in one place.</p>
                         <div class="founder-actions">
                             <a class="founder-action secondary" href="about/due-diligence">Due Diligence</a>
                             <a class="founder-action primary" href="book-demo">Book a Demo</a>

@@ -229,6 +229,23 @@
         heading.firstChild.textContent = first + ' ';
         heading.querySelector('em').textContent = second;
         steps.replaceChildren();
+        section.classList.toggle('journey-story', group !== 'targets' && !compact.matches);
+        if (group === 'targets') {
+            const labels = ['Alert received','Order entry','Order placed','Track position','Exit alert','Position closed'];
+            const video = document.getElementById('wt-video');
+            steps.replaceChildren(...labels.map((label, i) => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = label.replace(' ', '\n');
+                button.addEventListener('click', () => {
+                    if (video?.duration) { video.currentTime = video.duration * i / labels.length; video.play().catch(()=>{}); }
+                });
+                item.append(button);
+                return item;
+            }));
+            delete steps.dataset.stage;
+        }
         alignTab();
     }
     const seek = index => post({ type: 'bcs-journey-seek', key: current.key, index });
@@ -242,6 +259,10 @@
         });
     }
     resetGuide();
+    document.getElementById('wt-video')?.addEventListener('timeupdate', e => {
+        if (group !== 'targets' || !e.target.duration) return;
+        updateGuide({ stage: Math.min(5, Math.floor(e.target.currentTime / e.target.duration * 6)) });
+    });
     function layout() {
         if (reduced.matches) return;
         let available = Math.max(490, innerHeight - 146);
@@ -263,7 +284,7 @@
         post({ type: 'bcs-journey-layout', height: frame.clientHeight });
     }
     function load() {
-        if (!compact.matches && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+        if (!compact.matches && group !== 'targets' && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
     }
     function choose(key) {
         const story = groups[group].find(item => item.key === key);
