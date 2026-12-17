@@ -505,6 +505,6 @@ if(params.has("t")){
   if(video.readyState<3) video.load();
   new IntersectionObserver(es=>es.forEach(e=>
     e.isIntersecting ? video.play().catch(()=>{}) : video.pause()),
-    {threshold:0.05}).observe($("wt-panel"));
+    {rootMargin:"60% 0px 60% 0px"}).observe($("wt-panel"));
 }
 })();

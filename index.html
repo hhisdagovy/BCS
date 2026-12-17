@@ -1815,9 +1815,10 @@
         .wt-steps strong { font-size: 16px; font-weight: 650; color: #eef2f8; }
         .wt-steps p { margin: 3px 0 0; color: #9aa8bf; font-size: 14px; line-height: 1.5; }
         @media (max-width: 767px) {
-            /* The whole section has to fit one screen, pill included. At 80svh
-               the sticky stop tucked HOW BCS WORKS behind the nav. */
-            .wt-panel { height: calc(100svh - 215px); min-height: 440px; }
+            /* The section stops with the pill centered behind the nav, so the
+               phone gets the screen the pill gives back. The fine print
+               still lands inside the viewport at that stop. */
+            .wt-panel { height: calc(100svh - 160px); min-height: 440px; }
             .wt-phone { height: 94%; bottom: 0; }
             .wt-steps { display: none; }
         }

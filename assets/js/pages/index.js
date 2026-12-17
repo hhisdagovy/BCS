@@ -510,14 +510,38 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     }
     function tuckJourneyTitle() {
         if (!journeyDock) return;
-        // The walkthrough section fits one screen with its pill in view.
-        // The old tuck pulled HOW BCS WORKS up behind the nav and the lift
-        // then padded the section back out, which is exactly what Hamza
-        // flagged on his phone.
+        // Both pills stop centered behind the nav bar, Hamza's call on his
+        // phone. The sticky top comes from measuring the pill inside its
+        // section and the nav center, so the stop is exact at any viewport
+        // height instead of a tuned offset that drifts in Safari. The old
+        // tuck and lift shifted the dock after the stop was computed, which
+        // is how the pill ended up peeking above the nav.
         if (journeyFrame?.classList.contains('wt-panel')) {
             dockTuck = 0;
             journey.style.removeProperty('--journey-phone-lift');
-            positionDock();
+            journeyDock.style.setProperty('--journey-pill-shift', '0px');
+            const nav = document.querySelector('.nav-premium .nav-shimmer-shell');
+            const sim = deck.querySelector('.idx-sim-section');
+            const stops = [[journey, journeyTitle], [sim, sim?.querySelector('.idx-sim-title')]];
+            if (!compact.matches || !enabled.matches || !nav) {
+                stops.forEach(([layer]) => layer?.style.removeProperty('top'));
+                return;
+            }
+            const navRect = nav.getBoundingClientRect();
+            const navCenter = (navRect.top + navRect.bottom) / 2;
+            for (const [layer, pill] of stops) {
+                if (!layer || !pill) continue;
+                // Rects, minus any reveal transform still in flight: the
+                // simulator head sits 8px low until it has been seen, and
+                // collapsed margins make offsetTop undercount it outright.
+                let offset = pill.getBoundingClientRect().top - layer.getBoundingClientRect().top
+                    + pill.getBoundingClientRect().height / 2;
+                for (let el = pill; el && el !== layer; el = el.parentElement) {
+                    const t = getComputedStyle(el).transform;
+                    if (t && t !== 'none') offset -= new DOMMatrixReadOnly(t).m42;
+                }
+                layer.style.top = Math.round(navCenter - offset) + 'px';
+            }
             return;
         }
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
@@ -575,7 +599,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
         if (journeyDock) {
-            const room = compact.matches && enabled.matches ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
+            const room = compact.matches && enabled.matches && !journeyFrame?.classList.contains('wt-panel') ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
             if (dockRoom !== room) {
                 dockRoom = room;
                 positionDock();
@@ -603,7 +627,12 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             layer.toggleAttribute('data-covered', covered);
             layer.toggleAttribute('data-entered', entered);
             layer.toggleAttribute('data-active-panel', active);
-            if (entered) layer.querySelectorAll('.ix-reveal').forEach(el => el.classList.add('visible'));
+            if (entered) {
+                layer.querySelectorAll('.ix-reveal').forEach(el => el.classList.add('visible'));
+                // Fonts and live data can move a pill a few pixels after the
+                // first measure. Remeasure the stop once the layer is real.
+                requestAnimationFrame(tuckJourneyTitle);
+            }
             layer.dispatchEvent(new Event('deckvisibility'));
         }
         updateGarden(tops.at(-1));
@@ -616,6 +645,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     enabled.addEventListener('change', tuckJourneyTitle);
     updateCoverage();
     clipOpeningActions();
+    window.addEventListener('load', tuckJourneyTitle);
+    document.fonts?.ready.then(tuckJourneyTitle);
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
     // Mac WebKit delivers notched wheels in large pixel steps. Animate only
