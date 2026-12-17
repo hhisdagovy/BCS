@@ -1,6 +1,8 @@
 {
   "date": "2026-12-17",
   "thesis": "The S&P 500 closes Thursday green, with the Nasdaq ahead of the Dow, as the chip rebound gets a second day.",
+  "thesis_grade": "Confirmed. A broad green close with the Nasdaq ahead of the Dow.",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
