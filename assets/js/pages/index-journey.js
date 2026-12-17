@@ -26,17 +26,45 @@
             item.append(button);
             return item;
         }));
-        video?.addEventListener('timeupdate', () => {
-            if (!video.duration) return;
-            const stage = Math.min(5, Math.floor(video.currentTime / video.duration * 6));
+        // The line is the video's progress, so it fills as the trade plays.
+        // No CSS transition on it: that would make the line lag forever, and
+        // a milestone seek should jump with the video rather than sweep.
+        const fill = document.createElement('span');
+        fill.className = 'journey-fill';
+        fill.setAttribute('aria-hidden', 'true');
+        steps.append(fill);
+        const paintFill = () => {
+            if (!video?.duration) return;
+            const p = video.currentTime / video.duration;
+            // Stage i starts at i/6 and its dot sits at i/5 of the track, so
+            // the fill reaches the last dot when the closing beat begins.
+            fill.style.transform = 'scaleX(' + Math.min(1, p * 6 / 5) + ')';
+            const stage = Math.min(5, Math.floor(p * 6));
             if (steps.dataset.stage === String(stage)) return;
             steps.dataset.stage = stage;
-            Array.from(steps.children).forEach((item, i) => {
+            Array.from(steps.querySelectorAll('li')).forEach((item, i) => {
                 item.classList.toggle('passed', i < stage);
                 if (i === stage) item.setAttribute('aria-current', 'step');
                 else item.removeAttribute('aria-current');
             });
-        });
+        };
+        if (video) {
+            let running = false, onScreen = true;
+            const loop = () => {
+                if (video.paused || video.ended || !onScreen) { running = false; return; }
+                paintFill();
+                if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop);
+                else requestAnimationFrame(loop);
+            };
+            const start = () => { if (!running && !video.paused && onScreen) { running = true; loop(); } };
+            video.addEventListener('play', start);
+            video.addEventListener('seeked', paintFill);
+            video.addEventListener('timeupdate', paintFill);
+            new IntersectionObserver(entries => {
+                onScreen = entries[0].isIntersecting;
+                if (onScreen) start();
+            }).observe(section);
+        }
     }
 
     const source = document.querySelector('.opening-source svg');

@@ -152,6 +152,25 @@ async function latestPlayable(candidates, previous) {
 function mountOpening(hero) {
     const $ = selector => hero.querySelector(selector);
     const modes = [...hero.querySelectorAll('.opening-switch button')];
+    // One underline that travels between labels. It was an ::after on
+    // whichever button was pressed, so switching blinked it across.
+    const switchBox = hero.querySelector('.opening-switch');
+    const switchLine = document.createElement('span');
+    switchLine.className = 'switch-line';
+    switchLine.setAttribute('aria-hidden', 'true');
+    switchBox?.append(switchLine);
+    function placeLine(instant = false) {
+        const active = modes.find(b => b.getAttribute('aria-pressed') === 'true') || modes[0];
+        if (!active || !switchBox) return;
+        const x = active.offsetLeft + active.offsetWidth * .1;
+        if (instant) switchLine.style.transition = 'none';
+        switchLine.style.width = active.offsetWidth * .8 + 'px';
+        switchLine.style.transform = 'translateX(' + x + 'px)';
+        if (instant) requestAnimationFrame(() => { switchLine.style.transition = ''; });
+    }
+    placeLine(true);
+    window.addEventListener('resize', () => placeLine(true));
+    document.fonts?.ready.then(() => placeLine(true));
     const chooser = $('.opening-exit select');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
@@ -422,6 +441,7 @@ function mountOpening(hero) {
             mode.setAttribute('aria-pressed', mode === button);
             document.getElementById(mode.getAttribute('aria-controls')).hidden = mode !== button;
         });
+        placeLine();
         reset();
         if (!chat) refresh();
     }));

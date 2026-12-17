@@ -494,7 +494,15 @@
                 _customAccount = null;
                 paintSlider(); recomputeSimDebounced();
             });
-            range.addEventListener('pointerdown', () => sliderEl.classList.add('is-dragging'));
+            // A click on the track should glide the handle there with the
+            // ease already in the CSS. Dragging starts on real movement,
+            // and only then does position stop being eased.
+            let downAt = null;
+            range.addEventListener('pointerdown', e => { downAt = e.clientX; });
+            range.addEventListener('pointermove', e => {
+                if (downAt !== null && Math.abs(e.clientX - downAt) > 4) sliderEl.classList.add('is-dragging');
+            });
+            window.addEventListener('pointerup', () => { downAt = null; });
             range.addEventListener('keydown', () => sliderEl.classList.add('is-dragging'));
             window.addEventListener('pointerup', () => sliderEl.classList.remove('is-dragging'));
             range.addEventListener('blur', () => sliderEl.classList.remove('is-dragging'));

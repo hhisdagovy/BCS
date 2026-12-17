@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261217-optics" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261217-original-flight" defer></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-switch"></script>
+    <script src="assets/js/pages/index-journey.js?v=20261217-fill" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261217-slider"></script>
     <style>
         body { background: #000; }
 
@@ -184,12 +184,16 @@
         .opening-example button:hover { color: white; }
         .opening-switch button { position: relative; }
         .opening-switch [aria-pressed="true"] { color: #f3dcb7; }
-        .opening-switch [aria-pressed="true"]::after {
-            content: "";
-            position: absolute;
-            inset: auto 0 -1px;
-            height: 2px;
-            background: #d7b887;
+        .opening-switch { position: relative; }
+        .opening-switch .switch-line {
+            position: absolute; bottom: 4px; left: 0; height: 2px;
+            background: #d7b887; border-radius: 2px; pointer-events: none;
+            transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1),
+                        width 250ms cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .opening-switch button { transition: color 200ms ease; }
+        @media (prefers-reduced-motion: reduce) {
+            .opening-switch .switch-line { transition: none; }
         }
         .opening-example small { color: var(--muted); font-size: .82rem; }
         .opening-example small { display: block; margin-top: 3px; font-weight: 400; }
@@ -1378,12 +1382,17 @@
 
         .sim-slider .track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
         .sim-slider .fill { position: absolute; top: 0; left: 0; width: 0; height: 100%; border-radius: 999px; background: var(--primary-gold); transition: width 0.36s cubic-bezier(0.12,1,0.28,1); }
-        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%); transition: left 0.36s cubic-bezier(0.12,1,0.28,1); }
+        .sim-slider .handle { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16; box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%) scale(1);
+            transition: left 0.36s cubic-bezier(0.12,1,0.28,1),
+                        transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+                        box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1); }
         .sim-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 22px; opacity: 0; cursor: grab; }
         .sim-slider input::-moz-range-thumb { width: 22px; height: 22px; opacity: 0; border: none; cursor: grab; }
         /* tactile drag: drop the easing while dragging so the handle tracks the cursor, and grow the grip */
-        .sim-slider.is-dragging .fill, .sim-slider.is-dragging .handle, .sim-slider.is-dragging .val { transition: none; }
-        .sim-slider.is-dragging .handle { width: 19px; height: 19px; box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
+        .sim-slider.is-dragging .fill, .sim-slider.is-dragging .val { transition: none; }
+        /* Position stays uneased during a drag, size doesn't snap. */
+        .sim-slider.is-dragging .handle { transition-property: transform, box-shadow; }
+        .sim-slider.is-dragging .handle { transform: translate(-50%,-50%) scale(1.27); box-shadow: 0 0 0 6px rgba(201,176,55,0.12), 0 1px 3px rgba(0,0,0,0.55); }
 
         #simCustomError, #simStatus { color: #e7a59e; font-size: 12px; }
         @media (prefers-reduced-motion: reduce) {
@@ -1701,7 +1710,12 @@
         }
         .journey-tabs[style] .journey-tab { background: transparent; }
         .journey-guide { width: min(100%, 400px); margin: 32px auto 0; }
-        .journey-steps { min-height: 57px; list-style: none; display: flex; margin: 0; padding: 0; }
+        .journey-steps { position: relative; min-height: 57px; list-style: none; display: flex; margin: 0; padding: 0; }
+        .journey-fill {
+            position: absolute; top: 5px; height: 1px; background: var(--secondary-gold);
+            left: calc(100% / 12); width: calc(100% * 10 / 12);
+            transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
+        }
         .journey-steps li {
             flex: 1; position: relative; padding: 21px 4px 0; font-size: 13px;
             line-height: 1.35; font-weight: 500; color: #a6afbd; white-space: pre-line;
@@ -1714,9 +1728,10 @@
             content: ""; position: absolute; z-index: 1; top: 2px; left: calc(50% - 3.5px);
             width: 7px; height: 7px; border-radius: 50%; background: #66707e;
         }
-        .journey-steps .passed::before, .journey-steps li.passed::after,
+        .journey-steps .passed::before,
         .journey-steps [aria-current]::before { background: var(--secondary-gold); }
-        .journey-steps [aria-current]::before { outline: 1px solid #c5ac81; outline-offset: 4px; }
+        .journey-steps li::before { transition: background-color 200ms ease, box-shadow 200ms ease; }
+        .journey-steps [aria-current]::before { box-shadow: 0 0 0 4px #050810, 0 0 0 5px #c5ac81; }
         .journey-steps [aria-current] { color: var(--secondary-gold); }
         .journey-tools:has(select:disabled) { display:none; }
         .journey-tools:has(select:enabled) { flex-wrap: wrap; gap: 6px 12px; }
@@ -1865,7 +1880,6 @@
         .has-portrait-lens .founder-photo img { filter: url(#portrait-lens); }
         .opening-switch, #simSliderVal { border-radius: 999px; }
         .opening-switch { padding-inline: 12px; }
-        .opening-switch [aria-pressed="true"]::after { inset-inline: 10%; bottom: 4px; }
         @media (max-width: 370px) {
             .opening-actions { gap: 6px; }
         }
