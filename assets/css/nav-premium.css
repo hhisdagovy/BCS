@@ -340,7 +340,7 @@ nav.nav-premium .logo img,
         radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
         radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
         linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
-        rgb(5 8 16 / 68%);
+        rgb(5 8 16 / 76%);
     box-shadow:
         inset 0 1px 1px #fff8e694,
         inset 0 -1px 1px #c3d6ee63,
@@ -766,7 +766,7 @@ body:has(nav.nav-premium) .tape-pane-label {
             radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
             radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
             linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
-            rgb(5 8 16 / 68%);
+            rgb(5 8 16 / 76%);
         box-shadow:
             inset 0 1px 1px #fff8e694,
             inset 0 -1px 1px #c3d6ee63,
@@ -986,29 +986,27 @@ body:has(nav.nav-premium) .tape-pane-label {
    that couldn't show through it. Same frost and light as the pill now,
    still dark enough to read big type over any page. */
 @media screen and (max-width: 768px) {
+    /* Real frost needs a clean backdrop root. The drawer lives inside
+       .nav-shimmer-shell, whose isolation limits its backdrop to the shell
+       itself, so on iOS the page behind it never got blurred at all and the
+       headline, buttons and chart read straight through whatever tint we
+       stacked on. Opening the menu lifts the isolation (and the named
+       view-transition snapshot) so the drawer blurs the actual page. */
+    nav.nav-premium.menu-open { view-transition-name: none; }
+    nav.nav-premium.menu-open .nav-shimmer-shell { isolation: auto; }
     nav.nav-premium .nav-links,
     nav.nav-premium .nav-sub-panel {
-        /* The tint has to do the work, because the blur can't be trusted
-           to. Measured on the real hero at 390px: a plain full-screen
-           blur(36px) overlay leaves the right strip and the bottom
-           scrubber completely sharp, oversizing the layer by 80px doesn't
-           move the failure, and blur(80px) doesn't either. Whatever
-           Chromium is doing with the backdrop at the edges, that's
-           exactly where the chart's price labels sit, so they read
-           straight through a
-           74% base. At 95% the labels sit on quiet glass whatever the
-           blur manages, and the pill's own light still lives at the edges,
-           so it reads as a pane rather than a black sheet. The blur drops
-           to 18px for the same reason: the heavy radius bought nothing
-           and cost a full-screen repaint on every scroll frame. */
+        /* Frosted glass, not a dark sheet: a heavy blur dissolves the page
+           into soft light and colour, a moderate base keeps big type easy
+           to read over it, and the pill's own gradients keep the light
+           language. Nothing back there keeps an edge at this radius. */
         background:
             radial-gradient(ellipse 80% 34% at 0 0, #ffe9bf2b, transparent),
             radial-gradient(ellipse 70% 30% at 100% 100%, #cedeef24, transparent),
-            radial-gradient(ellipse 95% 72% at 50% 46%, rgb(5 8 16 / 62%), rgb(5 8 16 / 0%) 78%),
             linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14),
-            rgb(5 8 16 / 95%);
-        -webkit-backdrop-filter: blur(18px) saturate(150%) brightness(0.72);
-        backdrop-filter: blur(18px) saturate(150%) brightness(0.72);
+            rgb(5 8 16 / 76%);
+        -webkit-backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
+        backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
     }
     nav.nav-premium .sd-logo { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; display: block; }
     nav.nav-premium .sd-logo--dark { filter: invert(1); }
