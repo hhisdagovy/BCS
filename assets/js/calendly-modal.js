@@ -14,11 +14,11 @@
         var style = document.createElement('style');
         style.textContent =
             '.bcs-cal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;' +
-            'background:rgb(3 5 10/.62);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);' +
+            'background:rgb(3 5 10/.38);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);' +
             'opacity:0;transition:opacity .22s ease}' +
             '.bcs-cal.open{opacity:1}' +
             '.bcs-cal-card{width:min(1020px,100%);height:min(760px,100%);display:flex;flex-direction:column;' +
-            'border-radius:22px;overflow:clip;background:#0a0f1c;' +
+            'border-radius:22px;overflow:clip;background:rgb(18 24 40/.42);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);' +
             'box-shadow:inset 0 1px 1px #fff8e655,inset 0 0 0 1px #d5e5fa2e,0 30px 80px rgb(0 0 0/.6);' +
             'transform:translateY(14px) scale(.985);transition:transform .26s cubic-bezier(.22,1,.36,1)}' +
             '.bcs-cal.open .bcs-cal-card{transform:none}' +
@@ -42,7 +42,7 @@
         modal.setAttribute('aria-modal', 'true');
         modal.setAttribute('aria-label', 'Book a demo');
         modal.innerHTML =
-            '<div class="bcs-cal-card"><div class="bcs-cal-head"><span>Live demo</span><b>Pick a time that works for you</b>' +
+            '<div class="bcs-cal-card"><div class="bcs-cal-head">' +
             '<button class="bcs-cal-x" aria-label="Close">&times;</button></div>' +
             '<div class="bcs-cal-body"><div class="bcs-cal-load">Loading the calendar…</div></div>' +
             '<div class="bcs-cal-foot">Calendar not loading? <a href="' + CAL + '" target="_blank" rel="noopener">Open it directly</a></div></div>';
