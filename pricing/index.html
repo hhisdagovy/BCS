@@ -170,11 +170,18 @@
         .pr-compare th:first-child { width: 34%; }
         .pr-compare thead th {
             position: sticky;
+            z-index: 5;
             top: 80px;
             background: #07080b;
             padding: 16px 0;
             font-size: 1rem;
             border-bottom: var(--rule);
+        }
+        /* Rows must not peek through the strip between the nav and the
+           pinned header, or the header reads as if it isn't holding. */
+        .pr-compare thead th::before {
+            content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+            height: 90px; background: #07080b;
         }
         .pr-compare thead a { color: var(--light-text); text-decoration: none; }
         .pr-compare thead a:hover { text-decoration: underline; }
