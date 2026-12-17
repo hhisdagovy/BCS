@@ -78,7 +78,7 @@
         const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
         let _simTrades = null;
         let _exitMode  = 'actual';
-        let _timeframe = 'ALL';
+        let _timeframe = '1M';
         let _ticker    = 'ALL';
         const simEl  = id => document.getElementById(id);
         const money  = n => '$' + Math.round(n).toLocaleString('en-US');

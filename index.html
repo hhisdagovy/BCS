@@ -1542,6 +1542,7 @@
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
+        .sim-seg-label { text-align: center; }
         .sim-account-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 0; height: 24px; }
         .sim-account-header #simSliderVal { margin-top: -4px; }
         .sim-account-header label { margin: 0; }
@@ -2405,10 +2406,10 @@
                                 <div class="sim-select-wrap">
                                     <select class="sim-select" id="simTfSeg" aria-label="Chart timeframe">
                                         <option value="1W">1 week</option>
-                                        <option value="1M">1 month</option>
+                                        <option value="1M" selected>1 month</option>
                                         <option value="3M">3 months</option>
                                         <option value="6M">6 months</option>
-                                        <option value="ALL" selected>All time</option>
+                                        <option value="ALL">All time</option>
                                     </select>
                                 </div>
                             </div>
