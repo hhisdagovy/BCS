@@ -1000,7 +1000,7 @@ body:has(nav.nav-premium) .tape-pane-label {
         background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        transition: visibility 0s linear 2.25s;
+        transition: visibility 0s linear 1.85s;
     }
     /* The frost lives on its own layer with a constant blur. Animating the
        blur radius itself is what glitched on iOS: WebKit steps the radius
@@ -1054,6 +1054,8 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
     /* Rows arrive with the frost instead of racing ahead of it. */
     nav.nav-premium .nav-links > li { transition: opacity .9s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
+    /* Rows leave with the glass, one motion rather than two clocks. */
+    nav.nav-premium.menu-closing .nav-links > li { transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.22, 1, .36, 1); }
     /* Sub-panel content rides its own fade, like the drawer's rows do. */
     nav.nav-premium .nav-sub-panel > * { opacity: 0; transition: opacity .6s ease; }
     nav.nav-premium .nav-sub-panel.active > * { opacity: 1; transition: opacity .8s ease .15s; }
