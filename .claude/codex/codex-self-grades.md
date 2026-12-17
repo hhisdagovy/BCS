@@ -3981,3 +3981,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: deck-lens-painter-inventory, measured sticky stops.
 - What I did: Chrome keeps the liquid displacement while Safari gets real backdrop blur on the deck lips, buttons, and nav, so nothing can go missing in the glass there. The footer flower glow got its missing webkit mask. The founder card lost its bio, gained a measured stop, flat real-color contact logos including X, and buttons that fit one frame at 700 and 874 px.
 - What cost the points: The first logos were glossy app icons when Hamza wanted the old size, flat and professional. Match the size already on the page before adding polish.
+
+### 2026-12-17 · Pages allowlist mp4
+- Task: Get the walkthrough clip serving on bcs.ad after PR #858 deployed without it.
+- Self-grade: **7/10**. Solve 10, conventions 9, restraint 10, efficiency 7.
+- Applied prior lessons: a merge is not a deploy, verify production end to end.
+- What I did: Checked the live assets instead of trusting the merge, found the plates at 200 and screen.mp4 at 404, and traced it to the explicit extension allowlist in build-pages-artifact.mjs. Added .mp4 and confirmed the clip lands in the artifact.
+- What cost the points: The allowlist check belonged in PR #858 itself. A new file type on a page means checking the deploy allowlist before the PR opens.
