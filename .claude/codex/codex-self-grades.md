@@ -4031,3 +4031,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: The calendar card is real frosted glass with the header text removed, and the founder name, role, logos, and buttons center around the bio.
 - What cost the points: Calendly's own panel stays white on this plan, so the glass frames it rather than tinting it.
 - Verified before PR.
+
+### 2026-12-17 · Calendar close hotfix
+- Task: The page froze after closing the demo calendar in production.
+- Self-grade: **7/10**. Solve 10, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: find the cause before redesigning.
+- What I did: display:grid on the modal outranked the browser's hidden rule, so closing only faded it to invisible while it stayed fixed over the page eating clicks. Hidden wins now, the fade stops taking input immediately, and a stale close timer can't hide a reopen. Verified open, close, click-through, and reopen headless.
+- What cost the points: I tested that the modal opens and never tested closing it. Every overlay gets an open-close-click test before it ships.
