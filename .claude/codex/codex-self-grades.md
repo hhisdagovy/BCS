@@ -3960,3 +3960,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: nav-footer-injection, pricing-checkout-by-coverage.
 - What I did: Regenerated public fallbacks and mirrors. Clicked through to the pricing route at 390, 769, 900 and 1440 px. Tested the paid and preview tiers separately.
 - What cost the points: The first narrow desktop pass crowded labels. Budget width at 769px before adding a public link.
+
+### 2026-12-16 · Pricing smoke selector
+- Task: Resolve checkout smoke failure before merging.
+- Self-grade: **8/10**. Solve 10, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-checkout-by-coverage.
+- What I did: Restored the checkout selector on the two paid plans and regenerated the slash mirror.
+- What cost the points: URL checks missed the removed selector. Include the repository smoke suite when changing pricing markup.
