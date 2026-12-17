@@ -261,7 +261,119 @@
         var shellRect = shell.getBoundingClientRect();
         var triggerRect = trigger.getBoundingClientRect();
         var left = triggerRect.left + triggerRect.width / 2 - shellRect.left - menu.offsetWidth / 2;
-        menu.style.left = Math.max(16, Math.min(left, shell.clientWidth - menu.offsetWidth - 16)) + 'px';
+        /* Keep the whole drop under the flat part of the pill. The fillets
+           reach 34px past each side, and the pill starts curving up 31px
+           from its ends, so a menu clamped closer than this would hang its
+           curve in open air. */
+        var placed = Math.max(42, Math.min(left, shell.clientWidth - menu.offsetWidth - 42));
+        menu.style.left = placed + 'px';
+        /* The pill's mask and the fillets read these, so the junction lands
+           correctly whatever the trigger, the width, or the page. */
+        paintDrop(menu, shell, placed, shell.clientHeight - menu.offsetTop);
+    }
+
+    /* One silhouette for a menu hanging from the pill. The path's top
+       corners are concave arcs that flare out along the pill's bottom
+       edge, so the menu and the bar read as one piece of glass. It's
+       measured from the real menu each time it opens, which is why trigger
+       position, width, and page don't need their own cases. */
+    var DROP_R = 34;
+    var dropSeq = 0;
+    function dropPaths(w, h, j) {
+        var r = DROP_R, b = 24, y = Math.max(0, j - 2), W = w + 2 * r;
+        var rim = 'M0 ' + y +
+            ' A' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + (y + r) +
+            ' L' + r + ' ' + (h - b) +
+            ' A' + b + ' ' + b + ' 0 0 0 ' + (r + b) + ' ' + h +
+            ' L' + (W - r - b) + ' ' + h +
+            ' A' + b + ' ' + b + ' 0 0 0 ' + (W - r) + ' ' + (h - b) +
+            ' L' + (W - r) + ' ' + (y + r) +
+            ' A' + r + ' ' + r + ' 0 0 1 ' + W + ' ' + y;
+        return {
+            rim: rim,
+            skin: 'M' + r + ' 0 L' + (W - r) + ' 0 L' + (W - r) + ' ' + y +
+                ' L' + W + ' ' + y + ' ' +
+                'A' + r + ' ' + r + ' 0 0 0 ' + (W - r) + ' ' + (y + r) +
+                ' L' + (W - r) + ' ' + (h - b) +
+                ' A' + b + ' ' + b + ' 0 0 1 ' + (W - r - b) + ' ' + h +
+                ' L' + (r + b) + ' ' + h +
+                ' A' + b + ' ' + b + ' 0 0 1 ' + r + ' ' + (h - b) +
+                ' L' + r + ' ' + (y + r) +
+                ' A' + r + ' ' + r + ' 0 0 0 0 ' + y +
+                ' L' + r + ' ' + y + ' Z'
+        };
+    }
+
+    function ensureDropSkin(menu) {
+        if (menu.querySelector(':scope > .nav-drop-skin')) return;
+        var shadow = document.createElement('span');
+        shadow.className = 'nav-drop-shadow';
+        var skin = document.createElement('span');
+        skin.className = 'nav-drop-skin';
+        var rim = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        rim.setAttribute('class', 'nav-drop-rim');
+        /* An SVG clipPath rather than clip-path: path(), because Safari
+           only learned the CSS form recently and the silhouette can't be a
+           Chrome-only shape. */
+        menu._bcsDropClip = 'bcs-drop-clip-' + (++dropSeq);
+        rim.innerHTML = '<defs><clipPath id="' + menu._bcsDropClip + '"><path/></clipPath>' +
+            '<linearGradient id="bcs-drop-rim-light" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#fff8e6" stop-opacity=".55"/>' +
+            '<stop offset=".35" stop-color="#d5e5fa" stop-opacity=".22"/>' +
+            '<stop offset="1" stop-color="#c3d6ee" stop-opacity=".4"/></linearGradient></defs><path/>';
+        [shadow, skin, rim].forEach(function (el) {
+            el.setAttribute('aria-hidden', 'true');
+            menu.appendChild(el);
+        });
+        menu.classList.add('nav-drop');
+    }
+
+    /* x and junction are in shell coordinates: where the neck sits, and how
+       far the pill's bottom edge is from the menu's top. */
+    function paintDrop(menu, shell, x, junction) {
+        if (!menu || !shell || !menu.offsetWidth) return;
+        ensureDropSkin(menu);
+        var w = menu.offsetWidth, h = menu.offsetHeight;
+        var paths = dropPaths(w, h, junction);
+        var rim = menu.querySelector(':scope > .nav-drop-rim');
+        rim.querySelector('clipPath path').setAttribute('d', paths.skin);
+        var clip = 'url(#' + menu._bcsDropClip + ')';
+        menu.querySelector(':scope > .nav-drop-skin').style.clipPath = clip;
+        menu.querySelector(':scope > .nav-drop-shadow').style.clipPath = clip;
+        rim.setAttribute('viewBox', '0 0 ' + (w + 2 * DROP_R) + ' ' + h);
+        rim.setAttribute('preserveAspectRatio', 'none');
+        rim.querySelector(':scope > path').setAttribute('d', paths.rim);
+        shell.style.setProperty('--drop-x', x + 'px');
+        shell.style.setProperty('--drop-w', w + 'px');
+        menu._bcsDrop = { shell: shell, x: x, j: junction, w: w, h: h };
+        if (!menu._bcsDropObserved && window.ResizeObserver) {
+            menu._bcsDropObserved = true;
+            new ResizeObserver(function () {
+                var d = menu._bcsDrop;
+                if (d && menu.offsetWidth && (menu.offsetWidth !== d.w || menu.offsetHeight !== d.h)) {
+                    paintDrop(menu, d.shell, d.x, d.j);
+                }
+            }).observe(menu);
+        }
+    }
+
+    /* The member menu hangs from the same pill, so it gets the same drop.
+       The workspace tray is excepted: it already slides through its own
+       mask inside a different shell. */
+    function initMemberDrop(root) {
+        root.querySelectorAll('details.nav-member-menu').forEach(function (details) {
+            if (details.dataset.bcsDropBound === '1' || details.closest('.nav-workspace')) return;
+            details.dataset.bcsDropBound = '1';
+            details.addEventListener('toggle', function () {
+                if (!details.open || !window.matchMedia('(min-width: 769px)').matches) return;
+                var menu = details.querySelector('.nav-member-dropdown');
+                var shell = details.closest('.nav-shell-inner');
+                if (!menu || !shell) return;
+                paintDrop(menu, shell,
+                    details.offsetLeft + menu.offsetLeft,
+                    shell.clientHeight - details.offsetTop - menu.offsetTop);
+            });
+        });
     }
 
     function openDropdown(dropdown) {
@@ -536,6 +648,7 @@
             initDropdown(dropdown, root);
         });
         addTickerLogos(root);
+        initMemberDrop(root);
         initMagneticLinks(root);
         initGlobalListeners();
     }

@@ -331,7 +331,7 @@ nav.nav-premium .logo img,
 .nav-member-dropdown {
     position: absolute;
     top: calc(100% + 0.65rem);
-    right: 0;
+    right: 12px;
     width: 260px;
     padding: 0.55rem;
     border-radius: 20px;
@@ -340,7 +340,7 @@ nav.nav-premium .logo img,
         radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
         radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
         linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
-        rgb(5 8 16 / 55%);
+        rgb(5 8 16 / 68%);
     box-shadow:
         inset 0 1px 1px #fff8e694,
         inset 0 -1px 1px #c3d6ee63,
@@ -758,13 +758,15 @@ body:has(nav.nav-premium) .tape-pane-label {
         padding: 26px 8px 8px;
         gap: 2px;
         align-items: stretch;
-        border-radius: 24px;
+        border-radius: 16px 16px 24px 24px;
         border: 1px solid transparent;
+        --drop-r: 34px;
+        --drop-j: 16px;
         background:
             radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
             radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
             linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
-            rgb(5 8 16 / 55%);
+            rgb(5 8 16 / 68%);
         box-shadow:
             inset 0 1px 1px #fff8e694,
             inset 0 -1px 1px #c3d6ee63,
@@ -776,7 +778,68 @@ body:has(nav.nav-premium) .tape-pane-label {
         --drawer-duration: 300ms;
         will-change: clip-path, transform;
     }
-    nav.nav-premium .magnetic-dropdown--drawer::before { content: none; }
+    /* The drop is one silhouette, not a rectangle with corners glued on.
+       The script measures the menu and clips a single skin to a path whose
+       top corners are concave: the shape flares out along the pill's bottom
+       edge before curving down into the panel's sides, the way a Dynamic
+       Island or a control panel hangs from the top of a screen. A single
+       clipped element is also the only version whose frost holds up, since
+       a backdrop filter traps its descendants, so fillet pieces inside a
+       blurred menu can't blur the page and always read as patches. The
+       shadow is the same path blurred behind the skin, and the rim is that
+       path stroked on top, so the light runs around the curve without a
+       seam. Menus keep their old glass until the script skins them. */
+    nav.nav-premium .nav-drop {
+        background: transparent;
+        box-shadow: none;
+        border-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    nav.nav-premium .nav-drop-skin,
+    nav.nav-premium .nav-drop-shadow,
+    nav.nav-premium .nav-drop-rim {
+        position: absolute;
+        left: calc(-1 * var(--drop-r, 34px) - 1px);
+        right: calc(-1 * var(--drop-r, 34px) - 1px);
+        top: -1px; bottom: -1px;
+        pointer-events: none;
+    }
+    nav.nav-premium .nav-drop-shadow {
+        z-index: -2;
+        background: rgba(0,0,0,0.5);
+        filter: blur(20px);
+        transform: translateY(18px);
+    }
+    nav.nav-premium .nav-drop-skin {
+        z-index: -1;
+        background:
+            radial-gradient(ellipse 38% 60% at 12% 0, #ffe9bf29, transparent),
+            radial-gradient(ellipse 35% 55% at 88% 100%, #cedeef24, transparent),
+            linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
+            rgb(5 8 16 / 78%);
+        -webkit-backdrop-filter: blur(24px) saturate(155%) brightness(0.94);
+        backdrop-filter: blur(24px) saturate(155%) brightness(0.94);
+    }
+    nav.nav-premium .nav-drop-rim { z-index: 1; overflow: visible; }
+    nav.nav-premium .nav-drop-rim path {
+        fill: none;
+        stroke: url(#bcs-drop-rim-light);
+        stroke-width: 1;
+    }
+    /* While a drop hangs from the pill, the pill gives up its bottom rim
+       across the neck. The mask cuts only the last three pixels, only as
+       wide as the drop and its fillets, and the frost behind fills it, so
+       no line runs through the junction. The script feeds --drop-x and
+       --drop-w from the same measurement that places the menu. */
+    nav.nav-premium:has(.magnetic-dropdown.is-open, .magnetic-dropdown.is-closing, .nav-member-menu[open] .nav-drop) .nav-shell-inner::before {
+        -webkit-mask:
+            linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 3px) no-repeat,
+            linear-gradient(90deg, #000 0 calc(var(--drop-x, 0px) - 34px), transparent calc(var(--drop-x, 0px) - 34px) calc(var(--drop-x, 0px) + var(--drop-w, 0px) + 34px), #000 calc(var(--drop-x, 0px) + var(--drop-w, 0px) + 34px)) 0 100% / 100% 3px no-repeat;
+        mask:
+            linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 3px) no-repeat,
+            linear-gradient(90deg, #000 0 calc(var(--drop-x, 0px) - 34px), transparent calc(var(--drop-x, 0px) - 34px) calc(var(--drop-x, 0px) + var(--drop-w, 0px) + 34px), #000 calc(var(--drop-x, 0px) + var(--drop-w, 0px) + 34px)) 0 100% / 100% 3px no-repeat;
+    }
     nav.nav-premium .magnetic-dropdown--drawer > li,
     nav.nav-premium .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--drawer > li,
     nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer > li {
@@ -845,7 +908,10 @@ body:has(nav.nav-premium) .tape-pane-label {
     nav.nav-premium .magnetic-dropdown.is-open > [aria-haspopup="true"] {
         color: var(--secondary-gold);
     }
-    /* Hamza's slide, back as it was: the drawer reveals downward from
+    /* Hamza's slide, with a neck: the drop starts a touch narrower and
+       raised into the pill, so the fillets intersect the bottom edge closer
+       to the panel and widen as it travels, then settle. Same timing he
+       asked to restore. Originally: the drawer reveals downward from
        the pill's edge while settling 10px, and closing runs it back up
        a touch faster. The clip's side and bottom insets go negative
        once open, so the glass keeps its full shadow and rim light; the
@@ -857,12 +923,12 @@ body:has(nav.nav-premium) .tape-pane-label {
         animation: bcs-nav-drawer-close 240ms cubic-bezier(0.4,0,0.8,1) both;
     }
     @keyframes bcs-nav-drawer-open {
-        from { clip-path: inset(0 -64px 100% -64px); transform: translateY(-10px); }
-        to { clip-path: inset(-4px -64px -72px -64px); transform: translateY(0); }
+        from { clip-path: inset(0 -72px 100% -72px); transform: translateY(-10px) scaleX(.97); }
+        to { clip-path: inset(-4px -72px -80px -72px); transform: translateY(0) scaleX(1); }
     }
     @keyframes bcs-nav-drawer-close {
-        from { clip-path: inset(-4px -64px -72px -64px); transform: translateY(0); }
-        to { clip-path: inset(0 -64px 100% -64px); transform: translateY(-10px); }
+        from { clip-path: inset(-4px -72px -80px -72px); transform: translateY(0) scaleX(1); }
+        to { clip-path: inset(0 -72px 100% -72px); transform: translateY(-10px) scaleX(.97); }
     }
     /* The member menu opens the same way, workspace tray excepted: that
        one already slides through its own mask. */
@@ -888,13 +954,20 @@ body:has(nav.nav-premium) .tape-pane-label {
 @media screen and (max-width: 768px) {
     nav.nav-premium .nav-links,
     nav.nav-premium .nav-sub-panel {
+        /* Frost density, not just darkness. This drawer covers the whole
+           screen over the hero, and at 76% over a 22px blur the headline
+           and chart stayed readable through the middle. The blur is much
+           heavier and dimmed, a dense core keeps the labels on quiet glass,
+           and the light survives at the edges where glass actually catches
+           it, so it still reads as a pane rather than a black sheet. */
         background:
-            radial-gradient(ellipse 70% 40% at 0 0, #ffe9bf1f, transparent),
-            radial-gradient(ellipse 60% 35% at 100% 100%, #cedeef1a, transparent),
-            linear-gradient(#c8dff51a, transparent 30%),
-            rgb(5 8 16 / 76%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(1.06);
-        backdrop-filter: blur(22px) saturate(160%) brightness(1.06);
+            radial-gradient(ellipse 80% 34% at 0 0, #ffe9bf2b, transparent),
+            radial-gradient(ellipse 70% 30% at 100% 100%, #cedeef24, transparent),
+            radial-gradient(ellipse 95% 72% at 50% 46%, rgb(5 8 16 / 62%), rgb(5 8 16 / 0%) 78%),
+            linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14),
+            rgb(5 8 16 / 74%);
+        -webkit-backdrop-filter: blur(36px) saturate(150%) brightness(0.72);
+        backdrop-filter: blur(36px) saturate(150%) brightness(0.72);
     }
     nav.nav-premium .sd-logo { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; display: block; }
     nav.nav-premium .sd-logo--dark { filter: invert(1); }
