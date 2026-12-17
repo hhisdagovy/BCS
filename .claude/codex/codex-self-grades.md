@@ -4038,3 +4038,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: find the cause before redesigning.
 - What I did: display:grid on the modal outranked the browser's hidden rule, so closing only faded it to invisible while it stayed fixed over the page eating clicks. Hidden wins now, the fade stops taking input immediately, and a stale close timer can't hide a reopen. Verified open, close, click-through, and reopen headless.
 - What cost the points: I tested that the modal opens and never tested closing it. Every overlay gets an open-close-click test before it ships.
+
+### 2026-12-17 · Fluid glass homepage
+- Task: Realistic glass optics and inevitable, liquid motion on the timeline, switch, and slider.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 8, efficiency 8.
+- Applied prior lessons: improve-animations audit first, Safari frost, measured checks, preview assets curled.
+- What I did: Steep lip shoulder, channel split, and directional light in Chrome; liquid timeline that rests on each dot, droplet switch, bead slider, pill refraction, founder frost, one control size. Hamza judged each round in the preview and approved the merge.
+- What cost the points: Green glass from premultiplied alpha and a timeline tail from :last-child. Both were caught by his screenshots, not my checks.
