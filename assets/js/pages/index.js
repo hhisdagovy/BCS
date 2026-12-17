@@ -56,7 +56,11 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
-            if (!w || !h || !ctx || (!webkit && !backdrop)) return;
+            // Safari gets real frosted glass, Chrome keeps the liquid bend.
+            // Hamza's call December 17th: the hand-painted lens kept missing
+            // whatever it hadn't been taught, and real backdrop blur can't.
+            if (webkit) return updateCoverage();
+            if (!w || !h || !ctx || !backdrop) return;
             // Returning from reduced motion can reveal the same dimensions.
             if (w === canvas.width && h === canvas.height) return updateCoverage();
             canvas.width = w;
@@ -88,11 +92,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     map.data[i + 3] = 255;
                 }
             }
-            if (webkit) {
-                strip?.dispose();
-                deck.querySelector('.deck-lip canvas')?.remove();
-                strip = createStrip(ctx, map);
-            } else {
+            {
                 ctx.putImageData(map, 0, 0);
                 lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
                 deck.classList.add('has-lens');

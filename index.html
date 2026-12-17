@@ -1962,6 +1962,21 @@
             .home-deck.has-lens .deck-lip {
                 backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
             }
+            /* Safari: real frosted glass over the actual page, so nothing
+               can go missing in it. Chrome keeps the displacement above. */
+            .home-deck.webkit-glass .deck-lip {
+                -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                background:
+                    linear-gradient(#dbeaff42, #aec8e61c 14%, #6886a50d 42%, transparent 78%),
+                    radial-gradient(ellipse 17% 86% at 1% 0, #fff3d833, transparent),
+                    radial-gradient(ellipse 24% 82% at 93% 0, #ceecff2e, transparent),
+                    rgb(5 8 16 / var(--lip-cover, 0));
+            }
+            .home-deck.webkit-glass .deck-lip::after {
+                background: linear-gradient(transparent 52%, #05081014 64%, #0508104d 76%,
+                    #05081099 87%, #050810e6 95%, var(--darker-bg) 100%);
+            }
             .deck-lip canvas {
                 position: absolute;
                 inset: 0;
@@ -2401,7 +2416,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261217-lens"></script>
+    <script src="assets/js/pages/index.js?v=20261217-frost"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
