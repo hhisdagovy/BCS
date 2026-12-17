@@ -96,6 +96,7 @@ export function publicNav(base) {
                 '<li class="nav-stocks-mobile-li"><button class="nav-stocks-mobile-btn">SUPPORTED EQUITIES <span>&#8250;</span></button></li>' +
                 '<li><a href="' + base + 'track-record">TRACK RECORD</a></li>' +
                 '<li><a href="' + base + 'briefings">BRIEFINGS</a></li>' +
+                '<li><a href="' + base + 'pricing">PRICING</a></li>' +
                 '<li class="nav-about-item magnetic-dropdown">' +
                     '<a href="#" class="nav-about-trigger" role="button" aria-haspopup="true" aria-expanded="false">COMPANY <span class="stocks-caret">&#9660;</span></a>' +
                     '<ul class="nav-about-dropdown magnetic-dropdown__menu magnetic-dropdown--deck" role="menu">' +

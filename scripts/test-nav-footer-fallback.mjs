@@ -88,9 +88,9 @@ test('fallback links the key pages with absolute bcs.ad URLs', () => {
     assert.ok(hrefs.every((h) => h.startsWith('#') || h.startsWith('https://bcs.ad/') || h.startsWith('https://') && !h.includes('bluechipsignals.online')), 'no old-domain hrefs');
 });
 
-test('pricing, playbook, and about are absent by design (not in nav/footer)', () => {
+test('public nav includes pricing once and keeps playbook and about out of the fallback', () => {
     const combined = navFallbackHtml() + footerFallbackHtml();
-    assert.ok(!combined.includes('href="https://bcs.ad/pricing"'), 'pricing must not appear');
+    assert.equal(navFallbackHtml().split('href="https://bcs.ad/pricing">PRICING</a>').length - 1, 1);
     assert.ok(!combined.includes('href="https://bcs.ad/playbook/"'), 'playbook must not appear');
     assert.ok(!combined.includes('href="https://bcs.ad/about"'), 'about must not appear');
 });

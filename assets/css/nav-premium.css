@@ -639,6 +639,16 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
 }
 
+@media (min-width: 769px) and (max-width: 899px) {
+    nav.nav-premium.is-nav-expanded:has(.nav-links > li > a[href$="pricing"]) {
+        --nav-zone-gap: 1rem;
+    }
+
+    nav.nav-premium.is-nav-expanded:has(.nav-links > li > a[href$="pricing"]) :is(.nav-brand-divider, .nav-brand-wordmark) {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .nav-shimmer-ring {
         animation: none;

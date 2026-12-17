@@ -34,6 +34,10 @@ window.BCS_NAV_MANIFEST = {
         {
             "label": "BRIEFINGS",
             "href": "briefings"
+        },
+        {
+            "label": "PRICING",
+            "href": "pricing"
         }
     ],
     "aboutLinks": [

@@ -124,7 +124,8 @@ function getNavManifest() {
         ],
         publicLinks: [
             { label: 'TRACK RECORD', href: 'track-record' },
-            { label: 'BRIEFINGS', href: 'briefings' }
+            { label: 'BRIEFINGS', href: 'briefings' },
+            { label: 'PRICING', href: 'pricing' }
         ],
         aboutLinks: [
             { label: 'Due Diligence', href: 'about/due-diligence' },

@@ -1375,3 +1375,4 @@
 {"from":"homepage-nav-backdrop-isolation","to":"nav-footer-injection","rel":"complements"}
 {"from":"homepage-vine-mask-position","to":"shared-vine-trace-rate","rel":"complements"}
 {"from":"homepage-account-pill-hit-area","to":"homepage-nav-backdrop-isolation","rel":"complements"}
+{"from":"public-nav-link-width-and-mirrors","to":"nav-footer-injection","rel":"complements"}

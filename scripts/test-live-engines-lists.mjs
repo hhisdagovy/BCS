@@ -269,7 +269,15 @@ test('site copy: coverage lists name all ten', () => {
 
 test('guards: pricing, bundle, and nav stay at six', () => {
     for (const rel of ['pricing.html', 'pricing/index.html']) {
-        assert.match(read(rel), /All 6 signal channels<\/span>: SPY, AAPL, TSLA, META, NVDA &amp; AMZN/, rel + ' still says 6 channels');
+        const page = read(rel);
+        assert.match(page, /6-Channel Bundle covers SPY, AAPL, TSLA, META, NVDA and AMZN/, rel);
+        const bundle = page.match(/<article[^>]*id="bundle"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        assert.match(bundle, /6 Telegram channels/);
+        assert.match(bundle, /buy\.stripe\.com/);
+        assert.match(bundle, /paypal\.com/);
+        const preview = page.match(/<article[^>]*id="full"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        assert.match(preview, /12 planned channels/);
+        assert.doesNotMatch(preview, /buy\.stripe\.com|paypal\.com/);
     }
     const admin = read('assets/js/pages/admin-app.js');
     assert.match(admin, /name: '6 Live Signal Channels',  desc: 'SPY, AAPL, TSLA, META, NVDA & AMZN with entry & exit signals\.'/, 'admin milestone stays 6 Live Signal Channels');

@@ -3953,3 +3953,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: homepage-nav-backdrop-isolation, nav-footer-injection.
 - What I did: Moved the lens into shared navigation. Checked public pages, internal fixtures, setup and bottom tabs, Chromium displacement and WebKit touch.
 - What cost the points: The WebKit mouse driver reported offscreen coordinates even on baseline. Check event coordinates earlier. Premium verification stopped at a Supabase import in the harness.
+
+### 2026-12-16 · Public pricing navigation
+- Task: Expose pricing in the shared public nav and land the pricing PR.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: nav-footer-injection, pricing-checkout-by-coverage.
+- What I did: Regenerated public fallbacks and mirrors. Clicked through to the pricing route at 390, 769, 900 and 1440 px. Tested the paid and preview tiers separately.
+- What cost the points: The first narrow desktop pass crowded labels. Budget width at 769px before adding a public link.
