@@ -826,7 +826,38 @@ function buildNav(navType, base, opts) {
     function holdFrostForClose() {
         nav.classList.add('menu-closing');
         clearTimeout(menuCloseTimer);
-        menuCloseTimer = setTimeout(function () { nav.classList.remove('menu-closing'); }, 2660);
+        menuCloseTimer = setTimeout(function () { nav.classList.remove('menu-closing'); }, 2300);
+    }
+
+    /* Frame-driven frost, see the .nav-frost note in nav-premium.css. */
+    var frostEl = null, frostT = 0, frostRaf = null;
+    if (navLinks) {
+        frostEl = document.createElement('div');
+        frostEl.className = 'nav-frost';
+        frostEl.setAttribute('aria-hidden', 'true');
+        navLinks.prepend(frostEl);
+    }
+    function paintFrost(t) {
+        frostT = t;
+        if (!frostEl) return;
+        var f = 'blur(' + (36 * t).toFixed(2) + 'px) saturate(' + (100 + 70 * t).toFixed(1) + '%) brightness(' + (1 - .22 * t).toFixed(3) + ')';
+        frostEl.style.webkitBackdropFilter = t > 0.001 ? f : '';
+        frostEl.style.backdropFilter = t > 0.001 ? f : '';
+        frostEl.style.background = 'rgb(5 8 16 / ' + (76 * t).toFixed(2) + '%)';
+        frostEl.style.setProperty('--frost-t', t.toFixed(3));
+    }
+    function animateFrost(to, ms) {
+        cancelAnimationFrame(frostRaf);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paintFrost(to); return; }
+        var from = frostT, t0 = performance.now();
+        var dur = Math.max(120, ms * Math.abs(to - from));
+        function frame(now) {
+            var p = Math.min(1, (now - t0) / dur);
+            var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            paintFrost(from + (to - from) * e);
+            if (p < 1) frostRaf = requestAnimationFrame(frame);
+        }
+        frostRaf = requestAnimationFrame(frame);
     }
 
     function closeMenu() {
@@ -837,6 +868,7 @@ function buildNav(navType, base, opts) {
             hamburger.classList.remove('is-open');
             nav.classList.remove('menu-open');
             holdFrostForClose();
+            animateFrost(0, 2200);
             if (subPanelEl) subPanelEl.classList.remove('active');
             if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
             unlockBodyScroll();
@@ -848,9 +880,10 @@ function buildNav(navType, base, opts) {
             var isOpen = navLinks.classList.toggle('active');
             hamburger.classList.toggle('is-open', isOpen);
             nav.classList.toggle('menu-open', isOpen);
-            if (isOpen) { nav.classList.remove('menu-closing'); lockBodyScroll(); }
+            if (isOpen) { nav.classList.remove('menu-closing'); lockBodyScroll(); animateFrost(1, 1100); }
             else {
                 holdFrostForClose();
+                animateFrost(0, 2200);
                 if (subPanelEl) subPanelEl.classList.remove('active');
                 if (aboutSubPanelEl) aboutSubPanelEl.classList.remove('active');
                 navLinks.classList.remove('stocks-open');

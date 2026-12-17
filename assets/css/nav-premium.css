@@ -1000,14 +1000,13 @@ body:has(nav.nav-premium) .tape-pane-label {
         background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        transition: visibility 0s linear 2.6s;
+        transition: visibility 0s linear 2.25s;
     }
     /* The frost lives on its own layer with a constant blur. Animating the
        blur radius itself is what glitched on iOS: WebKit steps the radius
        and double-images the tail instead of interpolating it. Crossfading
        a fixed frost to the sharp page reads as the same defrost, and
        opacity is the one property the compositor always animates cleanly. */
-    nav.nav-premium .nav-links::before,
     nav.nav-premium .nav-sub-panel::before {
         content: "";
         position: fixed;
@@ -1026,10 +1025,32 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
     nav.nav-premium .nav-links.active,
     nav.nav-premium .nav-sub-panel.active { transition: visibility 0s linear 0s; }
-    nav.nav-premium .nav-links.active::before,
     nav.nav-premium .nav-sub-panel.active::before {
         opacity: 1;
         transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1);
+    }
+    /* The drawer's frost is a real element driven frame by frame from JS.
+       iOS wouldn't run either CSS version honestly: transitioning the blur
+       radius stepped and double-imaged, and crossfading the layer's
+       opacity dropped the whole backdrop in one frame on close, even
+       though opening faded in fine. Setting the blur, base and light
+       myself every frame leaves WebKit nothing to shortcut. */
+    nav.nav-premium .nav-frost {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: rgb(5 8 16 / 0%);
+    }
+    nav.nav-premium .nav-frost::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 80% 34% at 0 0, #ffe9bf2b, transparent),
+            radial-gradient(ellipse 70% 30% at 100% 100%, #cedeef24, transparent),
+            linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14);
+        opacity: var(--frost-t, 0);
     }
     /* Rows arrive with the frost instead of racing ahead of it. */
     nav.nav-premium .nav-links > li { transition: opacity .9s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
