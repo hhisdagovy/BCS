@@ -334,10 +334,20 @@ nav.nav-premium .logo img,
     right: 0;
     width: 260px;
     padding: 0.55rem;
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    background: #0b1018;
-    box-shadow: 0 18px 42px rgba(0,0,0,0.46);
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background:
+        radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
+        radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
+        linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
+        rgb(5 8 16 / 55%);
+    box-shadow:
+        inset 0 1px 1px #fff8e694,
+        inset 0 -1px 1px #c3d6ee63,
+        inset 0 0 0 1px #d5e5fa30,
+        0 24px 48px -12px rgba(0,0,0,0.6);
+    -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+    backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
 }
 
 .nav-member-identity {
@@ -731,33 +741,42 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
 }
 
-/* Desktop disclosures extend from the bar's lower edge as one drawer. */
+/* Desktop disclosures are the same glass as the pill, tucked under it.
+   The menu's top edge sits behind the pill's frost (z-index below the
+   shell's ::before), so opening reads as the pill letting a tray down
+   rather than a separate box appearing under it. Frost in both engines:
+   the pill's displacement map is sized for the pill, and a menu someone
+   reads shouldn't bend the page hard anyway. */
 @media screen and (min-width: 769px) {
     nav.nav-premium .magnetic-dropdown { position: static; }
     nav.nav-premium .magnetic-dropdown--drawer {
-        top: calc(100% - 1px);
-        width: 232px;
+        top: calc(100% - 16px);
+        z-index: -2;
+        width: 218px;
         min-width: 0;
         max-width: calc(100% - 32px);
-        padding: 10px;
-        gap: 0;
+        padding: 26px 8px 8px;
+        gap: 2px;
         align-items: stretch;
-        background: var(--darker-bg);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-top: 0;
-        border-radius: 0 0 16px 16px;
-        box-shadow: 0 18px 28px -12px rgba(0,0,0,0.55);
+        border-radius: 24px;
+        border: 1px solid transparent;
+        background:
+            radial-gradient(ellipse 38% 60% at 0 0, #ffe9bf29, transparent),
+            radial-gradient(ellipse 35% 55% at 100% 100%, #cedeef24, transparent),
+            linear-gradient(#c8dff52b, #8093aa08 19%, transparent 75%, #cde3ff18),
+            rgb(5 8 16 / 55%);
+        box-shadow:
+            inset 0 1px 1px #fff8e694,
+            inset 0 -1px 1px #c3d6ee63,
+            inset 0 0 0 1px #d5e5fa30,
+            0 24px 48px -12px rgba(0,0,0,0.6);
+        -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+        backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
         transform-origin: top center;
-        --drawer-duration: 300ms;
-        will-change: clip-path, transform;
+        --drawer-duration: 240ms;
+        will-change: transform, opacity;
     }
-    nav.nav-premium .magnetic-dropdown--drawer::before {
-        top: -3px;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: var(--darker-bg);
-    }
+    nav.nav-premium .magnetic-dropdown--drawer::before { content: none; }
     nav.nav-premium .magnetic-dropdown--drawer > li,
     nav.nav-premium .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--drawer > li,
     nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer > li {
@@ -767,27 +786,49 @@ body:has(nav.nav-premium) .tape-pane-label {
         animation: none;
     }
     nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link {
+        position: relative;
+        isolation: isolate;
         display: flex;
         align-items: center;
+        gap: 12px;
         width: 100%;
-        min-height: 40px;
-        padding: 10px 14px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        letter-spacing: 0.02em;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 16px;
+        font-size: 13px;
+        font-weight: 550;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
         line-height: 1.4;
-        color: rgba(255,255,255,0.78);
+        color: rgba(255,255,255,0.84);
         transform: none;
         filter: none;
         text-shadow: none;
-        transition: color 160ms ease, background-color 160ms ease;
+        transition: color 160ms ease;
         will-change: auto;
     }
+    /* Hover is light arriving under the cursor, not a gray block. The
+       script feeds --mx/--my; keyboard focus gets the same light, centred. */
+    nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background:
+            radial-gradient(120px 60px at var(--mx, 50%) var(--my, 50%), #ffe9bf2e, transparent 70%),
+            linear-gradient(#c8dff51f, #8093aa08 40%, transparent);
+        box-shadow: inset 0 1px 0 #fff8e64d, inset 0 0 0 1px #d5e5fa1f;
+        opacity: 0;
+        transition: opacity 180ms ease;
+    }
+    nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link:hover::before,
+    nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link:focus-visible::before { opacity: 1; }
     nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link:hover,
     nav.nav-premium .magnetic-dropdown--drawer .magnetic-dropdown__link:focus-visible {
-        color: var(--secondary-gold);
-        background: rgba(179,161,125,0.08);
+        color: #fff;
+        background: transparent;
         text-shadow: none;
         filter: none;
     }
@@ -795,31 +836,67 @@ body:has(nav.nav-premium) .tape-pane-label {
         outline: 1px solid var(--primary-gold);
         outline-offset: -2px;
     }
+    nav.nav-premium .sd-logo {
+        width: 21px; height: 21px; flex: 0 0 21px;
+        object-fit: contain; display: block;
+    }
+    nav.nav-premium .sd-logo--dark { filter: invert(1); }
+    nav.nav-premium .sd-logo--native { background: #fff; border-radius: 50%; padding: 2px; box-sizing: border-box; }
     nav.nav-premium .magnetic-dropdown.is-open > [aria-haspopup="true"] {
         color: var(--secondary-gold);
     }
+    /* One motion: the tray comes down from the pill and rests. No clip,
+       because clipping cuts the shadow and the rim light with it. */
     nav.nav-premium .magnetic-dropdown.is-open:not(.is-closing) .magnetic-dropdown--drawer {
         animation: bcs-nav-drawer-open var(--drawer-duration) cubic-bezier(0.22,1,0.36,1) both;
     }
     nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer {
-        animation: bcs-nav-drawer-close var(--drawer-duration) cubic-bezier(0.4,0,0.8,1) both;
+        animation: bcs-nav-drawer-close 160ms cubic-bezier(0.4,0,0.8,1) both;
     }
     @keyframes bcs-nav-drawer-open {
-        from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); }
-        to { clip-path: inset(-4px 0 0 0); transform: translateY(0); }
+        from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+        55% { opacity: 1; }
+        to { opacity: 1; transform: none; }
     }
     @keyframes bcs-nav-drawer-close {
-        from { clip-path: inset(-4px 0 0 0); transform: translateY(0); }
-        to { clip-path: inset(0 0 100% 0); transform: translateY(-10px); }
+        from { opacity: 1; transform: none; }
+        to { opacity: 0; transform: translateY(-6px) scale(0.99); }
+    }
+    /* The member menu opens the same way, workspace tray excepted: that
+       one already slides through its own mask. */
+    nav.nav-premium:not(.nav-workspace) .nav-member-menu[open] .nav-member-dropdown {
+        transform-origin: top right;
+        animation: bcs-nav-drawer-open 240ms cubic-bezier(0.22,1,0.36,1) both;
     }
     @media (prefers-reduced-motion: reduce) {
         nav.nav-premium .magnetic-dropdown.is-open .magnetic-dropdown--drawer,
-        nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer {
+        nav.nav-premium .magnetic-dropdown.is-closing .magnetic-dropdown--drawer,
+        nav.nav-premium .nav-member-menu[open] .nav-member-dropdown {
             animation: none !important;
             clip-path: none;
             transform: none;
+            opacity: 1;
         }
     }
+}
+
+/* The mobile drawer and its sub-panels were flat near-black with a blur
+   that couldn't show through it. Same frost and light as the pill now,
+   still dark enough to read big type over any page. */
+@media screen and (max-width: 768px) {
+    nav.nav-premium .nav-links,
+    nav.nav-premium .nav-sub-panel {
+        background:
+            radial-gradient(ellipse 70% 40% at 0 0, #ffe9bf1f, transparent),
+            radial-gradient(ellipse 60% 35% at 100% 100%, #cedeef1a, transparent),
+            linear-gradient(#c8dff51a, transparent 30%),
+            rgb(5 8 16 / 76%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(1.06);
+        backdrop-filter: blur(22px) saturate(160%) brightness(1.06);
+    }
+    nav.nav-premium .sd-logo { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; display: block; }
+    nav.nav-premium .sd-logo--dark { filter: invert(1); }
+    nav.nav-premium .sd-logo--native { background: #fff; border-radius: 50%; padding: 2px; box-sizing: border-box; }
 }
 
 /* Keep refraction behind the links so the mobile drawer stays viewport-fixed.

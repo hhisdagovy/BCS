@@ -13,7 +13,7 @@
     var DECK_REVEAL_STEP_MS = 70;
     /* Keep in sync with --deck-panel-duration in global.css */
     var DECK_PANEL_DURATION_MS = 420;
-    var DRAWER_DURATION_MS = 300;
+    var DRAWER_DURATION_MS = 240;
 
     var closingTimers = typeof WeakMap === 'function' ? new WeakMap() : null;
     var closingTimersFallback = {};
@@ -75,7 +75,7 @@
                 return;
             }
             menu.style.animation = 'none';
-            menu.style.clipPath = menu.classList.contains('magnetic-dropdown--drawer') ? 'inset(-4px 0 0 0)' : 'inset(0 0 0 0)';
+            menu.style.clipPath = menu.classList.contains('magnetic-dropdown--drawer') ? 'none' : 'inset(0 0 0 0)';
             menu.style.transform = 'none';
             menu.querySelectorAll(':scope > li').forEach(function (item) {
                 item.style.animation = 'none';
@@ -333,8 +333,13 @@
             }
 
             activeLink = link;
-            if (link.closest('.magnetic-dropdown--drawer')) resetMagneticLink(link);
-            else applyMagneticTransform(link, event);
+            if (link.closest('.magnetic-dropdown--drawer')) {
+                /* Drawer rows don't chase the cursor; the light under them does. */
+                resetMagneticLink(link);
+                var rect = link.getBoundingClientRect();
+                link.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
+                link.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+            } else applyMagneticTransform(link, event);
         });
 
         root.addEventListener('mouseleave', function () {
@@ -497,12 +502,37 @@
         });
     }
 
+    /* Ticker logos are decoration the crawler fallback doesn't need, so
+       they arrive at runtime rather than rewriting every page's raw nav.
+       The root comes from the link itself, which keeps preview and nested
+       pages honest. A missing mark simply leaves the ticker alone. */
+    var LOGO_EXT = { SPY: 'png', NVDA: 'png', AMZN: 'png' };
+    function addTickerLogos(root) {
+        root.querySelectorAll('.sd-ticker').forEach(function (ticker) {
+            var link = ticker.closest('a');
+            if (!link || link.querySelector('.sd-logo')) return;
+            var sym = ticker.textContent.trim();
+            if (!/^[A-Z]{1,6}$/.test(sym)) return;
+            var img = document.createElement('img');
+            img.className = 'sd-logo' + (sym === 'AAPL' ? ' sd-logo--dark' : sym === 'SPY' ? ' sd-logo--native' : '');
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+            img.width = 21; img.height = 21;
+            img.loading = 'lazy';
+            img.onerror = function () { img.remove(); };
+            img.src = link.href.replace(/pages\/signals\/.*$/, '') +
+                'assets/logos/' + sym + '.' + (LOGO_EXT[sym] || 'svg');
+            link.insertBefore(img, ticker);
+        });
+    }
+
     function initBcsMagneticDropdowns(root) {
         if (!root) return;
 
         root.querySelectorAll('.magnetic-dropdown').forEach(function (dropdown) {
             initDropdown(dropdown, root);
         });
+        addTickerLogos(root);
         initMagneticLinks(root);
         initGlobalListeners();
     }
