@@ -4023,3 +4023,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: removed-script-behavior-inventory, measured scroll positions.
 - What I did: The return path masks the plane behind the device using the phone's rectangle. That rectangle came from the hidden iframe, which measures zero, so the mask collapsed to nothing and the plane stayed invisible until it was home again. The original curves, timing, and occlusion are back verbatim, now reading the iPhone element instead.
 - What cost the points: I replaced a tuned animation with a simpler arc instead of diagnosing why the original broke. Find the cause before redesigning.
+
+### 2026-12-17 · Frosted calendar, centered founder
+- Task: Hamza's final touches before merge.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: glass treatment from the deck lips.
+- What I did: The calendar card is real frosted glass with the header text removed, and the founder name, role, logos, and buttons center around the bio.
+- What cost the points: Calendly's own panel stays white on this plan, so the glass frames it rather than tinting it.
