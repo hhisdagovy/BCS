@@ -56,6 +56,7 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
+    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261217-iceberg1">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-liquid" defer></script>
@@ -2325,6 +2326,36 @@
     </section>
 
 
+    <!-- What's underneath: the discipline under one alert. The iceberg
+         stays still, the water moves quietly, and the points build up on
+         the scroll before the Numbers card covers the finished picture.
+         "Losses stay in" is the bridge into those numbers. -->
+    <section class="iceberg-section" id="underneath" aria-labelledby="underneath-title">
+        <div class="ice-track">
+            <div class="ice-pin">
+                <div class="ice-stage">
+                    <img class="ice-art" src="assets/animations/iceberg/iceberg.webp" alt="A crystal iceberg at night, a small lit peak above the waterline and the far larger mass of it below" width="2048" height="1152" loading="lazy" decoding="async">
+                    <canvas class="ice-water" aria-hidden="true"></canvas>
+                    <div class="ice-shade" aria-hidden="true"></div>
+                    <svg class="ice-lines" aria-hidden="true" preserveAspectRatio="none">
+                    </svg>
+                    <header class="ice-head">
+                        <p class="ice-kicker">WHAT'S UNDERNEATH</p>
+                        <h2 class="ice-title" id="underneath-title">One alert<br><em>is the tip.</em></h2>
+                    </header>
+                </div>
+                <div class="ice-labels">
+                    <div class="ice-label" data-side="r"><h3>THE TRADE YOU SEE</h3><p>Strike, premium, targets, and stop. One clean decision.</p></div>
+                    <div class="ice-label" data-side="l"><h3>HUNDREDS OF SCANS</h3><p>20 names, checked all session. Most of it goes nowhere, on purpose.</p></div>
+                    <div class="ice-label" data-side="r"><h3>GATES THAT SAY NO</h3><p>Exhausted, late, or fighting the regime? The entry gets blocked, not chased.</p></div>
+                    <div class="ice-label" data-side="l"><h3>SHADOW BEFORE LIVE</h3><p>A symbol earns live status on its own record. It can lose it the same way.</p></div>
+                    <div class="ice-label" data-side="r"><h3>STOPS THAT EXIT</h3><p>The stop ships with the alert, and the Algo honors it. No hoping a loser comes back.</p></div>
+                    <div class="ice-label" data-side="l"><h3>LOSSES STAY IN</h3><p>Every trade lands in the same track record. Wins and losses, real premiums.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
         <div class="bcs-florals" aria-hidden="true"></div>
@@ -2573,7 +2604,8 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261217-liquid"></script>
+    <script src="assets/js/pages/index.js?v=20261217-liquid-iceberg"></script>
+    <script src="assets/js/pages/index-iceberg.js?v=20261217-iceberg1" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

@@ -23,7 +23,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         if (openingActions.style.clipPath !== clip) openingActions.style.clipPath = clip;
     }
     const layers = [...deck.children].filter(el => el.matches(
-        '.opening, .signal-journey, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
+        '.opening, .signal-journey, .iceberg-section, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
     ));
     const anchors = layers.map(layer => {
         const anchor = document.createElement('div');
@@ -498,7 +498,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     } catch (e) { /* a tainted or lost context just skips the frame */ }
                 }
             }
-            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img')) {
+            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img, .ice-art')) {
                 const box = item.getBoundingClientRect();
                 // Start decoding before a fast scroll reaches an animated graphic.
                 const lead = item instanceof HTMLImageElement ? 0 : height * 3;
@@ -524,7 +524,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     buffer.beginPath();
                     buffer.rect(box.left, box.top, box.width, box.height);
                     buffer.clip();
-                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * .3, w, h);
+                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * (item.classList.contains('ice-art') ? .5 : .3), w, h);
                     buffer.restore();
                 } else if (item instanceof HTMLIFrameElement) {
                     const phone = item.contentDocument?.querySelector('#journey-phone');
