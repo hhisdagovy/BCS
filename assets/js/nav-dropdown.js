@@ -312,7 +312,10 @@
        together when the drop is shallow, so the shape stays a drop at
        every depth instead of a rectangle with impossible corners. */
     function dropPaths(w, hNow, j) {
-        var y = Math.max(0, j - 1), W = w + 2 * DROP_R;
+        /* The fillet tips sit exactly on the junction. A pixel higher and
+           the curve visibly steps up from the pill's bottom rim, which is
+           the kind of thing Hamza spots at a glance. */
+        var y = Math.max(0, j - 0.33), W = w + 2 * DROP_R;
         var d = hNow - y;
         if (d < 0.75) return { skin: '', rim: '', neck: '', ret: '', r: 0 };
         var k = Math.min(1, d / (DROP_R + DROP_B));
@@ -324,11 +327,32 @@
             ' A' + b + ' ' + b + ' 0 0 0 ' + (DROP_R + b) + ' ' + h +
             ' L' + (W - DROP_R - b) + ' ' + h +
             ' A' + b + ' ' + b + ' 0 0 0 ' + (W - DROP_R) + ' ' + (h - b);
-        var rim = filletL + ' L' + DROP_R + ' ' + (h - b) +
+        /* The rim runs past each fillet tip along the junction, and the
+           pill's mask cuts wider to match, with the stroke overlapping the
+           mask's edge by 4px on each side. A butt joint between two
+           renderers always ticks somewhere; an overlap in the same color
+           at the same height doesn't. */
+        var body = filletL.slice(filletL.indexOf(' A')) + ' L' + DROP_R + ' ' + (h - b) +
             bottom.slice(bottom.indexOf(' A')) +
             ' L' + (W - DROP_R) + ' ' + (y + r) +
             filletR.slice(filletR.indexOf(' A'));
-        return { skin: rim + ' Z', rim: rim, neck: filletL + ' ' + filletR, ret: bottom, r: r };
+        var rim = 'M' + (xl - 12) + ' ' + y + ' L' + xl + ' ' + y + body + ' L' + (xr + 12) + ' ' + y;
+        /* The skin's top edge rides a little higher than the fillet tips,
+           because the pill's mask cuts its last 1.5px across the neck and
+           something has to be behind that cut. Without the extra strip
+           there's a gap showing the page, a black line right through the
+           joint. The strip carries the same sampled light, and it stops
+           at the mask's edge, so it doesn't double-tint the pill. */
+        var top = y - 1.8;
+        return {
+            skin: 'M' + (xl - 8) + ' ' + y + ' L' + xl + ' ' + y + body +
+                ' L' + (xr + 8) + ' ' + y + ' L' + (xr + 8) + ' ' + top +
+                ' L' + (xl - 8) + ' ' + top + ' Z',
+            rim: rim,
+            neck: 'M' + (xl - 12) + ' ' + y + ' L' + xl + ' ' + y +
+                filletL.slice(filletL.indexOf(' A')) + ' ' + filletR + ' L' + (xr + 12) + ' ' + y,
+            ret: bottom, r: r
+        };
     }
 
     function ensureDropSkin(menu) {
@@ -358,7 +382,7 @@
         menu._bcsDropClip = 'bcs-drop-clip-' + (++dropSeq);
         rim.innerHTML = '<defs><clipPath id="' + menu._bcsDropClip + '"><path/></clipPath>' +
             '<linearGradient id="' + menu._bcsDropClip + '-neck" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="42">' +
-            '<stop offset="0" stop-color="#c3d6ee" stop-opacity=".39"/>' +
+            '<stop offset="0" stop-color="#c3d6ee" stop-opacity=".24"/>' +
             '<stop offset="1" stop-color="#c3d6ee" stop-opacity="0"/></linearGradient></defs>' +
             '<path class="rim-base"/><path class="rim-neck" stroke="url(#' + menu._bcsDropClip + '-neck)"/>' +
             '<path class="rim-return"/>';
@@ -386,7 +410,7 @@
         rim.querySelector('.rim-neck').setAttribute('d', paths.neck);
         rim.querySelector('.rim-return').setAttribute('d', paths.ret);
         menu.style.setProperty('--drop-hnow', hNow + 'px');
-        d.shell.style.setProperty('--drop-r-now', paths.r + 'px');
+        d.shell.style.setProperty('--drop-r-now', (paths.r + 8) + 'px');
         var shadow = menu.querySelector(':scope > .nav-drop-shadow');
         if (shadow) {
             shadow.querySelector('path').setAttribute('d', paths.skin);
