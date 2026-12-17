@@ -3843,3 +3843,17 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: oracle-public-api-runtime, session-tab-for-member-timing.
 - What I did: Isolated the snapshot service, checked health, measured three live runs per variant and tested the idle path. Confirmed login with a dedicated single-ticker account.
 - What cost the points: Cold visits retain the old latency and homepage blocking increased.
+
+### 2026-12-16 · Local pricing review
+- Task: Open desktop and mobile previews.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: stacked-pricing-shortcuts, verify in a real browser.
+- What I did: Matched served bytes to the isolated branch and opened independent 1440 and 390 px views. Verified mobile shortcuts and desktop navigation in the visible tab.
+- What cost the points: None.
+
+### 2026-12-16 · Founding price comparisons
+- Task: Make the value of lifetime membership visible at checkout.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: stacked-pricing-shortcuts, client-service-need-first.
+- What I did: Separated future annual rates from the six-channel founding comparison. Checked Chrome at four widths.
+- What cost the points: A second pass put lifetime access beside the price. Include the term from the first layout.
