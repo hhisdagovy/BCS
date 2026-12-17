@@ -1977,6 +1977,13 @@
                 background: linear-gradient(transparent 52%, #05081014 64%, #0508104d 76%,
                     #05081099 87%, #050810e6 95%, var(--darker-bg) 100%);
             }
+            /* Same frost on the glass controls, so Safari reads as one
+               material instead of frosted lips over thin buttons. */
+            .home-deck.webkit-glass :is(.glass-pill, .glass-action, .opening-switch,
+                .opening-actions a, .founder-action, #simSliderVal, .numbers-row) {
+                -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+            }
             .deck-lip canvas {
                 position: absolute;
                 inset: 0;
