@@ -4030,3 +4030,4 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: glass treatment from the deck lips.
 - What I did: The calendar card is real frosted glass with the header text removed, and the founder name, role, logos, and buttons center around the bio.
 - What cost the points: Calendly's own panel stays white on this plan, so the glass frames it rather than tinting it.
+- Verified before PR.
