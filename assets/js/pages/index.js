@@ -56,7 +56,11 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const resizeLens = () => {
             const { offsetWidth: w, offsetHeight: h } = lips[0];
             depth = h;
-            if (!w || !h || !ctx || (!webkit && !backdrop)) return;
+            // Safari gets real frosted glass, Chrome keeps the liquid bend.
+            // Hamza's call December 17th: the hand-painted lens kept missing
+            // whatever it hadn't been taught, and real backdrop blur can't.
+            if (webkit) return updateCoverage();
+            if (!w || !h || !ctx || !backdrop) return;
             // Returning from reduced motion can reveal the same dimensions.
             if (w === canvas.width && h === canvas.height) return updateCoverage();
             canvas.width = w;
@@ -88,11 +92,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     map.data[i + 3] = 255;
                 }
             }
-            if (webkit) {
-                strip?.dispose();
-                deck.querySelector('.deck-lip canvas')?.remove();
-                strip = createStrip(ctx, map);
-            } else {
+            {
                 ctx.putImageData(map, 0, 0);
                 lens.querySelector('feImage').setAttribute('href', canvas.toDataURL());
                 deck.classList.add('has-lens');
@@ -142,6 +142,14 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 dirty = false;
                 refreshed = performance.now();
                 const copy = svg.cloneNode(true);
+                // The clone travels without page CSS, so anything the page
+                // hides would reappear in the lens alone. The chart caption
+                // is display:none on phones and was showing up only in the
+                // distortion, which is exactly how Hamza spotted this.
+                const sources = svg.querySelectorAll('*');
+                copy.querySelectorAll('*').forEach((node, i) => {
+                    if (getComputedStyle(sources[i]).display === 'none') node.remove();
+                });
                 copy.setAttribute('width', Math.round(box.width));
                 copy.setAttribute('height', Math.round(box.height));
                 if (svg.id === 'journey-phone') {
@@ -281,7 +289,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             }
         }
         function drawSurfaces(layer, top) {
-            const selector = '.founder-card, .founder-action, .glass-pill, .receipt, .r-rule, .r-barcode, .r-stamp, .sim-slider .track, .sim-slider .fill, .sim-slider .handle, select, .chart-tip';
+            const selector = '.founder-card, .founder-action, .glass-pill, .glass-action, .opening-switch, #simSliderVal, .receipt, .r-rule, .r-barcode, .r-stamp, .sim-slider .track, .sim-slider .fill, .sim-slider .handle, select, .chart-tip';
             for (const el of layer.querySelectorAll(selector)) {
                 const box = el.getBoundingClientRect();
                 if (!box.width || box.bottom <= top || box.top >= top + height) continue;
@@ -306,11 +314,61 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     buffer.roundRect(left, y, w, h, parseFloat(style.borderTopLeftRadius) || 0);
                 }
                 if (el.matches('.founder-action.primary, .sim-slider .fill')) buffer.fillStyle = '#d3bf9d';
-                if (el.matches('.glass-pill')) buffer.fillStyle = 'rgba(20,25,35,.45)';
+                // Glass controls get their look from gradients, inset shadows
+                // and backdrop blur, none of which a canvas fill inherits.
+                // Paint the glass by hand: a lit body, a bright rim, and the
+                // highlight that runs along the top edge.
+                const glass = el.matches('.glass-pill, .glass-action, .opening-switch, #simSliderVal, .founder-action:not(.primary)');
+                if (glass) {
+                    const body = buffer.createLinearGradient(left, y, left, y + h);
+                    body.addColorStop(0, 'rgba(88,104,132,.85)');
+                    body.addColorStop(.25, 'rgba(38,48,66,.85)');
+                    body.addColorStop(1, 'rgba(16,22,34,.9)');
+                    buffer.fillStyle = body;
+                }
                 buffer.fill();
-                if (parseFloat(style.borderTopWidth)) {
+                if (glass) {
+                    buffer.strokeStyle = 'rgba(213,229,250,.65)';
+                    buffer.lineWidth = 1;
+                    buffer.stroke();
+                    buffer.save();
+                    buffer.clip();
+                    const sheen = buffer.createLinearGradient(left, y, left, y + Math.min(h, 14));
+                    sheen.addColorStop(0, 'rgba(255,246,230,.55)');
+                    sheen.addColorStop(1, 'rgba(255,246,230,0)');
+                    buffer.fillStyle = sheen;
+                    buffer.fillRect(left, y, w, Math.min(h, 14));
+                    buffer.restore();
+                } else if (parseFloat(style.borderTopWidth)) {
                     buffer.strokeStyle = style.borderTopColor;
                     buffer.stroke();
+                }
+                if (el.id === 'simSliderVal') {
+                    // The account size lives in an input, so the text pass
+                    // never sees it.
+                    const input = el.querySelector('input');
+                    const inputStyle = getComputedStyle(input);
+                    buffer.font = inputStyle.fontWeight + ' ' + inputStyle.fontSize + ' ' + inputStyle.fontFamily;
+                    buffer.fillStyle = inputStyle.color;
+                    buffer.textBaseline = 'middle';
+                    buffer.textAlign = 'center';
+                    buffer.fillText(input.value, left + w / 2 - 10, y + h / 2);
+                    buffer.textAlign = 'left';
+                    buffer.strokeStyle = inputStyle.color;
+                    buffer.lineWidth = 1.2;
+                    buffer.save();
+                    buffer.translate(left + w - 24, y + h / 2 - 6);
+                    buffer.scale(.8, .8);
+                    buffer.stroke(new Path2D('M2 11l9-9 3 3-9 9H2zM9 4l3 3'));
+                    buffer.restore();
+                }
+                if (el.matches('.opening-switch')) {
+                    const pressed = el.querySelector('[aria-pressed="true"]');
+                    if (pressed) {
+                        const b = pressed.getBoundingClientRect();
+                        buffer.fillStyle = '#d7b887';
+                        buffer.fillRect(b.left + b.width * .1, b.bottom - 6, b.width * .8, 2);
+                    }
                 }
                 if (el.matches('.r-barcode')) {
                     buffer.clip();
@@ -380,6 +438,63 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                 buffer.lineCap = buffer.lineJoin = 'round';
                 buffer.stroke(new Path2D(path.getAttribute('d')));
                 buffer.restore();
+            }
+            // The milestone timeline is pseudo elements and a scaled div,
+            // so neither the text pass nor the surfaces ever painted it.
+            const steps = layer.querySelector('.opening-steps');
+            if (steps) {
+                const box = steps.getBoundingClientRect();
+                if (box.bottom > top && box.top < top + height) {
+                    const buttons = [...steps.querySelectorAll('button')];
+                    const centers = buttons.map(b => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; });
+                    const lineY = box.top + 8;
+                    buffer.fillStyle = '#454852';
+                    buffer.fillRect(centers[0], lineY, centers.at(-1) - centers[0], 1);
+                    const progress = steps.querySelector('.opening-progress');
+                    const scale = progress ? new DOMMatrixReadOnly(getComputedStyle(progress).transform).a : 0;
+                    if (scale > 0) {
+                        buffer.fillStyle = '#cfb68a';
+                        buffer.fillRect(centers[0], lineY, (centers.at(-1) - centers[0]) * Math.min(1, scale), 1);
+                    }
+                    buttons.forEach((button, i) => {
+                        const active = button.getAttribute('aria-pressed') === 'true';
+                        buffer.beginPath();
+                        buffer.arc(centers[i], lineY + .5, 7, 0, Math.PI * 2);
+                        buffer.fillStyle = '#050810';
+                        buffer.fill();
+                        buffer.beginPath();
+                        buffer.arc(centers[i], lineY + .5, 3.5, 0, Math.PI * 2);
+                        buffer.fillStyle = active ? '#f8d9a3' : button.classList.contains('reached') ? '#84d4b7' : '#9299a4';
+                        buffer.fill();
+                        if (active) {
+                            buffer.beginPath();
+                            buffer.arc(centers[i], lineY + .5, 7.5, 0, Math.PI * 2);
+                            buffer.strokeStyle = '#d6b47c';
+                            buffer.lineWidth = 1;
+                            buffer.stroke();
+                        }
+                    });
+                }
+            }
+            // The walkthrough phone is a live WebGL canvas now, not the old
+            // iframe. Sample the frame itself, then dissolve the wrist the
+            // same way the CSS mask does on the page.
+            const phoneCanvas = layer.querySelector('#wt-hand');
+            if (phoneCanvas) {
+                const box = phoneCanvas.getBoundingClientRect();
+                if (box.width && box.bottom > top && box.top < top + height) {
+                    try {
+                        buffer.drawImage(phoneCanvas, box.left, box.top, box.width, box.height);
+                        buffer.save();
+                        buffer.globalCompositeOperation = 'destination-out';
+                        const fade = buffer.createLinearGradient(0, box.top + box.height * .83, 0, box.top + box.height * .93);
+                        fade.addColorStop(0, 'rgba(0,0,0,0)');
+                        fade.addColorStop(1, 'rgba(0,0,0,1)');
+                        buffer.fillStyle = fade;
+                        buffer.fillRect(box.left, box.top + box.height * .83, box.width, box.height * .2);
+                        buffer.restore();
+                    } catch (e) { /* a tainted or lost context just skips the frame */ }
+                }
             }
             for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img')) {
                 const box = item.getBoundingClientRect();
@@ -503,13 +618,49 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     const journeyTitle = deck.querySelector('#signal-journey-title');
     const journeyDock = journeyTitle?.closest('.journey-dock');
     const journey = journeyDock?.closest('.signal-journey');
-    const journeyFrame = journey?.querySelector('.signal-journey-frame');
+    const journeyFrame = journey?.querySelector('.wt-panel, .signal-journey-frame');
     let dockRoom = 0, dockTuck = 0;
     function positionDock() {
         journeyDock.style.setProperty('--journey-pill-shift', (dockTuck + dockRoom) + 'px');
     }
     function tuckJourneyTitle() {
         if (!journeyDock) return;
+        // Both pills stop centered behind the nav bar, Hamza's call on his
+        // phone. The sticky top comes from measuring the pill inside its
+        // section and the nav center, so the stop is exact at any viewport
+        // height instead of a tuned offset that drifts in Safari. The old
+        // tuck and lift shifted the dock after the stop was computed, which
+        // is how the pill ended up peeking above the nav.
+        if (journeyFrame?.classList.contains('wt-panel')) {
+            dockTuck = 0;
+            journey.style.removeProperty('--journey-phone-lift');
+            journeyDock.style.setProperty('--journey-pill-shift', '0px');
+            const nav = document.querySelector('.nav-premium .nav-shimmer-shell');
+            const sim = deck.querySelector('.idx-sim-section');
+            const founder = deck.querySelector('.founder-section');
+            const stops = [[journey, journeyTitle], [sim, sim?.querySelector('.idx-sim-title')],
+                [founder, founder?.querySelector('.founder-eyebrow')]];
+            if (!compact.matches || !enabled.matches || !nav) {
+                stops.forEach(([layer]) => layer?.style.removeProperty('top'));
+                return;
+            }
+            const navRect = nav.getBoundingClientRect();
+            const navCenter = (navRect.top + navRect.bottom) / 2;
+            for (const [layer, pill] of stops) {
+                if (!layer || !pill) continue;
+                // Rects, minus any reveal transform still in flight: the
+                // simulator head sits 8px low until it has been seen, and
+                // collapsed margins make offsetTop undercount it outright.
+                let offset = pill.getBoundingClientRect().top - layer.getBoundingClientRect().top
+                    + pill.getBoundingClientRect().height / 2;
+                for (let el = pill; el && el !== layer; el = el.parentElement) {
+                    const t = getComputedStyle(el).transform;
+                    if (t && t !== 'none') offset -= new DOMMatrixReadOnly(t).m42;
+                }
+                layer.style.top = Math.round(navCenter - offset) + 'px';
+            }
+            return;
+        }
         const nav = compact.matches && enabled.matches ? document.querySelector('.nav-premium .nav-shimmer-shell') : null;
         if (!nav) {
             dockTuck = 0;
@@ -531,6 +682,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Split the space above the phone without changing its size or the tab order.
         const lift = parseFloat(journey.style.getPropertyValue('--journey-phone-lift')) || 0;
         const flowerEdge = navRect.bottom + Math.min(17, journeyDock.clientWidth * .045);
+        if (!journeyFrame) return;
         const naturalPhoneTop = pin + journeyFrame.getBoundingClientRect().top - sectionTop + lift;
         const nextLift = Math.min(80, Math.max(0, Math.round((naturalPhoneTop - flowerEdge) / 2)));
         if (Math.abs(nextLift - lift) > 1) journey.style.setProperty('--journey-phone-lift', `${nextLift}px`);
@@ -564,7 +716,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
         if (journeyDock) {
-            const room = compact.matches && enabled.matches ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
+            const room = compact.matches && enabled.matches && !journeyFrame?.classList.contains('wt-panel') ? Math.max(0, Math.min(40, tops[1] / 4)) : 0;
             if (dockRoom !== room) {
                 dockRoom = room;
                 positionDock();
@@ -592,7 +744,12 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             layer.toggleAttribute('data-covered', covered);
             layer.toggleAttribute('data-entered', entered);
             layer.toggleAttribute('data-active-panel', active);
-            if (entered) layer.querySelectorAll('.ix-reveal').forEach(el => el.classList.add('visible'));
+            if (entered) {
+                layer.querySelectorAll('.ix-reveal').forEach(el => el.classList.add('visible'));
+                // Fonts and live data can move a pill a few pixels after the
+                // first measure. Remeasure the stop once the layer is real.
+                requestAnimationFrame(tuckJourneyTitle);
+            }
             layer.dispatchEvent(new Event('deckvisibility'));
         }
         updateGarden(tops.at(-1));
@@ -605,6 +762,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     enabled.addEventListener('change', tuckJourneyTitle);
     updateCoverage();
     clipOpeningActions();
+    window.addEventListener('load', tuckJourneyTitle);
+    document.fonts?.ready.then(tuckJourneyTitle);
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
     // Mac WebKit delivers notched wheels in large pixel steps. Animate only

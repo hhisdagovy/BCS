@@ -458,15 +458,18 @@
                 svgEl.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
             }
             if (animate && count && !motion.matches) {
-                const panel = chartWrap.closest('.home-layer');
+                // Start the moment the chart itself is on screen. Waiting for
+                // the deck to call the panel active meant the curve sat still
+                // until the section had fully pinned, and on a short phone
+                // viewport that window can be missed entirely.
                 initialReplay = new AbortController();
-                const startReplay = () => {
-                    if (panel && !panel.hasAttribute('data-active-panel')) return;
-                    initialReplay.abort();
+                const seen = new IntersectionObserver(entries => {
+                    if (!entries.some(e => e.isIntersecting)) return;
+                    seen.disconnect();
                     replay();
-                };
-                panel?.addEventListener('deckvisibility', startReplay, { signal: initialReplay.signal });
-                startReplay();
+                }, { threshold: 0.15 });
+                initialReplay.signal.addEventListener('abort', () => seen.disconnect());
+                seen.observe(chartWrap);
             }
         }
 

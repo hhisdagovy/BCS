@@ -50,11 +50,15 @@
     <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="https://api.bcs.ad/api/public/v1/chart">
     <link rel="preconnect" href="https://esm.sh" crossorigin>
     <link rel="modulepreload" href="/src/lib/supabase-browser.js">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-angled.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-mid.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/hand-front.webp">
+    <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
     <script src="assets/js/pages/index-botanical.js?v=20261216-lenses" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261216-snapshot"></script>
-    <script src="assets/js/pages/index-journey.js?v=20261216-resize" defer></script>
+    <script src="assets/js/pages/iphone-scroll.js?v=20261217-lens" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261216-pill"></script>
     <style>
         body { background: #000; }
@@ -1193,24 +1197,21 @@
             margin: 0 0 0.9rem; color: rgba(255,255,255,0.72);
             font-size: 0.98rem; line-height: 1.72;
         }
+        /* Real logos at full color, no labels, at the size the old gold
+           glyphs sat. Flat and professional, no gloss or shadow. */
         .founder-contacts {
-            display: flex; flex-wrap: wrap; gap: 0 1.4rem;
-            margin: -0.75rem 0 1rem; font-style: normal;
+            display: flex; gap: 1.6rem; margin: -.2rem 0 1rem; font-style: normal;
         }
         .founder-contacts a {
-            display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px;
-            font-size: 0.84rem; font-weight: 600; color: var(--secondary-gold);
-            text-decoration: none;
+            display: grid; place-items: center; width: 44px; height: 44px;
+            transition: opacity .18s ease;
         }
-        .founder-contacts svg { width: 18px; height: 18px; }
-        .founder-contacts a:is(:hover, :focus-visible) {
-            color: var(--light-text); text-decoration: underline; text-underline-offset: 4px;
+        .founder-contacts svg { width: 22px; height: 22px; display: block; }
+        .founder-contacts a:is(:hover, :focus-visible) { opacity: .75; }
+        @media (max-width: 720px) {
+            .founder-contacts { justify-content: center; gap: .9rem; }
         }
-        @media (max-width: 480px) {
-            .founder-contacts { justify-content: space-between; gap: 0 0.5rem; }
-            .founder-contacts a { flex-direction: column; justify-content: center; font-size: 0.75rem; }
-        }
-        .founder-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+        .founder-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.25rem; }
         .founder-action {
             display: inline-flex; align-items: center; justify-content: center;
             min-height: 44px; padding: 0.72rem 1.15rem; border-radius: 999px;
@@ -1230,7 +1231,7 @@
             .founder-photo { min-height: 0; height: clamp(260px, 78vw, 380px); border-radius: 19px 19px 0 0; }
             .founder-copy h2,
             .founder-copy .founder-role { text-align: center; }
-            .founder-actions .founder-action { flex: 1 1 100%; }
+            .founder-actions { flex-wrap: nowrap; } .founder-actions .founder-action { flex: 1 1 0; padding-inline: .4rem; font-size: .82rem; white-space: nowrap; }
         }
         .note-ref {
             display: inline-block; vertical-align: super; line-height: 1;
@@ -1773,6 +1774,52 @@
         }
         @media (prefers-reduced-motion: reduce) { .journey-guide { display: none; } }
 
+        /* iPhone scroll-turn walkthrough (v5 prototype, Hamza verdict pending).
+           One WebGL canvas holds the hand mesh and the screen video texture. */
+        .wt-panel { position: relative; height: min(82vh, 760px); min-height: 560px;
+            overflow: clip; background: transparent; }
+        .wt-floor-shadow { position: absolute; left: 50%; bottom: 2.5%; width: 66%; height: 7%; z-index: 1; border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(0,0,0,.72), rgba(0,0,0,0) 68%);
+            transform: translateX(-50%); will-change: transform,opacity; }
+        .wt-phone { position: absolute; left: 50%; bottom: -1.5%; height: 101%; aspect-ratio: 1120/1990; z-index: 2;
+            transform: translateX(-50%); }
+        .wt-phone canvas, .wt-phone .wt-fallback { position: absolute; left: 0; top: -6.03%; width: 100%;
+            height: 112.56%; display: block; }
+        /* The hand runs off the plate at the wrist and the right edge, so
+           dissolve both into the black instead of showing a flat cut. The
+           fade starts just below the phone body and finishes before the
+           panel edge on phone and desktop alike. */
+        .wt-phone canvas, .wt-phone .wt-fallback {
+            -webkit-mask-image: linear-gradient(to bottom, #000 83%, transparent 93%),
+              linear-gradient(to right, #000 95%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, #000 83%, transparent 93%),
+              linear-gradient(to right, #000 95%, transparent 100%);
+            mask-composite: intersect; }
+        .wt-phone canvas { opacity: 0; transition: opacity .35s ease; }
+        .wt-phone canvas.wt-ready { opacity: 1; }
+        .wt-texture-source { position: absolute; left: 0; top: 0; width: 54px; height: 117px; opacity: 0; pointer-events: none; }
+        .wt-scaler { position: absolute; left: 0; top: 0; width: 1120px; height: 2240px; transform-origin: 0 0; }
+        .wt-screen { position: absolute; left: 0; top: -120px; width: 540px; height: 1170px; overflow: clip;
+            border-radius: 103px 95px 94px 112px/111px 89px 88px 97px; transform-origin: 0 0; background: #040508; }
+        .wt-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .wt-fine { color: #6d7a90; font-size: 12.5px; line-height: 1.55; margin: 14px 6px 0; text-align: center; }
+        .wt-steps { list-style: none; margin: 36px auto 0; padding: 0; max-width: 430px; text-align: left;
+            border-top: 1px solid rgba(160,182,220,.14); }
+        .wt-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 2px;
+            border-bottom: 1px solid rgba(160,182,220,.14); align-items: baseline; }
+        .wt-steps b { color: #c9b037; font-size: 12px; letter-spacing: .12em; }
+        .wt-steps strong { font-size: 16px; font-weight: 650; color: #eef2f8; }
+        .wt-steps p { margin: 3px 0 0; color: #9aa8bf; font-size: 14px; line-height: 1.5; }
+        @media (max-width: 767px) {
+            /* The section stops with the pill centered behind the nav, so the
+               phone gets the screen the pill gives back. The fine print
+               still lands inside the viewport at that stop. */
+            .wt-panel { height: calc(100svh - 160px); min-height: 440px; }
+            .wt-phone { height: 94%; bottom: 0; }
+            .wt-steps { display: none; }
+        }
+
         .home-deck .numbers-row, .home-deck .glass-pill {
             position: relative;
             border-color: transparent;
@@ -1911,6 +1958,28 @@
             }
             .home-deck.has-lens .deck-lip {
                 backdrop-filter: url(#deck-lens) saturate(125%) blur(.85px);
+            }
+            /* Safari: real frosted glass over the actual page, so nothing
+               can go missing in it. Chrome keeps the displacement above. */
+            .home-deck.webkit-glass .deck-lip {
+                -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                background:
+                    linear-gradient(#dbeaff42, #aec8e61c 14%, #6886a50d 42%, transparent 78%),
+                    radial-gradient(ellipse 17% 86% at 1% 0, #fff3d833, transparent),
+                    radial-gradient(ellipse 24% 82% at 93% 0, #ceecff2e, transparent),
+                    rgb(5 8 16 / var(--lip-cover, 0));
+            }
+            .home-deck.webkit-glass .deck-lip::after {
+                background: linear-gradient(transparent 52%, #05081014 64%, #0508104d 76%,
+                    #05081099 87%, #050810e6 95%, var(--darker-bg) 100%);
+            }
+            /* Same frost on the glass controls, so Safari reads as one
+               material instead of frosted lips over thin buttons. */
+            .home-deck.webkit-glass :is(.glass-pill, .glass-action, .opening-switch,
+                .opening-actions a, .founder-action, #simSliderVal, .numbers-row) {
+                -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+                backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
             }
             .deck-lip canvas {
                 position: absolute;
@@ -2083,27 +2152,23 @@
                     <h2 class="signal-journey-eyebrow numbers-eyebrow glass-pill" id="signal-journey-title"><span class="numbers-dot" aria-hidden="true"></span><svg class="journey-plane" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 3.8 18.7 20c-.2 1.1-1 1.4-1.9.8L10 15.7c-.7-.5-.7-1.1-.1-1.7l7-6.5c.5-.5.2-.7-.3-.4L7 13.2c-.5.3-1 .4-1.6.2l-4-1.3c-1-.3-1-1.1.1-1.5L20.3 3c1-.4 1.7-.2 1.5.8Z"/></svg>How BCS works</h2>
                 </div>
                 <p class="journey-heading">One signal. <em>Every step.</em></p>
-                <div class="journey-tabs" role="tablist" aria-label="Signal journey examples">
-                    <button class="journey-tab" id="journey-tab-targets" type="button" role="tab" aria-selected="true" aria-controls="signal-journey-shell" data-journey-group="targets">Targets</button>
-                    <button class="journey-tab" id="journey-tab-stops" type="button" role="tab" aria-selected="false" aria-controls="signal-journey-shell" tabindex="-1" data-journey-group="stops">Stops</button>
-                    <button class="journey-tab" id="journey-tab-session" type="button" role="tab" aria-selected="false" aria-controls="signal-journey-shell" tabindex="-1" data-journey-group="session">Session Exits</button>
-                </div>
-                <div class="journey-guide">
-                    <ol class="journey-steps" aria-label="Example milestones"></ol>
-                </div>
-                <div class="journey-tools">
-                    <label class="journey-example"><span class="journey-example-label">Example</span><select id="journey-example" aria-label="Recorded example" disabled><option value="targets">CRM · Dec 9–10, 2026</option></select></label>
-                </div>
+                <ol class="wt-steps">
+                    <li><b>01</b><div><strong>The alert lands</strong><p>It arrives in the private channel with the contract already picked.</p></div></li>
+                    <li><b>02</b><div><strong>The plan is on the card</strong><p>Entry, three targets, and the stop, before you place anything.</p></div></li>
+                    <li><b>03</b><div><strong>You place the order</strong><p>The walkthrough shows the chain, the strike, and the limit price.</p></div></li>
+                    <li><b>04</b><div><strong>The position gets tracked</strong><p>Target hits post back to the channel as they happen.</p></div></li>
+                    <li><b>05</b><div><strong>The exit closes the loop</strong><p>The close posts with the result, win or lose.</p></div></li>
+                </ol>
             </header>
-            <div class="signal-journey-shell" id="signal-journey-shell" role="tabpanel" aria-labelledby="journey-tab-targets">
-                <div class="signal-journey-fallback">
-                    <strong>Recorded signal example</strong>
-                    <p>Follow the entry, target updates, protective stops and session closes in Telegram.</p>
+            <div class="signal-journey-shell" id="signal-journey-shell">
+                <div class="wt-panel" id="wt-panel">
+                    <div class="wt-floor-shadow" id="wt-shadow"></div>
+                    <div class="wt-phone" id="wt-phone">
+                        <canvas id="wt-hand" width="700" height="1400" aria-label="A hand holding a phone that turns to face you as you scroll, playing the trade walkthrough"></canvas>
+                        <video id="wt-video" class="wt-texture-source" src="assets/animations/iphone-scroll/screen.mp4" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="auto"></video>
+                    </div>
                 </div>
-                <iframe class="signal-journey-frame" id="signal-journey-frame"
-                    data-src="assets/animations/signal-journey/index.html?v=20261213-motion"
-                    title="BCS signal journey: recorded target updates"
-                    scrolling="no"></iframe>
+                <p class="wt-fine">The walkthrough replays a simulated CRM trade. Levels and premiums on screen come from the recorded alert; the fill is simulated.</p>
             </div>
         </div>
     </section>
@@ -2305,14 +2370,13 @@
                         <h2>Hamza Hanifi</h2>
                         <p class="founder-role">Founder and Architect</p>
                         <address class="founder-contacts" aria-label="Contact Hamza Hanifi">
-                            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg>LinkedIn</a>
-                            <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg>Telegram</a>
-                            <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Email</a>
+                            <a href="https://www.linkedin.com/in/hhisdagovy/" target="_blank" rel="noopener noreferrer" aria-label="Hamza on LinkedIn"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-li" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0e7fd6"/><stop offset="1" stop-color="#0959a8"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#fc-li)"/><g transform="translate(9 9) scale(1.25)"><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></g></svg></a>
+                            <a href="https://t.me/hhisdagovy" target="_blank" rel="noopener noreferrer" aria-label="Hamza on Telegram"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-tg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#37b6f2"/><stop offset="1" stop-color="#1e96d6"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#fc-tg)"/><g transform="translate(8.5 10) scale(1.2)"><path fill="#fff" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"/></g></svg></a>
+                            <a href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener noreferrer" aria-label="Blue Chip Signals on X"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="11" fill="#000"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="10.5" fill="none" stroke="#ffffff38" stroke-width="1.5"/><g transform="translate(11 11) scale(1.08)"><path fill="#fff" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"/></g></svg></a>
+                            <a href="mailto:hamza@bcs.ad" aria-label="Email Hamza at hamza@bcs.ad"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="fc-ml" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ac8fa"/><stop offset="1" stop-color="#1c6ef2"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#fc-ml)"/><rect x="8" y="13" width="32" height="22" rx="3.5" fill="#fff"/><path d="M9.5 15.5 24 26l14.5-10.5" fill="none" stroke="#2b7de0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                         </address>
-                        <p class="founder-text">Between college and work, Hamza couldn’t watch the market all day. He taught himself to code and built the first version of Blue Chip Signals to track the moves he was missing.</p>
-                        <p class="founder-text">At the urging of friends and family, he redesigned the alerts for other traders. Each alert puts the contract, trade direction and entry details in one place.</p>
                         <div class="founder-actions">
-                            <a class="founder-action secondary" href="about/due-diligence">Read Due Diligence</a>
+                            <a class="founder-action secondary" href="about/due-diligence">Due Diligence</a>
                             <a class="founder-action primary" href="book-demo">Book a Demo</a>
                         </div>
                     </div>
@@ -2355,7 +2419,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261216-clear"></script>
+    <script src="assets/js/pages/index.js?v=20261217-founder"></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
