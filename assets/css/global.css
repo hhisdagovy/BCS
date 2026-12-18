@@ -522,7 +522,11 @@ footer {
 
 /* The same engraving appears in flipped headers and upright footers. */
 @media (prefers-reduced-motion: no-preference) {
-    :is(.bcs-top-floral, .tr-top-floral, .clarity-hero-floral, .pr-hero-floral, .ff-floral.is-loaded)::after {
+    /* :where keeps .is-loaded from raising this rule's specificity.
+       :is takes its most specific argument, so the loaded footer made
+       left:0 and width:100% outrank the flipped-header alignment below,
+       shifting the pricing light half a viewport left (Dec 16, 2026). */
+    :is(.bcs-top-floral, .tr-top-floral, .clarity-hero-floral, .pr-hero-floral, :where(.ff-floral.is-loaded))::after {
         content: "";
         position: absolute;
         top: 0;

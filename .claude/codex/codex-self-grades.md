@@ -4087,3 +4087,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: embedded-checkout-proof-is-a-real-purchase, native-scroll-owns-the-page.
 - What I did: Measured first. The sheet scrolls internally at 1440x900 (1222px of content in a 755px scrollport), so centering in the full scroll height would have hidden the composition at both ends. The summary sticks one scrollport tall instead, composition centered inside it, and the moonlit pool moved with it, dissolving at the top now as well as the bottom after the first screenshot showed a seam. Vigil, Signum, short, tall, scrolled, and phone widths all screenshot with Stripe stubbed, since no browser touches Stripe here.
 - What cost the point: The stub form is a fixed 760px, while Stripe's real form varies by device and methods, so his desktop is still the final look.
+
+### 2026-12-18 · Pricing header light back on the flower
+- Task: The gold light in the pricing hero sat on the left while the right bloom stayed dim, a bug he had already seen fixed once.
+- Self-grade: **9/10**. Solve 10, conventions 9, restraint 10, efficiency 9.
+- Applied prior lessons: homepage-vine-mask-position, shared-chrome-rules-live-in-shared-css.
+- What I did: Measured before touching anything. The engraving computed left 720px at 1400px wide, its light layer left 0 at 1440px, both carrying the same -50% transform, so the light spanned only the left half. The Dec 16 performance commit added .is-loaded inside the shared :is selector, and :is takes its most specific argument, which let left:0 outrank the flipped-header alignment. The homepage got a page override that week and pricing never did. The fix wraps the state class in :where at the shared rule, aligns the phone crop (200% art, 160% light), and bumps the global.css version so the stale stylesheet cannot survive. Desktop and phone screenshots cover two moments in the cycle, with external scripts blocked.
+- What cost the point: WebKit cannot launch on this VM, so Safari itself stays unmeasured here, though the mechanism is plain specificity and the webkit mask longhand was untouched.
