@@ -222,7 +222,7 @@
             cursor: pointer;
             transition: background .18s, transform .12s, box-shadow .18s;
         }
-        .pr-plan .pr-action .fa-lock { font-size: .78rem; opacity: .65; }
+        .pr-plan .pr-action .pr-lock { flex: none; opacity: .65; }
         .pr-plan .pr-action:hover { background: var(--secondary-gold); }
         .pr-plan .pr-action:active { transform: scale(.985); }
         #bundle .pr-action {
@@ -368,10 +368,10 @@
             .pr-compare td, .pr-compare thead th { text-align: center; }
         }
 
-        /* Checkout sheet prototype. The client never leaves pricing:
-           summary, card fields, and PayPal all live in one frosted
-           sheet in the page's own dark and gold language. Prototype
-           only for now, the fields talk to nothing. */
+        /* The checkout sheet. The client never leaves pricing: the
+           summary, Stripe's Embedded Checkout, and PayPal all live in
+           one frosted sheet in the page's own dark and gold language.
+           The payment form itself is Stripe's iframe, never ours. */
         .co-overlay {
             position: fixed; inset: 0; z-index: 9999;
             display: flex; align-items: flex-end; justify-content: center;
@@ -586,42 +586,44 @@
             transform: translate(2px,3px) rotate(45deg);
         }
         .co-main { position: relative; padding: 18px 24px calc(26px + env(safe-area-inset-bottom)); }
-        .co-proto {
-            display: table; margin: 0 auto 16px; padding: 5px 12px;
-            border: 1px solid rgba(226,207,181,.4); border-radius: 999px;
-            color: var(--secondary-gold); font-size: .72rem; letter-spacing: .06em; text-align: center;
-        }
-        .co-express { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .co-express button {
-            height: 50px; border-radius: 999px; cursor: pointer;
-            font-size: 1rem; font-weight: 550; border: 1px solid rgba(255,255,255,.16);
-            background: #000; color: #fff;
-        }
-        .co-express .co-link { background: #0c2b26; color: #7fe3c3; font-style: italic; letter-spacing: -.02em; }
         .co-divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; color: #8b8f97; font-size: .78rem; }
         .co-divider::before, .co-divider::after { content: ""; flex: 1; border-top: 1px solid rgba(255,255,255,.1); }
-        .co-field { margin-top: 14px; }
-        .co-field > label, .co-field > span { display: block; font-size: .8rem; color: #c8cacf; margin-bottom: 7px; }
-        .co-sheet input {
-            width: 100%; box-sizing: border-box; height: 52px; padding: 0 14px;
-            background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16);
-            border-radius: 12px; color: #faf9f6; font: inherit; font-size: 16px; outline: none;
-            transition: border-color .18s, box-shadow .18s;
+        /* The Stripe mount. Before terms it's a quiet inset that says
+           what happens next; once Stripe's iframe lands, the inset gets
+           out of the way and the frame carries its own surface. */
+        .co-stripe-wrap { margin-top: 18px; }
+        .co-stripe-note, .co-loading, .co-error-box {
+            border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+            background: linear-gradient(165deg, rgba(18,21,27,.72), rgba(9,11,15,.78));
+            box-shadow: inset 0 1px 0 rgba(220,232,250,.07);
+            padding: 22px 20px; text-align: center;
+            font-size: .9rem; line-height: 1.6; color: #adb0b6;
         }
-        .co-sheet input::placeholder { color: #6f737c; }
-        .co-sheet input:focus { border-color: var(--secondary-gold); box-shadow: 0 0 0 3px rgba(226,207,181,.18); position: relative; z-index: 1; }
-        .co-card { position: relative; }
-        .co-card .co-num input { border-radius: 12px 12px 0 0; padding-right: 108px; letter-spacing: .04em; }
-        .co-card-row { display: grid; grid-template-columns: 1fr 1fr; margin-top: -1px; }
-        .co-card-row input:first-child { border-radius: 0 0 0 12px; }
-        .co-card-row input:last-child { border-radius: 0 0 12px 0; margin-left: -1px; width: calc(100% + 1px); }
-        .co-marks { position: absolute; right: 12px; top: 14px; display: flex; gap: 5px; pointer-events: none; }
-        .co-marks i {
-            font-style: normal; font-size: .58rem; font-weight: 700; letter-spacing: .02em;
-            padding: 3px 6px; border-radius: 4px; background: rgba(255,255,255,.1); color: #d7d9de;
+        .co-loading .co-spinner { margin: 2px auto 14px; }
+        .co-loading p { margin: 0; }
+        .co-error-box p { margin: 0; }
+        .co-error-box #co-error-text { color: #e8e9ec; }
+        .co-retry {
+            margin-top: 16px; height: 46px; padding: 0 26px; border: 0; border-radius: 999px;
+            background: #f8f7f4; color: #080b0f; font-size: .95rem; font-weight: 600; cursor: pointer;
         }
-        .co-error { display: none; margin-top: 8px; font-size: .8rem; color: #ff9d8a; }
-        .co-error.co-show { display: block; }
+        .co-retry:hover { background: var(--secondary-gold); }
+        .co-recovery { margin-top: 16px; font-size: .82rem; line-height: 1.6; color: #9a9ea7; }
+        .co-recovery a { color: var(--secondary-gold); }
+        .co-state .co-recovery { max-width: 380px; margin-inline: auto; }
+        #co-stripe { border-radius: 16px; overflow: clip; }
+        #co-stripe.co-mounted { background: #f8f7f4; min-height: 420px; }
+        .co-paypal-note { margin-top: 12px; text-align: center; font-size: .8rem; line-height: 1.55; color: #9a9ea7; }
+        .co-paypal[disabled] { opacity: .38; cursor: not-allowed; }
+        .co-paypal[disabled]:active { transform: none; }
+        /* A return landing whose plan we couldn't confirm shows the
+           status alone. Guessing a summary would put a price on screen
+           that we haven't verified. */
+        .co-sheet.co-no-summary .co-summary { display: none; }
+        @media (min-width: 860px) {
+            .co-sheet.co-no-summary { width: min(560px, 100%); }
+            .co-sheet.co-no-summary .co-grid { grid-template-columns: 1fr; }
+        }
         .co-pay {
             width: 100%; height: 56px; margin-top: 20px; border: 0; border-radius: 999px;
             background: #f8f7f4; color: #080b0f; font-size: 1rem; font-weight: 600;
@@ -630,7 +632,6 @@
         .co-pay:hover { background: var(--secondary-gold); }
         .co-pay:active { transform: scale(.985); }
         .co-pay[disabled] { opacity: .65; cursor: wait; }
-        .co-pay .fa-lock { font-size: .78rem; margin-right: 8px; opacity: .7; }
         .co-paypal { display: block; width: min(100%, 368px); margin-inline: auto; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px; }
         .co-paypal img { display: block; width: 100%; height: auto; }
         .co-paypal:active { transform: scale(.985); }
@@ -666,18 +667,6 @@
             border: 1px solid rgba(226,207,181,.5); color: var(--secondary-gold); font-size: .78rem;
         }
         .co-next strong { color: #faf9f6; font-weight: 550; }
-        .co-popup {
-            margin: 4px auto 0; max-width: 380px; border-radius: 18px; padding: 22px;
-            background: #f6f7f9; color: #1a1d23; text-align: center;
-            box-shadow: 0 18px 50px rgba(0,0,0,.45);
-        }
-        .co-popup img { width: 190px; height: auto; }
-        .co-popup p { color: #4a4f58; font-size: .86rem; }
-        .co-popup .co-pp-amount { font-size: 1.5rem; font-weight: 650; letter-spacing: -.03em; color: #101319; margin-top: 12px; }
-        .co-popup button {
-            width: 100%; height: 50px; margin-top: 16px; border: 0; border-radius: 999px;
-            background: #0070ba; color: #fff; font-size: .98rem; font-weight: 600; cursor: pointer;
-        }
         .co-back { display: block; margin: 16px auto 0; background: none; border: 0; color: #adb0b6; font-size: .86rem; cursor: pointer; padding: 10px 16px; }
         /* Locking the body alone let the page scroll behind the sheet in
            testing, so the root locks too. No position fix, so pricing
@@ -708,59 +697,12 @@
             .co-sheet, .co-backdrop { transition: none; }
             .co-spinner { animation-duration: 1.6s; }
         }
-        .co-badge { margin-top: 18px; background: #f8f7f4; border-radius: 14px; padding: 10px 12px; }
-        .co-badge img { display: block; width: 100%; height: auto; }
-
         .co-section { font-size: 1.02rem; font-weight: 550; letter-spacing: -.02em; color: #faf9f6; margin: 22px 0 12px; }
         .co-main .co-section:first-of-type { margin-top: 4px; }
-        .co-contact { border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.04); overflow: clip; }
-        .co-line { display: flex; align-items: center; gap: 12px; padding: 0 14px; }
-        .co-line + .co-line { border-top: 1px solid rgba(255,255,255,.09); }
-        .co-line > i { color: #9a9ea7; width: 18px; text-align: center; flex: none; font-size: .9rem; }
-        .co-flag { flex: none; width: 18px; font-size: .62rem; font-weight: 700; letter-spacing: .04em; color: #c8cacf; border: 1px solid rgba(255,255,255,.2); border-radius: 3px; padding: 2px 0; text-align: center; box-sizing: border-box; }
-        .co-sheet .co-line input { border: 0; background: none; border-radius: 0; height: 54px; padding: 0; box-shadow: none; }
-        .co-line:focus-within { background: rgba(226,207,181,.06); box-shadow: inset 0 0 0 1px var(--secondary-gold); }
-        .co-optional { flex: none; font-size: .72rem; color: #9a9ea7; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 3px 8px; }
-        .co-methods { border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.035); overflow: clip; }
-        .co-method + .co-method { border-top: 1px solid rgba(255,255,255,.09); }
-        .co-method.co-active { background: rgba(226,207,181,.055); box-shadow: inset 0 0 0 1px rgba(226,207,181,.45); }
-        .co-method-head {
-            display: flex; align-items: center; gap: 13px; width: 100%; min-height: 58px;
-            padding: 8px 16px; background: none; border: 0; color: #eceef1;
-            font: inherit; font-size: .98rem; text-align: left; cursor: pointer; box-sizing: border-box;
-        }
-        .co-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); box-sizing: border-box; position: relative; }
-        .co-active .co-radio { border-color: var(--secondary-gold); }
-        .co-active .co-radio::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--secondary-gold); }
-        .co-micon {
-            flex: none; width: 34px; height: 24px; border-radius: 5px; display: grid; place-items: center;
-            background: rgba(255,255,255,.09); color: #d7d9de; font-size: .85rem; font-weight: 700;
-        }
-        .co-micon.co-apple { background: #000; color: #fff; border: 1px solid rgba(255,255,255,.2); }
-        .co-micon.co-cash { background: #00d54b; color: #fff; font-size: 1rem; }
-        .co-micon.co-klarna { background: #ffb3c7; color: #17120f; }
-        .co-micon.co-amazon { background: #f8f7f4; color: #171a20; }
-        .co-mname { flex: 1; }
-        .co-marks2 { display: flex; gap: 4px; }
-        .co-marks2 i {
-            font-style: normal; font-size: .56rem; font-weight: 750; padding: 3px 5px;
-            border-radius: 4px; background: #f4f4f2; color: #1a2a6c; display: grid; place-items: center; min-height: 16px; box-sizing: border-box;
-        }
-        .co-marks2 i:nth-child(3) { background: #2e77bc; color: #fff; }
-        .co-marks2 i:nth-child(4) { background: #173f35; color: #fff; }
-        .co-marks2 .co-mc { background: #17171a; width: 26px; position: relative; }
-        .co-marks2 .co-mc::before, .co-marks2 .co-mc::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; top: 50%; transform: translateY(-50%); }
-        .co-marks2 .co-mc::before { left: 5px; background: #eb001b; }
-        .co-marks2 .co-mc::after { right: 5px; background: #f79e1b; opacity: .85; }
-        .co-back-badge { flex: none; background: #067a3c; color: #fff; font-size: .74rem; font-weight: 650; padding: 4px 9px; border-radius: 6px; }
-        .co-panel { padding: 4px 16px 18px 63px; }
-        .co-panel p { font-size: .86rem; line-height: 1.6; color: #adb0b6; }
-        .co-panel .co-card { margin-left: -47px; }
-        .co-terms { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: .88rem; line-height: 1.55; color: #c8cacf; cursor: pointer; }
+        .co-terms { display: flex; gap: 12px; align-items: flex-start; margin-top: 6px; font-size: .88rem; line-height: 1.55; color: #c8cacf; cursor: pointer; }
         .co-sheet .co-terms input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; padding: 0; accent-color: #cbb894; cursor: pointer; }
         .co-terms a { color: var(--secondary-gold); }
         .co-pay[disabled] { opacity: .45; cursor: not-allowed; }
-        @media (max-width: 420px) { .co-panel { padding-left: 16px; } .co-panel .co-card { margin-left: 0; } }
     </style>
 </head>
 <body>
@@ -796,7 +738,7 @@
                         <p class="pr-descriptor">One ticker. Watched without blinking.</p>
                         <p class="pr-price">$1,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
                         <ul>
                             <li>One Signal Engine, assigned to your ticker</li>
                             <li>Alerts with the entry, targets, and stop</li>
@@ -810,7 +752,7 @@
                         <p class="pr-descriptor">The six blue chips. Every member tool.</p>
                         <p class="pr-price">$4,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
                         <ul>
                             <li>Six Signal Engines · $832.50 each</li>
                             <li>Everything in Vigil</li>
@@ -920,11 +862,9 @@
     <div id="footer-placeholder" data-footer-type="standard-social" data-base="../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
     <script src="/assets/js/footer-component.js"></script>
 
-    <!-- Checkout sheet prototype. No Stripe keys, no backend, and the
-         fields never leave this page: no network calls, no storage,
-         no submit target. Production swaps the card block for the
-         real Payment Element once the session endpoint and webhook
-         exist. -->
+    <!-- The checkout sheet. Terms gate the session, the server decides
+         the price, and Stripe's Embedded Checkout runs the payment form
+         in its own iframe. PayPal keeps its real payment links. -->
     <div class="co-overlay" id="co-overlay" hidden>
         <div class="co-backdrop" data-co-close></div>
         <section class="co-sheet" id="co-sheet" role="dialog" aria-modal="true" aria-labelledby="co-plan" tabindex="-1">
@@ -945,134 +885,53 @@
                     </aside>
                     <div class="co-main">
                         <div id="co-view-form">
-                            <p class="co-proto">PROTOTYPE &middot; DON'T ENTER A REAL CARD</p>
-                            <form id="co-form" novalidate autocomplete="off">
-                                <h3 class="co-section">Contact details</h3>
-                                <div class="co-contact">
-                                    <div class="co-line"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="co-email" type="email" inputmode="email" aria-label="Email" placeholder="email@example.com" value="you@example.com"></div>
-                                    <div class="co-line"><span class="co-flag" aria-hidden="true">US</span><input id="co-phone" type="tel" inputmode="tel" aria-label="Phone" placeholder="(201) 555-0123" value="(201) 555-0123"></div>
-                                    <div class="co-line"><i class="fa-regular fa-user" aria-hidden="true"></i><input id="co-name" type="text" aria-label="Full name" placeholder="Full name" value="Test Member"></div>
-                                    <div class="co-line"><i class="fa-regular fa-building" aria-hidden="true"></i><input id="co-business" type="text" aria-label="Business name, optional" placeholder="Business name"><span class="co-optional">Optional</span></div>
+                            <h3 class="co-section">Secure checkout</h3>
+                            <!-- Terms come first because they gate the session.
+                                 Stripe's own consent checkbox needs a terms
+                                 URL in Dashboard public details and rejects
+                                 the session without one, so the server
+                                 timestamps acceptance into session metadata
+                                 instead. The browser only says it happened. -->
+                            <label class="co-terms">
+                                <input type="checkbox" id="co-agree">
+                                <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
+                            </label>
+                            <!-- Stripe Embedded Checkout mounts here. We never
+                                 see a card number; the iframe is Stripe's,
+                                 and it decides which live methods this
+                                 device gets. Touches inside an iframe don't
+                                 reach the sheet, so the drag rests there.
+                                 The top strip, the backdrop, and Escape
+                                 still close it. -->
+                            <div class="co-stripe-wrap">
+                                <p class="co-stripe-note" id="co-stripe-note">Accept the terms and Stripe's secure checkout loads here. The payment methods available to you appear inside it.</p>
+                                <div class="co-loading" id="co-loading" hidden>
+                                    <div class="co-spinner" aria-hidden="true"></div>
+                                    <p>Loading secure checkout.</p>
                                 </div>
-                                <h3 class="co-section">Payment method</h3>
-                                <!-- These six mirror the live Stripe checkout on
-                                     December 17th, 2026. Google Pay is device
-                                     dependent and the real Payment Element will
-                                     decide the final list. -->
-                                <div class="co-methods" id="co-methods">
-                                    <div class="co-method co-active" data-method="Card">
-                                        <button class="co-method-head" type="button" aria-expanded="true">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon"><svg viewBox="0 0 24 18" width="20" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 6h22" stroke="currentColor" stroke-width="2.4"/></svg></span>
-                                            <span class="co-mname">Card</span>
-                                            <span class="co-marks2" aria-hidden="true"><i>VISA</i><i class="co-mc"></i><i>AMEX</i><i>UP</i></span>
-                                        </button>
-                                        <div class="co-panel">
-                                            <div class="co-card">
-                                                <div class="co-num"><input id="co-number" inputmode="numeric" aria-label="Card number" placeholder="1234 1234 1234 1234" value="4242 4242 4242 4242" maxlength="23"></div>
-                                                <div class="co-card-row">
-                                                    <input id="co-expiry" inputmode="numeric" aria-label="Expiry, month and year" placeholder="MM / YY" value="12 / 34" maxlength="9">
-                                                    <input id="co-cvc" inputmode="numeric" aria-label="Security code" placeholder="CVC" value="123" maxlength="4">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="co-method" data-method="Apple Pay">
-                                        <button class="co-method-head" type="button" aria-expanded="false">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon co-apple"><i class="fa-brands fa-apple" aria-hidden="true"></i></span>
-                                            <span class="co-mname">Apple Pay</span>
-                                        </button>
-                                        <div class="co-panel" hidden><p>The Apple Pay sheet opens right here in the real build, with Face ID to confirm. You never leave this page.</p></div>
-                                    </div>
-                                    <div class="co-method" data-method="Cash App Pay">
-                                        <button class="co-method-head" type="button" aria-expanded="false">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon co-cash">$</span>
-                                            <span class="co-mname">Cash App Pay</span>
-                                        </button>
-                                        <div class="co-panel" hidden><p>A QR code or the Cash App handoff appears here in the real build, then checkout finishes back on this page.</p></div>
-                                    </div>
-                                    <div class="co-method" data-method="Klarna">
-                                        <button class="co-method-head" type="button" aria-expanded="false">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon co-klarna">K</span>
-                                            <span class="co-mname">Klarna</span>
-                                        </button>
-                                        <div class="co-panel" hidden><p>Klarna shows its pay over time options here in the real build, subject to its own approval at this price.</p></div>
-                                    </div>
-                                    <div class="co-method" data-method="Amazon Pay">
-                                        <button class="co-method-head" type="button" aria-expanded="false">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon co-amazon"><i class="fa-brands fa-amazon" aria-hidden="true"></i></span>
-                                            <span class="co-mname">Amazon Pay</span>
-                                        </button>
-                                        <div class="co-panel" hidden><p>Amazon signs you in through its own popup in the real build, then drops you back here to finish.</p></div>
-                                    </div>
-                                    <div class="co-method" data-method="Bank">
-                                        <button class="co-method-head" type="button" aria-expanded="false">
-                                            <span class="co-radio" aria-hidden="true"></span>
-                                            <span class="co-micon"><i class="fa-solid fa-landmark" aria-hidden="true"></i></span>
-                                            <span class="co-mname">Bank</span>
-                                            <span class="co-back-badge">$5 back</span>
-                                        </button>
-                                        <div class="co-panel" hidden><p>Secure bank sign in happens here in the real build, and the payment comes straight from your account.</p></div>
-                                    </div>
+                                <div class="co-error-box" id="co-error-box" role="alert" hidden>
+                                    <p id="co-error-text"></p>
+                                    <button class="co-retry" id="co-retry" type="button">Try again</button>
+                                    <p class="co-recovery">PayPal below still works. If you'd rather talk to a person, email <a href="mailto:support@bcs.ad">support@bcs.ad</a> or message <a href="https://t.me/bcssupport" target="_blank" rel="noopener">@BCSSupport on Telegram</a>.</p>
                                 </div>
-                                <p class="co-error" id="co-error" role="alert"></p>
-                                <label class="co-terms">
-                                    <input type="checkbox" id="co-agree">
-                                    <span>I agree to Blue Chip Signals's <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
-                                </label>
-                                <button class="co-pay" id="co-pay" type="submit" disabled><i class="fa-solid fa-lock" aria-hidden="true"></i><span id="co-pay-label">Pay</span></button>
-                            </form>
+                                <div id="co-stripe"></div>
+                            </div>
                             <div class="co-divider">or</div>
-                            <button class="co-paypal" id="co-paypal" type="button" aria-label="Check out with PayPal, prototype">
+                            <button class="co-paypal" id="co-paypal" type="button" aria-label="Check out with PayPal" disabled>
                                 <img src="/assets/images/paypal-checkout.png" alt="PayPal Checkout" width="752" height="140">
                             </button>
-                            <!-- Prototype placeholder, supplied image kept for layout only.
-                                 It doesn't match the live Stripe methods: Affirm and
-                                 Discover are on the strip but not in the real
-                                 checkout, and Cash App Pay and Bank are missing
-                                 from it. Don't ship this strip as-is; the real
-                                 version needs individual logo assets for the
-                                 verified methods. -->
-                            <div class="co-badge"><img src="/assets/images/checkout-trust-badge.jpg" alt="Guaranteed safe checkout" width="1008" height="178"></div>
-                            <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows right after checkout, then you connect Telegram from the dashboard.</p>
+                            <p class="co-paypal-note">PayPal opens in a popup. We set up PayPal memberships by hand after payment, so keep your PayPal receipt.</p>
+                            <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows once your payment settles, then you connect Telegram from the dashboard.</p>
                             <p class="co-legal">Educational market ideas, not personalized investment advice. Options trading involves substantial risk. By paying you agree to the <a href="/terms">Terms</a> and <a href="/disclaimer">Risk Disclaimer</a>.</p>
                         </div>
-                        <div id="co-view-paypal" hidden>
-                            <p class="co-proto">PROTOTYPE &middot; SIMULATED POPUP</p>
-                            <div class="co-state" style="padding-top:6px">
-                                <p style="margin:0 0 16px">PayPal opens in a popup over this page, so the client never loses their place. This is what that step feels like:</p>
-                                <div class="co-popup">
-                                    <img src="/assets/images/paypal-checkout.png" alt="PayPal Checkout">
-                                    <p class="co-pp-amount" id="co-pp-amount"></p>
-                                    <p id="co-pp-plan"></p>
-                                    <button type="button" id="co-pp-continue">Continue with PayPal</button>
-                                </div>
-                                <button class="co-back" type="button" data-co-back>&larr; Back to card</button>
-                            </div>
-                        </div>
-                        <div id="co-view-processing" hidden>
+                        <div id="co-view-status" hidden>
                             <div class="co-state">
-                                <div class="co-spinner" aria-hidden="true"></div>
-                                <h3 id="co-processing-title">Processing your payment</h3>
-                                <p>Hold tight. Don't close this sheet.</p>
-                            </div>
-                        </div>
-                        <div id="co-view-success" hidden>
-                            <div class="co-state">
-                                <div class="co-check" aria-hidden="true"></div>
-                                <h3>You're in.</h3>
-                                <p id="co-success-line"></p>
-                                <ol class="co-next">
-                                    <li><span><strong>Check your welcome email.</strong> It carries the link to set your password.</span></li>
-                                    <li><span><strong>Sign in to the dashboard.</strong> Your membership is already attached to your account.</span></li>
-                                    <li><span><strong>Connect Telegram.</strong> That is where your alerts land.</span></li>
-                                </ol>
-                                <button class="co-pay" type="button" data-co-close style="margin-top:26px">Done</button>
-                                <p class="co-legal">Prototype only. Nothing was charged and nothing was sent.</p>
+                                <div id="co-status-icon" aria-hidden="true"></div>
+                                <h3 id="co-status-title"></h3>
+                                <p id="co-status-line"></p>
+                                <ol class="co-next" id="co-status-next" hidden></ol>
+                                <button class="co-pay" type="button" id="co-status-action" style="margin-top:26px" hidden></button>
+                                <p class="co-recovery" id="co-status-recovery"></p>
                             </div>
                         </div>
                     </div>
@@ -1080,14 +939,15 @@
             </div>
         </section>
     </div>
+    <script src="https://js.stripe.com/v3/"></script>
     <script>
     (function () {
         var overlay = document.getElementById('co-overlay');
         var sheet = document.getElementById('co-sheet');
         var scroll = document.getElementById('co-scroll');
-        var views = { form: 'co-view-form', paypal: 'co-view-paypal', processing: 'co-view-processing', success: 'co-view-success' };
+        var views = { form: 'co-view-form', status: 'co-view-status' };
         var backdrop = overlay.querySelector('.co-backdrop');
-        var plan = null, lastFocus = null, timer = null;
+        var plan = null, lastFocus = null;
         var reduced = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
         function show(name) {
@@ -1102,6 +962,7 @@
             var nameEl = card.querySelector('.pr-plan-name');
             var priceEl = card.querySelector('.pr-price');
             return {
+                id: card.id,
                 name: text(nameEl),
                 nameHTML: nameEl.innerHTML,
                 price: priceEl.childNodes[0].textContent.trim(),
@@ -1118,7 +979,7 @@
                 included: Array.prototype.map.call(card.querySelectorAll('ul li'), text)
             };
         }
-        function open(card, view) {
+        function fillSummary(card) {
             plan = readPlan(card);
             document.getElementById('co-plan').innerHTML = plan.nameHTML;
             document.getElementById('co-amount').textContent = plan.price;
@@ -1128,11 +989,9 @@
             document.getElementById('co-saving-rest').textContent = plan.saving.rest;
             var list = document.getElementById('co-included-list'); list.innerHTML = '';
             plan.included.forEach(function (item) { var li = document.createElement('li'); li.textContent = item; list.append(li); });
-            agree.checked = false; syncPay();
-            document.getElementById('co-pp-amount').textContent = plan.price + ' USD';
-            document.getElementById('co-pp-plan').textContent = plan.name + ', lifetime access. Blue Chip Signals LLC.';
-            document.getElementById('co-error').classList.remove('co-show');
-            show(view || 'form');
+        }
+        function present() {
+            if (!overlay.hidden) return;
             lastFocus = document.activeElement;
             overlay.hidden = false;
             sheet.style.transform = ''; sheet.style.transition = '';
@@ -1142,6 +1001,14 @@
             requestAnimationFrame(function () { requestAnimationFrame(function () {
                 overlay.classList.add('co-open'); sheet.focus({ preventScroll: true });
             }); });
+        }
+        function open(id) {
+            fillSummary(document.getElementById(id));
+            sheet.classList.remove('co-no-summary');
+            agree.checked = false;
+            resetCheckout();
+            show('form');
+            present();
         }
         function finishClose() {
             overlay.hidden = true;
@@ -1153,7 +1020,7 @@
             if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
         }
         function close() {
-            clearTimeout(timer);
+            destroyCheckout();
             overlay.classList.remove('co-open');
             setTimeout(finishClose, reduced() ? 0 : 420);
         }
@@ -1187,8 +1054,7 @@
                 /* Dismiss. The exit takes its pace from the flick, so a
                    hard throw leaves fast and a slow drag past the line
                    settles out instead of snapping. */
-                clearTimeout(timer);
-                var target = sheet.offsetHeight + 60;
+                    var target = sheet.offsetHeight + 60;
                 var dur = reduced() ? 0 : Math.max(190, Math.min(430, v > .1 ? (target - dragY) / v : 380));
                 sheet.style.transition = 'transform ' + dur + 'ms cubic-bezier(.32,.72,.24,1)';
                 backdrop.style.transition = 'opacity ' + dur + 'ms ease';
@@ -1196,6 +1062,7 @@
                 sheet.style.transform = 'translateY(' + target + 'px)';
                 backdrop.style.opacity = 0;
                 overlay.classList.remove('co-open');
+                destroyCheckout();
                 setTimeout(finishClose, dur + 20);
             } else {
                 /* Spring back, a little overshoot in the curve. Reduced
@@ -1242,7 +1109,7 @@
         var mouse = null;
         sheet.addEventListener('pointerdown', function (e) {
             if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            if (e.target.closest('input, button, a, label')) return;
+            if (e.target.closest('input, button, a, label, iframe, #co-stripe')) return;
             var strip = e.clientY - sheet.getBoundingClientRect().top <= 48;
             if (!strip && !e.target.closest('.co-summary')) return;
             mouse = { y0: e.clientY, grabY: 0, on: false, id: e.pointerId };
@@ -1329,74 +1196,203 @@
             clearTimeout(lensTimer);
             lensTimer = setTimeout(function () { if (!overlay.hidden) buildLens(); }, 160);
         });
-        function process(label) {
-            document.getElementById('co-processing-title').textContent = label;
-            show('processing');
-            timer = setTimeout(function () {
-                document.getElementById('co-success-line').textContent =
-                    plan.name + ' is yours for ' + plan.price + ', one payment and no renewal. Here is what happens next:';
-                show('success');
-            }, 1600);
+        /* Real checkout. The browser sends a plan id and the fact that
+           terms were accepted, and nothing else: prices, product keys,
+           and the terms timestamp all belong to the server
+           (supabase/functions/create-checkout-session). Stripe's Embedded
+           Checkout then runs the whole payment form in its own iframe, so
+           no card number ever touches this page. Dismissing the sheet
+           mid-checkout is allowed on purpose. An abandoned session simply
+           expires, and trapping someone in a payment sheet helps nobody. */
+        var PAYPAL_LINKS = {
+            single: 'https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N',
+            bundle: 'https://www.paypal.com/ncp/payment/WQBC88N644RCU'
+        };
+        var PLAN_NAMES = { single: 'Vigil', bundle: 'Signum' };
+        var RECOVERY_HTML = 'Questions, a declined payment, or a welcome email that never arrived: ' +
+            'email <a href="mailto:support@bcs.ad">support@bcs.ad</a> or message ' +
+            '<a href="https://t.me/bcssupport" target="_blank" rel="noopener">@BCSSupport on Telegram</a>.';
+        var agree = document.getElementById('co-agree');
+        var paypalBtn = document.getElementById('co-paypal');
+        var stripeMount = document.getElementById('co-stripe');
+        var checkout = null, checkoutRun = 0, endpointPromise = null;
+
+        function checkoutEndpoint() {
+            if (!endpointPromise) {
+                // Absolute path, because the /pricing/ mirror sits one
+                // level deeper and a relative import would break there.
+                endpointPromise = import('/assets/js/checkout-config.js').then(function (m) {
+                    var url = String(m.SUPABASE_URL || '').replace(/\/+$/, '');
+                    if (!url || url.indexOf('%%') !== -1) throw new Error('checkout endpoint not configured');
+                    return url + '/functions/v1/create-checkout-session';
+                });
+                endpointPromise.catch(function () { endpointPromise = null; });
+            }
+            return endpointPromise;
+        }
+        function stripeState(name, message) {
+            document.getElementById('co-stripe-note').hidden = name !== 'idle';
+            document.getElementById('co-loading').hidden = name !== 'loading';
+            var box = document.getElementById('co-error-box');
+            box.hidden = name !== 'error';
+            if (name === 'error') document.getElementById('co-error-text').textContent = message;
+            stripeMount.classList.toggle('co-mounted', name === 'mounted');
+        }
+        function destroyCheckout() {
+            checkoutRun += 1;
+            if (checkout) { try { checkout.destroy(); } catch (_) {} checkout = null; }
+            stripeMount.innerHTML = '';
+        }
+        function resetCheckout() {
+            destroyCheckout();
+            stripeState('idle');
+            paypalBtn.disabled = !agree.checked;
+        }
+        async function startCheckout() {
+            var run = ++checkoutRun;
+            var planId = plan.id;
+            stripeState('loading');
+            try {
+                if (typeof window.Stripe !== 'function') {
+                    throw new Error('stripe-js-missing');
+                }
+                var endpoint = await checkoutEndpoint();
+                var res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: planId, terms_accepted: true })
+                });
+                var data = await res.json().catch(function () { return {}; });
+                if (!res.ok || !data.clientSecret || !data.publishableKey) {
+                    // The server names a missing secret in the response for
+                    // whoever runs the site. The client gets a plain line.
+                    console.error('checkout session failed', res.status, data.missing_secret || data.error || '');
+                    var err = new Error('session-failed'); err.status = res.status; throw err;
+                }
+                if (run !== checkoutRun) return;
+                var stripe = window.Stripe(data.publishableKey);
+                // v3 calls it initEmbeddedCheckout. Newer Stripe.js renamed
+                // it, so accept either name rather than pinning to one.
+                var init = stripe.initEmbeddedCheckout || stripe.createEmbeddedCheckoutPage;
+                var instance = await init.call(stripe, { clientSecret: data.clientSecret });
+                if (run !== checkoutRun) { try { instance.destroy(); } catch (_) {} return; }
+                checkout = instance;
+                stripeState('mounted');
+                checkout.mount('#co-stripe');
+            } catch (e) {
+                if (run !== checkoutRun) return;
+                stripeState('error',
+                    e && e.message === 'stripe-js-missing'
+                        ? "Stripe's checkout didn't load. Ad blockers cause this sometimes."
+                        : e && e.status === 429
+                            ? 'Too many checkout attempts from this connection. Wait a few minutes and try again.'
+                            : "Card checkout isn't available right now. Nothing was charged.");
+            }
+        }
+        agree.addEventListener('change', function () {
+            paypalBtn.disabled = !agree.checked;
+            if (agree.checked) startCheckout();
+            else resetCheckout();
+        });
+        document.getElementById('co-retry').addEventListener('click', function () {
+            if (agree.checked) startCheckout();
+        });
+        paypalBtn.addEventListener('click', function () {
+            if (!plan || !agree.checked) return;
+            var url = PAYPAL_LINKS[plan.id];
+            var popup = window.open(url, 'bcs-paypal',
+                'popup=yes,width=520,height=760,menubar=no,toolbar=no,location=yes,status=no');
+            if (!popup) window.location.href = url;
+        });
+
+        /* The return landing. Stripe sends the browser back here after
+           the payment form finishes, and the session's real status
+           decides what the sheet says. A bank payment can sit unpaid for
+           days, so "complete" alone never gets called a success. */
+        function statusView(state) {
+            var icon = document.getElementById('co-status-icon');
+            icon.className = state.icon || '';
+            document.getElementById('co-status-title').textContent = state.title;
+            document.getElementById('co-status-line').textContent = state.line;
+            var next = document.getElementById('co-status-next');
+            next.hidden = !state.next;
+            next.innerHTML = (state.next || []).map(function (item) {
+                return '<li><span>' + item + '</span></li>';
+            }).join('');
+            var action = document.getElementById('co-status-action');
+            action.hidden = !state.action;
+            action.textContent = state.action || '';
+            action.onclick = state.onAction || null;
+            document.getElementById('co-status-recovery').innerHTML = state.recovery === false ? '' : RECOVERY_HTML;
+            show('status');
+        }
+        function showReturnStatus(data) {
+            var planId = data && PLAN_NAMES[data.plan] ? data.plan : null;
+            if (planId) fillSummary(document.getElementById(planId));
+            sheet.classList.toggle('co-no-summary', !planId);
+            var paid = data && (data.payment_status === 'paid' || data.payment_status === 'no_payment_required');
+            if (data && data.status === 'complete' && paid) {
+                var next = [
+                    '<strong>Check your welcome email.</strong> It carries the link to set your password. Check spam if it isn\'t there in a few minutes.',
+                    '<strong>Sign in to the dashboard.</strong> Your membership is already attached to your account.'
+                ];
+                next.push(planId === 'single'
+                    ? '<strong>Pick your ticker, then connect Telegram.</strong> Your Signal Engine starts watching once you choose.'
+                    : '<strong>Connect Telegram.</strong> That is where your alerts land.');
+                statusView({
+                    icon: 'co-check', title: "You're in.",
+                    line: (planId ? PLAN_NAMES[planId] + ' is yours, one payment and no renewal. ' : 'Your membership is confirmed, one payment and no renewal. ') + 'Here is what happens next:',
+                    next: next, action: 'Done', onAction: close
+                });
+            } else if (data && data.status === 'complete') {
+                statusView({
+                    icon: 'co-spinner', title: 'Your payment is settling.',
+                    line: 'Bank payments can take a few business days to clear. Nothing else is needed from you, and your welcome email arrives the moment the payment settles.',
+                    action: 'Done', onAction: close
+                });
+            } else if (data && (data.status === 'open' || data.status === 'expired')) {
+                statusView({
+                    title: "Checkout didn't finish.",
+                    line: 'Nothing was charged. You can start again whenever you\'re ready.',
+                    action: planId ? 'Try again' : 'Done',
+                    onAction: planId ? function () { open(planId); } : close
+                });
+            } else {
+                statusView({
+                    title: "We couldn't confirm that payment.",
+                    line: 'Don\'t pay again yet. If Stripe took a payment, your welcome email is the proof, and we can check the session by hand.',
+                    action: 'Done', onAction: close
+                });
+            }
+        }
+        async function handleReturn() {
+            var params = new URLSearchParams(window.location.search);
+            var sessionId = params.get('session_id');
+            if (params.get('checkout') !== 'return' || !sessionId) return;
+            params.delete('checkout'); params.delete('session_id');
+            var query = params.toString();
+            history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+            sheet.classList.add('co-no-summary');
+            present();
+            statusView({ icon: 'co-spinner', title: 'Confirming your payment.', line: 'One moment while we ask Stripe where it stands.', recovery: false });
+            try {
+                var endpoint = await checkoutEndpoint();
+                var res = await fetch(endpoint + '?session_id=' + encodeURIComponent(sessionId));
+                if (!res.ok) throw new Error('status ' + res.status);
+                showReturnStatus(await res.json());
+            } catch (e) {
+                console.error('checkout status failed', e);
+                showReturnStatus(null);
+            }
         }
 
         ['single', 'bundle'].forEach(function (id) {
             var card = document.getElementById(id);
-            card.querySelector('.pr-plan-cta').addEventListener('click', function (e) { e.preventDefault(); open(card); });
+            card.querySelector('.pr-plan-cta').addEventListener('click', function (e) { e.preventDefault(); open(id); });
         });
         overlay.querySelectorAll('[data-co-close]').forEach(function (el) { el.addEventListener('click', close); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
-        document.getElementById('co-paypal').addEventListener('click', function () { show('paypal'); });
-        overlay.querySelector('[data-co-back]').addEventListener('click', function () { show('form'); });
-        document.getElementById('co-pp-continue').addEventListener('click', function () { process('Confirming with PayPal'); });
-        var method = 'Card';
-        var agree = document.getElementById('co-agree');
-        var payBtn = document.getElementById('co-pay');
-        function syncPay() {
-            payBtn.disabled = !agree.checked;
-            document.getElementById('co-pay-label').textContent =
-                (method === 'Card' || method === 'Bank') ? 'Pay ' + plan.price : 'Continue with ' + method;
-        }
-        agree.addEventListener('change', syncPay);
-        overlay.querySelectorAll('.co-method').forEach(function (row) {
-            row.querySelector('.co-method-head').addEventListener('click', function () {
-                method = row.getAttribute('data-method');
-                overlay.querySelectorAll('.co-method').forEach(function (r) {
-                    var on = r === row;
-                    r.classList.toggle('co-active', on);
-                    r.querySelector('.co-panel').hidden = !on;
-                    r.querySelector('.co-method-head').setAttribute('aria-expanded', on);
-                });
-                document.getElementById('co-error').classList.remove('co-show');
-                if (plan) syncPay();
-            });
-        });
-
-        var number = document.getElementById('co-number');
-        number.addEventListener('input', function () {
-            var d = number.value.replace(/\D/g, '').slice(0, 19);
-            number.value = d.replace(/(.{4})/g, '$1 ').trim();
-        });
-        var expiry = document.getElementById('co-expiry');
-        expiry.addEventListener('input', function () {
-            var d = expiry.value.replace(/\D/g, '').slice(0, 4);
-            expiry.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d;
-        });
-        document.getElementById('co-cvc').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); });
-
-        document.getElementById('co-form').addEventListener('submit', function (e) {
-            e.preventDefault();
-            var err = document.getElementById('co-error');
-            var digits = number.value.replace(/\D/g, '');
-            var email = document.getElementById('co-email').value;
-            var msg = '';
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = 'Enter an email we can send your welcome link to.';
-            else if (!document.getElementById('co-name').value.trim()) msg = 'Enter your full name.';
-            else if (method === 'Card' && digits.length < 15) msg = 'That card number looks short. The 4242 test card works here.';
-            else if (method === 'Card' && expiry.value.replace(/\D/g, '').length < 4) msg = 'Enter the expiry as month and year.';
-            else if (method === 'Card' && document.getElementById('co-cvc').value.length < 3) msg = 'Enter the three digit security code.';
-            err.textContent = msg; err.classList.toggle('co-show', !!msg);
-            if (!msg) process(method === 'Card' ? 'Processing your payment' : 'Confirming with ' + method);
-        });
+        handleReturn();
     })();
     </script>
 </body>

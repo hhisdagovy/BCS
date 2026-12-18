@@ -82,6 +82,14 @@ async function resolveRequestPath(requestUrl) {
 
   const candidates = [];
   if (safePath) {
+    // A trailing slash means the directory mirror, the way GitHub Pages
+    // serves it. Preferring the flat file here made /pricing/ load
+    // pricing.html one level too deep, so every relative asset 404ed in
+    // local previews while production was fine.
+    const wantsDirectory = new URL(requestUrl, 'http://localhost').pathname.endsWith('/');
+    if (wantsDirectory && await directoryExists(basePath)) {
+      candidates.push(join(basePath, 'index.html'));
+    }
     candidates.push(basePath);
     if (!extname(safePath)) {
       candidates.push(`${basePath}.html`);
@@ -123,7 +131,8 @@ let cachedEnvMap = null;
 const INJECTED_JS_PATHS = new Set([
   'assets/js/config.js',
   'assets/js/signal-chart.js',
-  'src/lib/supabase-browser.js'
+  'src/lib/supabase-browser.js',
+  'assets/js/checkout-config.js'
 ]);
 
 async function loadEnvMap() {

@@ -66,6 +66,12 @@ const FILE_REPLACEMENTS = [
   {
     path: 'src/lib/supabase-browser.js',
     tokens: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']
+  },
+  {
+    // URL only, never a key. The pricing sheet needs the functions host
+    // without pulling the whole Supabase client onto a sales page.
+    path: 'assets/js/checkout-config.js',
+    tokens: ['VITE_SUPABASE_URL']
   }
 ];
 
