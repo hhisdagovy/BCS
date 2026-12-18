@@ -63,6 +63,15 @@ Deno.test("buildCheckoutSessionParams carries fulfillment and terms metadata", (
   assert(params.return_url.startsWith("https://bcs.ad/pricing/?"));
   assert(params.return_url.includes("{CHECKOUT_SESSION_ID}"));
   assertEquals("consent_collection" in params, false);
+  // A buyer who started on pricing.bcs.ad returns there after paying.
+  const sub = buildCheckoutSessionParams({
+    planId: "single",
+    priceId: "price_test",
+    now: "2026-12-18T00:00:00.000Z",
+    origin: "https://pricing.bcs.ad",
+  });
+  assert(sub.return_url.startsWith("https://pricing.bcs.ad/?checkout=return"));
+  assert(sub.return_url.includes("{CHECKOUT_SESSION_ID}"));
 });
 
 Deno.test("paymentGate waits for money, not for a completed form", () => {
@@ -103,6 +112,8 @@ Deno.test("shouldKeepExistingEntitlement never reduces active access", () => {
 Deno.test("checkoutCorsOrigin allows the site and local previews only", () => {
   assertEquals(checkoutCorsOrigin("https://bcs.ad"), "https://bcs.ad");
   assertEquals(checkoutCorsOrigin("https://www.bcs.ad"), "https://www.bcs.ad");
+  assertEquals(checkoutCorsOrigin("https://pricing.bcs.ad"), "https://pricing.bcs.ad");
+  assertEquals(checkoutCorsOrigin("https://pricing.bcs.ad.evil.example"), false);
   assertEquals(checkoutCorsOrigin("http://127.0.0.1:8123"), "http://127.0.0.1:8123");
   assertEquals(checkoutCorsOrigin("http://localhost:3000"), "http://localhost:3000");
   assertEquals(checkoutCorsOrigin(null), null);
