@@ -21,8 +21,6 @@ import { approveJoinRequest, declineJoinRequest, sendMessage } from "../_shared/
  * TELEGRAM_WEBHOOK_SECRET, TELEGRAM_INVITE_<TICKER>.
  */
 
-const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
-
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
   if (!value) throw new Error(`Missing required environment variable: ${name}`);

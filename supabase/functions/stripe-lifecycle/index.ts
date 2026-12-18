@@ -2,7 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import Stripe from "npm:stripe@18.0.0";
 
 import { ENTITLEMENT_STATUS, normalizeEmail } from "../_shared/stripe.ts";
-import { getChannelChatIds, kickFromChannel, SUPPORTED_TICKERS } from "../_shared/telegram.ts";
+import { getChannelChatIds, kickFromChannel } from "../_shared/telegram.ts";
+import { CHANNEL_TICKERS } from "../_shared/tickers.ts";
 
 /**
  * Stripe subscription lifecycle webhook.
@@ -129,7 +130,10 @@ async function kickFromAllChannels(supabase: Supa, userId: string | null, email:
 
   const chatIds = getChannelChatIds();
   let kicked = 0;
-  for (const ticker of SUPPORTED_TICKERS) {
+  // Every channel a member could ever have been granted, NVDA included.
+  // Channels without a configured chat id are skipped below, which is why
+  // the deploy checklist names the ids that still have to be set.
+  for (const ticker of CHANNEL_TICKERS) {
     const chatId = chatIds[ticker];
     if (!chatId) continue;
     const result = await kickFromChannel(chatId, Number(link.telegram_user_id));

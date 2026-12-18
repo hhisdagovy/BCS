@@ -22,7 +22,7 @@ kicks them from every Telegram channel automatically.
 
 ### 2. Telegram bot
 - [ ] Create a bot via @BotFather, get the token and the bot username
-- [ ] Add the bot as an **administrator with "Ban users" permission** to all 9 live channels (SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL)
+- [ ] Add the bot as an **administrator with "Ban users" permission** to all 9 live channels (SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL), plus TSM and AMD, which went live after this list was written, and keep it in NVDA so old grants stay removable
 - [ ] Get each channel's numeric chat id (e.g. `-1001234567890`) — forward a channel
       post to @userinfobot or use getChat
 - [ ] (Optional, for join-request auto-approval) set each channel's invite link to
@@ -36,7 +36,13 @@ kicks them from every Telegram channel automatically.
 ### 4. Secrets (Supabase dashboard or `supabase secrets set`)
 - [ ] `STRIPE_LIFECYCLE_WEBHOOK_SECRET` — from the new Stripe webhook endpoint (step 5)
 - [ ] `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (any random string)
-- [ ] `TELEGRAM_CHAT_ID_SPY|TSLA|META|AAPL|NVDA|AMZN` — the numeric channel ids
+- [ ] `TELEGRAM_CHAT_ID_<TICKER>` for every channel the kick loop walks
+      (SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL, TSM, AMD, and
+      legacy NVDA). A missing id is skipped silently at kick time, so an
+      unset channel is a channel nobody can be removed from.
+- [ ] `TELEGRAM_INVITE_<TICKER>` for the same list. Signum grants MSFT
+      since December 18th, 2026, and a member whose invite secret is
+      missing simply gets one link fewer, with nothing in the logs.
 - [ ] confirm existing: `STRIPE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
       `TELEGRAM_INVITE_<TICKER>`
 

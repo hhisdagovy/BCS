@@ -17,6 +17,12 @@
 // ones: the history ALL_TICKERS and the ticker filter (select + pills)
 // now carry all eleven live plus NVDA (twelve), matching the dashboard
 // filter pills. The track record, feed, and copy stay at ten.
+// (2026-12-18) Signum swapped NVDA for MSFT and stayed six. The bundle,
+// the live fleet a Vigil member can pick from, and the channels a kick
+// must remember are three different lists now, in one shared module,
+// because one list doing all three jobs is what sold a shadow engine.
+// The nav still names NVDA, and that is a different fact: it lists the
+// signal pages that exist, and MSFT has none yet.
 // No network, no browser. Source assertions plus vm/import checks of the
 // pure modules.
 import test from 'node:test';
@@ -32,6 +38,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 const ORIGINAL_SIX = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'];
+const SIGNUM_SIX = ['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN'];
+const LIVE_ELEVEN_ALL = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
 const NEW_FOUR = ['CRM', 'SPCX', 'MSFT', 'GOOGL'];
 const ALL_TEN = [...ORIGINAL_SIX, ...NEW_FOUR];
 const SHADOW_TEN = ['TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
@@ -273,7 +281,9 @@ test('guards: pricing, bundle, and nav stay at six', () => {
         // Vigil / Signum / Oculus, Signal Engines rather than chat rooms.
         // Checkout lives in the sheet now, so the cards carry buttons and
         // the PayPal links sit in the sheet script, keyed by plan id.
-        assert.match(page, /Signum covers SPY, AAPL, TSLA, META, NVDA and AMZN/, rel);
+        assert.match(page, /Signum covers SPY, AAPL, TSLA, META, MSFT and AMZN/, rel);
+        assert.match(page, /SPY, AAPL, MSFT, TSLA, META, and AMZN signal access/, rel + ' meta description names the same six');
+        assert.doesNotMatch(page, /Signum covers[^<]*NVDA/, rel + ' never sells the shadow engine');
         const single = page.match(/<article[^>]*id="single"[^>]*>([\s\S]*?)<\/article>/)?.[1];
         assert.match(single, /Vigil/);
         assert.match(single, /One Signal Engine/);
@@ -292,7 +302,50 @@ test('guards: pricing, bundle, and nav stay at six', () => {
     assert.match(admin, /name: '6 Live Signal Channels',  desc: 'SPY, AAPL, TSLA, META, NVDA & AMZN with entry & exit signals\.'/, 'admin milestone stays 6 Live Signal Channels');
     const bundleMatch = admin.match(/const channels = plan === 'bundle'\s*\n?\s*\? \[([^\]]+)\]/);
     assert.ok(bundleMatch, 'bundle entitlement list found');
-    assert.deepEqual(bundleMatch[1].split(',').map((s) => s.trim().replace(/'/g, '')), ORIGINAL_SIX, 'bundle entitlement stays the six');
+    assert.deepEqual(bundleMatch[1].split(',').map((s) => s.trim().replace(/'/g, '')), SIGNUM_SIX, 'admin bundle grant is Signum as sold');
     const manifest = JSON.parse(read('assets/data/nav-manifest.json'));
-    assert.deepEqual([...manifest.stocks.map((s) => s.sym)].sort(), [...ORIGINAL_SIX].sort(), 'nav stocks stay six (no signal pages for the four)');
+    assert.deepEqual([...manifest.stocks.map((s) => s.sym)].sort(), [...ORIGINAL_SIX].sort(), 'nav stocks stay the six signal pages that exist (MSFT has none yet)');
+});
+
+test('entitlement roster: one module, three lists, no private copies', () => {
+    const tickers = read('supabase/functions/_shared/tickers.ts');
+    assert.deepEqual(stringList(tickers, 'export const LIVE_TICKERS =', 'LIVE_TICKERS'), LIVE_ELEVEN_ALL);
+    assert.deepEqual(stringList(tickers, 'export const SIGNUM_TICKERS =', 'SIGNUM_TICKERS'), SIGNUM_SIX);
+    assert.match(tickers, /CHANNEL_TICKERS = \[\.\.\.LIVE_TICKERS, "NVDA"\]/, 'kick memory keeps NVDA');
+
+    // The bug was copies. Six files carried their own six-ticker list, so
+    // no single edit could ever move the roster whole.
+    const readers = [
+        'supabase/functions/_shared/telegram.ts',
+        'supabase/functions/_shared/entitlements.ts',
+        'supabase/functions/_shared/stripe.ts',
+        'supabase/functions/_shared/checkout.ts',
+        'supabase/functions/member-onboarding/index.ts',
+        'supabase/functions/admin-create-member/index.ts',
+        'supabase/functions/telegram-bot/index.ts',
+        'supabase/functions/stripe-lifecycle/index.ts',
+        'supabase/functions/send-test-welcome-email/index.ts'
+    ];
+    for (const rel of readers) {
+        const src = read(rel);
+        assert.doesNotMatch(src, /SUPPORTED_TICKERS = \[/, rel + ' keeps no private roster');
+        assert.doesNotMatch(src, /"SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"/, rel + ' carries no old six');
+    }
+
+    const onboarding = read('supabase/functions/member-onboarding/index.ts');
+    assert.match(onboarding, /TELEGRAM_INVITE_\$\{ticker\}/, 'invite links read the member tickers, not a fixed six');
+    assert.match(onboarding, /if \(plan === "bundle"\) \{\s*allowedTickers = \[\.\.\.SIGNUM_TICKERS\];/, 'the plan decides the bundle over a stale row');
+    assert.match(onboarding, /normalizeLiveTicker\(params\.selectedTicker\)/, 'a fresh Vigil selection must be live');
+
+    // The dropdowns a member and an admin actually pick from.
+    const options = (html, id) => {
+        const at = html.indexOf('id="' + id + '"');
+        assert.notEqual(at, -1, id + ' select exists');
+        const block = html.slice(at, html.indexOf('</select>', at));
+        return [...block.matchAll(/<option value="([A-Z.]+)"/g)].map((m) => m[1]);
+    };
+    assert.deepEqual(options(read('welcome-setup.html'), 'singleChannelTicker'), LIVE_ELEVEN_ALL, 'Vigil setup offers the live fleet');
+    const admin = read('admin.html');
+    assert.deepEqual(options(admin, 'addTicker'), LIVE_ELEVEN_ALL, 'admin create offers the live fleet');
+    assert.deepEqual(options(admin, 'editTicker'), [...LIVE_ELEVEN_ALL, 'NVDA'], 'admin edit keeps NVDA so an old row is not wiped by opening it');
 });

@@ -1,8 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { SIGNUM_TICKERS } from "../_shared/tickers.ts";
 import { WELCOME_INVOICE_EMAIL_HTML } from "../stripe-checkout-fulfillment/welcome-invoice-email.ts";
 
-const TEST_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
+// The test email shows the bundle as sold, so it reads the roster
+// instead of carrying its own copy of it.
+const TEST_TICKERS = [...SIGNUM_TICKERS];
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
