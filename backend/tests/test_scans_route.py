@@ -1,87 +1,109 @@
-"""Tests for the public scan counter route.
+"""Tests for the labelled lifetime scan counter.
 
-The counter counts engine decision rows, one per scan. It must publish
-only the count, the session date, and whether the session is live, because
-the rows underneath carry gate verdicts and live-versus-shadow status.
+The total is an estimated pre-record base plus scans recorded line by line
+since 2026-09-11. The route publishes aggregates only: a per-symbol
+breakdown would leak which name held a position over a holiday.
 """
 
-import json
+import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import routes.scans as scans
 
 ET = ZoneInfo("America/New_York")
+BASE = scans.ESTIMATED_BASE
+REC = scans._RECORDED_BASE_SCANS
 
 
-def _write_day(tmp_path, date, per_symbol):
-    for symbol, timestamps in per_symbol.items():
-        lines = [
-            json.dumps({"ts_utc": ts, "symbol": symbol, "final_decision": "x"})
-            for ts in timestamps
-        ]
-        (tmp_path / f"{symbol}_{date}.jsonl").write_text("\n".join(lines) + "\n")
+def _line(symbol="AAA", reason="ok", bar="2026-12-18T10:00:00-05:00"):
+    return (f"DEBUG_RUN symbol={symbol} strategy_interval=10m "
+            f"latest_bar_ts={bar} reason={reason} rows=40")
 
 
-def test_counts_decision_rows_across_symbols(tmp_path):
-    _write_day(tmp_path, "2026-12-17", {
-        "AAA": ["2026-12-17T15:00:00+00:00", "2026-12-17T15:10:00+00:00"],
-        "BBB": ["2026-12-17T15:05:00+00:00"],
-    })
-    now = datetime(2026, 12, 17, 10, 12, tzinfo=ET)
+def _write(tmp_path, date, lines, mtime=None):
+    path = tmp_path / f"screener_debug_{date}.log"
+    path.write_text("".join(line + "\n" for line in lines))
+    if mtime is not None:
+        os.utime(path, (mtime, mtime))
+    return path
+
+
+def test_base_alone_before_any_newer_session(tmp_path):
+    now = datetime(2026, 12, 18, 8, 0, tzinfo=ET)
     assert scans.scan_payload(now=now, directory=str(tmp_path)) == {
-        "scans": 3, "session_date": "2026-12-17", "live": True,
+        "total": BASE + REC, "recorded": REC, "estimated_base": BASE,
+        "recorded_since": "2026-09-11", "session_date": "2026-12-17",
+        "live": False,
     }
 
 
-def test_weekend_serves_last_session(tmp_path):
-    _write_day(tmp_path, "2026-12-17", {"AAA": ["2026-12-17T20:40:00+00:00"]})
-    now = datetime(2026, 12, 19, 12, 0, tzinfo=ET)  # Saturday
-    assert scans.scan_payload(now=now, directory=str(tmp_path)) == {
-        "scans": 1, "session_date": "2026-12-17", "live": False,
-    }
-
-
-def test_quiet_today_is_not_live(tmp_path):
-    # Half day: scans end early, so the session isn't live at 3pm.
-    _write_day(tmp_path, "2026-11-27", {"AAA": ["2026-11-27T18:00:00+00:00"]})
-    now = datetime(2026, 11, 27, 15, 0, tzinfo=ET)
+def test_new_scans_tick_the_total_and_only_ok_counts(tmp_path):
+    now = datetime(2026, 12, 18, 10, 12, tzinfo=ET)
+    _write(tmp_path, "2026-12-18", [
+        _line("AAA"), _line("BBB"), _line("AAA"),  # repeat bar: distinct run
+        _line("CCC", reason="warmup_not_ready"),
+        _line("DDD", reason="stale_latest_bar"),
+        "some other log line",
+    ], mtime=now.timestamp() - 60)
     payload = scans.scan_payload(now=now, directory=str(tmp_path))
-    assert payload["live"] is False
-    assert payload["session_date"] == "2026-11-27"
+    assert payload["recorded"] == REC + 3
+    assert payload["total"] == BASE + REC + 3
+    assert payload["session_date"] == "2026-12-18"
+    assert payload["live"] is True
 
 
-def test_partial_line_never_counts(tmp_path):
-    _write_day(tmp_path, "2026-12-17", {"AAA": ["2026-12-17T15:00:00+00:00"]})
-    with open(tmp_path / "AAA_2026-12-17.jsonl", "a") as f:
-        f.write('{"ts_utc": "2026-12-17T15:10')  # caught mid-write
-    now = datetime(2026, 12, 17, 10, 12, tzinfo=ET)
-    assert scans.scan_payload(now=now, directory=str(tmp_path))["scans"] == 1
+def test_quiet_file_is_not_live(tmp_path):
+    now = datetime(2026, 12, 18, 15, 0, tzinfo=ET)
+    _write(tmp_path, "2026-12-18", [_line()], mtime=now.timestamp() - 7200)
+    assert scans.scan_payload(now=now, directory=str(tmp_path))["live"] is False
 
 
-def test_empty_today_falls_back(tmp_path):
-    _write_day(tmp_path, "2026-12-16", {"AAA": ["2026-12-16T20:40:00+00:00"]})
-    (tmp_path / "AAA_2026-12-17.jsonl").write_text("")
-    now = datetime(2026, 12, 17, 8, 0, tzinfo=ET)
-    assert scans.scan_payload(now=now, directory=str(tmp_path))["session_date"] == "2026-12-16"
+def test_holiday_and_old_and_future_files_ignored(tmp_path):
+    now = datetime(2026, 12, 25, 12, 0, tzinfo=ET)
+    _write(tmp_path, "2026-12-17", [_line()] * 999)   # inside the base
+    _write(tmp_path, "2026-12-25", [_line(reason="stale_latest_bar")] * 28)
+    _write(tmp_path, "2026-12-28", [_line()] * 50)    # future
+    payload = scans.scan_payload(now=now, directory=str(tmp_path))
+    assert payload["recorded"] == REC
+    assert payload["session_date"] == "2026-12-17"
 
 
-def test_route_publishes_only_three_fields(client, tmp_path, monkeypatch):
-    _write_day(tmp_path, "2026-12-17", {"AAA": ["2026-12-17T20:40:00+00:00"]})
-    monkeypatch.setattr(scans, "SCAN_DECISIONS_DIR", str(tmp_path))
+def test_partial_last_line_never_counts(tmp_path):
+    now = datetime(2026, 12, 18, 10, 12, tzinfo=ET)
+    path = _write(tmp_path, "2026-12-18", [_line()], mtime=now.timestamp())
+    with open(path, "a") as f:
+        f.write(_line("BBB"))  # caught mid-append, no newline
+    assert scans.scan_payload(now=now, directory=str(tmp_path))["recorded"] == REC + 1
+
+
+def test_format_change_fields_not_required(tmp_path):
+    now = datetime(2026, 12, 18, 10, 12, tzinfo=ET)
+    _write(tmp_path, "2026-12-18", [
+        "DEBUG_RUN symbol=AAA strategy_interval=10m "
+        "latest_bar_ts=2026-12-18T10:00:00-05:00 reason=ok",
+        _line("BBB") + " session_bars=3 vwap_credible=1 future_field=x",
+    ], mtime=now.timestamp())
+    assert scans.scan_payload(now=now, directory=str(tmp_path))["recorded"] == REC + 2
+
+
+def test_route_publishes_aggregates_only(client, tmp_path, monkeypatch):
+    _write(tmp_path, "2026-12-18", [_line()])
+    monkeypatch.setattr(scans, "SCAN_DEBUG_DIR", str(tmp_path))
     monkeypatch.setattr(
-        scans, "_now_et", lambda: datetime(2026, 12, 17, 18, 0, tzinfo=ET)
+        scans, "_now_et", lambda: datetime(2026, 12, 18, 18, 0, tzinfo=ET)
     )
     scans._cache.update({"at": 0.0, "payload": None})
-    res = client.get("/api/scans/today")
+    res = client.get("/api/scans/total")
     assert res.status_code == 200
-    assert res.get_json() == {
-        "scans": 1, "session_date": "2026-12-17", "live": False,
+    assert set(res.get_json()) == {
+        "total", "recorded", "estimated_base", "recorded_since",
+        "session_date", "live",
     }
     scans._cache.update({"at": 0.0, "payload": None})
 
 
-def test_route_missing_directory_is_503(client, tmp_path, monkeypatch):
-    monkeypatch.setattr(scans, "SCAN_DECISIONS_DIR", str(tmp_path / "nope"))
+def test_missing_directory_is_503(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(scans, "SCAN_DEBUG_DIR", str(tmp_path / "nope"))
     scans._cache.update({"at": 0.0, "payload": None})
-    assert client.get("/api/scans/today").status_code == 503
+    assert client.get("/api/scans/total").status_code == 503

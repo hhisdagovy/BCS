@@ -1,17 +1,33 @@
-"""Public scan counter route.
+"""Public scan counter route: a labelled lifetime estimate.
 
-Serves how many scans the engines have actually run in the current (or
-most recent) session, for the homepage iceberg section. The engines write
-one timestamped decision row per scan, one file per symbol per day, and
-this route counts those rows. Read-only, no secrets, no writes.
+Serves "~82,000 scans since 2025 and counting" for the homepage iceberg
+section. The total has two parts with different kinds of certainty, and
+the response keeps them separate so the page can say so plainly:
 
-The rows themselves carry gate verdicts, regime state, and which names are
-live versus shadow. None of that is public, so the response is the count,
-the session date, and whether the session is live. Nothing else leaves
-this file, and there is no per-symbol breakdown at any point.
+- Recorded, scan by scan. Since 2026-09-11 the engines write one
+  DEBUG_RUN line per run to daily debug files. A line with reason=ok means
+  the run had clean, fresh bars and went on to evaluate; warmup, stale and
+  insufficient-data runs don't count. This part ticks up by genuine scans
+  during a session.
+- Estimated before that. Nobody counted scans before 2026-09-11, so the
+  base is a reconstruction from the engine schedules preserved in git,
+  real NYSE sessions, and each era's own warmup rules. Central estimate
+  34,613, encoded as 34,600, with an honest range of 29,072 to 35,896.
+  The full audit, era by era with commit evidence, stays in the private
+  workspace, since it names engine schedules and internals that don't
+  belong in a public repo. The base was not fitted
+  to a copy number: an earlier attempts-based base (39,100) was withdrawn
+  because it mixed attempts before September with evaluations after it.
+
+March and April 2025 have no dated artifact, so public copy says "since
+2025", never "since March". The page must keep the tilde and the method
+line; that's the basis on which Hamza approved this counter.
+
+Aggregates only leave this file. The debug fields are tame, but a
+per-symbol breakdown would still leak which name held a position over a
+holiday, so there is no breakdown at any point.
 """
 
-import json
 import os
 import re
 import threading
@@ -25,17 +41,41 @@ from app_state import state
 
 app = state.app
 
-SCAN_DECISIONS_DIR = os.environ.get(
-    "SCAN_DECISIONS_DIR", "/root/app/logs/shadow_decisions"
+SCAN_DEBUG_DIR = os.environ.get(
+    "SCAN_DEBUG_DIR", "/opt/signal-engine/screeners/logs"
 )
 
+# Pre-record reconstruction, central case rounded to the nearest 100.
+# Range 29,072 to 35,896; almost the whole width is whether the 2025
+# schedules actually ran before November, which only the unpulled Telegram
+# history can settle. Full audit: private workspace,
+# bcs-iceberg/audits/scan-counter-reconstruction-2026-12-17.md.
+ESTIMATED_BASE = 34600
+RECORDED_SINCE = "2026-09-11"
+
+# Verified read-only on the VPS 2026-12-17: 68 sessions with scans,
+# 47,962 reason=ok scans through 2026-12-17 (Thanksgiving zero,
+# 2026-09-25 missing everywhere and not filled in). Counting only newer
+# files means a disk cleanup or a rebuilt box can't silently shrink the
+# published total. Files after this date always count live.
+_RECORDED_BASE_THROUGH = "2026-12-17"
+_RECORDED_BASE_SCANS = 47962
+_RECORDED_BASE_LAST_SESSION = "2026-12-17"
+
 _ET = ZoneInfo("America/New_York")
-_FILE_RE = re.compile(r"^.+_(\d{4}-\d{2}-\d{2})\.jsonl$")
+_FILE_RE = re.compile(r"^screener_debug_(\d{4}-\d{2}-\d{2})\.log$")
+# reason=ok is the completed-scan marker. Don't require the trailing
+# fields: the format already changed once, mid-day on 2026-09-24, and a
+# strict full-line regex would silently drop thousands of scans.
+_SCAN_RE = re.compile(
+    r"^DEBUG_RUN symbol=\S+ strategy_interval=\S+ latest_bar_ts=\S+ "
+    r"reason=ok(?: |$)"
+)
 _CACHE_TTL_SECONDS = 20
-# A session counts as live while today's scans are still landing. Scans
-# arrive at least every few minutes all session, so half an hour of
-# silence means the session is over. That covers the close, half days,
-# and a stalled engine without a hardcoded holiday calendar.
+# A session counts as live while today's file is still being written.
+# Scans land at least every few minutes all session, so half an hour of
+# silence means it's over. That covers the close, half days, and a stalled
+# engine without a hardcoded holiday calendar.
 _LIVE_QUIET_SECONDS = 30 * 60
 _SESSION_END_ET = dt_time(16, 5)
 
@@ -47,73 +87,86 @@ def _now_et():
     return datetime.now(_ET)
 
 
-def _count_session(directory, filenames):
-    """Count decision rows across one session's files.
+def _count_day(path):
+    """Completed scans in one daily debug file.
 
-    Returns (count, latest_scan) where latest_scan is an aware datetime or
-    None. A line counts only when it parses as a row with a timestamp, so
-    a partial line caught mid-write never inflates the number.
+    Only newline-terminated lines count, so a line caught mid-append never
+    inflates the number. Repeated symbol/bar pairs are distinct cron runs
+    where the feed hadn't advanced; each one evaluated again, so no dedupe.
     """
-    count = 0
-    latest = None
-    for name in filenames:
-        try:
-            with open(os.path.join(directory, name)) as f:
-                lines = f.readlines()
-        except OSError:
-            continue
-        for line in lines:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                row = json.loads(line)
-                ts = datetime.fromisoformat(row["ts_utc"])
-            except (ValueError, KeyError, TypeError):
-                continue
-            count += 1
-            if latest is None or ts > latest:
-                latest = ts
-    return count, latest
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        return 0
+    if not data.endswith(b"\n"):
+        data = data[: data.rfind(b"\n") + 1]
+    return sum(
+        1
+        for line in data.decode("utf-8", "replace").splitlines()
+        if _SCAN_RE.match(line)
+    )
 
 
 def scan_payload(now=None, directory=None):
-    """Build the public payload, or None when no session exists at all.
+    """Build the public payload, or None when the debug directory is gone.
 
-    The session comes from the rows themselves. If today has scans, the
-    market traded. If it doesn't, whether that's a weekend, a holiday, or
-    pre-market, the most recent day with scans is the last session.
+    A missing directory is a 503 rather than the base alone, because the
+    base by itself would sit there looking current while newer scans went
+    uncounted. The module shows nothing on a failed fetch, by design.
     """
     now = now or _now_et()
-    directory = directory or SCAN_DECISIONS_DIR
+    directory = directory or SCAN_DEBUG_DIR
     try:
         names = os.listdir(directory)
     except OSError:
         return None
 
-    by_date = {}
+    today = now.date().isoformat()
+    recorded = _RECORDED_BASE_SCANS
+    session_date = _RECORDED_BASE_LAST_SESSION
+    live = False
+
+    newer = []
     for name in names:
         match = _FILE_RE.match(name)
-        if match and match.group(1) <= now.date().isoformat():
-            by_date.setdefault(match.group(1), []).append(name)
+        if match and _RECORDED_BASE_THROUGH < match.group(1) <= today:
+            newer.append((match.group(1), name))
 
-    for session_date in sorted(by_date, reverse=True):
-        count, latest = _count_session(directory, by_date[session_date])
+    for date, name in sorted(newer):
+        path = os.path.join(directory, name)
+        count = _count_day(path)
         if count == 0:
-            continue
-        live = (
-            session_date == now.date().isoformat()
-            and now.time() < _SESSION_END_ET
-            and latest is not None
-            and -300 < (now - latest).total_seconds() < _LIVE_QUIET_SECONDS
-        )
-        return {"scans": count, "session_date": session_date, "live": live}
-    return None
+            continue  # holiday file, or the first minutes after the open
+        recorded += count
+        session_date = date
+        if date == today:
+            try:
+                mtime = os.path.getmtime(path)
+            except OSError:
+                mtime = None
+            # The file's mtime is the actual last write. The bar timestamp
+            # inside the line isn't a wall clock (10-minute bars label the
+            # end), so it can't drive this.
+            live = (
+                now.time() < _SESSION_END_ET
+                and mtime is not None
+                and -300 < now.timestamp() - mtime < _LIVE_QUIET_SECONDS
+            )
+
+    return {
+        "total": ESTIMATED_BASE + recorded,
+        "recorded": recorded,
+        "estimated_base": ESTIMATED_BASE,
+        "recorded_since": RECORDED_SINCE,
+        "session_date": session_date,
+        "live": live,
+    }
 
 
-@app.route("/api/scans/today")
-def scans_today():
-    """Return the real scan count for the current or most recent session."""
+@app.route("/api/scans/total")
+def scans_total():
+    """Return the labelled lifetime estimate and its recorded part."""
     with _cache_lock:
         if _cache["payload"] is None or time.time() - _cache["at"] >= _CACHE_TTL_SECONDS:
             _cache["payload"] = scan_payload()

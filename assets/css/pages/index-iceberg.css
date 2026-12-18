@@ -187,6 +187,13 @@
 .ice-label .bcs-scan-counter { display: flex; align-items: center; gap: 14px; min-height: 40px; margin-top: 14px; padding-top: 13px; border-top: 1px solid transparent; transition: opacity .6s ease, border-color .6s ease; }
 .ice-label .bcs-scan-counter.is-shown { border-top-color: rgba(179,161,125,.24); }
 .ice-label .bcs-scan-counter__label { margin-top: 0; font-size: 11px; letter-spacing: .13em; line-height: 1.5; max-width: 160px; }
+/* The lifetime total is six digits with its tilde, and it carries a method
+   line the session count didn't need. The number gives a little size back
+   so the row still clears the label below it on desktop. */
+.ice-label .bcs-scan-counter { flex-wrap: wrap; row-gap: 6px; }
+.ice-label .bcs-scan-counter__number { font-size: 27px; }
+.ice-label .bcs-scan-counter__text { display: contents; }
+.ice-label .bcs-scan-counter__method { flex-basis: 100%; margin-top: 0; font-size: 10px; }
 @media (prefers-reduced-motion: reduce) {
     .ice-label .bcs-scan-counter { transition: none; }
 }

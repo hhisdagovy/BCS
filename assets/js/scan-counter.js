@@ -1,5 +1,10 @@
 /*
- * Real scan counter for the iceberg section's "HUNDREDS OF SCANS" point.
+ * Scan counter for the iceberg section's "HUNDREDS OF SCANS" point: a
+ * labelled lifetime estimate, "~82,000 scans since 2025 and counting".
+ * The total is an estimated base from the engine schedules before
+ * September 2026 plus scans recorded line by line since, so it ticks up
+ * by genuine scans during a session. The tilde and the method line are
+ * the basis Hamza approved this on. Don't remove either.
  *
  * Self-contained on purpose. Mount it with one element and one script tag:
  *
@@ -14,7 +19,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_ENDPOINT = 'https://api.bcs.ad/api/scans/today';
+  var DEFAULT_ENDPOINT = 'https://api.bcs.ad/api/scans/total';
   var POLL_MS = 30000;
   var FETCH_TIMEOUT_MS = 8000;
 
@@ -23,12 +28,13 @@
     '.bcs-scan-counter{font-family:Inter,system-ui,sans-serif;min-height:56px;opacity:0;visibility:hidden;transition:opacity .6s ease}',
     '.bcs-scan-counter.is-shown{opacity:1;visibility:visible}',
     '.bcs-scan-counter__row{display:flex;align-items:baseline;gap:10px}',
-    '.bcs-scan-counter__dot{flex:none;width:6px;height:6px;border-radius:50%;background:#B3A17D;align-self:center;display:none}',
-    '.bcs-scan-counter.is-live .bcs-scan-counter__dot{display:block}',
+    '.bcs-scan-counter__dot{flex:none;width:6px;height:6px;border-radius:50%;background:#B3A17D;align-self:center;opacity:0}',
+    '.bcs-scan-counter.is-live .bcs-scan-counter__dot{opacity:1}',
     '.bcs-scan-counter__dot.is-pulsing{animation:bcs-scan-pulse 1.1s ease-out 1}',
     '@keyframes bcs-scan-pulse{0%{box-shadow:0 0 0 0 rgba(179,161,125,.55)}100%{box-shadow:0 0 0 12px rgba(179,161,125,0)}}',
     '.bcs-scan-counter__number{color:#E2CFB5;font-size:34px;font-weight:600;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}',
     '.bcs-scan-counter__label{margin-top:6px;color:#A0A0A0;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}',
+    '.bcs-scan-counter__method{margin-top:5px;color:#828282;font-size:10.5px;font-weight:400;letter-spacing:.02em;line-height:1.4}',
     '@media (prefers-reduced-motion: reduce){.bcs-scan-counter{transition:none}.bcs-scan-counter__dot.is-pulsing{animation:none}}'
   ].join('\n');
 
@@ -55,7 +61,10 @@
 
   function validPayload(data) {
     return data
-      && Number.isInteger(data.scans) && data.scans > 0
+      && Number.isInteger(data.total) && data.total > 0
+      && Number.isInteger(data.recorded) && data.recorded > 0
+      && Number.isInteger(data.estimated_base) && data.estimated_base > 0
+      && data.total === data.recorded + data.estimated_base
       && /^\d{4}-\d{2}-\d{2}$/.test(data.session_date || '')
       && typeof data.live === 'boolean';
   }
@@ -81,14 +90,18 @@
         '<span class="bcs-scan-counter__dot" aria-hidden="true"></span>' +
         '<span class="bcs-scan-counter__number"></span>' +
       '</div>' +
-      '<div class="bcs-scan-counter__label"></div>';
+      '<div class="bcs-scan-counter__text">' +
+        '<div class="bcs-scan-counter__label"></div>' +
+        '<div class="bcs-scan-counter__method"></div>' +
+      '</div>';
     var dot = el.querySelector('.bcs-scan-counter__dot');
     var number = el.querySelector('.bcs-scan-counter__number');
     var label = el.querySelector('.bcs-scan-counter__label');
+    var method = el.querySelector('.bcs-scan-counter__method');
 
     function renderNumber(value) {
       displayed = value;
-      number.textContent = String(value);
+      number.textContent = '~' + value.toLocaleString('en-US');
     }
 
     function stopWalk() {
@@ -128,17 +141,16 @@
     }
 
     function apply(data) {
-      var sameSession = shown && shown.session_date === data.session_date;
+      var hadNumber = displayed !== null;
       shown = data;
       el.classList.toggle('is-live', data.live);
-      label.textContent = data.live
-        ? 'Scans so far today'
-        : 'Scans last session · ' + formatSessionDate(data.session_date);
-      if (sameSession) {
-        walkTo(data.scans);
+      label.textContent = 'Scans since 2025, and counting';
+      method.textContent = 'Estimated before Sept 2026 · recorded scan by scan since';
+      if (hadNumber) {
+        walkTo(data.total);
       } else {
         stopWalk();
-        renderNumber(data.scans);
+        renderNumber(data.total);
       }
       // Fade in on the next frame so the first paint has the real number.
       requestAnimationFrame(function () { el.classList.add('is-shown'); });
