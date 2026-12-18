@@ -4136,3 +4136,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: delete-the-losing-variant-whole, measure rendered geometry at his phone size, his phone is the verdict on layout.
 - What I did: The winner moved onto current main in a fresh worktree as one clean CSS block, with A4, L1, L2 and the ?box= selector never making the trip. Real scrolling at 402x714 and 390x844 covered cards 01, 02, 03 and 08 in the closed state, the water canvas kept changing at rest under the Starlight sky, one sticky held everywhere, and credibility passed 39 of 39.
 - What cost the points: Removing the variant attribute quietly dropped specificity, so the base card rules won the grid back on the first check and the final card ballooned to 302px before I scoped the block to the live section. A giant 0 on a zero-alert day and Safari's own serif are his phone's calls, not headless Chromium's.
+
+### 2026-12-18 · Signal record leak closed in copy, tests, and the artifact
+- Task: Fix the TSLA and SPY FAQ leak he flagged, where stale November win rates, counts, streaks, and an internal status survived the December 3rd removal of the verdict strip.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: delete-the-losing-variant-whole, no metric over an inaccurate one, verify production after merge.
+- What I did: Both FAQ answers and their schema now point at the track record page instead of printing a snapshot, mirrors included. The test scan covers copy on every signal page and mirror, the suite joined CI, and the publicly served verdicts.json plus its generator went in the same PR. The sales deck stayed untouched because its numbers are his sales call.
+- What cost the points: The fix only came after he found the leak. The old test actively asserted the stale counts as proof the FAQ had landed, and nothing ran it, so the guard existed on paper for weeks.
