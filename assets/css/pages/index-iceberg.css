@@ -66,14 +66,23 @@
     .ice-shade { background:
             linear-gradient(180deg, #050810 4%, rgba(5,8,16,.55) 12%, transparent 24%, transparent 76%, rgba(5,8,16,.72) 88%, #050810 96%),
             radial-gradient(ellipse 90% 34% at 8% 6%, rgba(5,8,16,.72), transparent 70%); }
-    /* Stations, not a scrub: 22svh of lead buffer, six steps of 48svh,
-       36svh of tail, plus the pinned screen itself. The physical track
-       is longer than the free-flow one because momentum needs somewhere
-       to die, but the effort isn't: one swipe is one point however far
-       the momentum carried, and the script recenters the scroll
-       invisibly while the stage is pinned. The buffers keep arriving
-       at either end from dragging the neighbouring card over the stage
-       and then retreating. Proportions live in index-iceberg.js.
+    /* Stations, not a scrub, and native scroll stays native. The
+       script never calls scrollTo: round 10 clamped iOS momentum
+       inside the scroll handler, iOS kept pushing, and Hamza's log
+       holds 540 clamps in one gesture that could never end. The
+       scroll position picks the station now, so geometry does the
+       pacing. The whole iceberg sits at the pin, six steps of 96svh
+       put the last point at 576svh, and the station span ends half a
+       step later at 624svh, so every zone measures the same screen
+       and a normal swipe reads as one point. A hard flick passes a
+       few, honestly. No lead or tail buffers, because those existed
+       to absorb clamped momentum and would only be dead scroll now.
+       No CSS scroll-snap either: mandatory on the root traps the
+       deck, and proximity hands the shared root scroller a
+       browser-chosen pull around this track while the deck stickies
+       and the Numbers cover depend on that same scroller. The track
+       adds the pinned screen and the cover screen to the 624, which
+       makes 824svh. Proportions live in index-iceberg.js.
 
        One sticky, not two. The deck makes every section a sticky layer,
        and this section carried a second sticky pin inside it, which is
@@ -103,7 +112,7 @@
        viewport's, and the ice travelled those 20px at full momentum
        speed and then stopped dead, which is the 34 recording px jump
        at the Numbers entry and its mirror on the way back. */
-    .iceberg-section.ice-live .ice-track { height: 546svh; }
+    .iceberg-section.ice-live .ice-track { height: 824svh; }
     .home-deck > .iceberg-section.ice-live { position: relative; top: auto; overflow: visible; }
     .home-deck:has(> .iceberg-section.ice-live) > .home-anchor:has(+ .numbers-sim-band) { margin-top: -100svh; }
     .ice-labels { grid-template-columns: minmax(0, 420px); gap: 28px; }

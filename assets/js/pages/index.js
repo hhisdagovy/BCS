@@ -857,6 +857,12 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Keep the native page end reachable even if the footer is only slightly taller than the screen.
         if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return;
         for (const index of anchors.keys()) {
+            // The iceberg owns its scroll position on phones, which is to say
+            // nobody owns it: position picks the station, and even a 13px
+            // settle toward its anchor is the script moving him after a rest.
+            // Round 10 clamped iOS momentum in there and trapped him for
+            // 21 seconds, so this section gets no settle at all below 821px.
+            if (innerWidth <= 820 && layers[index].classList.contains('iceberg-section')) continue;
             const delta = distance(index);
             if (Math.abs(delta) < 2 || Math.abs(delta) > radius || Math.abs(scrollY + delta - from) <= radius) continue;
             window.scrollBy({top: delta, behavior: 'smooth'});

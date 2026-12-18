@@ -10,8 +10,9 @@
 // louder reads as a filter on a picture, so there isn't anything louder.
 //
 // Desktop scrubs the points by scroll progress. Phones don't scrub at
-// all: a swipe picks a station, the camera travels there on its own
-// eased move, and every rest is a sharp, composed frame. Dots sit on
+// all: the scroll position picks a station, the camera travels there
+// on its own eased move, and every rest is a sharp, composed frame.
+// The script never scrolls the page itself. Dots sit on
 // measured image coordinates either way, so nothing detaches from the ice.
 (() => {
     const section = document.querySelector('.iceberg-section');
@@ -106,9 +107,9 @@
     // where losses stay in and all six dots are on the ice. Hamza asked
     // for this after two free-flow rounds, and his recording shows why:
     // 41 seconds of scrolling, long stretches between points with cards
-    // half-faded, and no way to stop where he wanted. A swipe now picks
-    // a station and the camera travels there by itself, so it never
-    // chases his finger and there's nothing left to shake at rest.
+    // half-faded, and no way to stop where he wanted. Position now picks a
+    // station and the camera travels there by itself, so
+    // it never chases his finger and nothing shakes at rest.
     const STATIONS = [0, .155, .30, .465, .62, .745, 1];
     function seqRect() {
         const scale = Math.max(W / 480, H / 1040);
@@ -499,34 +500,50 @@
         });
     }
 
-    // Phones: stations, not a scrub.
+    // Phones: stations, not a scrub, and the script never scrolls.
     //
-    // I tested native CSS scroll-snap first, because iOS momentum is
-    // best at it, and the root scroller ruled it out. Mandatory with
-    // snap areas only in this track traps the whole deck: in a probe
-    // page the browser pulled a jump to well below the track straight
-    // back to the last snap point, and no swipe could leave. Proximity
-    // wouldn't promise a rest on a station, which is the one thing
-    // Hamza asked for. So the script owns the snapping, and the pinned
-    // stage makes that safe in a way it usually isn't: while the stage
-    // is pinned, the scroll position inside the track has no visual at
-    // all, so recentering it on a station after a gesture is invisible.
-    // Nothing ever slides back under his finger.
+    // Hamza's iPhone log from round 10 settled this. That version let
+    // a touch pick a station and then clamped momentum with scrollTo
+    // inside the scroll handler. iOS doesn't cancel momentum when a
+    // script scrolls, so the compositor pushed past the cap again
+    // 12-25ms later, the clamp answered again, and 540 clamps later
+    // the entry gesture still hadn't ended, because every clamp made
+    // another scroll event and every scroll event reset the silence
+    // timer. One touchstart reached the page in 21.6 seconds. He
+    // wasn't fighting a stiff section. The script was fighting his
+    // phone, and it couldn't win or stop.
     //
-    // The gesture decides the station. A swipe that starts inside the
-    // section moves one point once it travels 60px, and it takes a
-    // genuinely hard flick, most of a screen more, to earn each extra
-    // point, so a normal swipe can't overshoot the point he wanted:
-    // iOS-sized momentum curves in testing put a normal 700px swipe
-    // at one point and a hard 1600px flick at two. A
-    // gesture that starts outside (flicking in from the walkthrough,
-    // an anchor link, a reload) lands on the nearest station instead.
-    // Buffers before the first station and after the last absorb
-    // momentum, so arriving at either end doesn't drag the walkthrough
-    // or Numbers partway over the stage and then retreat. Resting
-    // outside the pinned range means he's leaving, and the script
-    // doesn't pull him back: the last station exits into Numbers and
-    // the first exits upward, both on natural momentum.
+    // So native scroll belongs to iOS now, whole. There's no
+    // scrollTo or scrollBy call anywhere in this file. No containment, no
+    // recentering, no settling, no pullback, and no touch handling
+    // at all. The scroll position alone picks the station. Zones sit
+    // between midpoints, with 36px of hysteresis on each side of a
+    // boundary, so a rest near a line, or a small nudge across it,
+    // can't flap the camera between two points. The camera keeps its
+    // eased travel, and a rest is still a composed frame, because
+    // nothing on screen depends on where inside a zone he stopped.
+    //
+    // Point-by-point control comes from geometry. Stations sit 96svh
+    // apart, about a full screen a point, so a normal swipe (roughly
+    // 700px on his 662px viewport, where a step measures about 635px)
+    // crosses one boundary and reads as one point. A genuinely hard
+    // flick passes two or three, natively and honestly. That's the
+    // right trade: skipping a point on a hard flick is a small
+    // thing, and trapping him is the failure we already shipped once.
+    // CSS scroll-snap didn't earn a place beside the spacing.
+    // Mandatory on the root traps the deck outright, which an earlier
+    // probe showed, and proximity still hands the root scroller a
+    // browser-chosen pull radius around areas inside this track while
+    // the deck's stickies, anchors, and the Numbers cover all share
+    // that scroller. The spacing and hysteresis already do the job
+    // without asking iOS to negotiate.
+    //
+    // Entry and exit need no cases. Flicking in from the walkthrough
+    // or back up from Numbers lands wherever the scroll rests, and
+    // the nearest station is simply the one whose zone that is.
+    // Leaving is scrolling out. Anchors, reloads, scrollbar drags,
+    // and keyboards all take the same path, because position is the
+    // only input there is.
     let station = 0, stationInit = false, camP = 0, travel = null, earned = 0;
     let cardA = POINTS.map(() => 0), dotA = POINTS.map(() => 0), pulses = {};
     let cardInAt = 0, dotInAt = 0, lastMotion = 0, camVel = 0;
@@ -544,21 +561,45 @@
         lastReal = now;
         return vnow;
     };
-    // Track proportions, in svh: 22 of lead buffer, six steps of 48,
-    // 36 of tail, then the pinned screen and one more screen that the
-    // Numbers band spends covering the still-pinned stage. CSS gives
-    // the mobile track 546svh to match, and the cover screen isn't
-    // station territory: the station range ends where Numbers first
-    // reaches the bottom of the viewport, and the pin itself doesn't
-    // let go until Numbers reaches the top. That's what makes the
-    // cover and the return position-continuous, with no handoff
+    // Track proportions, in svh: the whole iceberg sits at the pin
+    // itself, six steps of 96 put the last point at 576, and the
+    // station span ends at 624, half a step later, so every zone
+    // measures the same 96. The old lead and tail buffers existed to
+    // give clamped momentum somewhere to die, and without clamps
+    // they'd only be dead scroll: a long lead means the pin holds a
+    // still picture while he swipes at it, and a long tail does the
+    // same after the last point. Half a step past the last station is
+    // enough room for a normal swipe that earned it to rest before
+    // Numbers reaches the bottom of the viewport, and a swipe from
+    // the whole iceberg upward unpins at once. Then the pinned screen
+    // and one more screen that the Numbers band spends covering the
+    // still-pinned stage. CSS gives the mobile track 824svh to match,
+    // and the cover screen isn't station territory: the station range
+    // ends where Numbers first reaches the bottom, and the pin itself
+    // doesn't let go until Numbers reaches the top. That's what makes
+    // the cover and the return position-continuous, with no handoff
     // between two stickies in between.
     const stationSpan = () => geom.h - 2 * H;
     const stationOffsets = () => {
         const total = stationSpan();
-        return STATIONS.map((_, i) => geom.top + total * (22 + 48 * i) / 346);
+        return STATIONS.map((_, i) => geom.top + total * (96 * i) / 624);
     };
     const pinnedRange = () => [geom.top, geom.top + stationSpan()];
+    // Hysteresis, in pixels on each side of a boundary. Small enough
+    // that a deliberate swipe never notices it (a step is 96svh),
+    // wide enough that resting on a line, a toolbar shift, or a
+    // fingertip nudge can't alternate stations. Walking from the
+    // current station instead of snapping to the nearest is what
+    // gives the band a direction, and the loops still cross as many
+    // boundaries as a hard flick or an anchor jump actually passed.
+    const HYSTERESIS = 36;
+    function stationFor(y, from = station) {
+        const off = stationOffsets();
+        let n = clamp(from, 0, STATIONS.length - 1);
+        while (n < STATIONS.length - 1 && y > (off[n] + off[n + 1]) / 2 + HYSTERESIS) n++;
+        while (n > 0 && y < (off[n - 1] + off[n]) / 2 - HYSTERESIS) n--;
+        return n;
+    }
     function nearestStation(y) {
         const off = stationOffsets();
         let n = 0;
@@ -672,133 +713,18 @@
             }
         });
     }
-    // The finger decides, not the scroll position. Round 9 read
-    // stations off scroll events, and Hamza's recording shows why
-    // that can't work on iOS: Safari reports scroll sparsely during
-    // a drag and momentum (measured elsewhere at 5-26 events a
-    // second), so a careful drag can move the page hundreds of
-    // pixels between reports, the 280ms silence timer then declares
-    // the gesture over, and the recenter snaps him back to the
-    // station he was trying to leave. In the recording the scrollbar
-    // travels far from "stops" and from the last point again and
-    // again while the card never changes, and each excursion ends in
-    // a pullback. A hard flick had the opposite problem: its first
-    // report was already most of a screen away, so the distance
-    // formula awarded several points, and an entry flick flew from
-    // the walkthrough to the last point in one go. One mechanism,
-    // all three symptoms: trapped, too fast, stuck on the way back.
-    //
-    // Touch events don't have that problem. One touch inside the
-    // section moves exactly one point once the finger travels 28px,
-    // however hard the flick, and momentum never gets a vote. A
-    // touch at an end station heading outward is an exit, and exits
-    // are never recentered, so a modest swipe that only starts the
-    // Numbers cover stays there and the next swipe continues it. A
-    // touch that starts outside and heads in lands on the nearest
-    // end station, with its momentum contained there. Scroll events
-    // now only contain momentum at the boundaries and handle
-    // non-touch input (anchors, keyboard, scrollbar), which can't
-    // be trapped because it never builds a touch gesture.
-    let gesture = null, touching = false, gestureTimer = 0, prevY = scrollY, settling = null;
-    function endGesture() {
-        gestureTimer = 0;
-        if (touching) { gestureTimer = setTimeout(endGesture, 280); return; }
-        if (travel) { gestureTimer = setTimeout(endGesture, 120); return; }
-        const g = gesture; gesture = null;
-        if (!mobile || !geom || !stationInit) return;
-        if (g?.mode === 'exit' || g?.mode === 'free') return; // never pull him back
-        const [top, end] = pinnedRange();
-        const inside = scrollY >= top && scrollY <= end;
-        // An entry swipe that never reached the pin is just scrolling
-        // in the neighbouring section, so it doesn't get pulled in.
-        if (!inside && (g?.mode === 'entry' || !(g && scrollY >= top - 420 && scrollY <= end + 420))) return;
-        const target = stationOffsets()[station];
-        if (Math.abs(scrollY - target) > 1) {
-            settling = { target, until: performance.now() + 900 };
-            scrollTo({ top: target, behavior: inside ? 'instant' : 'smooth' });
-        }
-    }
-    const scheduleEnd = () => { clearTimeout(gestureTimer); gestureTimer = setTimeout(endGesture, 280); };
-    function decide(g, dy) {
-        // dy > 0 means the finger moved up and the page goes down.
-        const dir = Math.sign(dy), [top, end] = pinnedRange();
-        if (g.inside) {
-            if ((g.startStation === 0 && dir < 0) ||
-                (g.startStation === STATIONS.length - 1 && dir > 0)) {
-                g.mode = 'exit'; g.lo = -Infinity; g.hi = Infinity; return;
-            }
-            g.mode = 'step';
-            setStation(g.startStation + dir); // one touch, one point
-            g.lo = top + 56; g.hi = end - 56; // momentum dies inside the pin
-        } else if (g.startY < top) {
-            if (dir < 0) { g.mode = 'free'; return; }
-            g.mode = 'entry'; setStation(0);
-            g.hi = stationOffsets()[0] + 90; // a flick in lands on the whole iceberg
-        } else {
-            if (dir > 0) { g.mode = 'free'; return; }
-            g.mode = 'entry'; setStation(STATIONS.length - 1);
-            g.lo = stationOffsets()[STATIONS.length - 1] - 90;
-        }
-    }
-    function onScrollStations() {
-        let y = scrollY;
-        if (settling) {
-            if (Math.abs(y - settling.target) < 2 || performance.now() > settling.until) settling = null;
-            prevY = y; return;
-        }
-        if (!mobile || !geom) { prevY = y; return; }
-        if (!stationInit) initStation();
-        if (gesture?.touch) {
-            // Containment only. The finger already chose the station,
-            // so sparse or late scroll reports can't change it, and a
-            // bound only stops momentum while the stage is pinned and
-            // the stop has no visual.
-            if (!touching && (y < gesture.lo || y > gesture.hi)) {
-                y = clamp(y, gesture.lo, gesture.hi);
-                scrollTo({ top: y, behavior: 'instant' });
-            }
-        } else {
-            // Anchors, keyboard, scrollbar, reload: land on the
-            // nearest station and settle there if we're inside.
-            if (!gesture) gesture = { touch: false, mode: 'step', inside: true, lo: -Infinity, hi: Infinity };
-            const [top, end] = pinnedRange();
-            if (y >= top && y <= end) setStation(nearestStation(y));
-            else { setStation(y > end ? STATIONS.length - 1 : 0); gesture.mode = 'free'; }
-        }
-        prevY = y;
-        scheduleEnd();
-    }
-    addEventListener('scroll', onScrollStations, { passive: true });
-    addEventListener('touchstart', e => {
-        touching = true; settling = null;
+    // The whole mobile input handler. Read the position, pick the
+    // station, done. The frame loop runs the same sync while the
+    // section is visible, which covers geometry that shifts under a
+    // resting scroll (fonts landing, live data resizing a section
+    // above) without waiting for a scroll event that may not come.
+    // Both paths are idempotent, and neither writes the scroll.
+    function syncStation() {
         if (!mobile || !geom) return;
-        if (!stationInit) initStation();
-        clearTimeout(gestureTimer);
-        const [top, end] = pinnedRange();
-        gesture = { touch: true, mode: null, startY: scrollY, startStation: station,
-            inside: scrollY >= top && scrollY <= end,
-            finger: e.touches[0]?.clientY ?? 0, lo: -Infinity, hi: Infinity };
-        prevY = scrollY;
-    }, { passive: true });
-    addEventListener('touchmove', e => {
-        if (!gesture?.touch || gesture.mode || !mobile || !geom) return;
-        const dy = gesture.finger - (e.touches[0]?.clientY ?? gesture.finger);
-        if (Math.abs(dy) >= 28) decide(gesture, dy);
-    }, { passive: true });
-    for (const type of ['touchend', 'touchcancel'])
-        addEventListener(type, e => {
-            touching = Boolean(e.touches.length);
-            if (touching) return;
-            // A flick can be too quick for a move report past the
-            // threshold, so the release position gets the last word.
-            if (gesture?.touch && !gesture.mode && mobile && geom) {
-                const endY = e.changedTouches?.[0]?.clientY;
-                const dy = endY === undefined ? scrollY - gesture.startY : gesture.finger - endY;
-                if (Math.abs(dy) >= 20) decide(gesture, dy);
-                else gesture.mode = gesture.inside ? 'step' : 'free'; // a nudge rests where it was
-            }
-            scheduleEnd();
-        }, { passive: true });
+        if (!stationInit) { initStation(); return; }
+        setStation(stationFor(scrollY));
+    }
+    addEventListener('scroll', syncStation, { passive: true });
 
     // The deck lip is a backdrop lens: it can only bend what is actually
     // behind it. Every other layer keeps its lip zone empty with padding,
@@ -848,6 +774,7 @@
         updateLip();
         if (mobile) {
             if (!stationInit) { initStation(); applied = -1; }
+            else syncStation();
             const changed = updateMotion(now);
             if (changed || applied === -1) { applied = camP; applyMobile(vnow); }
             // Redraw when the camera moved, plus a slow heartbeat:
@@ -924,5 +851,5 @@
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
     section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img,
-        station: () => station, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
+        station: () => station, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();
