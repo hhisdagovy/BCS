@@ -270,17 +270,17 @@
         .co-overlay[hidden] { display: none; }
         .co-backdrop {
             position: absolute; inset: 0;
-            background: rgba(3,4,7,.68);
+            background: rgba(0,0,0,.68);
             -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
             opacity: 0; transition: opacity .38s ease;
         }
         .co-sheet {
             position: relative; width: 100%; max-height: 94dvh;
             display: flex; flex-direction: column;
-            background: linear-gradient(165deg, rgba(32,35,42,.92), rgba(16,18,22,.94) 46%, rgba(11,13,16,.96));
+            background: linear-gradient(165deg, #121110, #080808 46%, #050505);
             -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
             backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
-            border: 1px solid rgba(205,220,240,.09); border-bottom: 0;
+            border: 1px solid rgba(255,240,214,.10); border-bottom: 0;
             border-radius: 28px 28px 0 0;
             box-shadow: 0 -24px 80px rgba(0,0,0,.6);
             color: #e8e9ec; outline: none; overflow: clip;
@@ -294,7 +294,7 @@
            off in a straight line under it. */
         .co-grab {
             position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
-            width: 42px; height: 5px; border-radius: 3px; background: rgba(224,237,255,.62);
+            width: 42px; height: 5px; border-radius: 3px; background: rgba(242,231,212,.62);
             box-shadow: 0 1px 6px rgba(0,0,0,.45); pointer-events: none;
         }
         /* No visible X. The grabber, the drag, the backdrop, and Escape
@@ -308,8 +308,8 @@
         .co-close:focus-visible {
             width: auto; height: auto; margin: 0; clip-path: none;
             top: 12px; right: 12px; z-index: 6; padding: 8px 16px;
-            border: 1px solid rgba(220,232,250,.45); border-radius: 999px;
-            background: rgba(8,14,24,.85); font-size: .82rem; cursor: pointer;
+            border: 1px solid rgba(245,230,201,.45); border-radius: 999px;
+            background: rgba(10,9,7,.88); font-size: .82rem; cursor: pointer;
         }
         /* The glass lives on the top lip only, the way the index deck
            panels do it, and this borrows that lip's own values rather
@@ -320,7 +320,7 @@
            the corners, and a soft inset highlight just under the edge.
            Below the lip the panel is simply opaque, so no bezel ever
            runs down the sides. One honest adaptation: the deck feathers
-           its lip into the panel's solid ink, but here the moonlit art
+           its lip into the panel's solid ink, but here the gold art
            continues underneath, so a mask fades the whole lip out
            instead. The specular line is therefore strongest along the
            top, eases around the corners, and is gone by the bottom of
@@ -333,12 +333,12 @@
         .co-rim {
             position: absolute; inset: 0 0 auto; height: 45px; z-index: 4; pointer-events: none;
             border-radius: inherit;
-            box-shadow: inset 0 2px 3px -2px #eef7ff8a;
+            box-shadow: inset 0 2px 3px -2px #fff3d88a;
             background:
-                radial-gradient(ellipse 58% 100% at 50% 0, #e8f3ff30, transparent 72%),
-                linear-gradient(#dbeaff42, #aec8e61c 14%, #6886a50d 42%, transparent 78%),
+                radial-gradient(ellipse 58% 100% at 50% 0, #ffe9bf2b, transparent 72%),
+                linear-gradient(#f3e2c23d, #d7b88718 14%, #a583520c 42%, transparent 78%),
                 radial-gradient(ellipse 17% 86% at 1% 0, #fff3d833, transparent),
-                radial-gradient(ellipse 24% 82% at 93% 0, #ceecff2e, transparent);
+                radial-gradient(ellipse 24% 82% at 93% 0, #ffe0ae2a, transparent);
             -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
             backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
             -webkit-mask-image: linear-gradient(180deg, #000 0, #000 22%, rgba(0,0,0,.62) 52%, rgba(0,0,0,.24) 78%, transparent 100%);
@@ -348,17 +348,17 @@
             -webkit-backdrop-filter: none;
             backdrop-filter: url(#co-sheet-lens) saturate(125%) blur(.85px);
             background:
-                radial-gradient(ellipse 58% 100% at 50% 0, #e8f3ff2a, transparent 72%),
-                linear-gradient(#dbeaff36, #aec8e610 10%, #6886a50a 38%, transparent 75%),
+                radial-gradient(ellipse 58% 100% at 50% 0, #ffe9bf26, transparent 72%),
+                linear-gradient(#f3e2c233, #d7b8870f 10%, #a5835209 38%, transparent 75%),
                 radial-gradient(ellipse 17% 86% at 1% 0, #fff3d82a, transparent),
-                radial-gradient(ellipse 24% 82% at 93% 0, #ceecff28, transparent);
+                radial-gradient(ellipse 24% 82% at 93% 0, #ffe0ae24, transparent);
         }
         /* The deck lip's 1px specular line, same gradient. The parent
            mask is what fades it around the corners and down the sides,
            so it never stops at a line. */
         .co-rim::before {
             content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px 1px 0;
-            background: linear-gradient(108deg, #ecf6ffdc, #f7ecd995 9%, #bbd6f52b 32%, #e0efff75 61%, #b9d4f533 79%, #fff6e2cd);
+            background: linear-gradient(108deg, #fff3d8dc, #f7ecd995 9%, #e5cf9f2e 32%, #ffedc475 61%, #dcc08a33 79%, #fff6e2cd);
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -369,39 +369,45 @@
         .co-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
         .co-grid { display: grid; }
         .co-summary { position: relative; padding: 64px 24px 2px; text-align: center; }
-        /* Moonlit pool. The index hero hangs wrapped-flower-2-h from the top
-           edge and runs pools of gold light through it, masked by the
-           engraving itself. This header keeps that geometry and that
-           masked-light idea, pre-rendered as moonlight instead: the same
-           bloom silvered with a memory of the gold, water-warped, caustic
-           light caught on the petals and a shimmering path under the moon,
-           dissolving into the sheet ink. Pre-rendered on purpose, so the
-           phone pays for one 66KB image and no filters. The art runs to the
-           sheet's rounded top edge, which clips it. */
-        .co-pool {
-            position: absolute; inset: 0 0 auto; height: 400px;
+        /* Black and gold, lit the way the index hero lights it. The
+           original wrapped-flower-2-h engraving hangs from the top
+           edge, flipped on Y with translateY(-48%) parking half the
+           art above the edge, a touch stronger than the hero's .19, since the sheet shows a
+           crown of it rather than a whole page width. The
+           lighting is the index page's real mechanism, not a lookalike:
+           vine-trace.svg carries fixed pools of gold (#fff1ca through
+           #f1c678 to #db9d41) placed along the veins, each pool
+           breathing on its own phase of a roughly 9.5s cycle, and the
+           engraving itself masks them, so light only ever lives inside
+           the petals. Same .76 strength as global.css gives the hero.
+           The sheet is narrower than the hero, so the art runs wider
+           in percent to keep the same crown scale, and a vertical
+           mask dissolves the whole thing into the black ink. */
+        .co-floral {
+            position: absolute; inset: 0 0 auto; height: 340px;
             pointer-events: none; overflow: clip;
+            -webkit-mask-image: linear-gradient(180deg, #000 42%, rgba(0,0,0,.72) 64%, rgba(0,0,0,.32) 82%, rgba(0,0,0,.08) 93%, transparent 99%);
+            mask-image: linear-gradient(180deg, #000 42%, rgba(0,0,0,.72) 64%, rgba(0,0,0,.32) 82%, rgba(0,0,0,.08) 93%, transparent 99%);
         }
-        /* The pool dissolves into the sheet ink over its last stretch.
-           Both layers carry the same mask, so the drifting caustics fade
-           with the picture instead of clipping at a straight line. */
-        .co-pool img {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
-            -webkit-mask-image: linear-gradient(180deg, #000 46%, rgba(0,0,0,.72) 66%, rgba(0,0,0,.34) 82%, rgba(0,0,0,.10) 92%, transparent 99%);
-            mask-image: linear-gradient(180deg, #000 46%, rgba(0,0,0,.72) 66%, rgba(0,0,0,.34) 82%, rgba(0,0,0,.10) 92%, transparent 99%);
+        /* The light mask must match the engraving exactly, geometry
+           included, or the pools drift off the veins. */
+        .co-floral::after,
+        .co-floral img {
+            position: absolute; left: 50%; top: 0;
+            width: min(1400px, 235%);
+            transform: translate(-50%, -48%) scaleY(-1);
         }
-        .co-pool .co-caustics {
-            opacity: .5; mix-blend-mode: screen;
-            transform: scale(1.12);
-        }
-        /* Slow drift of the caustic layer only, transform and opacity, and
-           only while the sheet is open. Reduced motion keeps the still
-           frame, which is the finished picture either way. */
+        .co-floral img { height: auto; max-width: none; opacity: .40; }
         @media (prefers-reduced-motion: no-preference) {
-            .co-overlay.co-open .co-caustics { animation: co-drift 16s ease-in-out infinite alternate; }
-            @keyframes co-drift {
-                from { transform: scale(1.12) translate3d(-1.6%, 0, 0); opacity: .34; }
-                to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .58; }
+            .co-floral::after {
+                content: ""; aspect-ratio: 1400 / 427; pointer-events: none;
+                -webkit-mask-image: url("assets/images/ornaments/wrapped-flower-2-h.webp");
+                -webkit-mask-position: center;
+                -webkit-mask-size: 100% 100%;
+                -webkit-mask-repeat: no-repeat;
+                mask: url("assets/images/ornaments/wrapped-flower-2-h.webp") center / 100% 100% no-repeat;
+                background: url("assets/images/ornaments/vine-trace.svg") center / 100% 100% no-repeat;
+                opacity: .76;
             }
         }
         .co-summary { user-select: none; -webkit-user-select: none; }
@@ -416,36 +422,35 @@
            muted beneath, so it never runs edge to edge. The included
            list is simply open, in a calm inset that shares the form's
            24px column. */
-        /* The quiet pool moves with the layout. The brightest moonlight
-           used to sit right behind the text, so a soft ink ellipse
-           settles the center of the art while the bloom keeps the
-           corners and the crown above the crest. */
+        /* A soft black settle behind the words, so a bright pool of
+           gold never sits right where you're reading the crest or the
+           price. The crown above and the corners keep their light. */
         .co-summary::before {
             content: ""; position: absolute; inset: 0; pointer-events: none;
             background:
-                radial-gradient(ellipse 92% 340px at 50% 196px, rgba(5,8,14,.78), rgba(5,8,14,.52) 52%, rgba(5,8,14,.16) 78%, transparent 96%),
-                linear-gradient(180deg, transparent 56px, rgba(6,8,13,.28) 190px, rgba(6,8,13,.42) 340px, transparent 470px);
+                radial-gradient(ellipse 86% 280px at 50% 210px, rgba(5,5,5,.72), rgba(5,5,5,.42) 54%, rgba(5,5,5,.10) 80%, transparent 96%),
+                linear-gradient(180deg, transparent 90px, rgba(5,5,5,.22) 220px, rgba(5,5,5,.30) 340px, transparent 460px);
         }
         .co-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .co-brand img { width: 26px; height: 26px; }
-        .co-brand span { font-size: .68rem; letter-spacing: .24em; text-indent: .24em; color: #e6dcc4; text-shadow: 0 1px 10px rgba(4,8,16,.9), 0 0 3px rgba(4,8,16,.8); }
-        .co-brand img { filter: drop-shadow(0 1px 8px rgba(4,8,16,.85)); }
+        .co-brand span { font-size: .68rem; letter-spacing: .24em; text-indent: .24em; color: #e6dcc4; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.8); }
+        .co-brand img { filter: drop-shadow(0 1px 8px rgba(0,0,0,.85)); }
         .co-plan {
             position: relative; margin-top: 20px;
             font: 400 2rem/1.05 "Times New Roman", Times, serif;
             letter-spacing: -.04em; color: #faf9f6;
-            text-shadow: 0 1px 18px rgba(4,8,16,.65);
+            text-shadow: 0 1px 18px rgba(0,0,0,.65);
         }
         .co-amount {
             position: relative; margin-top: 10px; font-size: 3.35rem;
             font-weight: 450; letter-spacing: -.055em; line-height: 1;
             font-variant-numeric: tabular-nums; color: #fdfcf9;
-            text-shadow: 0 2px 24px rgba(4,8,16,.6);
+            text-shadow: 0 2px 24px rgba(0,0,0,.6);
         }
         .co-per {
             position: relative; margin-top: 11px; font-size: .7rem;
             letter-spacing: .2em; text-indent: .2em; text-transform: uppercase;
-            color: #c3c8d1;
+            color: #c9c2b4;
         }
         .co-rule {
             position: relative; width: 58px; height: 1px; margin: 19px auto 0;
@@ -463,8 +468,8 @@
         .co-included {
             position: relative; margin-top: 20px; text-align: left;
             border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
-            background: linear-gradient(165deg, rgba(18,21,27,.72), rgba(9,11,15,.78));
-            box-shadow: inset 0 1px 0 rgba(220,232,250,.07);
+            background: linear-gradient(165deg, rgba(24,22,19,.72), rgba(10,10,9,.78));
+            box-shadow: inset 0 1px 0 rgba(255,240,214,.07);
             padding: 16px 18px 17px;
         }
         .co-included ul { list-style: none; margin: 0; padding: 0; color: #d0d3d9; font-size: .885rem; line-height: 1.45; }
@@ -577,7 +582,7 @@
             .co-overlay { align-items: center; padding: 28px; box-sizing: border-box; }
             .co-sheet {
                 width: min(880px, 100%); max-height: calc(100dvh - 56px);
-                border-bottom: 1px solid rgba(205,220,240,.09); border-radius: 26px;
+                border-bottom: 1px solid rgba(255,240,214,.10); border-radius: 26px;
                 transform: translateY(36px); opacity: 0;
                 transition: transform .46s cubic-bezier(.32,.72,.24,1), opacity .3s ease;
             }
@@ -588,7 +593,7 @@
             .co-summary { padding: 92px 28px 40px; text-align: center; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
             /* The column art dissolves toward the form instead of ending
                in a lit straight edge against it. */
-            .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
+            .co-floral { height: 440px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%), linear-gradient(180deg, #000 42%, rgba(0,0,0,.72) 64%, rgba(0,0,0,.32) 82%, rgba(0,0,0,.08) 93%, transparent 99%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, black 76%, transparent 100%), linear-gradient(180deg, #000 42%, rgba(0,0,0,.72) 64%, rgba(0,0,0,.32) 82%, rgba(0,0,0,.08) 93%, transparent 99%); mask-composite: intersect; }
             .co-plan { margin-top: 24px; font-size: 2.2rem; }
             .co-included { padding-inline: 16px; }
             .co-included ul { font-size: .86rem; }
@@ -824,7 +829,7 @@
             <div class="co-scroll" id="co-scroll">
                 <div class="co-grid">
                     <aside class="co-summary">
-                        <div class="co-pool" aria-hidden="true"><img src="assets/images/ornaments/checkout-moon-pool.webp" alt=""><img class="co-caustics" src="assets/images/ornaments/checkout-caustics.webp" alt=""></div>
+                        <div class="co-floral" aria-hidden="true"><img src="assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427"></div>
                         <div class="co-brand"><img src="assets/images/crest-logo.webp" alt=""><span>BLUE CHIP SIGNALS</span></div>
                         <h2 class="co-plan" id="co-plan"></h2>
                         <p class="co-amount" id="co-amount"></p>
