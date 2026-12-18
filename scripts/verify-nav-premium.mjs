@@ -178,7 +178,10 @@ function createNavVmSandbox() {
         setTimeout: function (fn) { fn(); },
         requestAnimationFrame: function (fn) { fn(); },
         addEventListener: function () {},
-        location: { href: 'http://127.0.0.1/index.html', replace: function () {} },
+        /* Production hostname on purpose: the runtime only emits the
+           absolute dashboard login there, and the static builders default
+           to it, so parity is a production comparison. */
+        location: { href: 'https://bcs.ad/index.html', hostname: 'bcs.ad', replace: function () {} },
         scrollY: 0,
         scrollTo: function () {},
         innerWidth: 1400,

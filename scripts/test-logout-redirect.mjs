@@ -32,7 +32,10 @@ const USER_LOGOUT_PAGES = [
 ];
 
 test('performSupabaseLogout defaults to the homepage', () => {
-    assert.ok(AUTH_CHECK.includes("window.location.replace(loginPath || 'index.html');"), 'default is index.html');
+    // The destination now passes through resolveLogoutDestination, which
+    // turns index.html on the dashboard origin into https://bcs.ad/. The
+    // mapping itself is covered in test-dashboard-subdomain.mjs.
+    assert.ok(AUTH_CHECK.includes("window.location.replace(resolveLogoutDestination(loginPath || 'index.html'));"), 'default is index.html');
     assert.ok(!AUTH_CHECK.includes("window.location.replace(loginPath || 'login.html');"), 'no login.html default');
 });
 
@@ -50,7 +53,11 @@ test('the nav logout link goes to index.html', () => {
 });
 
 test('the auth gate and forced account flows still use login.html', async () => {
-    assert.ok(AUTH_CHECK.includes("window.location.href = loginPath || 'login.html';"), 'redirectToLogin stays');
+    // This line asserted a construct redirectToLogin stopped using when it
+    // gained reason and next, so it failed on clean main before the
+    // subdomain switch. The intent stands: the gate goes to login, now
+    // resolved to the origin that owns the session.
+    assert.ok(AUTH_CHECK.includes("const target = resolveAuthPage(loginPath || 'login.html');"), 'redirectToLogin stays');
     assert.ok(AUTH_CHECK.includes("const target = redirectPath || 'login.html';"), 'requireAuth stays');
     assert.ok(AUTH_CHECK.includes("buildAuthStatusUrl(loginPath || 'login.html', ACCOUNT_ISSUE_REASON)"), 'account issue stays');
     assert.ok(AUTH_CHECK.includes("buildAuthStatusUrl(loginPath || 'login.html', INACTIVE_ACCOUNT_REASON)"), 'inactive account stays');
