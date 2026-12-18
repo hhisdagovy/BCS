@@ -368,7 +368,7 @@
         .co-sheet.co-dragging { will-change: transform; }
         .co-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
         .co-grid { display: grid; }
-        .co-summary { position: relative; padding: 106px 24px 6px; text-align: center; }
+        .co-summary { position: relative; padding: 64px 24px 2px; text-align: center; }
         /* Moonlit pool. The index hero hangs wrapped-flower-2-h from the top
            edge and runs pools of gold light through it, masked by the
            engraving itself. This header keeps that geometry and that
@@ -405,33 +405,75 @@
             }
         }
         .co-summary { user-select: none; -webkit-user-select: none; }
-        .co-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; }
-        .co-brand img { width: 30px; height: 30px; }
-        .co-brand span { font-size: .72rem; letter-spacing: .22em; color: #e6dcc4; text-shadow: 0 1px 10px rgba(4,8,16,.9), 0 0 3px rgba(4,8,16,.8); }
+        /* One composed column, not a stack of stranded lines. The crest
+           sits just under the lip as the eyebrow of the block, the plan
+           follows it closely, and the price owns the center by itself,
+           because a suffix on the same line drags the biggest number
+           on the sheet left of middle. Lifetime and one payment drop
+           to a quiet tracked line, a short gold rule closes the price
+           group, then the saving keeps the split the pricing card
+           already has, amount and percent in gold with the comparison
+           muted beneath, so it never runs edge to edge. The included
+           list is simply open, in a calm inset that shares the form's
+           24px column. */
+        /* The quiet pool moves with the layout. The brightest moonlight
+           used to sit right behind the text, so a soft ink ellipse
+           settles the center of the art while the bloom keeps the
+           corners and the crown above the crest. */
+        .co-summary::before {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 92% 340px at 50% 196px, rgba(5,8,14,.78), rgba(5,8,14,.52) 52%, rgba(5,8,14,.16) 78%, transparent 96%),
+                linear-gradient(180deg, transparent 56px, rgba(6,8,13,.28) 190px, rgba(6,8,13,.42) 340px, transparent 470px);
+        }
+        .co-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .co-brand img { width: 26px; height: 26px; }
+        .co-brand span { font-size: .68rem; letter-spacing: .24em; text-indent: .24em; color: #e6dcc4; text-shadow: 0 1px 10px rgba(4,8,16,.9), 0 0 3px rgba(4,8,16,.8); }
         .co-brand img { filter: drop-shadow(0 1px 8px rgba(4,8,16,.85)); }
         .co-plan {
-            position: relative; margin-top: 16px;
+            position: relative; margin-top: 20px;
             font: 400 2rem/1.05 "Times New Roman", Times, serif;
             letter-spacing: -.04em; color: #faf9f6;
+            text-shadow: 0 1px 18px rgba(4,8,16,.65);
         }
-        .co-amount { position: relative; margin-top: 8px; font-size: 2.5rem; font-weight: 450; letter-spacing: -.055em; line-height: 1.1; }
-        .co-amount span { font-size: .9rem; color: #adb0b6; letter-spacing: -.01em; font-weight: 400; }
-        .co-saving { position: relative; margin-top: 6px; font-size: .84rem; color: var(--secondary-gold); }
-        .co-included { position: relative; margin: 16px auto 4px; max-width: 340px; text-align: left; }
-        .co-included summary {
-            cursor: pointer; text-align: center; font-size: .82rem; color: #c8cacf;
-            list-style: none; padding: 8px;
+        .co-amount {
+            position: relative; margin-top: 10px; font-size: 3.35rem;
+            font-weight: 450; letter-spacing: -.055em; line-height: 1;
+            font-variant-numeric: tabular-nums; color: #fdfcf9;
+            text-shadow: 0 2px 24px rgba(4,8,16,.6);
         }
-        .co-included summary::-webkit-details-marker { display: none; }
-        .co-included summary::after { content: " +"; color: var(--secondary-gold); }
-        .co-included[open] summary::after { content: " \2212"; }
-        .co-included ul { list-style: none; margin: 6px 0 0; padding: 14px 4px 4px; border-top: 1px solid rgba(255,255,255,.1); color: #c8cacf; font-size: .875rem; line-height: 1.5; }
-        .co-included li { display: flex; gap: 10px; }
+        .co-per {
+            position: relative; margin-top: 11px; font-size: .7rem;
+            letter-spacing: .2em; text-indent: .2em; text-transform: uppercase;
+            color: #c3c8d1;
+        }
+        .co-rule {
+            position: relative; width: 58px; height: 1px; margin: 19px auto 0;
+            background: linear-gradient(90deg, transparent, rgba(226,207,181,.85), transparent);
+        }
+        .co-saving { position: relative; margin-top: 15px; }
+        .co-saving strong {
+            display: block; font-size: 1.02rem; font-weight: 550;
+            letter-spacing: -.01em; color: var(--secondary-gold);
+        }
+        .co-saving span {
+            display: block; margin-top: 3px; font-size: .82rem;
+            line-height: 1.45; color: #a9adb6;
+        }
+        .co-included {
+            position: relative; margin-top: 20px; text-align: left;
+            border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+            background: linear-gradient(165deg, rgba(18,21,27,.72), rgba(9,11,15,.78));
+            box-shadow: inset 0 1px 0 rgba(220,232,250,.07);
+            padding: 16px 18px 17px;
+        }
+        .co-included ul { list-style: none; margin: 0; padding: 0; color: #d0d3d9; font-size: .885rem; line-height: 1.45; }
+        .co-included li { display: flex; gap: 11px; }
         .co-included li + li { margin-top: 9px; }
         .co-included li::before {
             content: ""; width: 5px; height: 10px; flex: none;
-            border: solid var(--secondary-gold); border-width: 0 1px 1px 0;
-            transform: translate(2px,4px) rotate(45deg);
+            border: solid var(--secondary-gold); border-width: 0 1.5px 1.5px 0;
+            transform: translate(2px,3px) rotate(45deg);
         }
         .co-main { position: relative; padding: 18px 24px calc(26px + env(safe-area-inset-bottom)); }
         .co-proto {
@@ -543,14 +585,13 @@
             .co-rim { height: 60px; }
             .co-summary { cursor: grab; }
             .co-grid { grid-template-columns: 350px 1fr; }
-            .co-summary { padding: 128px 34px 40px; text-align: left; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
+            .co-summary { padding: 92px 28px 40px; text-align: center; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
             /* The column art dissolves toward the form instead of ending
                in a lit straight edge against it. */
             .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
-            .co-brand { justify-content: flex-start; }
-            .co-plan { margin-top: 30px; font-size: 2.3rem; }
-            .co-included { margin-inline: 0; }
-            .co-included summary { text-align: left; padding-inline: 0; }
+            .co-plan { margin-top: 24px; font-size: 2.2rem; }
+            .co-included { padding-inline: 16px; }
+            .co-included ul { font-size: .86rem; }
             .co-main { padding: 36px 38px 34px; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -787,11 +828,10 @@
                         <div class="co-brand"><img src="/assets/images/crest-logo.webp" alt=""><span>BLUE CHIP SIGNALS</span></div>
                         <h2 class="co-plan" id="co-plan"></h2>
                         <p class="co-amount" id="co-amount"></p>
-                        <p class="co-saving" id="co-saving"></p>
-                        <details class="co-included" id="co-included">
-                            <summary>What's included</summary>
-                            <ul id="co-included-list"></ul>
-                        </details>
+                        <p class="co-per" id="co-per"></p>
+                        <div class="co-rule" aria-hidden="true"></div>
+                        <p class="co-saving"><strong id="co-saving-strong"></strong><span id="co-saving-rest"></span></p>
+                        <div class="co-included"><ul id="co-included-list"></ul></div>
                     </aside>
                     <div class="co-main">
                         <div id="co-view-form">
@@ -956,21 +996,28 @@
                 name: text(h2),
                 price: priceEl.childNodes[0].textContent.trim(),
                 per: text(priceEl.querySelector('span')),
-                saving: (function(){var el=card.querySelector('.pr-saving');var st=el.querySelector('strong');return st?text(st)+' '+text(el).slice(text(st).length).trim():text(el)})(),
+                saving: (function () {
+                    // Keep the card's own split, amount and percent in
+                    // the strong, comparison after it. Flattening this
+                    // into one string is what made the sheet's save line
+                    // run edge to edge at one weight.
+                    var el = card.querySelector('.pr-saving'), st = el.querySelector('strong');
+                    return st ? { strong: text(st), rest: text(el).slice(text(st).length).trim() }
+                              : { strong: text(el), rest: '' };
+                })(),
                 included: Array.prototype.map.call(card.querySelectorAll('ul li'), text)
             };
         }
         function open(card, view) {
             plan = readPlan(card);
             document.getElementById('co-plan').textContent = plan.name;
-            document.getElementById('co-amount').innerHTML = '';
-            document.getElementById('co-amount').append(plan.price + ' ');
-            var per = document.createElement('span'); per.textContent = plan.per + ' · one payment';
-            document.getElementById('co-amount').append(per);
-            document.getElementById('co-saving').textContent = plan.saving;
+            document.getElementById('co-amount').textContent = plan.price;
+            document.getElementById('co-per').textContent =
+                plan.per.replace('/', '').trim() + ' · one payment';
+            document.getElementById('co-saving-strong').textContent = plan.saving.strong;
+            document.getElementById('co-saving-rest').textContent = plan.saving.rest;
             var list = document.getElementById('co-included-list'); list.innerHTML = '';
             plan.included.forEach(function (item) { var li = document.createElement('li'); li.textContent = item; list.append(li); });
-            document.getElementById('co-included').open = window.innerWidth >= 860;
             agree.checked = false; syncPay();
             document.getElementById('co-pp-amount').textContent = plan.price + ' USD';
             document.getElementById('co-pp-plan').textContent = plan.name + ', lifetime access. Blue Chip Signals LLC.';
@@ -1081,11 +1128,11 @@
             });
         });
         /* A mouse drags by the header and the grab strip. Inputs, buttons,
-           links, and the included toggle keep their own clicks. */
+           links keep their own clicks. */
         var mouse = null;
         sheet.addEventListener('pointerdown', function (e) {
             if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            if (e.target.closest('input, button, a, summary, label')) return;
+            if (e.target.closest('input, button, a, label')) return;
             var strip = e.clientY - sheet.getBoundingClientRect().top <= 48;
             if (!strip && !e.target.closest('.co-summary')) return;
             mouse = { y0: e.clientY, grabY: 0, on: false, id: e.pointerId };
