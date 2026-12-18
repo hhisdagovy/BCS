@@ -1392,3 +1392,4 @@
 {"from": "the-link-is-the-fallback", "to": "foreign-embed-in-our-sheet", "rel": "complements"}
 {"from": "a-hint-is-not-a-session", "to": "auth-nav-flags-vs-supabase-session", "rel": "complements"}
 {"from": "a-hint-is-not-a-session", "to": "edit-source-not-mirror", "rel": "relates-to"}
+{"from": "delete-the-losing-variant-whole", "to": "a-compositor-fix-capped-at-a-width", "rel": "relates-to"}
