@@ -23,6 +23,11 @@ const deckFiles = (await readdir(join(repoRoot, 'pitch-decks')))
     .filter((f) => f.endsWith('.html'))
     .sort();
 assert.ok(deckFiles.length >= 3, 'pitch decks found');
+// The fundraising deck is unpublished (see UNPUBLISHED_FILES in
+// build-pages-artifact.mjs), but its source stays under this guard, so
+// it can't rot into hand-typed numbers while it waits for a real raise.
+assert.ok(deckFiles.includes('bcs-fundraising-deck.html'),
+    'hidden fundraising deck still scanned at the source');
 // Visible copy only: CSS widths and script thresholds are not record numbers.
 const visible = (html) => html
     .replace(/<style[\s\S]*?<\/style>/g, '')
