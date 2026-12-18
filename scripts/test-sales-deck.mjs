@@ -1,27 +1,38 @@
 /*
- * Sales deck record guard (December 18th, 2026).
+ * Pitch deck record guard (December 18th, 2026).
  *
- * The deck printed a hand-typed March to June snapshot for months after
- * that window closed: win rates and counts per ticker, an all-time total,
- * a TP1 hit rate, and NVDA sold as a channel long after its engine left
- * live coverage. The record belongs on the track record page, where the
- * numbers come from the ledger, so this deck carries none of it. The
- * illustrative signal card stays, labelled as an example of the format.
- * Pricing on the deck is limited to the founding prices and future
- * annual rates; the current engine list lives on the pricing page.
+ * The sales deck printed a hand-typed March to June snapshot for months
+ * after that window closed: win rates and counts per ticker, an all-time
+ * total, a TP1 hit rate, and NVDA sold as a channel long after its engine
+ * left live coverage. The fundraising and inside-the-algo decks carried
+ * the same snapshot in other shapes. The record belongs on the track
+ * record page, where the numbers come from the ledger, so no deck in
+ * pitch-decks/ carries any of it. The illustrative signal card on the
+ * sales deck stays, labelled as an example of the format. Pricing is
+ * limited to the founding prices and future annual rates; the current
+ * engine list lives on the pricing page.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = await readFile(join(repoRoot, 'pitch-decks/bcs-sales-deck.html'), 'utf8');
+const deckFiles = (await readdir(join(repoRoot, 'pitch-decks')))
+    .filter((f) => f.endsWith('.html'))
+    .sort();
+assert.ok(deckFiles.length >= 3, 'pitch decks found');
 // Visible copy only: CSS widths and script thresholds are not record numbers.
-const copy = html
+const visible = (html) => html
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<script[\s\S]*?<\/script>/g, '');
+const decks = new Map();
+for (const file of deckFiles) {
+    decks.set(file, visible(await readFile(join(repoRoot, 'pitch-decks', file), 'utf8')));
+}
+const copy = decks.get('bcs-sales-deck.html');
+assert.ok(copy, 'sales deck found');
 
 const LEAKS = [
     [/\bwin rate\b/i, 'win rate'],
@@ -33,19 +44,28 @@ const LEAKS = [
     [/\b(?:signals|trades)\s+all-time\b/i, 'all-time total'],
     [/\bstops hit\b/i, 'hand-typed stop count'],
     [/\bran to TP3\b/i, 'hand-typed runner count'],
-    [/\bresolved\b/i, 'resolved-set snapshot'],
+    [/\b(?:\d+\s+resolved|resolved\s+(?:trades|set|outcomes?|data))\b/i, 'resolved-set snapshot'],
     [/\bNVDA\b/, 'NVDA is not live coverage and is not sold in the deck'],
     [/\bshadow\b/i, 'internal engine status'],
     [/\bverdict\b/i, 'internal assessment language'],
     [/bluechipsignals\.online/i, 'dead domain'],
-    [/\bsix\s+(?:names|tickers|channels|single|signal)\b/i, 'stale six-channel roster'],
+    [/\bsix\s+(?:names|tickers|channels|single|signal|large-cap)\b/i, 'stale six-channel roster'],
+    [/\b\d+\s+(?:losing|initial stops|failed continuations)\b/i, 'hand-typed loss count'],
+    [/\bhalf of signals\b/i, 'hand-typed hit-rate claim in words'],
+    [/\bavg\s*[+-]?\d/i, 'hand-typed average move'],
     [/—/, 'em dash'],
 ];
 
-for (const [pattern, label] of LEAKS) {
-    test(`sales deck: no ${label}`, () => {
-        const hit = copy.match(pattern);
-        assert.ok(!hit, `${label} leaked: ${hit && hit[0]}`);
+for (const [file, deckCopy] of decks) {
+    for (const [pattern, label] of LEAKS) {
+        test(`${file}: no ${label}`, () => {
+            const hit = deckCopy.match(pattern);
+            assert.ok(!hit, `${label} leaked in ${file}: ${hit && hit[0]}`);
+        });
+    }
+    test(`${file}: points at the track record on bcs.ad`, () => {
+        assert.ok(deckCopy.includes('bcs.ad/track-record'),
+            `${file} links the ledger instead of printing it`);
     });
 }
 
