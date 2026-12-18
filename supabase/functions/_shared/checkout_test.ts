@@ -58,6 +58,8 @@ Deno.test("buildCheckoutSessionParams carries fulfillment and terms metadata", (
   assertEquals(params.metadata.terms_version, "2026-05-18");
   assertEquals(params.payment_intent_data.metadata, params.metadata);
   assertEquals(params.phone_number_collection.enabled, true);
+  assertEquals(params.automatic_tax.enabled, true);
+  assertEquals(params.invoice_creation.enabled, true);
   assert(params.return_url.startsWith("https://bcs.ad/pricing/?"));
   assert(params.return_url.includes("{CHECKOUT_SESSION_ID}"));
   assertEquals("consent_collection" in params, false);

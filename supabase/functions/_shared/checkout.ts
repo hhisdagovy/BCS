@@ -133,6 +133,14 @@ export function buildCheckoutSessionParams({
     // always have someone to point at. One-time payments otherwise skip it.
     customer_creation: "always" as const,
     phone_number_collection: { enabled: true },
+    // Mirror the live Payment Links, verified December 18th, 2026. Both
+    // links calculate tax automatically on tax-inclusive prices, create an
+    // invoice, and collect an individual name plus an optional business
+    // name. The embedded sheet must not quietly drop tax or the invoice.
+    // Name collection stays out: Stripe already collects the payer name,
+    // and name_collection postdates the pinned 2024-06-20 API version.
+    automatic_tax: { enabled: true },
+    invoice_creation: { enabled: true },
     // Harmless when no promotion codes exist, and the founding prices may
     // want one later. Codes only ever come from the Stripe Dashboard.
     allow_promotion_codes: true,
