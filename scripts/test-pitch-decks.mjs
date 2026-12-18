@@ -16,7 +16,7 @@
  * (funnel counts, era counts, "roughly half", runners paying for the
  * rest), and its percentage pattern drops the trailing word boundary:
  * 49%</div> has no boundary after the percent sign, so the sales guard
- * would miss it. Fix that pattern when the guards merge on main.
+ * would miss it. That pattern is fixed in this same merge.
  *
  * Investor promises are not this test's job. Claims like high-margin
  * recurring revenue or a placeholder raise amount need a human call, not
