@@ -4143,3 +4143,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: delete-the-losing-variant-whole, no metric over an inaccurate one, verify production after merge.
 - What I did: Both FAQ answers and their schema now point at the track record page instead of printing a snapshot, mirrors included. The test scan covers copy on every signal page and mirror, the suite joined CI, and the publicly served verdicts.json plus its generator went in the same PR. The sales deck stayed untouched because its numbers are his sales call.
 - What cost the points: The fix only came after he found the leak. The old test actively asserted the stale counts as proof the FAQ had landed, and nothing ran it, so the guard existed on paper for weeks.
+
+### 2026-12-18 · Sales deck stripped of its stale snapshot, PDF included
+- Task: Remove the hand-typed March to June win rates and counts from the sales deck, take NVDA out of coverage, and point readers at the track record.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: a-test-that-asserts-the-leak, no metric over an inaccurate one, delete-the-losing-variant-whole.
+- What I did: The record slide now sells the ledger itself and the coverage slide sells per-symbol engines, with live names labelled as examples and no roster count. The same audit caught the old plan names, the six-channel bundle math, full-portal claims for Vigil, and the dead domain in every link, so pricing keeps only the founding prices and future annual rates. The publicly served PDF got regenerated in the same branch, and a CI guard scans the visible copy for the whole claim class.
+- What cost the points: Regenerating the PDF exposed that the phone breakpoint stacks the print grids and spills slides off the page, which needed a print fix I had not scoped for. The fundraising and inside-the-algo decks still carry the same snapshot, and pricing still names NVDA in Signum; both need a call beyond this branch.
