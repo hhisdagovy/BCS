@@ -619,7 +619,7 @@
         today = [num('scans-today', 'walk', s.today, { card: card, dot: dot }), 'Today'];
       }
       if (p.text) setContent(p.text, [
-        support('Still counting.'),
+        support('Same filter, session after session.'),
         statRow([today, ['20', 'Names'], ['~120', 'Hours a day']])]);
       var stamp = ctx.open
         ? (ctx.live ? 'Live' : 'Last confirmed') + asOfSuffix(ctx.asOf)
@@ -638,7 +638,7 @@
       var dot = ctx.live && b.variant_open !== undefined ? liveDot() : null;
       if (p.title) setContent(p.title, [hero('12', 'Paper trades per alert')]);
       if (p.text) setContent(p.text, [
-        support('You see one.'),
+        support('You get one. All twelve get graded.'),
         statRow([
           [num('variant-closed', 'countup', b.variant_closed, { card: card }), 'Closed'],
           b.variant_fires
@@ -661,7 +661,7 @@
       if (p.title) setContent(p.title, [ratio(
         num('shadow-engines', 'step', f.shadow_engines, { card: card }),
         'Shadow engines', '0', 'Alerts sent')]);
-      if (p.text) setContent(p.text, [support('Live status is earned.')]);
+      if (p.text) setContent(p.text, [support('Nothing reaches you until it earns it.')]);
       setMeta(p.meta, f.as_of ? [formatDate(f.as_of)] : null);
     }
 
@@ -683,7 +683,7 @@
         : hero(num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
             'Symbols swept nightly')]);
       if (p.text) setContent(p.text, [
-        support("It still doesn't get a vote."),
+        support('Watched nightly. Not allowed to fire.'),
         statRow([
           showPrints && sweep.symbols
             ? [num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
@@ -701,7 +701,7 @@
       setMeta(p.meta, meta.length ? [dot, meta.join(' · ')] : null);
     }
 
-    // 7. The lab. One count-up, then it never moves again.
+    // 7. The challenger. One count-up, then it never moves again.
     function renderLab(ctx) {
       var card = cards['7'];
       var b = ctx.data.build;
@@ -711,14 +711,14 @@
         [num('lab-records', 'countup', 366, { card: card }),
          el('span', 'ice-hero-unit', ['M'])], 'Options records')]);
       if (p.text) setContent(p.text, [
-        support("It didn't beat the engine. Lab closed."),
+        support("Built to replace the engine. It couldn't."),
         statRow([['11.5M', 'One-minute bars'],
           [num('tests', 'countup', b.tests, { card: card }), 'Automated tests']])]);
       setMeta(p.meta, ['Closed September 25th, 2026'
         + (b.tests_as_of ? ' · Tests ' + formatDate(b.tests_as_of) : '')]);
     }
 
-    // 8. The months. Refused runs tick live, the rest steps.
+    // 8. The whole mass, closing back to the headline. Refused runs tick live, the rest steps.
     function renderMonths(ctx) {
       var card = cards['8'];
       var b = ctx.data.build || {};
@@ -728,7 +728,9 @@
       var dot = ctx.live && refused ? liveDot() : null;
       if (p.title && b.months) setContent(p.title, [hero(
         num('months', 'step', b.months, { card: card }), 'Months underneath')]);
-      if (p.text) setContent(p.text, [statRow([
+      if (p.text) setContent(p.text, [
+        support('All of it, under one alert.'),
+        statRow([
         b.trading_days
           ? [num('trading-days', 'step', b.trading_days, { card: card }), 'Trading days'] : null,
         b.sunday_reviews
