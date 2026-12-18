@@ -4052,3 +4052,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: improve-animations audit first, overlay open/close/click-through/reopen, preview assets curled, his phone as the verdict.
 - What I did: One continuous silhouette with concave fillets, the panel sampling the pill's own light, one spring driving real height, and iOS frost driven frame by frame. Hamza tuned the frost timing himself and called it perfect.
 - What cost the points: Two rejected chart directions before minimal, and a glass menu that dropped the slide he liked. He caught both.
+
+### 2026-12-17 · Iceberg discipline section and scan counter
+- Task: Ship the approved iceberg section after How BCS Works, with the lifetime scan counter and its backend endpoint.
+- Self-grade: **8/10**. Solve 9, conventions 9, restraint 9, efficiency 6.
+- Applied prior lessons: his phone as the verdict, one scroll story one progress owner, measured geometry, no fake proof, preview assets curled.
+- What I did: Desktop keeps the original crystal art stationary with feathered sides and the tip clear of the glass lip. Phones get one continuous camera move rendered live on canvas from that same art, snapping through seven stations with frosted-glass cards and instrument-marker dots. The counter reads a labelled estimate, ~82,562 scans since 2025, with the tilde and method line kept: an estimated base of 34,600 before September 11th, 2026 plus 47,962 recorded scan by scan since, and the endpoint returns 503 rather than inventing a number when scan data is missing.
+- What cost the points: Scrolling took four rounds on his actual iPhone while headless Chromium kept calling it fine. Programmatic scrolling and sticky inside sticky both had to die before native scroll owned the page. Phone feel is not a headless verdict, and I should have handed scrolling back to the browser in round one.
