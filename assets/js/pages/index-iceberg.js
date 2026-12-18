@@ -9,9 +9,10 @@
 // glass uses, and now and then one dim glint down a facet edge. Anything
 // louder reads as a filter on a picture, so there isn't anything louder.
 //
-// The points are scrubbed by scroll progress rather than timed, so the
-// sequence reverses cleanly and never jumps. Dots sit on measured image
-// coordinates, so the cover crop can't detach a leader line from the ice.
+// Desktop scrubs the points by scroll progress. Phones don't scrub at
+// all: a swipe picks a station, the camera travels there on its own
+// eased move, and every rest is a sharp, composed frame. Dots sit on
+// measured image coordinates either way, so nothing detaches from the ice.
 (() => {
     const section = document.querySelector('.iceberg-section');
     if (!section) return;
@@ -100,12 +101,15 @@
         };
         return { s: clamp(cr(1, true), .43, 1.12), u: cr(2), v: cr(3), cy: cr(4) };
     }
-    // Cards arrive when the camera reaches their depth. Each dot lands
-    // on the ice at its moment and then simply stays there, riding the
-    // camera move, leaving the frame when the ice does and coming back
-    // with it on the pull-back. The rest state earns all six honestly.
-    const CARDS = [[.09, .205], [.24, .365], [.40, .525], [.56, .685], [.71, .815], [.83, 1.02]];
-    const DOT_AT = [.10, .26, .42, .58, .73, .845];
+    // Seven stations on that spline: the whole iceberg under the
+    // headline, one per point as the camera descends, and the pull-back
+    // where losses stay in and all six dots are on the ice. Hamza asked
+    // for this after two free-flow rounds, and his recording shows why:
+    // 41 seconds of scrolling, long stretches between points with cards
+    // half-faded, and no way to stop where he wanted. A swipe now picks
+    // a station and the camera travels there by itself, so it never
+    // chases his finger and there's nothing left to shake at rest.
+    const STATIONS = [0, .155, .30, .465, .62, .745, 1];
     function seqRect() {
         const scale = Math.max(W / 480, H / 1040);
         return { x: (W - 480 * scale) / 2, y: (H - 1040 * scale) / 2, s: scale };
@@ -276,7 +280,8 @@
         const r = pin.getBoundingClientRect();
         W = r.width; H = r.height;
         if (!W || !H) return;
-        mobile = W <= 820;
+        const wasMobile = mobile; mobile = W <= 820;
+        if (mobile !== wasMobile) stationInit = false;
         const dpr = Math.min(devicePixelRatio || 1, 1.75);
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -441,52 +446,17 @@
         }
     }
 
-    // Six arrivals across the short scroll, the last one done with room to
-    // spare so the section rests on the full picture before Numbers covers it.
+    // Desktop: six arrivals across the short scroll, the last one done
+    // with room to spare so the section rests on the full picture before
+    // Numbers covers it.
     const START = .02, SPAN = .13;
-    const step = () => mobile ? .138 : .118; // desktop finishes early, so the full picture gets a real rest before Numbers slides over the lowest label
     const head = stage.querySelector('.ice-head');
     function applyProgress(p) {
-        if (mobile) {
-            // The headline belongs to the tip. Once the camera leaves the
-            // surface it gets out of the shot's way.
-            const ha = 1 - easeOut(seg(p, .05, .125));
-            head.style.opacity = ha;
-            head.style.transform = `translateY(${-(1 - ha) * 18}px)`;
-            head.style.visibility = ha > .01 ? 'visible' : 'hidden';
-        } else { head.style.opacity = ''; head.style.transform = ''; head.style.visibility = ''; }
+        head.style.opacity = ''; head.style.transform = ''; head.style.visibility = '';
         POINTS.forEach((_, i) => {
-            const t = seg(p, START + i * step(), START + i * step() + SPAN);
+            const t = seg(p, START + i * .118, START + i * .118 + SPAN);
             const dot = dots[i], lab = labels[i];
             const settle = easeOut(seg(t, 0, .3));
-            if (mobile) {
-                const [x, y] = project(POINTS[i][0], POINTS[i][1], p);
-                const a = easeOut(seg(p, DOT_AT[i], DOT_AT[i] + .025));
-                // Transform, never left/top. Six dots moving by layout
-                // properties every frame was real layout work in the
-                // scroll path, and headless counted the shifts.
-                dot.style.transform = `translate3d(${x}px,${y}px,0) scale(${.4 + a * .6})`;
-                dot.style.opacity = a;
-                const pulse = seg(p, DOT_AT[i] + .005, DOT_AT[i] + .07);
-                dot.style.boxShadow = pulse > 0 && pulse < 1
-                    ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
-                    : '';
-                const [inAt, outAt] = CARDS[i];
-                let ca = easeOut(seg(p, inAt, inAt + .035));
-                if (i < POINTS.length - 1) ca *= 1 - easeOut(seg(p, outAt - .03, outAt + .01));
-                // The card element itself never fades. One variable
-                // drives the frost layer, the light over it, and the
-                // text wrapper, so WebKit has no ancestor opacity to
-                // drop the backdrop blur over. Only one card is ever
-                // above zero, since the windows above don't overlap.
-                if (Math.abs(ca - (lab._ca ?? -1)) > .001) {
-                    lab._ca = ca;
-                    lab.style.setProperty('--ice-a', ca.toFixed(3));
-                    lab.style.transform = `translateY(${(1 - ca) * 14}px) scale(${.985 + ca * .015})`;
-                    lab.style.visibility = ca > .01 ? 'visible' : 'hidden';
-                }
-                return;
-            }
             if (lab._ca !== undefined) { lab._ca = undefined; lab.style.removeProperty('--ice-a'); }
             dot.style.opacity = settle;
             dot.style.transform = `scale(${.4 + settle * .6})`;
@@ -503,6 +473,208 @@
             lab.style.visibility = a ? 'visible' : 'hidden';
         });
     }
+
+    // Phones: stations, not a scrub.
+    //
+    // I tested native CSS scroll-snap first, because iOS momentum is
+    // best at it, and the root scroller ruled it out. Mandatory with
+    // snap areas only in this track traps the whole deck: in a probe
+    // page the browser pulled a jump to well below the track straight
+    // back to the last snap point, and no swipe could leave. Proximity
+    // wouldn't promise a rest on a station, which is the one thing
+    // Hamza asked for. So the script owns the snapping, and the pinned
+    // stage makes that safe in a way it usually isn't: while the stage
+    // is pinned, the scroll position inside the track has no visual at
+    // all, so recentering it on a station after a gesture is invisible.
+    // Nothing ever slides back under his finger.
+    //
+    // The gesture decides the station. A swipe that starts inside the
+    // section moves one point once it travels 60px, and it takes a
+    // genuinely hard flick, most of a screen more, to earn each extra
+    // point, so a normal swipe can't overshoot the point he wanted:
+    // iOS-sized momentum curves in testing put a normal 700px swipe
+    // at one point and a hard 1600px flick at two. A
+    // gesture that starts outside (flicking in from the walkthrough,
+    // an anchor link, a reload) lands on the nearest station instead.
+    // Buffers before the first station and after the last absorb
+    // momentum, so arriving at either end doesn't drag the walkthrough
+    // or Numbers partway over the stage and then retreat. Resting
+    // outside the pinned range means he's leaving, and the script
+    // doesn't pull him back: the last station exits into Numbers and
+    // the first exits upward, both on natural momentum.
+    let station = 0, stationInit = false, camP = 0, travel = null, earned = 0;
+    let cardA = POINTS.map(() => 0), dotA = POINTS.map(() => 0), pulses = {};
+    let cardInAt = 0, dotInAt = 0, lastMotion = 0;
+    // Track proportions, in svh: 22 of lead buffer, six steps of 48,
+    // 36 of tail. CSS gives the mobile track 446svh to match.
+    const stationOffsets = () => {
+        const total = geom.h - H;
+        return STATIONS.map((_, i) => geom.top + total * (22 + 48 * i) / 346);
+    };
+    const pinnedRange = () => [geom.top, geom.top + geom.h - H];
+    function nearestStation(y) {
+        const off = stationOffsets();
+        let n = 0;
+        for (let i = 1; i < off.length; i++) if (y > (off[i - 1] + off[i]) / 2) n = i;
+        return n;
+    }
+    function setStation(n, now = performance.now()) {
+        n = clamp(n, 0, STATIONS.length - 1);
+        if (n === station && stationInit) return;
+        const dist = Math.abs(n - station) || 1;
+        station = n;
+        // One eased travel along the spline, about a second for a single
+        // point and longer only when a hard flick earned several. A new
+        // swipe mid-move simply retargets from wherever the camera is.
+        const dur = Math.min(1500, 880 + 240 * (dist - 1));
+        travel = { from: camP, to: STATIONS[n], start: now, dur };
+        cardInAt = now + dur * .42;   // the card arrives as the camera does
+        dotInAt = now + dur * .5;
+        if (n > earned) {
+            for (let i = earned; i < n; i++) pulses[i] = now + dur * .5;
+            earned = n;
+        }
+        wake();
+    }
+    function initStation() {
+        const [top, end] = pinnedRange();
+        station = scrollY < top ? 0 : scrollY > end ? STATIONS.length - 1 : nearestStation(scrollY);
+        earned = station; stationInit = true; travel = null; camP = STATIONS[station];
+        cardA = POINTS.map((_, i) => i === station - 1 ? 1 : 0);
+        dotA = POINTS.map((_, i) => i < earned ? 1 : 0);
+        pulses = {}; lastMotion = 0;
+    }
+    // Advance the camera, cards and dots on time alone. Returns whether
+    // anything moved, so a resting station costs no DOM writes at all.
+    function updateMotion(now) {
+        const dt = lastMotion ? Math.min(100, now - lastMotion) : 16;
+        lastMotion = now;
+        let changed = false;
+        if (travel) {
+            const t = clamp((now - travel.start) / travel.dur);
+            camP = travel.from + (travel.to - travel.from) * easeInOut(t);
+            if (t >= 1) { camP = travel.to; travel = null; }
+            changed = true;
+        }
+        const toward = (a, target, ms) =>
+            a + clamp(target - a, -dt / ms, dt / ms);
+        POINTS.forEach((_, i) => {
+            const ct = i === station - 1 ? 1 : 0;
+            if (cardA[i] !== ct && (ct === 0 || now >= cardInAt)) {
+                cardA[i] = toward(cardA[i], ct, ct ? 380 : 200); changed = true;
+            }
+            const dtg = i < earned ? 1 : 0;
+            if (dotA[i] !== dtg && now >= dotInAt) {
+                dotA[i] = toward(dotA[i], dtg, 320); changed = true;
+            }
+            if (pulses[i] !== undefined) {
+                if (now - pulses[i] > 700) { delete pulses[i]; dots[i].style.boxShadow = ''; }
+                else if (now >= pulses[i]) changed = true;
+            }
+        });
+        return changed;
+    }
+    function applyMobile(now) {
+        // The headline belongs to the whole iceberg. It leaves during
+        // the first travel and is simply gone, or back, at every rest.
+        const ha = 1 - easeOut(seg(camP, .02, .10));
+        head.style.opacity = ha;
+        head.style.transform = `translateY(${-(1 - ha) * 18}px)`;
+        head.style.visibility = ha > .01 ? 'visible' : 'hidden';
+        POINTS.forEach((_, i) => {
+            const [x, y] = project(POINTS[i][0], POINTS[i][1], camP);
+            const dot = dots[i], a = easeOut(dotA[i]);
+            dot.style.transform = `translate3d(${x}px,${y}px,0) scale(${.4 + a * .6})`;
+            dot.style.opacity = a;
+            if (pulses[i] !== undefined && now >= pulses[i]) {
+                const pulse = clamp((now - pulses[i]) / 700);
+                dot.style.boxShadow =
+                    `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`;
+            }
+            // The card element itself never fades. One variable drives
+            // the frost layer, the light over it, and the text wrapper,
+            // so WebKit has no ancestor opacity to drop the backdrop
+            // blur over.
+            const ca = easeOut(cardA[i]), lab = labels[i];
+            if (Math.abs(ca - (lab._ca ?? -1)) > .001) {
+                lab._ca = ca;
+                lab.style.setProperty('--ice-a', ca.toFixed(3));
+                lab.style.transform = `translateY(${(1 - ca) * 14}px) scale(${.985 + ca * .015})`;
+                lab.style.visibility = ca > .01 ? 'visible' : 'hidden';
+            }
+        });
+    }
+    let gesture = null, touching = false, gestureTimer = 0, prevY = scrollY, settling = null;
+    function endGesture() {
+        gestureTimer = 0;
+        if (touching) { gestureTimer = setTimeout(endGesture, 280); return; }
+        const g = gesture; gesture = null;
+        if (!mobile || !geom || !stationInit) return;
+        const [top, end] = pinnedRange();
+        const inside = scrollY >= top && scrollY <= end;
+        // Momentum that carried a little past either end while arriving
+        // at a new station still belongs to that station: testing with
+        // iOS-sized curves left Numbers peeking 91px over the last
+        // point otherwise. A gesture that started at the end station
+        // and kept going is an exit, and a huge flick that lands far
+        // outside is too, so neither gets pulled back.
+        const arriving = g?.inside && station !== g.startStation
+            && scrollY >= top - 420 && scrollY <= end + 420;
+        if (!inside && !arriving) return; // he's leaving; let him
+        const target = stationOffsets()[station];
+        if (Math.abs(scrollY - target) > 1) {
+            // Inside the pin this is invisible, so it's instant: a smooth
+            // correction could still be running when he swipes again.
+            // The small visible case, a neighbouring card peeking in,
+            // eases back the way a native snap would.
+            settling = { target, until: performance.now() + 900 };
+            scrollTo({ top: target, behavior: inside ? 'instant' : 'smooth' });
+        }
+    }
+    // 280ms of scroll silence ends a gesture. Momentum on iOS reports
+    // far more often than that, and a shorter window risks splitting
+    // one flick into two gestures on a dropped frame, which would earn
+    // an extra station. The delay costs nothing visible, since the
+    // camera is already travelling and the recenter is invisible.
+    const scheduleEnd = () => { clearTimeout(gestureTimer); gestureTimer = setTimeout(endGesture, 280); };
+    function onScrollStations() {
+        const y = scrollY;
+        if (settling) {
+            if (Math.abs(y - settling.target) < 2 || performance.now() > settling.until) settling = null;
+            prevY = y; return;
+        }
+        if (!mobile || !geom) { prevY = y; return; }
+        if (!stationInit) initStation();
+        if (!gesture) {
+            const [top, end] = pinnedRange();
+            gesture = { startY: prevY, startStation: station, inside: prevY >= top && prevY <= end };
+        }
+        if (gesture.inside) {
+            const d = y - gesture.startY, ad = Math.abs(d);
+            const steps = ad < 60 ? 0
+                : Math.sign(d) * (1 + Math.floor((ad - 60) / Math.max(380, H * .92)));
+            setStation(gesture.startStation + steps);
+        } else {
+            const [top, end] = pinnedRange();
+            if (y >= top && y <= end) setStation(nearestStation(y));
+            else if (y > end) setStation(STATIONS.length - 1);
+            else setStation(0);
+        }
+        prevY = y;
+        scheduleEnd();
+    }
+    addEventListener('scroll', onScrollStations, { passive: true });
+    addEventListener('touchstart', () => {
+        touching = true; settling = null;
+        if (!mobile || !geom) return;
+        if (!stationInit) initStation();
+        clearTimeout(gestureTimer);
+        const [top, end] = pinnedRange();
+        gesture = { startY: scrollY, startStation: station, inside: scrollY >= top && scrollY <= end };
+        prevY = scrollY;
+    }, { passive: true });
+    for (const type of ['touchend', 'touchcancel'])
+        addEventListener(type, e => { touching = Boolean(e.touches.length); if (!touching) scheduleEnd(); }, { passive: true });
 
     // The deck lip is a backdrop lens: it can only bend what is actually
     // behind it. Every other layer keeps its lip zone empty with padding,
@@ -550,32 +722,40 @@
         if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; return; }
         if (!geom) cacheGeom();
         updateLip();
-        const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H));
-        const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
-        prev = now;
-        if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
-        else {
-            // The walkthrough's critically damped spring, closed form,
-            // instead of a per-frame lerp. A lerp changes speed the
-            // instant the finger does and its strength depends on the
-            // refresh rate, so a dropped frame or a 120Hz phone each
-            // got a different follow. The spring carries velocity,
-            // can't overshoot, and a long frame can't destabilise it.
-            const w = 26, d = dt / 1000, e = Math.exp(-w * d), x = smooth - raw;
-            smooth = raw + e * (x + (velocity + w * x) * d);
-            velocity = e * (velocity - w * (velocity + w * x) * d);
-        }
-        if (Math.abs(raw - smooth) < .0004 && Math.abs(velocity) < .002) { smooth = raw; velocity = 0; }
-        if (smooth !== applied) { applied = smooth; applyProgress(smooth); }
         if (mobile) {
+            if (!stationInit) { initStation(); applied = -1; }
+            const changed = updateMotion(now);
+            if (changed || applied === -1) { applied = camP; applyMobile(now); }
             // Redraw when the camera moved, plus a slow heartbeat:
             // Safari can evict canvas tiles during a fast scroll, and
             // a blank stage that stays blank is worse than one cheap
-            // redraw a second. The walkthrough learned this first.
-            if (smooth !== drawn || now - lastDrawAt > 700) {
-                drawn = smooth; lastDrawAt = now; drawShot(smooth);
+            // redraw a second. The shot is deterministic in camP, so
+            // the heartbeat repaints identical pixels and a resting
+            // station is genuinely still.
+            if (camP !== drawn || now - lastDrawAt > 700) {
+                drawn = camP; lastDrawAt = now; drawShot(camP);
             }
-        } else if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
+            prev = now;
+        } else {
+            const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H));
+            const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
+            prev = now;
+            if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
+            else {
+                // The walkthrough's critically damped spring, closed form,
+                // instead of a per-frame lerp. A lerp changes speed the
+                // instant the finger does and its strength depends on the
+                // refresh rate, so a dropped frame or a 120Hz phone each
+                // got a different follow. The spring carries velocity,
+                // can't overshoot, and a long frame can't destabilise it.
+                const w = 26, d = dt / 1000, e = Math.exp(-w * d), x = smooth - raw;
+                smooth = raw + e * (x + (velocity + w * x) * d);
+                velocity = e * (velocity - w * (velocity + w * x) * d);
+            }
+            if (Math.abs(raw - smooth) < .0004 && Math.abs(velocity) < .002) { smooth = raw; velocity = 0; }
+            if (smooth !== applied) { applied = smooth; applyProgress(smooth); }
+            if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
+        }
         raf = requestAnimationFrame(frame);
     }
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
@@ -603,5 +783,6 @@
     layout(); cacheGeom(); updateLip();
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
-    section._ice = { progress: () => smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img };
+    section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img,
+        station: () => station, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned };
 })();
