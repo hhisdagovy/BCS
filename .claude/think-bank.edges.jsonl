@@ -1382,3 +1382,5 @@
 {"from": "embedded-checkout-proof-is-a-real-purchase", "to": "stripe-payment-stack", "rel": "refines"}
 {"from": "embedded-checkout-proof-is-a-real-purchase", "to": "money-path-test-foundation", "rel": "complements"}
 {"from": "embedded-checkout-proof-is-a-real-purchase", "to": "edge-functions-never-auto", "rel": "relates-to"}
+{"from": "aggregate-feed-whitelist-both-ends", "to": "native-scroll-owns-the-page", "rel": "complements"}
+{"from": "aggregate-feed-whitelist-both-ends", "to": "claim-visible-only-after-deploy", "rel": "refines"}
