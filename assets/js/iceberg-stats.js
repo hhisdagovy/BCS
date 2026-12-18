@@ -515,7 +515,9 @@
       if (!marketLine || !ctx.hasMode) return;
       var date = ctx.sessionDate;
       if (ctx.open) {
-        setContent(marketLine, [ctx.live ? liveDot() : null,
+        // No dot and no capsule on this line, at his call. The cards
+        // keep their dots; the head's status is bare text.
+        setContent(marketLine, [
           (ctx.live ? 'Live' : 'Last confirmed') + (ctx.asOf ? ' · ' + ctx.asOf : '')]);
       } else if (ctx.mode === 'weekend') {
         setContent(marketLine, [date ? dayName(date) + "'s numbers" : "The last session"]);
