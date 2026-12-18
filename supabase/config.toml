@@ -162,6 +162,12 @@ verify_jwt = false
 [functions.stripe-checkout-fulfillment]
 verify_jwt = false
 
+# Public pricing checkout. The browser has no Supabase session when it buys,
+# so there's no JWT to verify; the function restricts origins, accepts only
+# a plan id plus terms acceptance, and decides prices from its own secrets.
+[functions.create-checkout-session]
+verify_jwt = false
+
 # Stripe subscription lifecycle webhook. Stripe sends no Supabase JWT; auth is the
 # Stripe signature checked inside the function.
 [functions.stripe-lifecycle]
