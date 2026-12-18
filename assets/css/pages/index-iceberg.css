@@ -571,17 +571,42 @@
    itself in the hero seat and itemises the no's beside it. Ratio
    cards stack their two figures in the seat, gold first, so the
    system doesn't force a relationship into a shape it doesn't fit.
+   The hero sits centered in its seat, number and label as one
+   unit, measured to the hairline rather than to a grid gap, so a
+   single digit doesn't cling to the left edge. The 18px that used
+   to be column gap lives as 9px of padding on each side of the
+   seat instead, which keeps the ledger lines exactly where they
+   were while the seat's own center becomes the box's center.
    Desktop keeps its bare text beside the ice; there was no box
    up there to redesign. */
 @media (max-width: 820px) {
-    .iceberg-section.ice-live .ice-label {
+    /* [data-side] has to be named here: the older desktop side
+       rules (.ice-label[data-side="l"] { left: 4.5vw }) outrank a
+       plain .ice-label, so left: 0 quietly lost on half the cards
+       and right: 0 lost on the other half. Every card kept an
+       18px inset on one side, and the scrim's edge there read as a
+       hard vertical line with a box corner under the gold rule. */
+    .iceberg-section.ice-live .ice-label,
+    .iceberg-section.ice-live .ice-label[data-side] {
         left: 0; right: 0; bottom: 0; border-radius: 0;
         padding: 16px 22px max(20px, env(safe-area-inset-bottom));
         text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9); }
+    /* The darkness is the scene getting deeper, not an object, so
+       it runs edge to edge and starts well above the rule at full
+       transparency. Pixel stops keep the fade the same length on
+       every card, whatever height the ledger needs, and by the
+       time the type starts it's dark enough to carry serif over
+       bright facets. */
     .iceberg-section.ice-live .ice-label::before {
-        inset: 0; border-radius: 0;
+        /* 12px past each side on purpose: the script scales a card
+           to .985 while it crossfades, which would pull a flush
+           scrim 3px in from each edge and show the line again
+           mid-travel. The section clips the overhang. */
+        inset: -84px -12px 0; border-radius: 0;
         -webkit-backdrop-filter: none; backdrop-filter: none;
-        background: linear-gradient(180deg, rgba(3,6,12,.20), rgba(3,6,12,.76) 34%, rgba(2,4,9,.96)); }
+        background: linear-gradient(180deg,
+            rgba(3,6,12,0), rgba(3,6,12,.20) 52px, rgba(3,6,12,.52) 92px,
+            rgba(3,6,12,.80) 146px, rgba(2,4,9,.96) 226px); }
     .iceberg-section.ice-live .ice-label::after {
         inset: 0 22px auto; height: 1px; border: none; border-radius: 0; box-shadow: none;
         background: linear-gradient(90deg, rgba(201,174,132,.2), rgba(201,174,132,.9) 14%, rgba(201,174,132,.9) 86%, rgba(201,174,132,.2)); }
@@ -594,26 +619,26 @@
     .iceberg-section.ice-live .ice-card-kicker { left: 22px; font-weight: 400;
         font-size: 12px; letter-spacing: .36em; }
     .iceberg-section.ice-live .ice-card-body:has(.ice-hero), .iceberg-section.ice-live .ice-card-body:has(.ice-ratio) {
-        display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center; }
+        display: grid; grid-template-columns: auto 1fr; column-gap: 0; align-items: center; }
     .iceberg-section.ice-live .ice-card-body:has(.ice-hero) .ice-card-text, 
     .iceberg-section.ice-live .ice-card-body:has(.ice-ratio) .ice-card-text {
         border-left: 1px solid rgba(201,174,132,.45); padding-left: 18px; min-width: 0; }
     .iceberg-section.ice-live .ice-card-meta { grid-column: 1 / -1; }
-    .iceberg-section.ice-live .ice-hero { text-align: left; }
+    .iceberg-section.ice-live .ice-hero { text-align: center; padding: 0 9px; }
     .iceberg-section.ice-live .ice-hero-num { font-size: 76px; font-weight: 400; letter-spacing: .005em; }
     .iceberg-section.ice-live .ice-hero-num.is-long { font-size: 40px; white-space: nowrap; }
-    .iceberg-section.ice-live .ice-hero-label { margin-top: 7px; max-width: 150px; font-size: 10.5px;
-        font-weight: 400; letter-spacing: .24em; line-height: 1.7; }
-    .iceberg-section.ice-live .ice-ratio { display: flex; flex-direction: column-reverse; gap: 10px; }
-    .iceberg-section.ice-live .ice-ratio-side { text-align: left; padding: 0; }
+    .iceberg-section.ice-live .ice-hero-label { margin: 7px auto 0; max-width: 150px; font-size: 10.5px;
+        font-weight: 400; letter-spacing: .24em; text-indent: .24em; line-height: 1.7; }
+    .iceberg-section.ice-live .ice-ratio { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 9px; }
+    .iceberg-section.ice-live .ice-ratio-side { text-align: center; padding: 0; }
     .iceberg-section.ice-live .ice-ratio-side + .ice-ratio-side::before { content: none; }
     .iceberg-section.ice-live .ice-ratio .ice-hero-num { font-size: 68px; }
-    .iceberg-section.ice-live .ice-ratio-side:first-child { display: flex; align-items: baseline; gap: 9px; }
+    .iceberg-section.ice-live .ice-ratio-side:first-child { display: flex; align-items: baseline; justify-content: center; gap: 9px; }
     .iceberg-section.ice-live .ice-ratio-side:first-child .ice-hero-num { font-size: 24px; }
-    .iceberg-section.ice-live .ice-ratio-side:first-child .ice-hero-label { margin: 0; font-size: 9.5px; }
+    .iceberg-section.ice-live .ice-ratio-side:first-child .ice-hero-label { margin: 0; font-size: 9.5px; text-indent: 0; }
     /* The funnel: yes in the seat, no's as ledger lines. */
     .iceberg-section.ice-live .ice-funnel { position: relative; display: grid;
-        grid-template-columns: 92px 1fr; grid-template-rows: repeat(3, auto); column-gap: 20px; align-items: center; }
+        grid-template-columns: 102px 1fr; grid-template-rows: repeat(3, auto); column-gap: 10px; align-items: center; }
     .iceberg-section.ice-live .ice-funnel::before { content: ""; position: absolute;
         left: 102px; top: 2px; bottom: 2px; width: 1px; background: rgba(201,174,132,.45); }
     .iceberg-section.ice-live .ice-funnel-row { grid-column: 2; display: flex; align-items: baseline;
@@ -628,12 +653,12 @@
     .iceberg-section.ice-live .ice-funnel-bar i { display: none; }
     .iceberg-section.ice-live .ice-funnel-num { order: 2; font-size: 24px; font-weight: 400; min-width: 56px; }
     .iceberg-section.ice-live .ice-funnel-row.is-final { grid-column: 1; grid-row: 1 / 4;
-        display: block; padding: 0; }
+        display: block; padding: 0; text-align: center; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-num { display: block;
-        font-size: 88px; line-height: .92; text-align: left; min-width: 0; }
+        font-size: 88px; line-height: .92; text-align: center; min-width: 0; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-side { display: block; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-label { margin-top: 8px;
-        font-size: 10.5px; letter-spacing: .3em; }
+        font-size: 10.5px; letter-spacing: .3em; text-indent: .3em; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-bar { display: none; }
     .iceberg-section.ice-live .ice-support { margin-top: 0 !important; font-size: 15px !important;
         font-style: italic; line-height: 1.42 !important; color: #d6dae1 !important; }
