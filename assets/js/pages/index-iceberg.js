@@ -191,7 +191,7 @@
         };
         im.src = art.getAttribute('src');
     }
-    function drawShot(p) {
+    function drawShot(p, t = 0, travelling = false) {
         const q = seqRect();
         ctx.save();
         ctx.translate(q.x, q.y); ctx.scale(q.s, q.s);
@@ -208,28 +208,119 @@
         const gr = 340 + cam.s * 420;
         ctx.drawImage(shot.glow, gx - gr, gy - gr, gr * 2, gr * 2);
         const depth = seg(p, .12, .30) * (1 - seg(p, .88, .99) * .7);
-        if (depth > 0) {
-            ctx.save(); ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = depth; ctx.imageSmoothingEnabled = true;
-            ctx.drawImage(shot.rays, -60 - (cam.u - .505) * 260, 0, 640, 1040);
-            ctx.restore();
-        }
-        // The crystal, cropped to what's on screen. Deep in the shot
-        // that's a small piece of the source instead of a 2048px image
-        // scaled and clipped by the GPU every frame.
         const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
+        const wlY = dy + WL * NH * cam.s;
+        // Moving water on the phone (prototype, December 18th). Desktop
+        // has had living water all along in drawWater; the phone shot was
+        // the frozen one, because drawShot only knew scroll progress and
+        // its rays and particles were gated to the deep. This ports the
+        // desktop system into the camera's own composition space, on the
+        // same canvas, so there is no second layer to composite and the
+        // camera math can't drift from the water. The ice stays heavy:
+        // refraction is zero at the waterline and tops out near three
+        // composition pixels at the deep tip, and most of what the eye
+        // reads as movement is light, not geometry.
+        ctx.save();
+        ctx.beginPath(); ctx.rect(vx, Math.max(wlY, vy), vw, vy + vh); ctx.clip();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = (.30 + .70 * depth) * (.82 + .18 * Math.sin(t * .13));
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(shot.rays, -60 - (cam.u - .505) * 260 + Math.sin(t * .07) * 20, 0, 640, 1040);
+        ctx.restore();
+        // The crystal, cropped to what's on screen. Above the waterline
+        // it's the one cropped draw it always was. Below it, the same
+        // crop arrives in strips, each strip nudged sideways by two slow
+        // sines, which is roughly what real refraction does to a straight
+        // edge. Strips replace the submerged draw instead of painting
+        // over it, so the feathered edges never ghost.
         const x0 = Math.max(dx, vx), y0 = Math.max(dy, vy);
         const x1 = Math.min(dx + NW * cam.s, vx + vw), y1 = Math.min(dy + NH * cam.s, vy + vh);
-        if (x1 > x0 && y1 > y0)
-            ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
-                (x1 - x0) / cam.s, (y1 - y0) / cam.s, x0, y0, x1 - x0, y1 - y0);
-        if (depth > 0) {
+        if (x1 > x0 && y1 > y0) {
+            const dry = Math.min(y1, Math.max(y0, wlY + 1));
+            if (dry > y0)
+                ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
+                    (x1 - x0) / cam.s, (dry - y0) / cam.s, x0, y0, x1 - x0, dry - y0);
+            const strip = travelling ? 20 : 10, artBottom = dy + NH * cam.s;
+            // Wider than the screen, so a strip leaning right never
+            // leaves a dark gap standing at the left edge.
+            const ex0 = Math.max(dx, x0 - 12), ex1 = Math.min(dx + NW * cam.s, x1 + 12);
+            for (let y = Math.max(dry, wlY + 1); y < y1; y += strip) {
+                const h = Math.min(strip + 1, y1 - y + 1);
+                const d = clamp((y - wlY) / Math.max(1, artBottom - wlY));
+                const off = (Math.sin(y * .030 + t * .70) + Math.sin(y * .009 - t * .38) * .6) / 1.6
+                    * (d ** .7) * 3.2 * (.7 + cam.s * .7);
+                ctx.drawImage(shot.art, (ex0 - dx) / cam.s, (y - dy) / cam.s,
+                    (ex1 - ex0) / cam.s, h / cam.s, ex0 + off, y, ex1 - ex0, h);
+            }
+        }
+        // Caustics: the desktop textures, clipped to the submerged hull
+        // through the camera, drifting in two layers at low alpha. This
+        // is the layer that says water without moving a single facet.
+        if (y1 > wlY && x1 > x0) {
+            ctx.save();
+            ctx.beginPath();
+            HULL.forEach(([u, v], i) => { const hx = dx + u * NW * cam.s, hy = dy + v * NH * cam.s; i ? ctx.lineTo(hx, hy) : ctx.moveTo(hx, hy); });
+            ctx.closePath(); ctx.clip();
+            ctx.globalCompositeOperation = 'screen';
+            (travelling ? caustics.slice(0, 1) : caustics).forEach((tex, i) => {
+                const size = 300 * (.55 + cam.s);
+                const ox = Math.sin(t * (i ? -.13 : .17) + i * 3) * 34;
+                const oy = Math.cos(t * (i ? .10 : -.08) + i) * 18;
+                ctx.globalAlpha = i ? .085 : .12;
+                for (let x = dx + .20 * NW * cam.s - size + ox; x < dx + .82 * NW * cam.s; x += size)
+                    for (let y = wlY - size * .35 + oy; y < dy + .95 * NH * cam.s; y += size)
+                        if (x + size > vx && x < vx + vw && y + size > vy && y < vy + vh)
+                            ctx.drawImage(tex, x, y, size, size);
+            });
+            ctx.restore();
+        }
+        // Surface shimmer: short gold catches drifting along the real
+        // waterline, the desktop's own recipe. They live only where the
+        // line is on screen, so the deep stations pay nothing for them.
+        if (wlY > vy - 4 && wlY < vy + vh + 4) {
+            ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
+            for (let i = 0; i < 12; i++) {
+                const speed = .010 + (i % 4) * .004;
+                const u = ((i * .173 + t * speed) % 1.15) - .07;
+                const a = Math.max(0, Math.sin(t * .8 + i * 2.4)) ** 3;
+                if (a < .02) continue;
+                const x = vx + u * vw, len = 16 + (i % 5) * 13;
+                const g = ctx.createLinearGradient(x, 0, x + len, 0);
+                g.addColorStop(0, 'rgba(240,220,185,0)');
+                g.addColorStop(.5, `rgba(240,220,185,${a * .55})`);
+                g.addColorStop(1, 'rgba(240,220,185,0)');
+                ctx.strokeStyle = g; ctx.lineWidth = 1.4;
+                const sy = wlY + Math.sin(i * 7 + t * .5) * 1.6;
+                ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + len, sy); ctx.stroke();
+            }
+            ctx.restore();
+        }
+        // Bubbles and dust, rising in art space so the camera carries
+        // them honestly, gone at the surface. Eleven on a phone, the
+        // count layout already chose.
+        for (const b of bubbles) {
+            const span = .62;
+            const v = WL + .03 + ((b.v - WL - t * b.speed) % span + span) % span;
+            const x = dx + b.u * NW * cam.s + Math.sin(t * .8 + b.phase) * 5;
+            const y = dy + v * NH * cam.s;
+            if (x < vx - 8 || x > vx + vw + 8 || y < Math.max(wlY + 5, vy - 8) || y > vy + vh + 8) continue;
+            const a = clamp((y - wlY) / 70) * (b.dust ? .30 : .52);
+            const r = b.r * (.8 + cam.s * .6);
+            ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+            if (b.dust) { ctx.fillStyle = `rgba(200,215,230,${a})`; ctx.fill(); }
+            else {
+                ctx.strokeStyle = `rgba(205,225,240,${a})`; ctx.lineWidth = .9; ctx.stroke();
+                ctx.beginPath(); ctx.arc(x - r * .35, y - r * .35, r * .28, 0, 7);
+                ctx.fillStyle = `rgba(235,245,255,${a * .9})`; ctx.fill();
+            }
+        }
+        {
             for (const q2 of shot.parts) {
                 const par = q2.near ? 1 : .45;
-                const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5;
-                const y = q2.y * 1040 - (cam.v - .50) * 1150 * par - (cam.s - .42) * 120 * par;
-                if (x < vx - 20 || x > vx + vw + 20 || y < vy - 20 || y > vy + vh + 20) continue;
-                const a = depth * (q2.near ? .5 : .28) * (.55 + .45 * Math.sin(q2.ph + p * 7));
+                const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5 + Math.sin(t * .11 + q2.ph) * 9;
+                const y = q2.y * 1040 - (cam.v - .50) * 1150 * par - (cam.s - .42) * 120 * par + Math.cos(t * .085 + q2.ph * 1.7) * 7;
+                if (x < vx - 20 || x > vx + vw + 20 || y < Math.max(vy - 20, wlY + 6) || y > vy + vh + 20) continue;
+                const a = (.38 + .62 * depth) * (q2.near ? .5 : .28) * (.55 + .45 * Math.sin(q2.ph + p * 7 + t * .35));
                 if (a <= .02) continue;
                 const r = q2.r * (.7 + cam.s * .55) * (q2.near ? 1.25 : 1);
                 if (q2.near && q2.r > 1.9) {
@@ -778,11 +869,11 @@
         if (clip === lipClip) return; lipClip = clip;
         stage.style.clipPath = clip ? `inset(${clip}px 0 0)` : '';
     }
-    let visible = false, raf = 0, lastWater = 0, smooth = null, velocity = 0,
+    let visible = false, raf = 0, lastWater = 0, waterT = 0, lastFrameAt = 0, smooth = null, velocity = 0,
         prev = 0, drawn = -1, applied = -1, lastDrawAt = 0;
     function frame(now) {
         raf = 0;
-        if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; return; }
+        if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
         if (!geom) cacheGeom();
         updateLip();
         if (mobile) {
@@ -796,8 +887,16 @@
             // redraw a second. The shot is deterministic in camP, so
             // the heartbeat repaints identical pixels and a resting
             // station is genuinely still.
-            if (camP !== drawn || now - lastDrawAt > 700) {
-                drawn = camP; lastDrawAt = now; drawShot(camP);
+            // Water runs on accumulated visible time, capped per frame
+            // like the camera clock, so hiding the tab or scrolling away
+            // doesn't teleport the current. At rest the canvas redraws
+            // at 30fps, the desktop water's own rate. During a travel
+            // the camera already owns every frame and the water simply
+            // rides the draw it was making anyway.
+            if (lastFrameAt) waterT += Math.min(50, now - lastFrameAt) / 1000;
+            lastFrameAt = now;
+            if (camP !== drawn || now - lastDrawAt > 33) {
+                drawn = camP; lastDrawAt = now; drawShot(camP, waterT, !!travel);
             }
             prev = now;
         } else {
@@ -831,6 +930,9 @@
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
+        // The thesis water rides this same observer: one visibility
+        // check owns the canvas loop and the CSS light together.
+        head.querySelector('.ice-thesis')?.classList.toggle('ice-thesis-inview', visible);
         // Layout again on arrival, not just geometry: the counter
         // module runs after this script and its numbers arrive over
         // the network, so the first layout measures the cards
@@ -870,6 +972,6 @@
     layout(); cacheGeom(); updateLip();
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
-    section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img,
+    section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, img: () => img,
         station: () => station, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();
