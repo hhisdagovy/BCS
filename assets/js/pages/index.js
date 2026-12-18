@@ -23,7 +23,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         if (openingActions.style.clipPath !== clip) openingActions.style.clipPath = clip;
     }
     const layers = [...deck.children].filter(el => el.matches(
-        '.opening, .signal-journey, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
+        '.opening, .signal-journey, .iceberg-section, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
     ));
     const anchors = layers.map(layer => {
         const anchor = document.createElement('div');
@@ -498,7 +498,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     } catch (e) { /* a tainted or lost context just skips the frame */ }
                 }
             }
-            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img')) {
+            for (const item of layer.querySelectorAll('#opening-candles, #simChart, .signal-journey-frame, .founder-photo img, .opening-logo img, .clarity-hero-floral img, .ice-art')) {
                 const box = item.getBoundingClientRect();
                 // Start decoding before a fast scroll reaches an animated graphic.
                 const lead = item instanceof HTMLImageElement ? 0 : height * 3;
@@ -524,7 +524,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
                     buffer.beginPath();
                     buffer.rect(box.left, box.top, box.width, box.height);
                     buffer.clip();
-                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * .3, w, h);
+                    buffer.drawImage(item, box.left + (box.width - w) / 2, box.top + (box.height - h) * (item.classList.contains('ice-art') ? .5 : .3), w, h);
                     buffer.restore();
                 } else if (item instanceof HTMLIFrameElement) {
                     const phone = item.contentDocument?.querySelector('#journey-phone');
@@ -857,6 +857,12 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         // Keep the native page end reachable even if the footer is only slightly taller than the screen.
         if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return;
         for (const index of anchors.keys()) {
+            // The iceberg owns its scroll position on phones, which is to say
+            // nobody owns it: position picks the station, and even a 13px
+            // settle toward its anchor is the script moving him after a rest.
+            // Round 10 clamped iOS momentum in there and trapped him for
+            // 21 seconds, so this section gets no settle at all below 821px.
+            if (innerWidth <= 820 && layers[index].classList.contains('iceberg-section')) continue;
             const delta = distance(index);
             if (Math.abs(delta) < 2 || Math.abs(delta) > radius || Math.abs(scrollY + delta - from) <= radius) continue;
             window.scrollBy({top: delta, behavior: 'smooth'});
@@ -867,10 +873,24 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         clearTimeout(timer);
         timer = setTimeout(settle, 145);
     }
+    // Coverage reads a rect for every layer, and a scroll event during
+    // iOS momentum isn't a frame. Reading them per event made the main
+    // thread flush layout while the compositor was scrolling, several
+    // times over for one painted result, right when the iceberg below
+    // was trying to hold a pinned stage still. One read per frame is
+    // the same picture.
+    let coverageFrame = 0;
+    function queueCoverage() {
+        if (coverageFrame) return;
+        coverageFrame = requestAnimationFrame(() => {
+            coverageFrame = 0;
+            if (compact.matches) clipOpeningActions();
+            updateCoverage();
+        });
+    }
     window.addEventListener('scroll', () => {
-        if (compact.matches) clipOpeningActions();
-        if (!enabled.matches) return updateCoverage();
-        updateCoverage();
+        queueCoverage();
+        if (!enabled.matches) return;
         if (start === null) start = last;
         last = scrollY;
         schedule();

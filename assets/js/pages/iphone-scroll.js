@@ -452,6 +452,16 @@ addEventListener("load",cacheGeometry);
    a fast scroll, and v3 skipped the draw entirely when the progress hadn't
    changed, so a blanked canvas could stay blank until you scrolled again. */
 let near=true, scrolled=true;
+/* The deck pins this panel and slides the iceberg over it, so the panel
+   keeps intersecting the viewport at opacity 0 for the whole iceberg.
+   Intersection alone therefore kept a WebGL render and a video texture
+   upload running about thirty times a second, invisibly, during every
+   camera travel below. The deck already says when a layer is covered,
+   and the opening chart already listens; now this does too, loop and
+   video together. */
+const deckLayer=$("wt-panel")?.closest(".signal-journey");
+const covered=()=>Boolean(deckLayer?.hasAttribute("data-covered"));
+deckLayer?.addEventListener("deckvisibility",()=>{ scrolled=true; });
 addEventListener("scroll",()=>{scrolled=true;},{passive:true});
 new IntersectionObserver(es=>es.forEach(e=>{ near=e.isIntersecting; if(near) draw(current,true); }),
   {rootMargin:"35% 0px"}).observe($("wt-panel"));
@@ -459,7 +469,7 @@ let prev=performance.now(), cachedY=-1, cachedTarget=current, velocity=0;
 (function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp(now-prev,0,250); prev=now;   // first rAF stamp can predate the script
-  if(!near && !params.has("p")) return;
+  if((!near || covered()) && !params.has("p")) return;
   if(scrollY!==cachedY || scrolled){ cachedY=scrollY; cachedTarget=targetProgress(); }
   const t=cachedTarget;
   /* A critically damped spring instead of v4's first-order lerp. The lerp
@@ -503,8 +513,10 @@ if(params.has("t")){
   // alone doesn't restart loading on iOS, load() does.
   video.preload="auto";
   if(video.readyState<3) video.load();
-  new IntersectionObserver(es=>es.forEach(e=>
-    e.isIntersecting ? video.play().catch(()=>{}) : video.pause()),
+  let videoNear=false;
+  const syncVideo=()=>{ videoNear && !covered() ? video.play().catch(()=>{}) : video.pause(); };
+  new IntersectionObserver(es=>es.forEach(e=>{ videoNear=e.isIntersecting; syncVideo(); }),
     {rootMargin:"60% 0px 60% 0px"}).observe($("wt-panel"));
+  deckLayer?.addEventListener("deckvisibility",syncVideo);
 }
 })();
