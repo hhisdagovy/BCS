@@ -56,7 +56,7 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261217-scale1">
+    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261217-scale2">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-liquid" defer></script>
@@ -2332,7 +2332,7 @@
          (assets/js/iceberg-stats.js). Counts only, never a trade.
          The static copy below is the honest floor: dated anecdotes
          and closed history, no live claim and no fallback scan count.
-         The managed-trades bridge line lives in The Numbers. -->
+         Numbers carry the section. Text stays out of their way. -->
     <section class="iceberg-section" id="underneath" aria-labelledby="underneath-title">
         <div class="ice-track">
             <div class="ice-pin">
@@ -2351,70 +2351,51 @@
                 <div class="ice-labels">
                     <div class="ice-label" data-side="r" data-ice-card="1">
                         <p class="ice-card-kicker">01 · One session</p>
-                        <h3 class="ice-card-title">One session, under the tip.</h3>
-                        <div class="ice-card-text">
-                            <p>Every session, 20 names get scanned all day, and only the candidates that survive the gates can become alerts.</p>
-                            <p>A scan isn't a glance, either. Each one re-reads roughly a thousand bars across five timeframes, rebuilds its indicators from scratch, and checks four setup families condition by condition before a gate even gets a say.</p>
-                        </div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">20</span><span class="ice-hero-label">Names, all session</span></span></h3>
+                        <div class="ice-card-text"><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">~1,000</span><span class="ice-stat-label">Bars a scan</span></span><span class="ice-stat"><span class="ice-stat-value">5</span><span class="ice-stat-label">Timeframes</span></span><span class="ice-stat"><span class="ice-stat-value">4</span><span class="ice-stat-label">Setup families</span></span></div></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="2">
                         <p class="ice-card-kicker">02 · Every session</p>
-                        <h3 class="ice-card-title">Still counting.</h3>
-                        <div class="ice-card-text">
-                            <p>Twenty names get watched in parallel, all session, every session. One trading day now holds about 120 hours of market coverage. No person can do that day. In one 13-session stretch, 97.5 percent of scans found nothing worth sending.</p>
-                        </div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">~120</span><span class="ice-hero-label">Hours of coverage a day</span></span></h3>
+                        <div class="ice-card-text"><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">20</span><span class="ice-stat-label">Names</span></span><span class="ice-stat"><span class="ice-stat-value">1</span><span class="ice-stat-label">Trading day</span></span></div></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="3">
                         <p class="ice-card-kicker">03 · The gates</p>
-                        <h3 class="ice-card-title">The gates say no for a living.</h3>
-                        <div class="ice-card-text">
-                            <p>SPY once scanned 665 times over two weeks and sent nothing, because the regime said no. When META runs too far, the engine blocks its own signal, waits for the pullback, and only alerts if price comes back.</p>
-                        </div>
-                        <p class="ice-card-meta">SPY, December 2nd to 14th, 2026 · META entry-state live December 15th, 2026</p>
+                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white">665</span><span class="ice-hero-label">Scans</span></span><span class="ice-ratio-side"><span class="ice-hero-num">0</span><span class="ice-hero-label">Sent</span></span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">The gates say no.</p></div>
+                        <p class="ice-card-meta">SPY · December 2nd to 14th, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="4">
                         <p class="ice-card-kicker">04 · The variant book</p>
-                        <h3 class="ice-card-title">Every alert trades 12 ways. You see one.</h3>
-                        <div class="ice-card-text">
-                            <p>Each fire spawns 12 paper trades. Different contract, different stop, same tape.</p>
-                            <p>Wider stops hit the first target more often and still lost more money, so the tighter stop stayed. Win rate doesn't run this place.</p>
-                        </div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">12</span><span class="ice-hero-label">Paper trades per alert</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">You see one.</p></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="5">
                         <p class="ice-card-kicker">05 · The shadow fleet</p>
-                        <h3 class="ice-card-title">9 engines trade where nobody can see them.</h3>
-                        <div class="ice-card-text">
-                            <p>The shadow fleet scans, fires, and manages positions exactly like live. It just never sends an alert. A name earns live status on its own record, and it can lose it the same way. New ideas start even lower: they log in silence against a bar set before the data arrives, and most of them die there.</p>
-                        </div>
-                        <p class="ice-card-meta">Shadow fleet as of December 3rd, 2026</p>
+                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white">9</span><span class="ice-hero-label">Shadow engines</span></span><span class="ice-ratio-side"><span class="ice-hero-num">0</span><span class="ice-hero-label">Alerts sent</span></span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Live status is earned.</p></div>
+                        <p class="ice-card-meta">December 3rd, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="6">
                         <p class="ice-card-kicker">06 · The whole market</p>
-                        <h3 class="ice-card-title">The whole market gets swept. It still doesn't get a vote.</h3>
-                        <div class="ice-card-text">
-                            <p>Every evening, the market gets scored for unusual off-exchange activity. The signal tested well once, on 80 trades. Eighty trades isn't proof, so it logs as an observer until the forward sample settles it.</p>
-                        </div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">80</span><span class="ice-hero-label">Trades tested</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Not proof. Still logging.</p></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="7">
                         <p class="ice-card-kicker">07 · The lab</p>
-                        <h3 class="ice-card-title">We built a lab. It said no. We closed it.</h3>
-                        <div class="ice-card-text">
-                            <p>The lab held <span class="ice-num" data-ice-countup="366">366</span> million options records and 11.5 million one-minute bars. The fancy version didn't beat the simple engine, so the lab closed and the engine stayed honest.</p>
-                            <p>The same standard runs the code: 40,000 synthetic cases had to prove new code changed nothing before it was allowed to change anything.</p>
-                        </div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-countup="366">366</span><span class="ice-hero-unit">M</span></span><span class="ice-hero-label">Options records</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">It didn't beat the engine. Lab closed.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">11.5M</span><span class="ice-stat-label">One-minute bars</span></span></div></div>
                         <p class="ice-card-meta">Lab closed September 25th, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="8">
                         <p class="ice-card-kicker">08 · The months</p>
-                        <h3 class="ice-card-title">Since March 2025.</h3>
-                        <div class="ice-card-text">
-                            <p>Six separate programs in May 2025. One system now. Hundreds of documented build sessions, Sunday tuning reviews, and a health check on all 20 engines every 15 minutes while the market's open. It declines to judge bad data.</p>
-                        </div>
-                        <p class="ice-card-meta" hidden></p>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">1</span><span class="ice-hero-label">System</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Six programs in May 2025.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">20</span><span class="ice-stat-label">Engines</span></span><span class="ice-stat"><span class="ice-stat-value">15 min</span><span class="ice-stat-label">Health checks</span></span></div></div>
+                        <p class="ice-card-meta">Since March 2025</p>
                     </div>
                 </div>
             </div>
@@ -2431,10 +2412,6 @@
                 The Numbers
             </button>
 
-            <div class="ice-bridge" data-ice-bridge>
-                <p>More than 450 managed trades sit in the record below, wins and losses together. Real premiums and realized results run from November 30th, 2026. Earlier premiums were modeled, and the record says so.</p>
-                <p class="ice-bridge-meta" hidden></p>
-            </div>
 
             <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
                 <div class="nh-value" id="numHero">&mdash;</div>
@@ -2675,8 +2652,8 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261217-iceberg12"></script>
-    <script src="assets/js/pages/index-iceberg.js?v=20261217-scale1" defer></script>
-    <script src="assets/js/iceberg-stats.js?v=20261217-scale1" defer></script>
+    <script src="assets/js/pages/index-iceberg.js?v=20261217-scale2" defer></script>
+    <script src="assets/js/iceberg-stats.js?v=20261217-scale2" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';

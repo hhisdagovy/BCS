@@ -235,47 +235,99 @@
     .iceberg-section .ice-water { display: none; }
 }
 
-/* The scale cards. A quiet kicker carries the descent (one session,
-   every session, the months), the title is the number or the verdict,
-   and the meta line admits the date whenever a count isn't live. That
-   date is load-bearing: it's what lets a frozen number stay honest
-   through a weekend or a dead endpoint. */
-.ice-label .ice-card-kicker { margin: 0 0 10px; color: var(--ice-gold); font-size: 11px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; }
-.ice-label h3.ice-card-title { margin: 0 0 12px; font-size: 26px; line-height: 1.14; letter-spacing: -.015em; font-weight: 650; color: #fff; }
-.ice-card-text p + p { margin-top: 10px; }
-.ice-label .ice-card-text p { font-size: 15.5px; line-height: 1.55; }
-.ice-card-meta { margin: 14px 0 0 !important; padding-top: 11px; border-top: 1px solid rgba(179,161,125,.24);
-    font-size: 11.5px !important; line-height: 1.5 !important; letter-spacing: .04em; color: #8d95a1 !important; }
-.ice-num { color: var(--ice-gold-2); font-weight: 620; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-.ice-num--title { color: inherit; }
+/* The scale cards: instruments, in The Numbers' own language. Huge
+   gold numerals, white tracked caps, a hairline stat row, a tiny
+   dated stamp. The number is the card. Text gets one short line at
+   most, because this is a marketing page and the figures argue
+   better than paragraphs do. */
+.ice-label .ice-card-kicker { margin: 0 0 14px; color: var(--ice-gold) !important; font-size: 11px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; }
+.ice-label h3.ice-card-title { margin: 0; font-weight: 900; color: #fff; }
+.ice-hero { display: block; text-align: center; }
+.ice-hero-num {
+    display: block; font-size: 68px; font-weight: 900; line-height: .94;
+    letter-spacing: -.055em; font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, var(--ice-gold) 25%, var(--ice-gold-2) 78%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    text-shadow: none; filter: drop-shadow(0 2px 14px rgba(0,0,0,.55));
+}
+.ice-hero-num.is-white { background: none; -webkit-text-fill-color: #fff; color: #fff; }
+.ice-hero-num.is-long { font-size: 55px; }
+.ice-hero-unit { font-size: .62em; letter-spacing: -.03em; }
+.ice-hero-label { display: block; margin-top: 10px; font-size: 12px; font-weight: 800;
+    letter-spacing: .2em; text-transform: uppercase; color: #fff; line-height: 1.45; }
+.ice-support { margin: 12px 0 0 !important; text-align: center; font-size: 14.5px !important;
+    line-height: 1.4 !important; color: #aeb6c1 !important; }
+.ice-statrow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(226,207,181,.22); }
+.ice-stat { position: relative; min-width: 0; padding: 0 8px; text-align: center; }
+.ice-stat + .ice-stat::before { content: ""; position: absolute; left: 0; top: 4%; bottom: 4%;
+    width: 1px; background: rgba(226,207,181,.2); }
+.ice-stat-value { display: block; font-size: 21px; font-weight: 850; line-height: 1.05;
+    letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ice-stat-value .ice-num { color: inherit; }
+.ice-stat-label { display: block; margin-top: 6px; font-size: 9px; font-weight: 700;
+    letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.62); line-height: 1.5; }
+/* Two numbers facing each other: the ratio is the whole point, so
+   nothing sits between them but a hairline. */
+.ice-ratio { display: grid; grid-template-columns: 1fr 1fr; }
+.ice-ratio-side { position: relative; min-width: 0; padding: 0 6px; text-align: center; }
+.ice-ratio-side + .ice-ratio-side::before { content: ""; position: absolute; left: 0; top: 6%; bottom: 6%;
+    width: 1px; background: rgba(226,207,181,.26); }
+.ice-ratio .ice-hero-num { font-size: 58px; }
+.ice-ratio .ice-hero-label { font-size: 10.5px; letter-spacing: .16em; }
+/* The session funnel. Each row's bar is drawn to the scan count's
+   scale, so the shrink from hundreds of scans to a few alerts is
+   visible before anyone reads a word. */
+.ice-funnel { display: block; }
+.ice-funnel-row { display: grid; grid-template-columns: 104px 1fr; column-gap: 16px;
+    align-items: center; padding: 7px 0; }
+.ice-funnel-row + .ice-funnel-row { border-top: 1px solid rgba(226,207,181,.12); }
+.ice-funnel-num { font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -.05em;
+    text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+.ice-funnel-num .ice-num { color: inherit; }
+.ice-funnel-row.is-final .ice-funnel-num {
+    background: linear-gradient(135deg, var(--ice-gold) 25%, var(--ice-gold-2) 78%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; }
+.ice-funnel-side { min-width: 0; }
+.ice-funnel-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .19em;
+    text-transform: uppercase; color: rgba(255,255,255,.86); }
+.ice-funnel-bar { display: block; height: 3px; margin-top: 8px; border-radius: 2px;
+    background: rgba(226,207,181,.14); overflow: clip; }
+.ice-funnel-bar i { display: block; height: 100%; min-width: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--ice-gold), var(--ice-gold-2));
+    transition: width .8s var(--ice-ease-out); }
+.ice-card-meta { margin: 15px 0 0 !important; text-align: center;
+    font-size: 10.5px !important; line-height: 1.55 !important; letter-spacing: .08em;
+    text-transform: uppercase; color: #7f8794 !important; }
+.ice-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 .ice-live-dot { display: inline-block; flex: none; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%;
     background: var(--ice-gold); vertical-align: 2px; }
 .ice-live-dot.is-pulsing { animation: ice-pulse 1.1s ease-out 1; }
 @keyframes ice-pulse { 0% { box-shadow: 0 0 0 0 rgba(179,161,125,.55); } 100% { box-shadow: 0 0 0 12px rgba(179,161,125,0); } }
-.ice-market-state { margin: 18px 0 0; max-width: 300px; font-size: 13px; line-height: 1.5; letter-spacing: .02em;
-    color: var(--ice-gold-2); text-shadow: 0 2px 18px rgba(0,0,0,.9);
-    width: fit-content; padding: 7px 12px; border-radius: 999px;
+.ice-market-state { margin: 18px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ice-gold-2); text-shadow: 0 2px 18px rgba(0,0,0,.9);
+    width: fit-content; padding: 8px 13px; border-radius: 999px;
     background: rgba(5,8,16,.58); border: 1px solid rgba(226,207,181,.18);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-/* The bridge into The Numbers: the managed record, wins and losses
-   together, in the numbers section's own quiet register. */
-.ice-bridge { max-width: 660px; margin: 26px auto 8px; text-align: center; }
-.ice-bridge p { margin: 0; font-size: 16px; line-height: 1.6; color: #b9c0ca; }
-.ice-bridge .ice-num { color: #e2cfb5; }
-.ice-bridge-meta { margin-top: 8px !important; font-size: 11.5px !important; letter-spacing: .04em; color: #8d95a1 !important; }
 @media (max-width: 820px) {
-    .ice-label h3.ice-card-title { font-size: 21px; margin-bottom: 9px; }
-    .ice-label .ice-card-kicker { margin-bottom: 7px; }
-    .ice-label .ice-card-text p { font-size: 14.5px; line-height: 1.48; }
-    .ice-card-meta { margin-top: 11px !important; padding-top: 9px; }
-    .ice-market-state { max-width: 260px; font-size: 12.5px; }
-    .ice-bridge { margin: 20px auto 4px; padding: 0 4px; }
-    .ice-bridge p { font-size: 15px; }
+    .ice-label .ice-card-kicker { margin-bottom: 12px; }
+    .ice-hero-num { font-size: 64px; }
+    .ice-hero-num.is-long { font-size: 52px; }
+    .ice-ratio .ice-hero-num { font-size: 54px; }
+    .ice-funnel-row { grid-template-columns: 96px 1fr; padding: 6px 0; }
+    .ice-funnel-num { font-size: 39px; }
+    .ice-statrow { margin-top: 16px; padding-top: 13px; }
+    .ice-card-meta { margin-top: 13px !important; }
 }
 @media (max-width: 820px) and (max-height: 720px) {
-    .ice-label h3.ice-card-title { font-size: 19px; }
-    .ice-label .ice-card-text p { font-size: 14px; line-height: 1.44; }
+    .ice-hero-num { font-size: 56px; }
+    .ice-hero-num.is-long { font-size: 46px; }
+    .ice-ratio .ice-hero-num { font-size: 48px; }
+    .ice-funnel-num { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ice-live-dot.is-pulsing { animation: none; }
+    .ice-funnel-bar i { transition: none; }
 }
