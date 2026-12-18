@@ -693,7 +693,7 @@
             margin-top: 0.25rem;
             font-variant-numeric: tabular-nums;
         }
-        .tr-entered { white-space: nowrap; text-align: center; width: calc(100% + 1.25rem + 180px); max-width: calc(100vw - 4rem); }
+        .tr-entered { white-space: nowrap; }
         /* Underlying entry → exit context beneath projected contract return */
         .tr-pnl-sub {
             display: block;
@@ -940,6 +940,12 @@
             .tr-table tbody td.tr-pnl::before { content: none; }
             .tr-table td.tr-trade .tr-ticker { font-size: 1.02rem; }
             .tr-table td.tr-trade .tr-trade-sub { font-size: 0.7rem; margin-top: 0.4rem; color: #bfb49b; }
+            /* Entered line centers across the whole card, not its left
+               column: the card is the container, so 100cqw is its exact
+               content width at any phone size. Guessed pixel widths sat
+               8.2px right at 390px and shifted desktop cells. */
+            .tr-table tbody tr { container-type: inline-size; }
+            .tr-entered { text-align: center; width: calc(100vw - 4.9rem); width: 100cqw; }
             .tr-table td.tr-pnl {
                 font-size: 1.45rem;
                 font-weight: 800;
