@@ -303,17 +303,94 @@
             '</div></div></div>';
     }
 
+    /* Calendly lays itself out once, from the width it measures while
+       it loads, and it doesn't reliably reflow after that. Seen on a
+       real Mac Chrome, December 18th, 2026: the sheet opened in a
+       narrow window and Calendly painted a roughly 100px column,
+       "Select a Day" one syllable per line with the ribbon on the
+       left, while headless Chromium reflowed fine in every test. So
+       we don't trust its reflow at all. The calendar mounts only
+       after the frame width is stable across two frames, and a
+       ResizeObserver remounts it when the frame later changes width
+       by more than 80px from the width it mounted at. Small drags
+       don't cross that line, so a booking in progress survives them,
+       and the observer only acts while the frame is actually visible,
+       so a closed sheet never reloads itself in a loop. */
     function mountCalendar(card) {
-        if (card.querySelector('iframe')) return;
-        var frame = document.createElement('iframe');
-        frame.src = embed;
-        frame.title = 'Calendly booking calendar';
-        frame.setAttribute('loading', 'eager');
-        frame.addEventListener('load', function () {
-            var load = card.querySelector('.bcs-demo-load');
-            if (load) load.remove();
+        var host = card.querySelector('.bcs-demo-frame');
+        if (!host || host.dataset.calWatch) return;
+        host.dataset.calWatch = '1';
+        var mountedAt = 0, timer = null, mounts = 0, heals = 0, awaitingHeight = false;
+        function width() { return Math.round(host.getBoundingClientRect().width); }
+        function place() {
+            var w = width();
+            if (!w) return;
+            mountedAt = w;
+            mounts += 1;
+            host.dataset.calMounts = mounts;
+            host.dataset.calWidth = w;
+            awaitingHeight = true;
+            var old = host.querySelector('iframe');
+            if (old) old.remove();
+            var frame = document.createElement('iframe');
+            frame.src = embed;
+            frame.title = 'Calendly booking calendar';
+            frame.setAttribute('loading', 'eager');
+            frame.addEventListener('load', function () {
+                var load = host.querySelector('.bcs-demo-load');
+                if (load) load.remove();
+                /* If the frame changed size while Calendly was still
+                   loading, what it measured is already stale. */
+                check();
+            });
+            host.appendChild(frame);
+        }
+        function check() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                var w = width();
+                if (!w || !host.querySelector('iframe')) return;
+                if (Math.abs(w - mountedAt) > 80) place();
+            }, 350);
+        }
+        /* First mount waits for a stable width: two animation frames
+           agreeing means the open transition and any grid reflow are
+           done, so Calendly measures the box it will actually live in. */
+        (function settle(last, tries) {
+            requestAnimationFrame(function () {
+                var w = width();
+                if (w && w === last) { place(); return; }
+                if (tries > 40) { if (w) place(); return; }
+                settle(w, tries + 1);
+            });
+        })(-1, 0);
+        if ('ResizeObserver' in window) new ResizeObserver(check).observe(host);
+        /* Self-heal, because we can't see inside a cross-origin frame
+           but Calendly tells us how tall it thinks it is. A correct
+           calendar reports about 602px. Squeezed into a column it
+           hadn't measured yet, the same calendar reported 966px in
+           testing, since everything stacks. So the first real height
+           after each mount is a health check: absurdly tall in a
+           frame that's plainly wide enough means it measured the
+           wrong box, and it gets one fresh mount at the real width.
+           Later heights are ignored, because the booking form is
+           legitimately tall and nobody loses a half-filled form. */
+        window.addEventListener('message', function (e) {
+            if (e.origin !== 'https://calendly.com' || !awaitingHeight) return;
+            var frame = host.querySelector('iframe');
+            if (!frame || e.source !== frame.contentWindow) return;
+            var d = e.data || {};
+            if (d.event !== 'calendly.page_height') return;
+            var h = parseInt((d.payload || {}).height, 10);
+            if (!h || h < 300) return;
+            awaitingHeight = false;
+            host.dataset.calHeight = h;
+            if (h > 780 && width() >= 300 && heals < 3) {
+                heals += 1;
+                host.dataset.calHeals = heals;
+                setTimeout(place, 250);
+            }
         });
-        card.querySelector('.bcs-demo-frame').appendChild(frame);
     }
 
     var modal, lastFocus, closeTimer;
