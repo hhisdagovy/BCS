@@ -211,6 +211,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip,
+.nav-dashboard-chip,
 .login-btn,
 .logout-btn {
     background: rgba(5, 8, 16, 0.82);
@@ -239,6 +240,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip i,
+.nav-dashboard-chip i,
 .login-btn i,
 .logout-btn i {
     color: var(--primary-gold);
@@ -247,6 +249,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip:hover,
+.nav-dashboard-chip:hover,
 .login-btn:hover,
 .logout-btn:hover {
     background: rgba(8, 12, 18, 0.9);
@@ -664,6 +667,42 @@ body:has(nav.nav-premium) .tape-pane-label {
     }
 
     nav.nav-premium.is-nav-expanded:has(.nav-links > li > a[href$="pricing"]) :is(.nav-brand-divider, .nav-brand-wordmark) {
+        display: none;
+    }
+}
+
+/* The chip also eats most of the slack at the bottom of the crest-only
+   band: 14.5px left at 769px, link gaps of 2.9px, so the labels read as
+   one sentence. The pill can afford the room, because its side padding
+   and the crest gap were sized for a wordmark that is not on screen here.
+   Chip only, so the visitor nav in this band does not move. */
+@media (min-width: 769px) and (max-width: 899px) {
+    /* .nav-links in the :has() is load-bearing: the pricing rule above
+       outranks a bare chip selector and kept the gap at 1rem. */
+    nav.nav-premium.nav-collapsible.is-nav-expanded:has(.nav-links .nav-dashboard-chip) {
+        --nav-zone-gap: 0.5rem;
+    }
+
+    nav.nav-premium.nav-collapsible.is-nav-expanded:has(.nav-dashboard-chip) .nav-shell-inner {
+        padding-inline: 1rem;
+    }
+}
+
+/* A member's Dashboard chip is about 43px wider than Login, and that is
+   the whole slack the public nav has when the wordmark returns at 900px.
+   Measured on the real page: 7.6px of slack left at 900px, link gaps of
+   1.5px, and wider system fonts wrap SUPPORTED EQUITIES and TRACK RECORD
+   to two lines inside the 64px pill through about 915px. The crest-only
+   band above already solves this shape, so the chip simply keeps it for
+   longer. 960px is where the wordmark fits again with 11.5px link gaps,
+   more room than the 8.6px a visitor gets at 900px. Visitors keep the
+   nav they have: this rule only matches when the chip is in the pill. */
+@media (min-width: 900px) and (max-width: 959px) {
+    nav.nav-premium.is-nav-expanded:has(.nav-dashboard-chip) {
+        --nav-zone-gap: 1rem;
+    }
+
+    nav.nav-premium.is-nav-expanded:has(.nav-dashboard-chip) :is(.nav-brand-divider, .nav-brand-wordmark) {
         display: none;
     }
 }
@@ -1101,7 +1140,7 @@ body:has(nav.nav-premium) .tape-pane-label {
     --nav-refraction: url(#bcs-nav-lens);
 }
 .nav-shell-inner::before, nav.nav-minimal, .bcs-v2-bottom-nav,
-nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
+nav.nav-premium :is(.nav-auth-chip, .nav-dashboard-chip, .login-btn, .logout-btn) {
     border-color: transparent;
     background:
         radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
@@ -1117,7 +1156,7 @@ nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
    deck. The old 3px blur behind 70% black never read as glass there. */
 @supports (-webkit-touch-callout: none) {
     .nav-shell-inner::before, nav.nav-minimal, .bcs-v2-bottom-nav,
-    nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
+    nav.nav-premium :is(.nav-auth-chip, .nav-dashboard-chip, .login-btn, .logout-btn) {
         -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
         backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
         background:

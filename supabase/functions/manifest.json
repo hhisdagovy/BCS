@@ -84,7 +84,7 @@
     },
     "trade-desk-mcp": {
       "entrypoint": "supabase/functions/trade-desk-mcp/index.ts",
-      "sha256": "3936e061b33368e63dbe566aa56c26d2f69d74cd7df29d4d79242703d34ecb4f"
+      "sha256": "a384554f1aa66f764c414a21777f9ca5c479a32a48d139b7fb572d9ae7bfa904"
     }
   },
   "shared": {
