@@ -33,7 +33,7 @@ const ROOT_FILES = [
 
 const PUBLIC_EXTENSIONS = new Set([
   '.css', '.gif', '.html', '.ico', '.jpeg', '.jpg', '.js', '.json', '.mjs', '.mp4',
-  '.pdf', '.png', '.svg', '.txt', '.ttf', '.webp', '.woff', '.woff2', '.xml',
+  '.pdf', '.png', '.svg', '.txt', '.ttf', '.wc', '.webp', '.woff', '.woff2', '.xml',
 ]);
 
 const RUNTIME_EXTENSIONS = new Set(['.css', '.html', '.js', '.json', '.mjs']);
