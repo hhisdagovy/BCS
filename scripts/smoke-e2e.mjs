@@ -3,8 +3,11 @@
  * Playwright smoke suite — the four money-path page flows, no real payment.
  *
  *   1. / loads, nav injects, crest pill expands, Company dropdown opens
- *   2. /pricing.html shows both Stripe Payment Link CTAs; clicking one opens
- *      a popup toward buy.stripe.com (network to Stripe blocked — no payment)
+ *   2. /pricing.html checkout, with Stripe.js and the session endpoint
+ *      stubbed at the network layer: terms gate the session, the browser
+ *      sends a plan id and never a price, no card fields of our own exist,
+ *      PayPal opens the right real link per plan (blocked, no payment),
+ *      and the return landing renders the session's real status
  *   3. /dashboard.html unauthenticated redirects to login (auth-gate chain)
  *   4. /login.html renders the credentials form
  *
@@ -50,13 +53,45 @@ try {
     await waitFor(`${BASE}/index.html`);
     browser = await chromium.launch();
     const context = await browser.newContext();
-    // No real payment: block everything bound for Stripe, counting attempts.
-    let stripeAttempts = 0;
-    await context.route(/https:\/\/(buy|js|api)\.stripe\.com\/.*/, (r) => { stripeAttempts += 1; r.abort(); });
+    // No real payment. Stripe.js, the session endpoint, and PayPal are
+    // stubbed or blocked at the network layer, and every request the sheet
+    // makes is captured so the contract itself is what's under test.
+    const sessionPosts = [];
+    const paypalAttempts = [];
+    let statusReply = { status: 'complete', payment_status: 'paid', plan: 'bundle' };
+    await context.route(/https:\/\/(buy|api)\.stripe\.com\/.*/, (r) => r.abort());
+    await context.route('https://js.stripe.com/**', (r) => r.fulfill({
+        contentType: 'text/javascript',
+        body: `window.Stripe = function (key) { return {
+            initEmbeddedCheckout: async function (opts) {
+                window.__stripeStub = { key: key, clientSecret: opts.clientSecret };
+                return {
+                    mount: function (sel) {
+                        document.querySelector(sel).innerHTML = '<iframe title="Stripe Embedded Checkout (stub)" style="width:100%;height:480px;border:0"></iframe>';
+                    },
+                    destroy: function () {}
+                };
+            }
+        }; };`,
+    }));
+    await context.route('**/assets/js/checkout-config.js', (r) => r.fulfill({
+        contentType: 'text/javascript',
+        body: "export const SUPABASE_URL = 'https://checkout.test';",
+    }));
+    await context.route('https://checkout.test/functions/v1/create-checkout-session**', async (r) => {
+        if (r.request().method() === 'POST') {
+            sessionPosts.push(JSON.parse(r.request().postData() || '{}'));
+            return r.fulfill({ contentType: 'application/json',
+                body: JSON.stringify({ clientSecret: 'cs_stub_secret', publishableKey: 'pk-stub' }) });
+        }
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(statusReply) });
+    });
+    await context.route(/https:\/\/www\.paypal\.com\/.*/, (r) => { paypalAttempts.push(r.request().url()); r.abort(); });
 
     const page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') console.log('  console:', m.text().slice(0, 200)); });
 
     // ── 1. home + nav dropdown (#410 pattern) ──
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
@@ -83,27 +118,62 @@ try {
     if (!dropdownVisible) throw new Error('Company dropdown did not open');
     pass('home: Company dropdown opens');
 
-    // ── 2. pricing + checkout redirect wiring ──
+    // ── 2. pricing + the checkout sheet ──
     await page.goto(`${BASE}/pricing.html`, { waitUntil: 'domcontentloaded' });
-    const ctas = page.locator('a.pr-plan-cta[href^="https://buy.stripe.com/"]');
-    const ctaCount = await ctas.count();
-    if (ctaCount < 2) throw new Error(`expected >=2 Stripe Payment Link CTAs, found ${ctaCount}`);
-    for (let i = 0; i < ctaCount; i++) {
-        const target = await ctas.nth(i).getAttribute('target');
-        if (target !== '_blank') throw new Error(`checkout CTA ${i} missing target=_blank`);
+    if (await page.locator('a[href^="https://buy.stripe.com/"]').count()) {
+        throw new Error('a Payment Link anchor survived on pricing');
     }
-    pass(`pricing: ${ctaCount} Stripe checkout CTAs wired`);
+    const PAYPAL = {
+        single: 'https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N',
+        bundle: 'https://www.paypal.com/ncp/payment/WQBC88N644RCU',
+    };
+    for (const id of ['single', 'bundle']) {
+        await page.locator(`#${id} .pr-plan-cta`).click();
+        await page.waitForSelector('#co-overlay.co-open');
+        await page.waitForTimeout(600); // sheet entrance
+        // The terms checkbox is the only input we own. Card fields are Stripe's.
+        const inputs = await page.locator('#co-sheet input').count();
+        if (inputs !== 1) throw new Error(`expected only the terms checkbox, found ${inputs} inputs`);
+        if (!(await page.locator('#co-paypal').isDisabled())) throw new Error('PayPal live before terms');
+        if (sessionPosts.some((b) => b.plan === id)) throw new Error('a session started before terms');
 
-    const [popup] = await Promise.all([
-        context.waitForEvent('page', { timeout: 10000 }),
-        ctas.first().click(),
-    ]);
-    await popup.waitForTimeout(500);
-    await popup.close();
-    // The abort turns the popup into chrome-error://; the proof of the redirect
-    // is the blocked request that was attempted against buy.stripe.com.
-    if (stripeAttempts < 1) throw new Error('no request was attempted toward buy.stripe.com');
-    pass('pricing: checkout click attempts Stripe redirect (blocked, no payment)');
+        await page.locator('#co-agree').check();
+        await page.waitForSelector('#co-stripe iframe', { timeout: 10000 });
+        const sent = sessionPosts[sessionPosts.length - 1];
+        if (JSON.stringify(Object.keys(sent).sort()) !== '["plan","terms_accepted"]' || sent.plan !== id || sent.terms_accepted !== true) {
+            throw new Error(`browser sent more than a plan id and terms: ${JSON.stringify(sent)}`);
+        }
+        const stub = await page.evaluate(() => window.__stripeStub);
+        if (!stub || stub.clientSecret !== 'cs_stub_secret') throw new Error('Stripe.js never got the client secret');
+        pass(`pricing: ${id} terms gate the session, plan id only, Stripe mounts`);
+
+        const [popup] = await Promise.all([
+            context.waitForEvent('page', { timeout: 10000 }),
+            page.locator('#co-paypal').click(),
+        ]);
+        await popup.waitForTimeout(400);
+        await popup.close();
+        if (paypalAttempts[paypalAttempts.length - 1] !== PAYPAL[id]) {
+            throw new Error(`PayPal for ${id} went to ${paypalAttempts[paypalAttempts.length - 1]}`);
+        }
+        pass(`pricing: ${id} PayPal opens its real link (blocked, no payment)`);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('#co-overlay[hidden]', { state: 'attached' });
+        await page.waitForTimeout(500);
+    }
+
+    // The return landing reads the session's real status. Paid is success;
+    // a completed but unpaid session is a bank payment still settling.
+    await page.goto(`${BASE}/pricing.html?checkout=return&session_id=cs_stub_paid`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('co-status-title').textContent.includes("You're in"));
+    if (page.url().includes('session_id')) throw new Error('return params stayed in the URL');
+    pass('pricing: paid return shows success and cleans the URL');
+    statusReply = { status: 'complete', payment_status: 'unpaid', plan: 'single' };
+    await page.goto(`${BASE}/pricing.html?checkout=return&session_id=cs_stub_bank`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('co-status-title').textContent.includes('settling'));
+    pass('pricing: unpaid return is settling, never success');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
 
     // ── 3. dashboard auth gate ──
     await page.goto(`${BASE}/dashboard.html`, { waitUntil: 'domcontentloaded' });

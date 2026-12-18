@@ -1378,3 +1378,7 @@
 {"from":"public-nav-link-width-and-mirrors","to":"nav-footer-injection","rel":"complements"}
 {"from":"pricing-smoke-selector","to":"pricing-checkout-by-coverage","rel":"complements"}
 {"from":"site-wide-via-nav-misses-navless-pages","to":"nav-footer-injection","rel":"complements"}
+{"from":"shared-chrome-rules-live-in-shared-css","to":"nav-footer-injection","rel":"complements"}
+{"from": "embedded-checkout-proof-is-a-real-purchase", "to": "stripe-payment-stack", "rel": "refines"}
+{"from": "embedded-checkout-proof-is-a-real-purchase", "to": "money-path-test-foundation", "rel": "complements"}
+{"from": "embedded-checkout-proof-is-a-real-purchase", "to": "edge-functions-never-auto", "rel": "relates-to"}
