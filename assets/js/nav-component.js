@@ -597,6 +597,27 @@ function buildNav(navType, base, opts) {
         // tray, so scroll restoration cannot expand it during navigation.
         setNavExpanded(false);
 
+        // That first measurement runs during parsing, before the Playfair
+        // webfont has swapped in, and Safari can also resolve the shell's
+        // intrinsic width differently on the first pass. The px width it
+        // locks in is therefore a first guess, not the final size. Once the
+        // font is real, measure the brand again and let the pill hug it.
+        // The brand itself never wraps or shrinks, so this read is the full
+        // lockup even when the pill around it started too narrow.
+        function settleCollapsedWidth() {
+            if (!isDesktopCollapsible() ||
+                rootNav.classList.contains('is-nav-expanded') ||
+                rootNav.classList.contains('is-nav-animating')) return;
+            rootNav.style.width = restingWidthPx() + 'px';
+        }
+        try {
+            if (document.fonts && document.fonts.load) {
+                document.fonts.load('700 16px "Playfair Display"').then(settleCollapsedWidth, settleCollapsedWidth);
+            }
+        } catch (_) {}
+        window.addEventListener('load', settleCollapsedWidth);
+        window.addEventListener('pageshow', settleCollapsedWidth);
+
         brand.addEventListener('click', function (event) {
             if (!isDesktopCollapsible() || rootNav.classList.contains('is-nav-expanded')) return;
             event.preventDefault();
