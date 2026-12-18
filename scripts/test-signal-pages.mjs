@@ -5,6 +5,11 @@
  * The live track-record strip was removed 2026-12-03 (Hamza: the
  * verdicts are internal info, not for clients or potential clients).
  * These pages carry no trade-record numbers and no verdict loader.
+ * Dec 18, 2026: the TSLA and SPY FAQs still printed stale hand-typed
+ * win rates, counts, streaks, and an internal status, and this test
+ * even asserted the counts. The scan below now covers copy, not just
+ * strip markup, on every signal page and mirror. The record belongs
+ * on the track record page, where numbers come from the ledger.
  *
  * Nov 30, 2026 (revised draft): the strategies sections run at a high
  * level only. Strategy names and plain descriptions, contract shape,
@@ -15,7 +20,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -122,8 +127,8 @@ for (const [name, html] of [['TSLA', TSLA], ['SPY', SPY]]) {
     });
 
     test(`${name}: visible FAQ answers match the FAQPage schema exactly`, () => {
-        const visible = [...html.matchAll(/<details><summary>([^<]+)<\/summary><p>([^<]+)<\/p><\/details>/g)]
-            .map((m) => [m[1], m[2]]);
+        const visible = [...html.matchAll(/<details><summary>([^<]+)<\/summary><p>(.*?)<\/p><\/details>/g)]
+            .map((m) => [m[1], m[2].replace(/<[^>]+>/g, '')]);
         assert.equal(visible.length, 4, 'four visible answers');
         const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?)<\/script>/)[1]);
         assert.equal(ld.mainEntity.length, 4, 'four schema answers');
@@ -146,7 +151,7 @@ test('TSLA: strategies section has four setups from the revised draft', () => {
     assert.ok(TSLA.includes('The same setups decide every entry, earnings day or not.'), 'same setups on earnings days');
     assert.ok(TSLA.includes('The engine watches Tesla through the session.'), 'draft FAQ');
     assert.ok(TSLA.includes('Force-close Thu 3:30 PM ET'), 'force close 3:30');
-    assert.ok(TSLA.includes('30 of 71 trades'), 'FAQ trade count');
+    assert.ok(TSLA.includes('<a href="../../track-record">track record page</a>'), 'FAQ record answer links the track record');
 });
 
 test('SPY: strategies section has three setups from the revised draft', () => {
@@ -159,5 +164,50 @@ test('SPY: strategies section has three setups from the revised draft', () => {
     assert.ok(SPY.includes('Put reversals are gated off for every symbol since Oct 28, 2026.'), 'put reversals gated off');
     assert.ok(SPY.includes('The engine watches SPY through the session.'), 'draft FAQ');
     assert.ok(SPY.includes('Trend continuation, VWAP reclaim, range fade'), 'snapshot names the three setups');
-    assert.ok(SPY.includes('55 of 119 trades'), 'FAQ trade count');
+    assert.ok(SPY.includes('<a href="../../track-record">track record page</a>'), 'FAQ record answer links the track record');
 });
+
+// The December 3rd rule, enforced on copy across every signal page.
+// Internal labels are uppercase tokens, so "the engine watches Tesla"
+// stays fine while a status label fails. Record patterns need numbers,
+// so a FAQ question that asks about a win rate passes and a hand-typed
+// answer does not. Earnings moves and CSS widths are not record numbers.
+const RECORD_LEAKS = [
+    [/\bKEEP LIVE\b/, 'internal status label'],
+    [/\bSTAY SHADOW\b/, 'internal status label'],
+    [/\bWATCH\b/, 'internal status label'],
+    [/\bverdict\b/i, 'internal assessment language'],
+    [/\bstatus is\b/i, 'engine status in copy'],
+    [/\d+ of \d+ trades\b/i, 'hand-typed trade count'],
+    [/\d+(?:\.\d+)?\s*(?:percent|%) of (?:\w+ ){0,3}trades\b/i, 'hand-typed record percentage'],
+    [/\bwin rate\b[^<.?!]{0,24}\d/i, 'hand-typed win rate'],
+    [/\d+(?:\.\d+)?\s*(?:percent|%)[^<.?!]{0,24}\bwin rate\b/i, 'hand-typed win rate'],
+    [/\blast[- ]20\b/i, 'last-20 record'],
+    [/\bstreak\b/i, 'record streak'],
+    [/\bbreakeven line\b/i, 'internal breakeven comparison'],
+    [/\b(?:tp1|tp2|tp3|stop)_rate\b/i, 'internal record field'],
+    [/sp-record|data-verdict|signal-page-verdicts/, 'record strip markup or loader'],
+];
+
+const signalFiles = (await readdir(join(repoRoot, 'pages/signals')))
+    .filter((f) => f.endsWith('-signal.html'))
+    .sort();
+assert.ok(signalFiles.length >= 6, 'signal pages found');
+
+for (const file of signalFiles) {
+    const slug = file.replace(/\.html$/, '');
+    for (const rel of [`pages/signals/${file}`, `pages/signals/${slug}/index.html`]) {
+        let html;
+        try {
+            html = await read(rel);
+        } catch {
+            continue; // A new page may not have its mirror yet.
+        }
+        test(`${rel}: no internal status or hand-typed record`, () => {
+            for (const [pattern, label] of RECORD_LEAKS) {
+                const hit = html.match(pattern);
+                assert.ok(!hit, `${label} leaked: ${hit && hit[0]}`);
+            }
+        });
+    }
+}
