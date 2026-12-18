@@ -167,6 +167,15 @@ nav.nav-premium .logo img,
     gap: 0.12rem;
     line-height: 1.05;
     font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    /* The wordmark is a lockup, never text that reflows. This rule lived
+       only in index.html's opening styles, so Safari could size every
+       other page's resting pill around a wrapped BLUE / CHIP and the
+       script then locked that narrow width in px. Nowrap makes the full
+       line the min-content in every engine, and refusing to shrink keeps
+       a percentage-width shell from squeezing it during intrinsic sizing.
+       The workspace pill already carries the same protection. */
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .nav-brand-line-1 {
