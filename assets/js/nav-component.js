@@ -1012,7 +1012,7 @@ function buildNav(navType, base, opts) {
     // Book a Demo opens the Calendly calendar in a modal on every page.
     (function () {
         var cal = document.createElement('script');
-        cal.src = base + 'assets/js/calendly-modal.js?v=20261218e';
+        cal.src = base + 'assets/js/calendly-modal.js?v=20261218f';
         cal.defer = true;
         document.head.appendChild(cal);
     })();

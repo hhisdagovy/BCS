@@ -202,7 +202,7 @@
   .bcs-demo-book{order:-1;padding:0 20px 8px}
   .bcs-demo-book h2{font-size:1.5rem;padding:0}
   .bcs-demo-frame{height:min(560px,72dvh);margin-top:18px;border-radius:16px}
-  .bcs-demo-pitch{border-right:0;border-top:1px solid rgba(255,255,255,.09);padding:34px 24px 40px}
+  .bcs-demo-pitch{border-right:0;padding:34px 24px 40px}
   .bcs-demo-pitch h2{display:none}
   .bcs-demo-pitch .bcs-demo-brand,.bcs-demo-pitch .bcs-demo-rule{display:none}
   .bcs-demo-lede{max-width:none;margin-top:0;font:400 1.32rem/1.3 "Times New Roman",Times,serif;color:#faf9f6}
@@ -221,16 +221,22 @@
   .bcs-demo-pitch>*:not(.bcs-demo-pool){z-index:2}
   .bcs-demo-points{gap:20px}
   /* The compact brand strip above the calendar, phones only. */
-  .bcs-demo-mast{display:block;position:relative;padding:26px 20px 20px;overflow:clip}
+  /* No clip here. The pool is taller than the mast on purpose, so
+     its fade finishes behind the booking heading instead of getting
+     cut at the mast's bottom edge, which read as a hard line across
+     the sheet on his phone, December 18th, 2026. The grid sits above
+     it, so the words never go under the art. */
+  .bcs-demo-mast{display:block;position:relative;padding:26px 20px 20px}
+  .bcs-demo-grid{position:relative;z-index:1}
 }
 .bcs-demo-mast{display:none}
 @media (max-width:880px){
   .bcs-demo-mast{display:block}
-  .bcs-demo-mast .bcs-demo-pool{inset:0 0 auto;height:190px}
+  .bcs-demo-mast .bcs-demo-pool{inset:0 0 auto;height:320px;-webkit-mask-image:none;mask-image:none}
   .bcs-demo-mast .bcs-demo-pool img{object-position:50% 0;
-    -webkit-mask-image:linear-gradient(180deg,#000 30%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.16) 86%,transparent 99%);
-    mask-image:linear-gradient(180deg,#000 30%,rgba(0,0,0,.6) 62%,rgba(0,0,0,.16) 86%,transparent 99%)}
-  .bcs-demo-mast::before{content:"";position:absolute;inset:0;pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,#000 20%,rgba(0,0,0,.66) 44%,rgba(0,0,0,.32) 66%,rgba(0,0,0,.1) 84%,transparent 97%);
+    mask-image:linear-gradient(180deg,#000 20%,rgba(0,0,0,.66) 44%,rgba(0,0,0,.32) 66%,rgba(0,0,0,.1) 84%,transparent 97%)}
+  .bcs-demo-mast::before{content:"";position:absolute;inset:0 0 auto;height:320px;pointer-events:none;
     background:radial-gradient(ellipse 100% 200px at 42% 70px,rgba(5,8,14,.72),rgba(5,8,14,.4) 60%,transparent 97%)}
   .bcs-demo-mast>*:not(.bcs-demo-pool){position:relative}
   .bcs-demo-mast p{margin:16px auto 0;font:400 1.32rem/1.22 "Times New Roman",Times,serif;color:#faf9f6;
