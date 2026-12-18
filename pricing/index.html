@@ -121,8 +121,8 @@
             gap: 10px;
             text-align: center;
             color: #faf9f6;
-            font: 400 1.92rem/1.08 "Times New Roman", Times, serif;
-            letter-spacing: -.015em;
+            font: 400 2.18rem/1.05 "Times New Roman", Times, serif;
+            letter-spacing: -.01em;
         }
         .pr-plan h2 .pr-soon {
             font-size: .66rem;
@@ -138,16 +138,8 @@
             padding: 6px 11px 5px;
         }
         #bundle h2, .pr-saving strong, .pr-faq a { color: var(--secondary-gold); }
-        /* The numeral is engraved, not typed: a step smaller than
-           the name, letterspaced, and gold on every card and in the
-           sheet, so Vigil I, Signum VI, and Oculus XII read as one
-           product line. */
-        .pr-numeral {
-            font-size: .68em;
-            letter-spacing: .14em;
-            color: var(--secondary-gold);
-            margin-left: .18em;
-        }
+        /* Bare names: one serif word carries the card, and the
+           descriptor under it does the counting. */
         .pr-descriptor {
             margin: 10px auto 0;
             text-wrap: balance;
@@ -534,8 +526,8 @@
         .co-brand img { filter: drop-shadow(0 1px 8px rgba(4,8,16,.85)); }
         .co-plan {
             position: relative; margin-top: 20px;
-            font: 400 2rem/1.05 "Times New Roman", Times, serif;
-            letter-spacing: -.04em; color: #faf9f6;
+            font: 400 2.3rem/1.05 "Times New Roman", Times, serif;
+            letter-spacing: -.015em; color: #faf9f6;
             text-shadow: 0 1px 18px rgba(4,8,16,.65);
         }
         .co-amount {
@@ -691,7 +683,7 @@
             /* The column art dissolves toward the form instead of ending
                in a lit straight edge against it. */
             .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
-            .co-plan { margin-top: 24px; font-size: 2.2rem; }
+            .co-plan { margin-top: 24px; font-size: 2.45rem; }
             .co-included { padding-inline: 16px; }
             .co-included ul { font-size: .86rem; }
             .co-main { padding: 36px 38px 34px; }
@@ -774,8 +766,8 @@
                     <h1 class="pr-headline">One payment.<br>Lifetime access.</h1>
                     <p class="pr-lead">The first 100 members pay once. No annual renewal.</p>
                     <div class="pr-shortcuts">
-                        <a href="#single">1 channel <strong>$1,995</strong></a>
-                        <a href="#bundle">6 channels <strong>$4,995</strong></a>
+                        <a href="#single">1 engine <strong>$1,995</strong></a>
+                        <a href="#bundle">6 engines <strong>$4,995</strong></a>
                         <a href="#full">12 planned <strong>$7,995</strong></a>
                     </div>
                 </div>
@@ -784,83 +776,83 @@
             <div class="pr-inner">
                 <section class="pr-grid" aria-label="Membership options">
                     <article class="pr-plan" id="single">
-                        <h2><span class="pr-plan-name">Vigil <span class="pr-numeral">I</span></span></h2>
+                        <h2><span class="pr-plan-name">Vigil</span></h2>
                         <p class="pr-descriptor">One ticker. Watched without blinking.</p>
                         <p class="pr-price">$1,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil I"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
                         <ul>
-                            <li>1 Telegram signal channel</li>
-                            <li>Real-time entry alerts</li>
-                            <li>Guide for your chosen ticker</li>
-                            <li>Dashboard and signal history</li>
-                            <li>Lifetime member updates</li>
+                            <li>One Signal Engine, assigned to your ticker</li>
+                            <li>Alerts with the entry, targets, and stop</li>
+                            <li>The playbook for your ticker</li>
+                            <li>The dashboard, and every signal on record</li>
+                            <li>Every improvement, for life</li>
                         </ul>
                     </article>
                     <article class="pr-plan" id="bundle">
-                        <h2><span class="pr-plan-name">Signum <span class="pr-numeral">VI</span></span></h2>
+                        <h2><span class="pr-plan-name">Signum</span></h2>
                         <p class="pr-descriptor">The six blue chips. Every member tool.</p>
                         <p class="pr-price">$4,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for 6 individual channels</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum VI"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
                         <ul>
-                            <li>6 Telegram channels · $832.50 each</li>
-                            <li>Everything in Vigil I</li>
-                            <li>All 13 educational guides</li>
+                            <li>Six Signal Engines · $832.50 each</li>
+                            <li>Everything in Vigil</li>
+                            <li>All 13 ticker playbooks</li>
                             <li>Trading Journal and Trade Planner</li>
                             <li>Portfolio Overview</li>
                         </ul>
                     </article>
                     <article class="pr-plan" id="full">
-                        <h2><span class="pr-plan-name">Oculus <span class="pr-numeral">XII</span></span> <span class="pr-soon">Coming soon</span></h2>
-                        <p class="pr-descriptor">All 12 planned channels. Nothing unwatched.</p>
+                        <h2><span class="pr-plan-name">Oculus</span> <span class="pr-soon">Coming soon</span></h2>
+                        <p class="pr-descriptor">All 12 planned engines. Nothing unwatched.</p>
                         <p class="pr-price">$7,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $15,945 · 67%</strong>vs. $23,940 for 12 individual channels</p>
-                        <div class="pr-cta"><a class="pr-action" href="/contact">Ask about Oculus XII</a><p class="pr-note">Proposed price · Preview only</p></div>
+                        <p class="pr-saving"><strong>Save $15,945 · 67%</strong>vs. $23,940 for twelve engines alone</p>
+                        <div class="pr-cta"><a class="pr-action" href="/contact">Ask about Oculus</a><p class="pr-note">Proposed price · Preview only</p></div>
                         <ul>
-                            <li>12 planned channels · $666.25 each</li>
-                            <li>Everything in Signum VI</li>
-                            <li>6 more channels for $3,000</li>
-                            <li>Lowest cost per channel</li>
+                            <li>12 planned Signal Engines · $666.25 each</li>
+                            <li>Everything in Signum</li>
+                            <li>Six more engines for $3,000</li>
+                            <li>The widest coverage we offer</li>
                         </ul>
                     </article>
                 </section>
-                <p class="pr-jump"><a href="#compare">Compare all features ↓</a> &nbsp; · &nbsp; <a href="/track-record">View track record</a></p>
+                <p class="pr-jump"><a href="#compare">Compare the three ↓</a> &nbsp; · &nbsp; <a href="/track-record">The track record</a></p>
 
                 <section class="pr-compare" id="compare">
-                    <h2 class="pr-headline" id="compare-title">Find the <em>right fit</em><br>for your watchlist.</h2>
+                    <h2 class="pr-headline" id="compare-title">How much do you<br>want <em>watched?</em></h2>
                     <table aria-labelledby="compare-title" aria-describedby="preview-note">
                         <thead>
                             <tr>
                                 <th scope="col">Membership</th>
-                                <th scope="col"><a href="#single">Vigil I<small>$1,995</small></a></th>
-                                <th scope="col"><a href="#bundle">Signum VI<small>$4,995</small></a></th>
-                                <th scope="col"><a href="#full">Oculus XII<small>Planned</small></a></th>
+                                <th scope="col"><a href="#single">Vigil<small>$1,995</small></a></th>
+                                <th scope="col"><a href="#bundle">Signum<small>$4,995</small></a></th>
+                                <th scope="col"><a href="#full">Oculus<small>Planned</small></a></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><th colspan="4" scope="rowgroup">Signals and education</th></tr>
-                            <tr><th scope="row">Signal channels</th><td>1</td><td>6</td><td>12</td></tr>
-                            <tr><th scope="row">Telegram alerts</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Educational guides</th><td>1</td><td>13</td><td>13</td></tr>
+                            <tr><th colspan="4" scope="rowgroup">Coverage</th></tr>
+                            <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>12</td></tr>
+                            <tr><th scope="row">Alerts on Telegram</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Ticker playbooks</th><td>1</td><td>13</td><td>13</td></tr>
                         </tbody>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Member tools</th></tr>
                             <tr><th scope="row">Dashboard</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Signal history</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">The full signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trading Journal</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trade Planner</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Early access to new features</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Early access to what's next</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Portfolio Overview</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                         </tbody>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Lifetime pricing</th></tr>
                             <tr><th scope="row">One-time price</th><td>$1,995</td><td>$4,995</td><td>$7,995</td></tr>
-                            <tr><th scope="row">Per channel</th><td>$1,995</td><td>$832.50</td><td>$666.25</td></tr>
+                            <tr><th scope="row">Per engine</th><td>$1,995</td><td>$832.50</td><td>$666.25</td></tr>
                             <tr><th scope="row">Future annual rate*</th><td>$2,995</td><td>$9,995</td><td>TBD</td></tr>
                         </tbody>
                     </table>
-                    <p class="pr-lead" id="preview-note">* Annual rates apply to new members after the 100 founding spots fill. All prices are in USD. Oculus XII pricing and features are planned.</p>
+                    <p class="pr-lead" id="preview-note">* After 100 founding memberships, annual rates apply. Prices in USD. Oculus is planned.</p>
                 </section>
 
                 <section class="pr-faq" aria-labelledby="pr-questions">
@@ -871,27 +863,27 @@
                     <div>
                         <details name="pricing">
                             <summary>What does lifetime access cover?</summary>
-                            <p>Your one-time payment covers your plan and member updates for the life of the service. Founding members pay no annual renewal fee.</p>
+                            <p>One payment covers your membership and every improvement, for the life of the service. Founding members never renew.</p>
                         </details>
                         <details name="pricing">
                             <summary>What happens after the first 100 memberships?</summary>
-                            <p>New members pay $2,995 a year for Vigil I, the single channel plan, or $9,995 a year for Signum VI, the six channel plan. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
+                            <p>New members pay $2,995 a year for Vigil, the one-engine plan, or $9,995 a year for Signum, the six-engine plan. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
                         </details>
                         <details name="pricing">
-                            <summary>How do I choose my channel?</summary>
-                            <p>For Vigil I, <a href="/contact">confirm ticker availability</a> before you buy. After checkout, send us your selection. Signum VI covers SPY, AAPL, TSLA, META, NVDA and AMZN.</p>
+                            <summary>How do I choose my ticker?</summary>
+                            <p>For Vigil, <a href="/contact">confirm ticker availability</a> before you buy. After checkout, send us your selection. Signum covers SPY, AAPL, TSLA, META, NVDA and AMZN.</p>
                         </details>
                         <details name="pricing">
                             <summary>How do I get access after paying?</summary>
-                            <p>Once payment clears, check your welcome email for a link to set your password. Sign in to your dashboard to join your Telegram channels.</p>
+                            <p>Once payment clears, check your welcome email for a link to set your password. Sign in to the dashboard and connect Telegram, where your alerts land.</p>
                         </details>
                         <details name="pricing">
-                            <summary>Can I buy Oculus XII, the 12-channel plan, now?</summary>
-                            <p>No. The 12-channel plan is a preview. Its $7,995 price and channel list are pending confirmation. The $4,995 checkout covers 6 channels.</p>
+                            <summary>Can I buy Oculus, the 12-engine plan, now?</summary>
+                            <p>No. Oculus is a preview, and its $7,995 price and engine list are pending confirmation. Signum covers six engines today.</p>
                         </details>
                         <details name="pricing">
                             <summary>How can I pay?</summary>
-                            <p>Pick Vigil I or Signum VI and checkout opens right on this page, so you never leave bcs.ad to pay by card. PayPal opens in a popup over the page and drops you back where you were.</p>
+                            <p>Pick Vigil or Signum and checkout opens right on this page, so you never leave bcs.ad to pay by card. PayPal opens in a popup over the page and drops you back where you were.</p>
                         </details>
                     </div>
                 </section>
@@ -902,7 +894,7 @@
             </div>
             <section class="pr-breakdown">
                 <h2 class="pr-headline">See a signal <em>in action.</em></h2>
-                <p class="pr-lead">Explore Telegram alerts and the dashboard in a free 30-minute walkthrough.</p>
+                <p class="pr-lead">See the engines, the alerts, and the dashboard. Thirty minutes, free.</p>
                 <a class="pr-action" href="/book-demo">Book a free demo</a>
             </section>
         </main>
@@ -1030,7 +1022,7 @@
                                  version needs individual logo assets for the
                                  verified methods. -->
                             <div class="co-badge"><img src="/assets/images/checkout-trust-badge.jpg" alt="Guaranteed safe checkout" width="1008" height="178"></div>
-                            <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows right after checkout, then you join your Telegram channels from the dashboard.</p>
+                            <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows right after checkout, then you connect Telegram from the dashboard.</p>
                             <p class="co-legal">Educational market ideas, not personalized investment advice. Options trading involves substantial risk. By paying you agree to the <a href="/terms">Terms</a> and <a href="/disclaimer">Risk Disclaimer</a>.</p>
                         </div>
                         <div id="co-view-paypal" hidden>
@@ -1061,7 +1053,7 @@
                                 <ol class="co-next">
                                     <li><span><strong>Check your welcome email.</strong> It carries the link to set your password.</span></li>
                                     <li><span><strong>Sign in to the dashboard.</strong> Your membership is already attached to your account.</span></li>
-                                    <li><span><strong>Join your Telegram channels.</strong> The dashboard walks you into each one.</span></li>
+                                    <li><span><strong>Connect Telegram.</strong> That is where your alerts land.</span></li>
                                 </ol>
                                 <button class="co-pay" type="button" data-co-close style="margin-top:26px">Done</button>
                                 <p class="co-legal">Prototype only. Nothing was charged and nothing was sent.</p>
