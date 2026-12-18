@@ -824,6 +824,22 @@
     // headline leaves during the first handover, the way it already
     // does on phones, which frees the left column for card two.
     const head = stage.querySelector('.ice-head');
+    const cue = head.querySelector('.ice-scroll-cue');
+    let cueA = -1;
+    // The cue retires as soon as the scroll into the pin says it
+    // worked, well before the head's own fade during the first
+    // travel. It reads scrollY and the cached geometry, the same
+    // two numbers the lip already uses, and it writes only when
+    // the value actually moved. Scrolling back to the whole
+    // iceberg brings it back with the headline it belongs to.
+    function updateCue() {
+        if (!cue || !geom) return;
+        const a = 1 - seg(scrollY - geom.top, 24, 160);
+        if (Math.abs(a - cueA) < .001) return;
+        cueA = a;
+        cue.style.opacity = a.toFixed(3);
+        cue.style.visibility = a > .01 ? 'visible' : 'hidden';
+    }
     function applyProgress(p) {
         const ha = 1 - easeOut(seg(p, .012, .07));
         head.style.opacity = ha;
@@ -1136,6 +1152,7 @@
         if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
         if (!geom) cacheGeom();
         updateLip();
+        updateCue();
         if (mobile) {
             if (!stationInit) { initStation(); applied = -1; }
             else syncStation();
