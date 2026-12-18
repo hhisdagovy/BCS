@@ -66,7 +66,7 @@
    inventing a third glass system: the same ink gradient running away
    from the light, the same frost, the same hairline and radius. */
 .bcs-demo-card{position:relative;width:min(1080px,100%);display:flex;flex-direction:column;box-sizing:border-box;
-  border-radius:26px;overflow:clip;color:#e8e9ec;text-align:left;
+  border-radius:26px;overflow:clip;color:#e8e9ec;text-align:center;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   background:linear-gradient(165deg,rgba(32,35,42,.93),rgba(16,18,22,.95) 46%,rgba(11,13,16,.97));
   -webkit-backdrop-filter:blur(18px) saturate(160%) brightness(1.08);
@@ -121,7 +121,7 @@
    dissolves toward the calendar, the way the checkout summary does,
    and a soft ink ellipse settles the middle of the art so the words
    stay legible while the bloom keeps the corners. */
-.bcs-demo-pitch{position:relative;padding:58px 40px 46px;
+.bcs-demo-pitch{position:relative;padding:44px 40px 36px;
   border-right:1px solid rgba(255,255,255,.09);
   background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 55%)}
 .bcs-demo-pool{position:absolute;inset:0 0 auto;height:540px;pointer-events:none;overflow:clip;
@@ -140,25 +140,25 @@
     radial-gradient(ellipse 94% 310px at 42% 232px,rgba(5,8,14,.68),rgba(5,8,14,.42) 56%,rgba(5,8,14,.1) 82%,transparent 97%),
     linear-gradient(180deg,transparent 120px,rgba(6,8,13,.16) 300px,rgba(6,8,13,.3) 470px,transparent 640px)}
 .bcs-demo-pitch>*:not(.bcs-demo-pool){position:relative}
-.bcs-demo-brand{display:flex;align-items:center;gap:9px}
+.bcs-demo-brand{display:flex;align-items:center;justify-content:center;gap:9px}
 .bcs-demo-brand img{width:28px;height:28px;filter:drop-shadow(0 1px 8px rgba(4,8,16,.85))}
 .bcs-demo-brand span{font-size:.68rem;letter-spacing:.24em;color:#e6dcc4;
   text-shadow:0 1px 10px rgba(4,8,16,.9),0 0 3px rgba(4,8,16,.8)}
-.bcs-demo-pitch h2{margin:30px 0 0;font:400 2.15rem/1.14 "Times New Roman",Times,serif;
+.bcs-demo-pitch h2{margin:22px 0 0;font:400 2.15rem/1.14 "Times New Roman",Times,serif;
   letter-spacing:-.015em;color:#faf9f6;text-shadow:0 1px 18px rgba(4,8,16,.65)}
-.bcs-demo-lede{margin:14px 0 0;font-size:.95rem;line-height:1.6;color:#d0d3d9;max-width:30ch;text-shadow:0 1px 12px rgba(4,8,16,.8)}
-.bcs-demo-rule{width:58px;height:1px;margin:24px 0 0;
-  background:linear-gradient(90deg,rgba(226,207,181,.9),rgba(226,207,181,.12),transparent)}
-.bcs-demo-points{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:25px}
-.bcs-demo-points li{display:flex;gap:15px;align-items:flex-start}
+.bcs-demo-lede{margin:14px auto 0;font-size:.95rem;line-height:1.6;color:#d0d3d9;max-width:30ch;text-shadow:0 1px 12px rgba(4,8,16,.8)}
+.bcs-demo-rule{width:72px;height:1px;margin:18px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(226,207,181,.9),transparent)}
+.bcs-demo-points{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:16px}
+.bcs-demo-points li{display:flex;flex-direction:column;gap:8px;align-items:center}
 .bcs-demo-ico{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
   color:#E2CFB5;border:1px solid rgba(226,207,181,.32);
   background:radial-gradient(circle at 32% 26%,rgba(226,207,181,.2),rgba(226,207,181,.05) 62%,rgba(9,11,15,.35));
   box-shadow:inset 0 1px 0 rgba(255,246,226,.28),0 6px 16px rgba(0,0,0,.35)}
 .bcs-demo-ico svg{width:20px;height:20px}
 .bcs-demo-points h3{margin:1px 0 0;font-size:.98rem;font-weight:600;letter-spacing:-.01em;color:#faf9f6}
-.bcs-demo-points p{margin:4px 0 0;font-size:.875rem;line-height:1.55;color:#a9adb6}
-.bcs-demo-quiet{display:inline-flex;align-items:center;gap:8px;margin-top:34px;height:44px;padding:0 20px;
+.bcs-demo-points p{margin:4px auto 0;max-width:34ch;font-size:.875rem;line-height:1.55;color:#a9adb6}
+.bcs-demo-quiet{display:inline-flex;align-items:center;gap:8px;margin-top:24px;height:44px;padding:0 20px;
   border-radius:999px;border:1px solid rgba(220,232,250,.22);background:rgba(255,255,255,.05);
   color:#e8e9ec;font-size:.88rem;font-weight:550;text-decoration:none;
   transition:background .18s,border-color .18s,transform .12s}
@@ -174,9 +174,9 @@
 .bcs-demo-book::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 78% 300px at 50% 6%,rgba(226,207,181,.1),transparent 70%)}
 .bcs-demo-book>*{position:relative}
-.bcs-demo-book h2{margin:0;padding-right:52px;font:400 1.72rem/1.18 "Times New Roman",Times,serif;
+.bcs-demo-book h2{margin:0;padding:0 40px;font:400 1.72rem/1.18 "Times New Roman",Times,serif;
   letter-spacing:-.015em;color:#faf9f6}
-.bcs-demo-sub{margin:10px 0 0;font-size:.92rem;line-height:1.6;color:#a9adb6;max-width:46ch}
+.bcs-demo-sub{margin:10px auto 0;font-size:.92rem;line-height:1.6;color:#a9adb6;max-width:46ch}
 .bcs-demo-frame{position:relative;margin-top:24px;border-radius:18px;overflow:clip;background:#f8f7f4;
   border:1px solid rgba(226,207,181,.4);
   box-shadow:0 22px 50px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.7);
@@ -200,7 +200,7 @@
 @media (max-width:880px){
   .bcs-demo-grid{grid-template-columns:1fr}
   .bcs-demo-book{order:-1;padding:0 20px 8px}
-  .bcs-demo-book h2{font-size:1.5rem}
+  .bcs-demo-book h2{font-size:1.5rem;padding:0}
   .bcs-demo-frame{height:min(560px,72dvh);margin-top:18px;border-radius:16px}
   .bcs-demo-pitch{border-right:0;border-top:1px solid rgba(255,255,255,.09);padding:34px 24px 40px}
   .bcs-demo-pitch h2{display:none}
@@ -227,7 +227,7 @@
   .bcs-demo-mast::before{content:"";position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(ellipse 100% 200px at 42% 70px,rgba(5,8,14,.72),rgba(5,8,14,.4) 60%,transparent 97%)}
   .bcs-demo-mast>*:not(.bcs-demo-pool){position:relative}
-  .bcs-demo-mast p{margin:16px 0 0;font:400 1.32rem/1.22 "Times New Roman",Times,serif;color:#faf9f6;
+  .bcs-demo-mast p{margin:16px auto 0;font:400 1.32rem/1.22 "Times New Roman",Times,serif;color:#faf9f6;
     letter-spacing:-.01em;max-width:24ch;text-shadow:0 1px 14px rgba(4,8,16,.7)}
 }
 @media (max-width:640px){
