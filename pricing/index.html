@@ -109,7 +109,7 @@
         @media (min-width: 901px) {
             .pr-plan {
                 display: grid;
-                grid-row: span 5;
+                grid-row: span 6;
                 grid-template-rows: subgrid;
                 row-gap: 0;
             }
@@ -121,10 +121,10 @@
             gap: 10px;
             text-align: center;
             color: #faf9f6;
-            font: 400 1.68rem/1.08 "Times New Roman", Times, serif;
-            letter-spacing: -.035em;
+            font: 400 1.92rem/1.08 "Times New Roman", Times, serif;
+            letter-spacing: -.015em;
         }
-        .pr-plan h2 span {
+        .pr-plan h2 .pr-soon {
             font-size: .66rem;
             font-weight: 550;
             line-height: 1;
@@ -138,6 +138,24 @@
             padding: 6px 11px 5px;
         }
         #bundle h2, .pr-saving strong, .pr-faq a { color: var(--secondary-gold); }
+        /* The numeral is engraved, not typed: a step smaller than
+           the name, letterspaced, and gold on every card and in the
+           sheet, so Vigil I, Signum VI, and Oculus XII read as one
+           product line. */
+        .pr-numeral {
+            font-size: .68em;
+            letter-spacing: .14em;
+            color: var(--secondary-gold);
+            margin-left: .18em;
+        }
+        .pr-descriptor {
+            margin: 10px auto 0;
+            text-wrap: balance;
+            text-align: center;
+            font-size: .80rem;
+            line-height: 1.45;
+            color: #b7bbc3;
+        }
         .pr-price {
             font-size: clamp(2.7rem, 3.55vw, 3.3rem);
             color: #fdfcf9;
@@ -766,10 +784,11 @@
             <div class="pr-inner">
                 <section class="pr-grid" aria-label="Membership options">
                     <article class="pr-plan" id="single">
-                        <h2>Single Channel</h2>
+                        <h2><span class="pr-plan-name">Vigil <span class="pr-numeral">I</span></span></h2>
+                        <p class="pr-descriptor">One ticker. Watched without blinking.</p>
                         <p class="pr-price">$1,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Single Channel"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil I"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
                         <ul>
                             <li>1 Telegram signal channel</li>
                             <li>Real-time entry alerts</li>
@@ -779,26 +798,28 @@
                         </ul>
                     </article>
                     <article class="pr-plan" id="bundle">
-                        <h2>6-Channel Bundle</h2>
+                        <h2><span class="pr-plan-name">Signum <span class="pr-numeral">VI</span></span></h2>
+                        <p class="pr-descriptor">The six blue chips. Every member tool.</p>
                         <p class="pr-price">$4,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for 6 individual channels</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, 6-Channel Bundle"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
+                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum VI"><i class="fa-solid fa-lock" aria-hidden="true"></i>Checkout</button></div>
                         <ul>
                             <li>6 Telegram channels · $832.50 each</li>
-                            <li>All Single Channel features</li>
+                            <li>Everything in Vigil I</li>
                             <li>All 13 educational guides</li>
                             <li>Trading Journal and Trade Planner</li>
                             <li>Portfolio Overview</li>
                         </ul>
                     </article>
                     <article class="pr-plan" id="full">
-                        <h2>Full Bundle <span>Coming soon</span></h2>
+                        <h2><span class="pr-plan-name">Oculus <span class="pr-numeral">XII</span></span> <span class="pr-soon">Coming soon</span></h2>
+                        <p class="pr-descriptor">All 12 planned channels. Nothing unwatched.</p>
                         <p class="pr-price">$7,995<span>lifetime</span></p>
                         <p class="pr-saving"><strong>Save $15,945 · 67%</strong>vs. $23,940 for 12 individual channels</p>
-                        <div class="pr-cta"><a class="pr-action" href="/contact">Ask about the Full Bundle</a><p class="pr-note">Proposed price · Preview only</p></div>
+                        <div class="pr-cta"><a class="pr-action" href="/contact">Ask about Oculus XII</a><p class="pr-note">Proposed price · Preview only</p></div>
                         <ul>
                             <li>12 planned channels · $666.25 each</li>
-                            <li>All 6-Channel Bundle features</li>
+                            <li>Everything in Signum VI</li>
                             <li>6 more channels for $3,000</li>
                             <li>Lowest cost per channel</li>
                         </ul>
@@ -812,9 +833,9 @@
                         <thead>
                             <tr>
                                 <th scope="col">Membership</th>
-                                <th scope="col"><a href="#single">Single<small>$1,995</small></a></th>
-                                <th scope="col"><a href="#bundle">6 channels<small>$4,995</small></a></th>
-                                <th scope="col"><a href="#full">Full<small>Planned</small></a></th>
+                                <th scope="col"><a href="#single">Vigil I<small>$1,995</small></a></th>
+                                <th scope="col"><a href="#bundle">Signum VI<small>$4,995</small></a></th>
+                                <th scope="col"><a href="#full">Oculus XII<small>Planned</small></a></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -839,7 +860,7 @@
                             <tr><th scope="row">Future annual rate*</th><td>$2,995</td><td>$9,995</td><td>TBD</td></tr>
                         </tbody>
                     </table>
-                    <p class="pr-lead" id="preview-note">* Annual rates apply to new members after the 100 founding spots fill. All prices are in USD. Full Bundle pricing and features are planned.</p>
+                    <p class="pr-lead" id="preview-note">* Annual rates apply to new members after the 100 founding spots fill. All prices are in USD. Oculus XII pricing and features are planned.</p>
                 </section>
 
                 <section class="pr-faq" aria-labelledby="pr-questions">
@@ -854,23 +875,23 @@
                         </details>
                         <details name="pricing">
                             <summary>What happens after the first 100 memberships?</summary>
-                            <p>New members pay $2,995 a year for Single Channel or $9,995 a year for the 6-Channel Bundle. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
+                            <p>New members pay $2,995 a year for Vigil I, the single channel plan, or $9,995 a year for Signum VI, the six channel plan. Annual plans renew unless canceled. Founding members keep their lifetime access.</p>
                         </details>
                         <details name="pricing">
                             <summary>How do I choose my channel?</summary>
-                            <p>For Single Channel, <a href="/contact">confirm ticker availability</a> before you buy. After checkout, send us your selection. The 6-Channel Bundle covers SPY, AAPL, TSLA, META, NVDA and AMZN.</p>
+                            <p>For Vigil I, <a href="/contact">confirm ticker availability</a> before you buy. After checkout, send us your selection. Signum VI covers SPY, AAPL, TSLA, META, NVDA and AMZN.</p>
                         </details>
                         <details name="pricing">
                             <summary>How do I get access after paying?</summary>
                             <p>Once payment clears, check your welcome email for a link to set your password. Sign in to your dashboard to join your Telegram channels.</p>
                         </details>
                         <details name="pricing">
-                            <summary>Can I buy the 12-channel Full Bundle now?</summary>
+                            <summary>Can I buy Oculus XII, the 12-channel plan, now?</summary>
                             <p>No. The 12-channel plan is a preview. Its $7,995 price and channel list are pending confirmation. The $4,995 checkout covers 6 channels.</p>
                         </details>
                         <details name="pricing">
                             <summary>How can I pay?</summary>
-                            <p>Pick Single Channel or the 6-Channel Bundle and checkout opens right on this page, so you never leave bcs.ad to pay by card. PayPal opens in a popup over the page and drops you back where you were.</p>
+                            <p>Pick Vigil I or Signum VI and checkout opens right on this page, so you never leave bcs.ad to pay by card. PayPal opens in a popup over the page and drops you back where you were.</p>
                         </details>
                     </div>
                 </section>
@@ -1070,11 +1091,11 @@
         // The summary reads the card the client tapped, so the name,
         // price, saving, and included list can't drift from the page.
         function readPlan(card) {
-            var h2 = card.querySelector('h2').cloneNode(true);
-            var tag = h2.querySelector('span'); if (tag) tag.remove();
+            var nameEl = card.querySelector('.pr-plan-name');
             var priceEl = card.querySelector('.pr-price');
             return {
-                name: text(h2),
+                name: text(nameEl),
+                nameHTML: nameEl.innerHTML,
                 price: priceEl.childNodes[0].textContent.trim(),
                 per: text(priceEl.querySelector('span')),
                 saving: (function () {
@@ -1091,7 +1112,7 @@
         }
         function open(card, view) {
             plan = readPlan(card);
-            document.getElementById('co-plan').textContent = plan.name;
+            document.getElementById('co-plan').innerHTML = plan.nameHTML;
             document.getElementById('co-amount').textContent = plan.price;
             document.getElementById('co-per').textContent =
                 plan.per.replace('/', '').trim() + ' · one payment';
