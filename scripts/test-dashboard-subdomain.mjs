@@ -307,3 +307,104 @@ test('trade-desk-mcp allows the dashboard origin in code, checkout does not', ()
     assert.ok(!read('supabase/functions/_shared/checkout.ts').includes('dashboard.bcs.ad'),
         'checkout origins stay as they are');
 });
+
+/* redirectToLogin lives in a module that imports the Supabase browser
+   client, so it cannot be imported here. Lift the real function out and
+   run it with the real origin resolvers instead: a string grep would not
+   prove where a member actually lands after signing in. */
+function runRedirectToLogin({ hostname, pathname, search = '', hash = '', loginPath }) {
+    const auth = read('assets/js/supabase-auth-check.js');
+    const match = auth.match(/export function redirectToLogin\([\s\S]*?\n}\n/);
+    assert.ok(match, 'redirectToLogin not found in supabase-auth-check.js');
+    const hints = [];
+    const sandbox = {
+        window: { location: { hostname, pathname, search, hash, href: '' } },
+        clearLegacyLoginFlags() {},
+        writeMemberHint(value) { hints.push(value); },
+        hostnameClass,
+        resolveAuthPage: (path) => resolveAuthPage(path, hostname),
+    };
+    vm.runInContext(match[0].replace('export function', 'function') + '\nredirectToLogin(' +
+        JSON.stringify(loginPath || null) + ');', vm.createContext(sandbox));
+    return { href: sandbox.window.location.href, hints };
+}
+
+test('redirectToLogin keeps the query string in next, not just the path', () => {
+    // A member bounced off a filtered view has to come back to that view.
+    // Pathname plus hash alone silently dropped ?symbol=SPY&range=5d.
+    const member = runRedirectToLogin({
+        hostname: 'dashboard.bcs.ad',
+        pathname: '/dashboard-v2.html',
+        search: '?symbol=SPY&range=5d',
+        hash: '#spy',
+    });
+    const memberUrl = new URL(member.href, 'https://dashboard.bcs.ad');
+    assert.equal(memberUrl.pathname, '/login.html');
+    assert.equal(memberUrl.searchParams.get('reason'), 'session');
+    assert.equal(memberUrl.searchParams.get('next'), '/dashboard-v2.html?symbol=SPY&range=5d#spy');
+    assert.equal(safeLoginNext(memberUrl.searchParams.get('next')),
+        '/dashboard-v2.html?symbol=SPY&range=5d#spy', 'the login page accepts what the gate wrote');
+    assert.deepEqual(member.hints, ['0'], 'no session on the dashboard still writes 0');
+
+    // A gated guide on the public site, mirror climb and all.
+    const guide = runRedirectToLogin({
+        hostname: 'bcs.ad',
+        pathname: '/pages/guides/aapl-options-volume/',
+        search: '?tab=flow',
+        hash: '#levels',
+        loginPath: '../../login.html',
+    });
+    const guideUrl = new URL(guide.href);
+    assert.equal(guideUrl.origin + guideUrl.pathname, 'https://dashboard.bcs.ad/login.html');
+    assert.equal(guideUrl.searchParams.get('next'), '/pages/guides/aapl-options-volume/?tab=flow#levels');
+    assert.deepEqual(guide.hints, [], 'no session on bcs.ad proves nothing, so no hint write');
+
+    // Nothing to preserve stays nothing, and a login path that already
+    // carries a query gets an ampersand, not a second question mark.
+    const plain = runRedirectToLogin({ hostname: 'dashboard.bcs.ad', pathname: '/account.html' });
+    assert.equal(new URL(plain.href, 'https://dashboard.bcs.ad').searchParams.get('next'), '/account.html');
+    const queried = runRedirectToLogin({
+        hostname: 'dashboard.bcs.ad', pathname: '/account.html', search: '?x=1',
+        loginPath: 'login.html?reason=session',
+    });
+    assert.equal(new URL(queried.href, 'https://dashboard.bcs.ad').searchParams.get('next'),
+        '/account.html?x=1');
+});
+
+test('the Dashboard chip keeps the crest-only nav until the wordmark fits', () => {
+    const css = read('assets/css/nav-premium.css');
+    const band = css.match(/@media \(min-width: 900px\) and \(max-width: 959px\) \{[\s\S]*?\n\}\n/);
+    assert.ok(band, 'the chip band is gone from nav-premium.css');
+    // Chip only. A visitor at 920px keeps the wordmark they always had.
+    assert.ok(band[0].includes(':has(.nav-dashboard-chip)'));
+    assert.ok(!band[0].includes('pricing'), 'the band must not catch the visitor nav');
+    assert.ok(band[0].includes(':is(.nav-brand-divider, .nav-brand-wordmark)'));
+    assert.ok(band[0].includes('--nav-zone-gap: 1rem'));
+});
+
+test('nav-premium preloads carry the version global.css imports', () => {
+    // New nav JS paired with cached nav CSS renders the chip unstyled, so
+    // the import version moved with the chip. A preload left on the old
+    // version fetches CSS nothing uses, so the six preloads move with it.
+    const imported = read('assets/css/global.css').match(/nav-premium\.css\?v=([\w-]+)/);
+    assert.ok(imported, 'global.css no longer imports a versioned nav-premium.css');
+    const versions = new Set();
+    let preloads = 0;
+    const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '_site' ||
+                entry.name === '.verify-scratch') continue;
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (entry.name.endsWith('.html')) {
+                for (const m of fs.readFileSync(full, 'utf8').matchAll(/nav-premium\.css\?v=([\w-]+)/g)) {
+                    versions.add(m[1]);
+                    preloads += 1;
+                }
+            }
+        }
+    };
+    walk(ROOT);
+    assert.ok(preloads >= 6, `only ${preloads} nav-premium preloads found`);
+    assert.deepEqual([...versions], [imported[1]]);
+});

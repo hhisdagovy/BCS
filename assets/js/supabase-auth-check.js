@@ -140,7 +140,7 @@ export function redirectToLogin(loginPath) {
     if (hostnameClass(window.location.hostname) === 'dashboard') writeMemberHint('0');
     const target = resolveAuthPage(loginPath || 'login.html');
     const sep = target.indexOf('?') >= 0 ? '&' : '?';
-    const back = encodeURIComponent(window.location.pathname + window.location.hash);
+    const back = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
     window.location.href = target + sep + 'reason=session&next=' + back;
 }
 
