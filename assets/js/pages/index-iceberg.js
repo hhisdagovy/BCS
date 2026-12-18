@@ -58,22 +58,26 @@
     const EDGE = [[.505, .105], [.478, .185], [.452, .27], [.443, .347]]; // the lit central facet
     // Rough outline of the ice above the line, a little inflated, so the
     // stars variant can keep its sky off the crystal. Stars are a
-    // temporary preview variant, December 18th: ?stars=1 is the
-    // recommended visible but quiet sky, ?stars=2 is a clearly
-    // brighter and denser one, the base preview stays clean, and once
+    // temporary preview variant, December 18th: ?stars=1, 2 and 3 are low,
+    // medium and high levels of the same canopy, the base preview
+    // stays clean, and once
     // he picks, either this flag and the star block in drawShot go,
     // or the flag becomes his level.
     const PEAK = [[.255, .347], [.315, .275], [.38, .225], [.45, .155], [.505, .095],
         [.56, .16], [.625, .225], [.69, .285], [.76, .347]];
-    const STARS = Number((location.search.match(/[?&]stars=([12])(?:&|$)/) || [])[1]) || 0;
-    // One code path, two levels, so taste doesn't cost another round.
-    // Round one asked for very, very faint and landed on invisible on
-    // a real iPhone: sub-pixel radii, 10 to 40 percent alpha, a
-    // twinkle that could cut a star to a third, and the vignette over
-    // all of it. The architecture was right, the numbers weren't.
+    const STARS = Number((location.search.match(/[?&]stars=([123])(?:&|$)/) || [])[1]) || 0;
+    // One Starlight canopy, three levels: ?stars=1 low, ?stars=2
+    // medium, ?stars=3 high. Density and brightness step up, and
+    // that's all that steps up. The points stay minute at every level,
+    // because the distance is the feeling: stars are far away and
+    // bright, so they're tiny. Soft round discs were the last round's
+    // mistake, and he named it exactly, they read as more bubbles.
+    // The shooting star lives in high only, so low and medium stay a
+    // pure canopy he can choose on its own.
     const STAR_LEVEL = [null,
-        { n: 110, r: 1, a: 1, halo: 5, haloA: .18 },
-        { n: 160, r: 1.35, a: 1.35, halo: 7, haloA: .28 }][STARS];
+        { n: 270, a: .84, shoot: false },
+        { n: 480, a: 1, shoot: false },
+        { n: 740, a: 1.14, shoot: true }][STARS];
 
     const dots = POINTS.map(() => {
         const d = document.createElement('span');
@@ -197,19 +201,25 @@
             const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
             const parts = Array.from({ length: 110 }, () =>
                 ({ x: rnd() * 1.3 - .15, y: rnd() * 1.7 - .25, r: .6 + rnd() * 2.1, near: rnd() > .6, ph: rnd() * 6.28 }));
-            // Night stars, in composition space with their own shallow
-            // parallax at draw time. The dim majority runs 32 to 70
-            // percent of a pale blue-white at roughly 0.9 to 2
-            // composition pixels of radius, so they read on a phone
-            // without turning into confetti, and the bright tenth
-            // carries a soft halo. Level two draws all 160, level one
-            // the first 110, so both skies share the same stars.
-            const stars = Array.from({ length: 160 }, () => {
-                const bright = rnd() > .90;
-                return { x: rnd() * 640 - 80, y: 36 + (rnd() ** 1.2) * 390,
-                    r: bright ? 1.6 + rnd() * .6 : .85 + (rnd() ** 1.6) * 1.1,
-                    a: bright ? .82 + rnd() * .18 : .32 + (rnd() ** 1.3) * .38,
-                    bright, tw: rnd() > .55, ph: rnd() * 6.28, per: 4 + rnd() * 7, warm: rnd() > .74 };
+            // A Starlight canopy, the Rolls-Royce headliner he pointed
+            // at: hundreds of fibre-optic pinpoints in a dark field,
+            // dense enough to feel overhead, each point minute. So a
+            // star here carries brightness, not size. Most draw as one
+            // device pixel and the brightest few as two, cool white
+            // mostly with pure white and a little warm mixed in, and
+            // only a handful earn the tiny diffraction spikes that say
+            // star instead of bubble. The distribution thins toward
+            // the horizon, where the water's glow would swallow them
+            // anyway. All three levels slice this same sky, so high is
+            // low with more of it, never a different arrangement.
+            const stars = Array.from({ length: 740 }, (_, i) => {
+                const m = rnd(), tint = rnd();
+                const spike = i % 59 === 23;
+                return { x: rnd() * 600 - 60, y: 16 + (rnd() ** 1.28) * 412,
+                    a: spike ? 1 : .36 + .64 * (m ** 1.55),
+                    big: !spike && m > .94, spike,
+                    rgb: tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202',
+                    tw: rnd() > .38, ph: rnd() * 6.28, per: 2.6 + rnd() * 4.4 };
             });
             // One soft current band, painted once and stretched at draw
             // time. Elongated light drifting through the dark is most of
@@ -331,7 +341,7 @@
             });
             ctx.restore();
         }
-        // Stars, only with ?stars=1 or ?stars=2. They live in composition space but
+        // Stars, only with ?stars=1, 2 or 3. They live in composition space but
         // take just a fraction of the camera's move, because a sky that
         // zoomed with the ice would read as a backdrop glued to it. The
         // clip above the waterline is what retires them honestly: as the
@@ -348,30 +358,78 @@
                 return inside;
             };
             const L = STAR_LEVEL;
+            // Crispness is the whole effect, so the points snap to the
+            // canvas's own device pixel grid. The canvas caps DPR at
+            // 1.75 in layout, and a point drawn off that grid smears
+            // across its neighbours and turns back into a soft disc.
+            // dev is one device pixel in composition units.
+            const dpr = Math.min(devicePixelRatio || 1, 1.75);
+            const dev = 1 / (q.s * dpr);
+            const snapX = x => (Math.round(dpr * (q.x + q.s * x)) / dpr - q.x) / q.s;
+            const snapY = y => (Math.round(dpr * (q.y + q.s * y)) / dpr - q.y) / q.s;
             ctx.save();
             ctx.beginPath(); ctx.rect(vx, vy, vw, wlY - 2 - vy); ctx.clip();
             ctx.globalCompositeOperation = 'screen';
-            for (const st of shot.stars.slice(0, L.n)) {
+            for (let i = 0; i < L.n; i++) {
+                const st = shot.stars[i];
                 const x = st.x - (cam.u - .505) * 190;
                 const y = st.y - (cam.v - .50) * 170 - (cam.s - .455) * 130;
-                if (x < vx - 12 || x > vx + vw + 12 || y < vy - 12 || y > wlY - 4 || onIce(x, y)) continue;
-                // Ease toward the horizon, where the water's own glow
-                // would swallow them, but never to nothing, and twinkle
-                // only some, slowly, within a shallow band.
-                let a = Math.min(1, st.a * L.a) * (.30 + .70 * clamp((wlY - 8 - y) / 110));
-                if (st.tw) a *= .82 + .18 * Math.sin(t * 6.283 / st.per + st.ph);
-                if (a < .02) continue;
-                const rgb = st.warm ? '242,228,205' : '214,230,248';
-                if (st.bright) {
-                    const halo = ctx.createRadialGradient(x, y, 0, x, y, L.halo);
-                    halo.addColorStop(0, `rgba(${rgb},${a * L.haloA})`);
-                    halo.addColorStop(1, `rgba(${rgb},0)`);
-                    ctx.fillStyle = halo;
-                    ctx.beginPath(); ctx.arc(x, y, L.halo, 0, 7); ctx.fill();
+                if (x < vx - 8 || x > vx + vw + 8 || y < vy - 8 || y > wlY - 4 || onIce(x, y)) continue;
+                // Ease toward the horizon, and twinkle as brightness
+                // only. A point that grows and shrinks breathes, and
+                // breathing is what the bubbles below already do.
+                let a = Math.min(1, st.a * L.a) * (.22 + .78 * clamp((wlY - 8 - y) / 120));
+                if (st.tw) a *= .80 + .20 * Math.sin(t * 6.283 / st.per + st.ph);
+                if (a < .03) continue;
+                const px = snapX(x), py = snapY(y), size = (st.big ? 2 : 1) * dev;
+                if (st.spike) {
+                    // Tiny four-point diffraction, one device pixel
+                    // thick and gone in a few pixels. This is the cue
+                    // that separates a star from everything underwater.
+                    const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+                    ctx.lineWidth = dev;
+                    for (const [x0, y0, x1, y1] of [[cx - len, cy, cx + len, cy],
+                            [cx, cy - len * .78, cx, cy + len * .78]]) {
+                        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+                        g.addColorStop(0, `rgba(${st.rgb},0)`);
+                        g.addColorStop(.5, `rgba(${st.rgb},${a * .82})`);
+                        g.addColorStop(1, `rgba(${st.rgb},0)`);
+                        ctx.strokeStyle = g;
+                        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+                    }
                 }
-                ctx.beginPath(); ctx.arc(x, y, st.r * L.r, 0, 7);
-                ctx.fillStyle = `rgba(${rgb},${a})`;
-                ctx.fill();
+                ctx.fillStyle = `rgba(${st.rgb},${a})`;
+                ctx.fillRect(px, py, size, size);
+            }
+            // The shooting star, high only, the way the headliner does
+            // it: rare, short and thin, then the canopy is still again.
+            // One pass every 24 seconds of visible time, the first a
+            // few seconds in, each cycle taking a slightly different
+            // line across the upper sky. It stays well above the
+            // waterline and fades at both ends, so it never pops.
+            if (L.shoot) {
+                const cyc = Math.floor((t - 4) / 24), u = ((t - 4) % 24 + 24) % 24;
+                if (t >= 4 && u < 1.15 && wlY - vy > 150) {
+                    const k = u / 1.15;
+                    const seed = ((cyc * 2654435761) >>> 0) / 4294967295;
+                    const dir = seed > .5 ? 1 : -1;
+                    const sx = vx + vw * (dir > 0 ? .10 + seed * .22 : .90 - seed * .22);
+                    const sy = vy + 34 + ((seed * 7.13) % 1) * Math.min(96, (wlY - vy) * .30);
+                    const travel = 150, drop = 52;
+                    const hx = sx + dir * travel * k, hy = sy + drop * k;
+                    const fade = Math.sin(Math.PI * k) ** 1.4;
+                    const tail = 62 * Math.min(1, k * 4);
+                    const tx = hx - dir * tail * (travel / Math.hypot(travel, drop));
+                    const ty = hy - tail * (drop / Math.hypot(travel, drop));
+                    const g = ctx.createLinearGradient(tx, ty, hx, hy);
+                    g.addColorStop(0, 'rgba(220,235,255,0)');
+                    g.addColorStop(.72, `rgba(220,235,255,${fade * .34})`);
+                    g.addColorStop(1, `rgba(248,251,255,${fade * .95})`);
+                    ctx.strokeStyle = g; ctx.lineWidth = dev; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+                    ctx.fillStyle = `rgba(252,254,255,${fade})`;
+                    ctx.fillRect(snapX(hx), snapY(hy), 2 * dev, 2 * dev);
+                }
             }
             ctx.restore();
         }
