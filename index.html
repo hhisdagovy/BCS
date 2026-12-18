@@ -2344,7 +2344,7 @@
                     <header class="ice-head">
                         <p class="ice-kicker numbers-eyebrow botanical-glass glass-pill"><span class="numbers-dot" aria-hidden="true"></span>The Process</p>
                         <h2 class="ice-title" id="underneath-title">The signal<br><em>is just the tip.</em></h2>
-                        <p class="ice-thesis" data-thesis-water="caustics"><span class="ice-thesis-line"><span class="ice-thesis-base">You're paying for the <em>no's.</em></span><span class="ice-thesis-light" aria-hidden="true">You're paying for the <em>no's.</em></span><span class="ice-thesis-ghost" aria-hidden="true">You're paying for the <em>no's.</em></span></span></p>
+                        <p class="ice-thesis" data-thesis-water="caustics"><span class="ice-thesis-line"><span class="ice-thesis-base">You're paying for the <em>no's.</em></span><span class="ice-thesis-light" aria-hidden="true">You're paying for the <em>no's.</em></span></span></p>
                         <p class="ice-market-state" data-ice-market hidden></p>
                     </header>
                 </div>
@@ -2652,16 +2652,6 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261217-iceberg12"></script>
-    <!-- Thesis water variant, temporary, December 18th: ?thesis=b swaps
-         the caustic light (the default) for the refraction sway. Delete
-         this script with the losing variant's markup and CSS once he
-         picks; the CSS banner in index-iceberg.css says what else goes. -->
-    <script>
-      if (/[?&]thesis=b(?:&|$)/.test(window.location.search)) {
-        var th = document.querySelector('.ice-thesis[data-thesis-water]');
-        if (th) th.setAttribute('data-thesis-water', 'refraction');
-      }
-    </script>
     <script src="assets/js/pages/index-iceberg.js?v=20261218-starlight4" defer></script>
     <script src="assets/js/iceberg-stats.js?v=20261218-live1" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->

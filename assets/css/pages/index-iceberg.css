@@ -455,27 +455,6 @@
     .ice-head .ice-market-state { font-size: 10px; letter-spacing: .1em; }
 }
 
-/* ============================================================
-   THESIS WATER + temporary variant note, December 18th, 2026.
-   Default A (caustics) ships in the markup; ?thesis=b selects
-   B (refraction) through a small inline script in index.html.
-   Once he picks: delete the losing variant's rules and
-   keyframes below, its aria-hidden copy in index.html
-   (.ice-thesis-light or .ice-thesis-ghost), the ?thesis=
-   branch of the inline script, and this banner.
-   Composition calls made at integration, with the scene water
-   live in the same frame: the four prototype motes are gone,
-   because the canvas bubbles and dust already reach this
-   depth and two particle systems in one spot reads as dirt.
-   The light runs on the canvas clock, not a second tempo.
-   Round three doubled the scene water's pace at his call, so
-   the crystal caustics now drift on sin(t * .34), an 18.5
-   second period: the pool breathes in 18.5 and a band crosses
-   in half of that, and the refraction sway came along too.
-   The pool sits a little high and short, so the market caption
-   8px under the thesis rests on its fading edge instead of
-   inside the bright part.
-   ============================================================ */
 /* Underwater thesis, phones only.
    On phones the thesis sits in the dark water under the crystal, so it
    gets light through deep water: the letters themselves go blue-grey
@@ -486,8 +465,7 @@
    The light is the scene's own light. index-iceberg.js paints its rays
    and caustics in rgba(170,200,225) slanting down to the right, so the
    bands here use that blue at their edges, lean the same way, and
-   travel left to right at about the crystal caustics' own clock
-   (see the banner above).
+   travel left to right at about the crystal caustics' own clock.
    Technique: one aria-hidden copy of the line with the caustics as its
    background, clipped to the glyphs. background-clip:text with the
    -webkit- prefix is old, boring WebKit, which is exactly why it
@@ -496,10 +474,10 @@
    transparent, so even a total failure of the effect leaves a readable
    line. The animated repaint is one line of text, roughly 260 by 24px. */
 
-/* The effect copies exist in markup at every size, so they stay
-   hidden until the phone media query below claims them. Without
-   this, desktop reads the thesis three times in a row. */
-.ice-thesis-light, .ice-thesis-ghost { display: none; }
+/* The effect copy exists in markup at every size, so they stay
+   hidden until the phone media query below claims it. Without
+   this, desktop reads the thesis twice in a row. */
+.ice-thesis-light { display: none; }
 
 @media (max-width: 820px) {
     .ice-thesis-line { position: relative; display: inline-block; isolation: isolate; }
@@ -526,12 +504,12 @@
         opacity: .8;
     }
 
-    .ice-thesis-light, .ice-thesis-ghost {
+    .ice-thesis-light {
         display: block; position: absolute; inset: 0; pointer-events: none;
         white-space: nowrap;
     }
 
-    /* Variant A, caustics: two bands at different widths and speeds, so
+    /* Caustics: two bands at different widths and speeds, so
        the light never reads as one metronome sweep. Each band is mostly
        transparent; it only adds light where it is. */
     .ice-thesis-light {
@@ -549,18 +527,6 @@
     }
     .ice-thesis-light em { color: transparent; }
 
-    /* Variant B, refraction: the line itself sways a pixel and a blurred
-       blue ghost lags behind it, the way a sharp thing looks through
-       moving water. Transform and opacity only, so the compositor owns
-       the whole effect. */
-    .ice-thesis-ghost {
-        z-index: -1; color: rgba(126,182,226,.85); text-shadow: none;
-        filter: blur(3.5px); opacity: .55;
-    }
-    .ice-thesis-ghost em { color: rgba(201,174,132,.9); }
-
-    .ice-thesis[data-thesis-water="caustics"] .ice-thesis-ghost,
-    .ice-thesis[data-thesis-water="refraction"] .ice-thesis-light { display: none; }
 
 
     /* Motion runs only while the section is on screen. The section's own
@@ -572,12 +538,6 @@
     .ice-thesis-inview .ice-thesis-line::before {
         animation: ice-thesis-pool 18.5s ease-in-out infinite;
     }
-    .ice-thesis-inview[data-thesis-water="refraction"] .ice-thesis-line {
-        animation: ice-thesis-sway 4.5s ease-in-out infinite alternate;
-    }
-    .ice-thesis-inview[data-thesis-water="refraction"] .ice-thesis-ghost {
-        animation: ice-thesis-ghost 4.5s ease-in-out infinite alternate;
-    }
 }
 
 @keyframes ice-thesis-caustics {
@@ -588,22 +548,11 @@
     0%, 100% { transform: translateX(-46px); opacity: .62; }
     50%      { transform: translateX(46px); opacity: .95; }
 }
-@keyframes ice-thesis-sway {
-    from { transform: translate(-1px, 0); }
-    to   { transform: translate(1px, 1.6px); }
-}
-@keyframes ice-thesis-ghost {
-    from { transform: translate(2.4px, -1px); opacity: .38; }
-    50%  { opacity: .62; }
-    to   { transform: translate(-2.4px, 1.4px); opacity: .42; }
-}
 
 /* Reduced motion keeps the dignified still: submerged color, the pool
    of light, and one caustic band resting across the middle of the line. */
 @media (max-width: 820px) and (prefers-reduced-motion: reduce) {
     .ice-thesis-inview .ice-thesis-light,
-    .ice-thesis-inview .ice-thesis-line::before,
-    .ice-thesis-inview[data-thesis-water="refraction"] .ice-thesis-line,
-    .ice-thesis-inview .ice-thesis-ghost { animation: none; }
+    .ice-thesis-inview .ice-thesis-line::before { animation: none; }
     .ice-thesis-light { background-position: 52% 0, 30% 0; }
 }
