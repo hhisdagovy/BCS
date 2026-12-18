@@ -529,30 +529,63 @@
     // the first exits upward, both on natural momentum.
     let station = 0, stationInit = false, camP = 0, travel = null, earned = 0;
     let cardA = POINTS.map(() => 0), dotA = POINTS.map(() => 0), pulses = {};
-    let cardInAt = 0, dotInAt = 0, lastMotion = 0;
+    let cardInAt = 0, dotInAt = 0, lastMotion = 0, camVel = 0;
+    // Motion runs on its own clock, and the clock never advances more
+    // than 34ms in one frame. The old travel read absolute time, so a
+    // main-thread hitch didn't pause the camera, it teleported it: the
+    // recording has one zoom interval stepping 20.6 log-% where its
+    // neighbours stepped 9 and 15. A capped clock turns a hitch into a
+    // slightly longer travel, which nobody can see, instead of a jump
+    // everybody can. Cards, dots and pulses share the clock so they
+    // can't drift apart from the camera during one.
+    let vnow = performance.now(), lastReal = 0;
+    const tick = now => {
+        if (lastReal) vnow += clamp(now - lastReal, 0, 34);
+        lastReal = now;
+        return vnow;
+    };
     // Track proportions, in svh: 22 of lead buffer, six steps of 48,
-    // 36 of tail. CSS gives the mobile track 446svh to match.
+    // 36 of tail, then the pinned screen and one more screen that the
+    // Numbers band spends covering the still-pinned stage. CSS gives
+    // the mobile track 546svh to match, and the cover screen isn't
+    // station territory: the station range ends where Numbers first
+    // reaches the bottom of the viewport, and the pin itself doesn't
+    // let go until Numbers reaches the top. That's what makes the
+    // cover and the return position-continuous, with no handoff
+    // between two stickies in between.
+    const stationSpan = () => geom.h - 2 * H;
     const stationOffsets = () => {
-        const total = geom.h - H;
+        const total = stationSpan();
         return STATIONS.map((_, i) => geom.top + total * (22 + 48 * i) / 346);
     };
-    const pinnedRange = () => [geom.top, geom.top + geom.h - H];
+    const pinnedRange = () => [geom.top, geom.top + stationSpan()];
     function nearestStation(y) {
         const off = stationOffsets();
         let n = 0;
         for (let i = 1; i < off.length; i++) if (y > (off[i - 1] + off[i]) / 2) n = i;
         return n;
     }
-    function setStation(n, now = performance.now()) {
+    function setStation(n) {
+        const now = tick(performance.now());
         n = clamp(n, 0, STATIONS.length - 1);
         if (n === station && stationInit) return;
         const dist = Math.abs(n - station) || 1;
         station = n;
-        // One eased travel along the spline, about a second for a single
-        // point and longer only when a hard flick earned several. A new
-        // swipe mid-move simply retargets from wherever the camera is.
-        const dur = Math.min(1500, 880 + 240 * (dist - 1));
-        travel = { from: camP, to: STATIONS[n], start: now, dur };
+        // One eased travel along the spline. The old move was a cubic
+        // over 880ms, and a cubic peaks at three times its average
+        // speed, so even a perfect pin would have shown 17-37px a frame
+        // mid-travel and the ice would strobe. A sine peaks at 1.57
+        // times, and 1,120ms brings the fastest frame near 10-14px. A
+        // swipe mid-move carries the camera's velocity into the new
+        // travel instead of restarting from zero, which is the lurch
+        // the recording shows where a travel slows and then accelerates
+        // harder than before. Hermite with the real starting slope and
+        // a still landing does that in one curve; the clamp keeps a
+        // reversal from throwing the camera well past where it was.
+        const dur = Math.min(1750, 1120 + 260 * (dist - 1));
+        const span = STATIONS[n] - camP;
+        const m0 = travel ? clamp(camVel * dur, -(2.5 * Math.abs(span) + .04), 2.5 * Math.abs(span) + .04) : 0;
+        travel = { from: camP, to: STATIONS[n], start: now, dur, m0 };
         cardInAt = now + dur * .42;   // the card arrives as the camera does
         dotInAt = now + dur * .5;
         if (n > earned) {
@@ -567,18 +600,28 @@
         earned = station; stationInit = true; travel = null; camP = STATIONS[station];
         cardA = POINTS.map((_, i) => i === station - 1 ? 1 : 0);
         dotA = POINTS.map((_, i) => i < earned ? 1 : 0);
-        pulses = {}; lastMotion = 0;
+        pulses = {}; lastMotion = 0; camVel = 0;
     }
     // Advance the camera, cards and dots on time alone. Returns whether
     // anything moved, so a resting station costs no DOM writes at all.
-    function updateMotion(now) {
-        const dt = lastMotion ? Math.min(100, now - lastMotion) : 16;
+    function updateMotion(real) {
+        const now = tick(real);
+        const dt = lastMotion ? now - lastMotion : 16;
         lastMotion = now;
         let changed = false;
         if (travel) {
+            const before = camP;
             const t = clamp((now - travel.start) / travel.dur);
-            camP = travel.from + (travel.to - travel.from) * easeInOut(t);
-            if (t >= 1) { camP = travel.to; travel = null; }
+            if (travel.m0) {
+                const t2 = t * t, t3 = t2 * t;
+                camP = (2 * t3 - 3 * t2 + 1) * travel.from
+                    + (t3 - 2 * t2 + t) * travel.m0
+                    + (-2 * t3 + 3 * t2) * travel.to;
+            } else {
+                camP = travel.from + (travel.to - travel.from) * (1 - Math.cos(Math.PI * t)) / 2;
+            }
+            if (dt > 0) camVel = (camP - before) / dt;
+            if (t >= 1) { camP = travel.to; travel = null; camVel = 0; }
             changed = true;
         }
         const toward = (a, target, ms) =>
@@ -633,6 +676,10 @@
     function endGesture() {
         gestureTimer = 0;
         if (touching) { gestureTimer = setTimeout(endGesture, 280); return; }
+        // A short swipe goes quiet well before its travel lands, and
+        // recentering mid-move showed up in the recording as a small
+        // stage pop every time. The correction waits for the camera.
+        if (travel) { gestureTimer = setTimeout(endGesture, 120); return; }
         const g = gesture; gesture = null;
         if (!mobile || !geom || !stationInit) return;
         const [top, end] = pinnedRange();
@@ -662,17 +709,47 @@
     // an extra station. The delay costs nothing visible, since the
     // camera is already travelling and the recenter is invisible.
     const scheduleEnd = () => { clearTimeout(gestureTimer); gestureTimer = setTimeout(endGesture, 280); };
+    // Momentum containment, which is the other half of the boundary fix.
+    // The pin's own geometry is position-continuous everywhere now, but
+    // momentum running invisibly under a pin still hands the stage its
+    // full speed the instant the pin lets go, and that reads as a
+    // teleport: the recording's top exit sat still for two frames and
+    // then moved 121 recording px in one. A touch gesture that didn't
+    // start at an end station therefore can't leave the section on
+    // momentum at all. It stops 56px inside the boundary, while the
+    // stage is still pinned and the stop has no visual, and leaving
+    // takes a fresh swipe from the tip or the last point, which is the
+    // gesture that means it. A deliberate long drag still escapes,
+    // because a stage following the finger is continuous by
+    // definition; only momentum gets contained, and a bound the finger
+    // already crossed is dropped on release. Programmatic scrolls,
+    // anchors, keyboard and the scrollbar never build a touch gesture,
+    // so none of them can be trapped here.
+    function makeGesture(startY, touch) {
+        const [top, end] = pinnedRange();
+        const g = { startY, startStation: station,
+            inside: startY >= top && startY <= end, lo: -Infinity, hi: Infinity };
+        if (touch) {
+            if (g.inside) {
+                if (station > 0) g.lo = top + 56;
+                if (station < STATIONS.length - 1) g.hi = end - 56;
+            } else if (startY < top) g.hi = end - 56;
+            else g.lo = top + 56;
+        }
+        return g;
+    }
     function onScrollStations() {
-        const y = scrollY;
+        let y = scrollY;
         if (settling) {
             if (Math.abs(y - settling.target) < 2 || performance.now() > settling.until) settling = null;
             prevY = y; return;
         }
         if (!mobile || !geom) { prevY = y; return; }
         if (!stationInit) initStation();
-        if (!gesture) {
-            const [top, end] = pinnedRange();
-            gesture = { startY: prevY, startStation: station, inside: prevY >= top && prevY <= end };
+        if (!gesture) gesture = makeGesture(prevY, false);
+        if (!touching && (y < gesture.lo || y > gesture.hi)) {
+            y = clamp(y, gesture.lo, gesture.hi);
+            scrollTo({ top: y, behavior: 'instant' }); // kills the momentum, invisibly
         }
         if (gesture.inside) {
             const d = y - gesture.startY, ad = Math.abs(d);
@@ -694,12 +771,22 @@
         if (!mobile || !geom) return;
         if (!stationInit) initStation();
         clearTimeout(gestureTimer);
-        const [top, end] = pinnedRange();
-        gesture = { startY: scrollY, startStation: station, inside: scrollY >= top && scrollY <= end };
+        gesture = makeGesture(scrollY, true);
         prevY = scrollY;
     }, { passive: true });
     for (const type of ['touchend', 'touchcancel'])
-        addEventListener(type, e => { touching = Boolean(e.touches.length); if (!touching) scheduleEnd(); }, { passive: true });
+        addEventListener(type, e => {
+            touching = Boolean(e.touches.length);
+            if (!touching) {
+                // A bound the finger itself crossed is an exit he chose,
+                // so momentum in that direction stays his.
+                if (gesture) {
+                    if (scrollY < gesture.lo) gesture.lo = -Infinity;
+                    if (scrollY > gesture.hi) gesture.hi = Infinity;
+                }
+                scheduleEnd();
+            }
+        }, { passive: true });
 
     // The deck lip is a backdrop lens: it can only bend what is actually
     // behind it. Every other layer keeps its lip zone empty with padding,
@@ -750,7 +837,7 @@
         if (mobile) {
             if (!stationInit) { initStation(); applied = -1; }
             const changed = updateMotion(now);
-            if (changed || applied === -1) { applied = camP; applyMobile(now); }
+            if (changed || applied === -1) { applied = camP; applyMobile(vnow); }
             // Redraw when the camera moved, plus a slow heartbeat:
             // Safari can evict canvas tiles during a fast scroll, and
             // a blank stage that stays blank is worse than one cheap
@@ -825,5 +912,5 @@
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
     section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img,
-        station: () => station, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned };
+        station: () => station, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();

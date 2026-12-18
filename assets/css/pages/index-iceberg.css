@@ -73,8 +73,39 @@
        the momentum carried, and the script recenters the scroll
        invisibly while the stage is pinned. The buffers keep arriving
        at either end from dragging the neighbouring card over the stage
-       and then retreating. Proportions live in index-iceberg.js. */
-    .iceberg-section.ice-live .ice-track { height: 446svh; }
+       and then retreating. Proportions live in index-iceberg.js.
+
+       One sticky, not two. The deck makes every section a sticky layer,
+       and this section carried a second sticky pin inside it, which is
+       the shake Hamza recorded: no transform anywhere in the chain, no
+       scroll-derived write touching the stage, and still the whole
+       stage sawtoothed 2-3px whenever native momentum ran underneath,
+       because iOS scrolls in the compositor and a sticky nested in a
+       sticky doesn't get its constraint there. The main thread catches
+       it up a few frames late, over and over. The proof was in the same
+       recording: while Numbers rose, the outer layer was the only
+       sticky holding the ice, and the ice measured 0.0px for fifty
+       frames. So on phones the section leaves the deck's sticky
+       arrangement and the pin answers to the compositor alone, the way
+       every other layer already does. The section also drops its
+       overflow-x clip, since the pin clips its own contents and a
+       clipping ancestor is the other thing WebKit can demote a sticky
+       over.
+
+       Numbers still has to slide over a stationary picture, and that
+       used to be the outer layer's job. The track now carries one
+       extra screen at the end and the Numbers anchor pulls the band up
+       by exactly that screen, so the pin stays stuck for the whole
+       cover and lets go at the precise scroll position where Numbers
+       reaches the top. Page length doesn't change. This also deletes
+       the old 20px handoff: the pin released at the track's end, the
+       deck layer didn't stick until its bottom sat 20px above the
+       viewport's, and the ice travelled those 20px at full momentum
+       speed and then stopped dead, which is the 34 recording px jump
+       at the Numbers entry and its mirror on the way back. */
+    .iceberg-section.ice-live .ice-track { height: 546svh; }
+    .home-deck > .iceberg-section.ice-live { position: relative; top: auto; overflow: visible; }
+    .home-deck:has(> .iceberg-section.ice-live) > .home-anchor:has(+ .numbers-sim-band) { margin-top: -100svh; }
     .ice-labels { grid-template-columns: minmax(0, 420px); gap: 28px; }
     .iceberg-section.ice-live .ice-lines { display: none; }
     /* Real frost, the nav menu's exact material (nav-premium.css,

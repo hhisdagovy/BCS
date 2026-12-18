@@ -867,10 +867,24 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         clearTimeout(timer);
         timer = setTimeout(settle, 145);
     }
+    // Coverage reads a rect for every layer, and a scroll event during
+    // iOS momentum isn't a frame. Reading them per event made the main
+    // thread flush layout while the compositor was scrolling, several
+    // times over for one painted result, right when the iceberg below
+    // was trying to hold a pinned stage still. One read per frame is
+    // the same picture.
+    let coverageFrame = 0;
+    function queueCoverage() {
+        if (coverageFrame) return;
+        coverageFrame = requestAnimationFrame(() => {
+            coverageFrame = 0;
+            if (compact.matches) clipOpeningActions();
+            updateCoverage();
+        });
+    }
     window.addEventListener('scroll', () => {
-        if (compact.matches) clipOpeningActions();
-        if (!enabled.matches) return updateCoverage();
-        updateCoverage();
+        queueCoverage();
+        if (!enabled.matches) return;
         if (start === null) start = last;
         last = scrollY;
         schedule();
