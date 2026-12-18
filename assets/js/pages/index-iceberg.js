@@ -1,5 +1,6 @@
 // What's underneath: the iceberg never moves. The water does, quietly,
-// and the six points arrive on the scroll, settle, and stay.
+// and the eight scale points arrive on the scroll, one card speaking
+// at a time while the dots accumulate on the ice.
 //
 // Restraint is the whole effect. One canvas redraws only what's below the
 // waterline: the submerged ice in thin strips, each strip nudged sideways
@@ -43,9 +44,13 @@
     // 34.7% of the frame, the peak sits near (50.5%, 10%), the submerged
     // tip near (50.5%, 90%). Points are [u, v, side] in image space.
     const WL = .347;
+    // Eight points descend from one session to the months. The tip
+    // keeps its measured spot; the deep spreads the rest along the
+    // crystal so no two markers crowd one facet.
     const POINTS = [
-        [.552, .205, 'r'], [.362, .435, 'l'], [.648, .525, 'r'],
-        [.405, .655, 'l'], [.562, .760, 'r'], [.495, .855, 'l'],
+        [.552, .205, 'r'], [.362, .400, 'l'], [.648, .475, 'r'],
+        [.390, .565, 'l'], [.600, .640, 'r'], [.420, .715, 'l'],
+        [.560, .790, 'r'], [.495, .870, 'l'],
     ];
     // Rough outline of the submerged crystal, for clipping caustics to ice.
     const HULL = [[.278, .347], [.745, .347], [.725, .42], [.685, .52], [.625, .64],
@@ -102,15 +107,17 @@
         };
         return { s: clamp(cr(1, true), .43, 1.12), u: cr(2), v: cr(3), cy: cr(4) };
     }
-    // Seven stations on that spline: the whole iceberg under the
+    // Nine stations on that spline: the whole iceberg under the
     // headline, one per point as the camera descends, and the pull-back
-    // where losses stay in and all six dots are on the ice. Hamza asked
+    // where the months land and all eight dots are on the ice. The
+    // spline itself didn't change. Two more stops ride the same shot,
+    // which is what keeps four rounds of phone tuning intact. Hamza asked
     // for this after two free-flow rounds, and his recording shows why:
     // 41 seconds of scrolling, long stretches between points with cards
     // half-faded, and no way to stop where he wanted. Position now picks a
     // station and the camera travels there by itself, so
     // it never chases his finger and nothing shakes at rest.
-    const STATIONS = [0, .155, .30, .465, .62, .745, 1];
+    const STATIONS = [0, .155, .28, .40, .50, .60, .69, .78, 1];
     function seqRect() {
         const scale = Math.max(W / 480, H / 1040);
         return { x: (W - 480 * scale) / 2, y: (H - 1040 * scale) / 2, s: scale };
@@ -324,41 +331,24 @@
             dots[i].style.top = (mobile ? 0 : y) + 'px';
             if (!mobile) {
                 const lab = labels[i];
-                lab.style.top = clamp(y - 9, 76, H - 118) + 'px';
+                // One card speaks at a time on desktop too, now that
+                // eight full cards can't accumulate legibly on one
+                // screen. Each card centers near its dot, clamped by
+                // its real measured height so a tall card (the session,
+                // the lab) never runs off the pin.
+                const lh = lab.offsetHeight;
+                const top = clamp(y - lh * .32, 72, Math.max(72, H - lh - 28));
+                lab.style.top = top + 'px';
                 const lr = lab.getBoundingClientRect(), pr = pin.getBoundingClientRect();
                 const x2 = side === 'l' ? lr.right - pr.left + 18 : lr.left - pr.left - 18;
+                const y2 = clamp(y, top + 26, top + Math.max(26, lh - 26));
                 const l = lines[i];
                 l.setAttribute('x1', x); l.setAttribute('y1', y);
-                l.setAttribute('x2', x2); l.setAttribute('y2', y);
-                l.dataset.len = Math.abs(x2 - x);
+                l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+                l.dataset.len = Math.hypot(x2 - x, y2 - y);
                 l.style.strokeDasharray = l.dataset.len;
             }
         });
-        if (!mobile) {
-            // The scans label carries the counter and its method line,
-            // which made it tall enough to crowd "shadow before live"
-            // down to 5px of air at 1440x900. Labels on a side now keep
-            // a real gap: a crowded one steps down, and if the chain
-            // runs off the bottom it steps back up together. Leader
-            // lines stay horizontal at their dots, since only the text
-            // block moves.
-            for (const side of ['l', 'r']) {
-                const col = labels.filter((_, i) => POINTS[i][2] === side)
-                    .map(lab => ({ lab, top: parseFloat(lab.style.top), h: lab.offsetHeight }))
-                    .sort((a, b) => a.top - b.top);
-                const GAP = 28;
-                for (let i = 1; i < col.length; i++)
-                    col[i].top = Math.max(col[i].top, col[i - 1].top + col[i - 1].h + GAP);
-                const over = col.length
-                    ? col[col.length - 1].top + col[col.length - 1].h - (H - 24) : 0;
-                if (over > 0) for (let i = col.length - 1; i >= 0; i--) {
-                    col[i].top -= over;
-                    if (i && col[i - 1].top + col[i - 1].h + GAP > col[i].top)
-                        col[i - 1].top = col[i].top - col[i - 1].h - GAP;
-                }
-                col.forEach(c => { c.lab.style.top = Math.max(76, c.top) + 'px'; });
-            }
-        }
         // Sparse. Twelve bubbles on a phone is already a decision, not a default.
         const n = mobile ? 11 : 17;
         bubbles = Array.from({ length: n }, (_, i) => ({
@@ -472,33 +462,45 @@
         }
     }
 
-    // Desktop: six arrivals across the short scroll, the last one done
-    // with room to spare so the section rests on the full picture before
-    // Numbers covers it.
-    const START = .02, SPAN = .13;
+    // Desktop: eight arrivals across the scroll, one card at a time.
+    // The dots accumulate and stay, because the descent is the story,
+    // but the cards take turns: eight cards this size accumulating in
+    // two columns would run off a 900px screen before the lab even
+    // arrived. Each card owns an eighth of the track, arrives in the
+    // first quarter of it, holds still long enough to read, and hands
+    // over at the boundary. The last one stays, so the section rests
+    // on the months with every dot lit before Numbers covers it. The
+    // headline leaves during the first handover, the way it already
+    // does on phones, which frees the left column for card two.
     const head = stage.querySelector('.ice-head');
     function applyProgress(p) {
-        head.style.opacity = ''; head.style.transform = ''; head.style.visibility = '';
+        const ha = 1 - easeOut(seg(p, .012, .07));
+        head.style.opacity = ha;
+        head.style.transform = `translateY(${-(1 - ha) * 18}px)`;
+        head.style.visibility = ha > .01 ? 'visible' : 'hidden';
         POINTS.forEach((_, i) => {
-            const t = seg(p, START + i * .118, START + i * .118 + SPAN);
+            const t = p * POINTS.length - i;   // this card's own clock
+            const last = i === POINTS.length - 1;
             const dot = dots[i], lab = labels[i];
-            const settle = easeOut(seg(t, 0, .3));
+            const settle = easeOut(seg(t, 0, .22));
             if (lab._ca !== undefined) { lab._ca = undefined; lab.style.removeProperty('--ice-a'); }
-            const act = seg(t, 0, .2) * (1 - seg(t, .65, 1));
-            dot.style.setProperty('--ice-dot-act', act.toFixed(3));
+            // The speaking dot carries the card's presence, earned
+            // dots stay plainly visible without competing.
+            const speak = seg(t, .05, .3) * (last ? 1 : 1 - seg(t, .86, 1.02));
+            dot.style.setProperty('--ice-dot-act', speak.toFixed(3));
             dot.style.opacity = settle;
-            dot.style.transform = `scale(${(.4 + settle * .6) * (1 + act * .14)})`;
-            const pulse = seg(t, .05, .55);
+            dot.style.transform = `scale(${(.4 + settle * .6) * (1 + speak * .14)})`;
+            const pulse = seg(t, .04, .45);
             dot.style.boxShadow = pulse > 0 && pulse < 1
                 ? `0 0 0 1px rgba(226,207,181,.92), 0 2px 7px rgba(0,0,0,.62), 0 0 0 ${9 + pulse * 18}px rgba(226,207,181,${.18 * (1 - pulse)}), 0 0 16px rgba(226,207,181,.45)`
                 : '';
             const len = +lines[i].dataset.len || 0;
-            lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .12, .62)));
-            lines[i].style.opacity = t > 0 ? 1 : 0;
-            const a = easeOut(seg(t, .42, 1));
+            lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .08, .38)));
+            lines[i].style.opacity = speak > 0 ? Math.min(1, speak * 1.6) : 0;
+            const a = easeOut(seg(t, .14, .38)) * (last ? 1 : 1 - easeOut(seg(t, .88, 1.04)));
             lab.style.opacity = a;
-            lab.style.transform = `translateY(${(1 - a) * 16}px)`;
-            lab.style.visibility = a ? 'visible' : 'hidden';
+            lab.style.transform = `translateY(${(1 - easeOut(seg(t, .14, .38))) * 16 - (last ? 0 : easeOut(seg(t, .88, 1.04)) * 10)}px)`;
+            lab.style.visibility = a > .01 ? 'visible' : 'hidden';
         });
     }
 
@@ -564,8 +566,8 @@
         return vnow;
     };
     // Track proportions, in svh: the whole iceberg sits at the pin
-    // itself, six steps of 96 put the last point at 576, and the
-    // station span ends at 624, half a step later, so every zone
+    // itself, eight steps of 96 put the last point at 768, and the
+    // station span ends at 816, half a step later, so every zone
     // measures the same 96. The old lead and tail buffers existed to
     // give clamped momentum somewhere to die, and without clamps
     // they'd only be dead scroll: a long lead means the pin holds a
@@ -575,7 +577,7 @@
     // Numbers reaches the bottom of the viewport, and a swipe from
     // the whole iceberg upward unpins at once. Then the pinned screen
     // and one more screen that the Numbers band spends covering the
-    // still-pinned stage. CSS gives the mobile track 824svh to match,
+    // still-pinned stage. CSS gives the mobile track 1016svh to match,
     // and the cover screen isn't station territory: the station range
     // ends where Numbers first reaches the bottom, and the pin itself
     // doesn't let go until Numbers reaches the top. That's what makes
@@ -584,7 +586,7 @@
     const stationSpan = () => geom.h - 2 * H;
     const stationOffsets = () => {
         const total = stationSpan();
-        return STATIONS.map((_, i) => geom.top + total * (96 * i) / 624);
+        return STATIONS.map((_, i) => geom.top + total * (96 * i) / 816);
     };
     const pinnedRange = () => [geom.top, geom.top + stationSpan()];
     // Hysteresis, in pixels on each side of a boundary. Small enough
@@ -820,9 +822,9 @@
     new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
         // Layout again on arrival, not just geometry: the counter
-        // module runs after this script and its number arrives over
-        // the network, so the first layout measures the scans label
-        // without it and the de-overlap pass can't see the crowding.
+        // module runs after this script and its numbers arrive over
+        // the network, so the first layout measures the cards
+        // without them and the clamps can't see the real card heights.
         if (visible) { layout(); cacheGeom(); drawn = -1; applied = -1; prev = 0; }
         wake();
     }, { rootMargin: '12% 0px' }).observe(section);
@@ -841,16 +843,17 @@
     }).observe(pin);
     // A label can grow after layout: the counter's number arrives
     // over the network, and fonts settle late. Either one re-runs
-    // the de-overlap pass. Desktop only, and only on a real height
+    // the height clamps. Desktop only, and only on a real height
     // change, so a resting page costs nothing.
     let labelHeights = labels.map(l => l.offsetHeight);
-    new ResizeObserver(() => {
+    const labelWatch = new ResizeObserver(() => {
         if (mobile) return;
         const now = labels.map(l => l.offsetHeight);
         if (now.every((h, i) => Math.abs(h - labelHeights[i]) < 1)) return;
         labelHeights = now;
         layout(); cacheGeom(); applied = -1; wake();
-    }).observe(labels[1]);
+    });
+    labels.forEach(l => labelWatch.observe(l));
     addEventListener('load', () => { cacheGeom(); wake(); });
     document.fonts?.ready.then(() => { cacheGeom(); wake(); });
     if (art.complete && art.naturalWidth) layout(); else art.addEventListener('load', () => { layout(); cacheGeom(); drawn = -1; applied = -1; wake(); });
