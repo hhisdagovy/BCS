@@ -121,8 +121,16 @@
             gap: 10px;
             text-align: center;
             color: #faf9f6;
-            font: 400 2.18rem/1.05 "Times New Roman", Times, serif;
-            letter-spacing: -.01em;
+            font: 400 1.9rem/1.1 "Times New Roman", Times, serif;
+        }
+        /* Display titles only: tracked serif capitals, engraved rather
+           than shouted. The underlying text stays Vigil, Signum, and
+           Oculus for screen readers, sheet data, and running copy.
+           The negative margin removes trailing tracking from centering. */
+        .pr-plan-name {
+            text-transform: uppercase;
+            letter-spacing: .17em;
+            margin-right: -.17em;
         }
         .pr-plan h2 .pr-soon {
             font-size: .66rem;
@@ -286,6 +294,13 @@
         }
         .pr-compare thead a { color: var(--light-text); text-decoration: none; }
         .pr-compare thead a:hover { text-decoration: underline; }
+        .pr-compare-plan {
+            font-family: "Times New Roman", Times, serif;
+            font-size: .94em;
+            text-transform: uppercase;
+            letter-spacing: .13em;
+            margin-right: -.13em;
+        }
         .pr-compare thead small { display: block; color: var(--muted); font-size: .84rem; margin-top: 4px; }
         .pr-compare tbody :is(th,td) { border-bottom: var(--rule); padding: 14px 6px 14px 0; }
         .pr-compare tbody th[scope="rowgroup"] { font-size: 1.12rem; font-weight: 550; padding-top: 40px; }
@@ -526,8 +541,9 @@
         .co-brand img { filter: drop-shadow(0 1px 8px rgba(4,8,16,.85)); }
         .co-plan {
             position: relative; margin-top: 20px;
-            font: 400 2.3rem/1.05 "Times New Roman", Times, serif;
-            letter-spacing: -.015em; color: #faf9f6;
+            font: 400 2rem/1.1 "Times New Roman", Times, serif;
+            text-transform: uppercase;
+            letter-spacing: .17em; text-indent: .17em; color: #faf9f6;
             text-shadow: 0 1px 18px rgba(4,8,16,.65);
         }
         .co-amount {
@@ -683,7 +699,7 @@
             /* The column art dissolves toward the form instead of ending
                in a lit straight edge against it. */
             .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
-            .co-plan { margin-top: 24px; font-size: 2.45rem; }
+            .co-plan { margin-top: 24px; font-size: 2.12rem; }
             .co-included { padding-inline: 16px; }
             .co-included ul { font-size: .86rem; }
             .co-main { padding: 36px 38px 34px; }
@@ -825,9 +841,9 @@
                         <thead>
                             <tr>
                                 <th scope="col">Membership</th>
-                                <th scope="col"><a href="#single">Vigil<small>$1,995</small></a></th>
-                                <th scope="col"><a href="#bundle">Signum<small>$4,995</small></a></th>
-                                <th scope="col"><a href="#full">Oculus<small>Planned</small></a></th>
+                                <th scope="col"><a href="#single"><span class="pr-compare-plan">Vigil</span><small>$1,995</small></a></th>
+                                <th scope="col"><a href="#bundle"><span class="pr-compare-plan">Signum</span><small>$4,995</small></a></th>
+                                <th scope="col"><a href="#full"><span class="pr-compare-plan">Oculus</span><small>Planned</small></a></th>
                             </tr>
                         </thead>
                         <tbody>
