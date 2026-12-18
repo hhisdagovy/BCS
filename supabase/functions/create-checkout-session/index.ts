@@ -113,6 +113,7 @@ async function createSession(request: Request, origin: string | null) {
       planId: plan.planId,
       priceId: secret(plan.priceEnv),
       now: new Date().toISOString(),
+      origin,
     }),
   );
 
