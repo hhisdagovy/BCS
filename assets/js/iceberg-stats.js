@@ -593,7 +593,19 @@
             el('span', 'ice-funnel-label', [row[1]]),
             el('span', 'ice-funnel-bar', [bar])])]);
       }))]);
-      if (p.text) setContent(p.text, []);
+      // The story in one line, and it's arithmetic on the fields
+      // above it, never a claim typed by hand. A zero day doesn't
+      // get softened: the refusal is the product, so it says so,
+      // in whichever tense the session is actually in.
+      var refused = Math.max(0, s.scans - s.alerts);
+      var story = s.alerts
+        ? refused.toLocaleString('en-US') + " no's. " + s.alerts + ' '
+          + plural(s.alerts, 'yes', 'yeses') + '.'
+        : ctx.open ? "So far today, it hasn't said yes once."
+        : ctx.sessionDate === todayEastern()
+          ? 'Today, it said yes to nothing.'
+          : 'That day, it said yes to nothing.';
+      if (p.text) setContent(p.text, [support(story)]);
       setMeta(p.meta, ctx.open
         ? [dot, (ctx.live ? 'Today, live' : 'Today · last confirmed') + asOfSuffix(ctx.asOf)]
         : ['Final' + (ctx.sessionDate ? ' · ' + formatDate(ctx.sessionDate) : '')]);
@@ -619,7 +631,7 @@
         today = [num('scans-today', 'walk', s.today, { card: card, dot: dot }), 'Today'];
       }
       if (p.text) setContent(p.text, [
-        support('Same filter, session after session.'),
+        support("Almost all of them got a no."),
         statRow([today, ['20', 'Names'], ['~120', 'Hours a day']])]);
       var stamp = ctx.open
         ? (ctx.live ? 'Live' : 'Last confirmed') + asOfSuffix(ctx.asOf)
@@ -638,7 +650,7 @@
       var dot = ctx.live && b.variant_open !== undefined ? liveDot() : null;
       if (p.title) setContent(p.title, [hero('12', 'Paper trades per alert')]);
       if (p.text) setContent(p.text, [
-        support('You get one. All twelve get graded.'),
+        support('Even a yes gets graded against eleven other versions.'),
         statRow([
           [num('variant-closed', 'countup', b.variant_closed, { card: card }), 'Closed'],
           b.variant_fires
@@ -661,7 +673,7 @@
       if (p.title) setContent(p.title, [ratio(
         num('shadow-engines', 'step', f.shadow_engines, { card: card }),
         'Shadow engines', '0', 'Alerts sent')]);
-      if (p.text) setContent(p.text, [support('Nothing reaches you until it earns it.')]);
+      if (p.text) setContent(p.text, [support('Whole engines are still being told no.')]);
       setMeta(p.meta, f.as_of ? [formatDate(f.as_of)] : null);
     }
 
@@ -683,7 +695,7 @@
         : hero(num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
             'Symbols swept nightly')]);
       if (p.text) setContent(p.text, [
-        support('Watched nightly. Not allowed to fire.'),
+        support('All of it watched nightly. None of it allowed to fire.'),
         statRow([
           showPrints && sweep.symbols
             ? [num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
@@ -701,7 +713,7 @@
       setMeta(p.meta, meta.length ? [dot, meta.join(' · ')] : null);
     }
 
-    // 7. The challenger. One count-up, then it never moves again.
+    // 7. Our own lab. One count-up, then it never moves again.
     function renderLab(ctx) {
       var card = cards['7'];
       var b = ctx.data.build;
@@ -711,14 +723,14 @@
         [num('lab-records', 'countup', 366, { card: card }),
          el('span', 'ice-hero-unit', ['M'])], 'Options records')]);
       if (p.text) setContent(p.text, [
-        support("Built to replace the engine. It couldn't."),
+        support("Our own lab couldn't beat the engine. We say no to ourselves, too."),
         statRow([['11.5M', 'One-minute bars'],
           [num('tests', 'countup', b.tests, { card: card }), 'Automated tests']])]);
       setMeta(p.meta, ['Closed September 25th, 2026'
         + (b.tests_as_of ? ' · Tests ' + formatDate(b.tests_as_of) : '')]);
     }
 
-    // 8. The whole mass, closing back to the headline. Refused runs tick live, the rest steps.
+    // 8. The months, cashing in every no above it. Refused runs tick live, the rest steps.
     function renderMonths(ctx) {
       var card = cards['8'];
       var b = ctx.data.build || {};
@@ -729,7 +741,8 @@
       if (p.title && b.months) setContent(p.title, [hero(
         num('months', 'step', b.months, { card: card }), 'Months underneath')]);
       if (p.text) setContent(p.text, [
-        support('All of it, under one alert.'),
+        support(['Learning when to say no.',
+          el('span', 'ice-listen', ['So when it says yes, listen.'])]),
         statRow([
         b.trading_days
           ? [num('trading-days', 'step', b.trading_days, { card: card }), 'Trading days'] : null,
