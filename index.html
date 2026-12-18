@@ -60,7 +60,7 @@
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-liquid" defer></script>
-    <script src="assets/js/pages/iphone-scroll.js?v=20261217-iceberg9" defer></script>
+    <script src="assets/js/pages/iphone-scroll.js?v=20261218-webcodecs" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261218-sizing"></script>
     <style>
         body { background: #000; }
@@ -2316,7 +2316,8 @@
                     <div class="wt-floor-shadow" id="wt-shadow"></div>
                     <div class="wt-phone" id="wt-phone">
                         <canvas id="wt-hand" width="700" height="1400" aria-label="A hand holding a phone that turns to face you as you scroll, playing the trade walkthrough"></canvas>
-                        <video id="wt-video" class="wt-texture-source" src="assets/animations/iphone-scroll/screen.mp4" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="auto"></video>
+                        <!-- No source here on purpose. The walkthrough decodes screen.wc itself (see iphone-scroll.js), and the video-element fallback sets screen.mp4 only when a browser needs it. -->
+                        <video id="wt-video" class="wt-texture-source" poster="assets/animations/iphone-scroll/screen-poster.jpg" muted loop playsinline preload="none"></video>
                     </div>
                 </div>
                 <p class="wt-fine">The walkthrough replays a simulated CRM trade. Levels and premiums on screen come from the recorded alert; the fill is simulated.</p>
