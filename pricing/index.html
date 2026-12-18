@@ -258,6 +258,249 @@
             .pr-compare th:first-child { width: 32%; }
             .pr-compare td, .pr-compare thead th { text-align: center; }
         }
+
+        /* Checkout sheet prototype. The client never leaves pricing:
+           summary, card fields, and PayPal all live in one frosted
+           sheet in the page's own dark and gold language. Prototype
+           only for now, the fields talk to nothing. */
+        .co-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: flex-end; justify-content: center;
+        }
+        .co-overlay[hidden] { display: none; }
+        .co-backdrop {
+            position: absolute; inset: 0;
+            background: rgba(3,4,7,.68);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            opacity: 0; transition: opacity .38s ease;
+        }
+        .co-sheet {
+            position: relative; width: 100%; max-height: 94dvh;
+            display: flex; flex-direction: column;
+            background: linear-gradient(165deg, rgba(32,35,42,.92), rgba(16,18,22,.94) 46%, rgba(11,13,16,.96));
+            -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+            backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+            border: 1px solid rgba(255,255,255,.12); border-bottom: 0;
+            border-radius: 28px 28px 0 0;
+            box-shadow: 0 -24px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+            color: #e8e9ec; outline: none; overflow: clip;
+            transform: translateY(104%);
+            transition: transform .52s cubic-bezier(.32,.72,.24,1);
+        }
+        .co-overlay.co-open .co-backdrop { opacity: 1; }
+        .co-overlay.co-open .co-sheet { transform: translateY(0); }
+        .co-grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); margin: 10px auto 2px; flex: none; }
+        .co-close {
+            position: absolute; top: 14px; right: 14px; z-index: 3;
+            width: 38px; height: 38px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06);
+            color: #d7d9de; font-size: 1.05rem; line-height: 1; cursor: pointer;
+        }
+        .co-close:hover { background: rgba(255,255,255,.12); }
+        .co-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .co-grid { display: grid; }
+        .co-summary { position: relative; padding: 22px 24px 6px; text-align: center; overflow: clip; }
+        .co-summary .co-floral {
+            position: absolute; left: 50%; top: 0; width: 150%; max-width: none;
+            transform: translate(-50%,-58%) scaleY(-1); opacity: .14; pointer-events: none;
+        }
+        .co-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; }
+        .co-brand img { width: 30px; height: 30px; }
+        .co-brand span { font-size: .72rem; letter-spacing: .22em; color: #c9c2b2; }
+        .co-plan {
+            position: relative; margin-top: 16px;
+            font: 400 2rem/1.05 "Times New Roman", Times, serif;
+            letter-spacing: -.04em; color: #faf9f6;
+        }
+        .co-amount { position: relative; margin-top: 8px; font-size: 2.5rem; font-weight: 450; letter-spacing: -.055em; line-height: 1.1; }
+        .co-amount span { font-size: .9rem; color: #adb0b6; letter-spacing: -.01em; font-weight: 400; }
+        .co-saving { position: relative; margin-top: 6px; font-size: .84rem; color: var(--secondary-gold); }
+        .co-included { position: relative; margin: 16px auto 4px; max-width: 340px; text-align: left; }
+        .co-included summary {
+            cursor: pointer; text-align: center; font-size: .82rem; color: #c8cacf;
+            list-style: none; padding: 8px;
+        }
+        .co-included summary::-webkit-details-marker { display: none; }
+        .co-included summary::after { content: " +"; color: var(--secondary-gold); }
+        .co-included[open] summary::after { content: " \2212"; }
+        .co-included ul { list-style: none; margin: 6px 0 0; padding: 14px 4px 4px; border-top: 1px solid rgba(255,255,255,.1); color: #c8cacf; font-size: .875rem; line-height: 1.5; }
+        .co-included li { display: flex; gap: 10px; }
+        .co-included li + li { margin-top: 9px; }
+        .co-included li::before {
+            content: ""; width: 5px; height: 10px; flex: none;
+            border: solid var(--secondary-gold); border-width: 0 1px 1px 0;
+            transform: translate(2px,4px) rotate(45deg);
+        }
+        .co-main { padding: 18px 24px calc(26px + env(safe-area-inset-bottom)); }
+        .co-proto {
+            display: table; margin: 0 auto 16px; padding: 5px 12px;
+            border: 1px solid rgba(226,207,181,.4); border-radius: 999px;
+            color: var(--secondary-gold); font-size: .72rem; letter-spacing: .06em; text-align: center;
+        }
+        .co-express { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .co-express button {
+            height: 50px; border-radius: 999px; cursor: pointer;
+            font-size: 1rem; font-weight: 550; border: 1px solid rgba(255,255,255,.16);
+            background: #000; color: #fff;
+        }
+        .co-express .co-link { background: #0c2b26; color: #7fe3c3; font-style: italic; letter-spacing: -.02em; }
+        .co-divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; color: #8b8f97; font-size: .78rem; }
+        .co-divider::before, .co-divider::after { content: ""; flex: 1; border-top: 1px solid rgba(255,255,255,.1); }
+        .co-field { margin-top: 14px; }
+        .co-field > label, .co-field > span { display: block; font-size: .8rem; color: #c8cacf; margin-bottom: 7px; }
+        .co-sheet input {
+            width: 100%; box-sizing: border-box; height: 52px; padding: 0 14px;
+            background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16);
+            border-radius: 12px; color: #faf9f6; font: inherit; font-size: 16px; outline: none;
+            transition: border-color .18s, box-shadow .18s;
+        }
+        .co-sheet input::placeholder { color: #6f737c; }
+        .co-sheet input:focus { border-color: var(--secondary-gold); box-shadow: 0 0 0 3px rgba(226,207,181,.18); position: relative; z-index: 1; }
+        .co-card { position: relative; }
+        .co-card .co-num input { border-radius: 12px 12px 0 0; padding-right: 108px; letter-spacing: .04em; }
+        .co-card-row { display: grid; grid-template-columns: 1fr 1fr; margin-top: -1px; }
+        .co-card-row input:first-child { border-radius: 0 0 0 12px; }
+        .co-card-row input:last-child { border-radius: 0 0 12px 0; margin-left: -1px; width: calc(100% + 1px); }
+        .co-marks { position: absolute; right: 12px; top: 14px; display: flex; gap: 5px; pointer-events: none; }
+        .co-marks i {
+            font-style: normal; font-size: .58rem; font-weight: 700; letter-spacing: .02em;
+            padding: 3px 6px; border-radius: 4px; background: rgba(255,255,255,.1); color: #d7d9de;
+        }
+        .co-error { display: none; margin-top: 8px; font-size: .8rem; color: #ff9d8a; }
+        .co-error.co-show { display: block; }
+        .co-pay {
+            width: 100%; height: 56px; margin-top: 20px; border: 0; border-radius: 999px;
+            background: #f8f7f4; color: #080b0f; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: background .18s, transform .12s;
+        }
+        .co-pay:hover { background: var(--secondary-gold); }
+        .co-pay:active { transform: scale(.985); }
+        .co-pay[disabled] { opacity: .65; cursor: wait; }
+        .co-pay .fa-lock { font-size: .78rem; margin-right: 8px; opacity: .7; }
+        .co-paypal { display: block; width: min(100%, 368px); margin-inline: auto; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px; }
+        .co-paypal img { display: block; width: 100%; height: auto; }
+        .co-paypal:active { transform: scale(.985); }
+        .co-after { margin-top: 18px; text-align: center; font-size: .82rem; line-height: 1.6; color: #adb0b6; }
+        .co-after strong { color: #d7d9de; font-weight: 550; }
+        .co-legal { margin-top: 12px; text-align: center; font-size: .72rem; line-height: 1.55; color: #767b84; }
+        .co-legal a { color: #9a9ea7; }
+        .co-state { text-align: center; padding: 26px 4px 10px; }
+        .co-state h3 { font: 400 1.9rem/1.1 "Times New Roman", Times, serif; letter-spacing: -.04em; color: #faf9f6; }
+        .co-state p { margin-top: 10px; font-size: .9rem; line-height: 1.6; color: #adb0b6; }
+        .co-spinner {
+            width: 46px; height: 46px; margin: 6px auto 20px; border-radius: 50%;
+            border: 2px solid rgba(226,207,181,.22); border-top-color: var(--secondary-gold);
+            animation: co-spin .8s linear infinite;
+        }
+        @keyframes co-spin { to { transform: rotate(360deg); } }
+        .co-check {
+            width: 62px; height: 62px; margin: 2px auto 18px; border-radius: 50%;
+            border: 1px solid rgba(226,207,181,.55); background: rgba(226,207,181,.1);
+            display: grid; place-items: center;
+        }
+        .co-check::after {
+            content: ""; width: 11px; height: 22px;
+            border: solid var(--secondary-gold); border-width: 0 2.5px 2.5px 0;
+            transform: translateY(-3px) rotate(45deg);
+        }
+        .co-next { margin: 22px auto 4px; max-width: 360px; text-align: left; counter-reset: co; list-style: none; padding: 0; }
+        .co-next li { display: flex; gap: 14px; font-size: .9rem; line-height: 1.55; color: #c8cacf; }
+        .co-next li + li { margin-top: 14px; }
+        .co-next li::before {
+            counter-increment: co; content: counter(co); flex: none;
+            width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+            border: 1px solid rgba(226,207,181,.5); color: var(--secondary-gold); font-size: .78rem;
+        }
+        .co-next strong { color: #faf9f6; font-weight: 550; }
+        .co-popup {
+            margin: 4px auto 0; max-width: 380px; border-radius: 18px; padding: 22px;
+            background: #f6f7f9; color: #1a1d23; text-align: center;
+            box-shadow: 0 18px 50px rgba(0,0,0,.45);
+        }
+        .co-popup img { width: 190px; height: auto; }
+        .co-popup p { color: #4a4f58; font-size: .86rem; }
+        .co-popup .co-pp-amount { font-size: 1.5rem; font-weight: 650; letter-spacing: -.03em; color: #101319; margin-top: 12px; }
+        .co-popup button {
+            width: 100%; height: 50px; margin-top: 16px; border: 0; border-radius: 999px;
+            background: #0070ba; color: #fff; font-size: .98rem; font-weight: 600; cursor: pointer;
+        }
+        .co-back { display: block; margin: 16px auto 0; background: none; border: 0; color: #adb0b6; font-size: .86rem; cursor: pointer; padding: 10px 16px; }
+        body.co-locked { overflow: hidden; }
+        @media (min-width: 860px) {
+            .co-overlay { align-items: center; padding: 28px; box-sizing: border-box; }
+            .co-sheet {
+                width: min(880px, 100%); max-height: calc(100dvh - 56px);
+                border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 26px;
+                transform: translateY(36px); opacity: 0;
+                transition: transform .46s cubic-bezier(.32,.72,.24,1), opacity .3s ease;
+            }
+            .co-overlay.co-open .co-sheet { transform: none; opacity: 1; }
+            .co-grab { display: none; }
+            .co-grid { grid-template-columns: 350px 1fr; }
+            .co-summary { padding: 40px 34px; text-align: left; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
+            .co-brand { justify-content: flex-start; }
+            .co-plan { margin-top: 30px; font-size: 2.3rem; }
+            .co-included { margin-inline: 0; }
+            .co-included summary { text-align: left; padding-inline: 0; }
+            .co-main { padding: 36px 38px 34px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .co-sheet, .co-backdrop { transition: none; }
+            .co-spinner { animation-duration: 1.6s; }
+        }
+        .co-badge { margin-top: 18px; background: #f8f7f4; border-radius: 14px; padding: 10px 12px; }
+        .co-badge img { display: block; width: 100%; height: auto; }
+
+        .co-section { font-size: 1.02rem; font-weight: 550; letter-spacing: -.02em; color: #faf9f6; margin: 22px 0 12px; }
+        .co-main .co-section:first-of-type { margin-top: 4px; }
+        .co-contact { border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.04); overflow: clip; }
+        .co-line { display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+        .co-line + .co-line { border-top: 1px solid rgba(255,255,255,.09); }
+        .co-line > i { color: #9a9ea7; width: 18px; text-align: center; flex: none; font-size: .9rem; }
+        .co-flag { flex: none; width: 18px; font-size: .62rem; font-weight: 700; letter-spacing: .04em; color: #c8cacf; border: 1px solid rgba(255,255,255,.2); border-radius: 3px; padding: 2px 0; text-align: center; box-sizing: border-box; }
+        .co-sheet .co-line input { border: 0; background: none; border-radius: 0; height: 54px; padding: 0; box-shadow: none; }
+        .co-line:focus-within { background: rgba(226,207,181,.06); box-shadow: inset 0 0 0 1px var(--secondary-gold); }
+        .co-optional { flex: none; font-size: .72rem; color: #9a9ea7; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 3px 8px; }
+        .co-methods { border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.035); overflow: clip; }
+        .co-method + .co-method { border-top: 1px solid rgba(255,255,255,.09); }
+        .co-method.co-active { background: rgba(226,207,181,.055); box-shadow: inset 0 0 0 1px rgba(226,207,181,.45); }
+        .co-method-head {
+            display: flex; align-items: center; gap: 13px; width: 100%; min-height: 58px;
+            padding: 8px 16px; background: none; border: 0; color: #eceef1;
+            font: inherit; font-size: .98rem; text-align: left; cursor: pointer; box-sizing: border-box;
+        }
+        .co-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); box-sizing: border-box; position: relative; }
+        .co-active .co-radio { border-color: var(--secondary-gold); }
+        .co-active .co-radio::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--secondary-gold); }
+        .co-micon {
+            flex: none; width: 34px; height: 24px; border-radius: 5px; display: grid; place-items: center;
+            background: rgba(255,255,255,.09); color: #d7d9de; font-size: .85rem; font-weight: 700;
+        }
+        .co-micon.co-apple { background: #000; color: #fff; border: 1px solid rgba(255,255,255,.2); }
+        .co-micon.co-cash { background: #00d54b; color: #fff; font-size: 1rem; }
+        .co-micon.co-klarna { background: #ffb3c7; color: #17120f; }
+        .co-micon.co-amazon { background: #f8f7f4; color: #171a20; }
+        .co-mname { flex: 1; }
+        .co-marks2 { display: flex; gap: 4px; }
+        .co-marks2 i {
+            font-style: normal; font-size: .56rem; font-weight: 750; padding: 3px 5px;
+            border-radius: 4px; background: #f4f4f2; color: #1a2a6c; display: grid; place-items: center; min-height: 16px; box-sizing: border-box;
+        }
+        .co-marks2 i:nth-child(3) { background: #2e77bc; color: #fff; }
+        .co-marks2 i:nth-child(4) { background: #173f35; color: #fff; }
+        .co-marks2 .co-mc { background: #17171a; width: 26px; position: relative; }
+        .co-marks2 .co-mc::before, .co-marks2 .co-mc::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; top: 50%; transform: translateY(-50%); }
+        .co-marks2 .co-mc::before { left: 5px; background: #eb001b; }
+        .co-marks2 .co-mc::after { right: 5px; background: #f79e1b; opacity: .85; }
+        .co-back-badge { flex: none; background: #067a3c; color: #fff; font-size: .74rem; font-weight: 650; padding: 4px 9px; border-radius: 6px; }
+        .co-panel { padding: 4px 16px 18px 63px; }
+        .co-panel p { font-size: .86rem; line-height: 1.6; color: #adb0b6; }
+        .co-panel .co-card { margin-left: -47px; }
+        .co-terms { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: .88rem; line-height: 1.55; color: #c8cacf; cursor: pointer; }
+        .co-sheet .co-terms input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; padding: 0; accent-color: #cbb894; cursor: pointer; }
+        .co-terms a { color: var(--secondary-gold); }
+        .co-pay[disabled] { opacity: .45; cursor: not-allowed; }
+        @media (max-width: 420px) { .co-panel { padding-left: 16px; } .co-panel .co-card { margin-left: 0; } }
     </style>
 </head>
 <body>
@@ -396,7 +639,7 @@
                         </details>
                         <details name="pricing">
                             <summary>How can I pay?</summary>
-                            <p>Select Stripe or PayPal under Single Channel or the 6-Channel Bundle. Your payment provider opens in a new tab to complete checkout.</p>
+                            <p>Pick Single Channel or the 6-Channel Bundle and checkout opens right on this page, so you never leave bcs.ad to pay by card. PayPal opens in a popup over the page and drops you back where you were.</p>
                         </details>
                     </div>
                 </section>
@@ -417,5 +660,297 @@
     <div id="footer-placeholder" data-footer-type="standard-social" data-base="../"><!--footer-fallback-start--><footer class="bcs-footer"><div class="ff-inner"><div class="ff-cols" role="navigation" aria-label="Footer"><div class="ff-col"><span class="ff-eyebrow">Platform</span><ul><li><a href="https://bcs.ad/track-record">Track Record</a></li><li><a href="https://bcs.ad/briefings">Briefings</a></li><li><a href="https://bcs.ad/book-demo">Book a Demo</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Company</span><ul><li><a href="https://bcs.ad/about/due-diligence">Due Diligence</a></li><li><a href="https://bcs.ad/faq">FAQ</a></li><li><a href="https://bcs.ad/contact">Contact</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Account</span><ul><li><a href="https://bcs.ad/login">Sign In</a></li><li><a href="https://bcs.ad/dashboard">Dashboard</a></li></ul></div><div class="ff-col"><span class="ff-eyebrow">Legal</span><ul><li><a href="https://bcs.ad/disclaimer">Risk Disclaimer</a></li><li><a href="https://bcs.ad/terms">Terms</a></li><li><a href="https://bcs.ad/privacy">Privacy</a></li></ul></div></div><div class="ff-follow"><span class="ff-eyebrow">Follow</span><div class="ff-social-row"><a class="ff-social" href="https://www.tiktok.com/@bluechip.signals" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://www.instagram.com/bluechip.signals/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.741 0 8.332.014 7.052.072 2.695.272.273 2.69.073 7.052.014 8.332 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.332 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg><span>@bluechip.signals</span></a><a class="ff-social" href="https://x.com/BCSignalsHQ" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308L14.325 10.51 22.823 21.75h-6.653l-5.21-6.817-5.964 6.817H1.687l7.73-8.835L1.25 2.25h6.822l4.71 6.231zm-1.161 17.52h1.833L7.082 4.126H5.115z"></path></svg><span>@BCSignalsHQ</span></a><a class="ff-social" href="https://www.linkedin.com/company/blue-chip-signals" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path></svg><span>/blue-chip-signals</span></a></div><div class="ff-support"><span class="ff-eyebrow">Support</span><div class="ff-social-row"><a class="ff-social" href="https://t.me/bcssupport" target="_blank" rel="noopener" aria-label="Support on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"></path></svg><span>@BCSSupport</span></a></div></div></div><div class="ff-mark"><span class="ff-mark-text" aria-hidden="true">BLUE CHIP SIGNALS</span><button type="button" class="ff-totop" id="ff-totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"></path></svg></button></div><div class="ff-legal"><p>Blue Chip Signals LLC is not registered with the SEC, FINRA, or CFTC as an investment adviser or broker-dealer, and is not a fiduciary. Signals and guides are educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Past performance is not an indicator of future results. Read the full <a href="https://bcs.ad/disclaimer">Risk Disclaimer</a>.</p><div class="ff-base"><span>&copy; 2026 Blue Chip Signals LLC | 4213 Whitsett Ave, Los Angeles, CA 91604</span><a href="https://bcs.ad/legal">Legal Center</a></div></div></div><div class="ff-floral" aria-hidden="true"><img src="https://bcs.ad/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" width="1400" height="427" decoding="async" loading="lazy"></div></footer><!--footer-fallback-end--></div>
     <script src="/assets/js/footer-component.js"></script>
 
+    <!-- Checkout sheet prototype. No Stripe keys, no backend, and the
+         fields never leave this page: no network calls, no storage,
+         no submit target. Production swaps the card block for the
+         real Payment Element once the session endpoint and webhook
+         exist. -->
+    <div class="co-overlay" id="co-overlay" hidden>
+        <div class="co-backdrop" data-co-close></div>
+        <section class="co-sheet" id="co-sheet" role="dialog" aria-modal="true" aria-labelledby="co-plan" tabindex="-1">
+            <div class="co-grab" aria-hidden="true"></div>
+            <button class="co-close" type="button" data-co-close aria-label="Close checkout">&#10005;</button>
+            <div class="co-scroll" id="co-scroll">
+                <div class="co-grid">
+                    <aside class="co-summary">
+                        <img class="co-floral" src="/assets/images/ornaments/wrapped-flower-2-h.webp" alt="" aria-hidden="true">
+                        <div class="co-brand"><img src="/assets/images/crest-logo.webp" alt=""><span>BLUE CHIP SIGNALS</span></div>
+                        <h2 class="co-plan" id="co-plan"></h2>
+                        <p class="co-amount" id="co-amount"></p>
+                        <p class="co-saving" id="co-saving"></p>
+                        <details class="co-included" id="co-included">
+                            <summary>What's included</summary>
+                            <ul id="co-included-list"></ul>
+                        </details>
+                    </aside>
+                    <div class="co-main">
+                        <div id="co-view-form">
+                            <p class="co-proto">PROTOTYPE &middot; DON'T ENTER A REAL CARD</p>
+                            <form id="co-form" novalidate autocomplete="off">
+                                <h3 class="co-section">Contact details</h3>
+                                <div class="co-contact">
+                                    <div class="co-line"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="co-email" type="email" inputmode="email" aria-label="Email" placeholder="email@example.com" value="you@example.com"></div>
+                                    <div class="co-line"><span class="co-flag" aria-hidden="true">US</span><input id="co-phone" type="tel" inputmode="tel" aria-label="Phone" placeholder="(201) 555-0123" value="(201) 555-0123"></div>
+                                    <div class="co-line"><i class="fa-regular fa-user" aria-hidden="true"></i><input id="co-name" type="text" aria-label="Full name" placeholder="Full name" value="Test Member"></div>
+                                    <div class="co-line"><i class="fa-regular fa-building" aria-hidden="true"></i><input id="co-business" type="text" aria-label="Business name, optional" placeholder="Business name"><span class="co-optional">Optional</span></div>
+                                </div>
+                                <h3 class="co-section">Payment method</h3>
+                                <!-- These six mirror the live Stripe checkout on
+                                     December 17th, 2026. Google Pay is device
+                                     dependent and the real Payment Element will
+                                     decide the final list. -->
+                                <div class="co-methods" id="co-methods">
+                                    <div class="co-method co-active" data-method="Card">
+                                        <button class="co-method-head" type="button" aria-expanded="true">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon"><svg viewBox="0 0 24 18" width="20" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1 6h22" stroke="currentColor" stroke-width="2.4"/></svg></span>
+                                            <span class="co-mname">Card</span>
+                                            <span class="co-marks2" aria-hidden="true"><i>VISA</i><i class="co-mc"></i><i>AMEX</i><i>UP</i></span>
+                                        </button>
+                                        <div class="co-panel">
+                                            <div class="co-card">
+                                                <div class="co-num"><input id="co-number" inputmode="numeric" aria-label="Card number" placeholder="1234 1234 1234 1234" value="4242 4242 4242 4242" maxlength="23"></div>
+                                                <div class="co-card-row">
+                                                    <input id="co-expiry" inputmode="numeric" aria-label="Expiry, month and year" placeholder="MM / YY" value="12 / 34" maxlength="9">
+                                                    <input id="co-cvc" inputmode="numeric" aria-label="Security code" placeholder="CVC" value="123" maxlength="4">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="co-method" data-method="Apple Pay">
+                                        <button class="co-method-head" type="button" aria-expanded="false">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon co-apple"><i class="fa-brands fa-apple" aria-hidden="true"></i></span>
+                                            <span class="co-mname">Apple Pay</span>
+                                        </button>
+                                        <div class="co-panel" hidden><p>The Apple Pay sheet opens right here in the real build, with Face ID to confirm. You never leave this page.</p></div>
+                                    </div>
+                                    <div class="co-method" data-method="Cash App Pay">
+                                        <button class="co-method-head" type="button" aria-expanded="false">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon co-cash">$</span>
+                                            <span class="co-mname">Cash App Pay</span>
+                                        </button>
+                                        <div class="co-panel" hidden><p>A QR code or the Cash App handoff appears here in the real build, then checkout finishes back on this page.</p></div>
+                                    </div>
+                                    <div class="co-method" data-method="Klarna">
+                                        <button class="co-method-head" type="button" aria-expanded="false">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon co-klarna">K</span>
+                                            <span class="co-mname">Klarna</span>
+                                        </button>
+                                        <div class="co-panel" hidden><p>Klarna shows its pay over time options here in the real build, subject to its own approval at this price.</p></div>
+                                    </div>
+                                    <div class="co-method" data-method="Amazon Pay">
+                                        <button class="co-method-head" type="button" aria-expanded="false">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon co-amazon"><i class="fa-brands fa-amazon" aria-hidden="true"></i></span>
+                                            <span class="co-mname">Amazon Pay</span>
+                                        </button>
+                                        <div class="co-panel" hidden><p>Amazon signs you in through its own popup in the real build, then drops you back here to finish.</p></div>
+                                    </div>
+                                    <div class="co-method" data-method="Bank">
+                                        <button class="co-method-head" type="button" aria-expanded="false">
+                                            <span class="co-radio" aria-hidden="true"></span>
+                                            <span class="co-micon"><i class="fa-solid fa-landmark" aria-hidden="true"></i></span>
+                                            <span class="co-mname">Bank</span>
+                                            <span class="co-back-badge">$5 back</span>
+                                        </button>
+                                        <div class="co-panel" hidden><p>Secure bank sign in happens here in the real build, and the payment comes straight from your account.</p></div>
+                                    </div>
+                                </div>
+                                <p class="co-error" id="co-error" role="alert"></p>
+                                <label class="co-terms">
+                                    <input type="checkbox" id="co-agree">
+                                    <span>I agree to Blue Chip Signals's <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
+                                </label>
+                                <button class="co-pay" id="co-pay" type="submit" disabled><i class="fa-solid fa-lock" aria-hidden="true"></i><span id="co-pay-label">Pay</span></button>
+                            </form>
+                            <div class="co-divider">or</div>
+                            <button class="co-paypal" id="co-paypal" type="button" aria-label="Check out with PayPal, prototype">
+                                <img src="/assets/images/paypal-checkout.png" alt="PayPal Checkout" width="752" height="140">
+                            </button>
+                            <!-- Prototype placeholder, supplied image kept for layout only.
+                                 It doesn't match the live Stripe methods: Affirm and
+                                 Discover are on the strip but not in the real
+                                 checkout, and Cash App Pay and Bank are missing
+                                 from it. Don't ship this strip as-is; the real
+                                 version needs individual logo assets for the
+                                 verified methods. -->
+                            <div class="co-badge"><img src="/assets/images/checkout-trust-badge.jpg" alt="Guaranteed safe checkout" width="1008" height="178"></div>
+                            <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows right after checkout, then you join your Telegram channels from the dashboard.</p>
+                            <p class="co-legal">Educational market ideas, not personalized investment advice. Options trading involves substantial risk. By paying you agree to the <a href="/terms">Terms</a> and <a href="/disclaimer">Risk Disclaimer</a>.</p>
+                        </div>
+                        <div id="co-view-paypal" hidden>
+                            <p class="co-proto">PROTOTYPE &middot; SIMULATED POPUP</p>
+                            <div class="co-state" style="padding-top:6px">
+                                <p style="margin:0 0 16px">PayPal opens in a popup over this page, so the client never loses their place. This is what that step feels like:</p>
+                                <div class="co-popup">
+                                    <img src="/assets/images/paypal-checkout.png" alt="PayPal Checkout">
+                                    <p class="co-pp-amount" id="co-pp-amount"></p>
+                                    <p id="co-pp-plan"></p>
+                                    <button type="button" id="co-pp-continue">Continue with PayPal</button>
+                                </div>
+                                <button class="co-back" type="button" data-co-back>&larr; Back to card</button>
+                            </div>
+                        </div>
+                        <div id="co-view-processing" hidden>
+                            <div class="co-state">
+                                <div class="co-spinner" aria-hidden="true"></div>
+                                <h3 id="co-processing-title">Processing your payment</h3>
+                                <p>Hold tight. Don't close this sheet.</p>
+                            </div>
+                        </div>
+                        <div id="co-view-success" hidden>
+                            <div class="co-state">
+                                <div class="co-check" aria-hidden="true"></div>
+                                <h3>You're in.</h3>
+                                <p id="co-success-line"></p>
+                                <ol class="co-next">
+                                    <li><span><strong>Check your welcome email.</strong> It carries the link to set your password.</span></li>
+                                    <li><span><strong>Sign in to the dashboard.</strong> Your membership is already attached to your account.</span></li>
+                                    <li><span><strong>Join your Telegram channels.</strong> The dashboard walks you into each one.</span></li>
+                                </ol>
+                                <button class="co-pay" type="button" data-co-close style="margin-top:26px">Done</button>
+                                <p class="co-legal">Prototype only. Nothing was charged and nothing was sent.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+    (function () {
+        var overlay = document.getElementById('co-overlay');
+        var sheet = document.getElementById('co-sheet');
+        var scroll = document.getElementById('co-scroll');
+        var views = { form: 'co-view-form', paypal: 'co-view-paypal', processing: 'co-view-processing', success: 'co-view-success' };
+        var plan = null, lastFocus = null, timer = null;
+
+        function show(name) {
+            Object.keys(views).forEach(function (k) { document.getElementById(views[k]).hidden = k !== name; });
+            scroll.scrollTop = 0;
+        }
+        function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+        // The summary reads the card the client tapped, so the name,
+        // price, saving, and included list can't drift from the page.
+        function readPlan(card) {
+            var h2 = card.querySelector('h2').cloneNode(true);
+            var tag = h2.querySelector('span'); if (tag) tag.remove();
+            var priceEl = card.querySelector('.pr-price');
+            return {
+                name: text(h2),
+                price: priceEl.childNodes[0].textContent.trim(),
+                per: text(priceEl.querySelector('span')),
+                saving: (function(){var el=card.querySelector('.pr-saving');var st=el.querySelector('strong');return st?text(st)+' '+text(el).slice(text(st).length).trim():text(el)})(),
+                included: Array.prototype.map.call(card.querySelectorAll('ul li'), text)
+            };
+        }
+        function open(card, view) {
+            plan = readPlan(card);
+            document.getElementById('co-plan').textContent = plan.name;
+            document.getElementById('co-amount').innerHTML = '';
+            document.getElementById('co-amount').append(plan.price + ' ');
+            var per = document.createElement('span'); per.textContent = plan.per + ' · one payment';
+            document.getElementById('co-amount').append(per);
+            document.getElementById('co-saving').textContent = plan.saving;
+            var list = document.getElementById('co-included-list'); list.innerHTML = '';
+            plan.included.forEach(function (item) { var li = document.createElement('li'); li.textContent = item; list.append(li); });
+            document.getElementById('co-included').open = window.innerWidth >= 860;
+            agree.checked = false; syncPay();
+            document.getElementById('co-pp-amount').textContent = plan.price + ' USD';
+            document.getElementById('co-pp-plan').textContent = plan.name + ', lifetime access. Blue Chip Signals LLC.';
+            document.getElementById('co-error').classList.remove('co-show');
+            show(view || 'form');
+            lastFocus = document.activeElement;
+            overlay.hidden = false;
+            document.body.classList.add('co-locked');
+            requestAnimationFrame(function () { requestAnimationFrame(function () {
+                overlay.classList.add('co-open'); sheet.focus({ preventScroll: true });
+            }); });
+        }
+        function close() {
+            clearTimeout(timer);
+            overlay.classList.remove('co-open');
+            var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            setTimeout(function () {
+                overlay.hidden = true;
+                document.body.classList.remove('co-locked');
+                if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+            }, reduced ? 0 : 420);
+        }
+        function process(label) {
+            document.getElementById('co-processing-title').textContent = label;
+            show('processing');
+            timer = setTimeout(function () {
+                document.getElementById('co-success-line').textContent =
+                    plan.name + ' is yours for ' + plan.price + ', one payment and no renewal. Here is what happens next:';
+                show('success');
+            }, 1600);
+        }
+
+        ['single', 'bundle'].forEach(function (id) {
+            var card = document.getElementById(id);
+            card.querySelector('.pr-plan-cta').addEventListener('click', function (e) { e.preventDefault(); open(card); });
+            card.querySelector('.pr-alternative a').addEventListener('click', function (e) { e.preventDefault(); open(card, 'paypal'); });
+        });
+        overlay.querySelectorAll('[data-co-close]').forEach(function (el) { el.addEventListener('click', close); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) close(); });
+        document.getElementById('co-paypal').addEventListener('click', function () { show('paypal'); });
+        overlay.querySelector('[data-co-back]').addEventListener('click', function () { show('form'); });
+        document.getElementById('co-pp-continue').addEventListener('click', function () { process('Confirming with PayPal'); });
+        var method = 'Card';
+        var agree = document.getElementById('co-agree');
+        var payBtn = document.getElementById('co-pay');
+        function syncPay() {
+            payBtn.disabled = !agree.checked;
+            document.getElementById('co-pay-label').textContent =
+                (method === 'Card' || method === 'Bank') ? 'Pay ' + plan.price : 'Continue with ' + method;
+        }
+        agree.addEventListener('change', syncPay);
+        overlay.querySelectorAll('.co-method').forEach(function (row) {
+            row.querySelector('.co-method-head').addEventListener('click', function () {
+                method = row.getAttribute('data-method');
+                overlay.querySelectorAll('.co-method').forEach(function (r) {
+                    var on = r === row;
+                    r.classList.toggle('co-active', on);
+                    r.querySelector('.co-panel').hidden = !on;
+                    r.querySelector('.co-method-head').setAttribute('aria-expanded', on);
+                });
+                document.getElementById('co-error').classList.remove('co-show');
+                if (plan) syncPay();
+            });
+        });
+
+        var number = document.getElementById('co-number');
+        number.addEventListener('input', function () {
+            var d = number.value.replace(/\D/g, '').slice(0, 19);
+            number.value = d.replace(/(.{4})/g, '$1 ').trim();
+        });
+        var expiry = document.getElementById('co-expiry');
+        expiry.addEventListener('input', function () {
+            var d = expiry.value.replace(/\D/g, '').slice(0, 4);
+            expiry.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d;
+        });
+        document.getElementById('co-cvc').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/\D/g, ''); });
+
+        document.getElementById('co-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var err = document.getElementById('co-error');
+            var digits = number.value.replace(/\D/g, '');
+            var email = document.getElementById('co-email').value;
+            var msg = '';
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = 'Enter an email we can send your welcome link to.';
+            else if (!document.getElementById('co-name').value.trim()) msg = 'Enter your full name.';
+            else if (method === 'Card' && digits.length < 15) msg = 'That card number looks short. The 4242 test card works here.';
+            else if (method === 'Card' && expiry.value.replace(/\D/g, '').length < 4) msg = 'Enter the expiry as month and year.';
+            else if (method === 'Card' && document.getElementById('co-cvc').value.length < 3) msg = 'Enter the three digit security code.';
+            err.textContent = msg; err.classList.toggle('co-show', !!msg);
+            if (!msg) process(method === 'Card' ? 'Processing your payment' : 'Confirming with ' + method);
+        });
+    })();
+    </script>
 </body>
 </html>
