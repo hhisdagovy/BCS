@@ -625,7 +625,10 @@
         border-left: 1px solid rgba(201,174,132,.45); padding-left: 18px; min-width: 0; }
     .iceberg-section.ice-live .ice-card-meta { grid-column: 1 / -1; }
     .iceberg-section.ice-live .ice-hero { text-align: center; padding: 0 9px; }
-    .iceberg-section.ice-live .ice-hero-num { font-size: 76px; font-weight: 400; letter-spacing: .005em; }
+    /* The figure answers to the width too, not only the height
+       query below. A tall narrow phone used to get the full 76px
+       and spend the ledger's room on it. */
+    .iceberg-section.ice-live .ice-hero-num { font-size: min(76px, 19vw); font-weight: 400; letter-spacing: .005em; }
     .iceberg-section.ice-live .ice-hero-num.is-long { font-size: 40px; white-space: nowrap; }
     .iceberg-section.ice-live .ice-hero-label { margin: 7px auto 0; max-width: 150px; font-size: 10.5px;
         font-weight: 400; letter-spacing: .24em; text-indent: .24em; line-height: 1.7; }
@@ -645,13 +648,13 @@
         gap: 10px; padding: 5px 0 5px 10px; }
     .iceberg-section.ice-live .ice-funnel-row + .ice-funnel-row { border-top: none; }
     .iceberg-section.ice-live .ice-funnel-side { order: 1; flex: 1; display: flex;
-        align-items: baseline; gap: 10px; min-width: 0; }
+        align-items: baseline; gap: 8px; min-width: 0; }
     .iceberg-section.ice-live .ice-funnel-label { font-size: 10.5px; font-weight: 400;
-        letter-spacing: .2em; color: rgba(242,237,227,.88); white-space: nowrap; }
-    .iceberg-section.ice-live .ice-funnel-bar { flex: 1; height: 0; margin: 0; background: none;
+        letter-spacing: .15em; color: rgba(242,237,227,.88); flex: 0 1 auto; min-width: 0; }
+    .iceberg-section.ice-live .ice-funnel-bar { flex: 1 1 14px; min-width: 14px; height: 0; margin: 0; background: none;
         border-bottom: 1px dotted rgba(226,207,181,.4); overflow: visible; }
     .iceberg-section.ice-live .ice-funnel-bar i { display: none; }
-    .iceberg-section.ice-live .ice-funnel-num { order: 2; font-size: 24px; font-weight: 400; min-width: 56px; }
+    .iceberg-section.ice-live .ice-funnel-num { order: 2; font-size: 24px; font-weight: 400; min-width: 56px; flex: none; }
     .iceberg-section.ice-live .ice-funnel-row.is-final { grid-column: 1; grid-row: 1 / 4;
         display: block; padding: 0; text-align: center; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-num { display: block;
@@ -665,13 +668,25 @@
     .iceberg-section.ice-live .ice-card-body:has(.ice-funnel) .ice-support { margin-top: 12px !important; }
     .iceberg-section.ice-live .ice-support .ice-listen { font-style: normal; font-size: 15px; margin-top: 4px; }
     .iceberg-section.ice-live .ice-statrow { display: block; border-top: none; margin-top: 8px; padding-top: 0; }
-    .iceberg-section.ice-live .ice-stat { display: flex; align-items: baseline; gap: 9px; padding: 3px 0; text-align: left; }
-    .iceberg-section.ice-live .ice-stat::after { content: ""; order: 2; flex: 1;
+    .iceberg-section.ice-live .ice-stat { display: flex; align-items: baseline; gap: 7px; padding: 3px 0; text-align: left; }
+    /* A ledger line has three parts and only one of them can give.
+       The label used to be nowrap, which made its full width a floor
+       the flex row couldn't shrink under, so a long label beside a
+       wide hero figure simply pushed the value off the screen.
+       Station 06 did exactly that on a phone, and 07 and 08 were
+       crowding the edge behind it. Now the value never shrinks, the
+       dots keep a short run so the line still reads as a leader, and
+       the label wraps onto a second line when the column is too
+       narrow for it. The tracking eases a touch as well, which is
+       enough to keep every other line on one line at phone widths.
+       The funnel lines above follow the same rule,
+       since their scan counts will only grow. */
+    .iceberg-section.ice-live .ice-stat::after { content: ""; order: 2; flex: 1 1 14px; min-width: 14px;
         border-bottom: 1px dotted rgba(226,207,181,.34); }
     .iceberg-section.ice-live .ice-stat + .ice-stat::before { content: none; }
     .iceberg-section.ice-live .ice-stat-label { order: 1; margin: 0; font-size: 9.5px;
-        font-weight: 400; letter-spacing: .17em; white-space: nowrap; }
-    .iceberg-section.ice-live .ice-stat-value { order: 3; font-size: 18px; font-weight: 400; }
+        font-weight: 400; letter-spacing: .13em; flex: 0 1 auto; min-width: 0; }
+    .iceberg-section.ice-live .ice-stat-value { order: 3; font-size: 18px; font-weight: 400; flex: none; }
     .iceberg-section.ice-live .ice-card-meta { margin-top: 11px !important; font-size: 10px !important;
         letter-spacing: .16em; color: #9aa1ad !important; }
 }
