@@ -1,6 +1,8 @@
 {
   "date": "2026-12-18",
   "thesis": "The S&P 500 closes Friday red but small, with the Dow ahead of the Nasdaq, as Micron selling stays mostly in tech.",
+  "thesis_grade": "Broken. The S&P closed green and the Nasdaq beat the Dow.",
+  "thesis_verdict": "Broken",
   "predictions": [
     {
       "symbol": "SPY",
