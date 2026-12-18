@@ -4129,3 +4129,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: a-compositor-fix-capped-at-a-width, measure rendered geometry at his phone size, his phone is the verdict on motion.
 - What I did: The build was verified at phone and desktop sizes before the merge chat, and he approved the caustics thesis, so the merge chat shipped exactly that commit and removed the unjudged ?thesis=b refraction variant whole: its banner, ghost markup, rules, keyframes, and the inline script that selected it. Main had not moved, so nothing needed resolving, and a separate worktree kept the boxes redesign still being built in the original one completely untouched.
 - What cost the points: A resting phone redraws the water at 30fps, so heat over a long rest is still unproven, and the tip line crosses the apex at 402x714. He saw that crossing and approved it, but it stays a known imperfection rather than a solved one.
+
+### 2026-12-18 · Iceberg counter cards as a hero ledger
+- Task: Replace the dark slab over the crystal on phones with the direction he picked after three rounds: type only under a gold rule, one big serif figure in the hero seat, the ledger lines beside it. Desktop untouched.
+- Self-grade: **8.5/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: delete-the-losing-variant-whole, measure rendered geometry at his phone size, his phone is the verdict on layout.
+- What I did: The winner moved onto current main in a fresh worktree as one clean CSS block, with A4, L1, L2 and the ?box= selector never making the trip. Real scrolling at 402x714 and 390x844 covered cards 01, 02, 03 and 08 in the closed state, the water canvas kept changing at rest under the Starlight sky, one sticky held everywhere, and credibility passed 39 of 39.
+- What cost the points: Removing the variant attribute quietly dropped specificity, so the base card rules won the grid back on the first check and the final card ballooned to 302px before I scoped the block to the live section. A giant 0 on a zero-alert day and Safari's own serif are his phone's calls, not headless Chromium's.
