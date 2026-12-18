@@ -667,11 +667,14 @@
         font-size: 88px; line-height: .92; text-align: center; min-width: 0; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-side { display: block; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-label { margin-top: 8px;
-        font-size: 10.5px; letter-spacing: .3em; text-indent: .3em; }
+        font-size: 10.5px; letter-spacing: .3em; text-indent: .3em; line-height: 1.7; }
     .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-bar { display: none; }
     .iceberg-section.ice-live .ice-support { margin-top: 0 !important; font-size: 15px !important;
         font-style: italic; line-height: 1.42 !important; color: #d6dae1 !important; }
-    .iceberg-section.ice-live .ice-card-body:has(.ice-funnel) .ice-support { margin-top: 12px !important; }
+    /* The funnel's story line spans both columns, so it centers
+       like the footnote under it. The other stations' italic lines
+       stay left, because those are right-column text, not captions. */
+    .iceberg-section.ice-live .ice-card-body:has(.ice-funnel) .ice-support { margin-top: 12px !important; text-align: center; }
     .iceberg-section.ice-live .ice-support .ice-listen { font-style: normal; font-size: 15px; margin-top: 4px; }
     .iceberg-section.ice-live .ice-statrow { display: block; border-top: none; margin-top: 8px; padding-top: 0; }
     .iceberg-section.ice-live .ice-stat { display: flex; align-items: baseline; gap: 7px; padding: 3px 0; text-align: left; }

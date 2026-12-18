@@ -585,8 +585,18 @@
       }
       rows.push([num('session-candidates', 'step', s.candidates, at),
         'Candidates', s.candidates, false]);
+      // The label carries the day, because it's the first thing read
+      // and it frames the funnel beside it. A date in the footnote
+      // arrives too late to do that job. The word follows the real
+      // session, though: a weekend payload holds the last session,
+      // and calling that today would be a lie on a page whose whole
+      // pitch is honesty. No date and no open market means no claim.
+      var isToday = ctx.sessionDate
+        ? ctx.sessionDate === todayEastern() : ctx.open;
       rows.push([num('session-alerts', 'step', s.alerts, at),
-        plural(s.alerts, 'Alert', 'Alerts'), s.alerts, true]);
+        plural(s.alerts, 'Alert', 'Alerts')
+          + (isToday ? ' today' : ctx.sessionDate ? ' last session' : ''),
+        s.alerts, true]);
 
       if (p.title) setContent(p.title, [el('span', 'ice-funnel', rows.map(function (row) {
         var bar = document.createElement('i');
@@ -602,16 +612,21 @@
       // get softened: the refusal is the product, so it says so,
       // in whichever tense the session is actually in.
       var refused = Math.max(0, s.scans - s.alerts);
+      // "So far" while the market's open, since the count's still
+      // moving and the line shouldn't sound finished. The label
+      // already said which day this is, so the story doesn't repeat
+      // it, apart from a past zero day, where "that day" is what
+      // keeps the refusal attached to its date.
       var story = s.alerts
-        ? refused.toLocaleString('en-US') + " no's. " + s.alerts + ' '
+        ? (ctx.open ? 'So far, ' : '')
+          + refused.toLocaleString('en-US') + " no's. " + s.alerts + ' '
           + plural(s.alerts, 'yes', 'yeses') + '.'
-        : ctx.open ? "So far today, it hasn't said yes once."
-        : ctx.sessionDate === todayEastern()
-          ? 'Today, it said yes to nothing.'
+        : ctx.open ? "So far, it hasn't said yes once."
+        : isToday ? 'It said yes to nothing.'
           : 'That day, it said yes to nothing.';
       if (p.text) setContent(p.text, [support(story)]);
       setMeta(p.meta, ctx.open
-        ? [dot, (ctx.live ? 'Today, live' : 'Today · last confirmed') + asOfSuffix(ctx.asOf)]
+        ? [dot, (ctx.live ? 'Live' : 'Last confirmed') + asOfSuffix(ctx.asOf)]
         : ['Final' + (ctx.sessionDate ? ' · ' + formatDate(ctx.sessionDate) : '')]);
     }
 
