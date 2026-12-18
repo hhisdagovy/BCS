@@ -334,9 +334,14 @@
     }
     function open() {
         if (!modal) build();
-        mountCalendar(modal);
         clearTimeout(closeTimer);
         modal.hidden = false;
+        /* The calendar mounts only after the sheet has real size.
+           Mounted while hidden, Calendly measured a narrow box and
+           painted "Select a Date" one syllable per line, and it
+           never recovered. Seen on his screen, December 18th, 2026. */
+        void modal.offsetWidth;
+        mountCalendar(modal);
         /* Two frames, so the browser paints the closed state first and
            the sheet actually travels instead of appearing. */
         requestAnimationFrame(function () {
