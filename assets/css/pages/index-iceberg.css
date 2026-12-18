@@ -613,7 +613,13 @@
     .iceberg-section.ice-live .ice-card-kicker {
         position: absolute; top: -44px; margin: 0 !important; font-size: 11px; }
     .iceberg-section.ice-live .ice-support { text-align: left; }
-    .iceberg-section.ice-live .ice-card-meta { text-align: left; }
+    /* The footnote centers, December 18th. Everything above it
+       reads as a centered composition, so a left-aligned date
+       looked stranded under the rule. The indent matches the
+       tracking below, the way the hero label does it, so trailing
+       letter-spacing doesn't pull the line off true center.
+       Desktop never needed this: the base rule already centers it. */
+    .iceberg-section.ice-live .ice-card-meta { text-align: center; text-indent: .16em; }
     .iceberg-section.ice-live .ice-label, 
     .iceberg-section.ice-live .ice-card-kicker { font-family: "Times New Roman", Times, serif; }
     .iceberg-section.ice-live .ice-card-kicker { left: 22px; font-weight: 400;
