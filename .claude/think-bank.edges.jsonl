@@ -1386,3 +1386,5 @@
 {"from": "aggregate-feed-whitelist-both-ends", "to": "claim-visible-only-after-deploy", "rel": "refines"}
 {"from": "center-in-the-scrollport-not-the-scroll", "to": "native-scroll-owns-the-page", "rel": "complements"}
 {"from": "center-in-the-scrollport-not-the-scroll", "to": "embedded-checkout-proof-is-a-real-purchase", "rel": "relates-to"}
+{"from": "a-compositor-fix-capped-at-a-width", "to": "native-scroll-owns-the-page", "rel": "refines"}
+{"from": "a-compositor-fix-capped-at-a-width", "to": "aggregate-feed-whitelist-both-ends", "rel": "relates-to"}
