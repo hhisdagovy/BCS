@@ -37,6 +37,7 @@
 .ice-labels { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 340px));
     gap: 34px 8vw; justify-content: center; padding: 56px 6vw 84px; background: #050810; }
 .ice-label h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: .22em; color: #f2ede3; }
+.ice-card-body { display: contents; }
 .ice-label p { margin: 0; font-size: 16px; line-height: 1.55; color: #b9c0ca; }
 
 /* Live, pinned version. The track is deliberately short: about four
@@ -68,15 +69,46 @@
     .iceberg-section.ice-live .ice-track { height: 250svh; } /* a camera shot needs room to descend */
     .ice-labels { grid-template-columns: minmax(0, 420px); gap: 28px; }
     .iceberg-section.ice-live .ice-lines { display: none; }
+    /* Real frost, the nav menu's exact material (nav-premium.css,
+       approved December 17th): blur(36px) saturate(170%)
+       brightness(0.78), the same top-left warm light and cool return.
+       The old card put blur(16px) on the card itself while the script
+       animated the card's opacity, and WebKit drops the backdrop the
+       moment opacity leaves 1, so during every transition the sharp
+       ice read straight through a flat tint. That's the ghosting in
+       Hamza's recording. The frost now lives on its own layer at a
+       constant radius, the card never fades, and one variable from
+       the script crossfades frost, light, and text together. The base is the Safari
+       pill's 46% rather than the drawer's 76%, because a card this
+       size should show the bright facets blurring through it; the
+       brightness cut is what keeps the text crisp over them.
+       will-change names transform only, since will-change: opacity
+       on an ancestor makes it a backdrop root and starves the frost
+       of the canvas behind it. The canvas and cards share the
+       section, so the deck's isolation doesn't separate them. */
     .iceberg-section.ice-live .ice-label {
         left: 5vw; right: 5vw; width: auto; top: auto !important; bottom: max(28px, env(safe-area-inset-bottom));
         padding: 20px 22px; border-radius: 20px; text-shadow: none;
-        background: linear-gradient(155deg, rgba(226,207,181,.10), rgba(5,8,16,.62) 38%, rgba(5,8,16,.72));
-        -webkit-backdrop-filter: blur(16px) saturate(150%);
-        backdrop-filter: blur(16px) saturate(150%);
+        opacity: 1; will-change: transform;
+    }
+    .iceberg-section.ice-live .ice-label::before {
+        content: ""; position: absolute; inset: 0; border-radius: inherit;
+        background: rgb(5 8 16 / 46%);
+        -webkit-backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
+        backdrop-filter: blur(36px) saturate(170%) brightness(0.78);
+        opacity: var(--ice-a, 0);
+    }
+    .iceberg-section.ice-live .ice-label::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+        background:
+            radial-gradient(ellipse 80% 34% at 0 0, #ffe9bf2b, transparent),
+            radial-gradient(ellipse 70% 30% at 100% 100%, #cedeef24, transparent),
+            linear-gradient(#c8dff521, transparent 26%, transparent 82%, #cde3ff14);
         border: 1px solid rgba(226,207,181,.22);
         box-shadow: inset 0 1px 0 rgba(255,244,220,.35), inset 1px 0 0 rgba(255,244,220,.14), 0 18px 50px rgba(0,0,0,.45);
+        opacity: var(--ice-a, 0);
     }
+    .iceberg-section.ice-live .ice-card-body { display: block; position: relative; z-index: 1; opacity: var(--ice-a, 0); }
     .iceberg-section.ice-live .ice-label p { color: #c3c9d2; }
 }
 /* Phones: the canvas is a camera shot scrubbed by the scroll, so the
@@ -84,8 +116,11 @@
    readable over the frames. */
 @media (max-width: 820px) {
     .iceberg-section.ice-live .ice-art { display: none; }
+    /* The bottom of this shade used to sit at 72% dark, which meant
+       the card's frost had almost nothing left to blur. The frost
+       does the readability work now, so the ice gets to reach it. */
     .iceberg-section.ice-live .ice-shade { background:
-            linear-gradient(180deg, rgba(5,8,16,.78), transparent 20%, transparent 78%, rgba(5,8,16,.72)); }
+            linear-gradient(180deg, rgba(5,8,16,.78), transparent 20%, transparent 86%, rgba(5,8,16,.28)); }
     .iceberg-section.ice-live .ice-head { will-change: transform, opacity; }
 }
 /* Desktop sits the iceberg about 15% under cover so the lip's glass

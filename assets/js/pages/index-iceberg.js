@@ -22,6 +22,17 @@
     const canvas = section.querySelector('.ice-water');
     const svg = section.querySelector('.ice-lines');
     const labels = [...section.querySelectorAll('.ice-label')];
+    // The phone card's text rides its own wrapper. The card itself can
+    // then stay at full opacity the whole time, which matters because
+    // WebKit drops a backdrop blur the moment an ancestor's opacity
+    // leaves 1, and that dropped blur is what the old cards showed.
+    labels.forEach(lab => {
+        const body = document.createElement('div');
+        body.className = 'ice-card-body';
+        body.append(...lab.childNodes);
+        lab.append(body);
+    });
+    const track = section.querySelector('.ice-track');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     section.classList.add('ice-live');
@@ -45,17 +56,24 @@
         pin.querySelector('.ice-stage').append(d);
         return d;
     });
-    // Phones get one unbroken camera shot over the original art,
-    // rendered in HyperFrames (bcs-iceberg/hyperframes-orbit) and
-    // scrubbed here frame by frame. The round before this dissolved
-    // between generated angles, and Hamza killed it for jumping and
-    // for frames that weren't the same crystal, so there are no
-    // plates, no cuts, and no dissolves anywhere in this version.
+    // Phones get one unbroken camera shot over the original art. The
+    // shot was designed in HyperFrames (bcs-iceberg/hyperframes-orbit)
+    // and round 4 scrubbed 84 rendered frames of it, crossfading
+    // neighbours. Hamza's phone recording showed why that can't work
+    // at a human scroll pace: neighbouring frames sit a median 15px
+    // apart on screen and up to about 30px in the deep, a slow scroll
+    // spends roughly 400ms inside each crossfade, so every facet edge
+    // stood still as a double image and then jumped to the next
+    // frame. That's the shaking he saw, and no amount of smoothing
+    // the scroll fixes a dissolve between stills. The canvas now
+    // renders the same shot live from the one source image, same
+    // spline, same glow, rays and particles, so the camera moves
+    // exactly as far as the finger does and there's never a second
+    // edge on screen. It also deletes 84 webp downloads and decodes.
     // The camera rides one smooth spline over one image: whole
     // iceberg, push in to the tip, descend along the ice into the
-    // deep, pull back to rest. This table and spline are the exact
-    // ones the render used, which is how the dots below stay on the
-    // ice and travel with it instead of floating.
+    // deep, pull back to rest. The dots below use the same math,
+    // which is how they stay on the ice instead of floating.
     const stage = pin.querySelector('.ice-stage');
     // [p, scale, focusU, focusV, centerY] in the 480x1040 composition
     const CAM = [
@@ -88,25 +106,6 @@
     // with it on the pull-back. The rest state earns all six honestly.
     const CARDS = [[.09, .205], [.24, .365], [.40, .525], [.56, .685], [.71, .815], [.83, 1.02]];
     const DOT_AT = [.10, .26, .42, .58, .73, .845];
-    const NFRAMES = 84;
-    const frames = Array.from({ length: NFRAMES }, () => null);
-    let shotBuilt = false;
-    function buildShot() {
-        if (shotBuilt) return; shotBuilt = true;
-        const base = art.getAttribute('src').replace('iceberg.webp', 'camera/');
-        const load = i => {
-            const im = new Image(); im.decoding = 'async';
-            im.onload = () => { frames[i] = im; wake(); };
-            im.src = base + String(i).padStart(2, '0') + '.webp';
-        };
-        const order = [];
-        for (let i = 0; i < NFRAMES; i += 6) order.push(i);
-        order.push(NFRAMES - 1);
-        order.forEach(load);
-        const rest = () => { for (let i = 0; i < NFRAMES; i++) if (!order.includes(i)) load(i); };
-        if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 3000 });
-        else setTimeout(rest, 700);
-    }
     function seqRect() {
         const scale = Math.max(W / 480, H / 1040);
         return { x: (W - 480 * scale) / 2, y: (H - 1040 * scale) / 2, s: scale };
@@ -119,21 +118,121 @@
         return [q.x + (240 + (u - c.u) * 2048 * c.s) * q.s,
                 q.y + (c.cy + (v - c.v) * 1152 * c.s) * q.s];
     }
-    function drawShot(p) {
-        ctx.fillStyle = '#050810'; ctx.fillRect(0, 0, W, H);
-        const q = seqRect();
-        const f = clamp(p) * (NFRAMES - 1), i = Math.min(NFRAMES - 2, f | 0), k = f - i;
-        const nearest = n => frames[n] ? n
-            : frames.map((v, j) => v ? j : -1).filter(j => j >= 0)
-                .sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0];
-        const draw = (n, a) => {
-            const j = nearest(n); if (j === undefined || a <= 0) return;
-            ctx.globalAlpha = a;
-            ctx.drawImage(frames[j], q.x, q.y, 480 * q.s, 1040 * q.s);
-            ctx.globalAlpha = 1;
+    // The live shot, in the render's own 480x1040 composition space,
+    // then cover-fitted to this phone exactly the way the frames were.
+    // Everything expensive is built once: the feathered art, the light
+    // rays (painted small and scaled up, which softens them without a
+    // per-frame canvas filter), and the vignette. A scroll frame is a
+    // gradient, one cropped draw of the visible part of the crystal,
+    // and a handful of particles.
+    let shot = null, shotLoading = false;
+    function buildShot() {
+        if (shot || shotLoading) return; shotLoading = true;
+        // Our own Image, not the <img>: phones hide the still art, and
+        // a hidden lazy image isn't guaranteed to load in Safari.
+        const im = new Image(); im.decoding = 'async';
+        im.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = im.naturalWidth; c.height = im.naturalHeight;
+            const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+            g.globalCompositeOperation = 'destination-in';
+            let m = g.createLinearGradient(0, 0, c.width, 0);
+            m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.17, '#000');
+            m.addColorStop(.83, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = m; g.fillRect(0, 0, c.width, c.height);
+            m = g.createLinearGradient(0, 0, 0, c.height);
+            m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.07, '#000');
+            m.addColorStop(.93, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = m; g.fillRect(0, 0, c.width, c.height);
+            // Rays at an eighth of the size, with room to slide sideways.
+            const rc = document.createElement('canvas'); rc.width = 80; rc.height = 130;
+            const rg = rc.getContext('2d');
+            for (let i = 0; i < 3; i++) {
+                const x0 = (60 + 480 * (.06 + i * .16)) / 8, w = 480 * (.07 + i * .03) / 8;
+                const gr = rg.createLinearGradient(0, 0, 0, 130);
+                gr.addColorStop(0, 'rgba(170,200,225,.05)');
+                gr.addColorStop(.7, 'rgba(170,200,225,.014)');
+                gr.addColorStop(1, 'rgba(170,200,225,0)');
+                rg.fillStyle = gr; rg.beginPath();
+                rg.moveTo(x0, -5); rg.lineTo(x0 + w, -5);
+                rg.lineTo(x0 + w + 1040 * .30 / 8, 130); rg.lineTo(x0 + 1040 * .30 / 8, 130);
+                rg.closePath(); rg.fill();
+            }
+            const vc = document.createElement('canvas'); vc.width = 240; vc.height = 520;
+            const vg = vc.getContext('2d');
+            const v = vg.createRadialGradient(120, 520 * .48, 520 * .30, 120, 520 * .52, 520 * .80);
+            v.addColorStop(0, 'rgba(5,8,16,0)'); v.addColorStop(1, 'rgba(5,8,16,.40)');
+            vg.fillStyle = v; vg.fillRect(0, 0, 240, 520);
+            let seed = 987654321;
+            const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            const parts = Array.from({ length: 70 }, () =>
+                ({ x: rnd() * 1.3 - .15, y: rnd() * 1.7 - .25, r: .6 + rnd() * 2.1, near: rnd() > .6, ph: rnd() * 6.28 }));
+            const gc = document.createElement('canvas'); gc.width = gc.height = 256;
+            const gg = gc.getContext('2d');
+            const glow = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
+            glow.addColorStop(0, 'rgba(38,66,96,.55)');
+            glow.addColorStop(.55, 'rgba(18,36,58,.28)');
+            glow.addColorStop(1, 'rgba(10,20,36,0)');
+            gg.fillStyle = glow; gg.fillRect(0, 0, 256, 256);
+            shot = { art: c, nw: c.width, nh: c.height, rays: rc, vig: vc, glow: gc, parts };
+            drawn = -1; wake();
         };
-        draw(i, 1);
-        if (k > .02) draw(i + 1, k); // neighbouring frames of one move, blended so the scrub reads like film
+        im.src = art.getAttribute('src');
+    }
+    function drawShot(p) {
+        const q = seqRect();
+        ctx.save();
+        ctx.translate(q.x, q.y); ctx.scale(q.s, q.s);
+        // Only the slice of the composition this phone can see.
+        const vx = -q.x / q.s, vy = -q.y / q.s, vw = W / q.s, vh = H / q.s;
+        const bg = ctx.createLinearGradient(0, 0, 0, 1040);
+        bg.addColorStop(0, '#030610'); bg.addColorStop(.34, '#061222');
+        bg.addColorStop(.52, '#051120'); bg.addColorStop(1, '#02060f');
+        ctx.fillStyle = bg; ctx.fillRect(vx, vy, vw, vh);
+        if (!shot) { ctx.restore(); return; }
+        const cam = camera(p), NW = shot.nw, NH = shot.nh;
+        const gx = 240 + (.505 - cam.u) * NW * cam.s * .35;
+        const gy = cam.cy + (.52 - cam.v) * NH * cam.s * .35;
+        const gr = 340 + cam.s * 420;
+        ctx.drawImage(shot.glow, gx - gr, gy - gr, gr * 2, gr * 2);
+        const depth = seg(p, .12, .30) * (1 - seg(p, .88, .99) * .7);
+        if (depth > 0) {
+            ctx.save(); ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = depth; ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(shot.rays, -60 - (cam.u - .505) * 260, 0, 640, 1040);
+            ctx.restore();
+        }
+        // The crystal, cropped to what's on screen. Deep in the shot
+        // that's a small piece of the source instead of a 2048px image
+        // scaled and clipped by the GPU every frame.
+        const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
+        const x0 = Math.max(dx, vx), y0 = Math.max(dy, vy);
+        const x1 = Math.min(dx + NW * cam.s, vx + vw), y1 = Math.min(dy + NH * cam.s, vy + vh);
+        if (x1 > x0 && y1 > y0)
+            ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
+                (x1 - x0) / cam.s, (y1 - y0) / cam.s, x0, y0, x1 - x0, y1 - y0);
+        if (depth > 0) {
+            for (const q2 of shot.parts) {
+                const par = q2.near ? 1 : .45;
+                const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5;
+                const y = q2.y * 1040 - (cam.v - .50) * 1150 * par - (cam.s - .42) * 120 * par;
+                if (x < vx - 20 || x > vx + vw + 20 || y < vy - 20 || y > vy + vh + 20) continue;
+                const a = depth * (q2.near ? .5 : .28) * (.55 + .45 * Math.sin(q2.ph + p * 7));
+                if (a <= .02) continue;
+                const r = q2.r * (.7 + cam.s * .55) * (q2.near ? 1.25 : 1);
+                if (q2.near && q2.r > 1.9) {
+                    ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, 7);
+                    ctx.strokeStyle = `rgba(205,225,240,${a * .8})`; ctx.lineWidth = 1; ctx.stroke();
+                    ctx.beginPath(); ctx.arc(x - r * .55, y - r * .55, r * .42, 0, 7);
+                    ctx.fillStyle = `rgba(240,248,255,${a})`; ctx.fill();
+                } else {
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+                    ctx.fillStyle = `rgba(200,218,235,${a})`; ctx.fill();
+                }
+            }
+        }
+        ctx.drawImage(shot.vig, 0, 0, 480, 1040);
+        ctx.restore();
     }
     const NS = 'http://www.w3.org/2000/svg';
     const lines = POINTS.map(() => {
@@ -215,7 +314,8 @@
         const px = u => img.x + u * img.w, py = v => img.y + v * img.h;
         POINTS.forEach(([u, v, side], i) => {
             const x = px(u), y = py(v);
-            dots[i].style.left = x + 'px'; dots[i].style.top = y + 'px';
+            dots[i].style.left = (mobile ? 0 : x) + 'px';
+            dots[i].style.top = (mobile ? 0 : y) + 'px';
             if (!mobile) {
                 const lab = labels[i];
                 lab.style.top = clamp(y - 9, 76, H - 118) + 'px';
@@ -361,10 +461,12 @@
             const settle = easeOut(seg(t, 0, .3));
             if (mobile) {
                 const [x, y] = project(POINTS[i][0], POINTS[i][1], p);
-                dot.style.left = x + 'px'; dot.style.top = y + 'px';
                 const a = easeOut(seg(p, DOT_AT[i], DOT_AT[i] + .025));
+                // Transform, never left/top. Six dots moving by layout
+                // properties every frame was real layout work in the
+                // scroll path, and headless counted the shifts.
+                dot.style.transform = `translate3d(${x}px,${y}px,0) scale(${.4 + a * .6})`;
                 dot.style.opacity = a;
-                dot.style.transform = `scale(${.4 + a * .6})`;
                 const pulse = seg(p, DOT_AT[i] + .005, DOT_AT[i] + .07);
                 dot.style.boxShadow = pulse > 0 && pulse < 1
                     ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
@@ -372,12 +474,20 @@
                 const [inAt, outAt] = CARDS[i];
                 let ca = easeOut(seg(p, inAt, inAt + .035));
                 if (i < POINTS.length - 1) ca *= 1 - easeOut(seg(p, outAt - .03, outAt + .01));
-                lab.style.opacity = ca;
-                lab.style.transform = `translateY(${(1 - ca) * 14}px) scale(${.985 + ca * .015})`;
-                lab.style.visibility = ca > .01 ? 'visible' : 'hidden';
-                lab.style.zIndex = ca > .5 ? 4 : 3;
+                // The card element itself never fades. One variable
+                // drives the frost layer, the light over it, and the
+                // text wrapper, so WebKit has no ancestor opacity to
+                // drop the backdrop blur over. Only one card is ever
+                // above zero, since the windows above don't overlap.
+                if (Math.abs(ca - (lab._ca ?? -1)) > .001) {
+                    lab._ca = ca;
+                    lab.style.setProperty('--ice-a', ca.toFixed(3));
+                    lab.style.transform = `translateY(${(1 - ca) * 14}px) scale(${.985 + ca * .015})`;
+                    lab.style.visibility = ca > .01 ? 'visible' : 'hidden';
+                }
                 return;
             }
+            if (lab._ca !== undefined) { lab._ca = undefined; lab.style.removeProperty('--ice-a'); }
             dot.style.opacity = settle;
             dot.style.transform = `scale(${.4 + settle * .6})`;
             const pulse = seg(t, .05, .55);
@@ -401,40 +511,97 @@
     // the stage to below the lip while the section enters, and give the
     // pixels back as the lip leaves the top of the screen.
     let lipClip = -1;
+    // Geometry is measured when it can actually change, then the
+    // scroll path does arithmetic on scrollY alone. That's the iPhone
+    // walkthrough's proven pattern, and its comment names the reason:
+    // getBoundingClientRect during a scroll can force the browser to
+    // flush layout inside the frame that's supposed to be drawing.
+    // This section used to read rects in every animation frame, plus
+    // getComputedStyle and two more rects on every scroll event for
+    // the lip. The deck's zero-height anchor sits right before the
+    // section and never sticks, so it gives the true document position
+    // even when the section itself is pinned.
+    let geom = null;
+    function cacheGeom() {
+        const anchor = section.previousElementSibling?.classList.contains('home-anchor')
+            ? section.previousElementSibling : null;
+        const base = anchor ? anchor.getBoundingClientRect().top + scrollY
+            : section.getBoundingClientRect().top + scrollY;
+        geom = {
+            top: base + (track.offsetParent === section ? track.offsetTop + (parseFloat(getComputedStyle(section).borderTopWidth) || 0) : 0),
+            h: track.offsetHeight,
+            depth: parseFloat(getComputedStyle(section).getPropertyValue('--lip-depth')) || 0,
+        };
+    }
     function updateLip() {
-        const depth = parseFloat(getComputedStyle(section).getPropertyValue('--lip-depth')) || 0;
-        if (!depth) return;
-        const clip = Math.round(clamp(section.getBoundingClientRect().top + depth
-            - pin.getBoundingClientRect().top, 0, depth) * 2) / 2;
+        if (!geom?.depth) return;
+        // The pin travels with the section until it sticks at the top,
+        // and only then does the lip leave it. Same result as the old
+        // rect math, from scrollY and the cached top.
+        const clip = Math.round(clamp(geom.depth - Math.max(0, scrollY - geom.top),
+            0, geom.depth) * 2) / 2;
         if (clip === lipClip) return; lipClip = clip;
         stage.style.clipPath = clip ? `inset(${clip}px 0 0)` : '';
     }
-    addEventListener('scroll', updateLip, { passive: true });
-    let visible = false, raf = 0, lastWater = 0, smooth = null;
+    let visible = false, raf = 0, lastWater = 0, smooth = null, velocity = 0,
+        prev = 0, drawn = -1, applied = -1, lastDrawAt = 0;
     function frame(now) {
         raf = 0;
-        if (!visible || document.hidden || section.hasAttribute('data-covered')) return;
-        const track = section.querySelector('.ice-track');
-        const r = track.getBoundingClientRect();
-        const raw = clamp(-r.top / Math.max(1, r.height - H));
-        // A light lerp takes the notch out of wheel steps without letting
-        // the points lag behind the reader's hand.
-        smooth = smooth === null ? raw : smooth + (raw - smooth) * .22;
-        if (Math.abs(raw - smooth) < .0004) smooth = raw;
-        applyProgress(smooth);
-        if (mobile) drawShot(smooth);
-        else if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
+        if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; return; }
+        if (!geom) cacheGeom();
+        updateLip();
+        const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H));
+        const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
+        prev = now;
+        if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
+        else {
+            // The walkthrough's critically damped spring, closed form,
+            // instead of a per-frame lerp. A lerp changes speed the
+            // instant the finger does and its strength depends on the
+            // refresh rate, so a dropped frame or a 120Hz phone each
+            // got a different follow. The spring carries velocity,
+            // can't overshoot, and a long frame can't destabilise it.
+            const w = 26, d = dt / 1000, e = Math.exp(-w * d), x = smooth - raw;
+            smooth = raw + e * (x + (velocity + w * x) * d);
+            velocity = e * (velocity - w * (velocity + w * x) * d);
+        }
+        if (Math.abs(raw - smooth) < .0004 && Math.abs(velocity) < .002) { smooth = raw; velocity = 0; }
+        if (smooth !== applied) { applied = smooth; applyProgress(smooth); }
+        if (mobile) {
+            // Redraw when the camera moved, plus a slow heartbeat:
+            // Safari can evict canvas tiles during a fast scroll, and
+            // a blank stage that stays blank is worse than one cheap
+            // redraw a second. The walkthrough learned this first.
+            if (smooth !== drawn || now - lastDrawAt > 700) {
+                drawn = smooth; lastDrawAt = now; drawShot(smooth);
+            }
+        } else if (now - lastWater > 33) { lastWater = now; drawWater(now / 1000); } // water at 30fps is plenty
         raf = requestAnimationFrame(frame);
     }
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); },
-        { rootMargin: '12% 0px' }).observe(section);
+    new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible) { cacheGeom(); drawn = -1; applied = -1; prev = 0; }
+        wake();
+    }, { rootMargin: '12% 0px' }).observe(section);
     section.addEventListener('deckvisibility', wake);
     document.addEventListener('visibilitychange', wake);
-    new ResizeObserver(() => { layout(); smooth = null; wake(); }).observe(pin);
-    if (art.complete && art.naturalWidth) layout(); else art.addEventListener('load', () => { layout(); wake(); });
-    layout(); updateLip();
+    // A toolbar collapsing is not a resize worth rebuilding for. The
+    // pin is sized in svh, which already holds still for toolbars, and
+    // this guard covers the browsers that move it anyway: same width
+    // and a toolbar-sized height change keeps the canvas, the cached
+    // geometry, and the scroll exactly as they are. Rotation changes
+    // the width, so real resizes still land.
+    new ResizeObserver(([e]) => {
+        const { width, height } = e.contentRect;
+        if (W && W <= 820 && Math.abs(width - W) < 1 && Math.abs(height - H) < 160) return;
+        layout(); cacheGeom(); drawn = -1; applied = -1; wake();
+    }).observe(pin);
+    addEventListener('load', () => { cacheGeom(); wake(); });
+    document.fonts?.ready.then(() => { cacheGeom(); wake(); });
+    if (art.complete && art.naturalWidth) layout(); else art.addEventListener('load', () => { layout(); cacheGeom(); drawn = -1; applied = -1; wake(); });
+    layout(); cacheGeom(); updateLip();
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
-    section._ice = { progress: () => smooth, layout, frames: () => frames.filter(Boolean).length, img: () => img };
+    section._ice = { progress: () => smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, img: () => img };
 })();
