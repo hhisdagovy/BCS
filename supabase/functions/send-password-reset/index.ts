@@ -44,15 +44,14 @@ function getFromEmail() {
   );
 }
 
-function getRedirectTo(bodyRedirect: unknown) {
-  const fromBody = String(bodyRedirect ?? "").trim();
-  if (fromBody && /^https?:\/\//i.test(fromBody)) return fromBody;
-  const loginUrl = getOptionalEnv("APP_LOGIN_URL");
-  if (loginUrl) {
-    return loginUrl.replace(/\/login\.html?$/i, "/reset-password.html");
-  }
-  return "https://bluechipsignals.online/reset-password.html";
-}
+// dashboard.bcs.ad owns member sessions, so every recovery link lands on
+// its reset page no matter which origin asked for one. The caller's
+// redirectTo is deliberately not trusted: a login page on bcs.ad or a
+// preview would otherwise strand the new session on an origin the
+// dashboard cannot read, and an arbitrary URL would lean on Supabase's
+// allowlist as the only line of defense. This URL is in that allowlist,
+// and Supabase's site_url is https://dashboard.bcs.ad/ as the fallback.
+const RESET_REDIRECT_URL = "https://dashboard.bcs.ad/reset-password.html";
 
 async function generateRecoveryLink(email: string, redirectTo: string) {
   const supabase = getSupabaseAdmin();
@@ -118,7 +117,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "A valid email is required." }, 400);
     }
 
-    const redirectTo = getRedirectTo(body?.redirectTo);
+    const redirectTo = RESET_REDIRECT_URL;
     const resetLink = await generateRecoveryLink(email, redirectTo);
 
     if (resetLink) {

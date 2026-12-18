@@ -64,7 +64,7 @@
     },
     "send-password-reset": {
       "entrypoint": "supabase/functions/send-password-reset/index.ts",
-      "sha256": "553eb7496da67251db50901e9cdda57ba7e26588b3f6f2e41cd7240c23ec56bb"
+      "sha256": "9e795551f69435f19214627371d0dbaacf6d53c1e58221485f49915e0b5cf6cb"
     },
     "send-test-welcome-email": {
       "entrypoint": "supabase/functions/send-test-welcome-email/index.ts",
