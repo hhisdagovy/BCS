@@ -56,6 +56,14 @@
     const HULL = [[.278, .347], [.745, .347], [.725, .42], [.685, .52], [.625, .64],
         [.565, .77], [.505, .905], [.445, .75], [.365, .60], [.305, .47]];
     const EDGE = [[.505, .105], [.478, .185], [.452, .27], [.443, .347]]; // the lit central facet
+    // Rough outline of the ice above the line, a little inflated, so the
+    // stars variant can keep its sky off the crystal. Stars are a
+    // temporary preview variant, December 18th: ?stars=1 turns them on,
+    // the base preview stays clean, and once he picks, either this flag
+    // and the star block in drawShot go, or the flag becomes true.
+    const PEAK = [[.255, .347], [.315, .275], [.38, .225], [.45, .155], [.505, .095],
+        [.56, .16], [.625, .225], [.69, .285], [.76, .347]];
+    const STARS = /[?&]stars=1(?:&|$)/.test(location.search);
 
     const dots = POINTS.map(() => {
         const d = document.createElement('span');
@@ -177,8 +185,30 @@
             vg.fillStyle = v; vg.fillRect(0, 0, 240, 520);
             let seed = 987654321;
             const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-            const parts = Array.from({ length: 70 }, () =>
+            const parts = Array.from({ length: 110 }, () =>
                 ({ x: rnd() * 1.3 - .15, y: rnd() * 1.7 - .25, r: .6 + rnd() * 2.1, near: rnd() > .6, ph: rnd() * 6.28 }));
+            // Very, very faint stars, in composition space with their own
+            // shallow parallax at draw time. Most sit at 10 to 40 percent
+            // of a pale blue-white and under a CSS pixel of radius, a few
+            // run a little brighter, and only some twinkle, slowly.
+            const stars = Array.from({ length: 96 }, () => {
+                const bright = rnd() > .92;
+                return { x: rnd() * 640 - 80, y: 36 + (rnd() ** 1.2) * 390,
+                    r: .45 + rnd() * .75 + (bright ? .35 : 0),
+                    a: .10 + rnd() * .30 + (bright ? .18 : 0),
+                    tw: rnd() > .55, ph: rnd() * 6.28, per: 4 + rnd() * 7, warm: rnd() > .74 };
+            });
+            // One soft current band, painted once and stretched at draw
+            // time. Elongated light drifting through the dark is most of
+            // what makes open water read as water instead of backdrop.
+            const cc = document.createElement('canvas'); cc.width = 256; cc.height = 64;
+            const cg = cc.getContext('2d');
+            cg.translate(128, 32); cg.scale(1, .25);
+            const cur = cg.createRadialGradient(0, 0, 0, 0, 0, 128);
+            cur.addColorStop(0, 'rgba(96,146,190,.55)');
+            cur.addColorStop(.55, 'rgba(70,112,156,.22)');
+            cur.addColorStop(1, 'rgba(50,84,124,0)');
+            cg.fillStyle = cur; cg.fillRect(-128, -128, 256, 256);
             const gc = document.createElement('canvas'); gc.width = gc.height = 256;
             const gg = gc.getContext('2d');
             const glow = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -186,7 +216,7 @@
             glow.addColorStop(.55, 'rgba(18,36,58,.28)');
             glow.addColorStop(1, 'rgba(10,20,36,0)');
             gg.fillStyle = glow; gg.fillRect(0, 0, 256, 256);
-            shot = { art: c, nw: c.width, nh: c.height, rays: rc, vig: vc, glow: gc, parts };
+            shot = { art: c, nw: c.width, nh: c.height, rays: rc, vig: vc, glow: gc, parts, stars, current: cc };
             drawn = -1; wake();
         };
         im.src = art.getAttribute('src');
@@ -216,16 +246,26 @@
         // its rays and particles were gated to the deep. This ports the
         // desktop system into the camera's own composition space, on the
         // same canvas, so there is no second layer to composite and the
-        // camera math can't drift from the water. The ice stays heavy:
-        // refraction is zero at the waterline and tops out near three
-        // composition pixels at the deep tip, and most of what the eye
-        // reads as movement is light, not geometry.
+        // camera math can't drift from the water. He saw that first,
+        // restrained pass on his phone and asked for more life in it, so
+        // round three roughly doubles the refraction and its speed,
+        // brightens the caustics, adds currents, surface ripples and
+        // facet sparkle, and more than doubles the bubbles. The ice
+        // still stays heavy: refraction is zero at the waterline itself
+        // and tops out near six composition pixels at the deep tip, and
+        // most of what the eye reads as movement is still light.
         ctx.save();
         ctx.beginPath(); ctx.rect(vx, Math.max(wlY, vy), vw, vy + vh); ctx.clip();
         ctx.globalCompositeOperation = 'screen';
-        ctx.globalAlpha = (.30 + .70 * depth) * (.82 + .18 * Math.sin(t * .13));
         ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(shot.rays, -60 - (cam.u - .505) * 260 + Math.sin(t * .07) * 20, 0, 640, 1040);
+        ctx.globalAlpha = (.38 + .62 * depth) * (.74 + .26 * Math.sin(t * .30));
+        ctx.drawImage(shot.rays, -60 - (cam.u - .505) * 260 + Math.sin(t * .16) * 42, 0, 640, 1040);
+        // A second, dimmer set leaning the other way, so the light
+        // overhead keeps rearranging itself instead of sliding as one.
+        if (!travelling) {
+            ctx.globalAlpha = (.30 + .60 * depth) * (.34 + .20 * Math.sin(t * .23 + 2.1));
+            ctx.drawImage(shot.rays, 30 - (cam.u - .505) * 200 - Math.sin(t * .12 + 1.4) * 56, 0, 640, 1040);
+        }
         ctx.restore();
         // The crystal, cropped to what's on screen. Above the waterline
         // it's the one cropped draw it always was. Below it, the same
@@ -240,15 +280,19 @@
             if (dry > y0)
                 ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
                     (x1 - x0) / cam.s, (dry - y0) / cam.s, x0, y0, x1 - x0, dry - y0);
-            const strip = travelling ? 20 : 10, artBottom = dy + NH * cam.s;
+            const strip = travelling ? 18 : 8, artBottom = dy + NH * cam.s;
             // Wider than the screen, so a strip leaning right never
             // leaves a dark gap standing at the left edge.
-            const ex0 = Math.max(dx, x0 - 12), ex1 = Math.min(dx + NW * cam.s, x1 + 12);
+            const ex0 = Math.max(dx, x0 - 18), ex1 = Math.min(dx + NW * cam.s, x1 + 18);
             for (let y = Math.max(dry, wlY + 1); y < y1; y += strip) {
                 const h = Math.min(strip + 1, y1 - y + 1);
                 const d = clamp((y - wlY) / Math.max(1, artBottom - wlY));
-                const off = (Math.sin(y * .030 + t * .70) + Math.sin(y * .009 - t * .38) * .6) / 1.6
-                    * (d ** .7) * 3.2 * (.7 + cam.s * .7);
+                const off = (Math.sin(y * .030 + t * 1.25) + Math.sin(y * .009 - t * .70) * .6
+                        + Math.sin(y * .085 + t * 2.3) * .28) / 1.88
+                    * (d ** .65) * 6.4 * (.7 + cam.s * .7)
+                    // The skin of the water moves fastest: a small, quick
+                    // wobble that dies within a few strips of the surface.
+                    + Math.sin(y * .12 + t * 3.2) * 1.3 * Math.exp(-(y - wlY) / 30);
                 ctx.drawImage(shot.art, (ex0 - dx) / cam.s, (y - dy) / cam.s,
                     (ex1 - ex0) / cam.s, h / cam.s, ex0 + off, y, ex1 - ex0, h);
             }
@@ -263,10 +307,10 @@
             ctx.closePath(); ctx.clip();
             ctx.globalCompositeOperation = 'screen';
             (travelling ? caustics.slice(0, 1) : caustics).forEach((tex, i) => {
-                const size = 300 * (.55 + cam.s);
-                const ox = Math.sin(t * (i ? -.13 : .17) + i * 3) * 34;
-                const oy = Math.cos(t * (i ? .10 : -.08) + i) * 18;
-                ctx.globalAlpha = i ? .085 : .12;
+                const size = 260 * (.55 + cam.s);
+                const ox = Math.sin(t * (i ? -.26 : .34) + i * 3) * 52;
+                const oy = Math.cos(t * (i ? .20 : -.16) + i) * 30;
+                ctx.globalAlpha = (i ? .16 : .23) * (.85 + .15 * Math.sin(t * .5 + i * 2));
                 for (let x = dx + .20 * NW * cam.s - size + ox; x < dx + .82 * NW * cam.s; x += size)
                     for (let y = wlY - size * .35 + oy; y < dy + .95 * NH * cam.s; y += size)
                         if (x + size > vx && x < vx + vw && y + size > vy && y < vy + vh)
@@ -274,24 +318,125 @@
             });
             ctx.restore();
         }
+        // Stars, only with ?stars=1. They live in composition space but
+        // take just a fraction of the camera's move, because a sky that
+        // zoomed with the ice would read as a backdrop glued to it. The
+        // clip above the waterline is what retires them honestly: as the
+        // camera descends the sky leaves the frame and so do they, and
+        // the inflated peak outline keeps them off the crystal.
+        if (STARS && wlY > vy + 4) {
+            const peak = PEAK.map(([u, v]) => [dx + u * NW * cam.s, dy + v * NH * cam.s]);
+            const onIce = (x, y) => {
+                let inside = false;
+                for (let i = 0, j = peak.length - 1; i < peak.length; j = i++) {
+                    const [xi, yi] = peak[i], [xj, yj] = peak[j];
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                }
+                return inside;
+            };
+            ctx.save();
+            ctx.beginPath(); ctx.rect(vx, vy, vw, wlY - 2 - vy); ctx.clip();
+            for (const st of shot.stars) {
+                const x = st.x - (cam.u - .505) * 190;
+                const y = st.y - (cam.v - .50) * 170 - (cam.s - .455) * 130;
+                if (x < vx - 4 || x > vx + vw + 4 || y < vy - 4 || y > wlY - 4 || onIce(x, y)) continue;
+                // Fade toward the horizon, where the water's own glow
+                // would swallow them, and twinkle only some, slowly.
+                let a = st.a * clamp((wlY - 8 - y) / 110);
+                if (st.tw) a *= .68 + .32 * Math.sin(t * 6.283 / st.per + st.ph);
+                if (a < .015) continue;
+                ctx.beginPath(); ctx.arc(x, y, st.r, 0, 7);
+                ctx.fillStyle = st.warm ? `rgba(242,228,205,${a})` : `rgba(214,230,248,${a})`;
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+        // Currents: six elongated bands of light travelling through the
+        // dark at their own speeds and directions, tied to art depth so
+        // the camera carries them, wrapping across the visible slice.
+        if (!travelling) {
+            ctx.save(); ctx.globalCompositeOperation = 'screen';
+            ctx.beginPath(); ctx.rect(vx, Math.max(wlY + 4, vy), vw, vh); ctx.clip();
+            for (let i = 0; i < 6; i++) {
+                const v = .405 + i * .098 + (i % 2) * .03;
+                const y = dy + v * NH * cam.s + Math.sin(t * .22 + i * 2.1) * 11;
+                if (y < vy - 60 || y > vy + vh + 60) continue;
+                const dir = i % 2 ? -1 : 1, speed = 15 + (i % 3) * 10;
+                const span = vw + 460;
+                const x = vx - 230 + (((i * 173 + dir * t * speed) % span) + span) % span;
+                const w = (250 + (i % 3) * 115) * (.7 + cam.s * .55), h = 30 + (i % 3) * 12;
+                ctx.globalAlpha = (.15 + .07 * Math.sin(t * .3 + i * 1.7)) * (1 - i * .07);
+                ctx.drawImage(shot.current, x - w / 2, y - h / 2, w, h);
+            }
+            ctx.restore();
+            // Facet sparkle: brief catches on the submerged crystal, the
+            // caustics' bright punctuation. Each point sits inside the
+            // hull's narrowing width at its depth and flashes rarely.
+            ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
+            for (let i = 0; i < 16; i++) {
+                const v = .38 + ((i * 17.3) % 48) / 100;
+                const half = Math.max(.035, .19 * (1 - (v - .35) / .68));
+                const u = .505 + (((i * 29.7) % 100) / 100 - .5) * 2 * half;
+                const a = Math.max(0, Math.sin(t * .85 + i * 2.7)) ** 16;
+                if (a < .03) continue;
+                const x = dx + u * NW * cam.s, y = dy + v * NH * cam.s;
+                if (x < vx || x > vx + vw || y < Math.max(wlY + 6, vy) || y > vy + vh) continue;
+                const len = (2.5 + 4.5 * a) * (.7 + cam.s * .6);
+                ctx.strokeStyle = `rgba(235,246,255,${a * .5})`; ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x - len, y); ctx.lineTo(x + len, y);
+                ctx.moveTo(x, y - len * .7); ctx.lineTo(x, y + len * .7); ctx.stroke();
+                ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 7);
+                ctx.fillStyle = `rgba(255,244,220,${a * .9})`; ctx.fill();
+            }
+            ctx.restore();
+        }
         // Surface shimmer: short gold catches drifting along the real
         // waterline, the desktop's own recipe. They live only where the
         // line is on screen, so the deep stations pay nothing for them.
         if (wlY > vy - 4 && wlY < vy + vh + 4) {
             ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
-            for (let i = 0; i < 12; i++) {
-                const speed = .010 + (i % 4) * .004;
+            for (let i = 0; i < 22; i++) {
+                const speed = .020 + (i % 4) * .009;
                 const u = ((i * .173 + t * speed) % 1.15) - .07;
-                const a = Math.max(0, Math.sin(t * .8 + i * 2.4)) ** 3;
+                const a = Math.max(0, Math.sin(t * 1.5 + i * 2.4)) ** 3;
                 if (a < .02) continue;
-                const x = vx + u * vw, len = 16 + (i % 5) * 13;
+                const x = vx + u * vw, len = 16 + (i % 5) * 14;
                 const g = ctx.createLinearGradient(x, 0, x + len, 0);
                 g.addColorStop(0, 'rgba(240,220,185,0)');
-                g.addColorStop(.5, `rgba(240,220,185,${a * .55})`);
+                g.addColorStop(.5, `rgba(240,220,185,${a * .8})`);
                 g.addColorStop(1, 'rgba(240,220,185,0)');
-                ctx.strokeStyle = g; ctx.lineWidth = 1.4;
-                const sy = wlY + Math.sin(i * 7 + t * .5) * 1.6;
+                ctx.strokeStyle = g; ctx.lineWidth = 1.6;
+                const sy = wlY + Math.sin(i * 7 + t * 1.1) * 2.2;
                 ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + len, sy); ctx.stroke();
+            }
+            // Just under the skin, a second rank of shorter blue catches
+            // going the other way. Two ranks is what makes a surface.
+            for (let i = 0; i < 14; i++) {
+                const u = ((i * .241 - t * (.014 + (i % 3) * .007)) % 1.15 + 1.15) % 1.15 - .07;
+                const a = Math.max(0, Math.sin(t * 1.9 + i * 3.1)) ** 3;
+                if (a < .02) continue;
+                const x = vx + u * vw, len = 10 + (i % 4) * 9;
+                const sy = wlY + 7 + (i % 4) * 8 + Math.sin(i * 5 + t * 1.4) * 2;
+                const g = ctx.createLinearGradient(x, 0, x + len, 0);
+                g.addColorStop(0, 'rgba(190,220,245,0)');
+                g.addColorStop(.5, `rgba(190,220,245,${a * .5})`);
+                g.addColorStop(1, 'rgba(190,220,245,0)');
+                ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x + len, sy); ctx.stroke();
+            }
+            // Ripples: flat rings opening on the surface and fading as
+            // they grow, six of them on a four second stagger.
+            for (let i = 0; i < 6; i++) {
+                const k = ((t + i * .83) % 4.2) / 4.2;
+                const x = vx + (((i * .197 + .07) % 1) * vw) + Math.sin(i * 9.3) * 22;
+                const a = (1 - k) * .38 * Math.min(1, k * 6);
+                if (a < .02) continue;
+                ctx.strokeStyle = i % 2 ? `rgba(220,235,250,${a})` : `rgba(240,224,190,${a})`;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.ellipse(x, wlY + 3, 6 + k * 50, 1.2 + k * 6, 0, 0, 7);
+                ctx.stroke();
             }
             ctx.restore();
         }
@@ -301,26 +446,32 @@
         for (const b of bubbles) {
             const span = .62;
             const v = WL + .03 + ((b.v - WL - t * b.speed) % span + span) % span;
-            const x = dx + b.u * NW * cam.s + Math.sin(t * .8 + b.phase) * 5;
+            const x = dx + b.u * NW * cam.s + Math.sin(t * 1.7 + b.phase) * 7 + Math.sin(t * 3.3 + b.phase * 2) * 2;
             const y = dy + v * NH * cam.s;
             if (x < vx - 8 || x > vx + vw + 8 || y < Math.max(wlY + 5, vy - 8) || y > vy + vh + 8) continue;
-            const a = clamp((y - wlY) / 70) * (b.dust ? .30 : .52);
-            const r = b.r * (.8 + cam.s * .6);
+            const a = clamp((y - wlY) / 70) * (b.dust ? .38 : .68);
+            const r = b.r * (.85 + cam.s * .65);
             ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
             if (b.dust) { ctx.fillStyle = `rgba(200,215,230,${a})`; ctx.fill(); }
             else {
                 ctx.strokeStyle = `rgba(205,225,240,${a})`; ctx.lineWidth = .9; ctx.stroke();
                 ctx.beginPath(); ctx.arc(x - r * .35, y - r * .35, r * .28, 0, 7);
                 ctx.fillStyle = `rgba(235,245,255,${a * .9})`; ctx.fill();
+                // Bigger bubbles trail a small one, the way real ones do.
+                if (b.r > 1.4) {
+                    ctx.beginPath();
+                    ctx.arc(x + Math.sin(t * 2.2 + b.phase) * 5, y + r * 4 + 7, r * .45, 0, 7);
+                    ctx.strokeStyle = `rgba(205,225,240,${a * .6})`; ctx.lineWidth = .8; ctx.stroke();
+                }
             }
         }
         {
             for (const q2 of shot.parts) {
                 const par = q2.near ? 1 : .45;
-                const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5 + Math.sin(t * .11 + q2.ph) * 9;
-                const y = q2.y * 1040 - (cam.v - .50) * 1150 * par - (cam.s - .42) * 120 * par + Math.cos(t * .085 + q2.ph * 1.7) * 7;
+                const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5 + Math.sin(t * .28 + q2.ph) * 18 * par + Math.sin(t * .07 + q2.ph * 2) * 10;
+                const y = q2.y * 1040 - (cam.v - .50) * 1150 * par - (cam.s - .42) * 120 * par + Math.cos(t * .21 + q2.ph * 1.7) * 13;
                 if (x < vx - 20 || x > vx + vw + 20 || y < Math.max(vy - 20, wlY + 6) || y > vy + vh + 20) continue;
-                const a = (.38 + .62 * depth) * (q2.near ? .5 : .28) * (.55 + .45 * Math.sin(q2.ph + p * 7 + t * .35));
+                const a = (.45 + .55 * depth) * (q2.near ? .62 : .36) * (.55 + .45 * Math.sin(q2.ph + p * 7 + t * .9));
                 if (a <= .02) continue;
                 const r = q2.r * (.7 + cam.s * .55) * (q2.near ? 1.25 : 1);
                 if (q2.near && q2.r > 1.9) {
@@ -440,13 +591,16 @@
                 l.style.strokeDasharray = l.dataset.len;
             }
         });
-        // Sparse. Twelve bubbles on a phone is already a decision, not a default.
-        const n = mobile ? 11 : 17;
+        // The phone got more life at his call: 26 rising, about two and
+        // a half times the old pace, with dust a smaller share. Desktop
+        // wasn't the complaint, so it keeps its 17 and its own tempo.
+        const n = mobile ? 26 : 17;
         bubbles = Array.from({ length: n }, (_, i) => ({
-            u: .16 + ((i * 37.7) % 68) / 100,          // spread across the water
+            u: (mobile ? .10 : .16) + ((i * 37.7) % (mobile ? 80 : 68)) / 100,
             v: WL + .05 + ((i * 23.3) % 58) / 100,
-            r: .7 + (i % 4) * .55, speed: .006 + (i % 5) * .0022,
-            phase: i * 1.7, dust: i % 3 === 2,
+            r: .7 + (i % 4) * (mobile ? .6 : .55),
+            speed: mobile ? .015 + (i % 5) * .006 : .006 + (i % 5) * .0022,
+            phase: i * 1.7, dust: mobile ? i % 4 === 3 : i % 3 === 2,
         }));
     }
 

@@ -56,7 +56,7 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261218-water1">
+    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261218-water2">
     <script src="assets/js/pages/index-botanical.js?v=20261217-pill-frost" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
     <script src="assets/js/pages/index-journey.js?v=20261217-liquid" defer></script>
@@ -2652,24 +2652,18 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261217-iceberg12"></script>
-    <!-- Preview variants, temporary, December 18th: ?live=a|b|c picks
-         where the bare market text sits on phones, no query means the
-         recommendation. Delete this script once he picks; the CSS block at
-         the end of index-iceberg.css says what else goes. -->
+    <!-- Thesis water variant, temporary, December 18th: ?thesis=b swaps
+         the caustic light (the default) for the refraction sway. Delete
+         this script with the losing variant's markup and CSS once he
+         picks; the CSS banner in index-iceberg.css says what else goes.
+         The stars variant (?stars=1) lives in index-iceberg.js itself. -->
     <script>
-      (function () {
-        var m = /[?&]live=([abc])(?:&|$)/.exec(window.location.search);
-        document.documentElement.setAttribute('data-ice-live', m ? m[1] : 'c');
-        // Thesis water, same temporary deal: ?thesis=b swaps the caustic
-        // light (the default) for the refraction sway. Delete with the
-        // losing variant's markup and CSS once he picks.
-        if (/[?&]thesis=b(?:&|$)/.test(window.location.search)) {
-          var th = document.querySelector('.ice-thesis[data-thesis-water]');
-          if (th) th.setAttribute('data-thesis-water', 'refraction');
-        }
-      })();
+      if (/[?&]thesis=b(?:&|$)/.test(window.location.search)) {
+        var th = document.querySelector('.ice-thesis[data-thesis-water]');
+        if (th) th.setAttribute('data-thesis-water', 'refraction');
+      }
     </script>
-    <script src="assets/js/pages/index-iceberg.js?v=20261218-water1" defer></script>
+    <script src="assets/js/pages/index-iceberg.js?v=20261218-water2" defer></script>
     <script src="assets/js/iceberg-stats.js?v=20261218-live1" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
