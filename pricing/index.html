@@ -280,7 +280,7 @@
             background: linear-gradient(165deg, rgba(32,35,42,.92), rgba(16,18,22,.94) 46%, rgba(11,13,16,.96));
             -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
             backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
-            border: 1px solid transparent; border-bottom: 0;
+            border: 1px solid rgba(205,220,240,.09); border-bottom: 0;
             border-radius: 28px 28px 0 0;
             box-shadow: 0 -24px 80px rgba(0,0,0,.6);
             color: #e8e9ec; outline: none; overflow: clip;
@@ -311,48 +311,58 @@
             border: 1px solid rgba(220,232,250,.45); border-radius: 999px;
             background: rgba(8,14,24,.85); font-size: .82rem; cursor: pointer;
         }
-        /* The glass rim. Same split the nav and the homepage deck already
-           use, because WebKit won't apply SVG backdrop displacement:
-           Chrome gets a real displacement lens built for this sheet's own
-           size (the co-lens class, see the script), and every other
-           browser keeps the deck's frost values, blur 16px, saturate
-           165%, brightness 1.12. Only a 14px ring carries the filter,
-           masked out of the middle, so a panel this big doesn't pay for
-           displacement across the whole form while it drags. The bottom
-           strip hangs below the screen on phones, where the sheet has no
-           edge to catch light. */
+        /* The glass lives on the top lip only, the way the index deck
+           panels do it, and this borrows that lip's own values rather
+           than inventing a third glass system. The deck lip is 45px
+           deep on phones and 60px on desktop, a translucent wash that
+           reaches transparent at 75 to 78% of its depth, warm pools at
+           the corners, a 1px specular line across the top and around
+           the corners, and a soft inset highlight just under the edge.
+           Below the lip the panel is simply opaque, so no bezel ever
+           runs down the sides. One honest adaptation: the deck feathers
+           its lip into the panel's solid ink, but here the moonlit art
+           continues underneath, so a mask fades the whole lip out
+           instead. The specular line is therefore strongest along the
+           top, eases around the corners, and is gone by the bottom of
+           the lip. The rest of the sheet keeps only its quiet 1px
+           hairline border. Same browser split as the deck, because
+           WebKit won't apply SVG backdrop displacement: Chrome gets the
+           deck's own displacement map built at lip size (the co-lens
+           class, see the script), and WebKit keeps the deck's frost,
+           blur 16px, saturate 165%, brightness 1.12. */
         .co-rim {
-            position: absolute; inset: 0 0 -15px; z-index: 4; pointer-events: none;
-            border-radius: inherit; padding: 11px;
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask-composite: exclude;
+            position: absolute; inset: 0 0 auto; height: 45px; z-index: 4; pointer-events: none;
+            border-radius: inherit;
+            box-shadow: inset 0 2px 3px -2px #eef7ff8a;
             background:
-                radial-gradient(ellipse 72% 130px at 50% 0, rgba(214,233,255,.12), transparent 72%),
-                radial-gradient(ellipse 30% 90px at 0 0, rgba(255,233,191,.10), transparent),
-                linear-gradient(180deg, rgba(200,224,255,.07), rgba(160,190,230,.02) 22%, transparent 46%, transparent 86%, rgba(195,218,250,.07));
-            box-shadow: inset 0 1px 1px rgba(255,248,230,.45), inset 1px 0 1px rgba(205,226,252,.20),
-                inset -1px 0 1px rgba(205,226,252,.20), inset 0 -1px 1px rgba(195,214,238,.30),
-                inset 0 0 12px rgba(178,204,240,.07);
+                radial-gradient(ellipse 58% 100% at 50% 0, #e8f3ff30, transparent 72%),
+                linear-gradient(#dbeaff42, #aec8e61c 14%, #6886a50d 42%, transparent 78%),
+                radial-gradient(ellipse 17% 86% at 1% 0, #fff3d833, transparent),
+                radial-gradient(ellipse 24% 82% at 93% 0, #ceecff2e, transparent);
             -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
             backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+            -webkit-mask-image: linear-gradient(180deg, #000 0, #000 22%, rgba(0,0,0,.62) 52%, rgba(0,0,0,.24) 78%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 0, #000 22%, rgba(0,0,0,.62) 52%, rgba(0,0,0,.24) 78%, transparent 100%);
         }
         .co-sheet.co-lens .co-rim {
             -webkit-backdrop-filter: none;
-            backdrop-filter: url(#co-sheet-lens) saturate(140%) brightness(1.10) blur(.6px);
+            backdrop-filter: url(#co-sheet-lens) saturate(125%) blur(.85px);
+            background:
+                radial-gradient(ellipse 58% 100% at 50% 0, #e8f3ff2a, transparent 72%),
+                linear-gradient(#dbeaff36, #aec8e610 10%, #6886a50a 38%, transparent 75%),
+                radial-gradient(ellipse 17% 86% at 1% 0, #fff3d82a, transparent),
+                radial-gradient(ellipse 24% 82% at 93% 0, #ceecff28, transparent);
         }
-        /* The specular line itself, brightest under the moon at the top
-           center and quiet down the sides. */
-        .co-rim::after {
-            content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px;
+        /* The deck lip's 1px specular line, same gradient. The parent
+           mask is what fades it around the corners and down the sides,
+           so it never stops at a line. */
+        .co-rim::before {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px 1px 0;
+            background: linear-gradient(108deg, #ecf6ffdc, #f7ecd995 9%, #bbd6f52b 32%, #e0efff75 61%, #b9d4f533 79%, #fff6e2cd);
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             mask-composite: exclude;
-            background:
-                radial-gradient(ellipse 68% 120px at 50% 0, rgba(242,249,255,.98), rgba(200,224,255,.38) 58%, transparent 78%),
-                linear-gradient(168deg, rgba(228,240,255,.55), rgba(190,214,245,.20) 30%, rgba(255,255,255,.07) 54%, rgba(198,220,250,.20) 84%, rgba(226,238,255,.42));
         }
         .co-sheet.co-dragging, .co-overlay.co-dragging .co-backdrop { transition: none; }
         .co-sheet.co-dragging { will-change: transform; }
@@ -525,12 +535,12 @@
             .co-overlay { align-items: center; padding: 28px; box-sizing: border-box; }
             .co-sheet {
                 width: min(880px, 100%); max-height: calc(100dvh - 56px);
-                border-bottom: 1px solid transparent; border-radius: 26px;
+                border-bottom: 1px solid rgba(205,220,240,.09); border-radius: 26px;
                 transform: translateY(36px); opacity: 0;
                 transition: transform .46s cubic-bezier(.32,.72,.24,1), opacity .3s ease;
             }
             .co-overlay.co-open .co-sheet { transform: none; opacity: 1; }
-            .co-rim { inset: 0; }
+            .co-rim { height: 60px; }
             .co-summary { cursor: grab; }
             .co-grid { grid-template-columns: 350px 1fr; }
             .co-summary { padding: 128px 34px 40px; text-align: left; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
@@ -1097,48 +1107,48 @@
             });
         });
 
-        /* The rim lens, Chrome only. This is the nav's own approach
-           (assets/js/nav-component.js installNavLens): a canvas
-           displacement map, red and green holding signed sample offsets,
-           fed to an SVG filter the backdrop runs through. The difference
-           is the shape. The nav bends a pill, so this map bends a rounded
-           rectangle and only within 17px of its edge, sampling inward
-           hardest at the rim so the page compresses through the glass
-           the way the deck lip does. WebKit parses SVG backdrop URLs
-           without applying the displacement, so it never gets the class
-           and keeps the frost in the CSS. */
+        /* The lip lens, Chrome only. This is the index deck's own map
+           (assets/js/pages/index.js), not a new one: a canvas displacement
+           texture that traces a ray through a convex cross-section, red and
+           green holding signed sample offsets, with the bend fading at the
+           rim and quarter circles at each end. It is built at the lip's own
+           size, so the distortion never leaves the top lip and the drag
+           never pays for filtering the form. WebKit parses SVG backdrop
+           URLs without applying the displacement, so it never gets the
+           class and keeps the frost in the CSS. */
         var lensSize = '';
         function buildLens() {
             if (!window.CSS || !CSS.supports('backdrop-filter', 'blur(1px)') ||
                 !CSS.supports('selector(::-webkit-scrollbar)') ||
                 CSS.supports('-webkit-touch-callout', 'none') ||
                 navigator.vendor === 'Apple Computer, Inc.') return;
-            var w = sheet.offsetWidth, h = sheet.offsetHeight;
+            var lip = sheet.querySelector('.co-rim');
+            if (!lip) return;
+            var w = lip.offsetWidth, h = lip.offsetHeight;
             if (!w || !h || lensSize === w + 'x' + h) return;
             lensSize = w + 'x' + h;
-            var r = 28, T = 17, scale = 48;
             var canvas = document.createElement('canvas');
-            var mw = canvas.width = Math.max(2, Math.round(w / 2));
-            var mh = canvas.height = Math.max(2, Math.round(h / 2));
+            canvas.width = w; canvas.height = h;
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
-            var map = ctx.createImageData(mw, mh);
-            for (var j = 0; j < mh; j++) {
-                var y = (j + .5) / mh * h;
-                for (var i = 0; i < mw; i++) {
-                    var x = (i + .5) / mw * w;
-                    var cx = Math.max(r, Math.min(w - r, x));
-                    var cy = Math.max(r, Math.min(h - r, y));
-                    var dx = x - cx, dy = y - cy;
-                    var dist = Math.hypot(dx, dy);
-                    var edge = r - dist;
-                    var k = 4 * (j * mw + i);
-                    map.data[k] = 128; map.data[k + 1] = 128; map.data[k + 3] = 255;
-                    if (!dist || edge >= T) continue;
-                    var inset = Math.max(0, 1 - edge / T);
-                    var mag = 12 * Math.pow(inset, 1.6);
-                    map.data[k] = 128 - dx / dist * mag / scale * 255;
-                    map.data[k + 1] = 128 - dy / dist * mag / scale * 255;
+            var map = ctx.createImageData(w, h);
+            var half = h / 2;
+            for (var y = 0; y < h; y++) {
+                var v = 1 - (y + .5) / half;
+                var arc = Math.sqrt(1 - v * v);
+                var incidence = Math.asin(v);
+                var refracted = Math.asin(v / 1.48);
+                var bend = Math.tan(incidence - refracted) * (1.42 * arc);
+                var bulge = arc * arc * arc;
+                for (var x = 0; x < w; x++) {
+                    var i = 4 * (y * w + x);
+                    var side = 1 - 2 * (x + .5) / w;
+                    var end = Math.max(0, h - Math.min(x + .5, w - x - .5));
+                    var angle = end ? Math.atan2(end, h - y - .5) : 0;
+                    var dx = side * (.5 * bulge + Math.sin(angle) * Math.abs(bend));
+                    map.data[i] = 128 + 127 * dx;
+                    map.data[i + 1] = 128 + 127 * (bend * Math.cos(angle) + .24 * bulge * side * side);
+                    map.data[i + 3] = 255;
                 }
             }
             ctx.putImageData(map, 0, 0);
@@ -1149,10 +1159,11 @@
                     '<filter id="co-sheet-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
                     '<feImage preserveAspectRatio="none" result="rays"/>' +
                     '<feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>' +
-                    '<feDisplacementMap in="surface" in2="rays" xChannelSelector="R" yChannelSelector="G" scale="' + scale + '"/>' +
+                    '<feDisplacementMap in="surface" in2="rays" xChannelSelector="R" yChannelSelector="G"/>' +
                     '</filter></defs></svg>');
                 svg = document.getElementById('co-sheet-lens-svg');
             }
+            svg.querySelector('feDisplacementMap').setAttribute('scale', h);
             svg.querySelector('feImage').setAttribute('href', canvas.toDataURL());
             sheet.classList.add('co-lens');
         }
