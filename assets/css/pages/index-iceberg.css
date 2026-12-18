@@ -82,6 +82,44 @@
     .iceberg-section.ice-live .ice-label { width: min(300px, 26vw); }
     .iceberg-section.ice-live .ice-label p { font-size: 15px; }
 }
+/* One sticky on desktop too, for the same reason phones got it below.
+   The phone fix sat in the max-width block, so a desktop pin stayed a
+   sticky nested in the deck's sticky, clipping ancestor and all. It
+   mostly got away with it while the track ran 182svh. The scale cards
+   stretched the track to 380svh, and his December 18th Safari run
+   showed what that bought: the shake back on desktop, clean the
+   moment the section left the deck arrangement, still shaking with
+   the wheel smoother and the settle switched off. Every rect read a
+   pin at exactly 0 in all three variants, because WebKit does this
+   in the compositor and the main thread never sees it.
+
+   The geometry is the phone arrangement at desktop proportions. The
+   track carries one extra screen, 480svh, and the Numbers anchor
+   pulls the band up by exactly that screen, so Numbers sits where it
+   always sat and the page doesn't get longer. The scrub finishes
+   where it always finished, at the scroll position where Numbers
+   reaches the bottom, because the script reads --ice-cover and takes
+   the cover screen out of the progress the way the phone's
+   stationSpan already does. After that the picture rests with every
+   dot lit while Numbers covers it, and the pin lets go at the precise
+   position where Numbers reaches the top. That also deletes the old
+   20px handoff up here: the pin used to release at the track's end,
+   the deck layer didn't stick until its bottom sat 20px above the
+   viewport's, and the ice travelled those 20px at scroll speed before
+   stopping dead under the incoming band.
+
+   This lives in the deck's own conditions, not just above the phone
+   width. Below 560px tall the deck turns itself off and Numbers
+   should follow the track in plain flow, so a short window keeps the
+   380svh track, no cover screen, and the script sees no cover to
+   subtract. Reduced motion never reaches any of this, since the
+   script doesn't add .ice-live at all. */
+@media (min-width: 821px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    .iceberg-section.ice-live { --ice-cover: 1; }
+    .iceberg-section.ice-live .ice-track { height: 480svh; }
+    .home-deck > .iceberg-section.ice-live { position: relative; top: auto; overflow: visible; }
+    .home-deck:has(> .iceberg-section.ice-live) > .home-anchor:has(+ .numbers-sim-band) { margin-top: -100svh; }
+}
 /* Phones and small tablets: the dots accumulate on the ice, but only one
    frosted card speaks at a time, low on the screen where the water is dark. */
 @media (max-width: 820px) {

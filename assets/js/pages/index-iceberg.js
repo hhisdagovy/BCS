@@ -466,7 +466,7 @@
     // The dots accumulate and stay, because the descent is the story,
     // but the cards take turns: eight cards this size accumulating in
     // two columns would run off a 900px screen before the lab even
-    // arrived. Each card owns an eighth of the track, arrives in the
+    // arrived. Each card owns an eighth of the scrub, arrives in the
     // first quarter of it, holds still long enough to read, and hands
     // over at the boundary. The last one stays, so the section rests
     // on the months with every dot lit before Numbers covers it. The
@@ -762,6 +762,10 @@
             top: base + (track.offsetParent === section ? track.offsetTop + (parseFloat(getComputedStyle(section).borderTopWidth) || 0) : 0),
             h: track.offsetHeight,
             depth: parseFloat(getComputedStyle(section).getPropertyValue('--lip-depth')) || 0,
+            // The desktop cover screen, when the deck arrangement is
+            // on. CSS owns whether it exists, so the script reads it
+            // instead of restating the media conditions and drifting.
+            cover: parseFloat(getComputedStyle(section).getPropertyValue('--ice-cover')) || 0,
         };
     }
     function updateLip() {
@@ -797,7 +801,13 @@
             }
             prev = now;
         } else {
-            const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H));
+            // The cover screen isn't scrub territory, the same call
+            // the phone's stationSpan makes: progress finishes where
+            // Numbers reaches the bottom, then the finished picture
+            // rests while the band covers the still-pinned stage.
+            // Without a cover (a window too short for the deck) this
+            // is the old h - H exactly, so pacing never moves.
+            const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H - geom.cover * H));
             const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
             prev = now;
             if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
