@@ -280,9 +280,9 @@
             background: linear-gradient(165deg, rgba(32,35,42,.92), rgba(16,18,22,.94) 46%, rgba(11,13,16,.96));
             -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
             backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
-            border: 1px solid rgba(255,255,255,.12); border-bottom: 0;
+            border: 1px solid transparent; border-bottom: 0;
             border-radius: 28px 28px 0 0;
-            box-shadow: 0 -24px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+            box-shadow: 0 -24px 80px rgba(0,0,0,.6);
             color: #e8e9ec; outline: none; overflow: clip;
             transform: translateY(104%);
             transition: transform .52s cubic-bezier(.32,.72,.24,1);
@@ -293,21 +293,72 @@
            strip above the summary, and the summary's clip cut the flower
            off in a straight line under it. */
         .co-grab {
-            position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3;
-            width: 40px; height: 4px; border-radius: 2px; background: rgba(220,232,250,.45);
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
+            width: 42px; height: 5px; border-radius: 3px; background: rgba(224,237,255,.62);
             box-shadow: 0 1px 6px rgba(0,0,0,.45); pointer-events: none;
         }
+        /* No visible X. The grabber, the drag, the backdrop, and Escape
+           close the sheet. The button stays for keyboards and screen
+           readers, and only a keyboard focus ever shows it. */
         .co-close {
-            position: absolute; top: 14px; right: 14px; z-index: 3;
-            width: 38px; height: 38px; border-radius: 50%;
-            border: 1px solid rgba(220,232,250,.22); background: rgba(8,14,24,.42);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-            color: #d7d9de; font-size: 1.05rem; line-height: 1; cursor: pointer;
+            position: absolute; width: 1px; height: 1px; margin: -1px;
+            padding: 0; border: 0; overflow: clip; white-space: nowrap;
+            clip-path: inset(50%); background: none; color: #e8e9ec;
         }
-        .co-close:hover { background: rgba(255,255,255,.12); }
-        .co-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .co-close:focus-visible {
+            width: auto; height: auto; margin: 0; clip-path: none;
+            top: 12px; right: 12px; z-index: 6; padding: 8px 16px;
+            border: 1px solid rgba(220,232,250,.45); border-radius: 999px;
+            background: rgba(8,14,24,.85); font-size: .82rem; cursor: pointer;
+        }
+        /* The glass rim. Same split the nav and the homepage deck already
+           use, because WebKit won't apply SVG backdrop displacement:
+           Chrome gets a real displacement lens built for this sheet's own
+           size (the co-lens class, see the script), and every other
+           browser keeps the deck's frost values, blur 16px, saturate
+           165%, brightness 1.12. Only a 14px ring carries the filter,
+           masked out of the middle, so a panel this big doesn't pay for
+           displacement across the whole form while it drags. The bottom
+           strip hangs below the screen on phones, where the sheet has no
+           edge to catch light. */
+        .co-rim {
+            position: absolute; inset: 0 0 -15px; z-index: 4; pointer-events: none;
+            border-radius: inherit; padding: 11px;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            background:
+                radial-gradient(ellipse 72% 130px at 50% 0, rgba(214,233,255,.12), transparent 72%),
+                radial-gradient(ellipse 30% 90px at 0 0, rgba(255,233,191,.10), transparent),
+                linear-gradient(180deg, rgba(200,224,255,.07), rgba(160,190,230,.02) 22%, transparent 46%, transparent 86%, rgba(195,218,250,.07));
+            box-shadow: inset 0 1px 1px rgba(255,248,230,.45), inset 1px 0 1px rgba(205,226,252,.20),
+                inset -1px 0 1px rgba(205,226,252,.20), inset 0 -1px 1px rgba(195,214,238,.30),
+                inset 0 0 12px rgba(178,204,240,.07);
+            -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+            backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+        }
+        .co-sheet.co-lens .co-rim {
+            -webkit-backdrop-filter: none;
+            backdrop-filter: url(#co-sheet-lens) saturate(140%) brightness(1.10) blur(.6px);
+        }
+        /* The specular line itself, brightest under the moon at the top
+           center and quiet down the sides. */
+        .co-rim::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            background:
+                radial-gradient(ellipse 68% 120px at 50% 0, rgba(242,249,255,.98), rgba(200,224,255,.38) 58%, transparent 78%),
+                linear-gradient(168deg, rgba(228,240,255,.55), rgba(190,214,245,.20) 30%, rgba(255,255,255,.07) 54%, rgba(198,220,250,.20) 84%, rgba(226,238,255,.42));
+        }
+        .co-sheet.co-dragging, .co-overlay.co-dragging .co-backdrop { transition: none; }
+        .co-sheet.co-dragging { will-change: transform; }
+        .co-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
         .co-grid { display: grid; }
-        .co-summary { position: relative; padding: 106px 24px 6px; text-align: center; overflow: clip; }
+        .co-summary { position: relative; padding: 106px 24px 6px; text-align: center; }
         /* Moonlit pool. The index hero hangs wrapped-flower-2-h from the top
            edge and runs pools of gold light through it, masked by the
            engraving itself. This header keeps that geometry and that
@@ -318,10 +369,17 @@
            phone pays for one 66KB image and no filters. The art runs to the
            sheet's rounded top edge, which clips it. */
         .co-pool {
-            position: absolute; inset: 0 0 auto; height: 360px;
+            position: absolute; inset: 0 0 auto; height: 400px;
             pointer-events: none; overflow: clip;
         }
-        .co-pool img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+        /* The pool dissolves into the sheet ink over its last stretch.
+           Both layers carry the same mask, so the drifting caustics fade
+           with the picture instead of clipping at a straight line. */
+        .co-pool img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0;
+            -webkit-mask-image: linear-gradient(180deg, #000 46%, rgba(0,0,0,.72) 66%, rgba(0,0,0,.34) 82%, rgba(0,0,0,.10) 92%, transparent 99%);
+            mask-image: linear-gradient(180deg, #000 46%, rgba(0,0,0,.72) 66%, rgba(0,0,0,.34) 82%, rgba(0,0,0,.10) 92%, transparent 99%);
+        }
         .co-pool .co-caustics {
             opacity: .5; mix-blend-mode: screen;
             transform: scale(1.12);
@@ -336,6 +394,7 @@
                 to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .58; }
             }
         }
+        .co-summary { user-select: none; -webkit-user-select: none; }
         .co-brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; }
         .co-brand img { width: 30px; height: 30px; }
         .co-brand span { font-size: .72rem; letter-spacing: .22em; color: #e6dcc4; text-shadow: 0 1px 10px rgba(4,8,16,.9), 0 0 3px rgba(4,8,16,.8); }
@@ -364,7 +423,7 @@
             border: solid var(--secondary-gold); border-width: 0 1px 1px 0;
             transform: translate(2px,4px) rotate(45deg);
         }
-        .co-main { padding: 18px 24px calc(26px + env(safe-area-inset-bottom)); }
+        .co-main { position: relative; padding: 18px 24px calc(26px + env(safe-area-inset-bottom)); }
         .co-proto {
             display: table; margin: 0 auto 16px; padding: 5px 12px;
             border: 1px solid rgba(226,207,181,.4); border-radius: 999px;
@@ -458,22 +517,26 @@
             background: #0070ba; color: #fff; font-size: .98rem; font-weight: 600; cursor: pointer;
         }
         .co-back { display: block; margin: 16px auto 0; background: none; border: 0; color: #adb0b6; font-size: .86rem; cursor: pointer; padding: 10px 16px; }
-        body.co-locked { overflow: hidden; }
+        /* Locking the body alone let the page scroll behind the sheet in
+           testing, so the root locks too. No position fix, so pricing
+           stays exactly where the client left it. */
+        html.co-locked, body.co-locked { overflow: hidden; overscroll-behavior: none; }
         @media (min-width: 860px) {
             .co-overlay { align-items: center; padding: 28px; box-sizing: border-box; }
             .co-sheet {
                 width: min(880px, 100%); max-height: calc(100dvh - 56px);
-                border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 26px;
+                border-bottom: 1px solid transparent; border-radius: 26px;
                 transform: translateY(36px); opacity: 0;
                 transition: transform .46s cubic-bezier(.32,.72,.24,1), opacity .3s ease;
             }
             .co-overlay.co-open .co-sheet { transform: none; opacity: 1; }
-            .co-grab { display: none; }
+            .co-rim { inset: 0; }
+            .co-summary { cursor: grab; }
             .co-grid { grid-template-columns: 350px 1fr; }
             .co-summary { padding: 128px 34px 40px; text-align: left; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
             /* The column art dissolves toward the form instead of ending
                in a lit straight edge against it. */
-            .co-pool { height: 440px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
+            .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
             .co-brand { justify-content: flex-start; }
             .co-plan { margin-top: 30px; font-size: 2.3rem; }
             .co-included { margin-inline: 0; }
@@ -705,7 +768,8 @@
         <div class="co-backdrop" data-co-close></div>
         <section class="co-sheet" id="co-sheet" role="dialog" aria-modal="true" aria-labelledby="co-plan" tabindex="-1">
             <div class="co-grab" aria-hidden="true"></div>
-            <button class="co-close" type="button" data-co-close aria-label="Close checkout">&#10005;</button>
+            <button class="co-close" type="button" data-co-close>Close checkout</button>
+            <div class="co-rim" aria-hidden="true"></div>
             <div class="co-scroll" id="co-scroll">
                 <div class="co-grid">
                     <aside class="co-summary">
@@ -862,7 +926,9 @@
         var sheet = document.getElementById('co-sheet');
         var scroll = document.getElementById('co-scroll');
         var views = { form: 'co-view-form', paypal: 'co-view-paypal', processing: 'co-view-processing', success: 'co-view-success' };
+        var backdrop = overlay.querySelector('.co-backdrop');
         var plan = null, lastFocus = null, timer = null;
+        var reduced = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
         function show(name) {
             Object.keys(views).forEach(function (k) { document.getElementById(views[k]).hidden = k !== name; });
@@ -902,21 +968,199 @@
             show(view || 'form');
             lastFocus = document.activeElement;
             overlay.hidden = false;
-            document.body.classList.add('co-locked');
+            sheet.style.transform = ''; sheet.style.transition = '';
+            backdrop.style.opacity = ''; backdrop.style.transition = '';
+            document.documentElement.classList.add('co-locked'); document.body.classList.add('co-locked');
+            buildLens();
             requestAnimationFrame(function () { requestAnimationFrame(function () {
                 overlay.classList.add('co-open'); sheet.focus({ preventScroll: true });
             }); });
         }
+        function finishClose() {
+            overlay.hidden = true;
+            overlay.classList.remove('co-open', 'co-dragging');
+            sheet.classList.remove('co-dragging');
+            sheet.style.transform = ''; sheet.style.transition = '';
+            backdrop.style.opacity = ''; backdrop.style.transition = '';
+            document.documentElement.classList.remove('co-locked'); document.body.classList.remove('co-locked');
+            if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+        }
         function close() {
             clearTimeout(timer);
             overlay.classList.remove('co-open');
-            var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            setTimeout(function () {
-                overlay.hidden = true;
-                document.body.classList.remove('co-locked');
-                if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
-            }, reduced ? 0 : 420);
+            setTimeout(finishClose, reduced() ? 0 : 420);
         }
+
+        /* Pulling the panel. The inner scroll never rubber-bands away
+           from the edge (overscroll-behavior: none), and a downward pull
+           that starts in the top grab strip, or anywhere while the form
+           is already at its top, belongs to the sheet itself. Everything
+           else is native scrolling, untouched: the gesture is decided
+           once, after 7px, and a scrolling gesture is never taken back,
+           so iOS momentum has nothing to fight. */
+        var dragY = 0, dragSamples = [];
+        function paintDrag(y) {
+            dragY = y < 0 ? -Math.sqrt(-y) * 4 : y;
+            sheet.style.transform = 'translateY(' + dragY + 'px)';
+            backdrop.style.opacity = Math.max(0, 1 - Math.max(0, dragY) / (sheet.offsetHeight * .85));
+        }
+        function beginDrag() {
+            dragSamples = [];
+            sheet.style.transition = ''; backdrop.style.transition = '';
+            overlay.classList.add('co-dragging'); sheet.classList.add('co-dragging');
+        }
+        function endDrag() {
+            overlay.classList.remove('co-dragging'); sheet.classList.remove('co-dragging');
+            var now = performance.now();
+            var recent = dragSamples.filter(function (p) { return now - p.t < 120; });
+            var v = recent.length > 1
+                ? (recent[recent.length - 1].y - recent[0].y) / Math.max(1, recent[recent.length - 1].t - recent[0].t)
+                : 0;
+            if (dragY > 110 || (dragY > 28 && v > .35)) {
+                /* Dismiss. The exit takes its pace from the flick, so a
+                   hard throw leaves fast and a slow drag past the line
+                   settles out instead of snapping. */
+                clearTimeout(timer);
+                var target = sheet.offsetHeight + 60;
+                var dur = reduced() ? 0 : Math.max(190, Math.min(430, v > .1 ? (target - dragY) / v : 380));
+                sheet.style.transition = 'transform ' + dur + 'ms cubic-bezier(.32,.72,.24,1)';
+                backdrop.style.transition = 'opacity ' + dur + 'ms ease';
+                void sheet.offsetHeight;
+                sheet.style.transform = 'translateY(' + target + 'px)';
+                backdrop.style.opacity = 0;
+                overlay.classList.remove('co-open');
+                setTimeout(finishClose, dur + 20);
+            } else {
+                /* Spring back, a little overshoot in the curve. Reduced
+                   motion gets a clean settle with no bounce. */
+                sheet.style.transition = reduced() ? 'transform .18s ease-out'
+                    : 'transform .52s cubic-bezier(.22,1.22,.36,1)';
+                backdrop.style.transition = 'opacity .35s ease';
+                void sheet.offsetHeight;
+                sheet.style.transform = ''; backdrop.style.opacity = '';
+                setTimeout(function () { sheet.style.transition = ''; backdrop.style.transition = ''; }, 560);
+            }
+            dragY = 0;
+        }
+        var touch = null;
+        sheet.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) { touch = null; return; }
+            var t = e.touches[0];
+            touch = { y0: t.clientY, x0: t.clientX, mode: null, grabY: 0,
+                      strip: t.clientY - sheet.getBoundingClientRect().top <= 48 };
+        }, { passive: true });
+        sheet.addEventListener('touchmove', function (e) {
+            if (!touch || e.touches.length !== 1) return;
+            var t = e.touches[0], dy = t.clientY - touch.y0, dx = t.clientX - touch.x0;
+            if (!touch.mode) {
+                if (Math.abs(dy) < 7 && Math.abs(dx) < 7) return;
+                if (dy > 0 && dy > Math.abs(dx) && (touch.strip || scroll.scrollTop <= 0)) {
+                    touch.mode = 'drag'; touch.grabY = touch.y0 + 7; beginDrag();
+                } else { touch.mode = 'scroll'; return; }
+            }
+            if (touch.mode === 'drag') {
+                e.preventDefault();
+                paintDrag(t.clientY - touch.grabY);
+                dragSamples.push({ y: dragY, t: performance.now() });
+            }
+        }, { passive: false });
+        ['touchend', 'touchcancel'].forEach(function (name) {
+            sheet.addEventListener(name, function () {
+                if (touch && touch.mode === 'drag') endDrag();
+                touch = null;
+            });
+        });
+        /* A mouse drags by the header and the grab strip. Inputs, buttons,
+           links, and the included toggle keep their own clicks. */
+        var mouse = null;
+        sheet.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            if (e.target.closest('input, button, a, summary, label')) return;
+            var strip = e.clientY - sheet.getBoundingClientRect().top <= 48;
+            if (!strip && !e.target.closest('.co-summary')) return;
+            mouse = { y0: e.clientY, grabY: 0, on: false, id: e.pointerId };
+        });
+        sheet.addEventListener('pointermove', function (e) {
+            if (!mouse || e.pointerId !== mouse.id) return;
+            if (!mouse.on) {
+                if (Math.abs(e.clientY - mouse.y0) < 4) return;
+                mouse.on = true; mouse.grabY = mouse.y0 + 4; beginDrag();
+                sheet.setPointerCapture(e.pointerId);
+            }
+            paintDrag(e.clientY - mouse.grabY);
+            dragSamples.push({ y: dragY, t: performance.now() });
+        });
+        ['pointerup', 'pointercancel'].forEach(function (name) {
+            sheet.addEventListener(name, function () {
+                if (mouse && mouse.on) endDrag();
+                mouse = null;
+            });
+        });
+
+        /* The rim lens, Chrome only. This is the nav's own approach
+           (assets/js/nav-component.js installNavLens): a canvas
+           displacement map, red and green holding signed sample offsets,
+           fed to an SVG filter the backdrop runs through. The difference
+           is the shape. The nav bends a pill, so this map bends a rounded
+           rectangle and only within 17px of its edge, sampling inward
+           hardest at the rim so the page compresses through the glass
+           the way the deck lip does. WebKit parses SVG backdrop URLs
+           without applying the displacement, so it never gets the class
+           and keeps the frost in the CSS. */
+        var lensSize = '';
+        function buildLens() {
+            if (!window.CSS || !CSS.supports('backdrop-filter', 'blur(1px)') ||
+                !CSS.supports('selector(::-webkit-scrollbar)') ||
+                CSS.supports('-webkit-touch-callout', 'none') ||
+                navigator.vendor === 'Apple Computer, Inc.') return;
+            var w = sheet.offsetWidth, h = sheet.offsetHeight;
+            if (!w || !h || lensSize === w + 'x' + h) return;
+            lensSize = w + 'x' + h;
+            var r = 28, T = 17, scale = 48;
+            var canvas = document.createElement('canvas');
+            var mw = canvas.width = Math.max(2, Math.round(w / 2));
+            var mh = canvas.height = Math.max(2, Math.round(h / 2));
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            var map = ctx.createImageData(mw, mh);
+            for (var j = 0; j < mh; j++) {
+                var y = (j + .5) / mh * h;
+                for (var i = 0; i < mw; i++) {
+                    var x = (i + .5) / mw * w;
+                    var cx = Math.max(r, Math.min(w - r, x));
+                    var cy = Math.max(r, Math.min(h - r, y));
+                    var dx = x - cx, dy = y - cy;
+                    var dist = Math.hypot(dx, dy);
+                    var edge = r - dist;
+                    var k = 4 * (j * mw + i);
+                    map.data[k] = 128; map.data[k + 1] = 128; map.data[k + 3] = 255;
+                    if (!dist || edge >= T) continue;
+                    var inset = Math.max(0, 1 - edge / T);
+                    var mag = 12 * Math.pow(inset, 1.6);
+                    map.data[k] = 128 - dx / dist * mag / scale * 255;
+                    map.data[k + 1] = 128 - dy / dist * mag / scale * 255;
+                }
+            }
+            ctx.putImageData(map, 0, 0);
+            var svg = document.getElementById('co-sheet-lens-svg');
+            if (!svg) {
+                overlay.insertAdjacentHTML('beforeend',
+                    '<svg id="co-sheet-lens-svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>' +
+                    '<filter id="co-sheet-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+                    '<feImage preserveAspectRatio="none" result="rays"/>' +
+                    '<feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="surface"/>' +
+                    '<feDisplacementMap in="surface" in2="rays" xChannelSelector="R" yChannelSelector="G" scale="' + scale + '"/>' +
+                    '</filter></defs></svg>');
+                svg = document.getElementById('co-sheet-lens-svg');
+            }
+            svg.querySelector('feImage').setAttribute('href', canvas.toDataURL());
+            sheet.classList.add('co-lens');
+        }
+        var lensTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(lensTimer);
+            lensTimer = setTimeout(function () { if (!overlay.hidden) buildLens(); }, 160);
+        });
         function process(label) {
             document.getElementById('co-processing-title').textContent = label;
             show('processing');
