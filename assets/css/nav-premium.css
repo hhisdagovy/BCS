@@ -211,6 +211,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip,
+.nav-dashboard-chip,
 .login-btn,
 .logout-btn {
     background: rgba(5, 8, 16, 0.82);
@@ -239,6 +240,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip i,
+.nav-dashboard-chip i,
 .login-btn i,
 .logout-btn i {
     color: var(--primary-gold);
@@ -247,6 +249,7 @@ nav.nav-premium .logo img,
 }
 
 .nav-auth-chip:hover,
+.nav-dashboard-chip:hover,
 .login-btn:hover,
 .logout-btn:hover {
     background: rgba(8, 12, 18, 0.9);
@@ -1101,7 +1104,7 @@ body:has(nav.nav-premium) .tape-pane-label {
     --nav-refraction: url(#bcs-nav-lens);
 }
 .nav-shell-inner::before, nav.nav-minimal, .bcs-v2-bottom-nav,
-nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
+nav.nav-premium :is(.nav-auth-chip, .nav-dashboard-chip, .login-btn, .logout-btn) {
     border-color: transparent;
     background:
         radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf29, transparent),
@@ -1117,7 +1120,7 @@ nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
    deck. The old 3px blur behind 70% black never read as glass there. */
 @supports (-webkit-touch-callout: none) {
     .nav-shell-inner::before, nav.nav-minimal, .bcs-v2-bottom-nav,
-    nav.nav-premium :is(.nav-auth-chip, .login-btn, .logout-btn) {
+    nav.nav-premium :is(.nav-auth-chip, .nav-dashboard-chip, .login-btn, .logout-btn) {
         -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
         backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
         background:

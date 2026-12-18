@@ -49,15 +49,24 @@
     }
 
     footer.className = 'bcs-footer';
-    footer.innerHTML = buildPublicFooter(base);
+    /* Account links go to the dashboard origin on the production hosts
+       and stay relative on previews, so a preview never sends its tester
+       to production. The static fallback has no location, so the builder
+       defaults to the absolute URLs. */
+    var _host = String((window.location && window.location.hostname) || '').toLowerCase();
+    var _production = ['bcs.ad', 'www.bcs.ad', 'pricing.bcs.ad', 'dashboard.bcs.ad'].indexOf(_host) >= 0;
+    footer.innerHTML = buildPublicFooter(base, _production ? {} : {
+        loginHref: base + 'login',
+        dashboardHref: base + 'dashboard'
+    });
     placeholder.parentNode.replaceChild(footer, placeholder);
     wirePublicFooter(footer);
 
     /* ── Public footer ─────────────────────────────────────────────────── */
 
-    function buildPublicFooter(base) {
+    function buildPublicFooter(base, opts) {
         return '<div class="ff-inner">' +
-            buildColumns(base) +
+            buildColumns(base, opts) +
             buildFollow() +
             buildWordmark() +
             buildLegal(base) +
@@ -69,7 +78,8 @@
             '</div>';
     }
 
-    function buildColumns(base) {
+    function buildColumns(base, opts) {
+        opts = opts || {};
         var groups = [
             {
                 title: 'Platform',
@@ -90,8 +100,8 @@
             {
                 title: 'Account',
                 links: [
-                    { label: 'Sign In',       href: 'login' },
-                    { label: 'Dashboard',     href: 'dashboard' }
+                    { label: 'Sign In',       href: opts.loginHref || 'https://dashboard.bcs.ad/login' },
+                    { label: 'Dashboard',     href: opts.dashboardHref || 'https://dashboard.bcs.ad/' }
                 ]
             },
             {

@@ -139,6 +139,7 @@ nav {
 }
 
 .nav-links .nav-auth-chip::after,
+.nav-links .nav-dashboard-chip::after,
 .nav-links .login-btn::after,
 .nav-links .logout-btn::after {
     display: none;
@@ -307,6 +308,7 @@ nav {
        link stack, so the nav items stay optically centred and the action lives
        where the thumb is. Absolute, so it takes no part in the centring. */
     .nav-links > li:has(.nav-auth-chip),
+    .nav-links > li:has(.nav-dashboard-chip),
     .nav-links > li:has(.login-btn),
     .nav-links > li:has(.logout-btn) {
         position: absolute;
@@ -322,12 +324,14 @@ nav {
 
     /* Wordmark only in the drawer — the key reads as chrome at this size. */
     .nav-links > li .nav-auth-chip i,
+    .nav-links > li .nav-dashboard-chip i,
     .nav-links > li .login-btn i,
     .nav-links > li .logout-btn i {
         display: none;
     }
 
     .nav-links > li:last-child .nav-auth-chip,
+    .nav-links > li:last-child .nav-dashboard-chip,
     .nav-links > li:last-child .login-btn,
     .nav-links > li:last-child .logout-btn {
         display: inline-block;
