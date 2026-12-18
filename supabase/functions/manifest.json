@@ -22,6 +22,10 @@
       "entrypoint": "supabase/functions/briefing-desk-unsubscribe/index.ts",
       "sha256": "da1b4699a3e967a582a3b7f700cef75f90f5a0c3238c993347bcb25da6c11c2c"
     },
+    "create-checkout-session": {
+      "entrypoint": "supabase/functions/create-checkout-session/index.ts",
+      "sha256": "7a3909ae632c220445e2758aae08ca89baf97de5775d56c17b7adb10d89490c7"
+    },
     "crm-save-mailbox": {
       "entrypoint": "supabase/functions/crm-save-mailbox/index.ts",
       "sha256": "0f8716bd3ddb177400734cf3e8c5573b767b99553b01f0da303a8bedbeb4c438"
@@ -68,7 +72,7 @@
     },
     "stripe-checkout-fulfillment": {
       "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
-      "sha256": "c3746be0f38b52332346214f50c3ca7f1f27aef8806b5b5f3f3c0f40c5ca4f5f"
+      "sha256": "59efed6b1550e760bebc69c9bade912f86e34cd946330f8f0d9a611462e08905"
     },
     "stripe-lifecycle": {
       "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",
@@ -84,6 +88,7 @@
     }
   },
   "shared": {
+    "supabase/functions/_shared/checkout.ts": "743d54c6dff62963b3b56b933533927d6e45a11d446ca4dc6c5977639e066643",
     "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
     "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
     "supabase/functions/_shared/entitlements.ts": "cfd81641da7b44e9d1cad916a8bfd88405e692804c3c93a15106f93ac816c135",

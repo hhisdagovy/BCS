@@ -9,6 +9,16 @@ import {
   normalizeTicker,
   PRODUCT_KEYS,
 } from "../_shared/stripe.ts";
+import {
+  existingEntitlementDisplayName,
+  existingEntitlementTickers,
+  FULFILLMENT_EVENT_TYPES,
+  PAYMENT_FAILED_STATUS,
+  PAYMENT_PENDING_STATUS,
+  paymentGate,
+  planDisplayName,
+  shouldKeepExistingEntitlement,
+} from "../_shared/checkout.ts";
 import { WELCOME_INVOICE_EMAIL_HTML } from "./welcome-invoice-email.ts";
 
 function jsonResponse(payload: unknown, status = 200) {
@@ -398,9 +408,6 @@ function buildFulfillmentEmailHtml({
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  const isBundle = purchasedPlan.toLowerCase().includes("bundle");
-  const planDisplayName = isBundle ? "Full Bundle" : "Single Channel";
-
   const cleanName = String(customerName || "").trim();
   const fallbackName = String(toEmail || "").split("@")[0] || "Member";
   const memberName = esc(cleanName || fallbackName);
@@ -428,14 +435,14 @@ function buildFulfillmentEmailHtml({
     ? "Use the button above to set your password."
     : "Use the Forgot Password link on the login page to set your password.";
   const step3Text = pendingChannelSelection
-    ? "Select your ticker from the dashboard, then your Telegram channel access activates."
+    ? "Pick your ticker from the dashboard, and your Signal Engine starts watching it."
     : "Your invites are on the dashboard once you log in. One channel per ticker on your plan.";
 
   return applyWelcomeTemplate(WELCOME_INVOICE_EMAIL_HTML, {
     FIRST_NAME: firstName,
     MEMBER_NAME: memberName,
     TICKERS: tickersLine,
-    PLAN_NAME: esc(planDisplayName),
+    PLAN_NAME: esc(purchasedPlan),
     ORDER_DATE: esc(orderDate),
     ACTIVATE_HREF: activateHref,
     LOGIN_LINK: esc(loginUrl),
@@ -461,8 +468,6 @@ function buildFulfillmentEmailText({
   loginUrl: string;
   pricingInfo: PricingInfo;
 }): string {
-  const isBundle = purchasedPlan.toLowerCase().includes("bundle");
-  const planDisplayName = isBundle ? "Full Bundle" : "Single Channel";
   const tickerSummary = allowedTickers.length
     ? allowedTickers.join(" | ")
     : "Pending selection";
@@ -470,15 +475,15 @@ function buildFulfillmentEmailText({
     ? `   Set password: ${setPasswordLink}`
     : "   Use the Forgot Password link on the login page.";
   const step3Text = pendingChannelSelection
-    ? "   Select your ticker first, then your channel access will be activated."
+    ? "   Pick your ticker first, and your Signal Engine starts watching it."
     : "   Access your signal channels from the member dashboard.";
   const statusLine = pendingChannelSelection
-    ? "\nNote: Your ticker selection is pending. Log in to choose your channel."
+    ? "\nNote: Your ticker selection is pending. Log in to pick your ticker."
     : "";
 
   const orderSummaryLines: string[] = [
-    `Plan: ${planDisplayName}`,
-    "Access: Annual Membership - renews unless canceled",
+    `Plan: ${purchasedPlan}`,
+    "Access: Lifetime founding membership, one payment, no renewal",
   ];
   if (pricingInfo.hasDiscount) {
     orderSummaryLines.push(
@@ -519,10 +524,9 @@ function buildFulfillmentEmailText({
     "",
     "WHAT TO EXPECT THIS WEEK",
     "─────────────",
-    "- 2-4 algorithmic signals delivered daily via Telegram",
-    "- Each signal includes entry price, stop loss, and take profit levels",
-    "- Signals during market hours (9:30 AM - 4:00 PM ET)",
-    "- Real-time alerts so you never miss a move",
+    "- Alerts on Telegram when a Signal Engine fires. Quiet days stay quiet.",
+    "- Each alert includes the entry, the targets, and the stop",
+    "- The Algo watches during market hours (9:30 AM - 4:00 PM ET)",
     "",
     "NEED HELP?",
     "─────────────",
@@ -530,7 +534,7 @@ function buildFulfillmentEmailText({
     "We typically respond within a few hours on market days.",
     "",
     "─────────────",
-    "Blue Chip Signals | bluechipsignals.online",
+    "Blue Chip Signals | bcs.ad",
     "Trading involves risk. Past performance does not guarantee future results.",
     "Stripe will continue sending its separate payment receipt email.",
     "(c) 2026 Blue Chip Signals. All rights reserved.",
@@ -638,6 +642,84 @@ async function sendFulfillmentEmail({
   );
 }
 
+/**
+ * A session whose money hasn't landed (or never will). Record the order so
+ * the purchase is visible, grant nothing, and create no account. Bank
+ * debit completes the session days before settlement; the
+ * async_payment_succeeded event is what eventually fulfills it, and this
+ * same order row gets overwritten then.
+ */
+async function recordUnpaidSession({
+  supabase,
+  stripeEventId,
+  eventType,
+  session,
+  productKey,
+  metadata,
+  status,
+}: {
+  supabase: ReturnType<typeof getSupabaseAdminClient>;
+  stripeEventId: string;
+  eventType: string;
+  session: Stripe.Checkout.Session;
+  productKey: string;
+  metadata: Record<string, unknown>;
+  status: string;
+}) {
+  const now = new Date().toISOString();
+  const customerEmail = normalizeEmail(
+    session.customer_details?.email ?? session.customer_email ?? "",
+  );
+  const customerName = String(
+    session.customer_details?.name ?? (session.customer as { name?: string } | null)?.name ?? "",
+  ).trim();
+
+  const { error: orderError } = await supabase.from("bcs_orders").upsert(
+    {
+      checkout_session_id: session.id,
+      stripe_event_id: stripeEventId,
+      payment_intent_id: typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : (session.payment_intent?.id ?? null),
+      stripe_customer_id: typeof session.customer === "string"
+        ? session.customer
+        : (session.customer?.id ?? null),
+      email: customerEmail || null,
+      customer_email: customerEmail || null,
+      customer_name: customerName || null,
+      product_key: productKey || null,
+      amount_total: session.amount_total ?? 0,
+      currency: session.currency ?? "usd",
+      payment_status: session.payment_status ?? null,
+      fulfillment_status: status,
+      provisioning_error: status === PAYMENT_FAILED_STATUS
+        ? "async_payment_failed"
+        : null,
+      stripe_metadata: metadata,
+      updated_at: now,
+    },
+    { onConflict: "checkout_session_id" },
+  );
+  if (orderError) {
+    throw new Error(orderError.message || "Unable to record the unpaid bcs_orders row.");
+  }
+
+  const { error: eventError } = await supabase.from("bcs_provisioning_events").insert({
+    stripe_event_id: stripeEventId,
+    checkout_session_id: session.id,
+    event_type: eventType,
+    status,
+    payload: {
+      customerEmail,
+      productKey: productKey || null,
+      paymentStatus: session.payment_status ?? null,
+    },
+  });
+  if (eventError) {
+    throw new Error(eventError.message || "Unable to record the unpaid provisioning event.");
+  }
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return jsonResponse({ ok: true });
@@ -671,7 +753,7 @@ Deno.serve(async (request) => {
 
   try {
 
-    if (event.type !== "checkout.session.completed") {
+    if (!(FULFILLMENT_EVENT_TYPES as readonly string[]).includes(event.type)) {
       return jsonResponse({ received: true, ignored: true, type: event.type });
     }
 
@@ -712,6 +794,24 @@ Deno.serve(async (request) => {
     const metadata = session.metadata ?? {}
     const lineItems = session.line_items?.data ?? []
     const { productKey, source: productSource } = deriveProductKeyWithFallback({ metadata, lineItems })
+
+    // Money first. A completed form with unpaid status is a bank debit
+    // still settling, not a member; access waits for the async success
+    // event, and an async failure records itself and grants nothing.
+    const gate = paymentGate(event.type, session.payment_status);
+    if (gate === "pending" || gate === "failed") {
+      const status = gate === "failed" ? PAYMENT_FAILED_STATUS : PAYMENT_PENDING_STATUS;
+      await recordUnpaidSession({
+        supabase,
+        stripeEventId,
+        eventType: event.type,
+        session,
+        productKey,
+        metadata,
+        status,
+      });
+      return jsonResponse({ received: true, status, stripeEventId });
+    }
 
     if (!productKey) {
       const now = new Date().toISOString()
@@ -810,6 +910,32 @@ Deno.serve(async (request) => {
       });
     }
 
+    // A purchase never reduces access. A Signum member who buys Vigil
+    // keeps Signum, and a repeat Vigil purchase keeps the chosen ticker;
+    // the order still records what they paid for.
+    const { data: existingEntitlement, error: existingEntitlementError } = await supabase
+      .from("bcs_entitlements")
+      .select("plan, plan_key, product_key, entitlement_status, fulfillment_status, allowed_ticker, allowed_tickers")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (existingEntitlementError) {
+      throw new Error(
+        existingEntitlementError.message || "Unable to check the existing entitlement.",
+      );
+    }
+
+    const keepExisting = shouldKeepExistingEntitlement(existingEntitlement, entitlement);
+    const effectiveTickers = keepExisting
+      ? existingEntitlementTickers(existingEntitlement)
+      : entitlement.allowedTickers;
+    const effectiveStatus = keepExisting
+      ? ENTITLEMENT_STATUS.ACTIVE
+      : entitlement.fulfillmentStatus;
+    const effectivePlanName = keepExisting
+      ? existingEntitlementDisplayName(existingEntitlement)
+      : planDisplayName(productKey);
+
     const orderRow = {
       checkout_session_id: session.id,
       stripe_event_id: stripeEventId,
@@ -832,7 +958,10 @@ Deno.serve(async (request) => {
       amount_total: session.amount_total ?? 0,
       currency: session.currency ?? "usd",
       payment_status: session.payment_status ?? null,
-      fulfillment_status: entitlement.fulfillmentStatus,
+      fulfillment_status: effectiveStatus,
+      // A retried event must be able to clear a failure an earlier attempt
+      // stamped here, or a fulfilled order keeps reading as broken.
+      provisioning_error: null,
       stripe_metadata: metadata,
       updated_at: now,
     };
@@ -866,17 +995,19 @@ Deno.serve(async (request) => {
       throw new Error(orderError.message || "Unable to upsert bcs_orders.");
     }
 
-    const { error: entitlementError } = await supabase
-      .from("bcs_entitlements")
-      .upsert(entitlementRow, { onConflict: userId ? "user_id" : "email" });
+    if (!keepExisting) {
+      const { error: entitlementError } = await supabase
+        .from("bcs_entitlements")
+        .upsert(entitlementRow, { onConflict: userId ? "user_id" : "email" });
 
-    if (entitlementError) {
-      throw new Error(
-        entitlementError.message || "Unable to upsert bcs_entitlements.",
-      );
+      if (entitlementError) {
+        throw new Error(
+          entitlementError.message || "Unable to upsert bcs_entitlements.",
+        );
+      }
     }
 
-    if (userId) {
+    if (userId && !keepExisting) {
       const { error: accessError } = await supabase
         .from('bcs_channel_access')
         .upsert(accessRow, { onConflict: 'user_id' })
@@ -891,16 +1022,41 @@ Deno.serve(async (request) => {
       checkout_session_id: session.id,
       user_id: userId,
       event_type: event.type,
-      status: entitlement.fulfillmentStatus,
+      status: effectiveStatus,
       payload: {
         customerEmail,
         customerName,
         productKey,
         requestedTickerFromStripe,
-        allowedTickers: entitlement.allowedTickers,
-        pendingChannelSelection: entitlement.pendingChannelSelection
+        allowedTickers: effectiveTickers,
+        pendingChannelSelection: keepExisting ? false : entitlement.pendingChannelSelection,
+        keptExistingEntitlement: keepExisting,
+        paymentStatus: session.payment_status ?? null
       }
     }
+
+    const setPasswordLink = await generateSetPasswordLink({
+      supabase,
+      email: customerEmail,
+    });
+
+    // The welcome email goes out before the idempotency row lands. The old
+    // order inserted the event first, so one email failure meant every
+    // Stripe redelivery short-circuited as a duplicate and the member
+    // never got their password link. Now a failed email returns 500,
+    // Stripe redelivers, and the upserts above simply run again. The
+    // trade is narrow and in the right direction: if the email lands and
+    // the event insert then fails, the redelivery sends a second welcome
+    // email instead of none.
+    await sendFulfillmentEmail({
+      toEmail: customerEmail,
+      purchasedPlan: effectivePlanName,
+      allowedTickers: effectiveTickers,
+      pendingChannelSelection: keepExisting ? false : entitlement.pendingChannelSelection,
+      setPasswordLink,
+      pricingInfo,
+      customerName,
+    });
 
     const { error: provisioningError } = await supabase
       .from("bcs_provisioning_events")
@@ -913,29 +1069,11 @@ Deno.serve(async (request) => {
       );
     }
 
-    const setPasswordLink = await generateSetPasswordLink({
-      supabase,
-      email: customerEmail,
-    });
-
-    await sendFulfillmentEmail({
-      toEmail: customerEmail,
-      purchasedPlan:
-        productKey === PRODUCT_KEYS.FULL_BUNDLE
-          ? "Full Bundle"
-          : "Single Channel",
-      allowedTickers: entitlement.allowedTickers,
-      pendingChannelSelection: entitlement.pendingChannelSelection,
-      setPasswordLink,
-      pricingInfo,
-      customerName,
-    });
-
     return jsonResponse({
       received: true,
       fulfilled: true,
       stripeEventId,
-      fulfillmentStatus: entitlement.fulfillmentStatus,
+      fulfillmentStatus: effectiveStatus,
     });
   } catch (error) {
     const message = String(

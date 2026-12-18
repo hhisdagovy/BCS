@@ -262,10 +262,9 @@ export const WELCOME_INVOICE_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XH
                     </tr>
                     <tr>
                       <td class="ink-mid" style="padding:8px 22px 20px 22px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:14px; color:#43484F; line-height:1.9;">
-                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; 2 to 4 algorithmic signals delivered daily via Telegram<br />
-                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; Each signal includes entry price, stop loss, and take profit levels<br />
-                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; The Algo generates signals during market hours, 9:30 AM to 4:00 PM ET<br />
-                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; Real-time alerts so you never miss a move
+                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; Alerts on Telegram when a Signal Engine fires. Quiet days stay quiet.<br />
+                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; Each alert includes the entry, the targets, and the stop<br />
+                        <span style="color:#B3A17D;">&#9670;</span>&nbsp; The Algo watches during market hours, 9:30 AM to 4:00 PM ET<br />
                       </td>
                     </tr>
                   </table>
@@ -296,7 +295,7 @@ export const WELCOME_INVOICE_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XH
                           <tr><td colspan="2" bgcolor="#F0E9DA" style="border-bottom:1px solid #F0E9DA; font-size:1px; line-height:1px;">&nbsp;</td></tr>
                           <tr>
                             <td class="ink-soft" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; color:#8A8579; padding:9px 0; vertical-align:top;">Billing</td>
-                            <td class="ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:14px; color:#1C2128; padding:9px 0; text-align:right; vertical-align:top;">Annual <span style="color:#8A8579; font-size:12px;">renews unless canceled</span></td>
+                            <td class="ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:14px; color:#1C2128; padding:9px 0; text-align:right; vertical-align:top;">Lifetime founding <span style="color:#8A8579; font-size:12px;">one payment, no renewal</span></td>
                           </tr>
                         </table>
                       </td>
@@ -331,7 +330,7 @@ export const WELCOME_INVOICE_EMAIL_HTML = `<!DOCTYPE html PUBLIC "-//W3C//DTD XH
         <tr>
           <td align="center" style="padding:22px 24px 8px 24px;">
             <p style="margin:0 0 4px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; color:#7A7263;">Blue Chip Signals</p>
-            <a href="https://bluechipsignals.online" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:12px; color:#9C8A5F; text-decoration:none;">bluechipsignals.online</a>
+            <a href="https://bcs.ad" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:12px; color:#9C8A5F; text-decoration:none;">bcs.ad</a>
             <p style="margin:14px 0 0 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:11px; color:#9A927E; line-height:1.6;">
               This email confirms your purchase. Trading involves risk. Past performance does not guarantee future results.
             </p>

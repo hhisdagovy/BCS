@@ -270,13 +270,22 @@ test('site copy: coverage lists name all ten', () => {
 test('guards: pricing, bundle, and nav stay at six', () => {
     for (const rel of ['pricing.html', 'pricing/index.html']) {
         const page = read(rel);
-        assert.match(page, /6-Channel Bundle covers SPY, AAPL, TSLA, META, NVDA and AMZN/, rel);
+        // Vigil / Signum / Oculus, Signal Engines rather than chat rooms.
+        // Checkout lives in the sheet now, so the cards carry buttons and
+        // the PayPal links sit in the sheet script, keyed by plan id.
+        assert.match(page, /Signum covers SPY, AAPL, TSLA, META, NVDA and AMZN/, rel);
+        const single = page.match(/<article[^>]*id="single"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        assert.match(single, /Vigil/);
+        assert.match(single, /One Signal Engine/);
         const bundle = page.match(/<article[^>]*id="bundle"[^>]*>([\s\S]*?)<\/article>/)?.[1];
-        assert.match(bundle, /6 Telegram channels/);
-        assert.match(bundle, /buy\.stripe\.com/);
-        assert.match(bundle, /paypal\.com/);
+        assert.match(bundle, /Signum/);
+        assert.match(bundle, /Six Signal Engines/);
+        assert.doesNotMatch(bundle, /buy\.stripe\.com/);
+        assert.match(page, /single: 'https:\/\/www\.paypal\.com\/ncp\/payment\/M8EFBDUFM3L8N'/, rel);
+        assert.match(page, /bundle: 'https:\/\/www\.paypal\.com\/ncp\/payment\/WQBC88N644RCU'/, rel);
         const preview = page.match(/<article[^>]*id="full"[^>]*>([\s\S]*?)<\/article>/)?.[1];
-        assert.match(preview, /12 planned channels/);
+        assert.match(preview, /Oculus/);
+        assert.match(preview, /12 planned Signal Engines/);
         assert.doesNotMatch(preview, /buy\.stripe\.com|paypal\.com/);
     }
     const admin = read('assets/js/pages/admin-app.js');
