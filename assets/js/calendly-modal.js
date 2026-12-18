@@ -206,13 +206,19 @@
   .bcs-demo-pitch h2{display:none}
   .bcs-demo-pitch .bcs-demo-brand,.bcs-demo-pitch .bcs-demo-rule{display:none}
   .bcs-demo-lede{max-width:none;margin-top:0;font:400 1.32rem/1.3 "Times New Roman",Times,serif;color:#faf9f6}
-  .bcs-demo-pitch .bcs-demo-pool{height:420px;-webkit-mask-image:none;mask-image:none}
+  /* The bottom half closes the way the footer does. The pool flips
+     on Y and anchors to the bottom edge, so the bloom and its light
+     rise from below and dissolve upward into the dark, and the sheet
+     opens and closes on the same flower. His call, Dec 18th, 2026. */
+  .bcs-demo-pitch{background:radial-gradient(ellipse 90% 340px at 50% 108%,rgba(190,214,240,.16),rgba(226,207,181,.06) 46%,transparent 72%)}
+  .bcs-demo-pitch .bcs-demo-pool{inset:auto 0 0;height:480px;transform:scaleY(-1);-webkit-mask-image:none;mask-image:none}
   .bcs-demo-pool img{object-position:50% 18%;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 12%,#000 26%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.16) 82%,transparent 98%);
     mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 12%,#000 26%,rgba(0,0,0,.55) 55%,rgba(0,0,0,.16) 82%,transparent 98%)}
-  .bcs-demo-pitch::before{background:
-    radial-gradient(ellipse 100% 320px at 50% 40%,rgba(5,8,14,.74),rgba(5,8,14,.46) 58%,transparent 96%),
-    linear-gradient(180deg,rgba(6,8,13,.2),rgba(6,8,13,.44) 45%,transparent 90%)}
+  .bcs-demo-pitch::before{z-index:1;background:
+    radial-gradient(ellipse 100% 340px at 50% 82%,rgba(5,8,14,.46),rgba(5,8,14,.24) 58%,transparent 96%),
+    linear-gradient(0deg,rgba(6,8,13,.1),rgba(6,8,13,.18) 38%,transparent 72%)}
+  .bcs-demo-pitch>*:not(.bcs-demo-pool){z-index:2}
   .bcs-demo-points{gap:20px}
   /* The compact brand strip above the calendar, phones only. */
   .bcs-demo-mast{display:block;position:relative;padding:26px 20px 20px;overflow:clip}
