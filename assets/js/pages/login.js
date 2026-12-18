@@ -10,3 +10,11 @@
             const showing = type === 'text';
             togglePassword.setAttribute('src', '/assets/icons/' + (showing ? 'eye-hidden.svg' : 'eye.svg'));
         });
+
+        // The dashboard origin serves this same page, and its root is the
+        // dashboard. A logo that points at '/' there loops a signed-out
+        // visitor straight back through the gate, so it goes home instead.
+        if (window.location.hostname === 'dashboard.bcs.ad') {
+            const logo = document.querySelector('.login-header-logo');
+            if (logo) logo.href = 'https://bcs.ad/';
+        }

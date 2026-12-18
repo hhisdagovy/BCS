@@ -78,7 +78,7 @@ const rawTarget = alertTarget(env("BCS_ALERT_USER_ID"), env("BCS_ALERT_WEBHOOK_U
 const target = enabled && rawTarget && pilots.has(rawTarget.userId) ? rawTarget : null;
 const mcp = createTradeDeskMcp({
   store, enabled, pilots, alertUserId: target?.userId,
-  origins: split(env("BCS_MCP_UI_ORIGINS") || "https://bcs.ad,https://www.bcs.ad"),
+  origins: split(env("BCS_MCP_UI_ORIGINS") || "https://bcs.ad,https://www.bcs.ad,https://dashboard.bcs.ad"),
 });
 
 Deno.serve(async (req) => {
