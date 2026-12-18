@@ -333,6 +333,31 @@
                 l.style.strokeDasharray = l.dataset.len;
             }
         });
+        if (!mobile) {
+            // The scans label carries the counter and its method line,
+            // which made it tall enough to crowd "shadow before live"
+            // down to 5px of air at 1440x900. Labels on a side now keep
+            // a real gap: a crowded one steps down, and if the chain
+            // runs off the bottom it steps back up together. Leader
+            // lines stay horizontal at their dots, since only the text
+            // block moves.
+            for (const side of ['l', 'r']) {
+                const col = labels.filter((_, i) => POINTS[i][2] === side)
+                    .map(lab => ({ lab, top: parseFloat(lab.style.top), h: lab.offsetHeight }))
+                    .sort((a, b) => a.top - b.top);
+                const GAP = 28;
+                for (let i = 1; i < col.length; i++)
+                    col[i].top = Math.max(col[i].top, col[i - 1].top + col[i - 1].h + GAP);
+                const over = col.length
+                    ? col[col.length - 1].top + col[col.length - 1].h - (H - 24) : 0;
+                if (over > 0) for (let i = col.length - 1; i >= 0; i--) {
+                    col[i].top -= over;
+                    if (i && col[i - 1].top + col[i - 1].h + GAP > col[i].top)
+                        col[i - 1].top = col[i].top - col[i - 1].h - GAP;
+                }
+                col.forEach(c => { c.lab.style.top = Math.max(76, c.top) + 'px'; });
+            }
+        }
         // Sparse. Twelve bubbles on a phone is already a decision, not a default.
         const n = mobile ? 11 : 17;
         bubbles = Array.from({ length: n }, (_, i) => ({
@@ -761,7 +786,11 @@
     const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
     new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
-        if (visible) { cacheGeom(); drawn = -1; applied = -1; prev = 0; }
+        // Layout again on arrival, not just geometry: the counter
+        // module runs after this script and its number arrives over
+        // the network, so the first layout measures the scans label
+        // without it and the de-overlap pass can't see the crowding.
+        if (visible) { layout(); cacheGeom(); drawn = -1; applied = -1; prev = 0; }
         wake();
     }, { rootMargin: '12% 0px' }).observe(section);
     section.addEventListener('deckvisibility', wake);
@@ -777,6 +806,18 @@
         if (W && W <= 820 && Math.abs(width - W) < 1 && Math.abs(height - H) < 160) return;
         layout(); cacheGeom(); drawn = -1; applied = -1; wake();
     }).observe(pin);
+    // A label can grow after layout: the counter's number arrives
+    // over the network, and fonts settle late. Either one re-runs
+    // the de-overlap pass. Desktop only, and only on a real height
+    // change, so a resting page costs nothing.
+    let labelHeights = labels.map(l => l.offsetHeight);
+    new ResizeObserver(() => {
+        if (mobile) return;
+        const now = labels.map(l => l.offsetHeight);
+        if (now.every((h, i) => Math.abs(h - labelHeights[i]) < 1)) return;
+        labelHeights = now;
+        layout(); cacheGeom(); applied = -1; wake();
+    }).observe(labels[1]);
     addEventListener('load', () => { cacheGeom(); wake(); });
     document.fonts?.ready.then(() => { cacheGeom(); wake(); });
     if (art.complete && art.naturalWidth) layout(); else art.addEventListener('load', () => { layout(); cacheGeom(); drawn = -1; applied = -1; wake(); });
