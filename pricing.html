@@ -9,7 +9,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://bcs.ad/pricing","name":"Blue Chip Signals Membership Pricing","description":"Membership options and ticker access for the Blue Chip Signals options alert service.","about":{"@id":"https://bcs.ad/about/due-diligence#service"},"publisher":{"@id":"https://bcs.ad/#organization"},"isPartOf":{"@id":"https://bcs.ad/#website"}}</script>
     <link rel="icon" href="assets/images/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
-    <link rel="preload" as="style" href="assets/css/global.css?v=brand-lockup1">
+    <link rel="preload" as="style" href="assets/css/global.css?v=floral-light1">
     <link rel="preload" as="style" href="assets/css/nav-premium.css?v=brand-lockup1">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
@@ -64,8 +64,10 @@
         @media (max-width: 768px) {
             /* The flower belongs on phones too, just quieter and cropped
                tighter so it frames the nav instead of crowding the title. */
-            .pr-hero-floral { height: 190px; mask-image: linear-gradient(black 55%, transparent); }
+            .pr-hero-floral { height: 190px; -webkit-mask-image: linear-gradient(black 55%, transparent); mask-image: linear-gradient(black 55%, transparent); }
             .pr-hero-floral img { width: 200%; opacity: .17; }
+            /* The gold light rides the same crop as the engraving. */
+            .pr-hero .pr-hero-floral::after { width: 200%; }
         }
 
         .pr-shortcuts { display: none; }
