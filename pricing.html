@@ -684,10 +684,44 @@
             .co-rim { height: 60px; }
             .co-summary { cursor: grab; }
             .co-grid { grid-template-columns: 350px 1fr; }
-            .co-summary { padding: 92px 28px 40px; text-align: center; border-right: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%); }
-            /* The column art dissolves toward the form instead of ending
-               in a lit straight edge against it. */
-            .co-pool { height: 480px; -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%); mask-image: linear-gradient(90deg, black 76%, transparent 100%); }
+            /* Stripe's form makes the right column far taller than the
+               summary, and the sheet scrolls internally at real desktop
+               heights, so centering in the full scroll height would
+               leave the composition out of view at both ends. The summary
+               sticks instead, exactly one scrollport tall (the sheet's
+               own cap, or the whole column when the form is short), with
+               the composition centered inside it. It stays balanced
+               against the form wherever the client has scrolled to. */
+            .co-summary {
+                position: sticky; top: 0; align-self: start;
+                height: min(calc(100dvh - 56px), 100%); min-height: min-content;
+                display: flex; flex-direction: column; justify-content: center;
+                padding: 44px 28px; text-align: center;
+                border-right: 1px solid rgba(255,255,255,.09);
+                background: linear-gradient(180deg, rgba(255,255,255,.045), transparent 55%);
+            }
+            /* The moonlit pool travels with the composition rather than
+               staying stranded at the top edge. It's centered a little
+               high, since the bloom belongs behind the crest and price,
+               and its mask now dissolves at the top as well as the
+               bottom, so no hard edge ever comes into view. Toward the
+               form it still dissolves sideways. */
+            .co-pool {
+                inset: auto 0 auto; top: 50%; height: 700px;
+                transform: translateY(-57%);
+                -webkit-mask-image: linear-gradient(90deg, black 76%, transparent 100%);
+                mask-image: linear-gradient(90deg, black 76%, transparent 100%);
+            }
+            .co-pool img {
+                -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.12) 10%, rgba(0,0,0,.45) 20%, rgba(0,0,0,.85) 30%, #000 40%, #000 56%, rgba(0,0,0,.72) 72%, rgba(0,0,0,.34) 85%, rgba(0,0,0,.10) 94%, transparent 99%);
+                mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.12) 10%, rgba(0,0,0,.45) 20%, rgba(0,0,0,.85) 30%, #000 40%, #000 56%, rgba(0,0,0,.72) 72%, rgba(0,0,0,.34) 85%, rgba(0,0,0,.10) 94%, transparent 99%);
+            }
+            /* The quiet ink ellipse follows the art to the middle. */
+            .co-summary::before {
+                background:
+                    radial-gradient(ellipse 92% 340px at 50% 40%, rgba(5,8,14,.78), rgba(5,8,14,.52) 52%, rgba(5,8,14,.16) 78%, transparent 96%),
+                    linear-gradient(180deg, transparent 18%, rgba(6,8,13,.28) 38%, rgba(6,8,13,.42) 62%, transparent 86%);
+            }
             .co-plan { margin-top: 24px; font-size: 2.12rem; }
             .co-included { padding-inline: 16px; }
             .co-included ul { font-size: .86rem; }

@@ -1384,3 +1384,5 @@
 {"from": "embedded-checkout-proof-is-a-real-purchase", "to": "edge-functions-never-auto", "rel": "relates-to"}
 {"from": "aggregate-feed-whitelist-both-ends", "to": "native-scroll-owns-the-page", "rel": "complements"}
 {"from": "aggregate-feed-whitelist-both-ends", "to": "claim-visible-only-after-deploy", "rel": "refines"}
+{"from": "center-in-the-scrollport-not-the-scroll", "to": "native-scroll-owns-the-page", "rel": "complements"}
+{"from": "center-in-the-scrollport-not-the-scroll", "to": "embedded-checkout-proof-is-a-real-purchase", "rel": "relates-to"}
