@@ -200,6 +200,15 @@
 @media (max-width:880px){
   .bcs-demo-grid{grid-template-columns:1fr}
   .bcs-demo-book{order:-1;padding:0 20px 8px}
+  /* No gold pool above the calendar on phones. On desktop that radial
+     sits inside a column that starts at the sheet's top edge, but here
+     the booking section starts mid-sheet, and the gradient was already
+     near its bright centre at that top edge. Measured at 393px: the
+     row above the boundary read (58,69,86) at centre, the row below
+     (70,79,93), a one-pixel step across the sheet, which is the hard
+     line he circled twice on December 18th, 2026. The flower above
+     already does the lighting here, so the glow simply goes. */
+  .bcs-demo-book::before{display:none}
   .bcs-demo-book h2{font-size:1.5rem;padding:0}
   .bcs-demo-frame{height:min(560px,72dvh);margin-top:18px;border-radius:16px}
   .bcs-demo-pitch{border-right:0;padding:34px 24px 40px}
