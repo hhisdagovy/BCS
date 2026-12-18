@@ -672,71 +672,73 @@
             }
         });
     }
+    // The finger decides, not the scroll position. Round 9 read
+    // stations off scroll events, and Hamza's recording shows why
+    // that can't work on iOS: Safari reports scroll sparsely during
+    // a drag and momentum (measured elsewhere at 5-26 events a
+    // second), so a careful drag can move the page hundreds of
+    // pixels between reports, the 280ms silence timer then declares
+    // the gesture over, and the recenter snaps him back to the
+    // station he was trying to leave. In the recording the scrollbar
+    // travels far from "stops" and from the last point again and
+    // again while the card never changes, and each excursion ends in
+    // a pullback. A hard flick had the opposite problem: its first
+    // report was already most of a screen away, so the distance
+    // formula awarded several points, and an entry flick flew from
+    // the walkthrough to the last point in one go. One mechanism,
+    // all three symptoms: trapped, too fast, stuck on the way back.
+    //
+    // Touch events don't have that problem. One touch inside the
+    // section moves exactly one point once the finger travels 28px,
+    // however hard the flick, and momentum never gets a vote. A
+    // touch at an end station heading outward is an exit, and exits
+    // are never recentered, so a modest swipe that only starts the
+    // Numbers cover stays there and the next swipe continues it. A
+    // touch that starts outside and heads in lands on the nearest
+    // end station, with its momentum contained there. Scroll events
+    // now only contain momentum at the boundaries and handle
+    // non-touch input (anchors, keyboard, scrollbar), which can't
+    // be trapped because it never builds a touch gesture.
     let gesture = null, touching = false, gestureTimer = 0, prevY = scrollY, settling = null;
     function endGesture() {
         gestureTimer = 0;
         if (touching) { gestureTimer = setTimeout(endGesture, 280); return; }
-        // A short swipe goes quiet well before its travel lands, and
-        // recentering mid-move showed up in the recording as a small
-        // stage pop every time. The correction waits for the camera.
         if (travel) { gestureTimer = setTimeout(endGesture, 120); return; }
         const g = gesture; gesture = null;
         if (!mobile || !geom || !stationInit) return;
+        if (g?.mode === 'exit' || g?.mode === 'free') return; // never pull him back
         const [top, end] = pinnedRange();
         const inside = scrollY >= top && scrollY <= end;
-        // Momentum that carried a little past either end while arriving
-        // at a new station still belongs to that station: testing with
-        // iOS-sized curves left Numbers peeking 91px over the last
-        // point otherwise. A gesture that started at the end station
-        // and kept going is an exit, and a huge flick that lands far
-        // outside is too, so neither gets pulled back.
-        const arriving = g?.inside && station !== g.startStation
-            && scrollY >= top - 420 && scrollY <= end + 420;
-        if (!inside && !arriving) return; // he's leaving; let him
+        // An entry swipe that never reached the pin is just scrolling
+        // in the neighbouring section, so it doesn't get pulled in.
+        if (!inside && (g?.mode === 'entry' || !(g && scrollY >= top - 420 && scrollY <= end + 420))) return;
         const target = stationOffsets()[station];
         if (Math.abs(scrollY - target) > 1) {
-            // Inside the pin this is invisible, so it's instant: a smooth
-            // correction could still be running when he swipes again.
-            // The small visible case, a neighbouring card peeking in,
-            // eases back the way a native snap would.
             settling = { target, until: performance.now() + 900 };
             scrollTo({ top: target, behavior: inside ? 'instant' : 'smooth' });
         }
     }
-    // 280ms of scroll silence ends a gesture. Momentum on iOS reports
-    // far more often than that, and a shorter window risks splitting
-    // one flick into two gestures on a dropped frame, which would earn
-    // an extra station. The delay costs nothing visible, since the
-    // camera is already travelling and the recenter is invisible.
     const scheduleEnd = () => { clearTimeout(gestureTimer); gestureTimer = setTimeout(endGesture, 280); };
-    // Momentum containment, which is the other half of the boundary fix.
-    // The pin's own geometry is position-continuous everywhere now, but
-    // momentum running invisibly under a pin still hands the stage its
-    // full speed the instant the pin lets go, and that reads as a
-    // teleport: the recording's top exit sat still for two frames and
-    // then moved 121 recording px in one. A touch gesture that didn't
-    // start at an end station therefore can't leave the section on
-    // momentum at all. It stops 56px inside the boundary, while the
-    // stage is still pinned and the stop has no visual, and leaving
-    // takes a fresh swipe from the tip or the last point, which is the
-    // gesture that means it. A deliberate long drag still escapes,
-    // because a stage following the finger is continuous by
-    // definition; only momentum gets contained, and a bound the finger
-    // already crossed is dropped on release. Programmatic scrolls,
-    // anchors, keyboard and the scrollbar never build a touch gesture,
-    // so none of them can be trapped here.
-    function makeGesture(startY, touch) {
-        const [top, end] = pinnedRange();
-        const g = { startY, startStation: station,
-            inside: startY >= top && startY <= end, lo: -Infinity, hi: Infinity };
-        if (touch) {
-            if (g.inside) {
-                if (station > 0) g.lo = top + 56;
-                if (station < STATIONS.length - 1) g.hi = end - 56;
-            } else if (startY < top) g.hi = end - 56;
-            else g.lo = top + 56;
+    function decide(g, dy) {
+        // dy > 0 means the finger moved up and the page goes down.
+        const dir = Math.sign(dy), [top, end] = pinnedRange();
+        if (g.inside) {
+            if ((g.startStation === 0 && dir < 0) ||
+                (g.startStation === STATIONS.length - 1 && dir > 0)) {
+                g.mode = 'exit'; g.lo = -Infinity; g.hi = Infinity; return;
+            }
+            g.mode = 'step';
+            setStation(g.startStation + dir); // one touch, one point
+            g.lo = top + 56; g.hi = end - 56; // momentum dies inside the pin
+        } else if (g.startY < top) {
+            if (dir < 0) { g.mode = 'free'; return; }
+            g.mode = 'entry'; setStation(0);
+            g.hi = stationOffsets()[0] + 90; // a flick in lands on the whole iceberg
+        } else {
+            if (dir > 0) { g.mode = 'free'; return; }
+            g.mode = 'entry'; setStation(STATIONS.length - 1);
+            g.lo = stationOffsets()[STATIONS.length - 1] - 90;
         }
-        return g;
     }
     function onScrollStations() {
         let y = scrollY;
@@ -746,46 +748,56 @@
         }
         if (!mobile || !geom) { prevY = y; return; }
         if (!stationInit) initStation();
-        if (!gesture) gesture = makeGesture(prevY, false);
-        if (!touching && (y < gesture.lo || y > gesture.hi)) {
-            y = clamp(y, gesture.lo, gesture.hi);
-            scrollTo({ top: y, behavior: 'instant' }); // kills the momentum, invisibly
-        }
-        if (gesture.inside) {
-            const d = y - gesture.startY, ad = Math.abs(d);
-            const steps = ad < 60 ? 0
-                : Math.sign(d) * (1 + Math.floor((ad - 60) / Math.max(380, H * .92)));
-            setStation(gesture.startStation + steps);
+        if (gesture?.touch) {
+            // Containment only. The finger already chose the station,
+            // so sparse or late scroll reports can't change it, and a
+            // bound only stops momentum while the stage is pinned and
+            // the stop has no visual.
+            if (!touching && (y < gesture.lo || y > gesture.hi)) {
+                y = clamp(y, gesture.lo, gesture.hi);
+                scrollTo({ top: y, behavior: 'instant' });
+            }
         } else {
+            // Anchors, keyboard, scrollbar, reload: land on the
+            // nearest station and settle there if we're inside.
+            if (!gesture) gesture = { touch: false, mode: 'step', inside: true, lo: -Infinity, hi: Infinity };
             const [top, end] = pinnedRange();
             if (y >= top && y <= end) setStation(nearestStation(y));
-            else if (y > end) setStation(STATIONS.length - 1);
-            else setStation(0);
+            else { setStation(y > end ? STATIONS.length - 1 : 0); gesture.mode = 'free'; }
         }
         prevY = y;
         scheduleEnd();
     }
     addEventListener('scroll', onScrollStations, { passive: true });
-    addEventListener('touchstart', () => {
+    addEventListener('touchstart', e => {
         touching = true; settling = null;
         if (!mobile || !geom) return;
         if (!stationInit) initStation();
         clearTimeout(gestureTimer);
-        gesture = makeGesture(scrollY, true);
+        const [top, end] = pinnedRange();
+        gesture = { touch: true, mode: null, startY: scrollY, startStation: station,
+            inside: scrollY >= top && scrollY <= end,
+            finger: e.touches[0]?.clientY ?? 0, lo: -Infinity, hi: Infinity };
         prevY = scrollY;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+        if (!gesture?.touch || gesture.mode || !mobile || !geom) return;
+        const dy = gesture.finger - (e.touches[0]?.clientY ?? gesture.finger);
+        if (Math.abs(dy) >= 28) decide(gesture, dy);
     }, { passive: true });
     for (const type of ['touchend', 'touchcancel'])
         addEventListener(type, e => {
             touching = Boolean(e.touches.length);
-            if (!touching) {
-                // A bound the finger itself crossed is an exit he chose,
-                // so momentum in that direction stays his.
-                if (gesture) {
-                    if (scrollY < gesture.lo) gesture.lo = -Infinity;
-                    if (scrollY > gesture.hi) gesture.hi = Infinity;
-                }
-                scheduleEnd();
+            if (touching) return;
+            // A flick can be too quick for a move report past the
+            // threshold, so the release position gets the last word.
+            if (gesture?.touch && !gesture.mode && mobile && geom) {
+                const endY = e.changedTouches?.[0]?.clientY;
+                const dy = endY === undefined ? scrollY - gesture.startY : gesture.finger - endY;
+                if (Math.abs(dy) >= 20) decide(gesture, dy);
+                else gesture.mode = gesture.inside ? 'step' : 'free'; // a nudge rests where it was
             }
+            scheduleEnd();
         }, { passive: true });
 
     // The deck lip is a backdrop lens: it can only bend what is actually
