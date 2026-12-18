@@ -58,12 +58,22 @@
     const EDGE = [[.505, .105], [.478, .185], [.452, .27], [.443, .347]]; // the lit central facet
     // Rough outline of the ice above the line, a little inflated, so the
     // stars variant can keep its sky off the crystal. Stars are a
-    // temporary preview variant, December 18th: ?stars=1 turns them on,
-    // the base preview stays clean, and once he picks, either this flag
-    // and the star block in drawShot go, or the flag becomes true.
+    // temporary preview variant, December 18th: ?stars=1 is the
+    // recommended visible but quiet sky, ?stars=2 is a clearly
+    // brighter and denser one, the base preview stays clean, and once
+    // he picks, either this flag and the star block in drawShot go,
+    // or the flag becomes his level.
     const PEAK = [[.255, .347], [.315, .275], [.38, .225], [.45, .155], [.505, .095],
         [.56, .16], [.625, .225], [.69, .285], [.76, .347]];
-    const STARS = /[?&]stars=1(?:&|$)/.test(location.search);
+    const STARS = Number((location.search.match(/[?&]stars=([12])(?:&|$)/) || [])[1]) || 0;
+    // One code path, two levels, so taste doesn't cost another round.
+    // Round one asked for very, very faint and landed on invisible on
+    // a real iPhone: sub-pixel radii, 10 to 40 percent alpha, a
+    // twinkle that could cut a star to a third, and the vignette over
+    // all of it. The architecture was right, the numbers weren't.
+    const STAR_LEVEL = [null,
+        { n: 110, r: 1, a: 1, halo: 5, haloA: .18 },
+        { n: 160, r: 1.35, a: 1.35, halo: 7, haloA: .28 }][STARS];
 
     const dots = POINTS.map(() => {
         const d = document.createElement('span');
@@ -187,16 +197,19 @@
             const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
             const parts = Array.from({ length: 110 }, () =>
                 ({ x: rnd() * 1.3 - .15, y: rnd() * 1.7 - .25, r: .6 + rnd() * 2.1, near: rnd() > .6, ph: rnd() * 6.28 }));
-            // Very, very faint stars, in composition space with their own
-            // shallow parallax at draw time. Most sit at 10 to 40 percent
-            // of a pale blue-white and under a CSS pixel of radius, a few
-            // run a little brighter, and only some twinkle, slowly.
-            const stars = Array.from({ length: 96 }, () => {
-                const bright = rnd() > .92;
+            // Night stars, in composition space with their own shallow
+            // parallax at draw time. The dim majority runs 32 to 70
+            // percent of a pale blue-white at roughly 0.9 to 2
+            // composition pixels of radius, so they read on a phone
+            // without turning into confetti, and the bright tenth
+            // carries a soft halo. Level two draws all 160, level one
+            // the first 110, so both skies share the same stars.
+            const stars = Array.from({ length: 160 }, () => {
+                const bright = rnd() > .90;
                 return { x: rnd() * 640 - 80, y: 36 + (rnd() ** 1.2) * 390,
-                    r: .45 + rnd() * .75 + (bright ? .35 : 0),
-                    a: .10 + rnd() * .30 + (bright ? .18 : 0),
-                    tw: rnd() > .55, ph: rnd() * 6.28, per: 4 + rnd() * 7, warm: rnd() > .74 };
+                    r: bright ? 1.6 + rnd() * .6 : .85 + (rnd() ** 1.6) * 1.1,
+                    a: bright ? .82 + rnd() * .18 : .32 + (rnd() ** 1.3) * .38,
+                    bright, tw: rnd() > .55, ph: rnd() * 6.28, per: 4 + rnd() * 7, warm: rnd() > .74 };
             });
             // One soft current band, painted once and stretched at draw
             // time. Elongated light drifting through the dark is most of
@@ -318,7 +331,7 @@
             });
             ctx.restore();
         }
-        // Stars, only with ?stars=1. They live in composition space but
+        // Stars, only with ?stars=1 or ?stars=2. They live in composition space but
         // take just a fraction of the camera's move, because a sky that
         // zoomed with the ice would read as a backdrop glued to it. The
         // clip above the waterline is what retires them honestly: as the
@@ -334,19 +347,30 @@
                 }
                 return inside;
             };
+            const L = STAR_LEVEL;
             ctx.save();
             ctx.beginPath(); ctx.rect(vx, vy, vw, wlY - 2 - vy); ctx.clip();
-            for (const st of shot.stars) {
+            ctx.globalCompositeOperation = 'screen';
+            for (const st of shot.stars.slice(0, L.n)) {
                 const x = st.x - (cam.u - .505) * 190;
                 const y = st.y - (cam.v - .50) * 170 - (cam.s - .455) * 130;
-                if (x < vx - 4 || x > vx + vw + 4 || y < vy - 4 || y > wlY - 4 || onIce(x, y)) continue;
-                // Fade toward the horizon, where the water's own glow
-                // would swallow them, and twinkle only some, slowly.
-                let a = st.a * clamp((wlY - 8 - y) / 110);
-                if (st.tw) a *= .68 + .32 * Math.sin(t * 6.283 / st.per + st.ph);
-                if (a < .015) continue;
-                ctx.beginPath(); ctx.arc(x, y, st.r, 0, 7);
-                ctx.fillStyle = st.warm ? `rgba(242,228,205,${a})` : `rgba(214,230,248,${a})`;
+                if (x < vx - 12 || x > vx + vw + 12 || y < vy - 12 || y > wlY - 4 || onIce(x, y)) continue;
+                // Ease toward the horizon, where the water's own glow
+                // would swallow them, but never to nothing, and twinkle
+                // only some, slowly, within a shallow band.
+                let a = Math.min(1, st.a * L.a) * (.30 + .70 * clamp((wlY - 8 - y) / 110));
+                if (st.tw) a *= .82 + .18 * Math.sin(t * 6.283 / st.per + st.ph);
+                if (a < .02) continue;
+                const rgb = st.warm ? '242,228,205' : '214,230,248';
+                if (st.bright) {
+                    const halo = ctx.createRadialGradient(x, y, 0, x, y, L.halo);
+                    halo.addColorStop(0, `rgba(${rgb},${a * L.haloA})`);
+                    halo.addColorStop(1, `rgba(${rgb},0)`);
+                    ctx.fillStyle = halo;
+                    ctx.beginPath(); ctx.arc(x, y, L.halo, 0, 7); ctx.fill();
+                }
+                ctx.beginPath(); ctx.arc(x, y, st.r * L.r, 0, 7);
+                ctx.fillStyle = `rgba(${rgb},${a})`;
                 ctx.fill();
             }
             ctx.restore();
