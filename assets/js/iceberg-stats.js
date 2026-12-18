@@ -690,8 +690,13 @@
       var p = parts(card);
       var printsDate = prints.date || prints.session_date
         || (prints.final ? ctx.sessionDate : undefined);
-      var showPrints = !!prints.engine_names_total && (prints.final || ctx.open);
-      var dot = ctx.live && showPrints && !prints.final ? liveDot() : null;
+      // The publisher's evening prints are often still flagged
+      // not-final, because the authoritative file lands the next
+      // morning. A dated estimate admits exactly what it is, so it
+      // shows with its date rather than vanishing after the close.
+      var showPrints = !!prints.engine_names_total && !!printsDate;
+      var dot = ctx.live && showPrints && !prints.final
+        && printsDate === todayEastern() ? liveDot() : null;
 
       if (p.title) setContent(p.title, [showPrints
         ? hero(num('prints-total', 'step', prints.engine_names_total,
@@ -710,9 +715,9 @@
 
       var meta = [];
       if (showPrints) {
-        meta.push(prints.final
-          ? 'Estimate' + (printsDate ? ' · ' + formatDate(printsDate) : '')
-          : 'Estimate' + (prints.as_of_et ? ' · as of ' + prints.as_of_et : ''));
+        meta.push(ctx.open && !prints.final && printsDate === todayEastern()
+          ? 'Estimate' + (prints.as_of_et ? ' · as of ' + prints.as_of_et : '')
+          : 'Estimate · ' + formatDate(printsDate));
       } else if (sweep.date) {
         meta.push('Evening sweep · ' + formatDate(sweep.date));
       }
