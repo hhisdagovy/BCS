@@ -677,7 +677,11 @@
       setMeta(p.meta, f.as_of ? [formatDate(f.as_of)] : null);
     }
 
-    // 6. The sweep. Prints step plainly and carry their estimate tag.
+    // 6. The sweep. The print count is dark-pool prints across the
+    // engine names only, so its label carries that scope; the symbol
+    // sweep beside it stays its own stat. No names count in the
+    // payload means no scope claim either, never a guessed one.
+    // Prints step plainly and carry their estimate tag.
     function renderSweep(ctx) {
       var card = cards['6'];
       var sweep = ctx.data.sweep || {};
@@ -691,7 +695,9 @@
 
       if (p.title) setContent(p.title, [showPrints
         ? hero(num('prints-total', 'step', prints.engine_names_total,
-            { card: card, dot: dot, format: 'millions' }), 'Off-exchange prints')
+            { card: card, dot: dot, format: 'millions' }),
+            'Dark-pool prints'
+              + (prints.names ? ' · ' + prints.names + ' names' : ''))
         : hero(num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
             'Symbols swept nightly')]);
       if (p.text) setContent(p.text, [
