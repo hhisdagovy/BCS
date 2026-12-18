@@ -31,3 +31,4 @@ scripts/test-checkout-contract.mjs
 scripts/test-demo-sheet.mjs
 scripts/test-dashboard-subdomain.mjs
 scripts/test-signal-pages.mjs
+scripts/test-pitch-decks.mjs
