@@ -37,7 +37,9 @@ assert.ok(copy, 'sales deck found');
 const LEAKS = [
     [/\bwin rate\b/i, 'win rate'],
     [/\bhit rate\b/i, 'hit rate'],
-    [/\d+(?:\.\d+)?\s*(?:%|percent)\b/i, 'hand-typed percentage'],
+    [/\d+(?:\.\d+)?\s*(?:%|percent\b)/i, 'hand-typed percentage'],
+    // No trailing word boundary after %: 49%</div> has none, and the old
+    // pattern missed every percentage in the pre-strip deck.
     [/\b\d+\s+(?:signals|trades)\b/i, 'hand-typed signal or trade count'],
     [/\b(?:signals|trades)\s+all-time\b/i, 'all-time total'],
     [/\bstops hit\b/i, 'hand-typed stop count'],
