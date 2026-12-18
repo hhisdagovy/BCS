@@ -267,7 +267,7 @@ When adding a new section to an existing page: follow that page's convention. Sp
 ```
 Root HTML (public/marketing):
   index.html, about.html, pricing.html, faq.html, roadmap.html,
-  contact.html, book-demo.html, disclaimer.html, legal.html,
+  contact.html, disclaimer.html, legal.html,
   terms.html, privacy.html, refund.html, cancellation.html,
   track-record.html
 

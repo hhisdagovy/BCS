@@ -1389,3 +1389,4 @@
 {"from": "a-compositor-fix-capped-at-a-width", "to": "native-scroll-owns-the-page", "rel": "refines"}
 {"from": "a-compositor-fix-capped-at-a-width", "to": "aggregate-feed-whitelist-both-ends", "rel": "relates-to"}
 {"from": "foreign-embed-in-our-sheet", "to": "center-in-the-scrollport-not-the-scroll", "rel": "complements"}
+{"from": "the-link-is-the-fallback", "to": "foreign-embed-in-our-sheet", "rel": "complements"}

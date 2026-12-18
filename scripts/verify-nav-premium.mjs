@@ -190,11 +190,9 @@ function createNavVmSandbox() {
 
 function checkAuthContract() {
     const auth = read('assets/js/supabase-auth-check.js');
-    const bookDemo = read('book-demo.html');
     const lines = ['=== STEP 4: auth update contract ==='];
     assert(auth.includes("querySelector('.nav-auth-chip')"), 'supabase-auth-check must use .nav-auth-chip');
     assert(!auth.includes("getElementById('authButton')"), 'supabase-auth-check must not use #authButton');
-    assert(bookDemo.includes("querySelector('.nav-auth-chip')"), 'book-demo must use .nav-auth-chip');
     lines.push('PASS auth class-only selector');
     return lines;
 }
