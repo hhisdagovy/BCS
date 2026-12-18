@@ -33,7 +33,6 @@ const KEY_PAGES = [
     'https://bcs.ad/pages/signals/nvda-signal',
     'https://bcs.ad/pages/signals/tsla-signal',
     'https://bcs.ad/track-record',
-    'https://bcs.ad/book-demo',
     'https://bcs.ad/faq',
     'https://bcs.ad/contact',
 ];
@@ -93,6 +92,11 @@ test('public nav includes pricing once and keeps playbook and about out of the f
     assert.equal(navFallbackHtml().split('href="https://bcs.ad/pricing">PRICING</a>').length - 1, 1);
     assert.ok(!combined.includes('href="https://bcs.ad/playbook/"'), 'playbook must not appear');
     assert.ok(!combined.includes('href="https://bcs.ad/about"'), 'about must not appear');
+    // The demo sheet replaced the demo page on December 18th, 2026. The
+    // footer points at Calendly itself: calendly-modal.js turns the click
+    // into the sheet, and without JavaScript the link still books.
+    assert.ok(combined.includes('href="https://calendly.com/bluechipsignals/30min"'), 'footer demo link must point at Calendly');
+    assert.ok(!combined.includes('book-demo'), 'the removed demo page must not appear');
 });
 
 test('hasCurrentFallback tracks injection state', () => {

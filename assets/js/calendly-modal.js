@@ -1,6 +1,8 @@
 /* Book a Demo opens the calendar right here, on every page.
-   One delegated listener catches Calendly links and book-demo links
-   wherever they sit, so new pages get the modal for free. The calendar
+   One delegated listener catches Calendly links wherever they sit, so
+   new pages get the modal for free. Every Book a Demo control points
+   at Calendly itself, which is also the fallback: without this script
+   the link still books, it just leaves the site to do it. The calendar
    loads only on the first click, and a plain link stays under the card
    in case the embed ever refuses to load.
 
@@ -22,9 +24,9 @@
    column already makes. What's left is a clean white calendar, framed
    on purpose as a lit card on the glass.
 
-   The same card renders inline on book-demo.html, through the
-   [data-bcs-demo] mount below, so the page and the modal can't drift
-   apart. */
+   There is no demo page anymore. The sheet shipped on December 18th,
+   2026 and the page went the same day, mirror and all. /?demo=1 still
+   opens this sheet on arrival for email and follow-up links. */
 (function () {
     var CAL = 'https://calendly.com/bluechipsignals/30min';
     var embed = CAL + '?embed_type=Inline&embed_domain=' + location.hostname +
@@ -132,7 +134,7 @@
   mask-image:linear-gradient(180deg,#000 46%,rgba(0,0,0,.72) 66%,rgba(0,0,0,.34) 82%,rgba(0,0,0,.10) 92%,transparent 99%)}
 .bcs-demo-pool .bcs-demo-caustics{opacity:.5;mix-blend-mode:screen;transform:scale(1.12)}
 @media (prefers-reduced-motion:no-preference){
-  .bcs-cal.open .bcs-demo-caustics,[data-bcs-demo] .bcs-demo-caustics{animation:bcs-demo-drift 16s ease-in-out infinite alternate}
+  .bcs-cal.open .bcs-demo-caustics{animation:bcs-demo-drift 16s ease-in-out infinite alternate}
   @keyframes bcs-demo-drift{from{transform:scale(1.12) translate3d(-1.6%,0,0);opacity:.34}
     to{transform:scale(1.12) translate3d(1.6%,1.2%,0);opacity:.58}}}
 .bcs-demo-pitch::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -288,10 +290,10 @@
        and modeled trades say so, and the account-size slider already
        prices channels by what an alert costs. Nothing promises a
        result. */
-    function cardHTML(withClose) {
+    function cardHTML() {
         return '<div class="bcs-demo-card">' +
             '<div class="bcs-demo-rim" aria-hidden="true"></div>' +
-            (withClose ? '<button class="bcs-cal-x" type="button" aria-label="Close">&times;</button>' : '') +
+            '<button class="bcs-cal-x" type="button" aria-label="Close">&times;</button>' +
             '<div class="bcs-demo-scroll">' +
             '<div class="bcs-demo-mast">' + pool() + brand() +
             '<p>See the Algo work before you pay for it.</p></div>' +
@@ -424,7 +426,7 @@
         modal.setAttribute('aria-modal', 'true');
         modal.setAttribute('aria-label', 'Book a demo');
         modal.hidden = true;
-        modal.innerHTML = cardHTML(true);
+        modal.innerHTML = cardHTML();
         modal.addEventListener('click', function (e) {
             if (e.target === modal || e.target.closest('.bcs-cal-x')) close();
         });
@@ -468,47 +470,17 @@
         if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         if (a.closest('.bcs-cal')) return;
         var href = a.getAttribute('href') || '';
-        var isCal = href.indexOf('calendly.com/bluechipsignals') > -1;
-        var isDemo = /(^|\/)book-demo(\.html|\/)?([?#]|$)/.test(href);
-        if (!isCal && !isDemo) return;
-        // On the booking page itself the calendar already sits inline.
-        if (isDemo && /book-demo/.test(location.pathname)) return;
+        if (href.indexOf('calendly.com/bluechipsignals') < 0) return;
         e.preventDefault();
         lastFocus = a;
         open();
     });
     window.BCSBookDemo = open;
 
-    /* book-demo.html carries the same card inline. The calendar waits
-       until the card is near the screen, so the page paints first. */
-    function mountInline() {
-        var host = document.querySelector('[data-bcs-demo]');
-        if (!host || host.firstElementChild) return;
-        ensureCSS();
-        host.innerHTML = cardHTML(false);
-        var card = host.firstElementChild;
-        if ('IntersectionObserver' in window) {
-            var io = new IntersectionObserver(function (entries) {
-                if (entries.some(function (x) { return x.isIntersecting; })) {
-                    io.disconnect();
-                    mountCalendar(card);
-                }
-            }, { rootMargin: '320px' });
-            io.observe(card);
-        } else {
-            mountCalendar(card);
-        }
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountInline);
-    } else {
-        mountInline();
-    }
-
     /* ?demo=1 opens the sheet on arrival. Email and follow-up links
        can land someone straight on the calendar instead of asking
        them to find the button again. */
-    if (/[?&]demo=1(&|$)/.test(location.search) && !/book-demo/.test(location.pathname)) {
+    if (/[?&]demo=1(&|$)/.test(location.search)) {
         var start = function () { setTimeout(open, 350); };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
         else start();

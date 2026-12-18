@@ -28,3 +28,4 @@ scripts/test-simulator-real-tp-premium.mjs
 scripts/test-signal-detail-stop-loss.mjs
 
 scripts/test-checkout-contract.mjs
+scripts/test-demo-sheet.mjs

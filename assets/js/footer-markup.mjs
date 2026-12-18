@@ -62,7 +62,7 @@ export function buildColumns(base) {
                 links: [
                     { label: 'Track Record',  href: 'track-record' },
                     { label: 'Briefings',     href: 'briefings' },
-                    { label: 'Book a Demo',   href: 'book-demo' }
+                    { label: 'Book a Demo',   href: 'https://calendly.com/bluechipsignals/30min' }
                 ]
             },
             {
@@ -92,7 +92,8 @@ export function buildColumns(base) {
 
         var cols = groups.map(function (group) {
             var items = group.links.map(function (link) {
-                return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+                var href = /^https?:\/\//.test(link.href) ? link.href : base + link.href;
+                return '<li><a href="' + href + '">' + link.label + '</a></li>';
             }).join('');
             return '<div class="ff-col">' +
                 '<span class="ff-eyebrow">' + group.title + '</span>' +
