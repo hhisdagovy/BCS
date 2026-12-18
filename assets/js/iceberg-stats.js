@@ -575,14 +575,16 @@
       var rows = [
         [num('session-scans', 'walk', s.scans, at), 'Scans · 20 names', s.scans, false]
       ];
+      // The regime's verdict, not the clock's permission, so the
+      // label says regime rather than implying entries were open.
       if (s.entries_allowed) {
         rows.push([num('session-entries', 'walk', s.entries_allowed, at),
-          'Entries allowed', s.entries_allowed, false]);
+          'Regime allowed', s.entries_allowed, false]);
       }
       rows.push([num('session-candidates', 'step', s.candidates, at),
         'Candidates', s.candidates, false]);
       rows.push([num('session-alerts', 'step', s.alerts, at),
-        'Alerts', s.alerts, true]);
+        plural(s.alerts, 'Alert', 'Alerts'), s.alerts, true]);
 
       if (p.title) setContent(p.title, [el('span', 'ice-funnel', rows.map(function (row) {
         var bar = document.createElement('i');
@@ -648,9 +650,9 @@
       if (!card || !b || !b.variant_closed) return;
       var p = parts(card);
       var dot = ctx.live && b.variant_open !== undefined ? liveDot() : null;
-      if (p.title) setContent(p.title, [hero('12', 'Paper trades per alert')]);
+      if (p.title) setContent(p.title, [hero('12', 'Paper versions per fire')]);
       if (p.text) setContent(p.text, [
-        support('Even a yes gets graded against eleven other versions.'),
+        support('Each fire is graded against eleven other versions.'),
         statRow([
           [num('variant-closed', 'countup', b.variant_closed, { card: card }), 'Closed'],
           b.variant_fires
