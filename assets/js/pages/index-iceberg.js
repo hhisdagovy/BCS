@@ -57,27 +57,25 @@
         [.565, .77], [.505, .905], [.445, .75], [.365, .60], [.305, .47]];
     const EDGE = [[.505, .105], [.478, .185], [.452, .27], [.443, .347]]; // the lit central facet
     // Rough outline of the ice above the line, a little inflated, so the
-    // stars variant can keep its sky off the crystal. Stars are a
-    // temporary preview variant, December 18th: ?stars=1, 2 and 3 are low,
-    // medium and high levels of the same canopy, the base preview
-    // stays clean, and once
-    // he picks, either this flag and the star block in drawShot go,
-    // or the flag becomes his level.
+    // stars can keep their sky off the crystal.
     const PEAK = [[.255, .347], [.315, .275], [.38, .225], [.45, .155], [.505, .095],
         [.56, .16], [.625, .225], [.69, .285], [.76, .347]];
-    const STARS = Number((location.search.match(/[?&]stars=([123])(?:&|$)/) || [])[1]) || 0;
-    // One Starlight canopy, three levels: ?stars=1 low, ?stars=2
-    // medium, ?stars=3 high. Density and brightness step up, and
-    // that's all that steps up. The points stay minute at every level,
-    // because the distance is the feeling: stars are far away and
-    // bright, so they're tiny. Soft round discs were the last round's
-    // mistake, and he named it exactly, they read as more bubbles.
-    // The shooting star lives in high only, so low and medium stay a
-    // pure canopy he can choose on its own.
-    const STAR_LEVEL = [null,
-        { n: 270, a: .84, shoot: false },
-        { n: 480, a: 1, shoot: false },
-        { n: 740, a: 1.14, shoot: true }][STARS];
+    // The Starlight canopy at the high level he picked on December 18th,
+    // after low, medium and high rode the preview as query variants.
+    // The points stay minute, because the distance is the feeling: stars
+    // are far away and bright, so they're tiny. Soft round discs were an
+    // earlier round's mistake, and he named it exactly, they read as more
+    // bubbles. High also carries the occasional shooting star.
+    const STAR_LEVEL = { n: 740, a: 1.14, shoot: true };
+    // Shooting stars run on their own clock, and the clock only counts
+    // time spent resting with the sky actually on screen. The water clock
+    // was the wrong one to borrow: the observer wakes the section 12%
+    // early, so water time starts before the pin lands, the first pass
+    // could burn itself during the approach or a camera travel, and the
+    // next one wasn't due for another 24 seconds. He picked high and
+    // never saw one, and the seeded first path also started about 29px
+    // from the top of his phone, which put most of it behind the nav.
+    let shootT = 0, shootOn = false, shootY = -1, shootStillAt = 0;
 
     const dots = POINTS.map(() => {
         const d = document.createElement('span');
@@ -341,13 +339,13 @@
             });
             ctx.restore();
         }
-        // Stars, only with ?stars=1, 2 or 3. They live in composition space but
+        // Stars. They live in composition space but
         // take just a fraction of the camera's move, because a sky that
         // zoomed with the ice would read as a backdrop glued to it. The
         // clip above the waterline is what retires them honestly: as the
         // camera descends the sky leaves the frame and so do they, and
         // the inflated peak outline keeps them off the crystal.
-        if (STARS && wlY > vy + 4) {
+        if (wlY > vy + 4) {
             const peak = PEAK.map(([u, v]) => [dx + u * NW * cam.s, dy + v * NH * cam.s]);
             const onIce = (x, y) => {
                 let inside = false;
@@ -401,34 +399,60 @@
                 ctx.fillStyle = `rgba(${st.rgb},${a})`;
                 ctx.fillRect(px, py, size, size);
             }
-            // The shooting star, high only, the way the headliner does
-            // it: rare, short and thin, then the canopy is still again.
-            // One pass every 24 seconds of visible time, the first a
-            // few seconds in, each cycle taking a slightly different
-            // line across the upper sky. It stays well above the
-            // waterline and fades at both ends, so it never pops.
-            if (L.shoot) {
-                const cyc = Math.floor((t - 4) / 24), u = ((t - 4) % 24 + 24) % 24;
-                if (t >= 4 && u < 1.15 && wlY - vy > 150) {
-                    const k = u / 1.15;
-                    const seed = ((cyc * 2654435761) >>> 0) / 4294967295;
-                    const dir = seed > .5 ? 1 : -1;
-                    const sx = vx + vw * (dir > 0 ? .10 + seed * .22 : .90 - seed * .22);
-                    const sy = vy + 34 + ((seed * 7.13) % 1) * Math.min(96, (wlY - vy) * .30);
-                    const travel = 150, drop = 52;
-                    const hx = sx + dir * travel * k, hy = sy + drop * k;
-                    const fade = Math.sin(Math.PI * k) ** 1.4;
-                    const tail = 62 * Math.min(1, k * 4);
-                    const tx = hx - dir * tail * (travel / Math.hypot(travel, drop));
-                    const ty = hy - tail * (drop / Math.hypot(travel, drop));
-                    const g = ctx.createLinearGradient(tx, ty, hx, hy);
-                    g.addColorStop(0, 'rgba(220,235,255,0)');
-                    g.addColorStop(.72, `rgba(220,235,255,${fade * .34})`);
-                    g.addColorStop(1, `rgba(248,251,255,${fade * .95})`);
-                    ctx.strokeStyle = g; ctx.lineWidth = dev; ctx.lineCap = 'round';
-                    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+            // The shooting star, the way the headliner does it: rare,
+            // thin, then the canopy is still again. Rare can't mean
+            // theoretical, though. The first pass comes 2.4 seconds
+            // after the sky is resting on screen, later passes follow
+            // every 16 seconds of that same rest time, and each pass
+            // lasts 1.5 seconds so a glance has something to catch.
+            // Paths are chosen lines in screen terms, not seeded
+            // accidents: across the open band above the pill, then down
+            // either corner. All of them stay clear of the nav (which
+            // ends near 60px), the pill and the headline on his phone,
+            // and the clip above still retires them at the waterline.
+            if (L.shoot && shootOn && wlY - vy > 150) {
+                const FIRST = 2.4, EVERY = 16, DUR = 1.5;
+                const since = shootT - FIRST;
+                const cyc = since < 0 ? -1 : Math.floor(since / EVERY);
+                const u = since - cyc * EVERY;
+                if (cyc >= 0 && u < DUR) {
+                    const k = u / DUR;
+                    // [startX, startY, endX, endY]: x as a fraction of the
+                    // visible width, y in CSS pixels from the top, because
+                    // the nav and headline the path has to miss are laid
+                    // out in CSS pixels, not composition units.
+                    const PATHS = [
+                        [.93, 66, .44, 100],   // across the top, above the pill
+                        [.99, 82, .80, 168],   // down the right corner
+                        [.07, 70, .52, 98],    // across the top, other way
+                        [.01, 88, .20, 172],   // down the left corner
+                    ];
+                    const [ax, ay, bx, by] = PATHS[cyc % PATHS.length];
+                    const X = f => vx + vw * f, Y = css => vy + css / q.s;
+                    const sx = X(ax), sy = Y(ay), ex = X(bx), ey = Y(by);
+                    // Ease the travel a little: quick entry, gentle exit,
+                    // the way a real streak spends its brightness.
+                    const e = 1 - (1 - k) ** 1.35;
+                    const hx = sx + (ex - sx) * e, hy = sy + (ey - sy) * e;
+                    const fade = Math.sin(Math.PI * Math.min(1, k * 1.04)) ** .8;
+                    const dist = Math.hypot(ex - sx, ey - sy);
+                    const tail = Math.min(dist * e, 96 / q.s) * Math.min(1, k * 5);
+                    const tx = hx - (ex - sx) / dist * tail;
+                    const ty = hy - (ey - sy) / dist * tail;
+                    ctx.lineCap = 'round';
+                    // A faint wider pass under a thin bright core. One
+                    // device pixel alone was easy to miss in daylight;
+                    // this stays thin without turning into a cartoon.
+                    for (const [w, a0, a1] of [[3.4, .16, .44], [1.8, .55, 1]]) {
+                        const g = ctx.createLinearGradient(tx, ty, hx, hy);
+                        g.addColorStop(0, 'rgba(220,235,255,0)');
+                        g.addColorStop(.65, `rgba(220,235,255,${fade * a0})`);
+                        g.addColorStop(1, `rgba(248,251,255,${fade * a1})`);
+                        ctx.strokeStyle = g; ctx.lineWidth = w * dev;
+                        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+                    }
                     ctx.fillStyle = `rgba(252,254,255,${fade})`;
-                    ctx.fillRect(snapX(hx), snapY(hy), 2 * dev, 2 * dev);
+                    ctx.fillRect(snapX(hx), snapY(hy), 2.5 * dev, 2.5 * dev);
                 }
             }
             ctx.restore();
@@ -1129,8 +1153,21 @@
             // at 30fps, the desktop water's own rate. During a travel
             // the camera already owns every frame and the water simply
             // rides the draw it was making anyway.
-            if (lastFrameAt) waterT += Math.min(50, now - lastFrameAt) / 1000;
+            const dtS = lastFrameAt ? Math.min(50, now - lastFrameAt) / 1000 : 0;
+            waterT += dtS;
             lastFrameAt = now;
+            // Rest time with the sky on screen, the shooting star's only
+            // currency. The whole iceberg and the pull-back are the two
+            // stations that show a sky, travel doesn't count, and the pin
+            // has to be essentially landed (a little lead-in is fine, the
+            // paths sit low enough to stay visible). Scrolling away
+            // pauses the clock where it stands, so returning never
+            // triggers a burst and never resets the wait either.
+            if (Math.abs(scrollY - shootY) > 1) { shootY = scrollY; shootStillAt = now; }
+            shootOn = !travel && now - shootStillAt > 200
+                && (station === 0 || station === STATIONS.length - 1)
+                && scrollY >= geom.top - 60 && scrollY <= geom.top + geom.h - H + 60;
+            if (shootOn) shootT += dtS;
             if (camP !== drawn || now - lastDrawAt > 33) {
                 drawn = camP; lastDrawAt = now; drawShot(camP, waterT, !!travel);
             }
@@ -1208,6 +1245,6 @@
     layout(); cacheGeom(); updateLip();
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
-    section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, img: () => img,
+    section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, shootT: () => shootT, shootOn: () => shootOn, img: () => img,
         station: () => station, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();
