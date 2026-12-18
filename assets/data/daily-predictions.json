@@ -1,5 +1,146 @@
 {
   "date": "2026-12-18",
   "thesis": "The S&P 500 closes Friday red but small, with the Dow ahead of the Nasdaq, as Micron selling stays mostly in tech.",
-  "predictions": []
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "The index is nearly flat versus yesterday but holding above its average price for today after an early dip, so the near-term tape points slightly up. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.57% versus yesterday and holding above its average price for today, though the move is already well developed. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 1.06% versus yesterday and trading at its high for today, so buyers are still in control. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "META",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 1.44% versus yesterday and above its average price for today, one of the stronger large names this morning. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 3.53% versus yesterday with a strong push off the open, but it has already traveled a long way this morning. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 1.26% versus yesterday as chip selling leads the weak side of the tape, and it is below its average price for today. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is slightly green versus yesterday and above its average price for today, a quiet but positive tape. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is the weakest name on the board, down 1.99% versus yesterday and well below its average price for today. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 1.56% versus yesterday and below its average price for today with no sign of a bounce yet. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 1.12% versus yesterday and below its average price for today, on the weak side of a mixed tape. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 1.63% versus yesterday, sitting at its low for today and well below its average price. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 1.39% versus yesterday and holding above its average price for today, steady strength while chips lag. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.76% versus yesterday and above its average price for today, a clean if unspectacular up tape. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 1.44% versus yesterday and below its average price for today, part of the chip selling leading the downside. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is nearly flat versus yesterday but holding above its average price for today despite chip weakness underneath. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It washed out early, down 0.63% versus yesterday at the low, then recovered back above its average price for today, which is the bounce setup. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is the strongest name on the board, up 4.99% versus yesterday, but it has already moved a long way this morning. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is still down 0.62% versus yesterday but has recovered well above its average price for today, so the intraday tape points up. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "Signals conflict here: it is up 0.59% versus yesterday but sitting just below its average price for today, so this is the weakest call on the board. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BEAR",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is down 0.37% versus yesterday and clearly below its average price for today after an early push faded. Confidence is 5 out of 10."
+    }
+  ]
 }
