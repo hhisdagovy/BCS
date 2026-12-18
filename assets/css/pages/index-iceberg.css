@@ -28,12 +28,28 @@
 .ice-title { margin: 0; font-size: clamp(40px, 4.6vw, 68px); line-height: .99; letter-spacing: -.03em; font-weight: 650; color: #fff; text-shadow: 0 2px 30px rgba(0,0,0,.55); }
 .ice-title em { font-style: normal; color: var(--ice-gold-2); }
 .ice-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: none; }
-.ice-lines line { stroke: rgba(179,161,125,.6); stroke-width: 1; }
-.ice-dot { position: absolute; z-index: 2; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%;
-    background: var(--ice-gold-2); box-shadow: 0 0 0 5px rgba(226,207,181,.13), 0 0 14px rgba(226,207,181,.5);
+.ice-lines line { stroke: rgba(179,161,125,.82); stroke-width: 1.25; }
+/* Instrument markers, not decoration. The first dots were 9px of pale
+   beige inside a faint halo, and on a real phone the one on the bright
+   peak vanished into the ice while the underwater ones read as smudges.
+   A single pale fill can't work on white-blue ice and near-black facets
+   at once, so every dot carries its own contrast: a solid gold core lit
+   from the top left, a near-black rim that separates it from bright
+   ice, a hairline of pale gold outside that rim for the deep, and a
+   thin ring with a dark edge on both sides. The glow stays small and
+   tight. The script writes --ice-dot-act from the card's own arrival,
+   so the dot whose card is up sits larger with a brighter ring, and
+   earned dots stay plainly visible without competing. */
+.ice-dot { position: absolute; z-index: 2; width: 12px; height: 12px; margin: -6px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3d9, var(--ice-gold-2) 42%, var(--ice-gold) 76%, #8a7a5c);
+    border: 2px solid #050810;
+    box-shadow: 0 0 0 1px rgba(226,207,181,.92), 0 2px 7px rgba(0,0,0,.62), 0 0 13px rgba(226,207,181,.34);
     opacity: 0; pointer-events: none; display: none; }
-.ice-dot::after { content: ""; position: absolute; inset: -1px; border-radius: 50%;
-    border: 1px solid rgba(226,207,181,.75); opacity: 0; }
+.ice-dot::after { content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 1.5px solid rgba(226,207,181,.95);
+    box-shadow: 0 0 0 1px rgba(3,6,12,.6), inset 0 0 0 1px rgba(3,6,12,.42);
+    opacity: calc(.5 + .5 * var(--ice-dot-act, 0));
+    transform: scale(calc(1.1 - .1 * var(--ice-dot-act, 0))); }
 .ice-labels { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 340px));
     gap: 34px 8vw; justify-content: center; padding: 56px 6vw 84px; background: #050810; }
 .ice-label h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: .22em; color: #f2ede3; }
@@ -117,6 +133,11 @@
     .home-deck:has(> .iceberg-section.ice-live) > .home-anchor:has(+ .numbers-sim-band) { margin-top: -100svh; }
     .ice-labels { grid-template-columns: minmax(0, 420px); gap: 28px; }
     .iceberg-section.ice-live .ice-lines { display: none; }
+    /* Phones get the bigger marker: a 16px core inside a 30px ring,
+       roughly double the old core, since there's no leader line here
+       to lead the eye to it. */
+    .ice-dot { width: 16px; height: 16px; margin: -8px; }
+    .ice-dot::after { inset: -8px; }
     /* Real frost, the nav menu's exact material (nav-premium.css,
        approved December 17th): blur(36px) saturate(170%)
        brightness(0.78), the same top-left warm light and cool return.

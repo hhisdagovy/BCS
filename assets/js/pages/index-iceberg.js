@@ -484,11 +484,13 @@
             const dot = dots[i], lab = labels[i];
             const settle = easeOut(seg(t, 0, .3));
             if (lab._ca !== undefined) { lab._ca = undefined; lab.style.removeProperty('--ice-a'); }
+            const act = seg(t, 0, .2) * (1 - seg(t, .65, 1));
+            dot.style.setProperty('--ice-dot-act', act.toFixed(3));
             dot.style.opacity = settle;
-            dot.style.transform = `scale(${.4 + settle * .6})`;
+            dot.style.transform = `scale(${(.4 + settle * .6) * (1 + act * .14)})`;
             const pulse = seg(t, .05, .55);
             dot.style.boxShadow = pulse > 0 && pulse < 1
-                ? `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`
+                ? `0 0 0 1px rgba(226,207,181,.92), 0 2px 7px rgba(0,0,0,.62), 0 0 0 ${9 + pulse * 18}px rgba(226,207,181,${.18 * (1 - pulse)}), 0 0 16px rgba(226,207,181,.45)`
                 : '';
             const len = +lines[i].dataset.len || 0;
             lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .12, .62)));
@@ -693,12 +695,17 @@
         POINTS.forEach((_, i) => {
             const [x, y] = project(POINTS[i][0], POINTS[i][1], camP);
             const dot = dots[i], a = easeOut(dotA[i]);
-            dot.style.transform = `translate3d(${x}px,${y}px,0) scale(${.4 + a * .6})`;
+            // The dot whose card is up is the one speaking: it carries
+            // the card's own arrival, so it grows and its ring brightens
+            // as the card settles, then everything rests still.
+            const act = easeOut(cardA[i]);
+            dot.style.setProperty('--ice-dot-act', act.toFixed(3));
+            dot.style.transform = `translate3d(${x}px,${y}px,0) scale(${(.4 + a * .6) * (.94 + act * .2)})`;
             dot.style.opacity = a;
             if (pulses[i] !== undefined && now >= pulses[i]) {
                 const pulse = clamp((now - pulses[i]) / 700);
                 dot.style.boxShadow =
-                    `0 0 0 ${5 + pulse * 16}px rgba(226,207,181,${.16 * (1 - pulse)}), 0 0 14px rgba(226,207,181,.5)`;
+                    `0 0 0 1px rgba(226,207,181,.92), 0 2px 7px rgba(0,0,0,.62), 0 0 0 ${9 + pulse * 18}px rgba(226,207,181,${.18 * (1 - pulse)}), 0 0 16px rgba(226,207,181,.45)`;
             }
             // The card element itself never fades. One variable drives
             // the frost layer, the light over it, and the text wrapper,
