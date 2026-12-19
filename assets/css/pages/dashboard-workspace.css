@@ -637,11 +637,18 @@
  .dd-watch { padding-top:10px; }
 }
 
-.dd-phone-desk { display:none; }
+/* The Trade Desk link sits at the top right of the Signal Engines
+   heading at every width. It was phone-only and hidden on desktop,
+   which left the heading's right edge empty there and let a stale
+   cached sheet drop it under the title instead. One placement,
+   both widths: title left, access note beside it, link top right.
+   On a phone the note takes its own line under the title, which is
+   the arrangement already approved there. */
+.dd-channel-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
+.dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; min-height:44px; gap:4px; }
 @media(max-width:700px) {
- .dd-channel-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+ .dd-channel-heading { grid-template-columns:minmax(0,1fr) auto; }
  .dd-channel-heading .dd-access-note { grid-column:1/-1; margin-inline-end:0; }
- .dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; min-height:44px; gap:4px; }
 }
 
 #dash-darkpool { scroll-margin-top:90px; }

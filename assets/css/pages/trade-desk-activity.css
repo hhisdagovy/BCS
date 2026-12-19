@@ -189,7 +189,9 @@
  #tab-activity .dp-summary strong { font-size:1rem; }
  #tab-activity .dp-summary .dp-label { letter-spacing:.035em; font-size:.61rem; }
  #tab-activity .dp-summary { gap:3px; }
- #tab-activity .dp-table { min-width:710px; }
+ /* The plan column joins the scroll instead of squeezing a data
+    column: the table keeps its column widths and scrolls 72px more. */
+ #tab-activity .dp-table { min-width:782px; }
  #tab-activity .dp-date-table { min-width:435px; }
  #tab-activity .dp-weekly-table { min-width:620px; }
  #tab-activity .dp-table td,#tab-activity .dp-table th { padding-inline:8px; }
@@ -200,6 +202,7 @@
  #tab-activity #dp-table-card th:nth-child(1) { width:80px; }
  #tab-activity #dp-table-card th:nth-child(2) { width:134px; }
  #tab-activity #dp-table-card th:nth-child(3) { width:86px; }
+ #tab-activity #dp-table-card th:nth-child(9) { width:72px; }
  #tab-activity #dp-table-card .dp-table th button { padding-inline:2px; }
  #tab-activity #dp-table-card .dp-buysell-bar { width:26px; margin-right:4px; }
 }

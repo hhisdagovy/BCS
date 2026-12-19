@@ -2205,7 +2205,7 @@
         async function mountWorkspace(view) {
             if(view==='activity'||view==='sectors') workspaceRoutes.set(view,researchRoute(view));
             if (view === 'activity') {
-                const app = await import('./dark-pool-app.js?v=20261207-workspace');
+                const app = await import('./dark-pool-app.js?v=20261219-plancolumn');
                 const params = new URLSearchParams(location.search);
                 const etf = params.get('fromSector'), ticker = params.get('activity');
                 const back = document.getElementById('desk-sector-summary-link');

@@ -80,7 +80,12 @@ function setStatus(kind) {
 }
 
 function renderHead() {
-  el('dp-head-row').innerHTML = COLUMNS.map(function (c) {
+  // The plan action owns the last column, after Dark Volume, so the
+  // ticker cell reads clean. It exists only where planning does.
+  const columns = state.onPlan
+    ? [...COLUMNS, { key: 'plan', label: 'Plan', sortable: false }]
+    : COLUMNS;
+  el('dp-head-row').innerHTML = columns.map(function (c) {
     const active = state.sortKey === c.key;
     const arrow = active ? '<span class="dp-sort-arrow" aria-hidden="true">' + (state.sortDir === 'asc' ? '↑' : '↓') + '</span>' : '';
     const cls = ['dp-col-' + c.key];
@@ -102,12 +107,14 @@ function renderBody() {
   if (state.onPlan) {
     [...el('dp-body').rows].forEach((row,index) => {
       const symbol = info.rows[index]?.symbol;
-      if (!row.cells[0] || !/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol || '')) return;
+      const cell = row.insertCell(-1);
+      cell.className = 'dp-plan-cell';
+      if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol || '')) return;
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'desk-activity-plan'; button.dataset.deskPlan = symbol;
       button.textContent = 'Plan';
       button.setAttribute('aria-label','Start a plan for ' + symbol);
-      row.cells[0].append(button);
+      cell.append(button);
     });
   }
   el('dp-count').textContent = pageRangeText(info);

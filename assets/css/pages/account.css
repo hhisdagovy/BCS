@@ -395,3 +395,115 @@
 @media(prefers-reduced-motion:reduce){
     .bs-settings *, .bs-settings *::after { transition:none !important; animation:none !important; }
 }
+
+/* ================================================================
+   Profile, rebuilt. December 19th, 2026.
+
+   The shared recipe is written down in trade-desk-glass.css; this
+   panel was breaking all seven points of it. No surface at all, a
+   generic two-column admin form floating on black, duplicate
+   labels saying Name over First name, a 45px avatar lost in a
+   row, and a disabled save ghosting in the bottom right corner.
+   It looked unfinished because nothing in it was composed.
+
+   Now it is one sheet with the identity as the monument: the
+   photo large and centered under a centered serif title, a gold
+   rule fading under it, controls as centered glass pills, then
+   the fields in one centered column at a readable width. The
+   row labels that duplicated the field labels step back to
+   screen readers, the field labels take the mono gold voice, and
+   Save centers as the one primary action. Every field, id, save
+   behavior and validation is untouched; this is presentation.
+   The other panels keep their list shape on purpose: a list of
+   settings is a list, and only the identity panel earns the
+   monument. Subscription already carries its own glass sheet.
+   ================================================================ */
+
+#panel-profile {
+    border-radius:18px; padding:24px 34px 20px;
+    background:
+        radial-gradient(ellipse 55% 160px at 50% 0, #ffe9bf14, transparent 70%),
+        linear-gradient(180deg,#101116,#08090c 220px);
+    box-shadow:
+        inset 0 1px 1px #fff8e652, inset 1px 0 1px #d5e5fa1a,
+        inset -1px 0 1px #c3d6ee14, inset 0 -1px 1px #ffffff08;
+}
+#panel-profile .bs-panel-title { margin:0 0 4px; text-align:center; }
+#panel-profile .bs-panel-title h2 { font-size:1.65rem; line-height:1.1; }
+#panel-profile .bs-panel-title::after {
+    content:""; display:block; height:1px; margin:14px auto 6px; max-width:420px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+#panel-profile .bs-setting-row {
+    grid-template-columns:minmax(0,1fr); justify-items:center;
+    gap:6px; padding:11px 0 2px; text-align:center;
+}
+#panel-profile .bs-setting-row::before { display:none; }
+#panel-profile .bs-photo-row > div:first-child strong,
+#panel-profile .bs-setting-row > strong {
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap;
+}
+#panel-profile .bs-photo-row { position:relative; padding-top:10px; }
+#panel-profile .bs-photo-controls {
+    flex-direction:row; flex-wrap:wrap; justify-content:center;
+    align-items:center; gap:10px 12px; max-width:420px;
+}
+#panel-profile .bs-photo-controls .bs-avatar { flex:0 0 auto; margin-inline:calc(50% - 36px); }
+#panel-profile .bs-avatar {
+    width:72px; height:72px; font-size:1.2rem;
+    box-shadow:var(--bs-rim), 0 0 0 1px rgba(179,161,125,.35), 0 14px 34px -12px rgb(0 0 0 / .8);
+}
+#panel-profile .bs-photo-row small {
+    margin-top:10px; font-size:.72rem; color:var(--settings-muted);
+}
+#panel-profile .bs-photo-controls .bs-btn { min-height:44px; padding:0 20px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; letter-spacing:0; text-transform:none; }
+#panel-profile .bs-text-btn {
+    min-height:44px; padding:0 10px;
+    font-size:.76rem; color:#e8a49c;
+}
+#panel-profile .bs-crop {
+    grid-column:1/-1; width:min(340px,100%); min-height:44px;
+    grid-template-columns:auto 1fr; margin-top:2px;
+}
+#panel-profile .bs-avatar-status { grid-column:1/-1; text-align:center; }
+#panel-profile .bs-field-pair {
+    width:min(520px,100%); gap:12px; text-align:left;
+}
+#panel-profile .bs-setting-row > :is(input) { width:min(520px,100%); }
+#panel-profile .bs-setting-row > div:has(> label),
+#panel-profile .bs-setting-row > label {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+}
+#panel-profile .bs-setting-row small {
+    margin-top:5px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:.74rem; letter-spacing:0; text-transform:none;
+}
+#panel-profile .bs-setting-row small a { color:var(--settings-gold); }
+#panel-profile input:not([type=file],[type=checkbox],[type=range]) {
+    min-height:48px; border-radius:14px; text-align:center; font-size:.95rem;
+}
+#panel-profile .bs-field-pair input { text-align:center; }
+#panel-profile .bs-form-actions {
+    flex-direction:column; justify-content:center; gap:12px;
+    border-top:0; padding:16px 0 2px; min-height:0; text-align:center;
+}
+#panel-profile .bs-form-actions::before {
+    inset:0 12% auto;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.45) 50%,transparent);
+}
+#panel-profile .bs-btn-primary {
+    min-height:48px; min-width:min(240px,100%); padding:0 28px; font-size:.88rem;
+}
+#panel-profile .alert { text-align:center; }
+@media(max-width:700px){
+    #panel-profile { border-radius:16px; padding:24px 18px 20px; }
+    #panel-profile .bs-panel-title h2 { font-size:1.6rem; }
+    #panel-profile .bs-avatar { width:64px; height:64px; margin-inline:calc(50% - 32px); }
+    #panel-profile .bs-setting-row.bs-photo-row {
+        grid-template-columns:minmax(0,1fr); gap:8px;
+    }
+    #panel-profile .bs-photo-controls { justify-content:center; }
+    #panel-profile .bs-field-pair { gap:10px; }
+}
