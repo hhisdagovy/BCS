@@ -389,8 +389,13 @@
             position: relative; width: 100%; max-height: 94dvh;
             display: flex; flex-direction: column;
             background: linear-gradient(165deg, rgba(32,35,42,.92), rgba(16,18,22,.94) 46%, rgba(11,13,16,.96));
-            -webkit-backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
-            backdrop-filter: blur(18px) saturate(160%) brightness(1.08);
+            /* No backdrop blur on the sheet itself, December 18th,
+               2026. The gradient above is 92 to 96% opaque and the
+               backdrop behind it already blurs the page, so an 18px
+               blur here was sampled on every frame of the slide and
+               changed almost nothing the eye could read. The glass
+               the eye does read stays exactly as approved: the
+               blurred backdrop, and the lit rim on the top lip. */
             border: 1px solid rgba(205,220,240,.09); border-bottom: 0;
             border-radius: 28px 28px 0 0;
             box-shadow: 0 -24px 80px rgba(0,0,0,.6);
@@ -1068,14 +1073,18 @@
            else is native scrolling, untouched: the gesture is decided
            once, after 7px, and a scrolling gesture is never taken back,
            so iOS momentum has nothing to fight. */
-        var dragY = 0, dragSamples = [];
+        var dragY = 0, dragSamples = [], dragHeight = 0;
         function paintDrag(y) {
             dragY = y < 0 ? -Math.sqrt(-y) * 4 : y;
             sheet.style.transform = 'translateY(' + dragY + 'px)';
-            backdrop.style.opacity = Math.max(0, 1 - Math.max(0, dragY) / (sheet.offsetHeight * .85));
+            backdrop.style.opacity = Math.max(0, 1 - Math.max(0, dragY) / (dragHeight * .85));
         }
         function beginDrag() {
             dragSamples = [];
+            /* Measured once, when the gesture starts. The sheet can't
+               change height mid-drag, and reading offsetHeight on
+               every move event put a layout read inside the gesture. */
+            dragHeight = sheet.offsetHeight;
             sheet.style.transition = ''; backdrop.style.transition = '';
             overlay.classList.add('co-dragging'); sheet.classList.add('co-dragging');
         }
@@ -1090,7 +1099,7 @@
                 /* Dismiss. The exit takes its pace from the flick, so a
                    hard throw leaves fast and a slow drag past the line
                    settles out instead of snapping. */
-                    var target = sheet.offsetHeight + 60;
+                    var target = (dragHeight || sheet.offsetHeight) + 60;
                 var dur = reduced() ? 0 : Math.max(190, Math.min(430, v > .1 ? (target - dragY) / v : 380));
                 sheet.style.transition = 'transform ' + dur + 'ms cubic-bezier(.32,.72,.24,1)';
                 backdrop.style.transition = 'opacity ' + dur + 'ms ease';
