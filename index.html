@@ -56,9 +56,9 @@
     <link rel="preload" as="image" href="assets/animations/iphone-scroll/screen-poster.jpg">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261218-ledger-l3c">
+    <link rel="stylesheet" href="assets/css/pages/index-iceberg.css?v=20261218-rollclip1">
     <script src="assets/js/pages/index-botanical.js?v=20261218-smooth" defer></script>
-    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261217-liquid"></script>
+    <script type="module" src="assets/js/pages/index-opening.mjs?v=20261218-premium-roll"></script>
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261218-webcodecs" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261218-sizing"></script>
@@ -225,7 +225,10 @@
         .opening-logo img { width: 44px; height: auto; display: block; }
         .opening-contract strong, .opening-chat strong { font-size: 1.5rem; font-weight: 560; letter-spacing: -.03em; }
         .opening-contract > div:last-child { text-align: right; margin-left: auto; }
-        .opening-contract > div:last-child strong { font-weight: 480; }
+        .opening-contract > div:last-child strong { font-weight: 480; font-variant-numeric: tabular-nums; }
+        .premium-ch { position: relative; display: inline-block; }
+        .premium-new { display: inline-block; }
+        .premium-old { position: absolute; left: 0; top: 0; }
         .opening-key {
             display: flex;
             justify-content: space-between;
@@ -2347,55 +2350,59 @@
                         <h2 class="ice-title" id="underneath-title">The signal<br><em>is just the tip.</em></h2>
                         <p class="ice-thesis" data-thesis-water="caustics"><span class="ice-thesis-line"><span class="ice-thesis-base">You're paying for the <em>no's.</em></span><span class="ice-thesis-light" aria-hidden="true">You're paying for the <em>no's.</em></span></span></p>
                         <p class="ice-market-state" data-ice-market hidden></p>
+                        <div class="ice-scroll-cue" aria-hidden="true">
+                            <span>Keep scrolling</span>
+                            <span class="arrow">↓</span>
+                        </div>
                     </header>
                 </div>
                 <div class="ice-labels">
                     <div class="ice-label" data-side="r" data-ice-card="1">
                         <p class="ice-card-kicker">01</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">20</span><span class="ice-hero-label">Names, all session</span></span></h3>
-                        <div class="ice-card-text"><p class="ice-support">Almost everything it sees gets a no.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">~1,000</span><span class="ice-stat-label">Bars a scan</span></span><span class="ice-stat"><span class="ice-stat-value">5</span><span class="ice-stat-label">Timeframes</span></span><span class="ice-stat"><span class="ice-stat-value">4</span><span class="ice-stat-label">Setup families</span></span></div></div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="session-names">20</span></span><span class="ice-hero-label">Names, all session</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Almost everything it sees gets a no.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="bars-a-scan">~1,000</span></span><span class="ice-stat-label">Bars a scan</span></span><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="timeframes">5</span></span><span class="ice-stat-label">Timeframes</span></span><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="setup-families">4</span></span><span class="ice-stat-label">Setup families</span></span></div></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="2">
                         <p class="ice-card-kicker">02</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">~120</span><span class="ice-hero-label">Hours of coverage a day</span></span></h3>
-                        <div class="ice-card-text"><p class="ice-support">Session after session, the no's pile up.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">20</span><span class="ice-stat-label">Names</span></span><span class="ice-stat"><span class="ice-stat-value">1</span><span class="ice-stat-label">Trading day</span></span></div></div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="hours-a-day">~120</span></span><span class="ice-hero-label">Hours of coverage a day</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Session after session, the no's pile up.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="names-total">20</span></span><span class="ice-stat-label">Names</span></span><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="trading-day-static">1</span></span><span class="ice-stat-label">Trading day</span></span></div></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="3">
                         <p class="ice-card-kicker">03</p>
-                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white">665</span><span class="ice-hero-label">Scans</span></span><span class="ice-ratio-side"><span class="ice-hero-num">0</span><span class="ice-hero-label">Sent</span></span></span></h3>
+                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white"><span class="ice-num" data-ice-fig="gate-scans">665</span></span><span class="ice-hero-label">Scans</span></span><span class="ice-ratio-side"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="gate-sent">0</span></span><span class="ice-hero-label">Sent</span></span></span></h3>
                         <div class="ice-card-text"><p class="ice-support">Two weeks of nothing beats one forced trade with your money.</p></div>
                         <p class="ice-card-meta">SPY · December 2nd to 14th, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="4">
                         <p class="ice-card-kicker">04</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">12</span><span class="ice-hero-label">Paper versions per fire</span></span></h3>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="paper-versions">12</span></span><span class="ice-hero-label">Paper versions per fire</span></span></h3>
                         <div class="ice-card-text"><p class="ice-support">Each fire is graded against eleven other versions.</p></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="5">
                         <p class="ice-card-kicker">05</p>
-                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white">9</span><span class="ice-hero-label">Shadow engines</span></span><span class="ice-ratio-side"><span class="ice-hero-num">0</span><span class="ice-hero-label">Alerts sent</span></span></span></h3>
+                        <h3 class="ice-card-title"><span class="ice-ratio"><span class="ice-ratio-side"><span class="ice-hero-num is-white"><span class="ice-num" data-ice-fig="shadow-engines">9</span></span><span class="ice-hero-label">Shadow engines</span></span><span class="ice-ratio-side"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="shadow-alerts">0</span></span><span class="ice-hero-label">Alerts sent</span></span></span></h3>
                         <div class="ice-card-text"><p class="ice-support">Whole engines are still being told no.</p></div>
                         <p class="ice-card-meta">December 3rd, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="6">
                         <p class="ice-card-kicker">06</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">80</span><span class="ice-hero-label">Trades tested</span></span></h3>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="trades-tested">80</span></span><span class="ice-hero-label">Trades tested</span></span></h3>
                         <div class="ice-card-text"><p class="ice-support">All of it watched nightly. None of it allowed to fire.</p></div>
                         <p class="ice-card-meta" hidden></p>
                     </div>
                     <div class="ice-label" data-side="r" data-ice-card="7">
                         <p class="ice-card-kicker">07</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-countup="366">366</span><span class="ice-hero-unit">M</span></span><span class="ice-hero-label">Options records</span></span></h3>
-                        <div class="ice-card-text"><p class="ice-support">Our own lab couldn't beat the engine. We say no to ourselves, too.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">11.5M</span><span class="ice-stat-label">One-minute bars</span></span></div></div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="lab-records">366</span><span class="ice-hero-unit">M</span></span><span class="ice-hero-label">Options records</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Our own lab couldn't beat the engine. We say no to ourselves, too.</p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="lab-bars">11.5M</span></span><span class="ice-stat-label">One-minute bars</span></span></div></div>
                         <p class="ice-card-meta">Lab closed September 25th, 2026</p>
                     </div>
                     <div class="ice-label" data-side="l" data-ice-card="8">
                         <p class="ice-card-kicker">08</p>
-                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num">1</span><span class="ice-hero-label">System</span></span></h3>
-                        <div class="ice-card-text"><p class="ice-support">Learning when to say no.<span class="ice-listen">So when it says yes, listen.</span></p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value">20</span><span class="ice-stat-label">Engines</span></span><span class="ice-stat"><span class="ice-stat-value">15 min</span><span class="ice-stat-label">Health checks</span></span></div></div>
+                        <h3 class="ice-card-title"><span class="ice-hero"><span class="ice-hero-num"><span class="ice-num" data-ice-fig="system">1</span></span><span class="ice-hero-label">System</span></span></h3>
+                        <div class="ice-card-text"><p class="ice-support">Learning when to say no.<span class="ice-listen">So when it says yes, listen.</span></p><div class="ice-statrow"><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="engines">20</span></span><span class="ice-stat-label">Engines</span></span><span class="ice-stat"><span class="ice-stat-value"><span class="ice-num" data-ice-fig="health-minutes">15</span> min</span><span class="ice-stat-label">Health checks</span></span></div></div>
                         <p class="ice-card-meta">Since March 2025</p>
                     </div>
                 </div>
@@ -2653,8 +2660,8 @@
          Page interaction logic
          ================================================================ -->
     <script src="assets/js/pages/index.js?v=20261218-smooth"></script>
-    <script src="assets/js/pages/index-iceberg.js?v=20261218-starlight4" defer></script>
-    <script src="assets/js/iceberg-stats.js?v=20261218-live1" defer></script>
+    <script src="assets/js/pages/index-iceberg.js?v=20261218-water1" defer></script>
+    <script src="assets/js/iceberg-stats.js?v=20261218-roll2" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->
     <script type="module">
         import { redirectIfLoggedIn, updateAuthButton } from '/assets/js/supabase-auth-check.js';
