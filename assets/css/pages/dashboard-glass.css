@@ -582,3 +582,12 @@
     .dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:nth-child(2) strong { font-size:1.45rem; }
     .dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:last-child strong { font-size:.84rem; }
 }
+
+/* Freshness, stated plainly. The dot exists only while one-minute bars
+   are actually arriving; delayed and closed read as words, no dot. */
+#db-chart-caption[data-state="live"]::before {
+    content:""; display:inline-block; width:6px; height:6px;
+    margin-right:7px; border-radius:50%; vertical-align:1px;
+    background:var(--dd-gold);
+}
+#db-chart-caption[data-state="stale"] { color:var(--dd-gold); }

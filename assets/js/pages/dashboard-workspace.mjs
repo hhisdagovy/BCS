@@ -27,6 +27,7 @@ let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day',
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
 let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', alertPnlRefresh=[], sentiment=[];
 let alertPaint=0, sentimentRequest=null;
+let chartTimer=null, chartFailures=0, chartLastBar=0, chartCaptionBase='';
 
 function make(tag,text){
     const el=document.createElement(tag);if(text)el.textContent=text;return el;
@@ -55,10 +56,10 @@ export function tradableBars(rows,day){
     }
     return [...map.values()].sort((a,b)=>a.time-b.time);
 }
-async function readDay(symbol,day){
+async function readDay(symbol,day,force=false){
     const key=symbol+':'+day;
     const saved=cache.get(key);
-    if(saved&&Date.now()-saved.at<(day===dates(1)[0]?60000:30*60000))return saved.promise;
+    if(!force&&saved&&Date.now()-saved.at<(day===dates(1)[0]?60000:30*60000))return saved.promise;
     const promise=(async()=>{
         const response=await fetch(endpoint+'?'+new URLSearchParams({symbol,date:day}),{signal:AbortSignal.timeout(14000)});
         if(!response.ok)throw Error('Price bars unavailable');
@@ -132,6 +133,41 @@ function drawPlot(bars, requested, force=false) {
     }));
     return true;
 }
+
+// The bars are one-minute bars and the backend refreshes today at most
+// once a minute, so a minute is the honest live cadence. The caption
+// names the newest bar on screen and only claims live while bars are
+// actually arriving inside that cadence.
+function marketClock(now=new Date()){
+    const [hours,mins]=etTime.format(now).split(':').map(Number);
+    return {stamp:hours*60+mins,weekend:['Sat','Sun'].includes(etWeekday.format(now)),today:etDate.format(now)};
+}
+function paintChartFreshness(){
+    const caption=$('db-chart-caption');
+    if(!caption||!chartLastBar)return;
+    const now=new Date(), {stamp,weekend,today}=marketClock(now);
+    const open=!weekend&&stamp>=570&&stamp<960;
+    const age=now-chartLastBar;
+    const lastDay=etDate.format(new Date(chartLastBar));
+    const at=etClock.format(chartLastBar)+' ET';
+    let state,label;
+    if(open&&lastDay===today&&age<=150000){state='live';label='Live · updated '+at;}
+    else if(open&&lastDay===today){state='stale';label='Delayed · last bar '+at;}
+    else if(open){state='stale';label='Waiting for today\'s bars · last '+etShort.format(chartLastBar)+' '+at;}
+    else{state='closed';label='Market closed · last bar '+etShort.format(chartLastBar)+' '+at;}
+    caption.dataset.state=state;
+    caption.textContent=(chartCaptionBase?chartCaptionBase+' · ':'')+label;
+}
+function scheduleChartRefresh(){
+    clearTimeout(chartTimer);
+    if(!started||document.hidden)return;
+    const {stamp,weekend}=marketClock();
+    const open=!weekend&&stamp>=570&&stamp<960;
+    const nearOpen=!weekend&&stamp>=560&&stamp<570;
+    let delay=open||nearOpen?60000:300000;
+    if(chartFailures)delay=Math.min(300000,60000*2**chartFailures);
+    chartTimer=setTimeout(()=>loadChart(false,{silent:true}),delay);
+}
 function paintChart(bars,motion,requested,symbol){
     shown=bars;displayedRange=requested;
     $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
@@ -144,12 +180,17 @@ function paintChart(bars,motion,requested,symbol){
     $('db-chart-move').textContent=fmtPct(move);$('db-chart-move').dataset.tone=priceTone(move);
     $('db-chart-move').title='Change from the first plotted price';
     const days=[...new Set(bars.map(b=>b.day))].length;
-    $('db-chart-caption').textContent=(requested==='week'?days+' available sessions':etShort.format(last.time))+' · regular session ET';
-    $('db-chart-scrub').max=String(bars.length-1);
-    readPoint(bars.length-1,false);
+    chartCaptionBase=requested==='week'?days+' available sessions':'Regular session';
+    chartLastBar=last.time;
+    paintChartFreshness();
+    const scrub=$('db-chart-scrub');
+    const inspecting=Number(scrub.value)<Number(scrub.max);
+    const keepIndex=inspecting?Math.min(Number(scrub.value),bars.length-1):bars.length-1;
+    scrub.max=String(bars.length-1);
+    readPoint(keepIndex,inspecting&&!$('db-chart-readout').hidden);
     if(motion)playDashboardMotion($('db-chart-frame'));
 }
-async function loadChart(motion=false){
+async function loadChart(motion=false,{silent=false}={}){
     if(!started)return;
     const symbol=choice==='all'?'SPY':choice, id=++requestId;
     const requested=chartRange;
@@ -157,12 +198,14 @@ async function loadChart(motion=false){
     const keepChart=!frame.hidden;
     external.hidden=true;
     external.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);
-    $('db-chart-readout').hidden=true;
-    frame.setAttribute('aria-busy','true');
-    state.hidden=false;
-    state.classList.add('dd-chart-overlay');
-    $('db-chart-skeleton').hidden=keepChart;
-    state.textContent='Loading '+symbol+' '+(requested==='week'?'1W':'1D')+'…';
+    if(!silent){
+        $('db-chart-readout').hidden=true;
+        frame.setAttribute('aria-busy','true');
+        state.hidden=false;
+        state.classList.add('dd-chart-overlay');
+        $('db-chart-skeleton').hidden=keepChart;
+        state.textContent='Loading '+symbol+' '+(requested==='week'?'1W':'1D')+'…';
+    }
     const unavailable=(message)=>{
         releaseChartSkeleton();
         state.classList.toggle('dd-chart-overlay',keepChart);
@@ -178,18 +221,22 @@ async function loadChart(motion=false){
         const target=requested==='week'?5:1;
         for(const day of dates(requested==='week'?8:4)){
             if(id!==requestId)return;
-            const bars=await readDay(symbol,day);
+            const bars=await readDay(symbol,day,silent&&day===dates(1)[0]);
             if(bars.length)result.unshift(bars);
             if(result.length===target)break;
         }
         if(id!==requestId)return;
         const bars=result.flat();
-        if(bars.length<2){unavailable('Not enough '+symbol+' bars.');return;}
+        if(bars.length<2){if(!silent)unavailable('Not enough '+symbol+' bars.');return;}
+        chartFailures=0;
         paintChart(bars,motion,requested,symbol);
     }catch{
-        if(id===requestId)unavailable(symbol+' price bars unavailable.');
+        if(id===requestId){
+            chartFailures++;
+            if(silent)paintChartFreshness();else unavailable(symbol+' price bars unavailable.');
+        }
     }finally{
-        if(id===requestId)frame.removeAttribute('aria-busy');
+        if(id===requestId){frame.removeAttribute('aria-busy');scheduleChartRefresh();}
     }
 }
 
@@ -743,6 +790,11 @@ if(widget&&tape){
     if (document.documentElement.classList.contains('bcs-auth-pending')) document.addEventListener('bcs:dashboard-ready',onReady,{once:true});
     else if ($('dd-member-error').hidden) onReady();
     paintSession();setInterval(paintSession,60000);
+    setInterval(paintChartFreshness,30000);
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){clearTimeout(chartTimer);return;}
+        if(started)loadChart(false,{silent:true});
+    });
     if(sectorCapture)renderSectors();
     renderBreadth();
 }
