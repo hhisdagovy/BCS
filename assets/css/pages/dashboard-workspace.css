@@ -180,7 +180,7 @@
 .dd-dispatch-metrics .dd-breadth-bar { display:block; height:2px; margin-top:6px; width:min(70px,95%); background:linear-gradient(to right,#79b696 var(--up),#9d5959 var(--up)); }
 .dd-breadth-detail { grid-column:1/-1; display:grid; grid-template-columns:1.55fr 1fr; gap:12px; padding:10px 0 13px; border-top:1px solid var(--dd-rule); }
 .dd-breadth-detail[hidden],.dd-sector-detail[hidden],.dd-flow-row[hidden] { display:none; }
-.dd-unusual { background:#0b1018; border-color:#3a3b40; padding-top:0; overflow:hidden; }
+.dd-unusual { background:none; padding-top:0; overflow:hidden; }
 .dd-unusual > .dd-panel-head { margin-inline:-18px; padding:15px 18px 13px; border-bottom:1px solid #36353a; background:#161921; align-items:center; }
 .dd-unusual h2,.dd-context h2 { font-size:clamp(1.15rem,2.15vw,1.38rem); font-weight:740; letter-spacing:-.025em; }
 .dd-activity-buckets { margin-top:9px; }
@@ -240,13 +240,14 @@
 .dd-chart-zone { position:relative; margin-top:4px; }
 #db-market-svg { margin-top:0; }
 #db-chart-scrub { position:absolute; inset:0 auto 0 1%; width:88%; height:100%; opacity:0; margin:0; cursor:crosshair; touch-action:pan-y; }
-.dd-chart-zone:has(#db-chart-scrub:focus-visible) { outline:2px solid var(--dd-flax); outline-offset:2px; border-radius:3px; }
+.dd-chart-zone:has(#db-chart-scrub:focus-visible) { outline:1px solid rgb(179 161 125 / .4); outline-offset:2px; border-radius:3px; }
+#db-market-svg { overflow:hidden; display:block; }
 #db-chart-readout { position:absolute; top:4px; left:9px; z-index:1; padding:4px 8px; border:1px solid #665b49; border-radius:3px; background:#11141c; color:var(--dd-flax); font-size:.7rem; font-variant-numeric:tabular-nums; pointer-events:none; }
 #db-chart-guide { stroke:#e4cfb4; stroke-dasharray:3 4; stroke-width:1px; }
 #db-chart-cursor { fill:#e4cfb4; stroke:#0c1018; stroke-width:1.5px; }
-.dd-pulse { background:#0b131e; }
-.dd-alerts { background:#10151a; }
-.dd-alert-trigger:hover { background:#1b2227; }
+.dd-pulse { background:none; }
+.dd-alerts { background:none; }
+.dd-alert-trigger:hover { background:rgba(255,255,255,.04); }
 @media(max-width:850px) { .dd-unusual > .dd-panel-head { margin-inline:-13px; padding-inline:13px; } }
 @media(max-width:700px) {
  .dd-dispatch-story { padding-right:0; }
@@ -1029,20 +1030,23 @@
    you can read. The price line is light rather than mass: a fine
    bright core over a soft falloff, because a 2.75px marker ate the
    detail between minutes on a phone. */
-#tv-spy-chart { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
+/* No random hues: the chart sits on the same flat black as every
+   other panel. The gold line and its fill carry the light, and
+   nothing boxes the plot in. */
+#tv-spy-chart { background:none; }
 #db-chart-fill { fill:url(#dd-fill-levels); }
 #db-chart-glow { stroke:rgb(227 192 122 / .13); stroke-width:3.75px; stroke-linejoin:round; stroke-linecap:round; }
 #db-chart-line { stroke:#f6e3b8; stroke-width:1.35px; stroke-linejoin:round; stroke-linecap:round; shape-rendering:geometricPrecision; }
 #db-chart-beam { fill:url(#dd-beam-light); opacity:0; transition:opacity 180ms ease-out; }
 #db-chart-guide { stroke:rgb(240 216 162 / .65); stroke-dasharray:2 4; stroke-width:1px; }
-#db-chart-cursor { fill:#f3dcab; stroke:#0a0f16; stroke-width:1.5px; }
-#db-chart-point { fill:#f3dcab; stroke:#0a0f16; stroke-width:1.25px; }
+#db-chart-cursor { fill:#f3dcab; stroke:#07080b; stroke-width:1.5px; }
+#db-chart-point { fill:#f3dcab; stroke:#07080b; stroke-width:1.25px; }
 #db-chart-halo { fill:rgb(240 208 138 / .16); stroke:rgb(240 208 138 / .35); stroke-width:1px; }
 #db-chart-grid .dd-grid-v { stroke:rgb(228 207 180 / .09); }
 #db-chart-grid .dd-grid-h { display:none; }
 #db-chart-levels line { stroke:rgb(240 216 162 / .4); stroke-width:1px; }
-#tv-spy-chart #db-price-axis span { padding:2px 7px; border-radius:999px; background:transparent; border:1px solid rgb(227 192 122 / .32); color:var(--dd-flax); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
-#tv-spy-chart #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#0a0f16; color:var(--dd-flax); font-weight:650; }
+#tv-spy-chart #db-price-axis span { padding:2px 7px; background:none; border:0; color:var(--dd-muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
+#tv-spy-chart #db-chart-readout { padding:3px 10px; border:0; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#07080b; color:var(--dd-flax); font-weight:650; }
 @media (max-width:470px) {
  #db-chart-line { stroke-width:1.1px; }
  #db-chart-glow { stroke-width:3px; }

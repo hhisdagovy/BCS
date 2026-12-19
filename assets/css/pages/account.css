@@ -573,7 +573,7 @@
 /* Settings tabs join the sliding language: the bead travels the
    channel, a finger can drag it, and the current section stops
    painting its own glass once the bead is placed. */
-.bs-settings-nav[data-sliding-bead] { position:relative; touch-action:none; }
+.bs-settings-nav[data-sliding-bead] { position:relative; touch-action:pan-y; }
 .bs-settings-nav[data-sliding-bead] > a { position:relative; z-index:1; }
 .bs-settings-nav .dd-glass-bead {
     position:absolute; z-index:0; top:0; left:0; border-radius:14px;

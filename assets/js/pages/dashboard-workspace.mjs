@@ -898,7 +898,7 @@ if(widget&&tape){
     // the beam sits under the finger. touch-action stays pan-y,
     // so a vertical swipe still scrolls the page and cancels the
     // scrub rather than fighting it.
-    let scrubbing=false,scrubRect=null,scrubX=0;
+    let scrubbing=false,scrubRect=null,scrubX=0,scrubStart=null,scrubValue=0;
     const scrubIndex=clientX=>{
         const x=clientX-scrubRect.left;
         let lo=0,hi=rendered.length-1;
@@ -911,30 +911,56 @@ if(widget&&tape){
     };
     scrub.addEventListener('pointerdown',event=>{
         if(!rendered.length)return;
-        event.preventDefault();
-        scrubbing=true;
         scrubRect=widget.getBoundingClientRect();
         scrubX=event.clientX;
-        try{scrub.setPointerCapture(event.pointerId);}catch{}
-        scrub.focus({preventScroll:true});
-        readPoint(scrubIndex(scrubX),true,true);
+        scrubStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+        scrubValue=scrub.value;
+        // A mouse claims at once. A finger waits for direction:
+        // horizontal belongs to the scrub, vertical scrolls the
+        // page, and a tap still lands on the bar it touched.
+        if(event.pointerType==='mouse'){
+            event.preventDefault();
+            scrubbing=true;
+            try{scrub.setPointerCapture(event.pointerId);}catch{}
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+        }
     });
     scrub.addEventListener('pointermove',event=>{
         if(!rendered.length)return;
         if(scrubbing){scrubX=event.clientX;readPoint(scrubIndex(scrubX),true,true);return;}
+        if(scrubStart&&event.pointerId===scrubStart.id){
+            const dx=event.clientX-scrubStart.x,dy=event.clientY-scrubStart.y;
+            if(Math.hypot(dx,dy)<6)return;
+            if(Math.abs(dy)>Math.abs(dx)){scrubStart=null;return;}
+            scrubbing=true;
+            scrubX=event.clientX;
+            try{scrub.setPointerCapture(event.pointerId);}catch{}
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+            return;
+        }
         if(event.pointerType!=='mouse'||event.buttons)return;
         scrubRect=widget.getBoundingClientRect();
         readPoint(scrubIndex(event.clientX),true);
     });
-    const endScrub=()=>{scrubbing=false;};
+    const endScrub=event=>{
+        if(scrubStart&&event?.pointerId===scrubStart.id&&!scrubbing){
+            scrubX=event.clientX;
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+        }
+        scrubbing=false;scrubStart=null;
+    };
     scrub.addEventListener('pointerup',endScrub);
-    scrub.addEventListener('pointercancel',endScrub);
+    scrub.addEventListener('pointercancel',()=>{scrubbing=false;scrubStart=null;});
     // The native thumb mapping still fires input during a gesture
     // and would overwrite the finger's index with its own offset
     // one. While scrubbing, the finger wins; the keyboard path
     // through input stays untouched.
     scrub.addEventListener('input',()=>{
         if(scrubbing)readPoint(scrubIndex(scrubX),true,true);
+        else if(scrubStart)scrub.value=scrubValue;
         else readPoint(Number(scrub.value),true);
     });
     scrub.addEventListener('focus',()=>readPoint(Number(scrub.value),true));

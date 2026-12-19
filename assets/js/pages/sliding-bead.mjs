@@ -201,7 +201,24 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
     drag.clientX = event.clientX;
     drag.clientY = event.clientY;
     if (!dragging) {
-      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (Math.hypot(dx, dy) < 6) return;
+      // Direction decides who owns the gesture, from its early
+      // movement, and then holds. A drag along the channel belongs
+      // to the control. A drag across it is the page scrolling, so
+      // the control lets go entirely instead of trapping the
+      // finger. touch-action pan-y hands the vertical case to the
+      // browser; this check covers the diagonal middle.
+      const xs = drag.boxes.map((b) => b.cx);
+      const ys = drag.boxes.map((b) => b.cy);
+      const vertical = Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs);
+      const along = vertical ? Math.abs(dy) : Math.abs(dx);
+      const across = vertical ? Math.abs(dx) : Math.abs(dy);
+      if (across > along) {
+        drag = null;
+        return;
+      }
       dragging = true;
       container.dataset.glassDragging = '';
       container.setPointerCapture?.(event.pointerId);

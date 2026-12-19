@@ -25,8 +25,13 @@
    on the homepage easing, and a finger can drag the bead itself and
    feel it settle into the nearest choice. One inevitable motion,
    then things rest, and a choice arriving from data places instantly
-   rather than sliding. Phone drops sheet padding and keeps 44px
-   targets.
+   rather than sliding. A horizontal drag belongs to the control and
+   a vertical drag still scrolls the page; direction is decided from
+   the gesture's early movement and then held, never by locking
+   scroll outright. No random hues: flat black, the flower carrying
+   light, gold only as type or a fading rule, direction colour only
+   where direction is the data, and no hard border boxing a section
+   in. Phone drops sheet padding and keeps 44px targets.
    route shapes two rules here. Selectors stay class-based, since the
    shell rewrites body and :root, and image paths stay absolute, since
    the shell injects this text into dashboard.html where a relative
@@ -1400,7 +1405,7 @@
    settles, data places instantly. The tab landing scale and the
    press scale are gone, because a segment shrinking under a
    travelling bead read as a glitch. */
-[data-sliding-bead] { position:relative; touch-action:none; }
+[data-sliding-bead] { position:relative; touch-action:pan-y; }
 [data-sliding-bead] > :is(button,a) { position:relative; z-index:1; }
 .dd-glass-bead {
     position:absolute; z-index:0; top:0; left:0; border-radius:999px;
