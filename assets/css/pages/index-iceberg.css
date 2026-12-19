@@ -288,18 +288,41 @@
    edge tones, sky to deep water, since a flat background would
    betray one of them through the feather. */
 @media (min-width: 821px) {
+    /* The stage doesn't just sit behind the art, it continues it.
+       He circled the water under the tip on December 18th, and the
+       band he saw was arithmetic: the art's bottom row still carries
+       teal light around (2,22,36) at the center, the old mask faded
+       that to nothing over one short linear ramp, and the flat stage
+       behind it measured (2,9,19). Blue fell 43 to 19 in 40px and
+       then stopped dead, so the tip hung over the bottom edge of a
+       rectangle. Now an elliptical glow, sized and seated from the
+       art's own rectangle by the script, meets the art at its bottom
+       tone and lets the water deepen over the rest of the screen.
+       The crystal didn't move and neither did the composition. The
+       light simply doesn't know where the picture ended. */
     .iceberg-section.ice-live .ice-stage {
-        background: linear-gradient(180deg, #050810 0%, #040d1a 30%, #081827 40%,
-            #061524 48%, #03101c 72%, #020710 100%);
+        background:
+            radial-gradient(ellipse calc(var(--ice-art-w, 1100px) * .46) calc(var(--ice-art-h, 620px) * .27)
+                at 50% var(--ice-art-bottom, 88%),
+                rgba(9,34,52,.62) 0%, rgba(7,28,44,.46) 34%,
+                rgba(5,20,33,.24) 62%, rgba(4,15,26,.08) 82%, transparent 100%),
+            linear-gradient(180deg, #050810 0%, #040d1a 30%, #081827 40%,
+                #061524 48%, #04121f 72%, #030a14 100%);
     }
+    /* Smoothstep stops on every edge, mirrored stop for stop by the
+       water canvas mask in index-iceberg.js. A linear feather
+       changes slope all at once where it starts and again where it
+       ends, and the eye reads both corners as edges. The bottom
+       keeps full alpha just past the tip at 90.5%, so the crystal
+       stays whole, then eases into the glow above. */
     .iceberg-section.ice-live .ice-art {
         -webkit-mask-image:
-            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
-            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 4.25%, rgba(0,0,0,.5) 8.5%, rgba(0,0,0,.84) 12.75%, #000 17%, #000 83%, rgba(0,0,0,.84) 87.25%, rgba(0,0,0,.5) 91.5%, rgba(0,0,0,.16) 95.75%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, rgba(0,0,0,.16) 1.75%, rgba(0,0,0,.5) 3.5%, rgba(0,0,0,.84) 5.25%, #000 7%, #000 90.5%, rgba(0,0,0,.84) 92.9%, rgba(0,0,0,.5) 95.3%, rgba(0,0,0,.16) 97.6%, transparent 100%);
         -webkit-mask-composite: source-in;
         mask-image:
-            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
-            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 4.25%, rgba(0,0,0,.5) 8.5%, rgba(0,0,0,.84) 12.75%, #000 17%, #000 83%, rgba(0,0,0,.84) 87.25%, rgba(0,0,0,.5) 91.5%, rgba(0,0,0,.16) 95.75%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, rgba(0,0,0,.16) 1.75%, rgba(0,0,0,.5) 3.5%, rgba(0,0,0,.84) 5.25%, #000 7%, #000 90.5%, rgba(0,0,0,.84) 92.9%, rgba(0,0,0,.5) 95.3%, rgba(0,0,0,.16) 97.6%, transparent 100%);
         mask-composite: intersect;
     }
 }

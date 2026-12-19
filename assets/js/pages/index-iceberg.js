@@ -18,7 +18,79 @@
 (() => {
     const section = document.querySelector('.iceberg-section');
     if (!section) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // still picture, every label readable
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        staticDesktopSky(); return; // still picture, every label readable, sky included
+    }
+    // Reduced motion still deserves the canopy, just without a clock.
+    // This paints the desktop stars once per size from the same seeded
+    // recipe the live sky uses, then nothing animates, twinkles, or
+    // shoots. Phones keep their still art exactly as it was. The
+    // literals repeat WL and PEAK below because this runs before those
+    // constants exist; the art hasn't moved, so neither have they.
+    function staticDesktopSky() {
+        const stage = section.querySelector('.ice-stage');
+        const shade = stage && stage.querySelector('.ice-shade');
+        if (!stage || !shade) return;
+        const sky = document.createElement('canvas');
+        sky.className = 'ice-sky'; sky.setAttribute('aria-hidden', 'true');
+        shade.after(sky);
+        const g = sky.getContext('2d');
+        const PEAK = [[.255,.347],[.315,.275],[.38,.225],[.45,.155],[.505,.095],
+            [.56,.16],[.625,.225],[.69,.285],[.76,.347]];
+        const paint = () => {
+            const W = stage.clientWidth, H = stage.clientHeight;
+            if (W <= 820 || !H) { sky.width = sky.height = 0; return; }
+            const dpr = Math.min(devicePixelRatio || 1, 1.75), dev = 1 / dpr;
+            sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // The still art is object-fit: cover, so reproduce that fit
+            // to know where the waterline and peak actually landed.
+            const sc = Math.max(W / 2048, H / 1152);
+            const iw = 2048 * sc, ih = 1152 * sc, ix = (W - iw) / 2, iy = (H - ih) / 2;
+            const wlY = iy + .347 * ih;
+            const peak = PEAK.map(([u, v]) => [ix + u * iw, iy + v * ih]);
+            const onIce = (x, y) => { let inside = false;
+                for (let i = 0, j = peak.length - 1; i < peak.length; j = i++) {
+                    const [xi, yi] = peak[i], [xj, yj] = peak[j];
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                } return inside; };
+            let seed = 20261218;
+            const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            const clamp01 = v => Math.max(0, Math.min(1, v));
+            g.save();
+            g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+            g.globalCompositeOperation = 'screen';
+            const n = Math.round(Math.max(480, Math.min(1600, W * Math.max(0, wlY) / 620)));
+            for (let i = 0; i < n; i++) {
+                const m = rnd(), tint = rnd(), spike = i % 59 === 23;
+                const x = rnd() * W, y = 6 + (rnd() ** 1.28) * Math.max(0, wlY - 14);
+                rnd(); rnd(); rnd(); // keep the seeded sequence in step with the live sky
+                if (y > wlY - 4 || onIce(x, y)) continue;
+                const a = Math.min(1, (spike ? 1 : .36 + .64 * (m ** 1.55)) * 1.14)
+                    * (.22 + .78 * clamp01((wlY - 8 - y) / 120));
+                if (a < .03) continue;
+                const rgb = tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202';
+                const px = Math.round(x * dpr) / dpr, py = Math.round(y * dpr) / dpr;
+                if (spike) {
+                    const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+                    g.lineWidth = dev;
+                    for (const [x0,y0,x1,y1] of [[cx-len,cy,cx+len,cy],[cx,cy-len*.78,cx,cy+len*.78]]) {
+                        const gr = g.createLinearGradient(x0,y0,x1,y1);
+                        gr.addColorStop(0, `rgba(${rgb},0)`);
+                        gr.addColorStop(.5, `rgba(${rgb},${a * .82})`);
+                        gr.addColorStop(1, `rgba(${rgb},0)`);
+                        g.strokeStyle = gr; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke();
+                    }
+                }
+                g.fillStyle = `rgba(${rgb},${a})`;
+                const size = (!spike && m > .94 ? 2 : 1) * dev;
+                g.fillRect(px, py, size, size);
+            }
+            g.restore();
+        };
+        paint();
+        new ResizeObserver(paint).observe(stage);
+    }
 
     const pin = section.querySelector('.ice-pin');
     const art = section.querySelector('.ice-art');
@@ -115,6 +187,7 @@
     stage.querySelector('.ice-shade').after(sky);
     const skyCtx = sky.getContext('2d');
     let skyStars = [], skyT = 0;
+    const skyBase = document.createElement('canvas'); // steady stars, painted once per layout
     // The phone canopy's own recipe, seeded separately so its
     // arrangement stays exactly what he approved: minute points
     // carrying brightness instead of size, cool white mostly, a
@@ -131,7 +204,13 @@
                 a: spike ? 1 : .36 + .64 * (m ** 1.55),
                 big: !spike && m > .94, spike,
                 rgb: tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202',
-                tw: rnd() > .38, ph: rnd() * 6.28, per: 2.6 + rnd() * 4.4 };
+                // A small share twinkles, on long staggered cycles.
+                // The first desktop sky breathed most of the field on
+                // a faint sine, and he read it, correctly, as a sky
+                // with no life in it: everything moving a little is
+                // the same as nothing moving. Here and there means
+                // most stars never change at all.
+                tw: rnd() > .82, ph: rnd() * 6.28, per: 5.5 + rnd() * 6.5 };
         });
     })();
     // [p, scale, focusU, focusV, centerY] in the 480x1040 composition
@@ -739,7 +818,15 @@
                 skyStars.push({ ...st, x, y,
                     base: Math.min(1, st.a * STAR_LEVEL.a) * (.22 + .78 * clamp((wlY - 8 - y) / 120)) });
             }
+            paintSkyBase(wlY);
         }
+        if (mobile) skyBase.width = skyBase.height = 0;
+        // The stage background continues the art's deep water, so it
+        // needs the art's rectangle in CSS terms. Desktop only in
+        // effect: the rule that reads these lives above the phone width.
+        stage.style.setProperty('--ice-art-w', img.w + 'px');
+        stage.style.setProperty('--ice-art-h', img.h + 'px');
+        stage.style.setProperty('--ice-art-bottom', (img.y + img.h) + 'px');
         art.style.cssText = `left:${img.x}px;top:${img.y}px;width:${img.w}px;height:${img.h}px;object-fit:fill`;
         // The water canvas covers the whole stage but only paints
         // inside the art's rectangle, so its feather has to be placed
@@ -747,8 +834,16 @@
         // would leave the refraction strips starting with real alpha
         // at the art's edge, which is the hard line Hamza saw.
         if (!mobile) {
-            const m = `linear-gradient(90deg, transparent ${img.x}px, #000 ${img.x + img.w * .17}px, #000 ${img.x + img.w * .83}px, transparent ${img.x + img.w}px),`
-                + `linear-gradient(180deg, transparent ${img.y}px, #000 ${img.y + img.h * .07}px, #000 ${img.y + img.h * .93}px, transparent ${img.y + img.h}px)`;
+            // Smoothstep stops, not one linear ramp, and they mirror
+            // the art's mask in index-iceberg.css stop for stop. A
+            // linear feather changes slope all at once where it
+            // starts and again where it ends, and the eye reads both
+            // corners as edges even when the colors nearly match.
+            // The bottom keeps full alpha just past the tip at 90.5%,
+            // then eases away into the stage glow that continues it.
+            const X = f => img.x + img.w * f, Y = f => img.y + img.h * f;
+            const m = `linear-gradient(90deg, transparent ${X(0)}px, rgba(0,0,0,.16) ${X(.0425)}px, rgba(0,0,0,.5) ${X(.085)}px, rgba(0,0,0,.84) ${X(.1275)}px, #000 ${X(.17)}px, #000 ${X(.83)}px, rgba(0,0,0,.84) ${X(.8725)}px, rgba(0,0,0,.5) ${X(.915)}px, rgba(0,0,0,.16) ${X(.9575)}px, transparent ${X(1)}px),`
+                + `linear-gradient(180deg, transparent ${Y(0)}px, rgba(0,0,0,.16) ${Y(.0175)}px, rgba(0,0,0,.5) ${Y(.035)}px, rgba(0,0,0,.84) ${Y(.0525)}px, #000 ${Y(.07)}px, #000 ${Y(.905)}px, rgba(0,0,0,.84) ${Y(.929)}px, rgba(0,0,0,.5) ${Y(.953)}px, rgba(0,0,0,.16) ${Y(.976)}px, transparent ${Y(1)}px)`;
             canvas.style.webkitMaskImage = m; canvas.style.maskImage = m;
             canvas.style.webkitMaskComposite = 'source-in'; canvas.style.maskComposite = 'intersect';
         } else { canvas.style.webkitMaskImage = ''; canvas.style.maskImage = ''; }
@@ -791,39 +886,79 @@
         }));
     }
 
+    // One star, brightness only. Crispness is the whole effect, so
+    // points snap to the canvas's device pixel grid, the phone's own
+    // lesson. A point off that grid smears into a soft disc, and soft
+    // discs read as bubbles.
+    function paintStar(g, st, a, dpr) {
+        if (a < .03) return;
+        const dev = 1 / dpr;
+        const px = Math.round(st.x * dpr) / dpr, py = Math.round(st.y * dpr) / dpr;
+        if (st.spike) {
+            const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+            g.lineWidth = dev;
+            for (const [x0, y0, x1, y1] of [[cx - len, cy, cx + len, cy],
+                    [cx, cy - len * .78, cx, cy + len * .78]]) {
+                const gr = g.createLinearGradient(x0, y0, x1, y1);
+                gr.addColorStop(0, `rgba(${st.rgb},0)`);
+                gr.addColorStop(.5, `rgba(${st.rgb},${a * .82})`);
+                gr.addColorStop(1, `rgba(${st.rgb},0)`);
+                g.strokeStyle = gr;
+                g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+            }
+        }
+        g.fillStyle = `rgba(${st.rgb},${a})`;
+        const size = (st.big ? 2 : 1) * dev;
+        g.fillRect(px, py, size, size);
+    }
+    // The steady field, painted once when the window changes shape.
+    // Repainting a thousand points at the water's 30fps to move a
+    // handful of them was the old sky's quiet waste.
+    function paintSkyBase(wlY) {
+        const dpr = Math.min(devicePixelRatio || 1, 1.75);
+        skyBase.width = sky.width; skyBase.height = sky.height;
+        const g = skyBase.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.save();
+        g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+        g.globalCompositeOperation = 'screen';
+        for (const st of skyStars) if (!st.tw) paintStar(g, st, st.base, dpr);
+        g.restore();
+    }
+
     function drawSky(t) {
         if (!skyStars.length || !img) return;
         const g = skyCtx, wlY = img.y + WL * img.h;
         g.clearRect(0, 0, W, H);
-        // Crispness is the whole effect, so points snap to the
-        // canvas's device pixel grid, the phone's own lesson. A
-        // point off that grid smears into a soft disc, and soft
-        // discs read as bubbles.
         const dpr = Math.min(devicePixelRatio || 1, 1.75), dev = 1 / dpr;
+        // A frame is one blit of the steady field, the twinkling
+        // share, and maybe a shooting star. The loop itself only
+        // runs while the section is on screen, the same observer
+        // the water already answers to.
+        if (skyBase.width) g.drawImage(skyBase, 0, 0, W, H);
         g.save();
         g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
         g.globalCompositeOperation = 'screen';
+        // Here and there, in numbers: about 18% of the field can
+        // twinkle at all, each on its own 5.5 to 12 second cycle,
+        // and the event itself takes only the first fifth of that
+        // cycle. At any moment a few percent of the sky is mid-flare
+        // and the rest is honestly still, which is what makes the
+        // ones that move readable. Dim stars flare toward bright,
+        // because a multiplier alone can't lift a faint point into
+        // notice. The spiked stars already sit at full brightness,
+        // so theirs is a brief dip instead, a blink rather than a
+        // flare. Size never changes either way.
         for (const st of skyStars) {
+            if (!st.tw) continue;
+            const u = ((t / st.per + st.ph / 6.283) % 1 + 1) % 1;
             let a = st.base;
-            if (st.tw) a *= .80 + .20 * Math.sin(t * 6.283 / st.per + st.ph);
-            if (a < .03) continue;
-            const px = Math.round(st.x * dpr) / dpr, py = Math.round(st.y * dpr) / dpr;
-            if (st.spike) {
-                const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
-                g.lineWidth = dev;
-                for (const [x0, y0, x1, y1] of [[cx - len, cy, cx + len, cy],
-                        [cx, cy - len * .78, cx, cy + len * .78]]) {
-                    const gr = g.createLinearGradient(x0, y0, x1, y1);
-                    gr.addColorStop(0, `rgba(${st.rgb},0)`);
-                    gr.addColorStop(.5, `rgba(${st.rgb},${a * .82})`);
-                    gr.addColorStop(1, `rgba(${st.rgb},0)`);
-                    g.strokeStyle = gr;
-                    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-                }
+            if (u < .22) {
+                const bell = Math.sin(Math.PI * u / .22) ** 2;
+                a = st.spike ? st.base * (1 - .52 * bell)
+                    : Math.min(1, st.base + bell * .38 * (1 - st.base));
             }
-            g.fillStyle = `rgba(${st.rgb},${a})`;
-            const size = (st.big ? 2 : 1) * dev;
-            g.fillRect(px, py, size, size);
+            paintStar(g, st, a, dpr);
         }
         // The occasional shooting star he picked with the high
         // canopy, on visible time: the first pass a few seconds
@@ -1420,5 +1555,5 @@
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
     section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, shootT: () => shootT, shootOn: () => shootOn, img: () => img,
-        station: () => station, skyStars: () => skyStars.length, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
+        station: () => station, skyStars: () => skyStars.length, skyTwinkle: () => skyStars.filter(s => s.tw).length, drawSky, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();
