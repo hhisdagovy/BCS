@@ -21,7 +21,7 @@ body.jn-ledger::after { display: none; }
 .jn-masthead h1 em { display:inline-block; font-style:italic; padding:0 .12em .12em 0; margin-right:-.12em; color:var(--secondary-gold); background:linear-gradient(135deg,var(--primary-gold) 20%,var(--secondary-gold) 80%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
 .jn-ledger .jn-add-btn { background:var(--ledger-brass); color:#201a12; border-radius:6px; box-shadow:none; padding:0 15px; min-height:44px; width:auto; white-space:nowrap; font-size:0.88rem; font-weight:650; }
 .jn-ledger .jn-add-btn:hover { background:var(--secondary-gold); box-shadow:none; transform:none; }
-.jn-ledger .jn-stat-grid { display:grid; grid-template-columns:1.48fr repeat(4,minmax(0,1fr)); gap:12px clamp(12px,2vw,26px); background:transparent; border:0; border-block:1px solid var(--ledger-rule); border-radius:0; margin:0 0 12px; padding:16px 0 18px; align-items:start; }
+.jn-ledger .jn-stat-grid { display:grid; grid-template-columns:1.48fr repeat(4,minmax(0,1fr)); gap:12px clamp(12px,2vw,26px); background:transparent; border:0; border-bottom:1px solid var(--ledger-rule); border-radius:0; margin:0 0 12px; padding:16px 0 18px; align-items:start; }
 .jn-ledger .jn-stat-tile { min-width:0; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; text-align:left; animation:none; opacity:1; transform:none; }
 .jn-ledger .jn-stat-tile::before,.jn-ledger .jn-stat-tile::after { display:none; }
 .jn-ledger .jn-stat-tile-label { color:var(--ledger-muted); font-size:.78rem; letter-spacing:0; text-transform:none; line-height:1.28; margin:0; }
