@@ -930,7 +930,21 @@
             '&strike=' + encodeURIComponent(contract.strike) +
             '&expiry=' + encodeURIComponent(contract.expiration) +
             '&type=' + encodeURIComponent(contract.type);
-        return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
+        /* The quote route checks the plan server-side now, so the read
+         * carries the session token. No session, no quote; the painter
+         * models the value exactly as it does for a missing store row. */
+        var session = _supabaseClient && _supabaseClient.auth
+            ? _supabaseClient.auth.getSession().catch(function () { return null; })
+            : Promise.resolve(null);
+        return session.then(function (res) {
+            var token = res && res.data && res.data.session && res.data.session.access_token;
+            if (!token) throw new Error('No session for quote read');
+            return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, {
+                cache: 'no-store',
+                signal: AbortSignal.timeout(12000),
+                headers: { Authorization: 'Bearer ' + token }
+            });
+        })
             .then(function (r) { if (!r.ok) throw new Error('Scanner quote unavailable'); return r.json(); })
             .then(function (d) {
                 var q = (d && d.quote) || null;
@@ -1106,18 +1120,6 @@
         _updateRefreshLabel();
         if (_refreshLabelTimer) clearInterval(_refreshLabelTimer);
         _refreshLabelTimer = setInterval(_updateRefreshLabel, 15000);
-    }
-
-    /* ── Fetch (REST fallback only) ── */
-    async function fetchSignalsREST() {
-        try {
-            const res = await fetch(BACKEND_URL + '/api/signals/latest?limit=' + _limit, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-            const data = await res.json();
-            return data.signals || [];
-        } catch (e) {
-            console.warn('[BCS] Could not reach backend:', e);
-            return null;
-        }
     }
 
     /* ── Card builder ── */
@@ -2142,7 +2144,7 @@
 
     async function pullSupabaseSignals() {
         if (!_supabaseClient) {
-            _runREST();
+            renderSignals(null);
             return;
         }
         try {
@@ -2151,9 +2153,9 @@
                 .select('*')
                 .order('timestamp', { ascending: false })
                 .limit(_limit);
-            // Ask only for engines this member paid for. The table would
-            // hand over the rest today, which is exactly why the query
-            // should not request them.
+            // Ask only for engines this member paid for. Row-level
+            // security would refuse the rest anyway; the query should
+            // not request them in the first place.
             if (_tickerFilters) {
                 q = q.in('stock', _tickerFilters);
             } else if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
@@ -2161,8 +2163,11 @@
             }
             var result = await q.abortSignal(AbortSignal.timeout(12000));
             if (result.error) {
+                // No backend fallback anymore. The old one read the same
+                // table through an unauthenticated route, which is why
+                // that route is gone; the 30s poll retries this path.
                 console.warn('[BCS] Supabase signals error:', result.error);
-                _runREST();
+                renderSignals(_allSignals.length ? _allSignals : null);
                 return;
             }
             _allSignals = (result.data || []).map(function (row) {
@@ -2172,7 +2177,7 @@
             renderSignals(_allSignals);
         } catch (e) {
             console.warn('[BCS] Supabase signals fetch failed:', e);
-            _runREST();
+            renderSignals(_allSignals.length ? _allSignals : null);
         }
     }
 
@@ -2180,22 +2185,6 @@
         pullSupabaseSignals();
         if (_interval) clearInterval(_interval);
         _interval = setInterval(pullSupabaseSignals, 30000);
-    }
-
-    /* ── REST polling fallback ── */
-    async function _runREST() {
-        const raw = await fetchSignalsREST();
-        if (raw !== null) _allSignals = raw;
-        _startRefreshLabel();
-        renderSignals(_allSignals.length ? _allSignals : raw);
-
-        if (_interval) clearInterval(_interval);
-        _interval = setInterval(async function () {
-            const fresh = await fetchSignalsREST();
-            if (fresh !== null) _allSignals = fresh;
-            _startRefreshLabel();
-            renderSignals(_allSignals);
-        }, 5 * 60 * 1000);
     }
 
     /* ── Public API ── */
@@ -2227,7 +2216,7 @@
                     refreshChannelTogglesFromSupabase().then(startListen).catch(startListen);
                 }
             } else {
-                _runREST();
+                renderSignals(null);
             }
         },
 

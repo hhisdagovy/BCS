@@ -7,7 +7,7 @@ The Flask app in `backend/main_flask.py` (deployed on Railway) mirrors new signa
 | Piece | Behavior |
 |--------|------------|
 | **Telegram webhook** / **`POST /api/signals/new`** / **admin “Post signal”** | Writes **`bcs_signals` only** (Supabase). Returns `signal_id` = `external_id` UUID. SQLite removed (Phase B/C, Jul 2026). |
-| **`GET /api/signals/latest`** | Reads from **`bcs_signals`** only. Returns 503 if Supabase env is missing. |
+| **`GET /api/signals/latest`** | Retired December 19th, 2026. It answered anyone with live rows; members read the table under entitlement RLS instead. |
 | **Railway admin `/admin/manage-signals`** | Lists / edits / deletes rows in **`bcs_signals`** (UUID in URLs). |
 | **Member site** | Already reads history via Supabase anon + user JWT (`bcs_signals` RLS). New rows from Railway appear there automatically. |
 
@@ -38,7 +38,7 @@ export SUPABASE_SERVICE_ROLE_KEY="eyJ..."
 python main_flask.py
 ```
 
-Without the two variables, signal ingest and `/api/signals/latest` fail closed — set both vars on Railway and for local backend dev.
+Without the two variables, signal ingest and the quote access check fail closed — set both vars on Railway and for local backend dev.
 
 ## Database
 

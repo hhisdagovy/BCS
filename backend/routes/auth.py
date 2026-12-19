@@ -53,3 +53,54 @@ def _require_agents_staff():
     if _supabase_staff_from_token(_current_bearer_token()):
         return None
     return _json_error('Staff access required.', 403)
+
+
+def _member_signal_tickers(token):
+    """Engines this token may read live, or None when auth is unavailable.
+
+    The answer comes from public.bcs_my_signal_tickers(), the same SQL
+    function the bcs_signals RLS policy reads, called with the member's
+    own JWT. Keeping a Python copy of the plan rules here is how the
+    dashboard ended up clearing a stale nine channels for Signum, so
+    Flask asks the database instead of deciding. A bad or expired token
+    reads as an empty list. None means the database could not be asked,
+    which callers treat as fail-closed, never as access.
+    """
+    import json as _json
+    import os as _os
+    import urllib.error as _urlerr
+    import urllib.request as _urlreq
+
+    base = _os.environ.get('SUPABASE_URL', '').strip().rstrip('/')
+    api_key = (
+        _os.environ.get('VITE_SUPABASE_PUBLISHABLE_KEY', '').strip()
+        or _os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+    )
+    if not token or not base or not api_key:
+        return None
+    req = _urlreq.Request(
+        base + '/rest/v1/rpc/bcs_my_signal_tickers',
+        data=b'{}',
+        method='POST',
+        headers={
+            'apikey': api_key,
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+        },
+    )
+    try:
+        with _urlreq.urlopen(req, timeout=5) as resp:
+            data = _json.loads(resp.read().decode('utf-8'))
+    except _urlerr.HTTPError as exc:
+        # PostgREST answers 401/403 for a token it will not accept. That
+        # is a decision, not an outage: this caller holds no engines.
+        if exc.code in (401, 403):
+            return []
+        state.app.logger.warning('[BCS] Signal entitlement RPC failed: %s' % exc.code)
+        return None
+    except Exception as exc:
+        state.app.logger.warning('[BCS] Signal entitlement RPC unavailable: %s' % exc)
+        return None
+    if not isinstance(data, list):
+        return None
+    return [str(t).strip().upper() for t in data if str(t).strip()]

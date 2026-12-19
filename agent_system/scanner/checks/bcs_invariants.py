@@ -54,7 +54,10 @@ def run(context):
   add(r,issue('security','critical','Briefing sender trusts an unverified JWT role','supabase/functions/briefing-desk-send/index.ts','JWT payload decoding without signature verification lets callers forge privileged roles.','Verify a dedicated scheduler secret or a validated service credential.','security_agent'))
 
  migration=files.get('supabase/migrations/20260324_bcs_public_site_tables.sql','')
- if re.search(r'bcs_signals_select_authenticated[\s\S]{0,180}?to\s+authenticated[\s\S]{0,80}?using\s*\(true\)',migration,re.I):
+ entitlement_rls=files.get('supabase/migrations/20261219000000_bcs_signals_entitlement_rls.sql','')
+ closed_paywall=('drop policy if exists "bcs_signals_select_authenticated"' in entitlement_rls
+  and 'bcs_my_signal_tickers' in entitlement_rls)
+ if not closed_paywall and re.search(r'bcs_signals_select_authenticated[\s\S]{0,180}?to\s+authenticated[\s\S]{0,80}?using\s*\(true\)',migration,re.I):
   add(r,issue('security','critical','Signal RLS authorizes every authenticated ticker','supabase/migrations/20260324_bcs_public_site_tables.sql','Authentication alone does not enforce bundle or single-ticker entitlements.','Add entitlement-aware ticker authorization in a new migration.','database_agent'))
 
  signals=files.get('backend/routes/signals.py','')

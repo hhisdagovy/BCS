@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from flask import jsonify, request
 
 from app_state import state
-from routes.auth import admin_required
+from routes.auth import _current_bearer_token, _member_signal_tickers, admin_required
 from engine_weather import build_weather_report
 
 app = state.app
@@ -593,91 +593,16 @@ def tp_update():
         return jsonify({'error': str(e)}), 500
 
 
-def _signals_json_from_supabase_rows(rows):
-    out = []
-    for row in rows or []:
-        ts = row.get('timestamp')
-        if hasattr(ts, 'isoformat'):
-            ts_str = ts.isoformat()
-        else:
-            ts_str = str(ts) if ts else ''
-        out.append({
-            'id': row.get('id'),
-            'stock': row.get('stock'),
-            'price': row.get('price'),
-            'vwap': row.get('vwap'),
-            'mfi': row.get('mfi'),
-            'signal_title': row.get('signal_title'),
-            'status':       row.get('status') or 'Open',
-            'tp1_at':       str(row['tp1_at']) if row.get('tp1_at') else None,
-            'tp2_at':       str(row['tp2_at']) if row.get('tp2_at') else None,
-            # The touch prices corroborate the touch timestamps. A tp1_at with
-            # no tp1_price is an unconfirmed stamp, and the dashboard needs
-            # both to classify a win the same way the site does.
-            'tp1_price':    row.get('tp1_price'),
-            'tp2_price':    row.get('tp2_price'),
-            # Planned TP/stop levels (PR #155 engine side, PR #156
-            # backfill): the levels the trade is trying to get to. The
-            # dashboard dots read these, never the stamped touch prices.
-            # Null on rows the engine wrote before the play payload
-            # existed; the dots show a dash for those, never a guess.
-            'play_entry':   row.get('play_entry'),
-            'play_tp1':     row.get('play_tp1'),
-            'play_tp2':     row.get('play_tp2'),
-            'play_tp3':     row.get('play_tp3'),
-            'play_stop':    row.get('play_stop'),
-            # Live trailing stop (engine PR #163): the engine's current
-            # stop while the position is open. The dashboard detail reads
-            # it verbatim and falls back to play_stop while it is null.
-            'active_stop_price': row.get('active_stop_price'),
-            'play_logged_at': row.get('play_logged_at'),
-            'exit_reason':  row.get('exit_reason'),
-            'exit_price':   row.get('exit_price'),
-            'closed_at':    str(row['closed_at']) if row.get('closed_at') else None,
-            # Real P&L (PR #131 engine side, PR #753 backend side): the
-            # display layer reads these verbatim. realized_pnl is dollars
-            # per contract and is present only when both premium legs are
-            # real; a modeled trade carries None here, never a dollar figure.
-            'entry_premium_source': row.get('entry_premium_source'),
-            'entry_premium_origin': row.get('entry_premium_origin'),
-            'exit_premium_origin':  row.get('exit_premium_origin'),
-            'entry_premium_real':   row.get('entry_premium_real'),
-            'exit_premium_real':    row.get('exit_premium_real'),
-            'realized_pnl':         row.get('realized_pnl'),
-            'premium_source':       row.get('premium_source'),
-            'premium_modeled':      row.get('premium_modeled'),
-            'contract': {
-                'type': row.get('contract_type'),
-                'strike': row.get('strike'),
-                'premium': row.get('premium'),
-                'expiration': row.get('expiration'),
-                'volume': row.get('volume') or 0,
-            },
-            'timestamp': ts_str,
-            'context_json': row.get('context_json'),
-        })
-    return out
-
-
-@app.route('/api/signals/latest')
-def get_latest_signals():
-    limit = request.args.get('limit', 50, type=int)
-
-    if not state.supabase:
-        return jsonify({'error': 'Signal store unavailable'}), 503
-
-    try:
-        res = (
-            state.supabase.table('bcs_signals')
-            .select('*')
-            .order('timestamp', desc=True)
-            .limit(limit)
-            .execute()
-        )
-        return jsonify({'signals': _signals_json_from_supabase_rows(res.data)})
-    except Exception as e:
-        app.logger.error(f'[BCS] Supabase /api/signals/latest failed: {e}')
-        return jsonify({'error': 'Failed to load signals'}), 500
+# GET /api/signals/latest retired December 19th, 2026, serializer and all.
+# It read bcs_signals with the service role and answered anyone, so the
+# URL alone was the product: every open position, contract, stop, and
+# premium, no credentials asked. The dashboard never needed it as more
+# than a fallback, and a fallback that queries the same database the
+# primary path just failed to reach buys little. Members read the table
+# directly now, where row-level security scopes live rows to the engines
+# their plan covers (20261219000000_bcs_signals_entitlement_rls.sql).
+# Do not bring this route back without the entitlement check the quote
+# route below carries.
 
 
 @app.route('/api/signals/engine-weather')
@@ -780,7 +705,8 @@ def _read_latest_quote(symbol, strike, expiry, direction):
 def get_latest_quote():
     """Latest stored quote for one open contract, or {"quote": null}.
 
-    Query: symbol, strike, expiry (YYYY-MM-DD), type (Call/Put). Reads
+    Query: symbol, strike, expiry (YYYY-MM-DD), type (Call/Put), plus
+    the member's Supabase bearer token. Reads
     the collector's quote store only; never touches Supabase. A null
     quote means the site models the value from the live share price.
     """
@@ -794,6 +720,20 @@ def get_latest_quote():
     if (not QUOTE_SYMBOL_RE.match(symbol) or strike is None or strike <= 0
             or not QUOTE_EXPIRY_RE.match(expiry) or direction not in ('CALL', 'PUT')):
         return jsonify({'error': 'symbol, strike, expiry (YYYY-MM-DD) and type (Call/Put) are required'}), 400
+    # A stored quote is market data, not a signal row, but it is still
+    # member surface: the collector's chain for an engine you did not buy
+    # is not yours to enumerate. The database decides which engines the
+    # caller's token covers, through the same function RLS reads. The
+    # dashboard models the value whenever this route says no, so failing
+    # closed costs a real quote, never the card.
+    token = _current_bearer_token()
+    if not token:
+        return jsonify({'error': 'Sign in required.'}), 401
+    tickers = _member_signal_tickers(token)
+    if tickers is None:
+        return jsonify({'error': 'Access check unavailable.'}), 503
+    if symbol not in tickers:
+        return jsonify({'error': 'This engine is not in your plan.'}), 403
     response = jsonify({'quote': _read_latest_quote(symbol, strike, expiry, direction)})
     response.headers['Cache-Control'] = 'no-store'
     return response

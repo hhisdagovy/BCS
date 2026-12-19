@@ -26,14 +26,15 @@
  * the ones a member feels, and a staff account has none. View-as is
  * honored for staff alone and it only ever narrows access.
  *
- * This is a UI gate, not a security boundary, and saying so matters more
- * now that the locks look real. The December 18th audit found the signal
- * table lets any signed-in user read every row, and the backend
- * latest-signals route has no authentication in code. Filtering here
- * stops the dashboard from rendering, querying for, or hinting at locked
- * rows. It does not stop a member who calls the API directly. That fix
- * is row-level security plus an authenticated read route, and it is
- * parked for a human because it is auth.
+ * This is the UI half of the gate. The security half landed the same
+ * day: row-level security scopes live rows to the engines a plan covers
+ * (20261219000000_bcs_signals_entitlement_rls.sql), the open backend
+ * latest-signals route retired, and the quote route asks the database
+ * before it answers. Filtering here still matters, because the
+ * dashboard should not query for or hint at locked rows, but a member
+ * who calls the API directly now gets the same answer the locks show.
+ * Keep the two in step: a roster change moves tickers.ts and that SQL
+ * function together, and a backend test fails when they drift.
  *
  * Locked means locked. No blurred numbers, because a blur over a real
  * number still ships the number, and a blur over an invented one is
