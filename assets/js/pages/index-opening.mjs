@@ -17,6 +17,14 @@ const categories = [
         'Thursday Force Close', 'Friday Force Close', '15:50 ET management cutoff'] }
 ];
 const positive = v => Number.isFinite(Number(v)) && Number(v) > 0;
+// The same provenance gate bcs-replay.mjs uses for real premium returns:
+// entered after November 30, 2026 11:05 AM ET, entry quoted live as a
+// midpoint or last price, and the leg recorded the same way. A modeled
+// leg (bs_model) or a premium with no provenance is not a recorded
+// premium, so the hero never steps to it.
+const realPremiumStart = Date.parse('2026-11-30T16:05:00Z');
+const realPremiumSources = new Set(['midpoint', 'lastPrice']);
+const realPremiumOrigins = new Set(['moomoo_live', 'moomoo_store']);
 
 // play_* are the plan, tp*_price and exit_price are later observations.
 // Some legacy records have the original entry in price alone.
@@ -33,18 +41,33 @@ export function openingRecord(row) {
     const start = Date.parse(row.timestamp), close = Date.parse(row.closed_at);
     if (!Number.isFinite(start) || !Number.isFinite(close) || start >= close ||
         close >= Date.parse(expiration + 'T23:59:59Z')) return null;
-    const events = [{ label: 'Entry alert', ms: start, price: plan[1] }];
+    const realEntry = start >= realPremiumStart && positive(row.entry_premium_real) &&
+        realPremiumSources.has(row.entry_premium_source) &&
+        realPremiumOrigins.has(row.entry_premium_origin);
+    // Each event carries the contract premium recorded at that moment, or
+    // null when the ledger didn't record one with real provenance. The
+    // figure on the page holds the last recorded value rather than
+    // interpolating through values nobody measured.
+    const leg = (value, source, label) => realEntry && positive(value) &&
+        realPremiumSources.has(source) ? { value: Number(value), label } : null;
+    const events = [{ label: 'Entry alert', ms: start, price: plan[1],
+        premium: { value: Number(row.premium), label: 'Alert premium' } }];
     for (const i of [1, 2]) {
         const at = row['tp' + i + '_at'], price = row['tp' + i + '_price'];
         if (at == null && price == null) continue;
         const ms = Date.parse(at);
         if (!positive(price) || !Number.isFinite(ms) || i !== events.length || ms < events.at(-1).ms || ms > close) return null;
-        events.push({ label: 'TP' + i, ms, price: Number(price), target: i });
+        events.push({ label: 'TP' + i, ms, price: Number(price), target: i,
+            premium: leg(row['tp' + i + '_premium'], row['tp' + i + '_premium_source'],
+                'TP' + i + ' premium') });
     }
     if ((category.key === 'tp3' && events.length !== 3) ||
         (category.key === 'initial' && events.length !== 1)) return null;
     events.push({ label: category.label, ms: close, price: Number(row.exit_price),
-        target: category.key === 'tp3' ? 3 : null });
+        target: category.key === 'tp3' ? 3 : null,
+        premium: (category.key === 'tp3' &&
+            leg(row.tp3_premium, row.tp3_premium_source, 'TP3 premium')) ||
+            leg(row.exit_premium, row.exit_premium_source, 'Exit premium') });
     const risk = Math.abs(plan[0] - plan[1]);
     for (const event of events) {
         event.time = clock.format(event.ms).replace(/\s/, ' ');
@@ -109,7 +132,7 @@ async function archivedCRM() {
     return record && withCandles(record, sessions.map(s => s.bars));
 }
 
-export const fields = 'id,stock,status,contract_type,strike,expiration,premium,price,timestamp,play_entry,play_stop,play_tp1,play_tp2,play_tp3,tp1_at,tp1_price,tp2_at,tp2_price,exit_price,exit_reason,closed_at';
+export const fields = 'id,stock,status,contract_type,strike,expiration,premium,price,timestamp,play_entry,play_stop,play_tp1,play_tp2,play_tp3,tp1_at,tp1_price,tp2_at,tp2_price,exit_price,exit_reason,closed_at,tp1_premium,tp2_premium,tp3_premium,exit_premium,entry_premium_real,entry_premium_source,entry_premium_origin,tp1_premium_source,tp2_premium_source,tp3_premium_source,exit_premium_source';
 async function fetchCandidates() {
     const { getSupabase } = await import('/src/lib/supabase-browser.js');
     const client = await getSupabase();
@@ -184,6 +207,7 @@ function mountOpening(hero) {
     window.addEventListener('resize', () => placeLine(true));
     document.fonts?.ready.then(() => placeLine(true));
     const chooser = $('.opening-exit select');
+    const premiumBox = $('.opening-contract > div:last-child');
     const steps = [...hero.querySelectorAll('.opening-steps button')];
     const progressLine = $('.opening-progress');
     const bead = $('.opening-bead');
@@ -351,6 +375,17 @@ function mountOpening(hero) {
         lastStep = index;
         const active = markers[index];
         for (const axis of ['cx', 'cy']) pin.setAttribute(axis, active.getAttribute(axis));
+        // The premium steps here, in the same frame the marker, caption,
+        // and step buttons move, because index only changes when the
+        // candle reveal reaches a recorded milestone. It shows the last
+        // premium the ledger actually recorded up to this point, so a
+        // level with no real leg holds the previous figure and its label,
+        // scrubbing back restores the earlier figure, and reduced motion,
+        // which lands on the final stop, reads the exit. The value swaps
+        // outright. Instruments don't tween through unrecorded numbers.
+        const shown = events.slice(0, index + 1).findLast(event => event.premium).premium;
+        premiumBox.querySelector('strong').textContent = money(shown.value);
+        premiumBox.querySelector('small').textContent = shown.label;
         caption.textContent = current.label + (current.target ? ' update' : '') + ' · ' + current.day + ', ' + current.time + ' ET';
         const wide = svg.clientWidth >= 410;
         events.forEach((event, i) => {
@@ -410,7 +445,8 @@ function mountOpening(hero) {
         const strike = Number(row.strike);
         $('.opening-contract strong').textContent = symbol + ' $' + (Number.isInteger(strike) ? strike : strike.toFixed(2)) + ' ' + row.contract_type;
         $('.opening-contract small').textContent = 'Expires ' + fullDate.format(new Date(row.expiration + 'T12:00:00Z'));
-        $('.opening-contract div:last-child strong').textContent = money(Number(row.premium));
+        premiumBox.querySelector('strong').textContent = money(Number(row.premium));
+        premiumBox.querySelector('small').textContent = 'Alert premium';
         $('.opening-key span').textContent = symbol + ' stock · ' + next.interval + ' min';
         chooser.value = category.key;
         svg.setAttribute('aria-label', symbol + ' stock candles, ' + range + '. ' + row.exit_reason + '. Times are Eastern.');
