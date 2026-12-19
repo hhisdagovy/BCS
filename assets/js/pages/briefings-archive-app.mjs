@@ -81,8 +81,13 @@ export function bindBriefingsArchive(root) {
         more.disabled = false;
         status.textContent = '';
     }).catch(()=>{
-        // Keep the published static lead and rows if the data fetch fails.
+        // The pre-rendered front page stands on its own when the fetch
+        // fails, so take the controls away rather than leave a capsule
+        // and a button that do nothing under a gold error line. Filtering
+        // only the nine static issues would misstate the archive, since
+        // the counts on the page describe the full run.
+        filters.hidden = true;
         more.hidden = true;
-        status.textContent = 'The full archive couldn’t load. You can still open the issues below.';
+        status.textContent = '';
     }).finally(()=>root.removeAttribute('aria-busy'));
 }
