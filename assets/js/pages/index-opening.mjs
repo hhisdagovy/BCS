@@ -334,6 +334,73 @@ function mountOpening(hero) {
         if (!chat) renderChart();
     }
 
+    // The premium rolls digit by digit, straight from the old recorded
+    // figure to the new one. Changed digits rise when the premium went
+    // up and fall when it gave money back, unchanged digits don't move,
+    // and no in-between value ever appears, because a counter ticking
+    // through numbers nobody measured is decoration pretending to be
+    // data. The first paint of a trade and reduced motion land instantly.
+    let premiumShown = null, premiumAnims = [];
+    function paintPremium(text) {
+        premiumBox.querySelector('strong').replaceChildren(...[...text].map(ch => {
+            const span = document.createElement('span');
+            span.className = 'premium-ch';
+            span.textContent = ch;
+            return span;
+        }));
+    }
+    function setPremium(shown) {
+        const text = money(shown.value);
+        if (premiumShown?.text === text && premiumShown.label === shown.label) return;
+        const prior = premiumShown;
+        premiumShown = { text, label: shown.label, value: shown.value };
+        premiumAnims.forEach(anim => anim.cancel());
+        premiumAnims = [];
+        const label = premiumBox.querySelector('small');
+        const labelChanged = label.textContent !== shown.label;
+        label.textContent = shown.label;
+        if (!prior || reduced.matches) { paintPremium(text); return; }
+        if (labelChanged) premiumAnims.push(label.animate(
+            [{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, easing: 'ease-out' }));
+        if (prior.text === text) { paintPremium(text); return; }
+        const up = shown.value > prior.value;
+        const rise = up ? .55 : -.55;
+        paintPremium(text);
+        const spans = [...premiumBox.querySelectorAll('.premium-ch')];
+        spans.forEach((span, i) => {
+            // Align from the right so the decimal point keeps its place
+            // when the figure gains or loses a digit.
+            const oldCh = prior.text[prior.text.length - text.length + i];
+            if (oldCh === span.textContent) return;
+            const delay = i * 28;
+            const timing = { duration: 500, delay, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' };
+            // The wrapper holds the layout while the new digit and the
+            // leaving one travel inside it, so neither drags the other.
+            const fresh = document.createElement('span');
+            fresh.className = 'premium-new';
+            fresh.textContent = span.textContent;
+            span.textContent = '';
+            span.append(fresh);
+            premiumAnims.push(fresh.animate([
+                { transform: 'translateY(' + rise + 'em)', opacity: 0, filter: 'blur(2px)' },
+                { transform: 'none', opacity: 1, filter: 'blur(0)' }], timing));
+            if (oldCh && oldCh !== '$' && fresh.textContent !== '$') {
+                const old = document.createElement('span');
+                old.className = 'premium-old';
+                old.setAttribute('aria-hidden', 'true');
+                old.textContent = oldCh;
+                span.append(old);
+                const leaving = old.animate([
+                    { transform: 'none', opacity: 1, filter: 'blur(0)' },
+                    { transform: 'translateY(' + -rise + 'em)', opacity: 0, filter: 'blur(2px)' }],
+                    { ...timing, duration: 380 });
+                leaving.finished.then(() => old.remove()).catch(() => old.remove());
+                premiumAnims.push(leaving);
+            }
+        });
+    }
+
     function renderChart() {
         if (!columns) return;
         const { stops, events, row } = record;
@@ -381,11 +448,8 @@ function mountOpening(hero) {
         // premium the ledger actually recorded up to this point, so a
         // level with no real leg holds the previous figure and its label,
         // scrubbing back restores the earlier figure, and reduced motion,
-        // which lands on the final stop, reads the exit. The value swaps
-        // outright. Instruments don't tween through unrecorded numbers.
-        const shown = events.slice(0, index + 1).findLast(event => event.premium).premium;
-        premiumBox.querySelector('strong').textContent = money(shown.value);
-        premiumBox.querySelector('small').textContent = shown.label;
+        // which lands on the final stop, reads the exit.
+        setPremium(events.slice(0, index + 1).findLast(event => event.premium).premium);
         caption.textContent = current.label + (current.target ? ' update' : '') + ' · ' + current.day + ', ' + current.time + ' ET';
         const wide = svg.clientWidth >= 410;
         events.forEach((event, i) => {
@@ -445,7 +509,12 @@ function mountOpening(hero) {
         const strike = Number(row.strike);
         $('.opening-contract strong').textContent = symbol + ' $' + (Number.isInteger(strike) ? strike : strike.toFixed(2)) + ' ' + row.contract_type;
         $('.opening-contract small').textContent = 'Expires ' + fullDate.format(new Date(row.expiration + 'T12:00:00Z'));
-        premiumBox.querySelector('strong').textContent = money(Number(row.premium));
+        // A new trade starts clean: the first render paints its figure
+        // instantly instead of rolling in from the last trade's number.
+        premiumShown = null;
+        premiumAnims.forEach(anim => anim.cancel());
+        premiumAnims = [];
+        paintPremium(money(Number(row.premium)));
         premiumBox.querySelector('small').textContent = 'Alert premium';
         $('.opening-key span').textContent = symbol + ' stock · ' + next.interval + ' min';
         chooser.value = category.key;
