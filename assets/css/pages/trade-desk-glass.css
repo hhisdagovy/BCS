@@ -290,7 +290,11 @@
 }
 #tab-activity .dp-tab { padding:9px 16px; min-height:38px; }
 #desk-planner .desk-plan-tab-btn { padding-inline:16px; }
-.jn-ledger .equity-period-bar { width:max-content; max-width:100%; }
+.jn-ledger .equity-period-bar { width:max-content; max-width:100%; margin-inline:auto; justify-content:center; }
+/* The KPI strip centers as one instrument, every tile, not just the
+   one he tapped. Labels, values and subs all sit on the tile's
+   center line at both widths. */
+.jn-ledger .analytics-kpi-tile { text-align:center; }
 @media(max-width:760px){
     .jn-ledger .equity-period-bar { width:auto; }
     .jn-ledger .equity-period-btn { min-height:38px; }
@@ -681,29 +685,29 @@
     #tab-activity .dp-summary strong { font-size:1.2rem; margin-top:4px; }
 }
 
-/* The plan button is a little arrow now, pointing up and to the
-   right at 45 degrees, because that is all it ever meant: take this
-   somewhere. The word stays in the button and the label stays on it,
-   so a screen reader hears exactly what it heard before. What the
-   eye gets is one quiet diagonal in a small glass circle, obviously
-   tappable, with a pseudo-element holding the tap target at 44px
-   while the circle itself stays little. */
+/* The arrow in a circle got three rounds and still read badly at
+   26px, because a font glyph that small is a smudge with a rim.
+   The rendering overrules the idea: the word comes back, as the
+   same quiet glass pill the row already uses for its activity
+   label, mono and gold at the row's weight. It says what it does,
+   it belongs next to the ticker, and a pseudo-element still holds
+   the tap target at 44px while the pill stays row-sized. The
+   accessible label never changed. */
 #tab-activity .desk-activity-plan {
-    position:relative; display:inline-grid; place-items:center;
-    width:26px; height:26px; min-height:26px; margin-inline-start:7px;
-    padding:0; border:0; border-radius:50%; vertical-align:middle;
+    position:relative; display:inline-flex; align-items:center;
+    min-height:24px; margin-inline-start:8px;
+    padding:4px 10px; border:0; border-radius:999px; vertical-align:middle;
     background:var(--dd-glass), rgb(16 22 33 / .48);
-    box-shadow:var(--dd-rim); color:transparent; font-size:0;
-    transition:transform 180ms var(--dd-ease);
-}
-#tab-activity .desk-activity-plan::before {
-    content:"\2197"; color:var(--ledger-chart);
-    font-size:.8rem; line-height:1; font-weight:600;
+    box-shadow:var(--dd-rim); color:var(--dd-gold);
+    font-family:var(--dd-mono); font-size:.62rem; font-weight:500;
+    letter-spacing:.14em; text-transform:uppercase; line-height:1;
+    cursor:pointer;
+    transition:transform 180ms var(--dd-ease), color 180ms var(--dd-ease);
 }
 #tab-activity .desk-activity-plan::after {
-    content:""; position:absolute; inset:-9px;
+    content:""; position:absolute; inset:-10px -4px;
 }
-#tab-activity .desk-activity-plan:hover::before { color:var(--ledger-text); }
+#tab-activity .desk-activity-plan:hover { color:var(--ledger-text); }
 @media(prefers-reduced-motion:no-preference){
     #tab-activity .desk-activity-plan:active { transform:scale(.92); }
 }
@@ -920,12 +924,6 @@
     #tab-sectors .sf-control-cluster { flex:1 1 180px; }
     #tab-sectors .sf-tf-bar { margin-inline:auto; }
 }
-
-/* The arrow was too big for the circle. It drops from .8rem to
-   .58rem inside the same 26px glass circle, so the diagonal reads
-   as a mark in the glass rather than filling it. The pseudo-element
-   still holds the tap target at 44px and the label never changed. */
-#tab-activity .desk-activity-plan::before { font-size:.58rem; }
 
 /* The planner's legal note, smaller and more subtle. It was a
    bordered gold-tinted box, which made a disclosure shout louder

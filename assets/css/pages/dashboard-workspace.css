@@ -638,7 +638,11 @@
 }
 
 .dd-phone-desk { display:none; }
-@media(max-width:700px) { .dd-channel-heading { align-items:center; } .dd-phone-desk { display:inline-flex; align-items:center; min-height:44px; gap:4px; } }
+@media(max-width:700px) {
+ .dd-channel-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+ .dd-channel-heading .dd-access-note { grid-column:1/-1; margin-inline-end:0; }
+ .dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; min-height:44px; gap:4px; }
+}
 
 #dash-darkpool { scroll-margin-top:90px; }
 .dd-cap-picker { position:relative; }
