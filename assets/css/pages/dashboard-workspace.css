@@ -995,3 +995,14 @@
     border-radius:100px; border:1px solid rgba(201,176,55,.45); color:var(--dd-flax);
     font-size:.84rem; font-weight:620; text-decoration:none; transition:background-color 150ms,color 150ms; }
 .dd-locked-action:hover { background:rgba(201,176,55,.12); color:var(--dd-text); }
+
+/* A locked card sits in the middle of its column, not glued under the
+   filters with the chart's height empty below it. The column only
+   stretches this way while a locked engine is showing, so a real alert
+   list keeps its natural top-down flow. */
+.dd-alerts:has(.dd-locked-engine) { display:flex; flex-direction:column; }
+.dd-alerts:has(.dd-locked-engine) .dd-alert-stage,
+.dd-alerts:has(.dd-locked-engine) .dd-alert-track,
+.dd-alerts:has(.dd-locked-engine) .dd-alert-summary { flex:1; display:flex; flex-direction:column; }
+.dd-alerts:has(.dd-locked-engine) #dd-alert-list { flex:1; display:grid; place-items:center; padding-block:18px; }
+.dd-alerts:has(.dd-locked-engine) .dd-locked-engine { margin-top:0; width:100%; }
