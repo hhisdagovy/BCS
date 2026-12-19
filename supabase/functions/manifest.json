@@ -12,7 +12,7 @@
     },
     "admin-delete-member": {
       "entrypoint": "supabase/functions/admin-delete-member/index.ts",
-      "sha256": "a676976eaede797b838e8852d6c449f9b668d53a276bea886fe48ffeadc9f453"
+      "sha256": "3849de647272e5f9b2018804362422457e24006aea8993691ccb53a301f9ef1c"
     },
     "briefing-desk-send": {
       "entrypoint": "supabase/functions/briefing-desk-send/index.ts",
@@ -48,7 +48,7 @@
     },
     "member-onboarding": {
       "entrypoint": "supabase/functions/member-onboarding/index.ts",
-      "sha256": "0e71a53c10d336a0c588e9cf8f5189ab01a2385f8e9393368b543df4f26152ca"
+      "sha256": "35ba9fb45c74d48b9091e56875fde966fafe5f3713da6eb2f0179dcae155b52a"
     },
     "morning-brief-notify": {
       "entrypoint": "supabase/functions/morning-brief-notify/index.ts",
@@ -76,11 +76,11 @@
     },
     "stripe-lifecycle": {
       "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",
-      "sha256": "e4ee8ae8782093b9dce1299fb19a8c716d01382ddff0f2c9399f28c8f4677750"
+      "sha256": "fab5a7c66666b1b61bd39db2f39bdcd22a6895076c16c48eac011d9c223bae36"
     },
     "telegram-bot": {
       "entrypoint": "supabase/functions/telegram-bot/index.ts",
-      "sha256": "0133ba885e6a58611988de6732ffbffb065217af2d56a16ce7ddaa5077a52a2f"
+      "sha256": "ec0f7375abb1abdfcb6742138b28dc54cfb929fe8c9f7b4e2c467dd4d07e7eaa"
     },
     "trade-desk-mcp": {
       "entrypoint": "supabase/functions/trade-desk-mcp/index.ts",
@@ -91,10 +91,10 @@
     "supabase/functions/_shared/checkout.ts": "c140cb857bda9a7520577f14023882e2aa66ebd386674ce0e0c52c4d7da365bf",
     "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
     "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
-    "supabase/functions/_shared/entitlements.ts": "833a7ff53e7a165749e10584c73697fa18a0002559690ceeb9d93a3d874ba703",
+    "supabase/functions/_shared/entitlements.ts": "1dee9c17ffceda9635651a4511db08e49f8b10f9d0883ea053efb841bcaa1a72",
     "supabase/functions/_shared/hygiene-score.ts": "d7cb19eb50260ee6c37f27a3782ce4892b21ad51eb2057e2dbaf75af7efa55b7",
     "supabase/functions/_shared/stripe.ts": "e5a7ddc6eb1031c3529d805315386dba4b01c187dccb142e0c953b4dc1b8861d",
-    "supabase/functions/_shared/telegram.ts": "f05e0ce4af0b0a8830b6fc6d3d12cf1880f6b97d358a2765c4cfbd2d03bf4b46",
+    "supabase/functions/_shared/telegram.ts": "aa7634dbec70fbdbaccb8916d67dfa4bf627d448648ba8240ea8b6ceb8e9b66b",
     "supabase/functions/_shared/tickers.ts": "1551de78017dc424e178a5e124d7d312c3ac7e9d39ebdd577d8d388fc8cc30af",
     "supabase/functions/_shared/trade-desk-alerts.ts": "d9465a27d41065679205c8be016958dcee8306b5ceb9d3f96ea407a9c694b5e5",
     "supabase/functions/_shared/trade-desk-mcp.ts": "79f86ae8fc6f9a7d5a8f98b0ea2cf36468b1ba938c988d4eec8676d44414d8fc"

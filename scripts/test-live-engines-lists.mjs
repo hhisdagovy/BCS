@@ -272,7 +272,7 @@ test('site copy: coverage lists name all ten', () => {
     const admin = read('assets/js/pages/admin-app.js');
     assert.match(admin, /including SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL\./, 'FAQ intro lists all ten');
     assert.match(admin, /We currently cover SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL/, 'FAQ coverage answer lists all ten');
-    assert.match(read('docs/runbooks/subscription-lifecycle-telegram-setup.md'), /to all 9 live channels \(SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL\)/, 'runbook lists 9 live channels');
+    assert.match(read('docs/runbooks/subscription-lifecycle-telegram-setup.md'), /SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL, TSM, AMD,\s*\n?\s*and NVDA/, 'runbook names every channel the bot needs rights in');
 });
 
 test('guards: pricing, bundle, and nav stay at six', () => {
@@ -333,7 +333,14 @@ test('entitlement roster: one module, three lists, no private copies', () => {
     }
 
     const onboarding = read('supabase/functions/member-onboarding/index.ts');
-    assert.match(onboarding, /TELEGRAM_INVITE_\$\{ticker\}/, 'invite links read the member tickers, not a fixed six');
+    // Invites are minted by the bot now. A static link coming back into any
+    // function would forward forever and answer to nobody, so the guard is
+    // an absence, with the mint itself pinned where it lives.
+    for (const rel of readers) {
+        assert.doesNotMatch(read(rel), /Deno\.env\.get\(`TELEGRAM_INVITE_/, rel + ' reads no static invite link');
+    }
+    assert.match(read('supabase/functions/_shared/telegram.ts'), /createChatInviteLink/, 'the bot mints invites');
+    assert.match(read('supabase/functions/_shared/telegram.ts'), /member_limit: 1/, 'a minted invite works once');
     assert.match(onboarding, /if \(plan === "bundle"\) \{\s*allowedTickers = \[\.\.\.SIGNUM_TICKERS\];/, 'the plan decides the bundle over a stale row');
     assert.match(onboarding, /normalizeLiveTicker\(params\.selectedTicker\)/, 'a fresh Vigil selection must be live');
 
