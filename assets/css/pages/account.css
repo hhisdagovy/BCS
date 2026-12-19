@@ -510,3 +510,62 @@
     #panel-profile .bs-photo-controls { justify-content:center; }
     #panel-profile .bs-field-pair { gap:10px; }
 }
+
+/* Composition pass, December 19th, 2026. He centered this page
+   piece by piece, sidebar down the panel, profile sheet, photo,
+   so the rest gets audited in one pass against the shared recipe
+   instead of waiting for the next pick. The header centers as
+   the page monument with the profile title's fading gold rule.
+   Every panel title takes the same centered serif and rule, so
+   Profile stops being the only composed section. Subscription
+   keeps its plan sheet and centers its support action, with
+   mono gold labels over the property rows. Security's form
+   centers as one column with mono gold labels instead of
+   hugging the left of a wide panel. Connections centers its
+   status instrument, while the key setup stays left-aligned
+   where code has to be read. Targets reach 44px on desktop
+   too, not only on the phone. Fields, save, validation and
+   account logic are untouched. */
+.bs-settings-header {
+    flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+}
+.bs-settings-header::after {
+    content:""; display:block; height:1px; width:min(420px,80%);
+    margin:14px auto 2px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+.bs-panel-title { text-align:center; }
+.bs-panel-title::after {
+    content:""; display:block; height:1px; margin:12px auto 2px; max-width:420px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.45) 50%,transparent);
+}
+.bs-settings-nav a,.bs-btn { min-height:44px; }
+.bs-property-list { max-width:640px; margin-inline:auto; }
+.bs-property-list dt {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+    align-self:center;
+}
+.bs-property-list dd { text-align:right; align-self:center; }
+#panel-subscription .bs-form-actions { justify-content:center; }
+#passwordForm { margin-inline:auto; width:min(440px,100%); }
+#passwordForm > label {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+    text-align:center;
+}
+#passwordForm > small { text-align:center; }
+.bs-settings #passwordForm input:not([type=file],[type=checkbox],[type=range]) { min-height:44px; }
+#panel-security .bs-form-actions { justify-content:center; }
+#panel-connections .bs-agent-row {
+    grid-template-columns:minmax(0,1fr); justify-items:center;
+    text-align:center; gap:10px;
+}
+#panel-connections .bs-agent-controls { justify-items:center; text-align:center; width:min(560px,100%); }
+#panel-connections .desk-agent-actions { justify-content:center; }
+#desk-agent-setup { text-align:left; width:min(520px,100%); }
+@media(max-width:700px){
+    .bs-property-list dd { text-align:right; }
+}
+#panel-connections #desk-agent-status { justify-self:center; }

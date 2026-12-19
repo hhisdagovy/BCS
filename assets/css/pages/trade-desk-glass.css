@@ -975,8 +975,11 @@
 }
 .jn-ledger #planModal .modal-title i { display:none; }
 .jn-ledger #planModal .close-modal {
-    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    position:absolute; right:-14px; top:-14px; transform:none;
     width:36px; height:36px;
+}
+@media(max-width:760px){
+    .jn-ledger #planModal .close-modal { right:0; top:0; }
 }
 @media(max-width:760px){
     .jn-ledger #planModal .modal-title { font-size:1.22rem; }
@@ -1164,3 +1167,26 @@
 #tab-activity .dp-table td.dp-plan-cell { text-align:center; }
 #tab-activity .dp-plan-cell .desk-activity-plan { margin-inline-start:0; }
 @media(min-width:761px){ #tab-activity .dp-table th.dp-col-plan { width:92px; } }
+
+/* Journal stat titles, December 19th, 2026. Every sister strip
+   centers its titles as one instrument, planner, analytics KPI,
+   activity summary, all measuring offset 0. This strip never
+   joined them: tiles stayed left-aligned from the ledger sheet,
+   so titles sat 45 to 99px left of their cell centers at 1920.
+   The cause is alignment, not letter-spacing, which the sister
+   strips carry at .14em while still measuring 0. Tiles center,
+   labels take the mono gold voice, fading hairlines separate
+   them. Numbers unchanged. */
+.jn-ledger .desk-journal-stats .jn-stat-tile {
+    text-align:center; padding-inline:14px;
+    background-image:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 30%,rgba(255,255,255,.12) 70%,transparent);
+    background-size:1px 100%; background-position:left center; background-repeat:no-repeat;
+}
+.jn-ledger .desk-journal-stats .jn-stat-tile:first-child { background-image:none; }
+.jn-ledger .desk-journal-stats .jn-stat-tile-label {
+    font-family:var(--dd-mono); font-size:.62rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--dd-gold);
+}
+@media(max-width:760px){
+    .jn-ledger .desk-journal-stats .jn-stat-tile { background-image:none; }
+}
