@@ -1,172 +1,136 @@
-// Channel visibility by membership (Hamza 2026-11-28):
-// admin sees all 20 channels, bundle sees the 9 live, single sees only
-// their ticker. Rules live in assets/js/channel-access.js (pure module).
+// Signum six on the dashboard, other five locked (December 19th, 2026).
+//
+// The old version of this file pinned the bug in place: it asserted the
+// bundle saw nine live channels, which stopped being true when TSM and
+// AMD went live, and it never checked the feed, which ignored the list
+// entirely and rendered every engine for a bundle member. A test that
+// only reads the list cannot catch a surface that does not.
+//
+// So this file checks three things. The roster comes from tickers.ts and
+// cannot drift. The access answer splits every plan correctly. And the
+// surfaces that show signal rows, the alert feed and History, actually
+// consult that answer before they query.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const { dashboardAccess, lockedEngineOffer, LIVE_TICKERS, SIGNUM_TICKERS } =
+    await import(path.join(root, 'assets/js/channel-access.js'));
 
-const access = await import(path.join(root, 'assets/js/channel-access.js'));
-const { visibleChannelTickers, applyChannelVisibilityToPanel, ALL_CHANNEL_TICKERS, LIVE_CHANNEL_TICKERS } = access;
+test('the browser roster is generated from tickers.ts, not kept by hand', () => {
+    execFileSync('node', ['scripts/build-browser-tickers.mjs', '--check'], { cwd: root });
+    assert.equal(LIVE_TICKERS.length, 11);
+    assert.deepEqual(SIGNUM_TICKERS, ['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN']);
+    assert.ok(!LIVE_TICKERS.includes('NVDA'), 'NVDA is shadow');
+    assert.doesNotMatch(read('assets/js/channel-access.js'), /'SPY', 'TSLA'/, 'channel-access keeps no private roster');
+});
 
-const NINE_LIVE = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL'];
+test('Signum gets six, and the other five live engines lock', () => {
+    const a = dashboardAccess({ plan: 'bundle' });
+    assert.deepEqual([...a.entitled].sort(), [...SIGNUM_TICKERS].sort());
+    assert.deepEqual([...a.locked].sort(), ['AMD', 'CRM', 'GOOGL', 'SPCX', 'TSM']);
+    assert.equal(a.display.length, 11);
+    assert.deepEqual(a.display.slice(0, 6), a.entitled, 'your engines come first on the tape');
+    assert.ok(!a.display.includes('NVDA'), 'a shadow engine is not offered as locked');
+});
 
-test('the channel roster is the 20 engine symbols, live is the 9 live engines', () => {
-    assert.equal(ALL_CHANNEL_TICKERS.length, 20, 'expected 20 channels');
-    assert.deepEqual(LIVE_CHANNEL_TICKERS, NINE_LIVE, 'live list is not the 9 live engines');
-    assert.ok(!LIVE_CHANNEL_TICKERS.includes('NVDA'), 'NVDA is shadow, not live');
-    for (const t of LIVE_CHANNEL_TICKERS) {
-        assert.ok(ALL_CHANNEL_TICKERS.includes(t), 'live ticker missing from the roster: ' + t);
+test('a stale stored row cannot widen Signum', () => {
+    // Comp and test bundle rows still carry NVDA, and the plan decides.
+    const a = dashboardAccess({ plan: 'bundle', allowedTicker: 'NVDA' });
+    assert.ok(!a.entitled.includes('NVDA'));
+    assert.equal(a.entitled.length, 6);
+});
+
+test('Vigil gets their one pick, including a newer engine', () => {
+    assert.deepEqual(dashboardAccess({ plan: 'single', allowedTicker: 'TSM' }).entitled, ['TSM']);
+    assert.deepEqual(dashboardAccess({ plan: 'single', allowedTicker: 'amd' }).entitled, ['AMD']);
+    assert.equal(dashboardAccess({ plan: 'single', allowedTicker: 'TSM' }).locked.length, 10);
+    assert.deepEqual(dashboardAccess({ plan: 'single' }).entitled, [], 'no pick, no engines');
+    assert.deepEqual(dashboardAccess({ plan: 'single', allowedTicker: 'XXXX' }).entitled, []);
+});
+
+test('a legacy NVDA pick keeps its engine instead of vanishing', () => {
+    const a = dashboardAccess({ plan: 'single', allowedTicker: 'NVDA' });
+    assert.deepEqual(a.entitled, ['NVDA']);
+    assert.equal(a.display[0], 'NVDA');
+});
+
+test('Oculus gets the live fleet, staff get the fleet plus NVDA', () => {
+    assert.equal(dashboardAccess({ plan: 'full' }).entitled.length, 11);
+    assert.deepEqual(dashboardAccess({ plan: 'full' }).locked, []);
+    const staff = dashboardAccess({ isStaff: true });
+    assert.equal(staff.entitled.length, 12);
+    assert.ok(staff.entitled.includes('NVDA'));
+});
+
+test('no plan means nothing entitled, and the fleet shows locked', () => {
+    for (const input of [{}, null, { plan: '' }, { plan: 'mystery' }]) {
+        const a = dashboardAccess(input);
+        assert.deepEqual(a.entitled, []);
+        assert.equal(a.locked.length, 11);
     }
 });
 
-test('admin sees every channel, live and shadow', () => {
-    assert.deepEqual(visibleChannelTickers({ isStaff: true, plan: 'bundle', allowedTicker: '' }), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers({ isStaff: true, plan: 'single', allowedTicker: 'AAPL' }), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers({ isStaff: true }), ALL_CHANNEL_TICKERS);
+test('view-as is staff only, and it only ever narrows', () => {
+    assert.equal(dashboardAccess({ isStaff: true, viewAs: 'signum' }).entitled.length, 6);
+    assert.equal(dashboardAccess({ isStaff: true, viewAs: 'vigil' }).entitled.length, 1);
+    // A member adding the parameter gets their own plan back, unchanged.
+    assert.equal(dashboardAccess({ plan: 'single', allowedTicker: 'SPY', viewAs: 'signum' }).entitled.length, 1);
+    assert.equal(dashboardAccess({ isStaff: true, viewAs: 'everything' }).entitled.length, 12);
 });
 
-test('bundle sees all of the live channels and none of the shadow ones', () => {
-    const seen = visibleChannelTickers({ isStaff: false, plan: 'bundle' });
-    assert.deepEqual(seen, NINE_LIVE, 'bundle does not see exactly the 9 live channels');
-    assert.ok(!seen.includes('NVDA') && !seen.includes('TSM') && !seen.includes('BABA'), 'bundle sees a shadow channel');
+test('a locked engine offers only what is actually for sale', () => {
+    const bundle = dashboardAccess({ plan: 'bundle' });
+    const offer = lockedEngineOffer('CRM', bundle);
+    assert.match(offer.line, /planned, not for sale/, 'the five outside Signum get no buy button');
+    assert.equal(offer.href, '/contact.html');
+    const vigil = dashboardAccess({ plan: 'single', allowedTicker: 'SPY' });
+    assert.match(lockedEngineOffer('META', vigil).href, /pricing\.bcs\.ad/, 'an engine inside Signum is a real upgrade');
+    assert.equal(lockedEngineOffer('TSM', vigil).href, '/contact.html');
 });
 
-test('single sees only the one channel they paid for', () => {
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single', allowedTicker: 'AAPL' }), ['AAPL']);
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single', allowedTicker: 'aapl' }), ['AAPL'], 'ticker case is not normalized');
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single', allowedTicker: 'GOOGL' }), ['GOOGL']);
-});
-
-test('single with no ticker yet sees the list (signals stay blocked separately)', () => {
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single', allowedTicker: '' }), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single' }), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: 'single', allowedTicker: 'XXXX' }), ALL_CHANNEL_TICKERS);
-});
-
-test('no plan sees the list (the signal feed blocks, not the rows)', () => {
-    assert.deepEqual(visibleChannelTickers({ isStaff: false, plan: '' }), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers({}), ALL_CHANNEL_TICKERS);
-    assert.deepEqual(visibleChannelTickers(null), ALL_CHANNEL_TICKERS);
-});
-
-// --- DOM application (stub panel, no browser) ---
-
-function stubRow(ticker, selected, expanded) {
-    const classes = new Set();
-    if (selected) classes.add('sc2-selected');
-    if (expanded) classes.add('expanded');
-    return {
-        dataset: { ticker },
-        classList: {
-            add: (c) => classes.add(c),
-            remove: (c) => classes.delete(c),
-            toggle: (c, force) => { if (force) classes.add(c); else classes.delete(c); },
-            contains: (c) => classes.has(c)
-        },
-        _classes: classes
-    };
-}
-
-function stubPanel(tickers, selectedTicker) {
-    const rows = tickers.map((t) => stubRow(t, t === selectedTicker, false));
-    return {
-        querySelectorAll: (sel) => (sel === '.stock-row[data-ticker]' ? rows : []),
-        _rows: rows
-    };
-}
-
-function stubPanelExpanded(tickers, expandedTicker) {
-    const rows = tickers.map((t) => stubRow(t, false, t === expandedTicker));
-    return {
-        querySelectorAll: (sel) => (sel === '.stock-row[data-ticker]' ? rows : []),
-        _rows: rows
-    };
-}
-
-test('blur: bundle blurs the 11 shadow rows, keeps the 9 live clear', () => {
-    const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
-    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'bundle' }), null);
-    for (const row of panel._rows) {
-        const hidden = row._classes.has('row-blurred');
-        if (NINE_LIVE.includes(row.dataset.ticker)) {
-            assert.ok(!hidden, row.dataset.ticker + ' is live and should stay visible');
-            assert.ok(!row._classes.has('row-locked'), row.dataset.ticker + ' is live and should not be locked');
-        } else {
-            assert.ok(hidden, row.dataset.ticker + ' is shadow and should be blurred for bundle');
-            assert.ok(!row._classes.has('row-locked'), row.dataset.ticker + ' is blurred and must not be dimmed by row-locked');
-        }
-    }
-});
-
-test('blur: single blurs every row except their ticker and re-selects it', () => {
-    const selected = [];
-    const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
-    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'single', allowedTicker: 'AAPL' }), (t) => selected.push(t));
-    for (const row of panel._rows) {
-        assert.equal(row._classes.has('row-blurred'), row.dataset.ticker !== 'AAPL', row.dataset.ticker + ' visibility is wrong for single AAPL');
-    }
-    // SPY was selected and is now hidden, so the first visible row (AAPL) is selected.
-    assert.deepEqual(selected, ['AAPL'], 'did not re-select the clear channel after blurring the selected one');
-});
-
-test('blur: admin blurs nothing and does not re-select', () => {
-    const selected = [];
-    const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
-    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ isStaff: true }), (t) => selected.push(t));
-    for (const row of panel._rows) {
-        assert.ok(!row._classes.has('row-blurred'), row.dataset.ticker + ' should stay clear for admin');
-    }
-    assert.deepEqual(selected, [], 're-selected for admin when nothing was blurred');
-});
-
-test('blur: bundle keeps SPY selected (it is live), so no re-select', () => {
-    const selected = [];
-    const panel = stubPanel(ALL_CHANNEL_TICKERS, 'SPY');
-    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'bundle' }), (t) => selected.push(t));
-    assert.deepEqual(selected, [], 're-selected for bundle when the selected channel stayed clear');
-});
-
-test('blur: a blurred expanded row (mobile) collapses and the first clear row is selected', () => {
-    const selected = [];
-    // Mobile grid mode: SPY is expanded, not sc2-selected.
-    const panel = stubPanelExpanded(ALL_CHANNEL_TICKERS, 'SPY');
-    applyChannelVisibilityToPanel(panel, visibleChannelTickers({ plan: 'single', allowedTicker: 'AAPL' }), (t) => selected.push(t));
-    const spy = panel._rows.find((r) => r.dataset.ticker === 'SPY');
-    assert.ok(spy._classes.has('row-blurred'), 'SPY should be blurred for single AAPL');
-    assert.ok(!spy._classes.has('expanded'), 'a blurred row must not stay expanded, or its detail stays visible');
-    assert.deepEqual(selected, ['AAPL'], 'did not select the first clear channel after the expanded one was blurred');
-});
-
-// --- wiring ---
-
-test('dashboard-app.js wires the visibility rules to the member state', () => {
+test('the feed and History consult the answer before they query', () => {
     const app = read('assets/js/pages/dashboard-app.js');
-    assert.ok(app.includes("import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js?v=20261128-blur'"), 'dashboard-app does not import the channel access module');
-    assert.ok(app.includes('updateDashboard(state, staff)'), 'dashboard does not pass the staff flag into updateDashboard');
-    assert.ok(app.includes('applyChannelVisibility(visibleChannelTickers({'), 'dashboard does not apply the visibility rules');
-    assert.ok(app.includes('isStaff: Boolean(isStaff)'), 'dashboard does not pass the staff flag to the rules');
-    assert.ok(!app.includes("row.classList.add('row-locked')"), 'applyPlanRestrictions still locks rows instead of blurring them');
+    assert.match(app, /tickerFilters: access\.entitled/, 'the dashboard hands the entitled set to the feed');
+    assert.doesNotMatch(app, /row-blurred|applyChannelVisibilityToPanel/, 'the blur is gone');
+
+    const feed = read('assets/js/backend-signals.js');
+    assert.match(feed, /q = q\.in\('stock', _tickerFilters\)/, 'the query asks only for paid engines');
+    assert.match(feed, /_tickerFilters\.includes\(stockUpper\(s\.stock\)\)/, 'the REST fallback filters too');
+
+    const history = read('assets/js/pages/signal-history-app.js');
+    assert.match(history, /_allowedTickers = memberAccess\.entitled/, 'History reads the same answer');
+    assert.equal((history.match(/q = scopeSignals\(q\)/g) || []).length, 3, 'stats, archive, and heatmap all scope');
+    assert.match(history, /scopeSignals\(_supabase/, 'the total count scopes too');
+    assert.match(history, /hfc-locked/, 'locked pills stay visible');
 });
 
-test('row-blurred CSS blurs the stats and keeps the name and logo sharp, and the channels module can select by ticker', () => {
-    const css = read('assets/css/pages/dashboard.css');
-    assert.ok(css.includes('.stock-row.row-blurred'), 'row-blurred rule missing from dashboard.css');
-    assert.ok(css.includes('.stock-row.row-blurred .sc2-ai,'), 'row-blurred does not blur the card-face AI score');
-    assert.ok(css.includes('.stock-row.row-blurred .sc2-weather,'), 'row-blurred does not blur the card-face weather');
-    assert.ok(css.includes('.stock-row.row-blurred .sc2-ai-badge,'), 'row-blurred does not blur the mobile row AI badge');
-    assert.ok(css.includes('.stock-row.row-blurred .sc2-weather-row,'), 'row-blurred does not blur the mobile row weather');
-    assert.ok(css.includes('filter: blur(12px);'), 'row-blurred does not apply a blur filter');
-    assert.ok(!css.includes('.stock-row.row-hidden'), 'row-hidden rule is still in dashboard.css');
-    const channels = read('assets/js/signal-channels.js');
-    assert.ok(channels.includes('global.sc2SelectChannel = function (ticker)'), 'signal-channels does not expose sc2SelectChannel');
-    assert.ok(channels.includes("row.classList.contains('row-blurred')"), 'selectChannel does not refuse blurred rows');
-    const html = read('dashboard.html');
-    for (const t of ALL_CHANNEL_TICKERS) {
-        assert.ok(html.includes('data-ticker="' + t + '"'), 'dashboard row missing for ' + t);
-    }
+test('planned levels stay planned, and a closed row shows no live stop', () => {
+    const feed = read('assets/js/backend-signals.js');
+    const row = feed.slice(feed.indexOf('function compactAlertRow'), feed.indexOf('/* ── Render'));
+    assert.match(row, /s\.play_tp1,s\.play_tp2,s\.play_tp3/);
+    assert.doesNotMatch(row, /tp'\+?\(i\+1\)\+'_price'|actual > 0 \? actual/, 'a touch price never replaces the target');
+    assert.match(row, /const live = closed \? null : finiteAlertNumber\(s\.active_stop_price\)/);
+});
+
+test('the tape shows locks instead of blurred numbers', () => {
+    const workspace = read('assets/js/pages/dashboard-workspace.mjs');
+    assert.match(workspace, /dd-tape-locked/);
+    assert.match(workspace, /renderLockedEngine/);
+    assert.doesNotMatch(workspace, /blur\(/);
+    assert.doesNotMatch(read('assets/css/pages/dashboard-workspace.css'), /\.dd-(tape-locked|locked-engine)[^{]*\{[^}]*blur/);
+});
+
+test('sector research counts only the engines the member owns', () => {
+    const sector = read('assets/js/pages/trade-desk-sector-research.js');
+    assert.match(sector, /\.in\('stock',scope\)/);
+    assert.match(sector, /\(engines\|\|\[\]\)\.includes\(ticker\)/);
+    const desk = read('assets/js/pages/trade-desk-journal.js');
+    assert.match(desk, /window\.bcsDashboardAccess\?\.entitled/, 'embedded desk follows the dashboard preview');
+    assert.equal((desk.match(/engines:/g) || []).length >= 4, true);
 });

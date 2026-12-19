@@ -53,12 +53,17 @@ async function readActivity(day) {
         return Object.fromEntries(sameDay.length ? sameDay : rows);
     } catch { return null; }
 }
-async function readAlerts(client,day,through,canPlan) {
+async function readAlerts(client,day,through,canPlan,engines) {
     if (!canPlan) return null;
+    // (2026-12-19) Alert counts follow the same entitlement as the
+    // dashboard. A locked engine's count is still signal data, so the
+    // query only asks for engines this member owns.
+    const scope = Object.keys(tickerSector).filter(ticker=>(engines||[]).includes(ticker));
+    if (!scope.length) return [];
     try {
         const at = Date.parse(through);
         const {data,error}=await client.from('bcs_signals').select('stock,timestamp,signal_title')
-            .in('stock',Object.keys(tickerSector)).gte('timestamp',new Date(at-6*3600000).toISOString()).lte('timestamp',through)
+            .in('stock',scope).gte('timestamp',new Date(at-6*3600000).toISOString()).lte('timestamp',through)
             .order('timestamp',{ascending:false}).limit(200);
         return !error && Array.isArray(data) ? data.filter(row=>marketDay(row.timestamp)===day) : null;
     } catch {return null;}
@@ -69,7 +74,7 @@ function bridge(params,tab) {
     url.hash=tab;
     return url.pathname+url.search+url.hash;
 }
-export async function mountSectorResearch({canPlan}) {
+export async function mountSectorResearch({canPlan,engines}) {
     const root=document.getElementById('desk-sector-research');
     if (!root) return;
     const full=document.getElementById('sdr-analysis');
@@ -80,7 +85,7 @@ export async function mountSectorResearch({canPlan}) {
         const rows=comparableSectorRows(short,long);
         if (!rows.length) { root.textContent='No comparable 30-minute and 1-hour captures yet.'; full.open=true; return; }
         const captured=rows[0].captured_at, day=marketDay(rows[0].market_date || captured);
-        const [activity,alerts]=await Promise.all([readActivity(day),readAlerts(client,day,captured,canPlan)]);
+        const [activity,alerts]=await Promise.all([readActivity(day),readAlerts(client,day,captured,canPlan,engines)]);
         const params=new URLSearchParams(location.search);
         const matches = row => Object.keys(tickerSector).filter(ticker=>tickerSector[ticker]===row.etf)
             .filter(ticker=>presentNumber(activity?.[ticker]?.dark_pool_activity_pct)||alerts?.some(signal=>signal.stock===ticker));

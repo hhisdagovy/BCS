@@ -11,7 +11,19 @@ case. The stored implied_volatility is a PERCENT (50.579 means
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import pytest
+
 import routes.signals as signals_mod
+
+AUTH = {'Authorization': 'Bearer test-member-token'}
+
+
+@pytest.fixture(autouse=True)
+def _entitled_member(monkeypatch):
+    # The route asks the database which engines the caller holds. These
+    # tests are about the store, so the caller holds TSLA; the access
+    # decisions themselves live in test_signals_auth.py.
+    monkeypatch.setattr(signals_mod, '_member_signal_tickers', lambda token: ['TSLA'])
 
 ET = ZoneInfo('America/New_York')
 
@@ -59,7 +71,7 @@ def test_latest_quote_returns_newest_match(client, tmp_path, monkeypatch):
         _row(_ts(1), 'TSLA261204P00410000', 'PUT', 410.0, '2026-12-04', 9.00, 9.20, 9.10, 47.0),
     ]
     monkeypatch.setattr(signals_mod, 'QUOTE_STORE_DIR', _write_store(tmp_path, rows))
-    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call')
+    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call', headers=AUTH)
     assert r.status_code == 200
     q = r.get_json()['quote']
     assert q is not None
@@ -74,14 +86,14 @@ def test_latest_quote_returns_newest_match(client, tmp_path, monkeypatch):
 def test_latest_quote_null_when_no_row_matches(client, tmp_path, monkeypatch):
     rows = [_row(_ts(5), 'TSLA261204C00410000', 'CALL', 410.0, '2026-12-04', 12.70, 12.90, 12.80, 46.0)]
     monkeypatch.setattr(signals_mod, 'QUOTE_STORE_DIR', _write_store(tmp_path, rows))
-    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=999&expiry=2026-12-04&type=Call')
+    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=999&expiry=2026-12-04&type=Call', headers=AUTH)
     assert r.status_code == 200
     assert r.get_json() == {'quote': None}
 
 
 def test_latest_quote_null_when_store_missing(client, tmp_path, monkeypatch):
     monkeypatch.setattr(signals_mod, 'QUOTE_STORE_DIR', str(tmp_path / 'no-such-dir'))
-    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call')
+    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call', headers=AUTH)
     assert r.status_code == 200
     assert r.get_json() == {'quote': None}
 
@@ -94,14 +106,14 @@ def test_latest_quote_rejects_bad_params(client):
         'symbol=TSLA&strike=410&expiry=12-04-2026&type=Call',
         'symbol=TSLA&strike=410&expiry=2026-12-04&type=Sideways',
     ]:
-        r = client.get('/api/signals/latest-quote?' + qs)
+        r = client.get('/api/signals/latest-quote?' + qs, headers=AUTH)
         assert r.status_code == 400, qs
 
 
 def test_latest_quote_falls_back_to_last_without_bid_ask(client, tmp_path, monkeypatch):
     rows = [_row(_ts(5), 'TSLA261204C00410000', 'CALL', 410.0, '2026-12-04', None, None, 12.75, None)]
     monkeypatch.setattr(signals_mod, 'QUOTE_STORE_DIR', _write_store(tmp_path, rows))
-    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call')
+    r = client.get('/api/signals/latest-quote?symbol=TSLA&strike=410&expiry=2026-12-04&type=Call', headers=AUTH)
     assert r.status_code == 200
     q = r.get_json()['quote']
     assert q['mid'] == 12.75

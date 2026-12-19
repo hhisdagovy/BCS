@@ -9,6 +9,7 @@
         import { initDeskPlanner, prefillDeskPlanFromSignal, startPlanFromHistory } from './trade-desk-planner.js?v=signal-source';
         import { signalHistoryHref } from './trade-desk-signal-source.mjs';
         import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs?v=connections';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
 
         const embeddedDesk = document.getElementById('dd-embedded-desk');
         const deskRoot = embeddedDesk || document.body;
@@ -2216,8 +2217,8 @@
             } else if (view === 'sectors') {
                 const app = await import('./sector-flow-app.js?v=20261207-workspace');
                 if (await app.initSectorFlow()) {
-                    const research = await import('./trade-desk-sector-research.js?v=20261207-parity');
-                    await research.mountSectorResearch({ canPlan: workspaceAccess.journal });
+                    const research = await import('./trade-desk-sector-research.js?v=20261219-locked');
+                    await research.mountSectorResearch({ canPlan: workspaceAccess.journal, engines: workspaceAccess.engines || [] });
                 }
             } else if (view === 'history') {
                 await loadScript('/assets/js/tv-chart.js');
@@ -2368,13 +2369,16 @@
             return await checkPageMaintenance('trading-journal', '/maintenance.html', staff) ||
                    await checkPageMaintenance('trade-planner', '/maintenance.html', staff);
         }
-        async function enableDesk(user, { demo = false, journal = true, staff = false } = {}) {
+        async function enableDesk(user, { demo = false, journal = true, staff = false, engines = [] } = {}) {
             const access = deskViewAccess(journal);
             const requested = requestedDeskView();
             const selected = initialDeskView(requested, access);
             if (!selected && !embeddedDesk) { location.href = '/upgrade.html'; return; }
             const view = selected || access.views[0];
-            workspaceAccess = { ...access, staff, demo, user };
+            // Embedded in the dashboard, the dashboard's access answer wins,
+            // so a staff view-as preview stays locked in here too.
+            workspaceAccess = { ...access, staff, demo, user,
+                engines: window.bcsDashboardAccess?.entitled || engines };
             if (['overview','plan','trades','analytics'].includes(view) && !await ensurePrivateDesk()) return;
             const bar = document.querySelector('.desk-nav .tab-bar');
             const tabs = [...bar.querySelectorAll('[data-journal-tab]')];
@@ -2432,7 +2436,7 @@
 
                 if (staff) {
                     if (!['activity','sectors','history'].includes(requestedDeskView()) && await deskInMaintenance(true)) return;
-                    await enableDesk(user, { staff:true });
+                    await enableDesk(user, { staff:true, engines: dashboardAccess({ isStaff:true, viewAs:new URLSearchParams(location.search).get('view') || '' }).entitled });
                     return;
                 }
 
@@ -2454,7 +2458,7 @@
                 if (accessResult.status === 'plan_mismatch') {
                     const researchAccess = evaluateMemberStateAccess(state, { requireSetup:true });
                     if (researchAccess.status !== 'ok') { window.location.href='/upgrade.html'; return; }
-                    await enableDesk(user, { journal:false });
+                    await enableDesk(user, { journal:false, engines: dashboardAccess({ plan:state?.plan, allowedTicker:state?.allowedTicker }).entitled });
                     return;
                 }
 
@@ -2468,7 +2472,7 @@
                     await redirectToAccountIssue('/login.html');
                     return;
                 }
-                await enableDesk(user);
+                await enableDesk(user, { engines: dashboardAccess({ plan:state?.plan, allowedTicker:state?.allowedTicker }).entitled });
             } catch (e) {
                 console.error('Trade Desk initialization failed:', e);
                 await redirectToAccountIssue('/login.html');
@@ -2491,8 +2495,8 @@
                 workspaceRoutes.set(view,key);
                 void workspaces.get(view)?.then(async()=>{
                     if(view==='sectors'){
-                        const research = await import('./trade-desk-sector-research.js?v=20261207-parity');
-                        return research.mountSectorResearch({canPlan:workspaceAccess.journal});
+                        const research = await import('./trade-desk-sector-research.js?v=20261219-locked');
+                        return research.mountSectorResearch({canPlan:workspaceAccess.journal,engines:workspaceAccess.engines||[]});
                     }
                     const params = new URLSearchParams(location.search);
                     const ticker = (params.get('activity') || '').toUpperCase();

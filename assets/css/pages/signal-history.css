@@ -2001,3 +2001,10 @@ table.hist-table tbody tr.hist-expansion-row > td {
         border-top: 1px solid rgba(255,255,255,0.06); padding-top: 16px;
     }
 }
+
+/* Locked engines in History, December 19th, 2026. The pill stays in
+   the row so a member can see the fleet, and it refuses the filter
+   instead of returning an empty table. */
+.hfc-pill.hfc-locked { opacity:.5; cursor:not-allowed; }
+.hfc-pill.hfc-locked:hover { opacity:.5; }
+.hfc-pill .hfc-lock { font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; color:#b3a17d; margin-inline-start:5px; }

@@ -166,8 +166,14 @@ test('dashboard renders one compact ticker tape, not the legacy card grid', () =
     const logos = read('assets/js/pages/dashboard-ui.mjs');
     assert.doesNotMatch(src, /stock-row|card-stocks/);
     assert.match(src, /id="db-watch-list"/);
-    const tickers = stringList(workspace, 'const symbols', 'dashboard ticker tape');
-    for (const sym of [...ALL_TEN, 'TSM', 'AMD']) {
+    // (2026-12-19) The tape reads the generated roster and puts the
+    // member's engines first, so there is no list left in the workspace
+    // to pin. NVDA left the member tape with the shadow demotion; staff
+    // and a legacy pick still get it through the access answer.
+    assert.match(workspace, /LIVE_TICKERS,lockedEngineOffer/, 'tape reads the shared roster');
+    assert.doesNotMatch(workspace, /const symbols=\[/, 'tape keeps no private list');
+    const tickers = stringList(read('assets/js/tickers.js'), 'LIVE_TICKERS =', 'browser roster');
+    for (const sym of LIVE_ELEVEN_ALL) {
         assert.ok(tickers.includes(sym), sym + ' is present');
         assert.match(logos, new RegExp(sym + ":'[^']+\\.(svg|png)'"));
     }

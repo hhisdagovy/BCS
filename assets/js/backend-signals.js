@@ -31,7 +31,8 @@
     };
 
     /* ── Module-level state ── */
-    var _tickerFilter    = null;   // hard lock for single-channel users (null = bundle/all)
+    var _tickerFilter    = null;   // '__NO_ACCESS__', or the one Vigil pick
+    var _tickerFilters   = null;   // the entitled set: Signum's six, Vigil's one, null for staff
     var _limit           = 9;
     var _interval        = null;
     var _allSignals      = [];     // cached last fetch result
@@ -929,7 +930,21 @@
             '&strike=' + encodeURIComponent(contract.strike) +
             '&expiry=' + encodeURIComponent(contract.expiration) +
             '&type=' + encodeURIComponent(contract.type);
-        return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, { cache: 'no-store', signal: AbortSignal.timeout(12000) })
+        /* The quote route checks the plan server-side now, so the read
+         * carries the session token. No session, no quote; the painter
+         * models the value exactly as it does for a missing store row. */
+        var session = _supabaseClient && _supabaseClient.auth
+            ? _supabaseClient.auth.getSession().catch(function () { return null; })
+            : Promise.resolve(null);
+        return session.then(function (res) {
+            var token = res && res.data && res.data.session && res.data.session.access_token;
+            if (!token) throw new Error('No session for quote read');
+            return fetch(BACKEND_URL + '/api/signals/latest-quote?' + params, {
+                cache: 'no-store',
+                signal: AbortSignal.timeout(12000),
+                headers: { Authorization: 'Bearer ' + token }
+            });
+        })
             .then(function (r) { if (!r.ok) throw new Error('Scanner quote unavailable'); return r.json(); })
             .then(function (d) {
                 var q = (d && d.quote) || null;
@@ -1105,18 +1120,6 @@
         _updateRefreshLabel();
         if (_refreshLabelTimer) clearInterval(_refreshLabelTimer);
         _refreshLabelTimer = setInterval(_updateRefreshLabel, 15000);
-    }
-
-    /* ── Fetch (REST fallback only) ── */
-    async function fetchSignalsREST() {
-        try {
-            const res = await fetch(BACKEND_URL + '/api/signals/latest?limit=' + _limit, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
-            const data = await res.json();
-            return data.signals || [];
-        } catch (e) {
-            console.warn('[BCS] Could not reach backend:', e);
-            return null;
-        }
     }
 
     /* ── Card builder ── */
@@ -1822,12 +1825,12 @@
             exitPremium: closed ? finiteAlertNumber(s.exit_premium_real) : null,
             closed,
             label: status.label,
+            // Planned levels, always. A reached target used to swap in
+            // the actual touch price, which quietly moved the target to
+            // wherever price went and made the plan look exact.
             levels: [s.play_tp1,s.play_tp2,s.play_tp3].map((value,i)=>{
                 const planned = finiteAlertNumber(value);
-                const hit = !!flags?.['tp'+(i+1)+'Done'];
-                const actual = finiteAlertNumber(s['tp'+(i+1)+'_price']);
-                const level = hit && actual > 0 ? actual : planned;
-                return {level:level > 0 ? level : null,hit};
+                return {level:planned > 0 ? planned : null,hit:!!flags?.['tp'+(i+1)+'Done']};
             }),
             // Stop loss: the live trailing stop while open, planned stop
             // otherwise. Display only, never recomputed here.
@@ -1865,7 +1868,9 @@
             return;
         }
 
-        /* Hard ticker lock for single-channel users */
+        /* The entitled set decides before anything renders. Signum gets
+         * its six here, not just in the tape, because a lock the feed
+         * ignores is decoration. Staff pass no set and see the fleet. */
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
@@ -1875,7 +1880,12 @@
             if (badge) badge.textContent = '0';
             return;
         }
-        if (_tickerFilter) {
+        if (_tickerFilters) {
+            signals = signals.filter(function (s) { return _tickerFilters.includes(stockUpper(s.stock)); });
+            if (_activeTicker !== 'ALL') {
+                signals = signals.filter(function (s) { return stockUpper(s.stock) === _activeTicker; });
+            }
+        } else if (_tickerFilter) {
             signals = signals.filter(function (s) { return stockUpper(s.stock) === _tickerFilter; });
         } else {
             /* Bundle: apply ticker filter */
@@ -2134,7 +2144,7 @@
 
     async function pullSupabaseSignals() {
         if (!_supabaseClient) {
-            _runREST();
+            renderSignals(null);
             return;
         }
         try {
@@ -2143,13 +2153,21 @@
                 .select('*')
                 .order('timestamp', { ascending: false })
                 .limit(_limit);
-            if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
+            // Ask only for engines this member paid for. Row-level
+            // security would refuse the rest anyway; the query should
+            // not request them in the first place.
+            if (_tickerFilters) {
+                q = q.in('stock', _tickerFilters);
+            } else if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
                 q = q.ilike('stock', _tickerFilter);
             }
             var result = await q.abortSignal(AbortSignal.timeout(12000));
             if (result.error) {
+                // No backend fallback anymore. The old one read the same
+                // table through an unauthenticated route, which is why
+                // that route is gone; the 30s poll retries this path.
                 console.warn('[BCS] Supabase signals error:', result.error);
-                _runREST();
+                renderSignals(_allSignals.length ? _allSignals : null);
                 return;
             }
             _allSignals = (result.data || []).map(function (row) {
@@ -2159,7 +2177,7 @@
             renderSignals(_allSignals);
         } catch (e) {
             console.warn('[BCS] Supabase signals fetch failed:', e);
-            _runREST();
+            renderSignals(_allSignals.length ? _allSignals : null);
         }
     }
 
@@ -2169,27 +2187,14 @@
         _interval = setInterval(pullSupabaseSignals, 30000);
     }
 
-    /* ── REST polling fallback ── */
-    async function _runREST() {
-        const raw = await fetchSignalsREST();
-        if (raw !== null) _allSignals = raw;
-        _startRefreshLabel();
-        renderSignals(_allSignals.length ? _allSignals : raw);
-
-        if (_interval) clearInterval(_interval);
-        _interval = setInterval(async function () {
-            const fresh = await fetchSignalsREST();
-            if (fresh !== null) _allSignals = fresh;
-            _startRefreshLabel();
-            renderSignals(_allSignals);
-        }, 5 * 60 * 1000);
-    }
-
     /* ── Public API ── */
     window.BCSSignals = {
         init: function (options) {
             _tickerFilter    = (options && options.tickerFilter) ? options.tickerFilter.toUpperCase() : null;
-            _limit           = _tickerFilter ? 30 : 50;
+            _tickerFilters   = (options && Array.isArray(options.tickerFilters) && options.tickerFilters.length)
+                ? options.tickerFilters.map(function (t) { return String(t).toUpperCase(); })
+                : null;
+            _limit           = _tickerFilter && !_tickerFilters ? 30 : 50;
             _activeTicker    = 'ALL';
             _activeDirection = 'ALL';
             _activeStatus    = 'ALL';
@@ -2211,7 +2216,7 @@
                     refreshChannelTogglesFromSupabase().then(startListen).catch(startListen);
                 }
             } else {
-                _runREST();
+                renderSignals(null);
             }
         },
 

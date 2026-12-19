@@ -68,7 +68,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
-        import { visibleChannelTickers, applyChannelVisibilityToPanel } from '/assets/js/channel-access.js?v=20261128-blur';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
         import { redirectToInactiveAccount, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
@@ -132,30 +132,35 @@
 
             let planLabel = 'Membership review needed';
 
-            /* Channel visibility (Hamza 2026-11-28): admin sees every channel
-             * clear, bundle sees the live channels clear and the shadow
-             * channels blurred, single sees only their ticker clear. Applied
-             * for every plan. */
-            applyChannelVisibility(visibleChannelTickers({
+            /* One access answer for the tape, the feed, and the locks.
+             * Signum gets its six and the other five show locked, Vigil
+             * gets their pick, staff get the fleet. Staff can add
+             * ?view=signum or ?view=vigil to feel the member locks; the
+             * module ignores that parameter for everyone else. */
+            const access = dashboardAccess({
                 isStaff: Boolean(isStaff),
                 plan: plan,
-                allowedTicker: state.allowedTicker
-            }));
+                allowedTicker: state.allowedTicker,
+                viewAs: new URLSearchParams(location.search).get('view') || ''
+            });
+            window.bcsDashboardAccess = access;
+            document.dispatchEvent(new CustomEvent('bcs:dashboard-access', { detail: access }));
 
             const chMap = typeof window.__bcsSignalsChannelMap !== 'undefined' ? window.__bcsSignalsChannelMap : null;
-            if (plan === 'bundle') {
-                planLabel = 'Full Bundle';
+            if (access.isStaff && !access.viewAs) {
+                planLabel = plan === 'bundle' ? 'Signum' : plan === 'single' ? 'Vigil' : 'Staff';
                 initBcsSignals({ supabase, tickerFilter: null, channelEnabled: chMap });
-            } else if (plan === 'single') {
-                const ticker = (state.allowedTicker || '').toUpperCase();
-                if (state.pendingTickerSelection || !ticker) {
-                    planLabel = 'Single Channel · Pending selection';
-                    initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
-                } else {
-                    planLabel = `Single Channel · ${ticker}`;
-                    initBcsSignals({ supabase, tickerFilter: ticker, channelEnabled: chMap });
-                    applyPlanRestrictions(ticker, state);
-                }
+            } else if (access.plan === 'single' && (state.pendingTickerSelection && !access.viewAs || !access.entitled.length)) {
+                planLabel = 'Vigil · Pending selection';
+                initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
+            } else if (access.entitled.length) {
+                planLabel = access.plan === 'single' ? `Vigil · ${access.entitled[0]}` : access.label;
+                initBcsSignals({
+                    supabase,
+                    tickerFilter: access.plan === 'single' ? access.entitled[0] : null,
+                    tickerFilters: access.entitled,
+                    channelEnabled: chMap
+                });
             } else {
                 initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
             }
@@ -254,38 +259,6 @@
             } catch (_) {
                 row.classList.remove('is-visible');
                 row.style.display = 'none';
-            }
-        }
-
-        /* Channel visibility (Hamza 2026-11-28): admin sees every channel,
-         * bundle sees the live channels, single sees only their ticker.
-         * Applied for every plan, so a bundle member never sees shadow
-         * rows and a single member never sees another channel. */
-        function applyChannelVisibility(visible) {
-            applyChannelVisibilityToPanel(
-                document.querySelector('.card-stocks.sc2-panel'),
-                visible,
-                typeof window.sc2SelectChannel === 'function' ? window.sc2SelectChannel : null
-            );
-        }
-
-        function applyPlanRestrictions(allowedTicker, state = {}) {
-            const sigHeading = document.querySelector('.signals-section-title');
-            if (sigHeading) {
-                const countBadge = sigHeading.querySelector('#latest-signals-count');
-                sigHeading.innerHTML = `<img class="bcs-icon" src="/assets/icons/broadcast.svg" width="24" height="24" alt="" aria-hidden="true"> Your ${allowedTicker} Signals `;
-                if (countBadge) sigHeading.appendChild(countBadge);
-            }
-
-            /* Rows the viewer may not see are blurred by applyChannelVisibility,
-             * not hidden: a single-channel member sees only their channel
-             * clear, a bundle member sees only the live channels clear. */
-
-            if (state.pendingTickerSelection) {
-                const stocksCard = document.querySelector('.card-stocks');
-                if (stocksCard && !stocksCard.querySelector('[data-pending-selection-note]')) {
-                    stocksCard.insertAdjacentHTML('afterbegin', `<div class="info-note" data-pending-selection-note style="margin-bottom:1rem;"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Your payment was received. Choose your single-channel ticker in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to unlock Telegram access.</div>`);
-                }
             }
         }
 

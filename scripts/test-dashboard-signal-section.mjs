@@ -249,7 +249,7 @@ async function renderWith(payload, opts = {}) {
     const sandbox = {
         console,
         document: doc,
-        fetch: async () => ({ ok: true, status: 200, json: async () => ({ signals: payload }) }),
+        fetch: async () => ({ ok: false, status: 404, json: async () => ({}) }),
         localStorage: {
             getItem: (k) => (store.has(k) ? store.get(k) : null),
             setItem: (k, v) => store.set(k, String(v)),
@@ -286,8 +286,29 @@ async function renderWith(payload, opts = {}) {
         filename: 'backend-signals.js',
         importModuleDynamically: async () => { throw new Error('module imports disabled in test'); },
     });
-    sandbox.window.BCSSignals.init({});
-    // Let the fetch promise chain and the render settle.
+    // The dashboard reads bcs_signals directly under row-level security
+    // since the open /api/signals/latest route retired, so the harness
+    // hands it a stub client. Fixture rows keep their old nested contract
+    // shape here and flatten to table columns on the way in, which keeps
+    // every fixture below readable as the live payload it was copied from.
+    const tableRows = payload.map(({ contract, ...row }) => ({
+        ...row,
+        contract_type: contract?.type, strike: contract?.strike,
+        premium: contract?.premium, expiration: contract?.expiration,
+        volume: contract?.volume,
+    }));
+    const query = {
+        select: () => query, order: () => query, limit: () => query,
+        in: () => query, ilike: () => query, eq: () => query,
+        abortSignal: () => Promise.resolve({ data: tableRows, error: null }),
+        maybeSingle: async () => ({ data: null, error: null }),
+    };
+    const supabase = {
+        from: () => query,
+        auth: { getSession: async () => ({ data: { session: null } }) },
+    };
+    sandbox.window.BCSSignals.init({ supabase, channelEnabled: {} });
+    // Let the query promise chain and the render settle.
     for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
     return {
         doc,
