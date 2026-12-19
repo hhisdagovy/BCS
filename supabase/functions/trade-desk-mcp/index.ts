@@ -26,7 +26,7 @@ const store: Store = {
       Date.parse(ban) > Date.now()) return [];
     if (entitlement.error) throw entitlement.error;
     const row = entitlement.data;
-    if (!row || row.plan !== "bundle" || row.entitlement_status !== "active") return [];
+    if (!row || !["bundle", "full", "oculus"].includes(row.plan) || row.entitlement_status !== "active") return [];
     const setup = user.user_metadata?.setup_completed;
     if (setup !== true && setup !== "true") return [];
     const available = entitledTickers(row);

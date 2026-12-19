@@ -1,4 +1,4 @@
-import { CHANNEL_TICKERS, normalizeChannelTicker, SIGNUM_TICKERS } from "./tickers.ts";
+import { CHANNEL_TICKERS, LIVE_TICKERS, normalizeChannelTicker, SIGNUM_TICKERS } from "./tickers.ts";
 
 export const ENTITLEMENT_BLOCKED_STATUSES = [
   "revoked",
@@ -29,16 +29,20 @@ function storedTickers(entitlement: Record<string, unknown>, unionSingle = false
 
 /** Tickers a member may access via Telegram, or [] when revoked / inactive.
  *  This is the purchase, read at invite time: Vigil gets the one live ticker
- *  stored when they chose it, Signum gets today's six, and a plan code does
- *  not know (Oculus is not sold through checkout yet) falls through to the
- *  stored row instead of inventing a roster here. */
+ *  stored when they chose it, Signum gets today's six, and Oculus gets
+ *  the eleven live engines. Oculus is grantable in admin only (his call,
+ *  December 19th, 2026); checkout still sells Vigil and Signum alone, and
+ *  the roster reads LIVE_TICKERS so a demoted engine leaves Oculus the
+ *  same day it leaves the fleet. */
 export function entitledTickers(entitlement: Record<string, unknown> | null): string[] {
   if (!entitlement) return [];
   if (isEntitlementBlocked(entitlement.entitlement_status)) return [];
 
   // The plan decides the bundle, not the stored row, so a row written
   // before the MSFT swap cannot keep granting NVDA.
-  if (planOf(entitlement) === "bundle") return [...SIGNUM_TICKERS];
+  const plan = planOf(entitlement);
+  if (plan === "bundle") return [...SIGNUM_TICKERS];
+  if (plan === "full" || plan === "oculus") return [...LIVE_TICKERS];
 
   // Stored rows keep legacy channels. New selections are gated to the
   // live fleet where they are made, not here.
@@ -62,8 +66,11 @@ export function grantedTickers(
   if (!entitlement && !Array.isArray(channelAccessTickers)) return [];
   const granted = new Set<string>();
   if (entitlement) {
-    if (planOf(entitlement) === "bundle") {
+    const plan = planOf(entitlement);
+    if (plan === "bundle") {
       for (const ticker of SIGNUM_TICKERS) granted.add(ticker);
+    } else if (plan === "full" || plan === "oculus") {
+      for (const ticker of LIVE_TICKERS) granted.add(ticker);
     }
     for (const ticker of storedTickers(entitlement, true)) granted.add(ticker);
   }

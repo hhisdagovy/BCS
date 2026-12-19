@@ -143,13 +143,20 @@ test('settings, admin, and the upgrade page speak Vigil and Signum', () => {
     const admin = read('admin.html');
     assert.equal((admin.match(/value="bundle">Signum/g) || []).length, 2, 'add and edit both offer Signum');
     assert.equal((admin.match(/value="single">Vigil/g) || []).length, 2, 'add and edit both offer Vigil');
-    // Oculus stays visible but ungrantable: its roster and price are
-    // pending, and the server only accepts bundle or single today.
-    assert.equal((admin.match(/value="full" disabled>Oculus/g) || []).length, 2);
+    // (2026-12-19, his call) Oculus is grantable in admin at the eleven
+    // live engines. Checkout keeps its own narrower list, so granting it
+    // here does not put it on sale.
+    assert.equal((admin.match(/value="full">Oculus/g) || []).length, 2, 'add and edit both offer Oculus');
     assert.match(read('supabase/functions/admin-create-member/index.ts'),
-        /plan !== "bundle" && plan !== "single"/, 'if this opens up, the disabled option needs revisiting');
+        /plan !== "bundle" && plan !== "single" && plan !== "full"/);
+    assert.match(read('supabase/functions/_shared/checkout.ts'),
+        /planId !== "single" && planId !== "bundle"/, 'checkout still sells two plans');
+    assert.match(read('supabase/functions/_shared/entitlements.ts'),
+        /plan === "full" \|\| plan === "oculus"\) return \[\.\.\.LIVE_TICKERS\]/);
+    assert.match(read('assets/js/supabase-member-access.js'),
+        /\['bundle', 'full', 'oculus'\]\.includes\(plan\)/, 'Oculus passes the Signum tools gate');
     const app = read('assets/js/pages/admin-app.js');
-    assert.match(app, /allowed_tickers: plan === 'bundle' \? \[\.\.\.SIGNUM_TICKERS\]/,
+    assert.match(app, /allowed_tickers: plan === 'full' \? \[\.\.\.LIVE_TICKERS\] : plan === 'bundle' \? \[\.\.\.SIGNUM_TICKERS\]/,
         'an edited Signum grant stores the six, not an empty list');
     assert.doesNotMatch(app, /\['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN'\]/,
         'admin reads the generated roster');

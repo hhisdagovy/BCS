@@ -92,7 +92,7 @@
         /* ── Stats ── */
         .admin-stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
@@ -324,6 +324,12 @@
             background: rgba(201,176,55,0.08);
             border: 1px solid rgba(201,176,55,0.28);
             color: var(--primary-gold);
+        }
+
+        .plan-full {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.32);
+            color: #faf9f6;
         }
 
         .plan-none {

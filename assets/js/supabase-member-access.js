@@ -142,7 +142,9 @@ export function evaluateMemberStateAccess(state, options = {}) {
         };
     }
 
-    if (options.planType === 'bundle' && plan !== 'bundle') {
+    // 'bundle' gates the member tools (journal, planner, desk). Oculus
+    // includes everything in Signum, so it passes the same gate.
+    if (options.planType === 'bundle' && !['bundle', 'full', 'oculus'].includes(plan)) {
         return {
             status: 'plan_mismatch',
             code: 'plan_mismatch',
@@ -162,7 +164,7 @@ export function evaluateMemberStateAccess(state, options = {}) {
             };
         }
         const can =
-            plan === 'bundle' || (plan === 'single' && allowedTicker === requested);
+            ['bundle', 'full', 'oculus'].includes(plan) || (plan === 'single' && allowedTicker === requested);
         if (!can) {
             return {
                 status: 'plan_mismatch',

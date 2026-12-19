@@ -1,7 +1,7 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
-        import { SIGNUM_TICKERS } from '/assets/js/tickers.js';
+        import { LIVE_TICKERS, SIGNUM_TICKERS } from '/assets/js/tickers.js';
 
         let supabase = null;
 
@@ -500,16 +500,18 @@
         }
 
         function computeStats() {
-            let bundle = 0, single = 0, active = 0;
+            let bundle = 0, single = 0, full = 0, active = 0;
             allUsers.forEach(u => {
                 const plan = (u.plan || '').toLowerCase();
                 if (plan === 'bundle') bundle++;
                 if (plan === 'single') single++;
+                if (plan === 'full' || plan === 'oculus') full++;
                 if ((u.subscriptionStatus || '').toLowerCase().includes('active')) active++;
             });
             document.getElementById('statTotal').textContent  = (usersTotalCount != null ? usersTotalCount : allUsers.length);
             document.getElementById('statBundle').textContent = bundle;
             document.getElementById('statSingle').textContent = single;
+            document.getElementById('statFull').textContent = full;
             document.getElementById('statActive').textContent = active;
         }
 
@@ -528,6 +530,7 @@
                     currentFilter === 'all'    ||
                     (currentFilter === 'bundle' && plan === 'bundle') ||
                     (currentFilter === 'single' && plan === 'single') ||
+                    (currentFilter === 'full' && (plan === 'full' || plan === 'oculus')) ||
                     (currentFilter === 'none'   && !plan);
                 return matchSearch && matchFilter;
             });
@@ -551,6 +554,7 @@
                 const planBadge =
                     plan === 'bundle' ? `<span class="plan-badge plan-bundle"><i class="fas fa-crown"></i> Signum</span>` :
                     plan === 'single' ? `<span class="plan-badge plan-single"><i class="fas fa-satellite-dish"></i> Vigil</span>` :
+                    (plan === 'full' || plan === 'oculus') ? `<span class="plan-badge plan-full"><i class="fas fa-eye"></i> Oculus</span>` :
                                         `<span class="plan-badge plan-none">-</span>`;
 
                 const statusBadge = `<span class="status-chip ${isActive ? 'status-active' : 'status-inactive'}">
@@ -825,7 +829,7 @@
                     plan,
                     plan_key: plan,
                     allowed_ticker: ticker || null,
-                    allowed_tickers: plan === 'bundle' ? [...SIGNUM_TICKERS] : (ticker ? [ticker] : []),
+                    allowed_tickers: plan === 'full' ? [...LIVE_TICKERS] : plan === 'bundle' ? [...SIGNUM_TICKERS] : (ticker ? [ticker] : []),
                     entitlement_status: entStatus,
                     fulfillment_status: entStatus,
                     updated_at: new Date().toISOString()
@@ -879,9 +883,11 @@
                             .eq('user_id', channelUserId);
                         if (accessErr) console.warn('channel_access revoke:', accessErr);
                     } else if (entStatus === 'active') {
-                        const channels = plan === 'bundle'
-                            ? [...SIGNUM_TICKERS]
-                            : (ticker ? [ticker] : []);
+                        const channels = plan === 'full'
+                            ? [...LIVE_TICKERS]
+                            : plan === 'bundle'
+                                ? [...SIGNUM_TICKERS]
+                                : (ticker ? [ticker] : []);
                         const { error: accessErr } = await supabase
                             .from('bcs_channel_access')
                             .upsert({

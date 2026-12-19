@@ -318,7 +318,7 @@ test('guards: pricing and bundle stay at six, nav points at the channel hub', ()
     // (2026-12-19) Admin grants Signum from the generated roster now, so
     // there is no private list left to compare. The roster itself is
     // pinned to tickers.ts in test-channel-access.
-    assert.match(admin, /const channels = plan === 'bundle'\s*\n?\s*\? \[\.\.\.SIGNUM_TICKERS\]/, 'admin bundle grant is Signum as sold');
+    assert.match(admin, /const channels = plan === 'full'\s*\n?\s*\? \[\.\.\.LIVE_TICKERS\]\s*\n?\s*: plan === 'bundle'\s*\n?\s*\? \[\.\.\.SIGNUM_TICKERS\]/, 'admin bundle grant is Signum as sold');
     const manifest = JSON.parse(read('assets/data/nav-manifest.json'));
     // 2026-12-18: all twenty channels have pages, so the dropdown keeps
     // five live names and points at the hub. NVDA left the menu when it

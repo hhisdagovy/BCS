@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { isEntitlementBlocked } from "../_shared/entitlements.ts";
-import { normalizeChannelTicker, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
+import { LIVE_TICKERS, normalizeChannelTicker, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 const ENTITLEMENT_STATUS = {
   ACTIVE: "active",
@@ -139,9 +139,12 @@ async function loadEntitlementState(
       return null;
     }
 
-    const tickers = String(byEmail.plan || byEmail.plan_key || "").toLowerCase() === "bundle"
-      ? [...SIGNUM_TICKERS]
-      : Array.isArray(byEmail.allowed_tickers)
+    const relinkPlan = String(byEmail.plan || byEmail.plan_key || "").toLowerCase();
+    const tickers = relinkPlan === "full" || relinkPlan === "oculus"
+      ? [...LIVE_TICKERS]
+      : relinkPlan === "bundle"
+        ? [...SIGNUM_TICKERS]
+        : Array.isArray(byEmail.allowed_tickers)
         ? byEmail.allowed_tickers.map((t: string) => normalizeChannelTicker(t)).filter(Boolean)
         : [];
     const { error: caErr } = await supabase.from("bcs_channel_access").upsert(
@@ -296,6 +299,10 @@ function buildStateResponse({
   // them here would keep the dashboard and the invite list on the old six.
   if (plan === "bundle") {
     allowedTickers = [...SIGNUM_TICKERS];
+  } else if (plan === "full" || plan === "oculus") {
+    // Oculus tracks the live fleet, so a stored row can't keep a demoted
+    // engine or miss a newly promoted one.
+    allowedTickers = [...LIVE_TICKERS];
   }
 
   const accessRevoked = isEntitlementBlocked(entitlementStatus);

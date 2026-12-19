@@ -59,6 +59,13 @@
                 </div>
             </div>
             <div class="admin-stat-card">
+                <div class="admin-stat-icon"><i class="fas fa-eye"></i></div>
+                <div>
+                    <div class="admin-stat-value" id="statFull">-</div>
+                    <div class="admin-stat-label">Oculus</div>
+                </div>
+            </div>
+            <div class="admin-stat-card">
                 <div class="admin-stat-icon"><i class="fas fa-circle-check"></i></div>
                 <div>
                     <div class="admin-stat-value" id="statActive">-</div>
@@ -107,6 +114,7 @@
                         <button class="filter-pill active" data-filter="all">All</button>
                         <button class="filter-pill" data-filter="bundle">Signum</button>
                         <button class="filter-pill" data-filter="single">Vigil</button>
+                        <button class="filter-pill" data-filter="full">Oculus</button>
                         <button class="filter-pill" data-filter="none">Unassigned</button>
                     </div>
                 </div>
@@ -228,7 +236,7 @@
                                 <option value="">- Select plan -</option>
                                 <option value="bundle">Signum · Six Signal Engines</option>
                                 <option value="single">Vigil · One Signal Engine</option>
-                                <option value="full" disabled>Oculus · Planned, not grantable yet</option>
+                                <option value="full">Oculus · All eleven live engines</option>
                             </select>
                         </div>
                         <div class="form-field" id="addTickerField" style="display:none;">
@@ -635,7 +643,7 @@
                             <option value="">Unassigned</option>
                             <option value="bundle">Signum · Six Signal Engines</option>
                             <option value="single">Vigil · One Signal Engine</option>
-                            <option value="full" disabled>Oculus · Planned, not grantable yet</option>
+                            <option value="full">Oculus · All eleven live engines</option>
                         </select>
                     </div>
                     <div class="form-field" id="editTickerField" style="display:none;">
