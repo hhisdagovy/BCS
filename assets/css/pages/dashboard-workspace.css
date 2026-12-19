@@ -965,10 +965,32 @@
 /* What a locked engine shows instead of alerts. One honest paragraph
    and one way to act on it, sized like the list it replaces so the
    deck does not jump when a member taps a lock. */
-.dd-locked-engine { border-top:1px solid var(--dd-rule); padding:18px 2px 8px; display:grid; gap:8px; align-content:start; min-height:196px; }
-.dd-locked-head { display:flex; align-items:center; gap:9px; margin:0; }
-.dd-locked-head strong { font-size:1rem; font-weight:620; letter-spacing:-.015em; }
-.dd-locked-line { margin:0; color:var(--dd-text); font-size:.88rem; line-height:1.5; max-width:34ch; }
-.dd-locked-note { margin:0; color:var(--dd-muted); font-size:.78rem; line-height:1.5; }
-.dd-locked-action { justify-self:start; margin-top:6px; display:inline-flex; align-items:center; min-height:44px; color:var(--dd-flax); font-size:.84rem; font-weight:620; text-decoration:none; border-bottom:1px solid var(--dd-gold); }
-.dd-locked-action:hover { color:var(--dd-text); }
+.dd-locked-engine {
+    margin-top:14px; padding:20px; display:grid; gap:14px; align-content:start;
+    border:1px solid rgba(255,255,255,.09); border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.dd-locked-head { display:flex; align-items:center; gap:12px; }
+.dd-locked-mark { display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); }
+.dd-locked-mark .dd-logo { width:26px; height:26px; opacity:.9; border:0; background:none; }
+.dd-locked-mark .dd-logo img { width:24px; height:24px; }
+.dd-locked-name { display:grid; gap:1px; margin-inline-end:auto; }
+.dd-locked-name strong { font-size:1.05rem; font-weight:650; letter-spacing:-.02em; line-height:1.1; }
+.dd-locked-name span { font-family:var(--dd-mono); font-size:.64rem; letter-spacing:.09em; text-transform:uppercase; color:var(--dd-muted); }
+.dd-locked-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:100px;
+    border:1px solid rgba(201,176,55,.35); color:var(--dd-flax);
+    font-family:var(--dd-mono); font-size:.64rem; letter-spacing:.09em; text-transform:uppercase; }
+.dd-locked-line { margin:0; color:var(--dd-text); font-size:.9rem; line-height:1.55; max-width:42ch; }
+.dd-locked-rail { display:flex; gap:5px; padding-top:2px; }
+.dd-locked-tick { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.12); }
+.dd-locked-tick.yours { background:var(--dd-gold); }
+.dd-locked-tick.here { background:transparent; box-shadow:inset 0 0 0 1px rgba(250,249,246,.75); height:5px; margin-top:-1px; }
+.dd-locked-count { display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; margin:0;
+    font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.04em; color:var(--dd-muted); }
+.dd-locked-count-yours { color:var(--dd-flax); }
+.dd-locked-action { justify-self:start; display:inline-flex; align-items:center; min-height:42px; padding:0 18px;
+    border-radius:100px; border:1px solid rgba(201,176,55,.45); color:var(--dd-flax);
+    font-size:.84rem; font-weight:620; text-decoration:none; transition:background-color 150ms,color 150ms; }
+.dd-locked-action:hover { background:rgba(201,176,55,.12); color:var(--dd-text); }

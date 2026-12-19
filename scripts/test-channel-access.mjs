@@ -87,7 +87,7 @@ test('view-as is staff only, and it only ever narrows', () => {
 test('a locked engine offers only what is actually for sale', () => {
     const bundle = dashboardAccess({ plan: 'bundle' });
     const offer = lockedEngineOffer('CRM', bundle);
-    assert.match(offer.line, /planned, not for sale/, 'the five outside Signum get no buy button');
+    assert.match(offer.line, /not on sale yet/, 'the five outside Signum get no buy button');
     assert.equal(offer.href, '/contact.html');
     const vigil = dashboardAccess({ plan: 'single', allowedTicker: 'SPY' });
     assert.match(lockedEngineOffer('META', vigil).href, /pricing\.bcs\.ad/, 'an engine inside Signum is a real upgrade');
