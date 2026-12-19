@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/signal-style.css?v=brand-lockup1">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="assets/css/pages/account.css?v=20261219-profile1">
+    <link rel="stylesheet" href="assets/css/pages/account.css?v=20261219-profile2">
 </head>
 <body class="settings-account">
     <script>
@@ -41,16 +41,12 @@
                     <header class="bs-panel-title"><h2 id="account-profile-title">Profile</h2></header>
                     <form id="profileForm" novalidate>
                         <div class="bs-setting-row bs-photo-row">
-                            <div><strong>Profile photo</strong><small>JPG, PNG, or WebP, up to 2 MB.</small></div>
+                            <div><strong>Profile photo</strong></div>
                             <div class="bs-photo-controls">
-                                <div class="bs-avatar" id="avatarPreview" aria-hidden="true"><span id="avatarPreviewLetter">M</span><img id="avatarPreviewImg" alt="" hidden></div>
+                                <div class="bs-avatar" id="avatarPreview" role="slider" tabindex="-1" aria-label="Photo position. Drag to reposition." aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"><span id="avatarPreviewLetter" aria-hidden="true">M</span><img id="avatarPreviewImg" alt="" draggable="false" hidden></div>
                                 <label class="bs-btn" for="avatarFile">Upload photo</label>
                                 <input class="bs-visually-hidden" type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload profile photo">
                                 <button type="button" class="bs-text-btn" id="avatarRemoveBtn" hidden>Remove</button>
-                            </div>
-                            <div id="avatarPositionWrap" class="bs-crop" hidden>
-                                <label for="avatarPosY">Photo position</label>
-                                <input type="range" id="avatarPosY" min="0" max="100" value="35">
                             </div>
                             <p class="bs-message bs-avatar-status" id="avatarStatus" role="status" hidden></p>
                         </div>
@@ -165,6 +161,6 @@
     <!-- ================================================================
          MODULE: Supabase session + member-onboarding (same source as dashboard)
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account-app.js?v=20261219-plans"></script>
+    <script type="module" src="assets/js/pages/account-app.js?v=20261219-photodrag"></script>
 </body>
 </html>
