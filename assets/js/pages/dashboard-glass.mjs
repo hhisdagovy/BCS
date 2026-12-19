@@ -1,5 +1,6 @@
 /* The dashboard's two moving parts, and only two.
-   A glass bead slides inside each switch when a member presses it, and
+   A glass bead slides inside each switch and the engine tape when a
+   member presses them, and
    a genuinely new alert settles into the list once. Everything else
    rests. Measurements happen on a press or a resize, never on scroll
    and never per frame, because per-frame layout reads were half of
@@ -7,7 +8,7 @@
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-function beadFor(switchEl) {
+function beadFor(switchEl, rebuilds = false) {
   const bead = document.createElement('span');
   bead.className = 'dd-glass-bead';
   bead.setAttribute('aria-hidden', 'true');
@@ -33,11 +34,25 @@ function beadFor(switchEl) {
 
   new MutationObserver(() => place(false))
     .observe(switchEl, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  if (rebuilds) {
+    /* The tape rebuilds its buttons when the member's access answer
+       lands, which would take the bead with it. Put it back and place
+       it instantly: data arriving isn't a choice, so it doesn't get
+       to slide. Buttons added later shift the others, and the same
+       instant placement keeps the bead honest. */
+    new MutationObserver(() => {
+      if (!bead.isConnected) switchEl.prepend(bead);
+      placed = false;
+      place(true);
+    }).observe(switchEl, { childList: true });
+  }
   new ResizeObserver(() => place(true)).observe(switchEl);
   place(true);
 }
 
-document.querySelectorAll('#dd-overview-workspace .dd-switch').forEach(beadFor);
+document.querySelectorAll('#dd-overview-workspace .dd-switch').forEach(el => beadFor(el));
+const tape = document.getElementById('db-watch-list');
+if (tape) beadFor(tape, true);
 
 /* A new alert should feel inevitable, not announced. The list only
    rebuilds when its signature changes, and a filter press rebuilds it

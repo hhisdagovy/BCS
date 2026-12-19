@@ -635,3 +635,9 @@
     box-shadow:var(--dd-rim);
 }
 #tab-history .hist-filter-card::before { display:none; }
+
+/* Inside the shell the deck card is the sheet and its rim is the edge,
+   so the activity summary's old top border would draw a second line
+   just inside it. The standalone desk keeps the border, where it still
+   separates the summary from the trend above it. */
+#dd-embedded-desk #tab-activity .dp-summary { border-top:0; padding-block:2px; }

@@ -278,3 +278,63 @@
 @media(prefers-reduced-motion:reduce){
     .dd-alert-track { transition:none; }
 }
+
+/* Picker round, December 19th. The market controls sat flush against
+   the story on desktop, with zero measured gap, and the section still
+   carried the old dispatch border across the bottom of a card that
+   already has an edge of its own. Sixteen pixels is the page's own
+   rhythm, and a phone doesn't inherit it, because its 44px buttons
+   already carry the space inside them. */
+#market-read { border-bottom:0; }
+@media(min-width:701px){ #dashboard-market-controls { margin-top:16px; } }
+
+/* On a phone the SPY quote was a 40px pill next to a 11px label, so it
+   read as the headline. The pill shrinks, the number stays mono and
+   legible, and a pseudo-element keeps the tap target at 44px even
+   though the glass no longer claims that much room. */
+@media(max-width:700px){
+    .dd-dispatch-top .dd-market-quote {
+        position:relative; min-height:32px; padding:0 10px; gap:4px;
+        font-size:.8rem;
+    }
+    .dd-dispatch-top .dd-market-quote::after {
+        content:""; position:absolute; inset:-6px 0;
+    }
+}
+
+/* The bead was real but faint, and the tape never had one at all: its
+   glass and gold rule jumped from engine to engine. Both controls now
+   share one travelling piece of glass with the gold rule riding inside
+   it, brighter than the track it moves through, so the eye can follow
+   the choice. The script keeps the tape's bead alive across rebuilds
+   and places it instantly then, because a rebuild is data arriving,
+   not a member choosing. */
+.dd-glass-bead {
+    background:var(--dd-glass), rgb(31 37 52 / .88);
+    box-shadow:var(--dd-rim), 0 2px 8px rgb(0 0 0 / .5),
+               inset 0 1px 0 #fff3d640;
+}
+.dd-glass-bead::after {
+    content:""; position:absolute; left:30%; right:30%; bottom:3px;
+    height:2px; border-radius:2px;
+    background:linear-gradient(to right,transparent,var(--dd-gold),transparent);
+}
+.dd-tape { position:relative; }
+.dd-tape button { position:relative; z-index:1; }
+.dd-tape .dd-glass-bead { border-radius:13px; }
+.dd-tape .dd-glass-bead::after { left:22%; right:22%; bottom:4px; }
+.dd-tape[data-glass] button[aria-pressed=true] { background:none; box-shadow:none; }
+.dd-tape[data-glass] button[aria-pressed=true]::after { display:none; }
+.dd-tape[data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .dd-tape[data-glass-instant] .dd-glass-bead { transition:none; }
+    .dd-glass-bead { transition:transform 460ms var(--dd-ease), width 460ms var(--dd-ease), height 460ms var(--dd-ease), opacity 200ms; }
+}
+
+/* Desk cards carried no padding, because the surfaces inside them used
+   to bring their own. The glass took those surfaces away, which left
+   the activity summary's label exactly on the card's rounded edge and
+   its top border running across both corners. The card gets the same
+   padding every dashboard card has, and the summary drops the border
+   the card's rim already draws. Nothing is clipped. */
+#main[data-deck-ready] .dd-desk-card { padding:var(--dd-deck-card-padding); }
