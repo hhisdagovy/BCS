@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inside the Algo — Blue Chip Signals</title>
+<title>Inside the Algo | Blue Chip Signals</title>
 <style>
 :root{
   --gold:#b3a17d; --gold2:#E2CFB5; --bg:#080B0F; --bg2:#050810;
@@ -49,7 +49,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 .f-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,rgba(179,161,125,.55),var(--gold));display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font-size:13px;font-weight:700;color:#080B0F}
 /* exit bars */
 .bars{width:100%;max-width:900px;margin-top:52px;text-align:left}
-.bar-row{display:grid;grid-template-columns:250px 1fr 150px;gap:18px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.bar-row{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .bar-row:last-child{border-bottom:none}
 .bar-row .bl{font-size:14.5px;color:var(--text);font-weight:500}
 .bar-row .bl small{display:block;color:var(--gray);font-weight:400;font-size:12.5px;margin-top:2px}
@@ -64,6 +64,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 .list li:last-child{border-bottom:none}
 .list li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none;transform:translateY(-2px)}
 .list li strong{color:var(--text);font-weight:600}
+.record-link{display:inline-block;margin-top:34px;color:var(--gold2);font-size:17px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:4px}
 .big-num{font-size:clamp(80px,14vw,180px);font-weight:700;letter-spacing:-.04em;line-height:1}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .reveal.on{opacity:1;transform:none}
@@ -77,7 +78,13 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   .gold{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--gold)}
   html{scroll-snap-type:none}
   @page{size:338.7mm 190.5mm;margin:0}
-  .slide{height:190.5mm;min-height:190.5mm;page-break-after:always;padding:40px 60px}
+  .slide{height:190.5mm;min-height:190.5mm;page-break-after:always;padding:28px 60px;overflow:clip}
+  .flow{flex-direction:row}
+  .fnode + .fnode{border-left:1px solid var(--line);border-top:none;padding-top:0}
+  .timeline{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:1fr 150px}
+  .kicker{margin-bottom:18px}
+  .record-link{margin-top:22px}
   .reveal{opacity:1;transform:none;transition:none}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -110,7 +117,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
     <div class="fnode">
       <div class="fn">01</div>
       <h3>Scan</h3>
-      <p>Real-time price action across SPY, AAPL, NVDA, TSLA, META, and AMZN, all session long.</p>
+      <p>Real-time price action across the covered names, including SPY, META, TSLA, AAPL, and AMZN, all session long.</p>
     </div>
     <div class="fnode">
       <div class="fn">02</div>
@@ -144,8 +151,8 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
     <div class="era">
       <div class="range">Nov 2025 – Feb 2026</div>
       <h3>Calls only, by design</h3>
-      <p>BCS launched long-call only, built on the market's upward drift. Without real-time data, the engine could not time exits reliably. So it refused to send them. 510 signals from this era are on the record as entries.</p>
-      <span class="tag">510 signals · entry-only</span>
+      <p>BCS launched long-call only, built on the market's upward drift. Without real-time data, the engine could not time exits reliably. So it refused to send them. Signals from this era are on the record as entries.</p>
+      <span class="tag">Entry-only</span>
     </div>
     <div class="era now">
       <div class="range">March 2026 – Today</div>
@@ -157,33 +164,18 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <div class="pagenum">04</div>
 </section>
 
-<!-- 5 · FUNNEL -->
+<!-- 5 · OUTCOMES -->
 <section class="slide">
   <div class="kicker reveal">Measured Outcomes</div>
-  <h2 class="reveal">218 resolved trades.<br>Here is the <span class="gold">funnel</span>.</h2>
-  <div class="funnel reveal">
-    <div class="f-row">
-      <div class="fl">Resolved</div>
-      <div class="f-track"><div class="f-fill" style="width:100%">218</div></div>
-      <div class="fv">Every trade with a final outcome</div>
-    </div>
-    <div class="f-row">
-      <div class="fl">Reached TP1</div>
-      <div class="f-track"><div class="f-fill" style="width:47%">47%</div></div>
-      <div class="fv">Reached the first target</div>
-    </div>
-    <div class="f-row">
-      <div class="fl">Reached TP2</div>
-      <div class="f-track"><div class="f-fill" style="width:32%">69</div></div>
-      <div class="fv">32% of resolved</div>
-    </div>
-    <div class="f-row">
-      <div class="fl">Ran to TP3</div>
-      <div class="f-track"><div class="f-fill" style="width:21%">45</div></div>
-      <div class="fv">21% · avg +3.22% move</div>
-    </div>
-  </div>
-  <div class="footnote">March–June 2026 resolved set. Percentages measure underlying stock price movement, not option contract P&amp;L. Past performance does not predict future results.</div>
+  <h2 class="reveal">Every outcome lands<br>on the <span class="gold">ledger</span>.</h2>
+  <ul class="list reveal">
+    <li><strong>Resolved.</strong> Every trade with a final outcome stays on the record.</li>
+    <li><strong>Targets.</strong> A trade that reaches TP1, TP2, or TP3 is logged at the level it reached.</li>
+    <li><strong>Stops.</strong> A trade that stops out is logged beside the runners, not deleted.</li>
+  </ul>
+  <p class="sub reveal">This deck prints no snapshot of the funnel. A snapshot goes stale the day after it is typed, so the numbers live where they update.</p>
+  <a class="record-link reveal" href="https://bcs.ad/track-record">bcs.ad/track-record</a>
+  <div class="footnote">The track record updates from the ledger itself. Past performance does not predict future results.</div>
   <div class="pagenum">05</div>
 </section>
 
@@ -194,40 +186,35 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <div class="bars reveal">
     <div class="bar-row">
       <div class="bl">TP3 Final Target<small>The runners that paid for the rest</small></div>
-      <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
-      <div class="bv up">45 trades · +3.22%</div>
+      <div class="bv up">The runner</div>
     </div>
     <div class="bar-row">
       <div class="bl">Initial Stop Hit<small>Risk capped where it was defined</small></div>
-      <div class="bar-track"><div class="bar-fill neg" style="width:100%"></div></div>
-      <div class="bv dn">64 trades · −0.82%</div>
+      <div class="bv dn">Risk capped</div>
     </div>
     <div class="bar-row">
       <div class="bl">Continuation Failed<small>Next-day follow-through never came</small></div>
-      <div class="bar-track"><div class="bar-fill neg" style="width:81%"></div></div>
-      <div class="bv dn">52 trades · −1.10%</div>
+      <div class="bv dn">Closed out</div>
     </div>
     <div class="bar-row">
-      <div class="bl">Trailing Stop Hit<small>All 24 had already reached TP1</small></div>
-      <div class="bar-track"><div class="bar-fill neg" style="width:38%"></div></div>
-      <div class="bv dn">24 trades · −0.11%</div>
+      <div class="bl">Trailing Stop Hit<small>Profit protected after TP1</small></div>
+      <div class="bv dn">Protected</div>
     </div>
     <div class="bar-row">
       <div class="bl">Time-Based Close<small>Thursday force closes and SPY end-of-day</small></div>
-      <div class="bar-track"><div class="bar-fill" style="width:52%"></div></div>
-      <div class="bv">33 trades</div>
+      <div class="bv">Timed exit</div>
     </div>
   </div>
-  <div class="footnote">March–June 2026 resolved set. Averages are mean underlying moves per exit bucket. Bar lengths scale with trade count within each direction.</div>
+  <div class="footnote">Exit names describe how a trade ended. How often each one happens lives on the track record at bcs.ad/track-record.</div>
   <div class="pagenum">06</div>
 </section>
 
 <!-- 7 · LOSSES ON THE RECORD -->
 <section class="slide">
   <div class="kicker reveal">Transparency</div>
-  <div class="big-num gold reveal">116</div>
-  <h2 class="reveal">losing trades, published.</h2>
-  <p class="sub reveal">64 initial stops and 52 failed continuations sit on the public track record next to every winner. A signal service that hides its losses is asking you to trust its marketing. BCS asks you to read its log.</p>
+  <div class="big-num gold reveal" style="font-size:clamp(56px,9vw,110px)">Losses,</div>
+  <h2 class="reveal">published.</h2>
+  <p class="sub reveal">Initial stops and failed continuations sit on the public track record next to every winner. A signal service that hides its losses is asking you to trust its marketing. BCS asks you to read its log.</p>
   <div class="pagenum">07</div>
 </section>
 
@@ -236,7 +223,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <div class="kicker reveal">Honesty</div>
   <h2 class="reveal">What the Algo is <span class="gold">not</span>.</h2>
   <ul class="list reveal">
-    <li><strong>Not a guarantee.</strong> Roughly half of signals reach TP1. Losses are a designed part of the system, and the stop caps each one.</li>
+    <li><strong>Not a guarantee.</strong> Losses are a designed part of the system, and the stop caps each one.</li>
     <li><strong>Not financial advice.</strong> Signals are structured information. The decision and the account are yours.</li>
     <li><strong>Not a black box you must trust blind.</strong> The methodology, the exits, and the full history are published.</li>
     <li><strong>Not a get-rich-quick product.</strong> It is a discipline layer for people who already trade.</li>
@@ -248,8 +235,8 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 <section class="slide">
   <div class="wordmark reveal">Blue Chip Signals</div>
   <h2 class="reveal">Read the record.<br><span class="gold">Then decide.</span></h2>
-  <p class="sub reveal">bluechipsignals.online/track-record</p>
-  <div class="footnote">Blue Chip Signals provides trading signals for educational and informational purposes. Nothing here is financial advice or a guarantee of trading results. Options trading involves substantial risk of loss. Performance figures measure underlying stock price movement over the stated period and do not represent option contract P&amp;L or member returns.</div>
+  <a class="record-link reveal" href="https://bcs.ad/track-record">bcs.ad/track-record</a>
+  <div class="footnote">Blue Chip Signals provides trading signals for educational and informational purposes. Nothing here is financial advice or a guarantee of trading results. Options trading involves substantial risk of loss. The public track record at bcs.ad/track-record is the record to read. Past performance does not predict future results.</div>
   <div class="pagenum">09</div>
 </section>
 

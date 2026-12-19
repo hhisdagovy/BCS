@@ -1,0 +1,128 @@
+{
+  "ticker": "BABA",
+  "slug": "baba-signal",
+  "name": "Alibaba",
+  "about": {
+    "type": "Corporation",
+    "name": "Alibaba Group Holding Limited",
+    "tickerSymbol": "NYSE:BABA",
+    "url": "https://www.alibabagroup.com/"
+  },
+  "logo": {
+    "src": "assets/logos/BABA.png"
+  },
+  "accent": "#ff6a00",
+  "glow": "rgba(255, 106, 0, 0.18)",
+  "seo": {
+    "description": "Alibaba options signals in shadow, where Hong Kong trading, Beijing policy headlines, and China consumer demand can move BABA before New York opens.",
+    "schemaDescription": "A shadow Alibaba options engine watching Hong Kong hours, Chinese policy news, and weekly overnight gaps."
+  },
+  "hero": {
+    "badgeLabel": "China commerce and cloud",
+    "line": "The New York line often opens after Hong Kong has already voted.",
+    "description": "Alibaba sits in shadow under observation, because it has not earned a live spot and this page should not pretend otherwise. The shadow work follows weekly calls and puts overnight, in a name where Chinese consumer spending, cloud growth, and policy news can reprice the shares while American markets sleep.",
+    "source": {
+      "label": "Alibaba investor relations",
+      "url": "https://www.alibabagroup.com/en/ir/home"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Hong Kong trades first",
+      "body": "Alibaba's Hong Kong listing reacts to Asian news hours before the New York depositary shares open. That leaves American traders with a gap instead of a gradual move, and a weekly option held overnight owns the whole gap whether the story feels fair or not."
+    },
+    {
+      "title": "Policy can outrank earnings",
+      "body": "Regulators in Beijing, talk of stimulus, and tension between China and the United States can move Alibaba faster than anything happening inside Taobao or Tmall. Investors may love the commerce franchise and still cut what they will pay for it after one policy headline."
+    },
+    {
+      "title": "Consumers, rivals, and margins",
+      "body": "Chinese shoppers have plenty of alternatives, so Alibaba spends heavily to defend traffic against fierce e-commerce competition. Revenue growth that arrives with shrinking margins rarely satisfies anyone, which is why the quality of growth matters here as much as its size."
+    },
+    {
+      "title": "Cloud and AI carry the hope",
+      "body": "Alibaba Cloud and the company's artificial intelligence models give investors a second story beyond online retail. Enthusiasm for that story can lift the shares in a hurry, while export controls and chip supply questions can take the enthusiasm away just as quickly."
+    }
+  ],
+  "setupsIntro": "Three lanes run in shadow on Alibaba: call momentum, call reversal, and put momentum. The larger trend picks which side is even eligible, and a mixed tape earns nothing.",
+  "setups": [
+    {
+      "name": "Call momentum when the trend agrees",
+      "body": "The shadow engine looks for Alibaba's larger trend reads to agree on an uptrend while buyers control the American session, rather than reacting to an exciting Hong Kong close by itself. That agreement matters in a name where one strong Asian session often says more about overnight headlines than about a durable trend. The morning after entry brings its own check, too. A position whose move no longer holds against the prior close can end there instead of hoping its way to Thursday.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered Monday through Wednesday.",
+      "risk": "A policy headline or a weak Hong Kong session can gap Alibaba lower overnight. The stop governs the shadow record, yet no stop trades through a closed market."
+    },
+    {
+      "name": "Call reversal after price turns",
+      "body": "When a selloff stretches Alibaba well below a still-rising larger trend, the engine waits for more than a hopeful bounce. Price has to close back above the session's volume-weighted average price before the turn counts as a shadow call, because cheap is not a setup in a stock that can stay cheap for political reasons. That close is what separates a relief rally gaining control from another leg of a policy-driven decline.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, only after the turn appears.",
+      "risk": "Relief rallies in Chinese names reverse fast when the next headline disappoints. A failed bounce ends at the stop instead of becoming an argument."
+    },
+    {
+      "name": "Put momentum when policy pressure persists",
+      "body": "Alibaba's larger trend turns lower in agreement and sellers keep control of the American session, usually while Beijing policy, consumer data, or Hong Kong trading gives investors fresh reasons to cut what they will pay. The shadow engine records a weekly put with that decline instead of assuming a famous commerce franchise must be a bargain. Bearish exposure comes through momentum like this, after the downtrend exists, never from guessing that a rally has gone too far.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, held overnight through Hong Kong hours.",
+      "risk": "One stimulus headline can send Chinese shares sharply higher before New York opens. The put owns that gap in full, and the stop can only act once trading resumes."
+    }
+  ],
+  "nonSetups": "There is no Alibaba setup built around Chinese stimulus announcements, Singles' Day sales figures, or earnings. A stretched rally earns no short on its own either, since put reversals are gated off across the fleet. Headlines explain why the shares moved. They do not create shadow entries on their own.",
+  "fit": {
+    "attention": "Following Alibaba in shadow means accepting news you cannot trade around in real time, because the decisive session often happens in Hong Kong while you sleep. Currency moves, listing rules, and geopolitics all sit on top of ordinary company risk, so even watching this name asks for more tolerance than a domestic retailer would.",
+    "skip": "Look elsewhere if overnight gaps you cannot react to would bother you, or if Chinese policy risk simply does not belong in your account. Alibaba is in shadow regardless, and nothing about this page asks you to wait for it."
+  },
+  "faq": [
+    {
+      "q": "Why is Alibaba in shadow instead of trading as an engine?",
+      "a": "It has not earned one. No live run sits behind this page to borrow credibility from, so the engine runs Alibaba in shadow while its behavior gets measured on this name alone, calls and puts included. Observation is not a pause with a return date attached. The shadow record has to earn any change in status, and it may never do so.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why does Alibaba gap so often at the New York open?",
+      "a": "Hong Kong has already traded the same company for a full session before New York opens, reacting to Chinese data and policy news along the way. The depositary shares then catch up in one jump. Weekly options feel that jump immediately, in whichever direction it points.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does a stimulus headline trigger an Alibaba entry?",
+      "a": "No. Stimulus talk can send Chinese shares sharply higher, yet the shadow engine still asks price itself to qualify through one of its three ordinary lanes. Chasing a headline after Hong Kong has already moved is how traders pay the highest premium of the week.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "How are shadow positions timed on weekly names?",
+      "a": "Shadow entries follow the weekly rhythm used across non-SPY names: Monday through Wednesday entries, Friday expiry contracts, and a Thursday afternoon force close for anything still open. Targets or the stop end most shadow trades well before that deadline arrives.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "AMZN",
+      "reason": "Amazon is the closest commerce and cloud comparison, without Hong Kong hours or Chinese policy risk setting the overnight tone."
+    },
+    {
+      "kind": "ticker",
+      "ref": "TSM",
+      "reason": "TSMC shares the Asian-session problem through Taiwan trading, though semiconductors and chip demand drive its story instead."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY closes the same day and carries no single-country policy gap, which is nearly the opposite of holding Alibaba overnight."
+    }
+  ],
+  "close": {
+    "punchline": "Alibaba decides plenty in Hong Kong before New York gets a say."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Alibaba is under observation in shadow",
+      "body": "This is not a live engine you can buy, and there is no date on which that changes. Alibaba has not earned a live spot, so the engine keeps running it in shadow, recording entries, stops, targets, and recorded premiums while nobody receives these as tradeable alerts. Promotion would require the shadow record on Alibaba itself to clear the standard the fleet applies to every name, measured over enough trades to mean something. A few good weeks in Chinese shares would not settle the question. If the evidence never gets there, Alibaba stays exactly where it is."
+    }
+  }
+}

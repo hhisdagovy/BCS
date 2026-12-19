@@ -22,9 +22,67 @@ export function buildBrandLockup(href, base) {
     '</a>';
 }
 
-export function buildAuthChipLogin(base) {
-    return '<a href="' + base + 'login" class="nav-auth-chip">' +
+/* Member-area origin, mirrored in assets/js/member-origin.js for the
+   module scripts. This classic script cannot import, so the small host
+   and hint logic lives here too, and scripts/test-dashboard-subdomain.mjs
+   holds the copies to the same decision table. The hint cookie carries
+   1 or 0 and nothing else. It picks a chip, never access. */
+export var BCS_PUBLIC_HOSTS = ['bcs.ad', 'www.bcs.ad', 'pricing.bcs.ad'];
+export var BCS_DASHBOARD_HOST = 'dashboard.bcs.ad';
+
+export function bcsHostnameClass(hostname) {
+    var host = String(hostname || '').toLowerCase();
+    if (host === BCS_DASHBOARD_HOST) return 'dashboard';
+    if (BCS_PUBLIC_HOSTS.indexOf(host) >= 0) return 'public';
+    return 'other';
+}
+
+export function bcsReadMemberHint(cookieString) {
+    var parts = String(cookieString || '').split(';');
+    for (var i = 0; i < parts.length; i += 1) {
+        var eq = parts[i].indexOf('=');
+        if (eq < 0 || parts[i].slice(0, eq).trim() !== 'bcs_member_hint') continue;
+        var value = parts[i].slice(eq + 1).trim();
+        return value === '1' || value === '0' ? value : null;
+    }
+    return null;
+}
+
+/* 'member' only where the flag and the session share an origin. Public
+   production gets a chip: Dashboard on hint 1, or on an old flag nobody
+   has contradicted yet, and Login otherwise. A 0 beats the flag. */
+export function bcsNavAuthDecision(hostname, hint, hasFlag) {
+    if (bcsHostnameClass(hostname) !== 'public') return hasFlag ? 'member' : 'public-login';
+    if (hint === '1') return 'public-dashboard';
+    if (hint === '0') return 'public-login';
+    return hasFlag ? 'public-dashboard' : 'public-login';
+}
+
+/* Absolute dashboard URLs on the production hosts, relative everywhere
+   else, so a preview never sends its tester to production. Callers with
+   no location at all (the static fallbacks) take the absolute defaults
+   in the builders below. */
+export function bcsMemberHrefs(base, hostname) {
+    if (bcsHostnameClass(hostname) === 'other') {
+        return { loginHref: base + 'login', dashboardHref: base + 'dashboard' };
+    }
+    return { loginHref: 'https://dashboard.bcs.ad/login', dashboardHref: 'https://dashboard.bcs.ad/' };
+}
+
+export function buildAuthChipLogin(base, opts) {
+    opts = opts || {};
+    return '<a href="' + (opts.loginHref || 'https://dashboard.bcs.ad/login') + '" class="nav-auth-chip">' +
         '<span>Login</span>' +
+    '</a>';
+}
+
+/* Its own class on purpose. updateAuthButton turns .nav-auth-chip into a
+   Logout control when the current origin holds a session, and this chip
+   must stay a way into the dashboard. */
+export function buildDashboardChip(base, opts) {
+    opts = opts || {};
+    return '<a href="' + (opts.dashboardHref || 'https://dashboard.bcs.ad/') + '" class="nav-dashboard-chip">' +
+        '<span>Dashboard</span>' +
     '</a>';
 }
 
@@ -60,7 +118,8 @@ export function wrapNavShell(innerHtml) {
     '</div>';
 }
 
-export function publicNav(base) {
+export function publicNav(base, opts) {
+    opts = opts || {};
     var stocks = [
         { sym: 'SPY',  path: 'pages/signals/spy-signal'  },
         { sym: 'META', path: 'pages/signals/meta-signal' },
@@ -107,7 +166,7 @@ export function publicNav(base) {
                 '</li>' +
                 '<li class="nav-about-mobile-li"><button class="nav-about-mobile-btn">COMPANY <span>&#8250;</span></button></li>' +
                 '<li class="nav-auth-gap" aria-hidden="true"></li>' +
-                '<li>' + buildAuthChipLogin(base) + '</li>' +
+                '<li>' + (opts.chip === 'dashboard' ? buildDashboardChip(base, opts) : buildAuthChipLogin(base, opts)) + '</li>' +
             '</ul>' +
             '<div class="nav-sub-panel">' +
                 '<button class="sub-panel-back">&#8592; Back</button>' +
@@ -201,6 +260,16 @@ export function buildNav(navType, base, opts) {
             return minimalNav(base);
         case 'loggedin':
         default:
-            return opts.isLoggedIn ? internalNav(base, opts) : publicNav(base);
+            /* opts.authDecision carries the origin call when the runtime
+               made one. Without it (static fallbacks, old callers) the
+               flag decides, exactly as before. Explicit internal pages
+               keep their member nav on every origin, because a member
+               page still served on bcs.ad needs its sign-out. */
+            if (opts.authDecision === 'public-dashboard') {
+                return publicNav(base, Object.assign({}, opts, { chip: 'dashboard' }));
+            }
+            if (opts.authDecision === 'public-login') return publicNav(base, opts);
+            if (opts.authDecision === 'member') return internalNav(base, opts);
+            return opts.isLoggedIn ? internalNav(base, opts) : publicNav(base, opts);
     }
 }

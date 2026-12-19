@@ -3,12 +3,29 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
         import { isEntitlementBlocked } from '/assets/js/supabase-member-access.js';
         import {
             INACTIVE_ACCOUNT_REASON,
-            redirectIfLoggedIn
+            redirectIfLoggedIn,
+            safeLoginNext,
+            writeMemberHint
         } from '/assets/js/supabase-auth-check.js';
 
-        // Real Supabase session → leave login. Stale bluechip_* flags alone stay
+        // Real Supabase session: leave login. Stale bluechip_* flags alone stay
         // on this page until redirectIfLoggedIn clears them (no session path).
-        redirectIfLoggedIn('dashboard.html');
+        // A gate sent this browser here with a next path, so an existing
+        // session lands on the guide it asked for, not on the dashboard.
+        // The stored next only clears once the redirect is real, because a
+        // signed-out member still needs it after the form succeeds.
+        function pendingLoginNext() {
+            try {
+                const fromUrl = safeLoginNext(new URLSearchParams(window.location.search).get('next'));
+                if (fromUrl) return fromUrl;
+            } catch (_e) {}
+            try { return safeLoginNext(sessionStorage.getItem('bcs-login-next')); } catch (_e) { return null; }
+        }
+        redirectIfLoggedIn(pendingLoginNext() || 'dashboard.html', {
+            beforeRedirect() {
+                try { sessionStorage.removeItem('bcs-login-next'); } catch (_e) {}
+            }
+        });
 
         const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
@@ -47,6 +64,9 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
             const storage = rememberMe ? localStorage : sessionStorage;
             storage.setItem('bluechip_logged_in', 'true');
             storage.setItem('bluechip_user_email', email || '');
+            // The public site cannot read this origin's storage. The hint
+            // cookie is how it learns a member is signed in.
+            writeMemberHint('1', { remember: rememberMe });
         }
 
         async function resolveLoginDestination(supabase, authUser) {
@@ -105,8 +125,8 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
             }
 
             try {
-                const next = sessionStorage.getItem('bcs-login-next');
-                if (next && next.charAt(0) === '/') {
+                const next = safeLoginNext(sessionStorage.getItem('bcs-login-next'));
+                if (next) {
                     sessionStorage.removeItem('bcs-login-next');
                     return next;
                 }
@@ -164,6 +184,7 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                 if (!destination) {
                     await supabase.auth.signOut();
                     clearStoredLoginState();
+                    writeMemberHint('0');
                     showError('This account is inactive. Contact support@bcs.ad if you need help.');
                     return;
                 }

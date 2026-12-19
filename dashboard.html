@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
+    <!-- Supabase falls back to the site URL, which is this page at dashboard.bcs.ad/. Forward a recovery callback to the reset page before any auth script can consume it. -->
+    <script src="/assets/js/recovery-landing-redirect.js"></script>
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
 <!-- dashboard preload start -->
 <link rel="preload" as="style" href="/assets/css/global.css?v=floral-light1">
-<link rel="preload" as="style" href="/assets/css/nav-premium.css?v=brand-lockup1">
+<link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="modulepreload" href="/src/lib/supabase-browser.js">
 <script type="module" async fetchpriority="high" src="https://esm.sh/@supabase/supabase-js@2"></script>

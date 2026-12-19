@@ -18,12 +18,12 @@ window.BCS_NAV_MANIFEST = {
             "path": "pages/signals/tsla-signal"
         },
         {
-            "sym": "NVDA",
-            "path": "pages/signals/nvda-signal"
-        },
-        {
             "sym": "AMZN",
             "path": "pages/signals/amzn-signal"
+        },
+        {
+            "sym": "ALL CHANNELS",
+            "path": "pages/signals"
         }
     ],
     "publicLinks": [

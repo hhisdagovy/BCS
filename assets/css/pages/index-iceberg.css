@@ -1,4 +1,4 @@
-/* What's underneath: one stationary iceberg, quiet water, eight scale points
+/* The Process: one stationary iceberg, quiet water, eight scale points
    that arrive on the scroll and then rest. Default layout (no JS, or
    reduced motion) is a still picture with every label readable below it.
    index-iceberg.js adds .ice-live and only then does anything pin or move. */
@@ -23,8 +23,15 @@
         linear-gradient(90deg, rgba(5,8,16,.86), rgba(5,8,16,.45) 24%, transparent 42%, transparent 60%, rgba(5,8,16,.45) 78%, rgba(5,8,16,.86)),
         linear-gradient(180deg, rgba(5,8,16,.55), transparent 22%, transparent 82%, rgba(5,8,16,.6));
 }
-.ice-head { position: absolute; left: 5vw; top: clamp(84px, 11svh, 128px); z-index: 3; pointer-events: none; }
-.ice-kicker { margin: 0 0 16px; color: var(--ice-gold); font-size: 12px; font-weight: 700; letter-spacing: .32em; }
+.ice-head { position: absolute; left: 5vw; top: clamp(76px, 9svh, 112px); z-index: 3; pointer-events: none; }
+/* The heading is the page's own glass pill now, the same
+   numbers-eyebrow + botanical-glass + glass-pill stack The Numbers
+   wears directly below this section. It used to be bare tracked text,
+   which made this the one section speaking a different language from
+   every heading around it. The pill classes own the type, shape,
+   distortion and Safari frost. This file only sets where it sits, so
+   the material can't drift from the rest of the page. */
+.ice-head .ice-kicker { margin: 0 0 16px; }
 .ice-title { margin: 0; font-size: clamp(40px, 4.6vw, 68px); line-height: .99; letter-spacing: -.03em; font-weight: 650; color: #fff; text-shadow: 0 2px 30px rgba(0,0,0,.55); }
 .ice-title em { font-style: normal; color: var(--ice-gold-2); }
 /* The thesis. It has to land before the first card, so it sits right
@@ -123,8 +130,36 @@
 /* Phones and small tablets: the dots accumulate on the ice, but only one
    frosted card speaks at a time, low on the screen where the water is dark. */
 @media (max-width: 820px) {
-    .ice-head { left: 6vw; top: 92px; }
-    .ice-title { font-size: clamp(38px, 11vw, 50px); }
+    /* Centered, and much shorter than it was. The old head stacked the
+       kicker, a 43px title, the thesis and then the LIVE pill down the
+       left edge, which put the pill on the waterline and the thesis on
+       the peak. That wasn't bad luck with one phone, either: the camera
+       cover-fits the art, so a short Safari viewport pulls the whole
+       crystal up, and on Hamza's 402 by 714 the peak projects to about
+       171px while the old stack didn't finish until past 250px. The
+       Process pill takes the center the way every other section
+       heading does, the tip line stays the second line under it, and
+       the type gives a little back so the stack ends before it starts
+       fighting the ice for the same pixels.
+       LIVE leaves the flow entirely. It's a status, not a sentence, so
+       it belongs in the corner under the nav instead of after the
+       thesis, and taking it out of flow is also what buys the head its
+       height back. It stays a child of the head on purpose: the script
+       fades the head as one group during the first travel, so the pill
+       leaves with the headline exactly as it always did. */
+    .ice-head { left: 0; right: 0; top: 108px; padding: 0 16px; text-align: center; }
+    .ice-head .ice-kicker { margin: 0; }
+    .ice-title { margin-top: 14px; font-size: clamp(34px, 9.6vw, 42px); }
+    /* The thesis goes to the bottom of the screen instead of sitting
+       on the peak. The crystal's deep tip ends well above the fold on
+       every phone, so that dark water was empty while the headline
+       fought the brightest part of the art for room. Down there the
+       line reads as the caption under the picture, which is what it
+       always was. */
+    .ice-thesis { position: absolute; left: 16px; right: 16px;
+        top: calc(100svh - 108px - 76px); margin: 0; font-size: 17px; }
+    /* The market state sits where the LIVE variant block at the end of
+       this file puts it. Bare text now, no capsule and no dot. */
     .ice-shade { background:
             linear-gradient(180deg, #050810 4%, rgba(5,8,16,.55) 12%, transparent 24%, transparent 76%, rgba(5,8,16,.72) 88%, #050810 96%),
             radial-gradient(ellipse 90% 34% at 8% 6%, rgba(5,8,16,.72), transparent 70%); }
@@ -236,7 +271,10 @@
        does the readability work now, so the ice gets to reach it. */
     .iceberg-section.ice-live .ice-shade { background:
             linear-gradient(180deg, rgba(5,8,16,.78), transparent 20%, transparent 86%, rgba(5,8,16,.28)); }
-    .iceberg-section.ice-live .ice-head { will-change: transform, opacity; }
+    /* Transform only, for the reason the cards already carry above:
+       will-change opacity here would make the head a backdrop root and
+       starve The Process pill of the ice behind it. */
+    .iceberg-section.ice-live .ice-head { will-change: transform; }
 }
 /* Desktop sits the iceberg about 15% under cover so the lip's glass
    band can't slice the peak. That left the art's rectangle visible,
@@ -250,27 +288,56 @@
    edge tones, sky to deep water, since a flat background would
    betray one of them through the feather. */
 @media (min-width: 821px) {
+    /* The stage doesn't just sit behind the art, it continues it.
+       He circled the water under the tip on December 18th, and the
+       band he saw was arithmetic: the art's bottom row still carries
+       teal light around (2,22,36) at the center, the old mask faded
+       that to nothing over one short linear ramp, and the flat stage
+       behind it measured (2,9,19). Blue fell 43 to 19 in 40px and
+       then stopped dead, so the tip hung over the bottom edge of a
+       rectangle. Now an elliptical glow, sized and seated from the
+       art's own rectangle by the script, meets the art at its bottom
+       tone and lets the water deepen over the rest of the screen.
+       The crystal didn't move and neither did the composition. The
+       light simply doesn't know where the picture ended. */
     .iceberg-section.ice-live .ice-stage {
-        background: linear-gradient(180deg, #050810 0%, #040d1a 30%, #081827 40%,
-            #061524 48%, #03101c 72%, #020710 100%);
+        background:
+            radial-gradient(ellipse calc(var(--ice-art-w, 1100px) * .46) calc(var(--ice-art-h, 620px) * .27)
+                at 50% var(--ice-art-bottom, 88%),
+                rgba(9,34,52,.62) 0%, rgba(7,28,44,.46) 34%,
+                rgba(5,20,33,.24) 62%, rgba(4,15,26,.08) 82%, transparent 100%),
+            linear-gradient(180deg, #050810 0%, #040d1a 30%, #081827 40%,
+                #061524 48%, #04121f 72%, #030a14 100%);
     }
+    /* Smoothstep stops on every edge, mirrored stop for stop by the
+       water canvas mask in index-iceberg.js. A linear feather
+       changes slope all at once where it starts and again where it
+       ends, and the eye reads both corners as edges. The bottom
+       keeps full alpha just past the tip at 90.5%, so the crystal
+       stays whole, then eases into the glow above. */
     .iceberg-section.ice-live .ice-art {
         -webkit-mask-image:
-            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
-            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 4.25%, rgba(0,0,0,.5) 8.5%, rgba(0,0,0,.84) 12.75%, #000 17%, #000 83%, rgba(0,0,0,.84) 87.25%, rgba(0,0,0,.5) 91.5%, rgba(0,0,0,.16) 95.75%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, rgba(0,0,0,.16) 1.75%, rgba(0,0,0,.5) 3.5%, rgba(0,0,0,.84) 5.25%, #000 7%, #000 90.5%, rgba(0,0,0,.84) 92.9%, rgba(0,0,0,.5) 95.3%, rgba(0,0,0,.16) 97.6%, transparent 100%);
         -webkit-mask-composite: source-in;
         mask-image:
-            linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
-            linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            linear-gradient(90deg, transparent 0%, rgba(0,0,0,.16) 4.25%, rgba(0,0,0,.5) 8.5%, rgba(0,0,0,.84) 12.75%, #000 17%, #000 83%, rgba(0,0,0,.84) 87.25%, rgba(0,0,0,.5) 91.5%, rgba(0,0,0,.16) 95.75%, transparent 100%),
+            linear-gradient(180deg, transparent 0%, rgba(0,0,0,.16) 1.75%, rgba(0,0,0,.5) 3.5%, rgba(0,0,0,.84) 5.25%, #000 7%, #000 90.5%, rgba(0,0,0,.84) 92.9%, rgba(0,0,0,.5) 95.3%, rgba(0,0,0,.16) 97.6%, transparent 100%);
         mask-composite: intersect;
     }
 }
 /* Short phones: the headline and card give a little back so the whole
    crystal still fits between them instead of shrinking to a thumbnail. */
 @media (max-width: 820px) and (max-height: 720px) {
-    .ice-head { top: 80px; }
-    .ice-kicker { margin-bottom: 10px; }
-    .ice-title { font-size: 34px; }
+    .ice-head { top: 104px; }
+    .ice-title { margin-top: 11px; font-size: 31px;
+        text-shadow: 0 1px 2px rgba(0,0,0,.92), 0 2px 18px rgba(0,0,0,.9), 0 0 42px rgba(5,8,16,.85); }
+    /* A short viewport pulls the peak up behind the tip line no matter
+       how tight the head gets, so the shade reaches a little farther
+       down here and the gold keeps its contrast over bright ice. */
+    .iceberg-section.ice-live .ice-shade { background:
+            linear-gradient(180deg, rgba(5,8,16,.82), rgba(5,8,16,.42) 22%, transparent 38%, transparent 86%, rgba(5,8,16,.28)); }
+    .ice-thesis { top: calc(100svh - 104px - 68px); font-size: 16px; }
     .iceberg-section.ice-live .ice-label { padding: 15px 18px; bottom: 18px; }
     .iceberg-section.ice-live .ice-label p { font-size: 15px; line-height: 1.45; }
     .ice-label h3 { margin-bottom: 6px; }
@@ -353,11 +420,15 @@
     background: var(--ice-gold); vertical-align: 2px; }
 .ice-live-dot.is-pulsing { animation: ice-pulse 1.1s ease-out 1; }
 @keyframes ice-pulse { 0% { box-shadow: 0 0 0 0 rgba(179,161,125,.55); } 100% { box-shadow: 0 0 0 12px rgba(179,161,125,0); } }
+/* Bare text, at his call on December 18th. The capsule made a status
+   line look like a button competing with The Process pill, and the dot
+   before LIVE went with it (iceberg-stats.js no longer renders one for
+   this line; the cards keep theirs). Legibility now rests on placement
+   over dark water or dark sky plus a shadow as strong as the thesis
+   line's, since there's no frost left to hide behind. */
 .ice-market-state { margin: 14px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--ice-gold-2); text-shadow: 0 2px 18px rgba(0,0,0,.9);
-    width: fit-content; padding: 8px 13px; border-radius: 999px;
-    background: rgba(5,8,16,.58); border: 1px solid rgba(226,207,181,.18);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    text-transform: uppercase; color: var(--ice-gold-2); width: fit-content;
+    text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9), 0 0 32px rgba(5,8,16,.8); }
 @media (max-width: 820px) {
     .ice-label .ice-card-kicker { margin-bottom: 12px; }
     .ice-hero-num { font-size: 64px; }
@@ -377,4 +448,464 @@
 @media (prefers-reduced-motion: reduce) {
     .ice-live-dot.is-pulsing { animation: none; }
     .ice-funnel-bar i { transition: none; }
+}
+
+/* ============================================================
+   The market line's place on phones, settled December 18th,
+   2026. He picked the caption from three preview placements:
+   bare text centered under the thesis in the dark water, where
+   it reads as the timestamp under the picture. The corner and
+   heading-stack variants and their ?live= script are gone. The
+   line stays a child of the head, so it still fades with the
+   headline during the first travel, and the long state,
+   "Market closed · Today's final numbers" at about 306px, is
+   what this placement was measured with. Nothing clips it.
+   ============================================================ */
+@media (max-width: 820px) {
+    /* The thesis sits at 100svh - 108px - 76px, so the caption rides
+       36px under its top edge and tracks it at every height. */
+    .ice-head .ice-market-state {
+        position: absolute; margin: 0; white-space: nowrap;
+        top: calc(100svh - 108px - 76px + 36px);
+        left: 16px; right: 16px; width: auto; text-align: center; }
+}
+@media (max-width: 820px) and (max-height: 720px) {
+    .ice-head .ice-market-state { top: calc(100svh - 104px - 68px + 34px); }
+}
+/* Small phones: the closed line is the widest thing this element ever
+   says, so the type gives a little before the screen has to. */
+@media (max-width: 360px) {
+    .ice-head .ice-market-state { font-size: 10px; letter-spacing: .1em; }
+}
+
+/* Underwater thesis.
+   The thesis sits in the dark water under the crystal on phones, and
+   since December 18th on desktop too, so it
+   gets light through deep water: the letters themselves go blue-grey
+   the way anything submerged does, and slow caustic bands drift across
+   them and bring them back to ivory as they pass. Desktop keeps the
+   line in the dark water now, so the same light belongs there.
+   The light is the scene's own light. index-iceberg.js paints its rays
+   and caustics in rgba(170,200,225) slanting down to the right, so the
+   bands here use that blue at their edges, lean the same way, and
+   travel left to right at about the crystal caustics' own clock.
+   Technique: one aria-hidden copy of the line with the caustics as its
+   background, clipped to the glyphs. background-clip:text with the
+   -webkit- prefix is old, boring WebKit, which is exactly why it
+   survives iOS Safari when SVG filter references on HTML and SVG
+   backdrop displacement don't. The real text underneath is never
+   transparent, so even a total failure of the effect leaves a readable
+   line. The animated repaint is one line of text, roughly 260 by 24px. */
+
+/* The effect copy exists in markup at every size, so they stay
+   hidden until the phone media query below claims it. Without
+   this, desktop reads the thesis twice in a row. */
+.ice-thesis-light { display: none; }
+
+@media (max-width: 820px), (min-width: 821px) {
+    .ice-thesis-line { position: relative; display: inline-block; isolation: isolate; }
+
+    /* The submerged base. Muted and blue-shifted, but still far above
+       contrast trouble on near-black water. The old heavy dark shadow
+       existed to fight bright ice; down here a soft blue scatter is
+       what belongs. */
+    .ice-thesis[data-thesis-water] {
+        color: rgba(178, 196, 212, .92);
+        text-shadow: 0 1px 2px rgba(2,5,10,.85), 0 0 14px rgba(90,140,185,.28);
+    }
+    .ice-thesis[data-thesis-water] em { color: #c9ae84; }
+
+    /* A pool of light in the water behind the line, drifting with the
+       bands. A gradient is already soft, so no blur filter runs. */
+    .ice-thesis-line::before {
+        content: ""; position: absolute; z-index: -1;
+        left: 50%; top: 50%; width: 400px; height: 118px;
+        margin: -72px 0 0 -200px; pointer-events: none;
+        background: radial-gradient(ellipse 50% 50% at 50% 50%,
+            rgba(74,124,172,.20), rgba(56,100,148,.10) 38%,
+            rgba(40,76,120,.045) 62%, transparent 82%);
+        opacity: .8;
+    }
+
+    .ice-thesis-light {
+        display: block; position: absolute; inset: 0; pointer-events: none;
+        white-space: nowrap;
+    }
+
+    /* Caustics: two bands at different widths and speeds, so
+       the light never reads as one metronome sweep. Each band is mostly
+       transparent; it only adds light where it is. */
+    .ice-thesis-light {
+        color: transparent; text-shadow: none;
+        background-image:
+            linear-gradient(100deg, transparent 34%, rgba(170,200,225,.35) 44%,
+                rgba(226,242,255,.98) 50%, rgba(255,242,216,.92) 53%,
+                rgba(170,200,225,.30) 60%, transparent 68%),
+            linear-gradient(100deg, transparent 40%, rgba(170,205,235,.55) 50%,
+                transparent 60%);
+        background-size: 280% 100%, 190% 100%;
+        background-position: 115% 0, -15% 0;
+        background-repeat: no-repeat;
+        -webkit-background-clip: text; background-clip: text;
+    }
+    .ice-thesis-light em { color: transparent; }
+
+
+
+    /* Motion runs only while the section is on screen. The section's own
+       IntersectionObserver in index-iceberg.js toggles
+       .ice-thesis-inview alongside the canvas loop. */
+    .ice-thesis-inview .ice-thesis-light {
+        animation: ice-thesis-caustics 9.25s linear infinite;
+    }
+    .ice-thesis-inview .ice-thesis-line::before {
+        animation: ice-thesis-pool 18.5s ease-in-out infinite;
+    }
+}
+
+@keyframes ice-thesis-caustics {
+    from { background-position: 118% 0, 112% 0; }
+    to   { background-position: -18% 0, -30% 0; }
+}
+@keyframes ice-thesis-pool {
+    0%, 100% { transform: translateX(-46px); opacity: .62; }
+    50%      { transform: translateX(46px); opacity: .95; }
+}
+
+/* Reduced motion keeps the dignified still: submerged color, the pool
+   of light, and one caustic band resting across the middle of the line. */
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+    .ice-thesis-inview .ice-thesis-light,
+    .ice-thesis-inview .ice-thesis-line::before { animation: none; }
+    .ice-thesis-light { background-position: 52% 0, 30% 0; }
+}
+
+/* ============================================================
+   Counter cards as a hero ledger on phones, December 18th, 2026.
+   He picked this after three rounds of variants (no box, then
+   ledger, then hero ledger); the losers aren't in the file.
+   Type only under a gold rule near the bottom, scene above
+   untouched, darkness only inside the band. The station number
+   rides above the rule instead of taking a row, and stats run
+   as compact lines across the width they have, so no card needs
+   more than about 240px and the rule clears the deep tip.
+   One big serif figure holds the left, a vertical gold hairline,
+   and the ledger lines read on the right. Card 01 puts the yes
+   itself in the hero seat and itemises the no's beside it. Ratio
+   cards stack their two figures in the seat, gold first, so the
+   system doesn't force a relationship into a shape it doesn't fit.
+   The hero sits centered in its seat, number and label as one
+   unit, measured to the hairline rather than to a grid gap, so a
+   single digit doesn't cling to the left edge. The 18px that used
+   to be column gap lives as 9px of padding on each side of the
+   seat instead, which keeps the ledger lines exactly where they
+   were while the seat's own center becomes the box's center.
+   Desktop keeps its bare text beside the ice; there was no box
+   up there to redesign. */
+@media (max-width: 820px) {
+    /* [data-side] has to be named here: the older desktop side
+       rules (.ice-label[data-side="l"] { left: 4.5vw }) outrank a
+       plain .ice-label, so left: 0 quietly lost on half the cards
+       and right: 0 lost on the other half. Every card kept an
+       18px inset on one side, and the scrim's edge there read as a
+       hard vertical line with a box corner under the gold rule. */
+    .iceberg-section.ice-live .ice-label,
+    .iceberg-section.ice-live .ice-label[data-side] {
+        left: 0; right: 0; bottom: 0; border-radius: 0;
+        padding: 16px 22px max(20px, env(safe-area-inset-bottom));
+        text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9); }
+    /* The darkness is the scene getting deeper, not an object, so
+       it runs edge to edge and starts well above the rule at full
+       transparency. Pixel stops keep the fade the same length on
+       every card, whatever height the ledger needs, and by the
+       time the type starts it's dark enough to carry serif over
+       bright facets. */
+    .iceberg-section.ice-live .ice-label::before {
+        /* 12px past each side on purpose: the script scales a card
+           to .985 while it crossfades, which would pull a flush
+           scrim 3px in from each edge and show the line again
+           mid-travel. The section clips the overhang. */
+        inset: -84px -12px 0; border-radius: 0;
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+        background: linear-gradient(180deg,
+            rgba(3,6,12,0), rgba(3,6,12,.20) 52px, rgba(3,6,12,.52) 92px,
+            rgba(3,6,12,.80) 146px, rgba(2,4,9,.96) 226px); }
+    .iceberg-section.ice-live .ice-label::after {
+        inset: 0 22px auto; height: 1px; border: none; border-radius: 0; box-shadow: none;
+        background: linear-gradient(90deg, rgba(201,174,132,.2), rgba(201,174,132,.9) 14%, rgba(201,174,132,.9) 86%, rgba(201,174,132,.2)); }
+    .iceberg-section.ice-live .ice-card-kicker {
+        position: absolute; top: -44px; margin: 0 !important; font-size: 11px; }
+    .iceberg-section.ice-live .ice-support { text-align: left; }
+    /* The footnote centers, December 18th. Everything above it
+       reads as a centered composition, so a left-aligned date
+       looked stranded under the rule. The indent matches the
+       tracking below, the way the hero label does it, so trailing
+       letter-spacing doesn't pull the line off true center.
+       Desktop never needed this: the base rule already centers it. */
+    .iceberg-section.ice-live .ice-card-meta { text-align: center; text-indent: .16em; }
+    .iceberg-section.ice-live .ice-label, 
+    .iceberg-section.ice-live .ice-card-kicker { font-family: "Times New Roman", Times, serif; }
+    .iceberg-section.ice-live .ice-card-kicker { left: 22px; font-weight: 400;
+        font-size: 12px; letter-spacing: .36em; }
+    .iceberg-section.ice-live .ice-card-body:has(.ice-hero), .iceberg-section.ice-live .ice-card-body:has(.ice-ratio) {
+        display: grid; grid-template-columns: auto 1fr; column-gap: 0; align-items: center; }
+    .iceberg-section.ice-live .ice-card-body:has(.ice-hero) .ice-card-text, 
+    .iceberg-section.ice-live .ice-card-body:has(.ice-ratio) .ice-card-text {
+        border-left: 1px solid rgba(201,174,132,.45); padding-left: 18px; min-width: 0; }
+    .iceberg-section.ice-live .ice-card-meta { grid-column: 1 / -1; }
+    .iceberg-section.ice-live .ice-hero { text-align: center; padding: 0 9px; }
+    /* The figure answers to the width too, not only the height
+       query below. A tall narrow phone used to get the full 76px
+       and spend the ledger's room on it. */
+    .iceberg-section.ice-live .ice-hero-num { font-size: min(76px, 19vw); font-weight: 400; letter-spacing: .005em; }
+    .iceberg-section.ice-live .ice-hero-num.is-long { font-size: 40px; white-space: nowrap; }
+    .iceberg-section.ice-live .ice-hero-label { margin: 7px auto 0; max-width: 150px; font-size: 10.5px;
+        font-weight: 400; letter-spacing: .24em; text-indent: .24em; line-height: 1.7; }
+    .iceberg-section.ice-live .ice-ratio { display: flex; flex-direction: column-reverse; gap: 10px; padding: 0 9px; }
+    .iceberg-section.ice-live .ice-ratio-side { text-align: center; padding: 0; }
+    .iceberg-section.ice-live .ice-ratio-side + .ice-ratio-side::before { content: none; }
+    .iceberg-section.ice-live .ice-ratio .ice-hero-num { font-size: 68px; }
+    .iceberg-section.ice-live .ice-ratio-side:first-child { display: flex; align-items: baseline; justify-content: center; gap: 9px; }
+    .iceberg-section.ice-live .ice-ratio-side:first-child .ice-hero-num { font-size: 24px; }
+    .iceberg-section.ice-live .ice-ratio-side:first-child .ice-hero-label { margin: 0; font-size: 9.5px; text-indent: 0; }
+    /* The funnel: yes in the seat, no's as ledger lines. */
+    .iceberg-section.ice-live .ice-funnel { position: relative; display: grid;
+        grid-template-columns: 102px 1fr; grid-template-rows: repeat(3, auto); column-gap: 10px; align-items: center; }
+    .iceberg-section.ice-live .ice-funnel::before { content: ""; position: absolute;
+        left: 102px; top: 2px; bottom: 2px; width: 1px; background: rgba(201,174,132,.45); }
+    .iceberg-section.ice-live .ice-funnel-row { grid-column: 2; display: flex; align-items: baseline;
+        gap: 10px; padding: 5px 0 5px 10px; }
+    .iceberg-section.ice-live .ice-funnel-row + .ice-funnel-row { border-top: none; }
+    .iceberg-section.ice-live .ice-funnel-side { order: 1; flex: 1; display: flex;
+        align-items: baseline; gap: 8px; min-width: 0; }
+    .iceberg-section.ice-live .ice-funnel-label { font-size: 10.5px; font-weight: 400;
+        letter-spacing: .15em; color: rgba(242,237,227,.88); flex: 0 1 auto; min-width: 0; }
+    .iceberg-section.ice-live .ice-funnel-bar { flex: 1 1 14px; min-width: 14px; height: 0; margin: 0; background: none;
+        border-bottom: 1px dotted rgba(226,207,181,.4); overflow: visible; }
+    .iceberg-section.ice-live .ice-funnel-bar i { display: none; }
+    .iceberg-section.ice-live .ice-funnel-num { order: 2; font-size: 24px; font-weight: 400; min-width: 56px; flex: none; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final { grid-column: 1; grid-row: 1 / 4;
+        display: block; padding: 0; text-align: center; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-num { display: block;
+        font-size: 88px; line-height: .92; text-align: center; min-width: 0; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-side { display: block; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-label { margin-top: 8px;
+        font-size: 10.5px; letter-spacing: .3em; text-indent: .3em; line-height: 1.7; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-bar { display: none; }
+    .iceberg-section.ice-live .ice-support { margin-top: 0 !important; font-size: 15px !important;
+        font-style: italic; line-height: 1.42 !important; color: #d6dae1 !important; }
+    /* The funnel's story line spans both columns, so it centers
+       like the footnote under it. The other stations' italic lines
+       stay left, because those are right-column text, not captions. */
+    .iceberg-section.ice-live .ice-card-body:has(.ice-funnel) .ice-support { margin-top: 12px !important; text-align: center; }
+    .iceberg-section.ice-live .ice-support .ice-listen { font-style: normal; font-size: 15px; margin-top: 4px; }
+    .iceberg-section.ice-live .ice-statrow { display: block; border-top: none; margin-top: 8px; padding-top: 0; }
+    .iceberg-section.ice-live .ice-stat { display: flex; align-items: baseline; gap: 7px; padding: 3px 0; text-align: left; }
+    /* A ledger line has three parts and only one of them can give.
+       The label used to be nowrap, which made its full width a floor
+       the flex row couldn't shrink under, so a long label beside a
+       wide hero figure simply pushed the value off the screen.
+       Station 06 did exactly that on a phone, and 07 and 08 were
+       crowding the edge behind it. Now the value never shrinks, the
+       dots keep a short run so the line still reads as a leader, and
+       the label wraps onto a second line when the column is too
+       narrow for it. The tracking eases a touch as well, which is
+       enough to keep every other line on one line at phone widths.
+       The funnel lines above follow the same rule,
+       since their scan counts will only grow. */
+    .iceberg-section.ice-live .ice-stat::after { content: ""; order: 2; flex: 1 1 14px; min-width: 14px;
+        border-bottom: 1px dotted rgba(226,207,181,.34); }
+    .iceberg-section.ice-live .ice-stat + .ice-stat::before { content: none; }
+    .iceberg-section.ice-live .ice-stat-label { order: 1; margin: 0; font-size: 9.5px;
+        font-weight: 400; letter-spacing: .13em; flex: 0 1 auto; min-width: 0; }
+    .iceberg-section.ice-live .ice-stat-value { order: 3; font-size: 18px; font-weight: 400; flex: none; }
+    .iceberg-section.ice-live .ice-card-meta { margin-top: 11px !important; font-size: 10px !important;
+        letter-spacing: .16em; color: #9aa1ad !important; }
+}
+@media (max-width: 820px) and (max-height: 720px) {
+    .iceberg-section.ice-live .ice-hero-num { font-size: 68px; }
+    .iceberg-section.ice-live .ice-hero-num.is-long { font-size: 37px; }
+    .iceberg-section.ice-live .ice-funnel-row.is-final .ice-funnel-num { font-size: 80px; }
+}
+
+/* ============================================================
+   The scroll cue, December 18th, 2026. The about page already
+   settled this language, so this is that hint wearing the
+   scene's gold: the same words, the same tracked caps, the same
+   1.8s nudge on the arrow alone, and bare text either way. It
+   lives inside the head on purpose. The head already fades and
+   hides as one group during the first travel, so the cue needs
+   no layer and no sticky of its own to leave. The script only
+   dims it a little earlier, once the
+   scroll into the pin says the invitation worked. It isn't a
+   control. Nothing here clicks, and nothing scrolls the page.
+   Only the live version shows it: without the script, or with
+   reduced motion, every label already sits readable below the
+   picture and there's no pin to explain.
+   ============================================================ */
+.ice-scroll-cue { display: none; }
+.iceberg-section.ice-live .ice-scroll-cue {
+    position: absolute; display: flex; flex-direction: column;
+    align-items: center; gap: .4rem; white-space: nowrap;
+    /* The head starts at 5vw on desktop, so 45vw more is the
+       center of the screen, under the crystal's tip. The top
+       undoes the head's own clamp, then sits the cue just above
+       the bottom edge, in the dark water below the ice. */
+    left: 45vw; transform: translateX(-50%);
+    top: calc(100svh - clamp(76px, 9svh, 112px) - 52px);
+    color: var(--ice-gold); font-size: .7rem; line-height: 1;
+    letter-spacing: .18em; text-transform: uppercase; font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9);
+    pointer-events: none;
+}
+.iceberg-section.ice-live .ice-scroll-cue > span:first-child { text-indent: .18em; }
+.iceberg-section.ice-live .ice-scroll-cue .arrow {
+    font-size: 18px; letter-spacing: 0;
+    animation: ice-scroll-nudge 1.8s ease-in-out infinite;
+}
+@keyframes ice-scroll-nudge {
+    0%, 100% { transform: translateY(0); opacity: .6; }
+    50%      { transform: translateY(5px); opacity: 1; }
+}
+@media (max-width: 820px) {
+    /* Phones: centered in the dark water between the tip and the
+       thesis. The formula is the thesis line's own, lifted 66px,
+       so the cue tracks the caption at every height instead of
+       guessing where the camera put the tip on this screen. */
+    .iceberg-section.ice-live .ice-scroll-cue {
+        left: 50%;
+        top: calc(100svh - 108px - 76px - 66px);
+    }
+}
+@media (max-width: 820px) and (max-height: 720px) {
+    .iceberg-section.ice-live .ice-scroll-cue {
+        top: calc(100svh - 104px - 68px - 66px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .iceberg-section.ice-live .ice-scroll-cue .arrow { animation: none; }
+}
+
+/* ============================================================
+   The desktop opening, December 18th, 2026. He approved the
+   phone composition and then opened the desktop, where the
+   whole head still sat as a left-aligned block in the corner
+   and the sky had no stars at all. The text read as a caption
+   parked beside the scene. Desktop now speaks the phone's
+   language at desktop scale: the pill and headline centered in
+   the sky over the crystal, then the cue, the thesis, and the
+   market line centered in the dark water under the tip, in the
+   phone's own reading order.
+
+   One deliberate difference. The headline runs on one line
+   here, because a two-line stack under the nav and the pill
+   would either fight the crystal's peak or shrink the crystal
+   to a thumbnail to clear it. The script sizes the art to the
+   space actually left between the headline and the cue, so
+   the scene keeps every pixel the type doesn't need, and the
+   fixed reserves below are the numbers that math mirrors:
+   head top clamp(90px, 10svh, 110px), a 59px pill, 14px,
+   the title clamp, and a cue whose top sits 3.5svh + 122px
+   above the bottom. Change one side and change the other.
+
+   The head spans the pin so its children can anchor to the
+   screen instead of to each other. It still fades and hides
+   as one group during the first travel, and nothing about
+   the sticky, the scrub, or the card seats moved. Only the
+   live version gets this. Without the script the still
+   picture keeps its plain left stack, since there's no pin
+   for a full-screen head to anchor to. */
+.ice-sky { display: none; }
+@media (min-width: 821px) {
+    .iceberg-section.ice-live .ice-head {
+        inset: 0; padding: clamp(90px, 10svh, 110px) 24px 0;
+        text-align: center;
+    }
+    .iceberg-section.ice-live .ice-head .ice-kicker { margin: 0; }
+    .iceberg-section.ice-live .ice-title {
+        margin-top: 14px;
+        font-size: clamp(36px, min(4vw, 6svh), 58px);
+        white-space: nowrap;
+    }
+    .iceberg-section.ice-live .ice-title br { display: none; }
+    /* The markup has no space across the <br>, so the gold half
+       carries its own when the line joins up. */
+    .iceberg-section.ice-live .ice-title em::before { content: " "; }
+    /* The caption under the picture, exactly where the phone
+       puts it: thesis first, market line as its timestamp. */
+    .iceberg-section.ice-live .ice-thesis {
+        position: absolute; left: 24px; right: 24px; margin: 0;
+        bottom: calc(3.5svh + 36px);
+    }
+    .iceberg-section.ice-live .ice-head .ice-market-state {
+        position: absolute; left: 24px; right: 24px; width: auto;
+        margin: 0; bottom: 3.5svh; text-align: center;
+        /* Trailing tracking counts in the width, so without this
+           the visible letters sit a touch left of true center. */
+        text-indent: .14em; white-space: nowrap;
+    }
+    /* The cue between the tip and the thesis, the phone's seat.
+       This replaces the old bottom-edge spot and the 45vw that
+       compensated for a head starting at 5vw. */
+    .iceberg-section.ice-live .ice-scroll-cue {
+        left: 50%; top: auto; bottom: calc(3.5svh + 86px);
+    }
+    /* The sky canvas the script paints the canopy on. It sits
+       above the shade, because the shade's side darkening exists
+       for the cards and would swallow stars at the edges, and
+       below the leader lines, dots, and head, which all carry
+       their own z-index. */
+    .ice-sky { position: absolute; inset: 0; width: 100%; height: 100%;
+        display: block; pointer-events: none; }
+}
+/* Short desktop windows: the nav and pill are fixed costs, so the
+   type gives a little back before the crystal has to. The script
+   reads the same title clamp, so the scene follows. */
+@media (min-width: 821px) and (max-height: 720px) {
+    .iceberg-section.ice-live .ice-head { padding-top: 86px; }
+    .iceberg-section.ice-live .ice-title { margin-top: 10px; }
+}
+
+/* The digit roll, December 18th, 2026. These are the hero premium's
+   three rules under iceberg names, kept in this file so the hero
+   branch and this one stay cleanly separable. The seat holds the
+   layout, the arriving digit travels inside it, and the leaving one
+   is absolute, which is what keeps a rolling ledger value inside the
+   phone margins the fit fix just earned.
+
+   Gold figures clip a gradient to their text, and that clip may only
+   ever sit on a leaf while a roll runs. The first version stacked
+   three clips, the figure block, the seat, and the traveler, and a
+   GPU compositor doesn't owe anyone a correct text mask for
+   transformed, blurred children of a clipped ancestor. On his Mac
+   in Brave the block's own mask collapsed to the block's left edge,
+   so a stray gold wedge or rectangle sat beside every hero figure
+   for part of each roll, then vanished when the figure settled back
+   to plain text. Headless Chromium in the VM never painted it,
+   which is how it shipped. So while seats exist, the figure block
+   gives up its gradient and its drop shadow, a seat holding a
+   traveler carries no clip of its own, and only the digit leaves
+   themselves are clipped. The unit beside the figure gets a leaf
+   clip too, since the block isn't painting it anymore. Settled
+   figures are plain text again and the block clip returns untouched,
+   so the approved look doesn't change. */
+.ice-ch { position: relative; display: inline-block; }
+.ice-new { display: inline-block; }
+.ice-old { position: absolute; left: 0; top: 0; }
+.ice-hero-num:has(.ice-ch),
+.ice-funnel-row.is-final .ice-funnel-num:has(.ice-ch) {
+    background: none;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    filter: none;
+}
+.ice-hero-num:not(.is-white) .ice-ch:not(:has(.ice-new)),
+.ice-hero-num:not(.is-white) .ice-new,
+.ice-hero-num:not(.is-white) .ice-old,
+.ice-hero-num:not(.is-white):has(.ice-ch) .ice-hero-unit,
+.ice-funnel-row.is-final .ice-ch:not(:has(.ice-new)),
+.ice-funnel-row.is-final .ice-new,
+.ice-funnel-row.is-final .ice-old {
+    background: linear-gradient(135deg, var(--ice-gold) 25%, var(--ice-gold-2) 78%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
 }

@@ -1,0 +1,1102 @@
+/* Generated signal pages (scripts/signal-pages/generate.mjs).
+ *
+ * One shell for the channel pages, built from the homepage and pricing
+ * rather than beside them. The hero keeps the two elements that earned
+ * approval on their own: elegant serif typography with a lot of air, and
+ * the engraved ticker with the trade set under it like a plaque, both on
+ * flat page ink. Everything under the hero uses surfaces the site
+ * already owns. Pricing supplies the ground, the rules, the plan-card
+ * gradient, the FAQ, and the demo close; the homepage supplies
+ * the gold demo pill, the pulsing live dot, and the frost.
+ *
+ * This file replaces signal-style.css for generated pages only. The
+ * hand-built pages keep their stylesheet untouched, and a generated page
+ * no longer downloads two thousand lines of a shell it doesn't use.
+ */
+@import url('./global.css?v=floral-light1');
+
+/* Playfair Display is already in the stack. nav-premium.css loads this
+   exact Latin variable file for the desktop wordmark, declared at weights
+   600 to 700 inside a min-width query. The file itself carries 400 to
+   900, so the hero only needs a wider declaration of the same URL: no new
+   family, no new download on desktop, and phones get the one file the
+   desktop wordmark already pays for. */
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2') format('woff2');
+}
+
+main {
+    --rule: 1px solid rgba(255,255,255,.1);
+    --muted: #adb0b6;
+    --ink: #faf9f6;
+    --body: #bbbfc5;
+    --faint: #8b8f97;
+    background: #07080b;
+    color: var(--light-text);
+    overflow-x: clip;
+}
+.sg-inner { max-width: 1080px; margin: auto; padding-inline: 24px; }
+.sg-inner a { text-underline-offset: 4px; }
+
+/* ---------- hero ---------- */
+
+.sg-hero {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 164px 24px 8px;
+}
+.sg-hero > *:not(.sg-hero-floral) { position: relative; z-index: 1; }
+.sg-hero .sg-stage { position: relative; }
+
+/* Pricing's flower, back at the top, in the same room as the engraving.
+ *
+ * The art and the gold vine light are pricing's own: the element carries
+ * pr-hero-floral, which is the class global.css lights, so nothing here
+ * re-invents that treatment. What changes is the composition. Pricing can
+ * let the bloom frame a headline. Here the monument below has to stay the
+ * brightest thing on the page, so the flower sits a little deeper into the
+ * dark. The container runs well past where the art ends and a mask takes
+ * the bloom and its vine light to zero long before any boundary. The vine
+ * light is masked to the engraving in global.css, so it can only land
+ * where petals and veins are; no bridge wash sits behind it anymore,
+ * because that wash was exactly the random hue against the black. */
+.sg-hero-floral {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 0;
+    height: clamp(340px, 46vh, 460px);
+    pointer-events: none; user-select: none;
+    overflow-x: clip; overflow-y: clip;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0,0,0,.55) 62%, transparent 92%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 38%, rgba(0,0,0,.55) 62%, transparent 92%);
+}
+.sg-hero-floral img {
+    position: absolute; left: 50%; top: 0; display: block;
+    width: min(1400px, 160%); height: auto; max-width: none;
+    transform: translate(-50%, -48%) scaleY(-1);
+    opacity: .19;
+}
+/* The vine light global.css draws, held one step under pricing's, so the
+   recorded line through the letters keeps the page's only bright core. */
+.sg-hero .sg-hero-floral::after { opacity: .58; }
+
+@media (max-width: 768px) {
+    /* Phones keep the flower, cropped tighter and quieter the way pricing
+       does it, framing the nav rather than crowding the engraving. The
+       mask still finishes the fade well inside the container. */
+    .sg-hero-floral {
+        height: 330px;
+        -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,.5) 56%, transparent 88%);
+        mask-image: linear-gradient(180deg, #000 0%, #000 30%, rgba(0,0,0,.5) 56%, transparent 88%);
+    }
+    .sg-hero-floral img { width: 200%; opacity: .19; transform: translate(-50%, -36%) scaleY(-1); }
+    .sg-hero .sg-hero-floral::after { width: 200%; opacity: .56; transform: translate(-50%, -36%) scaleY(-1); }
+}
+
+/* Live pages carry no badge at all. Shadow alone speaks, in quiet
+   tracked type rather than a pill, since a channel that isn't for sale
+   has to say so before the engraving gets to be beautiful. */
+.sg-shadow-note {
+    margin-bottom: 28px; color: var(--muted);
+    font-size: .68rem; font-weight: 600; line-height: 1;
+    letter-spacing: .2em; text-indent: .2em; text-transform: uppercase;
+}
+
+/* The heading stays small, because the engraving below is the display
+   moment. The ticker rides in the H1 as visually hidden text, and the
+   topic reads in pricing's tracked serif capitals. */
+.sg-ticker { margin-top: 0; }
+.sg-sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    padding: 0; border: 0; overflow: clip; white-space: nowrap;
+    clip-path: inset(50%);
+}
+.sg-topic {
+    display: block;
+    font-family: "Times New Roman", Times, serif;
+    font-size: .8rem; font-weight: 400; line-height: 1;
+    letter-spacing: .38em; text-indent: .38em; text-transform: uppercase;
+    color: var(--primary-gold);
+}
+.sg-line {
+    max-width: 23em; margin: 26px auto 0; text-wrap: balance;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(1.25rem, 2.4vw, 1.7rem); font-weight: 400; line-height: 1.28;
+    color: #e9e7e2;
+}
+
+/* The homepage's demo pill, unchanged: gold, dark text, one action. */
+.sg-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 26px; margin-top: 38px;
+    border-radius: 999px; background: var(--secondary-gold); color: #131310;
+    font-size: .96rem; font-weight: 600; text-decoration: none;
+    transition: background .18s, transform .12s;
+}
+.sg-cta:hover { background: #f1dfc5; }
+.sg-cta:active { transform: scale(.985); }
+.sg-hero .sg-cta { position: relative; z-index: 1; margin-top: 58px; }
+
+/* ---------- the engraving and its plaque ----------
+ *
+ * One object. The ticker is engraved black on black, the trade's recorded
+ * premium line cuts through the letters as light, and the plaque under it
+ * is threaded on the same hairline.
+ *
+ * The background carries no hue, here or anywhere below. Pools behind
+ * the letters, a raking sheen, a cool bounce, dust, and a blurred depth
+ * word all came out, the same call the hub got first: against flat black
+ * every one of them read as a random tint rather than a room. The only
+ * light left belongs to things themselves. The line glows, the thread
+ * and rules carry their own hairline light, the metal keeps its rims,
+ * and the flower keeps its masked vine light. Separation comes from
+ * spacing, hairlines, and type contrast. */
+.sg-stage { position: relative; width: 100vw; margin: 0 calc(50% - 50vw); text-align: center; }
+.sg-stage > * { position: relative; z-index: 1; }
+
+/* Black metal, as type. The letters give up their fill almost entirely;
+   a gold rim along the shoulders and a cool rim along the floor are what
+   make them readable, the way an engraving reads when you tilt it.
+ *
+ * Nearly black has a floor. The shoulders hold at #62636d against the
+ * #07080b ground and the rims stay strong, because the word has to
+ * survive a phone in daylight instead of only working in a dark room. */
+.sg-engraving {
+    position: relative;
+    max-width: 1080px; margin: 10px auto 0; padding-inline: 12px;
+    container-type: inline-size;
+    /* Stops are placed for the taller word box below, not the scene, so
+       the metal lands exactly where it did when the box matched the
+       scene: (9cqw of new air + 38cqw of scene x old stop) / 56cqw. */
+    --sg-metal: linear-gradient(178deg,
+        #62636d 17.4%, #43444d 31%, #26272e 44.6%, #191a20 53.4%,
+        #292a33 67.6%, #464752 77.1%, #1e1f26 83.3%);
+    --sg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The scene also hands the plaque room for the descenders it can't see,
+   since Q tails hang 5cqw under its floor and the plaque's gold rule
+   would otherwise cross straight through the middle one. */
+.sg-engraving-scene { position: relative; aspect-ratio: 1000 / 380; margin-bottom: 3.5cqw; }
+/* The word box runs 9cqw past the scene at both ends, because the scene
+   is the wrong height to hold the glyphs and background-clip paints
+   nothing outside the box. Measured with real Playfair at 393 and 1280:
+   a three-letter ticker sets at 39cqw inside a 38cqw scene, and the Q
+   tails and the J hook land 5cqw below the scene's floor, so QQQ and
+   JPM sliced flat while the other eighteen fit. The extra air is
+   symmetric, which keeps the centered glyphs and the trade line exactly
+   where they were, and 9cqw leaves the tails real room instead of a
+   hair. Rim masks carry the same recalculated stops as the metal. */
+.sg-engraving-word {
+    position: absolute; inset: -9cqw 0;
+    display: grid; place-items: center;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: calc(117cqw / var(--letters, 4));
+    font-weight: 500; line-height: 1; letter-spacing: .04em; text-indent: .04em;
+    white-space: nowrap; user-select: none;
+}
+/* Depth: the same word, dark and soft, sitting a little low. */
+.sg-word-metal {
+    color: transparent;
+    background: var(--sg-metal);
+    -webkit-background-clip: text; background-clip: text;
+}
+/* Grain, kept inside the letterforms, so the surface reads as metal dust
+   rather than a flat gradient. */
+.sg-word-grain {
+    color: transparent; opacity: .32; mix-blend-mode: overlay;
+    background-image: var(--sg-grain);
+    -webkit-background-clip: text; background-clip: text;
+}
+/* Edge light: a gold outline masked to the shoulders, the one bright rim
+   a product shot always has. It reaches a little further down the letters
+   than a pure rim would, so the middle letters don't read dimmer than the
+   ends. */
+.sg-word-edge {
+    color: transparent;
+    -webkit-text-stroke: 1.7px rgba(246,224,184,.98);
+    -webkit-mask-image: linear-gradient(180deg, #000 18.8%, rgba(0,0,0,.46) 35.1%, transparent 50%);
+    mask-image: linear-gradient(180deg, #000 18.8%, rgba(0,0,0,.46) 35.1%, transparent 50%);
+}
+/* A second, cooler rim low on the letters, light bouncing off the floor. */
+.sg-word-bounce {
+    color: transparent;
+    -webkit-text-stroke: 1.3px rgba(182,201,232,.68);
+    -webkit-mask-image: linear-gradient(0deg, #000 17.4%, rgba(0,0,0,.4) 28.3%, transparent 41.9%);
+    mask-image: linear-gradient(0deg, #000 17.4%, rgba(0,0,0,.4) 28.3%, transparent 41.9%);
+}
+/* With no line to carry the scene, the engraving takes a little more
+   light on its rims, so a quiet channel still reads as finished. */
+.sg-stage.is-quiet .sg-word-edge { -webkit-text-stroke-width: 2.1px; }
+.sg-stage.is-quiet .sg-word-bounce { -webkit-text-stroke: 1.4px rgba(182,201,232,.72); }
+
+/* The recorded line, as light. Three passes per segment: a wide halo, a
+   warm glow, and a near-white core. Direction tints the halo, so a loss
+   glows rose and a winner glows green-gold, and the core stays light
+   either way. The line stays fine and the light pools where the ledger
+   actually recorded a premium. */
+.sg-engraving-line { position: absolute; inset: 0; }
+.sg-engraving-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sg-light-halo, .sg-light-glow, .sg-light-core {
+    fill: none; stroke-linecap: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+}
+.sg-light-halo { stroke-width: 15; opacity: .4; filter: blur(7px); }
+.sg-light-glow { stroke-width: 4.5; opacity: .92; filter: blur(2px); }
+.sg-light-core { stroke-width: 1.8; stroke: #fffaf0; }
+.sg-light-halo.is-down, .sg-light-glow.is-down { stroke: #e08b74; }
+.sg-light-halo.is-up, .sg-light-glow.is-up { stroke: #b9cf8e; }
+.sg-light-halo.is-flat, .sg-light-glow.is-flat { stroke: #e2cfb5; }
+/* Context minutes on the real line: a dim warm hairline, present enough
+   to give the trade weather, never bright enough to compete with it.
+   The real line's halo also runs tighter than the fallback's, since a
+   wide blur over a hundred jagged minutes turns light into fog. */
+.sg-light-context {
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    stroke: rgba(226,207,181,.4); stroke-width: 1.5;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+}
+.sg-engraving-line.is-real .sg-light-halo { stroke-width: 9; opacity: .34; filter: blur(5px); }
+.sg-engraving-line.is-real .sg-light-glow { stroke-width: 3.6; }
+.sg-engraving-line.is-real path { stroke-linejoin: round; }
+.sg-light-point { opacity: 0; }
+.sg-light-dot-halo { fill: rgba(255,240,210,.5); filter: blur(6px); }
+.sg-light-dot { fill: #fff6e3; }
+.sg-light-value {
+    fill: #f3ead6; font-size: 21px; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: .01em;
+    paint-order: stroke; stroke: rgba(7,8,11,.72); stroke-width: 5px;
+}
+.sg-light-name {
+    fill: rgba(226,207,181,.78); font-size: 12.5px; font-weight: 650; letter-spacing: .22em;
+    paint-order: stroke; stroke: rgba(7,8,11,.72); stroke-width: 5px;
+}
+
+/* ---------- the plaque ----------
+ *
+ * The plaque used to be competent type on flat black, which made it a
+ * receipt under an engraving. Now the
+ * type does the whole job on flat ink. The contract is the one big number on the page and
+ * it carries real weight, the result sits beside it a step down and in
+ * its own tone, and the setup drops to a quiet italic caption, so the
+ * eye lands in one place instead of reading four things at once. Nothing
+ * is boxed. The gold rule above it and the
+ * thread through its moments are boundary enough. */
+.sg-plaque {
+    max-width: 640px; margin: 26px auto 0; padding-inline: 24px;
+    text-align: center;
+}
+/* A short gold rule with light in the middle of it, fading at both ends
+   the way everything else here does. */
+.sg-plaque-rule {
+    display: block; width: 72px; height: 1px; margin-inline: auto;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.9) 50%, transparent);
+    box-shadow: 0 0 12px rgba(226,207,181,.35);
+}
+.sg-plaque-kicker {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: center;
+    margin-top: 24px; color: var(--primary-gold);
+    font-size: .68rem; font-weight: 600; line-height: 1.6;
+    letter-spacing: .22em; text-indent: .11em; text-transform: uppercase;
+}
+.sg-plaque-kicker .sg-plaque-duration { color: var(--faint); letter-spacing: .16em; }
+.sg-plaque-main {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 28px;
+    margin-top: 20px;
+}
+.sg-plaque-contract {
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(3rem, 7.2vw, 4.6rem); font-weight: 400; line-height: .98;
+    letter-spacing: -.022em; color: var(--ink); white-space: nowrap;
+    /* The same warmth the letters catch, at the strength ink can take
+       without turning into a glow effect. */
+}
+.sg-plaque-pct {
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(1.9rem, 4.4vw, 2.7rem); font-weight: 400; line-height: 1;
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.sg-plaque-pct.is-down { color: #e2a893; }
+.sg-plaque-pct.is-up { color: #a9d3ae; }
+.sg-plaque-outcome-only {
+    font: italic 400 1.6rem/1.2 "Times New Roman", Times, serif; color: var(--secondary-gold);
+}
+/* The caption. Serif italic at a real size, because the setup and the
+   expiry are part of the trade's name, not fine print under it. */
+.sg-plaque-detail {
+    margin-top: 18px; color: #b9bdc5;
+    font: italic 400 1.12rem/1.55 "Times New Roman", Times, serif;
+    text-wrap: balance;
+}
+.sg-plaque-detail strong { color: #ece9e2; font-weight: 400; }
+.sg-plaque-bit { white-space: nowrap; }
+
+/* The recorded moments, threaded.
+ *
+ * One vertical hairline of light runs down the middle of the plaque, and
+ * it's the same material as the line through the letters: a warm core
+ * with a soft halo, lit points where the ledger recorded something. The
+ * name and its time read toward the thread from the left, the underlying
+ * answers from the right, and the thread fades in above the first point
+ * and out below the last. Two moments and four moments get the same
+ * composition, so a ten-minute stop-out never looks like a winner with
+ * pieces missing. */
+.sg-thread {
+    position: relative; max-width: 560px;
+    margin: 44px auto 0; padding: 6px 0; list-style: none;
+}
+.sg-thread::before, .sg-thread::after {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+.sg-thread::before {
+    width: 1px; transform: translateX(-.5px);
+    background: linear-gradient(180deg, rgba(240,226,196,.14), rgba(240,226,196,.42) 30%, rgba(240,226,196,.42) 70%, rgba(240,226,196,.14));
+}
+.sg-thread::after {
+    width: 9px; transform: translateX(-4.5px); filter: blur(5px);
+    background: linear-gradient(180deg, transparent, rgba(226,207,181,.13) 30%, rgba(226,207,181,.13) 70%, transparent);
+}
+.sg-moment {
+    position: relative; display: grid;
+    grid-template-columns: 1fr 44px 1fr; align-items: start;
+    padding: 17px 0;
+    opacity: 0; transform: translateY(8px);
+}
+.sg-moment-what { text-align: right; min-width: 0; }
+.sg-moment-what strong {
+    display: block; color: #f0ede6;
+    font: 400 1.22rem/1.2 "Times New Roman", Times, serif; letter-spacing: -.01em;
+}
+.sg-moment-what small {
+    display: block; margin-top: 5px; color: var(--faint);
+    font-size: .78rem; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+}
+/* The lit point, built the way the line's points are: a near-white core
+   with warm light pooled around it. */
+.sg-moment-point {
+    position: relative; z-index: 1; justify-self: center;
+    width: 7px; height: 7px; margin-top: 8px; border-radius: 50%;
+    background: #fff6e3;
+    box-shadow: 0 0 0 4px rgba(226,207,181,.12), 0 0 18px 5px rgba(255,240,210,.32);
+}
+.sg-moment-price { text-align: left; min-width: 0; }
+.sg-moment-price strong {
+    display: block; color: #e6e2d8;
+    font: 400 1.22rem/1.2 "Times New Roman", Times, serif;
+    letter-spacing: -.005em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.sg-moment-price small {
+    display: block; margin-top: 5px; color: var(--faint);
+    font-size: .66rem; font-weight: 650; letter-spacing: .18em; text-transform: uppercase;
+}
+/* Shadow's one line on the plaque, in label type under the kicker. It
+   names the status before any number appears, and it doesn't try to
+   explain anything. The notes at the foot of the page do that. */
+.sg-plaque-shadow-line {
+    margin-top: 12px; color: var(--faint);
+    font-size: .66rem; font-weight: 600; line-height: 1.5;
+    letter-spacing: .2em; text-indent: .1em; text-transform: uppercase;
+}
+/* The plan reads as an inscription under the thread. It gets no box and
+   no explanation under it, because the plaque is the trade and the notes
+   are where the page explains itself. */
+.sg-plaque-plan {
+    margin: 36px auto 0; max-width: 56ch; color: #d0d3d9;
+    font: italic 400 1.05rem/1.55 "Times New Roman", Times, serif;
+    font-variant-numeric: tabular-nums; text-wrap: balance;
+}
+
+/* Loading and quiet states wear the plaque too, in the same light and at
+   the same sizes, so the object never holds a hole while it waits or when
+   nothing has closed yet. */
+.sg-plaque-waiting {
+    margin-top: 22px; color: var(--muted);
+    font: italic 400 1.7rem/1.3 "Times New Roman", Times, serif;
+}
+.sg-plaque-shimmer { display: grid; gap: 16px; justify-items: center; margin-top: 36px; }
+.sg-plaque-shimmer i {
+    display: block; height: 1px;
+    background: linear-gradient(90deg, rgba(226,207,181,.04), rgba(226,207,181,.42), rgba(226,207,181,.04));
+    background-size: 220% 100%; animation: sg-shimmer 1.9s ease-in-out infinite;
+}
+.sg-plaque-shimmer i:nth-child(1) { width: 74%; }
+.sg-plaque-shimmer i:nth-child(2) { width: 52%; }
+.sg-plaque-shimmer i:nth-child(3) { width: 64%; }
+@keyframes sg-shimmer { 0% { background-position: 130% 0; } 100% { background-position: -90% 0; } }
+.sg-plaque-quiet-title {
+    margin-top: 20px; color: var(--ink);
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.12; letter-spacing: -.02em;
+    text-wrap: balance;
+}
+.sg-plaque-quiet {
+    margin: 18px auto 0; max-width: 42ch;
+    color: var(--muted); font-size: .95rem; line-height: 1.72;
+}
+
+/* One draw-in, when the stage first enters view. The line travels segment
+   by segment through the letters, each point lands as the line reaches
+   it, and the moments follow down the thread. Nothing here touches
+   scroll. */
+.sg-stage.is-drawn .sg-light-core,
+.sg-stage.is-drawn .sg-light-glow,
+.sg-stage.is-drawn .sg-light-halo,
+.sg-stage.is-drawn .sg-light-context {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset .9s cubic-bezier(.4,0,.2,1) calc(var(--i) * .9s);
+}
+.sg-stage.is-drawn .sg-light-point {
+    opacity: 1;
+    transition: opacity .4s ease calc(var(--i) * .9s);
+}
+.sg-stage.is-drawn .sg-moment {
+    opacity: 1; transform: none;
+    transition: opacity .55s ease calc(.45s + var(--i) * .18s), transform .55s cubic-bezier(.22,1,.36,1) calc(.45s + var(--i) * .18s);
+}
+@media (prefers-reduced-motion: reduce) {
+    .sg-light-core, .sg-light-glow, .sg-light-halo, .sg-light-context { stroke-dashoffset: 0; }
+    .sg-light-point, .sg-moment { opacity: 1; transform: none; }
+    .sg-plaque-shimmer i { animation: none; }
+}
+
+.sg-stage-risk {
+    max-width: 520px; margin: 40px auto 0; padding-inline: 24px;
+    color: var(--faint); font-size: .78rem; line-height: 1.65; text-align: center;
+    text-wrap: pretty;
+}
+
+@media (max-width: 768px) {
+    .sg-engraving { padding-inline: 4px; margin-top: 4px; }
+    .sg-hero .sg-cta { margin-top: 50px; }
+    .sg-plaque { margin-top: 14px; padding-inline: 20px; }
+    .sg-thread { margin-top: 38px; }
+    .sg-moment { grid-template-columns: 1fr 36px 1fr; padding: 15px 0; }
+    .sg-moment-what strong, .sg-moment-price strong { font-size: 1.1rem; }
+    /* The line's labels grow as the scene shrinks, so the premiums stay
+       readable at arm's length instead of scaling into dust. */
+    .sg-light-value { font-size: 36px; }
+    .sg-light-name { font-size: 23px; }
+    .sg-light-core { stroke-width: 2.8; }
+    .sg-light-context { stroke-width: 2.2; }
+    .sg-word-edge { -webkit-text-stroke-width: 1.6px; }
+}
+
+/* ---------- shared section language ---------- */
+
+.sg-section { margin-block: 112px; }
+.sg-head { margin-bottom: 44px; }
+.sg-head span {
+    display: flex; align-items: center; gap: 14px; color: var(--primary-gold);
+    font-size: .68rem; font-weight: 600; line-height: 1;
+    letter-spacing: .2em; text-transform: uppercase;
+}
+.sg-head span::after {
+    /* Pricing's short gold rule, fading out instead of stopping. */
+    content: ""; width: 58px; height: 1px; flex: none;
+    background: linear-gradient(90deg, rgba(226,207,181,.85), transparent);
+}
+.sg-head h2 {
+    margin-top: 16px; max-width: 18em; text-wrap: balance;
+    font: 400 clamp(2rem, 3.6vw, 2.9rem)/1.05 "Times New Roman", Times, serif;
+    letter-spacing: -.03em; color: var(--ink);
+}
+.sg-lead { max-width: 680px; margin-top: -18px; margin-bottom: 44px; color: var(--muted); font-size: .98rem; line-height: 1.65; }
+
+/* The opening. One editorial grid carries it: a margin column for
+   the label, one measure for everything readable. This replaced two
+   stacked two-column blocks where a poster heading stood beside a
+   small paragraph with a void under it, and a shadow page then
+   repeated the whole pattern under a heading that said the same
+   thing again. The status is a plain note in the same flow now,
+   separated by a fading hairline, and live pages simply have one
+   row instead of two. */
+.sg-intro { margin-top: 124px; }
+.sg-open-row {
+    display: grid; grid-template-columns: 196px minmax(0, 680px);
+    column-gap: clamp(40px, 6vw, 72px); align-items: start;
+}
+.sg-open-label { padding-top: 14px; }
+.sg-open-label span {
+    display: flex; align-items: center; gap: 14px; color: var(--primary-gold);
+    font-size: .68rem; font-weight: 600; line-height: 1.5;
+    letter-spacing: .2em; text-transform: uppercase;
+}
+.sg-open-label span::after {
+    content: ""; width: 42px; height: 1px; flex: none;
+    background: linear-gradient(90deg, rgba(226,207,181,.85), transparent);
+}
+.sg-intro-lead {
+    text-wrap: pretty;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(1.65rem, 2.6vw, 2.15rem); font-weight: 400; line-height: 1.28;
+    letter-spacing: -.01em; color: var(--ink);
+}
+.sg-intro-body { margin-top: 26px; color: var(--body); font-size: 1.02rem; line-height: 1.76; text-wrap: pretty; }
+.sg-intro .sg-source { margin-top: 26px; font-size: .76rem; line-height: 1.6; color: var(--faint); }
+.sg-source a { color: var(--muted); }
+.sg-source a:hover { color: var(--secondary-gold); }
+
+/* The status note. Brighter than body copy, since shadow honesty
+   has to stay prominent before anyone reaches a setup, but set as
+   reading text rather than a monument. */
+.sg-open-note { position: relative; margin-top: 58px; padding-top: 44px; }
+.sg-open-note::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(226,207,181,.55), rgba(255,255,255,.08) 55%, transparent);
+}
+.sg-open-note .sg-open-label { padding-top: 5px; }
+.sg-note-body { color: #c7cbd1; font-size: 1.02rem; line-height: 1.76; text-wrap: pretty; }
+.sg-note-body a { color: var(--secondary-gold); }
+
+/* A standalone module (same-day expiry, earnings) keeps its title
+   at reading scale inside the same grid. */
+.sg-module h2 {
+    font: 400 clamp(1.6rem, 2.4vw, 2rem)/1.12 "Times New Roman", Times, serif;
+    letter-spacing: -.02em; color: var(--ink); text-wrap: balance;
+}
+.sg-module .sg-note-body { margin-top: 20px; }
+
+@media (max-width: 768px) {
+    .sg-intro { margin-top: 88px; }
+    .sg-open-row { grid-template-columns: 1fr; row-gap: 20px; }
+    .sg-open-label { padding-top: 0; }
+    .sg-intro-lead { font-size: 1.58rem; line-height: 1.3; }
+    .sg-open-note { margin-top: 46px; padding-top: 36px; }
+}
+
+/* Frosted sheet, kept only for the record if it's ever approved, since
+   a strip of figures still wants a surface. Notices don't use it. */
+.sg-sheet {
+    padding: 34px clamp(24px, 4vw, 40px);
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.09); border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+    backdrop-filter: blur(16px) saturate(165%) brightness(1.12);
+}
+.sg-sheet p { color: var(--body); font-size: .96rem; line-height: 1.7; max-width: 720px; }
+.sg-sheet a { color: var(--secondary-gold); }
+
+/* Contract facts read like the pricing comparison: rules and air, no
+   boxes. A fact earns a rule above it and nothing else. */
+.sg-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
+.sg-facts > div { border-top: var(--rule); padding: 24px 0 30px; }
+.sg-facts dt {
+    color: var(--primary-gold); font-size: .68rem; font-weight: 600;
+    letter-spacing: .18em; text-transform: uppercase;
+}
+.sg-facts dd { margin-top: 10px; color: #d0d3d9; font-size: 1rem; line-height: 1.58; }
+
+/* What an alert contains, in one sentence on a frosted strip. The old
+   phone mock is gone: a mock with no numbers still asked the reader to
+   admire a drawing of proof. */
+.sg-alert {
+    display: flex; gap: 16px; align-items: flex-start;
+    margin-top: 10px; padding: 26px 28px;
+    border-block: 1px solid rgba(255,255,255,.07);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+    color: var(--body); font-size: .94rem; line-height: 1.62;
+}
+.sg-alert .fa-telegram { color: #26A5E4; font-size: 1.25rem; flex: none; margin-top: 2px; }
+/* Shadow gets the silenced bell in the page's own gold, never Telegram
+   blue. The strip says no alerts go out, and the mark shouldn't argue. */
+.sg-alert .fa-bell-slash { color: var(--secondary-gold); font-size: 1.1rem; flex: none; margin-top: 3px; }
+
+/* Drivers: an editorial two-column read. No marquee, nothing moves that
+   the reader didn't ask to move. */
+.sg-drivers { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
+.sg-driver { border-top: var(--rule); padding: 28px 0 36px; }
+.sg-driver h3, .sg-fit h3 {
+    font: 400 1.45rem/1.15 "Times New Roman", Times, serif;
+    letter-spacing: -.02em; color: var(--ink);
+}
+.sg-driver p, .sg-fit p { margin-top: 13px; color: var(--body); font-size: .95rem; line-height: 1.7; }
+
+/* ---------- setups, engraved ----------
+ *
+ * The setups used to sit in bordered cards, which is a language the top
+ * of this page outgrew. Now each setup stands on flat ink with its
+ * numeral engraved the way the ticker is: black metal, a gold rim along
+ * the shoulders, a cool bounce along the floor. Type, spacing, and a
+ * fading hairline between chapters carry the whole section. Nothing is
+ * boxed, and a setup that hasn't fired live yet gets the same treatment
+ * as the rest. The copy already says so plainly. The design doesn't
+ * need to apologize for it. */
+.sg-setups { --sg-col: 690px; }
+/* The intro reads in the same centered column the setups use, left
+   aligned inside it, in the plaque caption's serif italic, so the
+   section's reading axis is set before the first numeral arrives. */
+.sg-setups .sg-lead {
+    max-width: var(--sg-col); margin: -14px auto 8px;
+    color: #c9c5ba; font: italic 400 1.26rem/1.62 "Times New Roman", Times, serif;
+    text-wrap: pretty;
+}
+
+/* Each setup opens like a chapter: the numeral and the title centered,
+   then the reading dropping back to the left axis
+   the rest of the page uses. Desktop used to stand the numeral beside
+   the text, but a centered phone and a side-by-side desktop would be
+   two different ideas for the same section, so both widths share this
+   opening and only the scale changes. */
+.sp-setup {
+    position: relative;
+    max-width: var(--sg-col); margin-inline: auto;
+    padding-block: 66px;
+}
+.sp-setup > * { position: relative; z-index: 1; }
+/* Without a pool behind each chapter, a fading hairline between setups
+   does the separating, the same rule the hub rows use. It fades in from
+   transparent at both ends, so there's no edge to clip and no color in
+   the background. The first setup needs none; the section head is its
+   boundary. */
+.sp-setup + .sp-setup::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.3) 18%, rgba(255,255,255,.08) 50%, transparent 92%);
+}
+
+/* The numeral, in the hero's exact material at a quieter scale. The metal
+   gradient is the element itself and the rims ride in its pseudo-elements.
+   There's no filter on it, because a drop shadow over clipped text is
+   exactly where WebKit likes to slice a glyph, and a black shadow under
+   black metal wasn't carrying the depth anyway. The rims do that.
+
+   The box has to hold the whole glyph, and that took a bug to learn.
+   Playfair's numerals are old-style: 3, 4, 5, 7, and 9 hang .15em below
+   the baseline, while the face itself measures 1.33em tall. At the old
+   line-height of .8 the baseline landed below the box, and because
+   background-clip only paints metal inside the box, everything under the
+   baseline simply had no fill. That's the flat cut through 3 and the
+   hollow descender on 4 in his screenshot. Chromium checks missed it
+   because the VM couldn't reach the font and quietly fell back to Times,
+   whose lining numerals sit on the baseline and never overflow.
+
+   So the line box is a full em with padding under it for the descenders,
+   and negative margins hand the extra air back to the layout. The ink
+   runs from .19em (an 8's shoulders) to 1.07em (a 3's tail) inside a
+   1.16em box, which leaves room at both ends at every size. The rim
+   masks are written in em for the same reason: percentage stops would
+   drift the moment the box changed, while the glyph doesn't. */
+.sg-numeral {
+    position: relative; display: block;
+    margin-top: calc(-18px - .1em); margin-bottom: -.1em;
+    padding-bottom: .16em;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: 13rem; font-weight: 500; line-height: 1; text-align: center;
+    color: transparent; user-select: none;
+    background: linear-gradient(178deg,
+        #686976 2%, #474854 22%, #292a32 42%, #1b1c22 55%,
+        #2c2d37 76%, #4a4b59 90%, #202129 99%);
+    -webkit-background-clip: text; background-clip: text;
+}
+.sg-numeral::before, .sg-numeral::after {
+    content: attr(data-n); position: absolute; inset: 0; color: transparent;
+}
+.sg-numeral::before {
+    -webkit-text-stroke: 1.4px rgba(246,224,184,.95);
+    -webkit-mask-image: linear-gradient(180deg, #000 .16em, rgba(0,0,0,.46) .34em, transparent .52em);
+    mask-image: linear-gradient(180deg, #000 .16em, rgba(0,0,0,.46) .34em, transparent .52em);
+}
+.sg-numeral::after {
+    -webkit-text-stroke: 1.1px rgba(182,201,232,.66);
+    -webkit-mask-image: linear-gradient(0deg, #000 .02em, rgba(0,0,0,.4) .18em, transparent .4em);
+    mask-image: linear-gradient(0deg, #000 .02em, rgba(0,0,0,.4) .18em, transparent .4em);
+}
+
+.sg-setup-text h3 {
+    max-width: 15em; margin: 26px auto 0; text-align: center;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(1.8rem, 3vw, 2.35rem); font-weight: 400; line-height: 1.14;
+    letter-spacing: -.018em; color: var(--ink); text-wrap: balance;
+}
+/* A short centered rule closes the chapter opening, so the eye lands
+   on the axis change as a decision rather than a drift. The reading
+   under it stays left aligned, because paragraphs and marginalia
+   don't read well centered and nothing here asks them to. */
+.sg-setup-text h3::after {
+    content: ""; display: block; width: 56px; height: 1px; margin: 30px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.85) 50%, transparent);
+    box-shadow: 0 0 12px rgba(226,207,181,.3);
+}
+.sg-setup-text > p {
+    margin-top: 32px;
+    color: var(--body); font-size: 1.02rem; line-height: 1.78; text-wrap: pretty;
+}
+
+/* Contract and risk as inscription notes, not a spec table. A hairline of
+   light fades out above them, the contract reads in the plaque caption's
+   serif italic because it's part of the trade's name, and the risk
+   answers in quieter sans with its label in the plaque's loss rose. The
+   labels hold one margin column, so the two notes read as engraved
+   marginalia rather than columns competing with the paragraph. */
+.sg-inscription { position: relative; margin-top: 38px; padding-top: 30px; display: grid; gap: 20px; }
+.sg-inscription::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(226,207,181,.42), rgba(226,207,181,.1) 55%, transparent 94%);
+}
+.sg-inscription > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 26px; align-items: baseline; }
+.sg-inscription dt {
+    color: var(--primary-gold); font-size: .66rem; font-weight: 600;
+    letter-spacing: .2em; text-transform: uppercase; line-height: 1.6;
+}
+.sg-note-risk dt { color: rgba(226,168,147,.9); }
+.sg-note-contract dd {
+    color: #e9e5db; font: italic 400 1.22rem/1.52 "Times New Roman", Times, serif;
+    text-wrap: pretty;
+}
+.sg-note-risk dd { color: var(--muted); font-size: .96rem; line-height: 1.7; text-wrap: pretty; }
+
+/* What it doesn't trade closes the section as a coda. Centered under the
+   plaque's short gold rule and quieter than the setups, because this is
+   the part the page isn't selling. */
+.sg-nons {
+    position: relative; max-width: 680px;
+    margin: 26px auto 0; padding: 76px 24px 6px; text-align: center;
+}
+.sg-nons > * { position: relative; z-index: 1; }
+.sg-nons h3 {
+    font: italic 400 1.65rem/1.2 "Times New Roman", Times, serif;
+    letter-spacing: -.01em; color: #ece9e2;
+}
+.sg-nons h3::before {
+    content: ""; display: block; width: 72px; height: 1px; margin: 0 auto 30px;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.9) 50%, transparent);
+    box-shadow: 0 0 12px rgba(226,207,181,.35);
+}
+.sg-nons p { margin-top: 18px; color: var(--muted); font-size: .97rem; line-height: 1.76; text-wrap: pretty; }
+
+@media (max-width: 1024px) {
+    .sg-numeral { font-size: 11.5rem; }
+    .sp-setup { padding-block: 60px; }
+    }
+@media (max-width: 768px) {
+    /* On a phone the numeral opens the chapter instead of squeezing the
+       text beside it. It stays large and quiet, and the heading lands
+       under its floor. */
+    .sg-setups .sg-lead { margin: -10px auto 4px; font-size: 1.2rem; }
+    .sp-setup { padding-block: 46px; }
+        .sg-numeral { font-size: 10rem; margin-top: calc(-6px - .1em); }
+    .sg-setup-text h3 { margin-top: 22px; font-size: 1.85rem; max-width: 13.5em; }
+    .sg-setup-text h3::after { margin-top: 26px; }
+    .sg-setup-text > p { margin-top: 28px; }
+    .sp-setup.is-single .sg-setup-text h3 { margin-top: 0; }
+    .sg-setup-text > p { font-size: 1rem; line-height: 1.74; }
+    /* The notes keep the desktop's margin column at a phone's scale. They
+       used to run the labels inline into the text, which meant the first
+       line started after the label, every wrapped line jumped back to the
+       left edge, and CONTRACT and RISK, being different widths, aligned
+       with nothing. Now both labels hold one axis at the page's left edge
+       and both notes hang in one column beside them, so every line of a
+       note starts in the same place. Baseline alignment is the grid's,
+       not an accident of line-height: the tracked caps sit on the first
+       line's baseline whether that line is serif italic or sans. The
+       column is sized to the longest label, and the contract drops a
+       step, because at desktop size it would break into five short lines
+       in a 250px measure. */
+    .sg-inscription { margin-top: 32px; padding-top: 27px; gap: 22px; }
+    .sg-inscription > div { grid-template-columns: 84px minmax(0, 1fr); column-gap: 20px; }
+    .sg-note-contract dd { font-size: 1.14rem; line-height: 1.54; }
+    .sg-note-risk dd { font-size: .95rem; line-height: 1.68; }
+    .sg-nons { padding: 64px 6px 2px; margin-top: 10px; }
+}
+@media (max-width: 359px) {
+    /* Under about 360px a margin column leaves the notes too narrow to
+       read, so the labels move above their text on the same left axis,
+       tight to the note they name rather than floating in dead space. */
+    .sg-inscription { gap: 20px; }
+    .sg-inscription > div { grid-template-columns: minmax(0, 1fr); row-gap: 7px; }
+}
+
+/* Fit and skip face each other across a single rule. */
+.sg-fit { display: grid; grid-template-columns: 1fr 1fr; }
+.sg-fit > div:first-child { padding-right: 56px; }
+.sg-fit > div:last-child { padding-left: 56px; border-left: var(--rule); }
+
+/* Record, off by default. When a decision preview turns it on, the
+   counts sit in the frosted sheet with the window beside them. */
+.sp-record-strip { display: flex; flex-wrap: wrap; gap: 24px 56px; margin-bottom: 24px; }
+.sp-record-strip dt { color: var(--primary-gold); font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.sp-record-strip dd { margin-top: 8px; font: 400 1.7rem/1.1 "Times New Roman", Times, serif; color: var(--ink); }
+
+/* Briefings and related reading: rule rows, dates and names carrying the
+   structure, nothing boxed. */
+.sg-rows > div { display: grid; gap: 8px 40px; border-top: var(--rule); padding: 24px 0; }
+.sg-rows > div:last-child { border-bottom: var(--rule); }
+.sg-briefings > div { grid-template-columns: 190px 1fr; align-items: baseline; }
+.sg-briefings time {
+    color: var(--primary-gold); font-size: .7rem; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; line-height: 1.5;
+}
+.sg-briefings a {
+    font: 400 1.25rem/1.3 "Times New Roman", Times, serif;
+    letter-spacing: -.015em; color: #e8e6e1; text-decoration: none;
+}
+.sg-briefings a:hover { color: var(--secondary-gold); }
+.sg-related > div { grid-template-columns: 300px 1fr; align-items: baseline; }
+.sg-related a, .sg-related strong {
+    font: 400 1.25rem/1.3 "Times New Roman", Times, serif;
+    letter-spacing: -.015em; color: #e8e6e1; text-decoration: none;
+}
+.sg-related a:hover { color: var(--secondary-gold); }
+.sg-related p { color: var(--muted); font-size: .93rem; line-height: 1.68; max-width: 620px; }
+
+/* The pricing FAQ, taken as it stands: heading beside the questions,
+   #121418 details, a gold plus that becomes a minus. */
+.sg-faq { display: grid; grid-template-columns: 1fr 1.65fr; gap: 32px; }
+.sg-faq .sg-head { margin-bottom: 0; }
+.sg-faq details { background: #121418; border-radius: 8px; }
+.sg-faq details + details { margin-top: 12px; }
+.sg-faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    cursor: pointer; padding: 16px 20px;
+    font-size: .96rem; font-weight: 500; color: var(--light-text);
+    list-style: none;
+}
+.sg-faq summary::-webkit-details-marker { display: none; }
+.sg-faq summary::after { content: "+"; color: var(--secondary-gold); font-size: 1.3rem; line-height: 1; }
+.sg-faq details[open] summary::after { content: "−"; }
+.sg-faq details p { padding: 0 20px 20px; font-size: .91rem; color: #bbbfc5; line-height: 1.65; }
+
+/* The ending is pricing's demo band, then the notes, then the footer.
+   The band carries no flower, no image, no border, and no eyebrow, and
+   its warm gradient came out with the rest of the hues: close and notes
+   sit on the same flat ink as everything above, with type and hairlines
+   doing the work. The hub still uses pricing's legal box below, since
+   it has no trade to explain. */
+.sg-inner > .sg-section:last-of-type { margin-bottom: 48px; }
+
+/* Pricing's legal box, copied from signal-style.css because generated
+   pages don't download that stylesheet. Only the hub renders it now,
+   and the hub carries no hue layers, so the gold tint is gone and
+   the border alone holds the box. */
+.bcs-legal-note {
+    margin-bottom: 48px;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(201,176,55,0.18);
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(235,235,235,0.68);
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+.bcs-legal-note a { color: var(--primary-gold); text-decoration: none; }
+.bcs-legal-note a:hover { color: var(--secondary-gold); }
+
+.sg-close {
+    padding: 88px 16px; text-align: center;
+    background: #07080b;
+}
+.sg-close h2 {
+    font: 400 clamp(2.4rem, 4vw, 3.6rem)/.99 "Times New Roman", Times, serif;
+    letter-spacing: -.055em; color: #faf9f6; text-wrap: balance;
+}
+.sg-close h2 em { font-weight: 400; color: var(--secondary-gold); }
+/* One punch line at body size, no measure to fill and nothing to skim. */
+.sg-close p { margin-top: 20px; color: var(--muted); line-height: 1.5; text-wrap: balance; }
+/* Pricing's action pill: solid off-white, dark text, gold on hover. */
+.sg-close .sg-cta {
+    min-height: 0; padding: 12px 28px; margin: 24px auto 0;
+    border-radius: 40px; background: #f8f7f4; color: var(--dark-bg);
+    font-size: .9rem; font-weight: 550; line-height: 1.4;
+}
+.sg-close .sg-cta:hover { background: var(--secondary-gold); }
+
+/* The notes. Everything that explains the trade at the top lives here,
+   set as inscriptions rather than as a legal dump. A fading hairline
+   opens the section, the labels hold the gold tracked axis every
+   section uses, and the text keeps a measure somebody could actually
+   read. Rules fade the way they do everywhere else on the page. */
+.sg-notes {
+    position: relative; padding: 18px 24px 84px;
+    background: #07080b;
+}
+.sg-notes-inner { max-width: 1080px; margin: auto; }
+.sg-notes-inner::before {
+    content: ""; display: block; height: 1px; margin-bottom: 52px;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.34) 50%, transparent);
+}
+.sg-notes-label span {
+    display: flex; align-items: center; gap: 14px; color: var(--primary-gold);
+    font-size: .68rem; font-weight: 600; line-height: 1;
+    letter-spacing: .2em; text-transform: uppercase;
+}
+.sg-notes-label span::after {
+    content: ""; width: 58px; height: 1px; flex: none;
+    background: linear-gradient(90deg, rgba(226,207,181,.85), transparent);
+}
+.sg-notes h2 {
+    margin-top: 14px;
+    font: 400 1.7rem/1.15 "Times New Roman", Times, serif;
+    letter-spacing: -.02em; color: var(--ink);
+}
+.sg-notes-list { margin-top: 38px; }
+.sg-notes-list > div {
+    display: grid; grid-template-columns: 168px minmax(0, 640px);
+    column-gap: 48px; padding: 20px 0 22px; position: relative;
+}
+.sg-notes-list > div::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.055) 62%, transparent);
+}
+.sg-notes-list dt {
+    padding-top: 3px; color: var(--primary-gold);
+    font-size: .66rem; font-weight: 600; line-height: 1.5;
+    letter-spacing: .18em; text-transform: uppercase;
+}
+.sg-notes-list dd { color: #a9adb5; font-size: .88rem; line-height: 1.72; text-wrap: pretty; }
+.sg-notes-list a { color: var(--secondary-gold); text-decoration: none; }
+.sg-notes-list a:hover { color: var(--primary-gold); }
+@media (max-width: 768px) {
+    .sg-notes { padding: 6px 16px 68px; }
+    .sg-notes-inner::before { margin-bottom: 42px; }
+    .sg-notes-list > div { grid-template-columns: 1fr; row-gap: 8px; padding: 18px 0 20px; }
+    .sg-notes-list dt { padding-top: 0; }
+}
+
+/* Reveal stays the one motion the page has, and it respects the reader.
+   The hidden state only exists once the script has proved it can undo it,
+   by putting sp-reveal-armed on the root with an observer in hand. If the
+   script never loads, or the browser has no observer, nothing was ever
+   hidden in the first place. Text shouldn't need an animation to have
+   fired before anyone can read it. */
+.sp-reveal-armed .sp-reveal { opacity: 0; transform: translateY(20px); transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1); }
+.sp-reveal-armed .sp-reveal.sp-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+    .sp-reveal-armed .sp-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@media (max-width: 900px) {
+    .sg-inner { padding-inline: 16px; }
+    .sg-faq { grid-template-columns: 1fr; }
+    .sg-faq .sg-head { margin-bottom: 8px; }
+    .sg-related > div { grid-template-columns: 1fr; }
+    .sg-close { padding-block: 64px; }
+}
+@media (max-width: 768px) {
+    .sg-hero { padding: 134px 16px 4px; }
+    .sg-line { margin-top: 24px; font-size: 1.42rem; }
+    .sg-section { margin-block: 76px; }
+    .sg-head { margin-bottom: 34px; }
+    .sg-lead { margin-bottom: 34px; }
+    .sg-facts, .sg-drivers { grid-template-columns: 1fr; }
+    .sg-fit { grid-template-columns: 1fr; }
+    .sg-fit > div:first-child { padding-right: 0; padding-bottom: 36px; }
+    .sg-fit > div:last-child { padding-left: 0; padding-top: 36px; border-left: 0; border-top: var(--rule); }
+    .sg-briefings > div { grid-template-columns: 1fr; gap: 7px; }
+}
+
+/* ---------- the hub ----------
+ *
+ * One door for twenty channels, in the channel pages' own material.
+ * The rows are inscriptions, not cards: the ticker engraved at reading
+ * scale, the name and its one true line beside it, a hairline of light
+ * above each row that fades before it reaches the edge. The rows sit
+ * on flat page ink with no pool or shadow behind them; the per-row
+ * light read as a shadow and clipped into a line, so it came out
+ * entirely rather than getting faded better. Hover moves only the
+ * arrow, because twenty rows that lift and glow would read as a
+ * pricing grid.
+ *
+ * Shadow runs dimmer on every axis at once. The metal is darker, the
+ * rims are weaker, and the label sits on the row
+ * itself, so no skim can mistake a shadow name for a live one. */
+.sg-hub-stage .sg-engraving { max-width: 920px; }
+/* The hub carries no hue in its background. Cooling the washes only
+   traded a sepia room for a purple-grey one, and without a recorded
+   line to hold a bright core every pool reads as a random tint against
+   the black. So the hub strips them rather than rebalancing them: no
+   stage pools, no bridge radials behind the flower, no dust, no
+   per-row light, and the close and legal box lose their warm tints too.
+   The one light that came back falls on the flower itself. Pricing's
+   vine trace is masked with the flower engraving in global.css, so its
+   pools can only paint where petals and veins already are; nothing
+   spreads into the page. It runs well under pricing's saturation,
+   because the full gold against flat ink would bring the sepia read
+   back even confined to the art. The flower stays neutral dark art,
+   masked to zero the way it already was, and the background below it
+   is flat ink. Channel pages now follow the same rule, after the same
+   hues showed up there; only the hub flower goes fully neutral. */
+.sg-hub-hero .sg-hero-floral img { opacity: .17; filter: grayscale(1) brightness(1.05); }
+.sg-hub-hero .sg-hero-floral::after { opacity: .78; filter: saturate(.5) brightness(1.06); }
+.sg-hub-close { background: #07080b; }
+.sg-hub-hero .sg-stage-risk { margin-top: 6px; }
+.sg-hub-list { margin-block: 96px; }
+.sg-hub-rows { margin-top: 8px; }
+.sg-hub-row {
+    position: relative; display: grid;
+    grid-template-columns: 210px minmax(0, 1fr) 32px;
+    column-gap: 40px; align-items: center;
+    padding: 34px 8px; text-decoration: none;
+}
+.sg-hub-row::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(226,207,181,.34) 12%, rgba(255,255,255,.08) 48%, transparent 96%);
+}
+.sg-hub-ticker {
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: clamp(2rem, 3.4vw, 2.9rem); font-weight: 500; line-height: 1;
+    letter-spacing: .03em; color: transparent; white-space: nowrap;
+    /* The numeral's lesson, which the hub rows hadn't learned yet.
+       Playfair's Q tails and J hook hang .188em below the baseline,
+       the baseline lands .916em down a 1em line box, so the ink runs
+       to 1.104em and background-clip painted nothing past 1em. The
+       padding gives the descenders (and the J's left overhang) real
+       room, the negative margins hand the air back to the layout, and
+       the gradient stops are the old ones divided by the taller box,
+       so no ticker changes color to fix two of them. */
+    padding: 0 .02em .18em .04em;
+    margin: 0 -.02em -.18em -.04em;
+    background: linear-gradient(178deg,
+        #b4b5c2 1.7%, #82838f 22%, #4e4f5c 44.1%, #6b6c7a 67.8%, #9a9ba8 81.4%);
+    -webkit-background-clip: text; background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 -1px 0 rgba(246,224,184,.34)) drop-shadow(0 1px 0 rgba(182,201,232,.18));
+}
+.sg-hub-name {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline;
+    color: var(--primary-gold); font-size: .68rem; font-weight: 600;
+    letter-spacing: .2em; text-transform: uppercase; line-height: 1.6;
+}
+.sg-hub-name em { color: var(--faint); font-style: normal; letter-spacing: .16em; }
+.sg-hub-line {
+    display: block; margin-top: 10px; max-width: 34em;
+    font-family: 'Playfair Display', "Times New Roman", Times, serif;
+    font-size: 1.22rem; line-height: 1.34; color: #e6e3dc; text-wrap: pretty;
+}
+.sg-hub-shape {
+    display: block; margin-top: 10px;
+    color: var(--faint); font-size: .82rem; line-height: 1.55;
+}
+.sg-hub-arrow {
+    color: rgba(226,207,181,.55); font-size: 1.1rem; text-align: right;
+    transition: transform .2s ease, color .2s ease;
+}
+.sg-hub-row:hover .sg-hub-arrow { color: var(--secondary-gold); transform: translateX(4px); }
+
+.sg-hub-shadow .sg-head h2 { color: #c9c6bf; }
+.sg-hub-row.is-shadow .sg-hub-ticker {
+    background: linear-gradient(178deg,
+        #62636d 1.7%, #43444d 22%, #26272e 44.1%, #353642 67.8%, #4c4d59 81.4%);
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 -1px 0 rgba(246,224,184,.2)) drop-shadow(0 1px 0 rgba(182,201,232,.12));
+}
+.sg-hub-row.is-shadow .sg-hub-line { color: #a9adb6; }
+.sg-hub-row.is-shadow .sg-hub-name { color: #9b8f74; }
+
+@media (max-width: 768px) {
+    .sg-hub-list { margin-block: 72px; }
+    .sg-hub-row {
+        grid-template-columns: minmax(0, 1fr) 24px;
+        column-gap: 16px; padding: 28px 2px;
+    }
+    .sg-hub-ticker { grid-column: 1; font-size: 2.15rem; }
+    .sg-hub-text { grid-column: 1; margin-top: 14px; }
+    .sg-hub-arrow { grid-column: 2; grid-row: 1; }
+    .sg-hub-line { font-size: 1.12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sg-hub-arrow { transition: none; }
+}

@@ -49,7 +49,7 @@ function step1SourceInspection() {
         ["nav.setAttribute('data-nav-preparing', 'true')", navComponent],
         ["nav.setAttribute('data-nav-ready', 'true')", navComponent],
         ['window.__bcsNavBuilders', navComponent],
-        ['@import url("nav-premium.css?v=brand-lockup1")', globalCss],
+        ['@import url("nav-premium.css?v=dashboard-chip1")', globalCss],
         ['prefers-reduced-motion', premiumCss]
     ];
     const forbidden = [
@@ -178,7 +178,10 @@ function createNavVmSandbox() {
         setTimeout: function (fn) { fn(); },
         requestAnimationFrame: function (fn) { fn(); },
         addEventListener: function () {},
-        location: { href: 'http://127.0.0.1/index.html', replace: function () {} },
+        /* Production hostname on purpose: the runtime only emits the
+           absolute dashboard login there, and the static builders default
+           to it, so parity is a production comparison. */
+        location: { href: 'https://bcs.ad/index.html', hostname: 'bcs.ad', replace: function () {} },
         scrollY: 0,
         scrollTo: function () {},
         innerWidth: 1400,
@@ -190,11 +193,9 @@ function createNavVmSandbox() {
 
 function checkAuthContract() {
     const auth = read('assets/js/supabase-auth-check.js');
-    const bookDemo = read('book-demo.html');
     const lines = ['=== STEP 4: auth update contract ==='];
     assert(auth.includes("querySelector('.nav-auth-chip')"), 'supabase-auth-check must use .nav-auth-chip');
     assert(!auth.includes("getElementById('authButton')"), 'supabase-auth-check must not use #authButton');
-    assert(bookDemo.includes("querySelector('.nav-auth-chip')"), 'book-demo must use .nav-auth-chip');
     lines.push('PASS auth class-only selector');
     return lines;
 }

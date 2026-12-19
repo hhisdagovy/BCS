@@ -1,0 +1,128 @@
+{
+  "ticker": "ORCL",
+  "slug": "orcl-signal",
+  "name": "Oracle",
+  "about": {
+    "type": "Corporation",
+    "name": "Oracle Corporation",
+    "tickerSymbol": "NYSE:ORCL",
+    "url": "https://www.oracle.com/"
+  },
+  "logo": {
+    "src": "assets/logos/ORCL.png"
+  },
+  "accent": "#c74634",
+  "glow": "rgba(199, 70, 52, 0.18)",
+  "seo": {
+    "description": "Oracle options signals in shadow, where cloud backlog, AI data center spending, and database renewals pull a once-sleepy stock in new directions.",
+    "schemaDescription": "A shadow Oracle options engine watching cloud backlog, AI capacity deals, and heavy spending."
+  },
+  "hero": {
+    "badgeLabel": "Cloud backlog and databases",
+    "line": "The database landlord became an AI landlord too.",
+    "description": "Oracle runs in shadow because the stock changed character faster than any honest record could follow. Decades of database renewals still fund the company, yet cloud backlog and artificial intelligence capacity deals now drive the big moves, so the engine observes weekly calls and puts before anyone claims to understand the new Oracle.",
+    "source": {
+      "label": "Oracle investor relations",
+      "url": "https://investor.oracle.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Backlog is the headline",
+      "body": "Remaining performance obligations, the contracted cloud revenue Oracle has not booked yet, can move the shares more than the quarter just reported. A giant backlog number invites investors to imagine years of growth, and the stock reprices that imagination immediately."
+    },
+    {
+      "title": "Data centers must be paid for",
+      "body": "Serving artificial intelligence customers means building enormous facilities and borrowing to do it. Every cloud triumph therefore arrives with a capital spending bill, and investors swing between celebrating demand and worrying about debt, power, and returns."
+    },
+    {
+      "title": "A few customers loom large",
+      "body": "Oracle's cloud future leans heavily on a small number of very large AI customers. Confidence in those customers' funding and appetite flows straight into Oracle's valuation, which ties an old enterprise software name to the riskiest spending in technology."
+    },
+    {
+      "title": "Renewals still pay the rent",
+      "body": "Databases and enterprise applications renew year after year, giving Oracle cash flow that younger cloud rivals envy. That base cushions disappointments. It does not stop the shares from gapping when backlog or cloud growth misses the story investors bought."
+    }
+  ],
+  "setupsIntro": "Call momentum, call reversal, and put momentum all run in shadow on Oracle, while the name's new volatility gets measured instead of assumed away.",
+  "setups": [
+    {
+      "name": "Call momentum when cloud confidence builds",
+      "body": "Oracle's larger trend reads agree on an uptrend with buyers controlling the session, and the shadow engine records a weekly call alongside that strength. Backlog enthusiasm can carry the shares for days after a report or a capacity announcement, which is the case for joining it. The case against is just as real, since the morning after a backlog gap carries the richest premiums of the move. Shadow keeps both kinds of entry in the record so the evidence, not the story, settles what joining late actually costs.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, held overnight after a Monday to Wednesday entry.",
+      "risk": "Debt worries or a wobble in AI spending sentiment can reverse Oracle fast. The stop closes the shadow trade before a narrative becomes a position."
+    },
+    {
+      "name": "Call reversal after spending panic",
+      "body": "Fear about borrowing and data center costs sometimes drives Oracle well below a rising larger trend, even while contracted demand stays intact. Nothing gets recorded until a session closes with price back above its volume-weighted average, which is the engine's proof that buyers, not bargain hunters with opinions, have retaken the day. A cheaper Oracle during an AI funding scare can keep getting cheaper, so that confirmed close matters more than the discount or an intraday bounce that fades by the bell.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered after confirmation of the turn.",
+      "risk": "If the scare turns out to be information about customers or financing, the bounce fails. Shadow takes the stop rather than arguing with the bond market."
+    },
+    {
+      "name": "Put momentum when financing fears take over",
+      "body": "Oracle's larger trend turns lower in agreement while sellers control the session, usually when investors stop celebrating signed backlog and start counting the debt, power, and buildings needed to deliver it. The shadow engine records a weekly put with that decline. Concentration in a few enormous AI customers gives those slides a particular edge here, because doubt about one customer quickly becomes doubt about the whole cloud story.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, only inside an aligned downtrend.",
+      "risk": "A fresh capacity deal or a soothing financing headline can gap Oracle higher before the open. The put stops out instead of insisting the debt still matters."
+    }
+  ],
+  "nonSetups": "No setup here trades Oracle earnings, backlog announcements, or data center headlines as events. Fading a stretched top is not available either, since put reversals are gated off across the fleet and puts need a real downtrend. The backlog number explains the gap after the fact. Price has to qualify through the ordinary lanes first.",
+  "fit": {
+    "attention": "Oracle now asks for the attention of a growth stock while wearing the reputation of a sleepy software name, and that mismatch is where traders get hurt. Backlog gaps, debt headlines, and AI sentiment can each move a weekly contract more than a year of database renewals ever would.",
+    "skip": "Pass on Oracle if you wanted the calm enterprise software stock it used to be, because that stock is gone for now. It is also in shadow, so anyone needing something tradeable today should look at the names that have already earned it."
+  },
+  "faq": [
+    {
+      "q": "Why is Oracle in shadow instead of trading live here?",
+      "a": "The stock's character changed when AI cloud backlog took over the story, and a record built on the old Oracle would prove little about the new one. Shadow trading measures all three lanes under current conditions, premiums included. Promotion needs that evidence, and no timeline comes attached.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What is cloud backlog, and why does it move Oracle so much?",
+      "a": "Backlog is contracted revenue Oracle has not recognized yet, largely future cloud capacity customers have committed to use. A huge figure tells investors growth is already signed. It also tells them Oracle must build and finance the data centers to deliver it, which is why celebrations and debt worries alternate.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is Oracle still a defensive software name?",
+      "a": "The database and applications base remains dependable, yet the share price no longer behaves defensively. AI customer concentration and heavy borrowing gave Oracle growth-stock gaps in both directions. Sizing it like the old Oracle would be the expensive mistake.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do shadow Oracle trades close?",
+      "a": "Most end at a target or the stop. Entries open Monday through Wednesday using weekly Friday contracts, positions can stay open overnight, and the Thursday 3:30 PM ET force close ends anything still lingering.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft is the larger cloud landlord, with Azure growth and AI spending judged by the same investors."
+    },
+    {
+      "kind": "ticker",
+      "ref": "CRM",
+      "reason": "Salesforce shows enterprise software without a data center borrowing spree attached to the story."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMZN",
+      "reason": "Amazon's AWS sets the cloud pace Oracle gets measured against, alongside retail and advertising Oracle lacks."
+    }
+  ],
+  "close": {
+    "punchline": "Oracle signs the backlog first and finances the buildings after."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Oracle is observed in shadow, not offered",
+      "body": "Oracle is not an engine anyone can purchase, and this page makes no promise that one is coming. The engine runs Oracle in shadow, recording weekly call and put entries, stops, targets, and recorded premiums while the name's AI-era behavior accumulates a record of its own, and no alerts go out in the meantime. Clearing the fleet's promotion standard would take enough shadow trades to separate a real edge from one euphoric backlog quarter. Oracle's size and history do not shorten that process. Until its own evidence says otherwise, shadow is the honest status."
+    }
+  }
+}

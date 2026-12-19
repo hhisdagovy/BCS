@@ -1389,3 +1389,10 @@
 {"from": "a-compositor-fix-capped-at-a-width", "to": "native-scroll-owns-the-page", "rel": "refines"}
 {"from": "a-compositor-fix-capped-at-a-width", "to": "aggregate-feed-whitelist-both-ends", "rel": "relates-to"}
 {"from": "foreign-embed-in-our-sheet", "to": "center-in-the-scrollport-not-the-scroll", "rel": "complements"}
+{"from": "the-link-is-the-fallback", "to": "foreign-embed-in-our-sheet", "rel": "complements"}
+{"from": "a-hint-is-not-a-session", "to": "auth-nav-flags-vs-supabase-session", "rel": "complements"}
+{"from": "a-hint-is-not-a-session", "to": "edit-source-not-mirror", "rel": "relates-to"}
+{"from": "delete-the-losing-variant-whole", "to": "a-compositor-fix-capped-at-a-width", "rel": "relates-to"}
+{"from": "a-variant-attribute-carries-specificity", "to": "delete-the-losing-variant-whole", "rel": "complements"}
+{"from": "a-test-that-asserts-the-leak", "to": "delete-the-losing-variant-whole", "rel": "complements"}
+{"from": "a-deck-has-a-second-copy-in-its-pdf", "to": "a-test-that-asserts-the-leak", "rel": "complements"}

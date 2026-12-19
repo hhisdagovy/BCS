@@ -10,6 +10,8 @@
  * never in a request body.
  */
 
+import { SIGNUM_TICKERS } from "./tickers.ts";
+
 export const CHECKOUT_PLANS = {
   single: {
     planId: "single",
@@ -237,6 +239,13 @@ export function existingEntitlementTickers(
   existing: ExistingEntitlement | null | undefined,
 ): string[] {
   if (!existing) return [];
+  // A kept bundle is Signum as sold today. Reading the stored row here
+  // would put NVDA back in the welcome email of a repeat purchase.
+  const plan = String(existing.plan_key ?? existing.plan ?? "").trim();
+  const product = String(existing.product_key ?? "").trim();
+  if (plan === "bundle" || product === CHECKOUT_PLANS.bundle.productKey) {
+    return [...SIGNUM_TICKERS];
+  }
   if (Array.isArray(existing.allowed_tickers)) {
     return existing.allowed_tickers.map((t) => String(t).trim()).filter(Boolean);
   }

@@ -484,31 +484,33 @@
 
         /* slider — custom handle/fill/value glide on the site curve */
         .tr-slider { position: relative; min-width: 0; padding-top: 2.1rem; }
-        .tr-slider-track { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
+        /* The painted track, fill and knob never take the pointer. The knob
+           sat on top of the real input, so grabbing the knob itself did
+           nothing and only clicks beside it moved the slider. */
+        .tr-slider-track { position: relative; pointer-events: none; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.09); }
         .tr-slider-fill {
             position: absolute; top: 0; left: 0; width: 0; height: 100%;
             border-radius: 999px; background: var(--primary-gold);
-            transition: width 0.36s cubic-bezier(0.12,1,0.28,1);
         }
         .tr-slider-handle {
             position: absolute; top: 50%; left: 0; width: 15px; height: 15px;
             border-radius: 50%; background: var(--primary-gold); border: 2px solid #0c0f16;
             box-shadow: 0 1px 3px rgba(0,0,0,0.55); transform: translate(-50%,-50%);
-            transition: left 0.36s cubic-bezier(0.12,1,0.28,1);
         }
         .tr-slider-val {
             position: absolute; top: 0; left: 0; transform: translateX(-50%);
             font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums;
             color: var(--light-text); white-space: nowrap;
-            transition: left 0.36s cubic-bezier(0.12,1,0.28,1);
         }
         .tr-slider-ends {
             display: flex; justify-content: space-between; margin-top: 0.7rem;
             font-size: 0.54rem; color: rgba(255,255,255,0.26); font-variant-numeric: tabular-nums;
         }
         .tr-slider input[type=range] {
-            position: absolute; top: 1.8rem; left: -8px; width: calc(100% + 16px);
-            margin: 0; height: 18px; cursor: pointer;
+            position: absolute; top: 1.8rem; left: -11px; width: calc(100% + 22px);
+            /* 36px of finger room centered on the 3px track. At 18px a
+               real touch kept landing on the endpoint labels below it. */
+            margin: -9px 0 0; height: 36px; cursor: pointer; z-index: 2; touch-action: pan-y;
             -webkit-appearance: none; appearance: none; background: transparent;
         }
         .tr-slider input[type=range]::-webkit-slider-thumb {
@@ -1020,3 +1022,934 @@
         }
         .tr-pr-na   { color: rgba(255,255,255,0.3); font-weight: 700; }
         .tr-pr-skip { color: rgba(255,255,255,0.55); font-weight: 700; font-size: 0.82rem; }
+
+        /* ================================================================
+           DEC 18 LANGUAGE — the proof page joins homepage and pricing.
+           The chrome gets quieter and the ledger does not. Pricing lends
+           its ink, its serif, its floral light, and its frosted control
+           surfaces; the table itself stays flat, dense, and tabular,
+           because a frosted ledger would repeat the rejected glass
+           chart. Nothing here touches data, order, or disclosure.
+        ================================================================ */
+        html, body { overflow-x: clip; }
+        body { background: #07080b; }
+        .tr-shell { max-width: 1400px; padding: 0 24px; }
+        .tr-work-wrap { margin: 0 auto 4.5rem; }
+
+        /* Masthead, centered the way pricing opens, but shorter. A proof
+           page should reach its first trade fast, so the serif carries
+           the occasion and one plain sentence carries the scope. */
+        .tr-masthead {
+            position: relative;
+            text-align: center;
+            padding: 126px 24px 96px;
+            /* Bottom air must clear the pinned header's 78px cover strip,
+               or that strip eats the lead and the gold rule at rest. */
+            /* No painted light here. Pricing's hero lets the floral do it;
+               a radial on black always shows its edge somewhere. */
+        }
+        .tr-page-title {
+            position: static; width: auto; height: auto; padding: 0; margin: 0;
+            overflow: visible; clip-path: none; white-space: normal;
+            font: 400 clamp(2.8rem, 5.4vw, 4.8rem)/.99 "Times New Roman", Times, serif;
+            letter-spacing: -.055em;
+            color: #faf9f6;
+        }
+        .tr-page-title em { font-weight: 400; color: var(--secondary-gold); }
+        .tr-masthead-lead {
+            margin: 20px auto 0;
+            max-width: 34rem;
+            font-size: 1.05rem;
+            color: #adb0b6;
+            line-height: 1.5;
+            text-wrap: balance;
+        }
+
+        /* Rail: pricing's card material, frost included because controls
+           are chrome. The ledger beside it gets none of this. */
+        .tr-work { grid-template-columns: 252px minmax(0, 1fr); gap: 2.5rem; }
+        .tr-rail { top: 6rem; gap: 14px; }
+        .tr-rail-panel {
+            background:
+                radial-gradient(ellipse 120% 220px at 50% 0, rgba(226,207,181,.07), transparent 70%),
+                linear-gradient(165deg, rgba(26,29,34,.88), rgba(16,18,22,.88) 46%, rgba(12,14,17,.9));
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 20px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+            padding: 22px;
+        }
+        .tr-rail-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 1.4rem; gap: .65rem; }
+        .tr-rail-groups { gap: 1.25rem; }
+        .tr-flabel {
+            font-size: .64rem; font-weight: 550; letter-spacing: .18em;
+            color: #8b8f97;
+        }
+        .tr-ret-lead .tr-flabel { color: var(--secondary-gold); }
+        .tr-results { font-size: .84rem; color: #adb0b6; }
+        .tr-results b { color: #faf9f6; font-weight: 600; }
+        .tr-select {
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 999px;
+            background: rgba(255,255,255,.04);
+            padding: .62rem 2.1rem .62rem 1rem;
+            font-weight: 550;
+        }
+        .tr-select:hover { border-color: rgba(226,207,181,.45); background: rgba(255,255,255,.07); }
+        .tr-select-wrap::after { color: var(--secondary-gold); right: 1rem; }
+        .tr-slider-track { height: 3px; background: rgba(255,255,255,.14); }
+        .tr-slider-fill { background: var(--secondary-gold); }
+        .tr-slider-handle {
+            width: 17px; height: 17px; border: 0;
+            background: linear-gradient(180deg, #efdfc6, var(--secondary-gold));
+            box-shadow: 0 4px 14px -4px rgba(226,207,181,.6), inset 0 1px 0 rgba(255,255,255,.7);
+        }
+        .tr-slider-val { font-size: .92rem; font-weight: 600; letter-spacing: -.01em; }
+        .tr-ret-sub { font-size: .76rem; color: #8b8f97; font-weight: 450; }
+        .tr-modeled-readout { border-top: 1px solid rgba(255,255,255,.08); }
+        .tr-modeled-flag {
+            border-color: rgba(226,207,181,.35); color: var(--secondary-gold);
+            border-radius: 999px; padding: .3rem .65rem; font-weight: 550;
+        }
+        .tr-modeled-amt { font-size: 1.65rem; font-weight: 550; letter-spacing: -.03em; color: #8fd79a; }
+        .tr-modeled-amt.loss { color: #e89a9a; }
+        .tr-modeled-cap { color: #8b8f97; }
+        .tr-modeled-disclosure {
+            background: rgba(18,20,24,.92);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 16px;
+            padding: 1.15rem;
+        }
+
+        /* Ledger: no box, no gold lid, no column tint, no chips. Hairlines
+           and alignment do all the zoning, and the header pins under the
+           nav the way pricing's comparison table does, so a reader fifty
+           rows down still knows what each number is. Removing the scroll
+           box also fixes the old page, where the Closed column sat cut
+           off behind a horizontal scroll at 1280. */
+        .tr-table-shell {
+            background: none; border: 0; border-radius: 0;
+            overflow: visible;
+        }
+        .tr-table-shell::before { content: none; }
+        .tr-table { min-width: 0; font-size: .9rem; }
+        .tr-table thead th {
+            position: sticky; top: 78px; z-index: 5;
+            background: #07080b;
+            font-size: .64rem; font-weight: 550; letter-spacing: .16em;
+            color: #8b8f97;
+            padding: 14px 10px;
+            border-bottom: 1px solid rgba(255,255,255,.14);
+            white-space: normal;
+        }
+        .tr-table thead th:first-child { padding-left: 0; }
+        .tr-table thead th:last-child { padding-right: 0; }
+        .tr-table tbody td {
+            padding: 20px 10px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            color: #d0d3d9;
+            font-variant-numeric: tabular-nums;
+        }
+        .tr-table tbody td:first-child { padding-left: 0; }
+        .tr-table tbody td:last-child { padding-right: 0; }
+        .tr-table tbody tr:hover { background: rgba(255,255,255,.025); }
+        .tr-table thead th.tr-modeled-col,
+        .tr-table tbody td.tr-modeled { border-left: 0; background: none; }
+        .tr-table thead th.tr-modeled-col { color: var(--secondary-gold); background: #07080b; }
+
+        .tr-ticker { font-size: 1rem; font-weight: 650; letter-spacing: .01em; color: #faf9f6; }
+        .tr-dir-pill {
+            padding: 0; border-radius: 0; background: none !important;
+            font-size: .66rem; font-weight: 550; letter-spacing: .16em;
+        }
+        .tr-dir-pill.call { color: #8fd79a; }
+        .tr-dir-pill.put { color: #e89a9a; }
+        .tr-trade-sub { color: #8b8f97; font-size: .73rem; line-height: 1.55; margin-top: 5px; }
+        .tr-table td.tr-pnl { font-size: 1.06rem; font-weight: 600; letter-spacing: -.02em; }
+        .tr-table td.tr-pr { font-size: .98rem; font-weight: 550; letter-spacing: -.01em; }
+        .tr-table td.tr-pr.tr-modeled { font-weight: 600; }
+        .tr-pnl.win, .tr-pr.win { color: #8fd79a; }
+        .tr-pnl.loss, .tr-pr.loss { color: #e89a9a; }
+        .tr-pnl-sub, .tr-pr-sub { color: #8b8f97; font-size: .7rem; font-weight: 450; margin-top: 5px; }
+        .tr-exit-chip {
+            padding: 0; border: 0; border-radius: 0; background: none !important;
+            font-size: .8rem; line-height: 1.4;
+        }
+        .tr-exit-chip.target { color: #a8dcae; }
+        .tr-exit-chip.managed { color: var(--secondary-gold); }
+        .tr-exit-chip.risk { color: #e8b0b0; }
+        .tr-closed-time { color: #8b8f97; font-size: .78rem; line-height: 1.45; }
+
+        /* Close, lifted from pricing's .pr-breakdown rather than
+           approximated: full bleed so the light has no side edges to
+           show, 88px of air, the warm linear wash that lands on the
+           footer's own ink, serif headline at pricing's section size,
+           one lead line, one white pill. Selectors carry .tr-demo
+           because the old .tr-demo p rule (0,1,1) silently beat a bare
+           .tr-demo-title (0,1,0) and rendered the headline at 0.9rem. */
+        .tr-work-wrap { margin-bottom: 0; }
+        .tr-demo {
+            margin-top: 72px;
+            padding: 88px 16px;
+            background: linear-gradient(180deg, #07080b, #201e1c 52%, var(--darker-bg) 98%);
+            text-align: center;
+        }
+        .tr-demo .tr-demo-title {
+            font: 400 clamp(2.8rem, 5.4vw, 4.8rem)/.99 "Times New Roman", Times, serif;
+            font-size: clamp(2.4rem, 4vw, 3.6rem);
+            letter-spacing: -.055em;
+            text-align: center;
+            text-wrap: balance;
+            color: #faf9f6;
+            margin: 0;
+        }
+        .tr-demo .tr-demo-title em { font-weight: 400; color: var(--secondary-gold); }
+        .tr-demo .tr-demo-lead {
+            margin-top: 20px;
+            color: #adb0b6;
+            font-size: 1rem;
+            line-height: 1.5;
+            text-wrap: balance;
+        }
+        /* .pr-action plus pricing's .pr-breakdown .pr-action, verbatim. */
+        .tr-demo .tr-load-more {
+            display: block;
+            text-align: center;
+            padding: 12px 28px;
+            border-radius: 40px;
+            border: 0;
+            text-decoration: none;
+            background: #f8f7f4;
+            color: var(--dark-bg);
+            width: fit-content;
+            margin: 24px auto 0;
+            font-size: .9rem;
+            font-weight: 550;
+            letter-spacing: 0;
+            line-height: 1.4;
+        }
+        .tr-demo .tr-load-more:hover { background: var(--secondary-gold); color: var(--dark-bg); }
+        @media (max-width: 900px) { .tr-demo { padding-block: 64px; } }
+        @media (min-width: 1081px) {
+            /* Exit and Closed get real measure, so neither wraps mid-phrase. */
+            .tr-table th:nth-child(1) { width: 23%; }
+            .tr-table th:nth-child(2) { width: 14%; }
+            .tr-table th:nth-child(3) { width: 19%; }
+            .tr-table th:nth-child(4) { width: 13%; }
+            .tr-table th:nth-child(5) { width: 14%; }
+            .tr-table th:nth-child(6) { width: 17%; }
+        }
+
+        @media (max-width: 1080px) {
+            /* The flower belongs on phones too, quieter, as pricing has it. */
+            .tr-top-floral { display: block; width: 200%; }
+            .tr-top-floral img { opacity: .15; }
+            .tr-work { grid-template-columns: 1fr; }
+            .tr-table thead th { top: 70px; }
+        }
+        @media (max-width: 900px) {
+            .tr-table thead th, .tr-table tbody td { padding: 14px 7px; font-size: .82rem; }
+            .tr-table thead th:first-child, .tr-table tbody td:first-child { padding-left: 0; }
+            .tr-table thead th:last-child, .tr-table tbody td:last-child { padding-right: 0; }
+        }
+        @media (max-width: 640px) {
+            .tr-masthead { padding: 108px 20px 34px; }
+            .tr-rail-panel { padding: 20px; }
+            .tr-select { border-color: rgba(226,207,181,.35); padding: 0 0 .9rem; }
+            .tr-select-wrap::after { right: 50%; }
+            /* Statements, not cards: each trade is a flat entry separated
+               by a hairline that fades at both ends, which is how the
+               sides-faded language translates to a list you scroll. */
+            .tr-table tbody tr {
+                position: relative;
+                background: none; border: 0; border-radius: 0; box-shadow: none;
+                padding: 1.35rem .15rem;
+                margin-bottom: 0;
+            }
+            .tr-table tbody tr::after {
+                content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,.13) 14%, rgba(255,255,255,.13) 86%, transparent);
+            }
+            .tr-table tbody tr:hover { background: none; }
+            .tr-table tbody tr:has(td.tr-state)::after { content: none; }
+            .tr-table tbody td[data-label]::before {
+                font-size: .6rem; font-weight: 550; letter-spacing: .16em; color: #8b8f97;
+            }
+            .tr-table td.tr-pnl { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
+            .tr-table td.tr-trade .tr-ticker { font-size: 1.08rem; }
+            .tr-demo { margin-top: 48px; }
+        }
+        /* Rows must not peek through the strip between the floating nav
+           and the pinned header. Same fix pricing's table carries. */
+        @media (min-width: 641px) {
+            .tr-table thead th::before {
+                content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+                height: 78px; background: #07080b;
+            }
+        }
+
+        /* ================================================================
+           ONE LINE MEANS ONE LINE (Dec 18, his screenshot)
+           The old measure let Closed orphan its ET, broke the excluded
+           note mid phrase, and wrapped two headers, because the columns
+           were percentages nobody had checked against the longest real
+           strings. These widths come from measuring every text node in
+           the real ledger, skipped and excluded rows included, then
+           giving each column what its worst string needs. The sub line
+           rule also stops clobbering the model note and TP1 note sizes,
+           which a later equal specificity rule had quietly inflated.
+        ================================================================ */
+        .tr-shell { max-width: 1460px; padding: 0 18px; }
+        .tr-work { grid-template-columns: 224px minmax(0, 1fr); gap: 22px; }
+        .tr-pnl-sub, .tr-pr-sub { font-size: .66rem; }
+        .tr-pnl-sub.tr-pnl-model-note { font-size: .64rem; letter-spacing: 0; }
+        .tr-pnl-sub.tr-pnl-tpnote { font-size: .58rem; }
+        .tr-trade-sub { font-size: .70rem; }
+        .tr-closed-time { font-size: .74rem; }
+        .tr-exit-chip { font-size: .78rem; }
+        .tr-table thead th { font-size: .60rem; letter-spacing: .13em; padding: 14px 8px; }
+        .tr-table tbody td { padding: 18px 8px; vertical-align: top; }
+        .tr-modeled-amt { font-size: 1.5rem; }
+
+        /* The rail stacks earlier than it used to. Between 1081 and 1240
+           the old side by side layout squeezed the ledger below what its
+           own strings need, and no column math fixes a table that small. */
+        @media (max-width: 1240px) {
+            .tr-work { grid-template-columns: 1fr; gap: 1.25rem; }
+            .tr-rail { position: static; max-height: none; overflow: visible; flex-direction: row; flex-wrap: wrap; gap: 1rem; }
+            .tr-rail-panel { flex: 1 1 320px; }
+            .tr-rail-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+            .tr-rail-return { display: flex; flex-direction: column; justify-content: center; }
+            .tr-modeled-readout { margin-top: 1.1rem; }
+        }
+        @media (max-width: 640px) {
+            /* Phones keep the statement rows exactly as they were. */
+            .tr-rail-groups { gap: 0.6rem; }
+        }
+
+        /* Fixed layout, so moving the account slider can't make the
+           columns jump around, and nowrap, so a deliberate second line
+           is the only second line a cell ever shows. This starts at
+           1024 because that's where the stacked layout first gives the
+           table the same width it gets beside the rail at 1280. */
+        @media (min-width: 1024px) {
+            .tr-table { table-layout: fixed; }
+            .tr-table th:nth-child(1) { width: 20.8%; }
+            .tr-table th:nth-child(2) { width: 14.0%; }
+            .tr-table th:nth-child(3) { width: 21.6%; }
+            .tr-table th:nth-child(4) { width: 14.0%; }
+            .tr-table th:nth-child(5) { width: 11.6%; }
+            .tr-table th:nth-child(6) { width: 18.0%; }
+            .tr-table thead th, .tr-table tbody td { white-space: nowrap; }
+            .tr-trade-top { flex-wrap: nowrap; }
+            /* Sub lines may still wrap if a future note runs longer than
+               anything in today's ledger. A wrapped note beats text
+               spilling into the next column. */
+            .tr-pnl-sub, .tr-pr-sub { white-space: normal; }
+        }
+
+        /* ================================================================
+           TWO LINES (Dec 18: "I dont like how thick it is because of
+           the 3rd line", and the close hour count in the bottom right)
+           Strike and expiry ride beside the ticker, the TP1 note sits
+           left of its figure, the price flow shares the dash's line on
+           excluded rows, and Closed drops the word its header already
+           says. That last one pays for the wider Trade column. The
+           relative time is a corner stamp, not a third voice in the
+           cell.
+        ================================================================ */
+        .tr-trade-meta {
+            color: #9a958a; font-size: .70rem; font-weight: 450;
+            font-variant-numeric: tabular-nums; white-space: nowrap;
+        }
+        .tr-flow-inline {
+            color: #8b8f97; font-size: .66rem; font-weight: 450;
+            letter-spacing: 0; margin-right: .7rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .tr-tp-inline {
+            color: rgba(179,161,125,.85); font-size: .58rem; font-weight: 550;
+            letter-spacing: .04em; text-transform: uppercase;
+            margin-right: .7rem; vertical-align: .18em;
+        }
+        .tr-rel {
+            color: #8b8f97; font-size: .66rem; font-weight: 450;
+            font-variant-numeric: tabular-nums; white-space: nowrap;
+        }
+        @media (min-width: 641px) {
+            .tr-table tbody td { padding: 14px 8px; }
+            .tr-closed-time { position: relative; }
+            .tr-rel { position: absolute; right: 0; bottom: 14px; }
+        }
+        @media (min-width: 1024px) {
+            .tr-table th:nth-child(1) { width: 25.4%; }
+            .tr-table th:nth-child(2) { width: 13.6%; }
+            .tr-table th:nth-child(3) { width: 21.0%; }
+            .tr-table th:nth-child(4) { width: 13.4%; }
+            .tr-table th:nth-child(5) { width: 11.8%; }
+            .tr-table th:nth-child(6) { width: 14.8%; }
+        }
+        @media (max-width: 640px) {
+            /* Statements keep their shape: the meta drops under the
+               ticker again, inline notes go back to their own line,
+               and the relative time stays the last thing in the right
+               column, which puts it in the row's bottom right. */
+            .tr-trade-meta { flex-basis: 100%; margin-top: .4rem; font-size: .7rem; color: #bfb49b; }
+            .tr-flow-inline, .tr-tp-inline { display: block; margin: .42rem 0 0; }
+            .tr-rel { display: block; margin-top: .2rem; font-size: .58rem; font-weight: 600; color: rgba(255,255,255,.4); }
+        }
+        /* 5ch wasn't actually five characters in this font, so GOOGL
+           sat on top of its PUT. The ticker takes what it needs now,
+           with a floor that keeps shorter names aligned. */
+        .tr-ticker { flex: 0 0 auto; min-width: 3rem; }
+        @media (max-width: 640px) {
+            .tr-table td.tr-pnl { display: flex; flex-direction: column; align-items: flex-end; }
+            .tr-table td.tr-pnl .tr-flow-inline, .tr-table td.tr-pnl .tr-pnl-sub { order: 1; }
+            .tr-table td.tr-pnl .tr-pnl-model-note { order: 2; }
+            .tr-table td.tr-pnl .tr-tp-inline { order: 3; }
+        }
+
+        /* ================================================================
+           RAIL AS ONE INSTRUMENT (Dec 18: "the side control design
+           looks horrible")
+           Two tall boxes with pill selects floating in dead space read
+           as a settings form. The rail is one pricing card now: filter
+           rows ruled with hairlines like pricing's feature list, the
+           native selects quiet on the right edge, then the account
+           slider and the modeled figure composed the way pricing
+           composes a price, figure alone on its line with the short
+           gold rule under it. Nothing here touches a hook or an
+           option; the selects are still native selects.
+        ================================================================ */
+        .tr-rail {
+            gap: 0;
+            padding: 24px 22px 26px;
+            background:
+                radial-gradient(ellipse 130% 240px at 50% 0, rgba(226,207,181,.10), rgba(226,207,181,.02) 55%, transparent 78%),
+                linear-gradient(165deg, #1a1d22, #101216 46%, #0c0e11);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 20px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 18px 50px -34px rgba(0,0,0,.8);
+            overflow: visible;
+        }
+        .tr-rail-panel {
+            background: none; border: 0; border-radius: 0;
+            box-shadow: none; padding: 0;
+            -webkit-backdrop-filter: none; backdrop-filter: none;
+        }
+        .tr-rail-head { margin-bottom: 6px; gap: 10px; }
+        .tr-rail-head .tr-flabel { color: var(--secondary-gold); }
+        .tr-results { font-size: .92rem; line-height: 1.3; color: #d0d3d9; }
+        .tr-results b { font-size: 1.35rem; font-weight: 500; letter-spacing: -.03em; color: #faf9f6; margin-right: 2px; }
+        .tr-results .tr-results-of {
+            display: block; margin-top: 3px;
+            font-size: .72rem; color: #8b8f97; opacity: 1; white-space: nowrap;
+        }
+        /* Filter rows: label on the left edge, value on the right,
+           one hairline per row. */
+        .tr-rail-groups { gap: 0; margin-top: 14px; }
+        .tr-rail-groups .tr-fgroup {
+            flex-direction: row; align-items: center; justify-content: space-between;
+            gap: 10px; min-height: 47px;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .tr-rail-groups .tr-fgroup:last-child { border-bottom: 1px solid rgba(255,255,255,.08); }
+        .tr-select-wrap { flex: none; width: 108px; }
+        .tr-select {
+            border: 0; border-radius: 0; background: none;
+            padding: 10px 18px 10px 0;
+            font-size: .9rem; font-weight: 600; letter-spacing: -.01em;
+            color: #faf9f6; text-align: right; text-align-last: right;
+        }
+        .tr-select:hover { background: none; color: var(--secondary-gold); }
+        .tr-select:focus-visible { box-shadow: none; outline: 1px solid rgba(226,207,181,.55); outline-offset: 2px; border-radius: 6px; }
+        .tr-select-wrap::after { right: 1px; font-size: .52rem; }
+
+        /* Return: the same card, a new movement. */
+        .tr-rail-return { margin-top: 26px; }
+        .tr-slider { display: flex; flex-direction: column; padding-top: 0; margin-top: 18px; }
+        .tr-ret-sub {
+            order: 0; margin: 0; text-align: left;
+            font-size: .60rem; font-weight: 550; letter-spacing: .18em;
+            text-transform: uppercase; color: #8b8f97;
+        }
+        .tr-slider-val {
+            order: 1; position: static; transform: none; margin-top: 7px;
+            font-size: 1.3rem; font-weight: 500; letter-spacing: -.03em; color: #faf9f6;
+            line-height: 1.1;
+        }
+        .tr-slider-track { order: 2; margin-top: 17px; }
+        .tr-slider-ends { order: 3; margin-top: 9px; font-size: .62rem; color: #6f737c; }
+        /* The range input rides the track; its box is measured in the
+           probe, not guessed from the old floating-value layout. */
+        .tr-slider input[type=range] { top: 62px; }
+
+        /* Modeled readout, composed like pricing's price. */
+        .tr-modeled-readout {
+            grid-template-columns: 1fr; justify-items: center;
+            margin-top: 26px; padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .tr-modeled-flag {
+            grid-column: 1; grid-row: 1;
+            font-size: .58rem; letter-spacing: .16em; text-indent: .16em;
+            padding: 5px 11px 4px;
+        }
+        .tr-modeled-amt {
+            grid-column: 1; grid-row: 2; text-align: center;
+            margin-top: 14px;
+            font-size: 2.35rem; font-weight: 450; letter-spacing: -.05em; line-height: 1;
+        }
+        .tr-modeled-amt::after {
+            content: ""; display: block; width: 58px; height: 1px;
+            margin: 18px auto 0;
+            background: linear-gradient(90deg, transparent, rgba(226,207,181,.85), transparent);
+        }
+        .tr-modeled-cap {
+            grid-column: 1; grid-row: 3; margin-top: 14px;
+            font-size: .68rem; letter-spacing: .02em; color: #8b8f97;
+            white-space: nowrap; text-align: center;
+        }
+
+        /* Tablet band: still one instrument, filters beside return. */
+        @media (max-width: 1240px) {
+            .tr-rail {
+                display: grid; grid-template-columns: 1fr 1fr;
+                column-gap: 40px; align-items: start;
+            }
+            .tr-rail-panel { flex: none; }
+            .tr-rail-groups { display: flex; flex-direction: column; }
+            .tr-rail-return { margin-top: 0; display: block; }
+        }
+        @media (max-width: 760px) {
+            .tr-rail { grid-template-columns: 1fr; padding: 22px 20px 24px; }
+            .tr-rail-return { margin-top: 26px; }
+            /* Phones: three quiet columns, label over value. The
+               circles are gone; they were the only round things on
+               a page of hairlines. */
+            .tr-rail-groups {
+                display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+                margin-top: 16px;
+                border-top: 1px solid rgba(255,255,255,.08);
+                border-bottom: 1px solid rgba(255,255,255,.08);
+            }
+            .tr-rail-groups .tr-fgroup {
+                flex-direction: column; align-items: flex-start; justify-content: center;
+                gap: 7px; min-height: 0; padding: 14px 0 12px;
+                border-top: 0; border-bottom: 0;
+            }
+            .tr-rail-groups .tr-fgroup + .tr-fgroup {
+                border-left: 1px solid rgba(255,255,255,.08); padding-left: 16px;
+            }
+            .tr-select-wrap { width: 100%; }
+            .tr-select {
+                aspect-ratio: auto; border-radius: 0; border: 0;
+                padding: 2px 16px 2px 0; font-size: .95rem;
+                text-align: left; text-align-last: left;
+            }
+            .tr-select-wrap::after { top: 50%; bottom: auto; right: 2px; transform: translateY(-50%); }
+            .tr-flabel { font-size: .60rem; letter-spacing: .16em; }
+            .tr-modeled-amt { font-size: 2.5rem; }
+        }
+
+        /* Entered belongs to its trade. It used to center across the
+           whole statement at 100cqw, which detached it from the left
+           edge everything else reads down, so scanning the names it
+           looked absent on some rows and like a footer on others.
+           The data was never missing: all 50 rows carry a timestamp. */
+        @media (max-width: 640px) {
+            .tr-entered {
+                text-align: left; width: auto;
+                font-size: .68rem; color: #8b8f97; margin-top: .35rem;
+            }
+            .tr-table tbody tr { row-gap: .85rem; padding: 1.15rem .15rem; }
+        }
+        /* Account label and figure share a line, the way a filter
+           row does. The old floating value set an inline transform,
+           so the static figure has to outrank it explicitly. */
+        .tr-slider {
+            display: grid; grid-template-columns: 1fr auto;
+            align-items: baseline; margin-top: 16px;
+        }
+        .tr-ret-sub { grid-column: 1; grid-row: 1; }
+        .tr-slider-val {
+            grid-column: 2; grid-row: 1; margin: 0;
+            transform: none !important; font-size: 1.15rem;
+        }
+        .tr-slider-track { grid-column: 1 / -1; grid-row: 2; margin-top: 16px; }
+        .tr-slider-ends { grid-column: 1 / -1; grid-row: 3; }
+        .tr-slider input[type=range] { top: 30px; }
+        .tr-rail-groups .tr-fgroup { min-height: 45px; }
+        .tr-modeled-readout { margin-top: 22px; padding-top: 20px; }
+        .tr-modeled-amt { font-size: 2.2rem; }
+        .tr-modeled-cap { font-size: .66rem; letter-spacing: 0; }
+        #trRefreshStatus:not(:empty) {
+            margin-top: 12px; font-size: .74rem; line-height: 1.5; color: #c9a9a9;
+        }
+
+        /* ================================================================
+           CLOSED ON ONE LINE (Dec 18)
+           "either move the hour in or the closed date out I want them
+           on the same line". The date and the relative time share one
+           baseline at every width.
+        ================================================================ */
+        .tr-closed-time { text-align: right; }
+        .tr-table thead th:last-child { text-align: right; }
+        .tr-rel { position: static; color: #6f737c; }
+        .tr-rel::before { content: " · "; color: #565b64; }
+        @media (min-width: 1024px) {
+            /* Closed earns the width its one line needs. Trade and the
+               cost columns had the slack, and the shell gives back a
+               little padding. */
+            .tr-shell { padding: 0 16px; }
+            .tr-work { gap: 20px; }
+            .tr-table th:nth-child(1) { width: 24.2%; }
+            .tr-table th:nth-child(2) { width: 12.8%; }
+            .tr-table th:nth-child(3) { width: 20.4%; }
+            .tr-table th:nth-child(4) { width: 12.4%; }
+            .tr-table th:nth-child(5) { width: 11.4%; }
+            .tr-table th:nth-child(6) { width: 18.8%; }
+        }
+        @media (max-width: 640px) {
+            .tr-rel { display: inline; margin: 0; font-size: .66rem; font-weight: 450; color: #6f737c; }
+        }
+
+        .tr-rail { padding: 22px 20px 24px; }
+        .tr-rail-groups .tr-fgroup { min-height: 44px; }
+        .tr-select { font-size: .88rem; }
+
+        @media (min-width: 1024px) {
+            .tr-shell { padding: 0 12px; }
+            .tr-work { grid-template-columns: 212px minmax(0,1fr); gap: 18px; }
+            .tr-modeled-cap { font-size: .63rem; }
+            .tr-table tbody td, .tr-table thead th { padding-left: 6px; padding-right: 6px; }
+            .tr-table tbody td:first-child, .tr-table thead th:first-child { padding-left: 0; }
+            .tr-table tbody td:last-child, .tr-table thead th:last-child { padding-right: 0; }
+            .tr-pnl-sub, .tr-pr-sub { font-size: .64rem; }
+            .tr-pnl-sub.tr-pnl-model-note { font-size: .62rem; }
+            .tr-closed-time { font-size: .72rem; letter-spacing: -.01em; }
+            .tr-table th:nth-child(1) { width: 24.8%; }
+            .tr-table th:nth-child(2) { width: 13.2%; }
+            .tr-table th:nth-child(3) { width: 20.2%; }
+            .tr-table th:nth-child(4) { width: 12.9%; }
+            .tr-table th:nth-child(5) { width: 11.1%; }
+            .tr-table th:nth-child(6) { width: 17.8%; }
+        }
+
+        /* ================================================================
+           THE CAPSULE, LOCKED (Dec 18)
+           D1 won, so the picker and every other variant are gone. What
+           stays is one stationary frosted capsule above a flat ledger.
+           It does not follow the scroll. The column header still pins,
+           since that is a different job, and its cover strip stays with
+           it so rows never peek through under the nav.
+
+           The capsule was 1130 by 88 with 9px labels, which read as a
+           wide, low tray with controls floating in it. The fix is
+           pricing's own scale, not a new one: tracked labels at .66rem
+           like pricing's badges, values near 1rem like its body copy,
+           and the modeled figure given real presence the way pricing
+           gives a price presence. The capsule comes in to about 1000px and
+           grows taller, so the four stations sit close enough to read
+           as one instrument. Every station opens with its label on the
+           same line, the value sits under that label, and captions
+           close each station at the bottom. The earlier rail rules
+           above stay as foundation, since the native selects, the
+           slider parts, the frost, and the modeled disclosure all
+           still come from there.
+        ================================================================ */
+        .tr-work { position: relative; }
+        #trRefreshStatus {
+            position: absolute; top: -30px; right: 2px; margin: 0; z-index: 21;
+            font-size: .74rem; color: #c9a9a9;
+        }
+        .tr-ret-lead { display: none; }
+        .tr-rail { position: relative; top: auto; }
+        .tr-rail-groups { position: static; bottom: auto; }
+        @media (min-width: 641px) {
+            .tr-table thead th { top: 84px; }
+            .tr-table thead th::before {
+                content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+                height: 84px; background: #07080b;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .tr-work { grid-template-columns: 1fr; gap: 20px; }
+            .tr-rail {
+                z-index: 20;
+                display: grid; align-items: start; column-gap: 0;
+                /* Columns sized from their longest real strings (Dec 18):
+                   the count gets clear air before the first divider, and
+                   the readout fits "GOOGL Only" without spilling. The
+                   explicit gap kills the tablet band's 40px column-gap,
+                   which was quietly starving the filters under 1240. */
+                grid-template-columns: 194px minmax(0,1fr) 222px 228px;
+                width: min(1068px, 100%);
+                justify-self: center;
+                max-height: none; overflow: visible;
+                padding: 18px 30px 17px;
+                border-radius: 44px;
+                border: 1px solid rgba(255,255,255,.13);
+                background: linear-gradient(165deg, rgba(34,38,45,.66), rgba(15,17,21,.72) 55%, rgba(12,14,17,.76));
+                -webkit-backdrop-filter: blur(14px) saturate(160%);
+                backdrop-filter: blur(14px) saturate(160%);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 24px 60px -28px rgba(0,0,0,.9);
+            }
+            /* The panels dissolve so each station takes its own column. */
+            .tr-rail-panel { display: contents; }
+            .tr-flabel { font-size: .66rem; letter-spacing: .15em; line-height: 1.3; }
+
+            /* Station one: the count. Its label comes back, because
+               without it this was the only station with nothing on the
+               label line, and the number floated. */
+            .tr-rail-head { margin: 0; gap: 7px; padding-top: 3px; }
+            .tr-rail-head .tr-flabel { color: var(--secondary-gold); }
+            .tr-results { white-space: nowrap; font-size: .95rem; line-height: 1.2; }
+            .tr-results b { font-size: 1.62rem; font-weight: 500; letter-spacing: -.03em; }
+            .tr-results .tr-results-of { font-size: .72rem; margin-top: 5px; }
+
+            /* Station two: the filters. Each label sits right over its
+               select, and the select is only as wide as its longest
+               value plus the chevron, so nothing drifts. */
+            .tr-rail-groups {
+                display: flex; flex-direction: row; margin: 0; min-width: 0; gap: 4px;
+                padding-top: 3px;
+            }
+            .tr-rail-groups .tr-fgroup {
+                flex: 1 1 0; flex-direction: column; align-items: flex-start;
+                justify-content: flex-start; gap: 7px; min-height: 0; border: 0;
+                padding: 0 0 0 20px; position: relative;
+            }
+            .tr-rail-groups .tr-fgroup::before {
+                content: ""; position: absolute; left: 0; top: 2px; width: 1px; height: 62px;
+                background: linear-gradient(180deg, transparent, rgba(255,255,255,.14) 18%, rgba(255,255,255,.14) 82%, transparent);
+            }
+            .tr-rail-groups .tr-fgroup:last-child { border-bottom: 0; }
+            .tr-select-wrap { width: min(82px, 100%); border-bottom: 1px solid rgba(255,255,255,.13); padding-bottom: 5px; }
+            .tr-select {
+                text-align: left; text-align-last: left;
+                padding: 3px 18px 3px 0; font-size: 1.06rem; font-weight: 550; line-height: 1.3;
+            }
+            .tr-select-wrap::after { font-size: .6rem; right: 2px; }
+
+            /* Station three: the account. The label and the figure
+               share the label line with room between them, and the
+               track gets clear air above and below, so the handle
+               never crowds the figure at either end. */
+            .tr-slider {
+                margin: 0; padding: 3px 18px 0 24px; position: relative;
+            }
+            .tr-slider::before {
+                content: ""; position: absolute; left: 0; top: 5px; width: 1px; height: 62px;
+                background: linear-gradient(180deg, transparent, rgba(255,255,255,.14) 18%, rgba(255,255,255,.14) 82%, transparent);
+            }
+            .tr-ret-sub { font-size: .65rem; letter-spacing: .13em; white-space: nowrap; line-height: 1.3; }
+            .tr-slider-val { font-size: 1.12rem; font-weight: 550; line-height: 1.2; }
+            .tr-slider-track { margin-top: 17px; }
+            .tr-slider-ends { margin-top: 9px; font-size: .68rem; }
+            .tr-slider input[type=range] { top: 34px; left: 13px; width: calc(100% - 20px); }
+            .tr-slider-handle { width: 18px; height: 18px; }
+
+            /* Station four: the modeled figure. The chip takes the
+               label line by itself, the figure gets a full line at
+               2rem, and the caption closes it. A gold divider fences
+               the modeled money off from the controls, and the figure
+               column is sized for a six figure result at the top
+               slider stop, so it never squeezes against the edge. */
+            .tr-modeled-readout {
+                margin: 0; border: 0; padding: 0 0 0 24px; position: relative;
+                /* Chip, figure, and caption share one center axis (Dec 18). */
+                grid-template-columns: 1fr; justify-items: center; align-items: start;
+            }
+            .tr-modeled-readout::before {
+                content: ""; position: absolute; left: 0; top: 2px; width: 1px; height: 72px;
+                background: linear-gradient(180deg, transparent, rgba(226,207,181,.42) 18%, rgba(226,207,181,.42) 82%, transparent);
+            }
+            .tr-modeled-flag {
+                grid-column: 1; grid-row: 1;
+                font-size: .62rem; letter-spacing: .15em; text-indent: .15em;
+                padding: 5px 12px 4px;
+            }
+            .tr-modeled-amt {
+                grid-column: 1; grid-row: 2; margin: 8px 0 0; text-align: center;
+                font-size: 2rem; font-weight: 450; letter-spacing: -.045em; line-height: 1;
+                white-space: nowrap;
+            }
+            .tr-modeled-amt::after { display: none; }
+            .tr-modeled-cap {
+                grid-column: 1; grid-row: 3; margin-top: 7px; text-align: center;
+                font-size: .70rem; letter-spacing: 0; white-space: nowrap;
+            }
+        }
+        @media (min-width: 1024px) and (max-width: 1100px) {
+            /* The tightest desktop band gives up the count's caption
+               and some padding before it gives up type size. */
+            .tr-rail { grid-template-columns: 128px minmax(0,1fr) 212px 220px; padding: 20px 28px 19px; }
+            .tr-results .tr-results-of { display: none; }
+            .tr-rail-head .tr-flabel { white-space: nowrap; font-size: .59rem; letter-spacing: .10em; }
+            .tr-rail-groups .tr-fgroup { padding-left: 16px; }
+            .tr-slider { padding-left: 20px; padding-right: 18px; }
+            .tr-slider input[type=range] { left: 9px; width: calc(100% - 16px); }
+            .tr-modeled-readout { padding-left: 20px; }
+        }
+
+        /* Phones and tablets: stationary, at the top, in two pieces.
+           The filters keep their capsule and the account plus figure
+           keep their frosted card under it. Type follows the same
+           scale as desktop, because 8.6px labels were the same
+           problem at every width. */
+        @media (max-width: 1023px) {
+            .tr-work {
+                display: flex; flex-direction: column; gap: 0; align-items: stretch;
+            }
+            .tr-rail { display: contents; }
+            .tr-ledger { order: 5; }
+            .tr-rail-panel:first-child { display: contents; }
+            .tr-rail-head { order: 1; margin: 0 4px 14px; gap: 6px; }
+            .tr-rail-head .tr-flabel { display: none; }
+            .tr-results { font-size: .95rem; }
+            .tr-results b { font-size: 1.55rem; }
+            .tr-results .tr-results-of { display: inline; margin-left: 8px; font-size: .76rem; }
+            .tr-rail-groups {
+                order: 2; z-index: 30;
+                display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+                width: 100%; margin: 0 0 14px;
+                padding: 14px 24px 15px; border-radius: 999px;
+                border: 1px solid rgba(255,255,255,.14);
+                background: linear-gradient(165deg, rgba(38,42,50,.78), rgba(14,16,20,.84) 60%);
+                -webkit-backdrop-filter: blur(14px) saturate(160%);
+                backdrop-filter: blur(14px) saturate(160%);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 24px 50px -20px rgba(0,0,0,.95);
+            }
+            .tr-rail-groups .tr-fgroup {
+                flex-direction: column; align-items: flex-start; gap: 5px;
+                min-height: 0; border: 0; padding: 0;
+            }
+            .tr-rail-groups .tr-fgroup + .tr-fgroup {
+                border-left: 1px solid rgba(255,255,255,.10); padding-left: 18px;
+            }
+            .tr-rail-groups .tr-fgroup:last-child { border-bottom: 0; }
+            .tr-flabel { font-size: .64rem; letter-spacing: .14em; line-height: 1.3; }
+            .tr-select-wrap { width: 100%; }
+            .tr-select { text-align: left; text-align-last: left; padding: 2px 16px 2px 0; font-size: 1.05rem; }
+            .tr-rail-return {
+                order: 3; margin: 0 0 18px; padding: 20px 22px 21px;
+                border-radius: 24px; border: 1px solid rgba(255,255,255,.12);
+                background: linear-gradient(165deg, rgba(34,38,45,.72), rgba(13,15,19,.82) 60%);
+                -webkit-backdrop-filter: blur(14px) saturate(160%);
+                backdrop-filter: blur(14px) saturate(160%);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 24px 60px -34px rgba(0,0,0,.9);
+            }
+            .tr-slider { margin-top: 2px; }
+            .tr-ret-sub { font-size: .64rem; letter-spacing: .14em; white-space: nowrap; }
+            .tr-slider-val { font-size: 1.12rem; }
+            .tr-slider-track { margin-top: 17px; }
+            .tr-slider-ends { margin-top: 9px; font-size: .68rem; }
+            .tr-slider input[type=range] { top: 31px; }
+            .tr-modeled-readout { margin-top: 16px; padding-top: 16px; }
+            .tr-modeled-flag { font-size: .62rem; padding: 5px 12px 4px; }
+            .tr-modeled-amt { font-size: 2.15rem; margin-top: 11px; }
+            .tr-modeled-amt::after { margin-top: 15px; }
+            .tr-modeled-cap { font-size: .76rem; margin-top: 12px; }
+        }
+        @media (min-width: 641px) and (max-width: 1023px) {
+            /* Tablets keep the table. The controls ride above the
+               header's cover strip, or the strip paints them at rest. */
+            .tr-rail-groups, .tr-rail-return, .tr-rail-head { position: relative; z-index: 6; }
+        }
+
+        /* Phones: entered is the statement's middle line (Dec 18),
+           and exit can never go missing. Entered is a real table cell
+           on phones (see tradeCell), so nothing here relies on
+           display:contents, which Safari handles unreliably on table
+           cells inside a grid. Every cell also gets an explicit
+           column and row, so placement never depends on auto-flow. */
+        .tr-entered-cell { display: none; }
+        @media (max-width: 640px) {
+            .tr-table tbody tr:has(td.tr-trade) { row-gap: .8rem; }
+            .tr-table td.tr-trade { grid-column: 1; grid-row: 1; }
+            .tr-table td.tr-trade .tr-entered { display: none; }
+            .tr-table td.tr-pnl { grid-column: 2; grid-row: 1; }
+            .tr-table td.tr-entered-cell {
+                display: block; grid-column: 1 / -1; grid-row: 2;
+            }
+            .tr-table td.tr-entered-cell .tr-entered {
+                width: auto; margin: .1rem 0 0; text-align: center;
+            }
+            .tr-table td.tr-pr:not(.tr-modeled) { grid-column: 1; grid-row: 3; }
+            .tr-table td.tr-modeled { grid-column: 2; grid-row: 3; }
+            .tr-table td.tr-exit-reason { grid-column: 1; grid-row: 4; }
+            .tr-table td.tr-closed-time { grid-column: 2; grid-row: 4; }
+        }
+
+        /* ================================================================
+           PHONE ROWS, THINNER (Dec 18: "thin the rows so everything
+           fits properly")
+           Every statement ran 256.5px, so three trades filled a phone
+           screen and most trades broke across a scroll. Nothing comes
+           out here. The height was mostly air: 18px of padding, three
+           13px gaps, and label pairs with loose leading. The row now
+           runs identity, entered centered, money, exit, with each pair
+           tight to its label and the gaps halved. The money labels
+           stay, because this is a proof page and a bare dollar figure
+           should never make a reader guess whether it was the cost or
+           the return. Only the last line loses its labels: an exit
+           reason names itself, and the closing date with its relative
+           time sits opposite the labeled entered line, so neither
+           needs a caption of its own. The table headers stay in the
+           markup either way.
+           Entered keeps its own centered line, and exit stays in the
+           same explicit grid cell it already had, so no trade can
+           lose its exit on a phone.
+        ================================================================ */
+        @media (max-width: 640px) {
+            .tr-table tbody tr:has(td.tr-trade) {
+                row-gap: 8px; column-gap: 18px;
+                padding: 14px 2px 15px;
+            }
+            .tr-table tbody td { line-height: 1.3; }
+            .tr-table td.tr-trade .tr-ticker { font-size: 1.05rem; line-height: 1.2; }
+            .tr-trade-meta { margin-top: 3px; font-size: .69rem; line-height: 1.35; }
+            .tr-table td.tr-pnl { font-size: 1.3rem; line-height: 1.12; }
+            .tr-table td.tr-pnl .tr-pnl-sub { margin-top: 3px; font-size: .66rem; line-height: 1.35; }
+            .tr-flow-inline, .tr-tp-inline { margin-top: 3px; line-height: 1.35; }
+            .tr-table td.tr-entered-cell .tr-entered {
+                margin: 0; font-size: .7rem; line-height: 1.35; color: #8b8f97;
+            }
+            .tr-table tbody td[data-label]::before {
+                font-size: .59rem; letter-spacing: .15em; line-height: 1.3;
+                margin-bottom: 3px;
+            }
+            .tr-table td.tr-pr:not(.tr-modeled),
+            .tr-table td.tr-modeled { font-size: 1rem; line-height: 1.2; }
+            .tr-table td .tr-pr-sub { font-size: .66rem; margin-top: 2px; line-height: 1.35; }
+            .tr-table td.tr-exit-reason { font-size: .78rem; line-height: 1.3; }
+            .tr-table td.tr-closed-time { font-size: .74rem; line-height: 1.3; }
+            .tr-exit-chip { font-size: .78rem; line-height: 1.3; }
+            .tr-rel { font-size: .68rem; }
+            /* One closing meta line: why it exited on the left, when
+               it closed on the right, on one shared baseline. */
+            .tr-table tbody td.tr-exit-reason[data-label]::before,
+            .tr-table tbody td.tr-closed-time[data-label]::before { content: none; }
+            .tr-table td.tr-exit-reason,
+            .tr-table td.tr-closed-time { align-self: baseline; margin-top: 2px; }
+        }
+        @media (max-width: 360px) {
+            .tr-table tbody tr:has(td.tr-trade) { padding: 13px 0 14px; column-gap: 14px; }
+            .tr-table td.tr-pnl { font-size: 1.18rem; }
+            .tr-table td.tr-closed-time { font-size: .7rem; }
+        }
+        /* The longest terminal reason, "Next-Day Continuation
+           Failed", is wider than its column at 1280. No current row
+           carries it, but a wrapped chip inside its own cell beats
+           text spilling into Closed when one does. The row stays
+           two lines either way. */
+        @media (min-width: 1024px) {
+            .tr-exit-chip { white-space: normal; text-wrap: balance; }
+        }

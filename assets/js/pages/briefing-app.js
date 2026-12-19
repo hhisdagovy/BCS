@@ -58,6 +58,10 @@ const wrap = document.getElementById('bd-wrap');
                 return;
             }
 
+            /* Arm the hidden state only now that an observer exists to
+               undo it. Without this class the CSS hides nothing, so the
+               article still reads when the script never runs. */
+            document.documentElement.classList.add('bd-reveal-armed');
             const io = new IntersectionObserver(entries => {
                 entries.forEach(entry => {
                     if (!entry.isIntersecting) return;

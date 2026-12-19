@@ -97,6 +97,7 @@ function matrix3dFor(w,h,q){
 /* ---------- WebGL ---------- */
 let gl=null, mesh=null, quad=null, texturesReady=false, screenMode="gl";
 let videoDirty=false, videoLive=false, lastVideoTime=-1;
+let wcTick=null, wcActive=false, wcPendingFrame=null, wcTexCanvas=null;
 
 function compile(vs,fs){
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
@@ -299,6 +300,31 @@ function loadPoster(){
    where it exists, otherwise we watch currentTime. Uploading every rAF
    would double the work for a 30fps clip on a 60 or 120Hz phone. */
 function uploadVideo(){
+  if(wcActive){
+    if(screenMode!=="gl" || !wcPendingFrame) return;
+    const frame=wcPendingFrame; wcPendingFrame=null;
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,quad.tex);
+    try{
+      if(wcTexCanvas){
+        wcTexCanvas.getContext("2d").drawImage(frame,0,0,wcTexCanvas.width,wcTexCanvas.height);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,wcTexCanvas);
+      }else{
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,frame);
+        if(!videoLive && gl.getError()!==gl.NO_ERROR) throw new Error("direct VideoFrame upload refused");
+      }
+    }catch(e){
+      // Some WebGL implementations won't take a VideoFrame directly. A 2D
+      // canvas in between always works, so switch once and keep the frame.
+      if(wcTexCanvas){ console.error("frame texture failed",e); frame.close(); return; }
+      wcTexCanvas=document.createElement("canvas");
+      wcTexCanvas.width=frame.displayWidth||540; wcTexCanvas.height=frame.displayHeight||1170;
+      wcTexCanvas.getContext("2d").drawImage(frame,0,0,wcTexCanvas.width,wcTexCanvas.height);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,wcTexCanvas);
+    }
+    frame.close();
+    videoLive=true; videoDirty=false; stats.uploads++;
+    return;
+  }
   if(screenMode!=="gl" || video.readyState<2) return;
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,quad.tex);
   try{
@@ -310,7 +336,7 @@ function uploadVideo(){
   videoLive=true; videoDirty=false; lastVideoTime=video.currentTime; stats.uploads++;
 }
 if(video.requestVideoFrameCallback){
-  const onFrame=()=>{ videoDirty=true; video.requestVideoFrameCallback(onFrame); };
+  const onFrame=()=>{ if(wcActive) return; videoDirty=true; video.requestVideoFrameCallback(onFrame); };
   video.requestVideoFrameCallback(onFrame);
 }
 ["loadeddata","seeked","canplay"].forEach(ev=>video.addEventListener(ev,()=>{videoDirty=true;}));
@@ -469,6 +495,7 @@ let prev=performance.now(), cachedY=-1, cachedTarget=current, velocity=0;
 (function loop(now){
   requestAnimationFrame(loop);
   const dt=clamp(now-prev,0,250); prev=now;   // first rAF stamp can predate the script
+  wcTick?.(now,dt);  // the decoder clock pauses itself while covered, so it runs before the early return
   if((!near || covered()) && !params.has("p")) return;
   if(scrollY!==cachedY || scrolled){ cachedY=scrollY; cachedTarget=targetProgress(); }
   const t=cachedTarget;
@@ -491,26 +518,31 @@ let prev=performance.now(), cachedY=-1, cachedTarget=current, velocity=0;
   // Poll as well as listening: requestVideoFrameCallback goes quiet for
   // a nearly invisible video in some browsers, and a stalled screen is
   // exactly the bug we're fixing.
-  if(video.readyState>=2 && video.currentTime!==lastVideoTime) videoDirty=true;
+  if(!wcActive && video.readyState>=2 && video.currentTime!==lastVideoTime) videoDirty=true;
   draw(current, scrolled || now-lastDrawAt>500);
   scrolled=false;
 })(prev);
 
-/* Video: it plays only while the panel is on screen, and it isn't fetched in
-   full until the panel is within a viewport, so the 1.8 MB clip doesn't
-   compete with the plates on first load. The poster texture covers the gap,
-   which is why the glass is never empty while it buffers. */
-if(params.has("t")){
-  video.preload="auto"; video.pause();
-  const seek=()=>{ video.currentTime=parseFloat(params.get("t")); };
-  if(video.readyState>=1) seek(); else video.addEventListener("loadedmetadata",seek,{once:true});
-} else if(reduced){
-  video.pause();
-} else {
-  // Buffer from page load, not from first sight. The clip is 1.8 MB and
-  // the panel is the second screen, so waiting until it is near meant
-  // Hamza stared at the poster for about five seconds. Setting preload
-  // alone doesn't restart loading on iOS, load() does.
+/* Playback. Safari decides per session whether a muted video element may
+   play without a tap, and December 2026 testing on a real phone showed no
+   placement, retry loop, or autoplay attribute changes its mind once it
+   says no: one session accepted the third try, another rejected all 70.
+   A play button isn't on the table, so the primary path doesn't ask. We
+   decode the clip ourselves with VideoDecoder and hand frames to the same
+   WebGL texture the video element used to feed. Please don't "simplify"
+   this back to a <video>; that was the bug.
+
+   The clip ships as screen.wc, a flat asset scripts/extract-iphone-clip.py
+   builds from screen.mp4, so the page carries no demuxer. The markup has
+   no video source on purpose: a browser that can decode shouldn't also
+   fetch the mp4, so the fallback sets the source only when it needs it.
+   The poster stays in the markup and in the texture, which is also the
+   reduced-motion still. */
+function startVideoElement(){
+  if(!video.getAttribute("src")) video.src=WT_BASE+"screen.mp4";
+  // Buffer from here, not from first sight. The clip is 1.8 MB and the
+  // panel is the second screen, so waiting until it is near meant staring
+  // at the poster for about five seconds.
   video.preload="auto";
   if(video.readyState<3) video.load();
   let videoNear=false;
@@ -518,5 +550,164 @@ if(params.has("t")){
   new IntersectionObserver(es=>es.forEach(e=>{ videoNear=e.isIntersecting; syncVideo(); }),
     {rootMargin:"60% 0px 60% 0px"}).observe($("wt-panel"));
   deckLayer?.addEventListener("deckvisibility",syncVideo);
+}
+if(params.has("t")){
+  // Pinned-frame shots keep using the video element; seeking a paused
+  // clip needs no permission.
+  video.src=WT_BASE+"screen.mp4"; video.preload="auto"; video.pause();
+  const seek=()=>{ video.currentTime=parseFloat(params.get("t")); };
+  if(video.readyState>=1) seek(); else video.addEventListener("loadedmetadata",seek,{once:true});
+} else if(reduced){
+  /* The poster is the still. Nothing fetches or decodes. */
+} else if(!glOk){
+  startVideoElement();  // no WebGL means the DOM layer needs a real video
+} else {
+  let wcAsset=null, wcDecoder=null, wcFrames=[], wcFeed=0, wcTimeUs=0;
+  let wcSeen=false, wcRunning=false, wcStarted=false, wcUserPaused=false;
+  let wcSeekDiscardUs=-1, wcFlushed=false, wcDone=false;
+  const wcFallback=err=>{
+    if(wcDone) return; wcDone=true;
+    console.warn("WebCodecs unavailable, using the video element",err||"");
+    wcTick=null; wcActive=false;
+    try{ wcDecoder?.close(); }catch(e){}
+    wcFrames.forEach(f=>f.close()); wcFrames=[]; wcPendingFrame?.close(); wcPendingFrame=null;
+    // Undo the shim, if it ever went on, so the element is itself again.
+    ["duration","currentTime","paused","ended","readyState","play","pause",
+     "requestVideoFrameCallback"].forEach(k=>delete video[k]);
+    startVideoElement();
+  };
+  function wcParse(buf){
+    const dv=new DataView(buf);
+    if(new TextDecoder().decode(new Uint8Array(buf,0,4))!=="BCSW") throw new Error("bad asset magic");
+    const hl=dv.getUint32(8,true);
+    const h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,12,hl)));
+    let p=12+hl;
+    const cl=dv.getUint32(p,true); p+=4;
+    h.description=buf.slice(p,p+cl); p+=cl;
+    h.samples=[];
+    for(let i=0;i<h.sampleCount;i++,p+=20) h.samples.push({
+      pts:dv.getInt32(p,true), dur:dv.getUint32(p+4,true),
+      off:dv.getUint32(p+8,true), size:dv.getUint32(p+12,true), key:dv.getUint8(p+16)===1});
+    h.dataAt=p; h.buf=buf;
+    return h;
+  }
+  function wcNewDecoder(fromSample){
+    try{ wcDecoder?.close(); }catch(e){}
+    wcFrames.forEach(f=>f.close()); wcFrames=[]; wcFeed=fromSample; wcFlushed=false;
+    const dec=new VideoDecoder({
+      output:frame=>{
+        if(dec!==wcDecoder){ frame.close(); return; }
+        if(wcSeekDiscardUs>=0 && frame.timestamp+(frame.duration||33333)<=wcSeekDiscardUs){
+          frame.close(); wcFeedMore();  // a seek may discard 200 frames; don't wait for the render loop between batches
+          return;
+        }
+        // The decoder reorders B-frames itself, but a sorted insert costs
+        // nothing at this buffer size and doesn't trust it to.
+        let i=wcFrames.length;
+        while(i>0 && wcFrames[i-1].timestamp>frame.timestamp) i--;
+        wcFrames.splice(i,0,frame);
+      },
+      error:e=>wcFallback(e),
+    });
+    wcDecoder=dec;
+    dec.configure({codec:wcAsset.codec,codedWidth:wcAsset.width,codedHeight:wcAsset.height,
+      description:wcAsset.description});
+  }
+  function wcFeedMore(){
+    // About half a second of decode-ahead. Enough that a slow frame
+    // doesn't stall the clock, few enough that we're never holding a
+    // pile of VideoFrames the phone has to keep alive.
+    while(wcDecoder && wcFeed<wcAsset.samples.length &&
+          wcFrames.length+wcDecoder.decodeQueueSize<16){
+      const s=wcAsset.samples[wcFeed++];
+      try{
+        wcDecoder.decode(new EncodedVideoChunk({type:s.key?"key":"delta",
+          timestamp:s.pts,duration:s.dur,
+          data:new Uint8Array(wcAsset.buf,wcAsset.dataAt+s.off,s.size)}));
+      }catch(e){ wcFallback(e); return; }
+    }
+    // B-frame reordering holds the last frames back until somebody says
+    // there aren't any more coming.
+    if(wcDecoder && wcFeed>=wcAsset.samples.length && !wcFlushed){
+      wcFlushed=true; wcDecoder.flush().catch(()=>{});
+    }
+  }
+  function wcSeek(sec){
+    if(!wcAsset) return;
+    const target=clamp(sec*1e6,0,wcAsset.durationUs-1);
+    let at=0;
+    wcAsset.samples.forEach((s,i)=>{ if(s.key && s.pts<=target) at=i; });
+    wcTimeUs=target; wcSeekDiscardUs=target; wcStarted=true;
+    wcNewDecoder(at); wcFeedMore();
+    video.dispatchEvent(new Event("seeked"));
+    video.dispatchEvent(new Event("timeupdate"));
+  }
+  function wcShim(){
+    /* index-journey.js reads duration and currentTime for the liquid
+       progress line, seeks on milestone clicks, and listens for play,
+       seeked and timeupdate. Shadowing those members on the element
+       keeps all of it working without the journey knowing the frames
+       come from a decoder now. */
+    const def=(k,get,set)=>Object.defineProperty(video,k,{configurable:true,get,set});
+    def("duration",()=>wcAsset?wcAsset.durationUs/1e6:NaN);
+    def("currentTime",()=>wcTimeUs/1e6,v=>wcSeek(v));
+    def("paused",()=>!wcRunning);
+    def("ended",()=>false);
+    def("readyState",()=>wcStarted?4:(wcFrames.length?2:0));
+    video.play=()=>{ wcUserPaused=false; return Promise.resolve(); };
+    video.pause=()=>{ wcUserPaused=true; };
+    video.requestVideoFrameCallback=cb=>requestAnimationFrame(()=>cb(performance.now(),{}));
+  }
+  wcTick=(now,dt)=>{
+    if(!wcAsset || !wcDecoder) return;
+    // Plate failure can move us to the DOM layer after decoding started.
+    if(screenMode!=="gl"){ wcFallback(new Error("DOM fallback took over")); return; }
+    wcFeedMore();
+    const want=wcSeen && near && !covered() && !document.hidden && !wcUserPaused;
+    if(want && !wcStarted && wcFrames.length){
+      wcStarted=true; wcTimeUs=Math.max(wcTimeUs,wcFrames[0].timestamp);
+    }
+    const running=want && wcStarted;
+    if(running!==wcRunning){
+      wcRunning=running;
+      video.dispatchEvent(new Event(running?"play":"pause"));
+    }
+    if(!running) return;
+    if(wcFrames.length) wcTimeUs+=dt*1000;
+    else if(wcFeed<wcAsset.samples.length) return;  // freeze the clock, never skip content
+    if(wcTimeUs>=wcAsset.durationUs){
+      wcTimeUs=0; wcSeekDiscardUs=-1; wcNewDecoder(0); wcFeedMore();
+      video.dispatchEvent(new Event("timeupdate"));
+      return;
+    }
+    while(wcFrames.length>1 && wcFrames[0].timestamp+(wcFrames[0].duration||33333)<=wcTimeUs)
+      wcFrames.shift().close();
+    if(wcFrames.length && wcFrames[0].timestamp<=wcTimeUs){
+      wcPendingFrame?.close();
+      wcPendingFrame=wcFrames.shift(); videoDirty=true;
+      if(wcSeekDiscardUs>=0) wcSeekDiscardUs=-1;
+      if(!wcTick.lastTu || now-wcTick.lastTu>250){ wcTick.lastTu=now; video.dispatchEvent(new Event("timeupdate")); }
+    }
+    wcFeedMore();
+  };
+  (async()=>{
+    if(typeof VideoDecoder==="undefined" || typeof EncodedVideoChunk==="undefined"){
+      wcFallback(); return;
+    }
+    try{
+      const res=await fetch(WT_BASE+"screen.wc?v=20261218");
+      if(!res.ok) throw new Error("asset "+res.status);
+      wcAsset=wcParse(await res.arrayBuffer());
+      const support=await VideoDecoder.isConfigSupported({codec:wcAsset.codec,
+        codedWidth:wcAsset.width,codedHeight:wcAsset.height,description:wcAsset.description});
+      if(!support.supported){ wcFallback(); return; }
+      wcActive=true; wcShim(); wcNewDecoder(0); wcFeedMore();
+    }catch(e){ wcFallback(e); }
+  })();
+  // The clock waits for first sight, so visitors get the clip from the
+  // beginning instead of joining it halfway through.
+  new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting) wcSeen=true;
+  }),{threshold:0.2}).observe($("wt-panel"));
 }
 })();

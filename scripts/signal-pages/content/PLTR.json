@@ -1,0 +1,122 @@
+{
+  "ticker": "PLTR",
+  "slug": "pltr-signal",
+  "name": "Palantir",
+  "about": {
+    "type": "Corporation",
+    "name": "Palantir Technologies Inc.",
+    "tickerSymbol": "NASDAQ:PLTR",
+    "url": "https://www.palantir.com/"
+  },
+  "logo": {
+    "src": "assets/logos/PLTR.png"
+  },
+  "accent": "#8a93a6",
+  "glow": "rgba(138, 147, 166, 0.18)",
+  "seo": {
+    "description": "Palantir options signals in shadow, momentum only, where government contracts, commercial AI adoption, and retail devotion make weekly premiums expensive.",
+    "schemaDescription": "A shadow Palantir options engine studying defense contracts, AI adoption, and rich premiums."
+  },
+  "hero": {
+    "badgeLabel": "Defense software and AI",
+    "line": "Government contracts meet a retail crowd that never blinks.",
+    "description": "Palantir sits in shadow, watched rather than sold, because few names combine real contract news with this much retail devotion and this rich a valuation. The shadow engine records weekly momentum in whichever direction the trend has already chosen, then asks a blunt question: does the movement actually outrun the premiums traders pay for it?",
+    "source": {
+      "label": "Palantir investor relations",
+      "url": "https://investors.palantir.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Contracts arrive as headlines",
+      "body": "Defense and intelligence awards land without warning, and each one lets investors imagine the next, larger program. Government revenue is sticky once Palantir is embedded, yet budgets, administrations, and procurement fights can slow the story just as abruptly."
+    },
+    {
+      "title": "Commercial AI must scale",
+      "body": "Bootcamps and the Artificial Intelligence Platform turned corporate curiosity into customers, and the market now expects that conversion to keep accelerating. Any hint that commercial growth is cooling hits a valuation that leaves almost no room for an ordinary quarter."
+    },
+    {
+      "title": "Retail momentum cuts both ways",
+      "body": "A devoted retail following can carry Palantir far past where fundamentals alone would take it, then leave just as fast when the mood breaks. Trends here look unstoppable right up until they reverse, and options premiums stay rich through both phases."
+    },
+    {
+      "title": "Valuation is the position size",
+      "body": "Palantir trades at a multiple that assumes years of excellent execution, so good news is often already in the price. That makes disappointments asymmetric. A merely fine report can do damage that a cheaper software name would shrug off."
+    }
+  ],
+  "setupsIntro": "Palantir is momentum only in shadow. Call momentum and put momentum run, both reversal lanes stay gated off, and this engine refuses to fade the name in either direction.",
+  "setups": [
+    {
+      "name": "Call momentum with the crowd, carefully",
+      "body": "When Palantir's larger trend reads agree on an uptrend and buyers control the session, the shadow engine records a weekly call with the move instead of shorting enthusiasm on principle. Contract news and retail flows can sustain an advance far longer than skeptics expect. The shadow record also keeps the uncomfortable cases, including entries recorded after a vertical morning, so the cost of joining late shows up in the evidence rather than getting edited out of it.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered Monday through Wednesday.",
+      "risk": "Momentum in this name reverses without a news trigger. The stop ends the shadow trade instead of waiting for the crowd to return."
+    },
+    {
+      "name": "Put momentum when devotion breaks",
+      "body": "A rich multiple alone earns nothing here. Puts need Palantir's larger trend to have already turned lower in agreement, with sellers controlling the session while investors suddenly remember what they paid for future growth. That is a different trade from calling a top because the valuation looks absurd. Repricing a stock this expensive can take days, and shadow is measuring whether weekly puts capture enough of that slide to cover premiums that assume drama.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, only inside an aligned downtrend.",
+      "risk": "Loyal buyers and one contract headline can gap Palantir higher overnight. A put caught in that reunion stops out rather than arguing about the multiple."
+    }
+  ],
+  "nonSetups": "There is no call reversal after a valuation washout and no put reversal against a euphoric top, because both reversal lanes are gated off on Palantir until its own shadow evidence justifies revisiting them. Contract announcements, earnings, and social media excitement get no setup of their own either. We do not catch knives here, and we do not short enthusiasm here.",
+  "fit": {
+    "attention": "Palantir demands more emotional discipline than almost any software name, because the crowd is loud, the valuation is extreme, and the premiums assume drama every week. Watching it in shadow still teaches the central lesson: being right about the company and being paid by a weekly option are different achievements.",
+    "skip": "Skip Palantir if rich premiums and sudden reversals would tempt you to chase or to oversize. The name is in shadow anyway, and its following will still be there if the record ever earns a different status."
+  },
+  "faq": [
+    {
+      "q": "Why keep Palantir in shadow when it moves so much?",
+      "a": "Because the options market knows it moves, and charges accordingly. Shadow trading tests whether call and put momentum outrun those premiums on Palantir itself, over enough trades to trust. Excitement is not evidence, and nobody has promised a promotion date.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Do government contracts make Palantir steadier?",
+      "a": "They steady the revenue more than the stock. Defense work renews and expands once Palantir is embedded, yet the shares trade on the next award and on commercial AI growth at a very rich multiple. Traders feel the multiple, not the backlog.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What makes Palantir options so expensive?",
+      "a": "Realized volatility, retail demand for options, and a valuation that can reprice violently on ordinary news. Sellers of those options charge for all three. A weekly contract therefore needs a prompt, sizable move, which is exactly what shadow is measuring.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why won't the engine fade Palantir in either direction?",
+      "a": "The reversal evidence was not there, so both reversal lanes stay off while momentum builds a shadow sample of its own. Buying a washout assumes loyal buyers must appear, and shorting a top assumes devotion has a schedule. This engine makes neither assumption. It only records trades with a trend that has already aligned, and a mixed tape earns no entry at all.",
+      "symbolSpecific": true
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "CRM",
+      "reason": "Salesforce is enterprise software at a grown-up multiple, which makes Palantir's valuation gap easy to see."
+    },
+    {
+      "kind": "ticker",
+      "ref": "TSLA",
+      "reason": "Tesla is the other name where a devoted retail crowd can outrun fundamentals in both directions."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPCX",
+      "reason": "SpaceX shares the government-contract thread, though rockets and satellites drive a very different business."
+    }
+  ],
+  "close": {
+    "punchline": "Palantir charges full price for drama, so this engine only trades with its trend."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Palantir runs in shadow only",
+      "body": "Palantir signals are not something anyone can buy here, however often the name gets requested, and the shadow engine sends no alerts on it. It records weekly momentum entries, calls and puts alike, with stops, targets, and recorded premiums under the same discipline applied across the fleet. Promotion would require Palantir's own shadow record to clear the standard every shadow name faces, over a sample large enough that one contract-driven run cannot decide it. Popularity does not count toward that standard. No date has been promised, and the crowd's enthusiasm will not change the arithmetic."
+    }
+  }
+}

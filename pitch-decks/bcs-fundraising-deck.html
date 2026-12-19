@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blue Chip Signals — Investor Deck</title>
+<title>Blue Chip Signals | Investor Deck</title>
 <style>
 :root{
   --gold:#b3a17d; --gold2:#E2CFB5; --bg:#080B0F; --bg2:#050810;
@@ -26,7 +26,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 .footnote{position:absolute;bottom:26px;left:34px;right:120px;text-align:left;font-size:11.5px;color:#6c7280;line-height:1.45}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px;width:100%;max-width:1080px}
 .stat{background:var(--field);border:1px solid var(--line);border-radius:18px;padding:34px 18px}
-.stat .n{font-size:clamp(34px,3.6vw,52px);font-weight:700;letter-spacing:-.02em}
+.stat .n{font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.02em}
 .stat .l{font-size:13px;color:var(--gray);margin-top:10px;letter-spacing:.06em;text-transform:uppercase}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;width:100%;max-width:1120px;counter-reset:step}
 .step{padding:0 26px;text-align:left;position:relative}
@@ -57,6 +57,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 .bar-track{height:10px;background:rgba(255,255,255,.06);border-radius:6px;overflow-x:clip}
 .bar-fill{height:100%;border-radius:6px;background:var(--gold)}
 .bar-fill.neg{background:#7a3b3b}
+.record-link{display:inline-block;margin-top:34px;color:var(--gold2);font-size:17px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:4px}
 .wordmark{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin-bottom:40px}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .reveal.on{opacity:1;transform:none}
@@ -70,7 +71,12 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   .gold{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--gold)}
   html{scroll-snap-type:none}
   @page{size:338.7mm 190.5mm;margin:0}
-  .slide{height:190.5mm;min-height:190.5mm;page-break-after:always;padding:40px 60px}
+  .slide{height:190.5mm;min-height:190.5mm;page-break-after:always;padding:28px 60px;overflow:clip}
+  .stat-grid,.steps{grid-template-columns:repeat(4,1fr)}
+  .plans,.two-col{grid-template-columns:1fr 1fr}
+  .stat-grid,.steps,.plans{margin-top:32px}
+  .kicker{margin-bottom:18px}
+  .record-link{margin-top:22px}
   .reveal{opacity:1;transform:none;transition:none}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -82,9 +88,9 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 <section class="slide">
   <div class="wordmark reveal">Blue Chip Signals</div>
   <h1 class="reveal">Options signals<br><span class="gold">with defined risk.</span></h1>
-  <p class="sub reveal">Real-time algorithmic trade alerts on six large-cap tickers. Every signal ships with an entry, three targets, and a stop.</p>
+  <p class="sub reveal">Real-time algorithmic trade alerts on blue-chip names, each watched by its own Signal Engine. Every signal ships with an entry, three targets, and a stop.</p>
   <div class="rule reveal"></div>
-  <p class="sub reveal" style="font-size:14px;margin-top:28px;letter-spacing:.14em;text-transform:uppercase">Investor Overview · July 2026</p>
+  <p class="sub reveal" style="font-size:14px;margin-top:28px;letter-spacing:.14em;text-transform:uppercase">Investor Overview</p>
   <div class="footnote">Confidential. For discussion purposes only. Not an offer to sell securities.</div>
   <div class="pagenum">01</div>
 </section>
@@ -103,7 +109,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <h2 class="reveal">The Algo turns a chart into a <span class="gold">decision</span>.</h2>
   <p class="sub reveal">Blue Chip Signals runs a proprietary algorithm on real-time market data. When conditions confirm, members get a structured alert on Telegram: ticker, direction, entry, TP1, TP2, TP3, and stop. The Algo manages the exit too.</p>
   <div class="tickers reveal">
-    <span class="tick">SPY</span><span class="tick">AAPL</span><span class="tick">NVDA</span><span class="tick">TSLA</span><span class="tick">META</span><span class="tick">AMZN</span>
+    <span class="tick">SPY</span><span class="tick">AAPL</span><span class="tick">TSLA</span><span class="tick">META</span><span class="tick">AMZN</span>
   </div>
   <div class="pagenum">03</div>
 </section>
@@ -116,7 +122,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
     <div class="step">
       <div class="num">01</div>
       <h3>Scan</h3>
-      <p>The Algo monitors real-time price action across all six tickers through the trading session.</p>
+      <p>The Algo monitors real-time price action across the covered names through the trading session.</p>
     </div>
     <div class="step">
       <div class="num">02</div>
@@ -142,13 +148,14 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <div class="kicker reveal">Traction</div>
   <h2 class="reveal">A public record, not a promise.</h2>
   <div class="stat-grid reveal">
-    <div class="stat"><div class="n gold">791</div><div class="l">Signals all-time</div></div>
-    <div class="stat"><div class="n gold">535</div><div class="l">Signals in 2026</div></div>
-    <div class="stat"><div class="n gold">49%</div><div class="l">TP1 hit rate</div></div>
-    <div class="stat"><div class="n gold">218</div><div class="l">Fully resolved trades</div></div>
+    <div class="stat"><div class="n gold">Entry</div><div class="l">On the ledger</div></div>
+    <div class="stat"><div class="n gold">Targets</div><div class="l">On the ledger</div></div>
+    <div class="stat"><div class="n gold">Stop</div><div class="l">On the ledger</div></div>
+    <div class="stat"><div class="n gold">Outcome</div><div class="l">On the ledger</div></div>
   </div>
-  <p class="sub reveal">Every signal since launch is logged on a public track record, including the losers. 45 of the 218 resolved trades ran to the final target, averaging a +3.22% move in the underlying.</p>
-  <div class="footnote">Resolved-outcome data covers March–June 2026. Figures measure underlying stock price movement, not option contract P&amp;L. Past performance does not predict future results.</div>
+  <p class="sub reveal">Every signal is logged on a public track record, including the losers. This deck prints no snapshot of that record, because a snapshot goes stale the day after it is typed. The ledger is the traction.</p>
+  <a class="record-link reveal" href="https://bcs.ad/track-record">bcs.ad/track-record</a>
+  <div class="footnote">The track record updates from the ledger itself. Past performance does not predict future results.</div>
   <div class="pagenum">05</div>
 </section>
 
@@ -158,7 +165,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <h2 class="reveal">Transparency is the <span class="gold">moat</span>.</h2>
   <div class="two-col reveal">
     <div>
-      <p class="sub" style="margin-top:0">The signal industry runs on cherry-picked screenshots. BCS publishes the full log: 64 initial stops, 52 failed continuations, and every winner beside them. That honesty converts skeptics and it compounds.</p>
+      <p class="sub" style="margin-top:0">The signal industry runs on cherry-picked screenshots. BCS publishes the full log: initial stops, failed continuations, and every winner beside them. That honesty converts skeptics and it compounds.</p>
     </div>
     <ul class="list" style="margin-top:0">
       <li><strong>Every trade logged.</strong> Wins and losses, timestamped, on a public page.</li>
@@ -175,15 +182,15 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
   <h2 class="reveal">High-margin recurring revenue.</h2>
   <div class="plans reveal">
     <div class="plan">
-      <div class="tier">Single Channel</div>
+      <div class="tier">Vigil</div>
       <div class="price">$1,995</div>
-      <div class="per">Founding lifetime · one ticker channel</div>
+      <div class="per">Founding lifetime · one Signal Engine</div>
       <div class="next">Post-founding rate: <strong>$2,995 / year</strong></div>
     </div>
     <div class="plan hero-plan">
-      <div class="tier">Full Bundle</div>
+      <div class="tier">Signum</div>
       <div class="price">$4,995</div>
-      <div class="per">Founding lifetime · all six channels</div>
+      <div class="per">Founding lifetime · the founding bundle</div>
       <div class="next">Post-founding rate: <strong>$9,995 / year</strong></div>
     </div>
   </div>
@@ -217,7 +224,7 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
     <div class="step">
       <div class="num">PRODUCT</div>
       <h3>Engine and coverage</h3>
-      <p>Deepen the Algo, expand analytics, and grow beyond the first six tickers.</p>
+      <p>Deepen the Algo, expand analytics, and expand coverage name by name.</p>
     </div>
     <div class="step">
       <div class="num">TEAM</div>
@@ -233,8 +240,8 @@ h2{font-size:clamp(32px,5vw,64px);font-weight:700;letter-spacing:-.025em;line-he
 <section class="slide alt">
   <div class="wordmark reveal">Blue Chip Signals</div>
   <h2 class="reveal">Structure wins.<br><span class="gold">Join us early.</span></h2>
-  <p class="sub reveal">Hamza · Founder<br>hamza@bcs.ad<br>bluechipsignals.online</p>
-  <div class="footnote">Blue Chip Signals provides trading signals for educational and informational purposes. Nothing in this deck is financial advice or a guarantee of trading results. Options trading involves substantial risk of loss. Performance figures measure underlying stock price movement over the stated period and do not represent option contract P&amp;L or member returns.</div>
+  <p class="sub reveal">Hamza · Founder<br>hamza@bcs.ad<br>bcs.ad</p>
+  <div class="footnote">Blue Chip Signals provides trading signals for educational and informational purposes. Nothing in this deck is financial advice or a guarantee of trading results. Options trading involves substantial risk of loss. The public track record at bcs.ad/track-record is the record to read. Past performance does not predict future results.</div>
   <div class="pagenum">10</div>
 </section>
 

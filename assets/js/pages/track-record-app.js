@@ -309,9 +309,12 @@
                 const closedAt = chooseClosedAt(r);
                 const closedExact = formatEntered(closedAt, false);
                 const closedRel = relTime(closedAt);
+                /* Header and mobile label already say Closed, so the cell
+                   doesn't repeat it. The relative time is its own stamp,
+                   pinned to the row's bottom right in CSS. */
                 const closedCell = closedExact
-                    ? '<span class="tr-closed-exact">Closed ' + closedExact + '</span>'
-                        + '<span class="tr-pr-sub">' + closedRel + '</span>'
+                    ? '<span class="tr-closed-exact">' + closedExact + '</span>'
+                        + '<span class="tr-rel">' + closedRel + '</span>'
                     : closedRel;
                 const strike = r.strike != null ? '$' + Number(r.strike).toFixed(2) : '—';
                 return '<tr>'
@@ -347,9 +350,15 @@
            onto its table row. Ticker and account size scope the full replay.
            Direction and outcome affect the ledger only.
            ================================================================ */
-        /* Slider stops — account sizes that drive the model. The range input
-           value (0–4) indexes into this list. */
-        const TR_ACCOUNTS = [1000, 5000, 10000, 50000, 100000];
+        /* The slider is the account itself: one position per dollar from
+           $1,000 to $100,000, on a straight line. It used to index five
+           preset stops spaced evenly across the track, which parked
+           $10,000 at the halfway mark and $5,000 a quarter across, so the
+           knob never said what the number said. Linear means small
+           accounts live in the first tenth of the track, the same
+           trade-off the homepage slider already makes. */
+        const TR_ACCOUNT_MIN = 1000;
+        const TR_ACCOUNT_MAX = 100000;
         let _modelAccount  = 10000;
         let _replayMap     = new Map();
         let _replaySummary = null;
@@ -431,14 +440,23 @@
             if (r.expiration) sub.push(formatExpiration(r.expiration));
             const enteredAt = formatEntered(r.timestamp);
             const entered = enteredAt ? 'Entered ' + enteredAt : null;
+            /* Two lines, not three: strike and expiry ride beside the
+               ticker, entered keeps the quiet second line to itself. */
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
                 + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
                 + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
+                + (sub.length ? '<span class="tr-trade-meta">' + sub.join(' · ') + '</span>' : '')
                 + '</div>'
-                + (sub.length ? '<div class="tr-trade-sub">' + sub.join(' · ') + '</div>' : '')
                 + (entered ? '<div class="tr-trade-sub tr-entered">' + entered + '</div>' : '')
-                + '</td>';
+                + '</td>'
+                /* Phones get entered as a real cell, not display:contents
+                   on the trade cell. Safari has a long history of dropping
+                   or misplacing grid items around contents table cells,
+                   which is exactly how a row can lose its exit on a phone
+                   while Chromium renders all 50 perfectly. Desktop hides
+                   this cell; phones hide the copy inside the trade cell. */
+                + (entered ? '<td class="tr-entered-cell" aria-hidden="true"><div class="tr-trade-sub tr-entered">' + entered + '</div></td>' : '');
         }
 
         /* Projected option-contract return comes directly from the replay's
@@ -472,25 +490,34 @@
             /* Rows whose exit_price actually holds the option exit premium (not
                the underlying spot) show the premium flow instead, so the
                sub-line never reads like a 99% stock collapse. */
-            const recordedExit = rep && ['recorded-exit-premium', 'actual-premiums'].includes(rep.contractFlag)
+            const flowInner = rep && ['recorded-exit-premium', 'actual-premiums'].includes(rep.contractFlag)
                 && Number.isFinite(rep.entryBasis) && Number.isFinite(rep.exitBasis)
-                ? '<span class="tr-pnl-sub">' + fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
-                    + ' <span class="tr-pnl-model-note">premium</span></span>'
+                ? fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
+                    + ' <span class="tr-pnl-model-note">premium</span>'
                 : (entry != null && exit != null)
-                    ? '<span class="tr-pnl-sub">' + fmtMoney(entry) + ' → ' + fmtMoney(exit) + '</span>'
+                    ? fmtMoney(entry) + ' → ' + fmtMoney(exit)
                     : '';
-            const flow = recordedExit;
+            const flow = flowInner ? '<span class="tr-pnl-sub">' + flowInner + '</span>' : '';
+            const flowInline = flowInner ? '<span class="tr-flow-inline">' + flowInner + '</span> ' : '';
             if (!rep || rep.contractReturn == null) {
-                return '<td class="col-right tr-pnl" data-label="Projected Contract Return"><span class="tr-pr-na">—</span>'
-                    + flow + contractModelNote(rep) + '</td>';
+                /* The dash alone doesn't deserve a line, so the price flow
+                   shares its line and the excluded note gets the second. */
+                return '<td class="col-right tr-pnl" data-label="Projected Contract Return">' + flowInline + '<span class="tr-pr-na">—</span>'
+                    + contractModelNote(rep) + '</td>';
             }
             const projectedPct = rep.contractReturn * 100;
             const winLoss = projectedPct >= 0 ? 'win' : 'loss';
+            /* The TP1 note sits left of the figure instead of under it, so
+               the percentage keeps its right edge and the row stays at
+               two lines. */
             const tpNote = (projectedPct < 0 && isWinner(r))
-                ? '<span class="tr-pnl-sub tr-pnl-tpnote">TP1 hit before exit</span>'
+                ? '<span class="tr-tp-inline">TP1 hit before exit</span> '
                 : '';
             const basisNote = rep.contractFlag === 'intrinsic-basis' ? contractModelNote(rep) : '';
-            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">' + fmtPnl(projectedPct) + flow + basisNote + tpNote + '</td>';
+            return '<td class="col-right tr-pnl ' + winLoss + '" data-label="Projected Contract Return">'
+                + (basisNote ? flowInline + tpNote + fmtPnl(projectedPct) + basisNote
+                             : tpNote + fmtPnl(projectedPct) + flow)
+                + '</td>';
         }
 
         /* Render the Potential Return <td> for one raw signal row. This is the
@@ -514,49 +541,69 @@
             }
             const cls = rep.pnl >= 0 ? 'win' : 'loss';
             const sub = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
-            const basisNote = rep.contractFlag === 'intrinsic-basis' ? contractModelNote(rep) : '';
+            /* The intrinsic-basis note already sits in the contract
+               return column; repeating it here only thickened the row. */
             return '<td class="col-right tr-pr tr-modeled ' + cls + '" data-label="Total Return">' + formatReplayGain(rep.pnl)
-                + '<span class="tr-pr-sub">' + sub + '</span>' + basisNote + '</td>';
+                + '<span class="tr-pr-sub">' + sub + '</span>' + '</td>';
         }
 
         function refreshModel() {
             buildReplayMap();
             renderTable();
         }
+        /* A dollar slider fires constantly under a finger, so the replay
+           runs at most every 160ms during a drag and once more when the
+           finger stops. A plain debounce froze the figure for the whole
+           drag, which read as the slider not doing anything. */
+        let _modelRanAt = 0;
         function refreshModelDebounced() {
+            const wait = 160 - (Date.now() - _modelRanAt);
             clearTimeout(_modelDebounce);
-            _modelDebounce = setTimeout(refreshModel, 140);
+            if (wait <= 0) { _modelRanAt = Date.now(); refreshModel(); }
+            else _modelDebounce = setTimeout(() => { _modelRanAt = Date.now(); refreshModel(); }, wait);
         }
-        /* Paint the slider fill, handle and value to the current stop. The CSS
-           transitions glide them on the site reveal curve. */
+        /* Paint the fill, handle and figure straight from the dollars.
+           No transition on any of them: the knob sits under the finger,
+           not gliding toward it a third of a second late. */
         function paintSlider() {
             const input = mdlEl('trModelAccount');
+            if (!input) return;
+            const dollars = Math.min(TR_ACCOUNT_MAX, Math.max(TR_ACCOUNT_MIN, Number(input.value) || 10000));
+            const pct = ((dollars - TR_ACCOUNT_MIN) / (TR_ACCOUNT_MAX - TR_ACCOUNT_MIN)) * 100;
             const fill = mdlEl('trSliderFill');
             const handle = mdlEl('trSliderHandle');
             const val = mdlEl('trSliderVal');
-            if (!input) return;
-            const i = Number(input.value);
-            const pct = (i / (TR_ACCOUNTS.length - 1)) * 100;
-            if (fill)   fill.style.width = pct + '%';
+            if (fill) fill.style.width = pct + '%';
             if (handle) handle.style.left = pct + '%';
-            if (val) {
-            val.style.left = pct + '%';
-            val.style.top = '0';
-            val.style.transform = pct === 0
-                    ? 'translateX(0)'
-                    : pct === 100
-                        ? 'translateX(-100%)'
-                        : 'translateX(-50%)';
-                val.textContent = '$' + TR_ACCOUNTS[i].toLocaleString();
-            }
+            if (val) val.textContent = '$' + dollars.toLocaleString();
+            return dollars;
         }
         function setupSlider() {
             const input = mdlEl('trModelAccount');
             if (!input) return;
+            // A tick you can feel at every thousand, same as the homepage
+            // slider. iOS has no vibration API, but its switch control
+            // gives a real haptic, so a hidden one carries the tick there
+            // while Android uses navigator.vibrate.
+            const tickSwitch = document.createElement('input');
+            tickSwitch.type = 'checkbox';
+            tickSwitch.setAttribute('switch', '');
+            tickSwitch.setAttribute('aria-hidden', 'true');
+            tickSwitch.tabIndex = -1;
+            tickSwitch.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+            input.parentElement.append(tickSwitch);
+            let lastThousand = Math.floor((Number(input.value) || 10000) / 1000);
             input.addEventListener('input', () => {
-                _modelAccount = TR_ACCOUNTS[Number(input.value)] || 10000;
-                paintSlider();
-                if (preview) refreshModel();
+                _modelAccount = paintSlider();
+                const thousand = Math.floor(_modelAccount / 1000);
+                if (thousand !== lastThousand) {
+                    lastThousand = thousand;
+                    if (navigator.vibrate) navigator.vibrate(3);
+                    else tickSwitch.click();
+                }
+                // The first move off the snapshot pulls the full history
+                // once; moves during that fetch only repaint the knob.
+                if (preview) { if (!fetching) refreshModel(); }
                 else refreshModelDebounced();
             });
             paintSlider();

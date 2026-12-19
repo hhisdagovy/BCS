@@ -49,15 +49,24 @@
     }
 
     footer.className = 'bcs-footer';
-    footer.innerHTML = buildPublicFooter(base);
+    /* Account links go to the dashboard origin on the production hosts
+       and stay relative on previews, so a preview never sends its tester
+       to production. The static fallback has no location, so the builder
+       defaults to the absolute URLs. */
+    var _host = String((window.location && window.location.hostname) || '').toLowerCase();
+    var _production = ['bcs.ad', 'www.bcs.ad', 'pricing.bcs.ad', 'dashboard.bcs.ad'].indexOf(_host) >= 0;
+    footer.innerHTML = buildPublicFooter(base, _production ? {} : {
+        loginHref: base + 'login',
+        dashboardHref: base + 'dashboard'
+    });
     placeholder.parentNode.replaceChild(footer, placeholder);
     wirePublicFooter(footer);
 
     /* ── Public footer ─────────────────────────────────────────────────── */
 
-    function buildPublicFooter(base) {
+    function buildPublicFooter(base, opts) {
         return '<div class="ff-inner">' +
-            buildColumns(base) +
+            buildColumns(base, opts) +
             buildFollow() +
             buildWordmark() +
             buildLegal(base) +
@@ -69,14 +78,15 @@
             '</div>';
     }
 
-    function buildColumns(base) {
+    function buildColumns(base, opts) {
+        opts = opts || {};
         var groups = [
             {
                 title: 'Platform',
                 links: [
                     { label: 'Track Record',  href: 'track-record' },
                     { label: 'Briefings',     href: 'briefings' },
-                    { label: 'Book a Demo',   href: 'book-demo' }
+                    { label: 'Book a Demo',   href: 'https://calendly.com/bluechipsignals/30min' }
                 ]
             },
             {
@@ -90,8 +100,8 @@
             {
                 title: 'Account',
                 links: [
-                    { label: 'Sign In',       href: 'login' },
-                    { label: 'Dashboard',     href: 'dashboard' }
+                    { label: 'Sign In',       href: opts.loginHref || 'https://dashboard.bcs.ad/login' },
+                    { label: 'Dashboard',     href: opts.dashboardHref || 'https://dashboard.bcs.ad/' }
                 ]
             },
             {
@@ -106,7 +116,8 @@
 
         var cols = groups.map(function (group) {
             var items = group.links.map(function (link) {
-                return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+                var href = /^https?:\/\//.test(link.href) ? link.href : base + link.href;
+                return '<li><a href="' + href + '">' + link.label + '</a></li>';
             }).join('');
             return '<div class="ff-col">' +
                 '<span class="ff-eyebrow">' + group.title + '</span>' +

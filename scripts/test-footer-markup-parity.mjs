@@ -45,7 +45,7 @@ function elStub(tag) {
     return el;
 }
 
-function runComponent({ type, scope, base }) {
+function runComponent({ type, scope, base, hostname = 'bcs.ad' }) {
     let captured = null;
     const placeholder = {
         getAttribute(name) {
@@ -72,7 +72,7 @@ function runComponent({ type, scope, base }) {
         setTimeout(fn) { fn(); },
         requestAnimationFrame(fn) { fn(); },
         addEventListener() {},
-        location: { href: 'http://127.0.0.1/index.html' },
+        location: { href: 'https://' + hostname + '/index.html', hostname },
     };
     sandbox.window = sandbox;
     vm.runInContext(componentSrc, vm.createContext(sandbox));
@@ -88,6 +88,15 @@ for (const base of ['', '../../', 'https://bcs.ad/']) {
     if (runtime !== mirror) {
         console.log('  runtime len ' + (runtime || '').length + ' mirror len ' + mirror.length);
     }
+}
+
+/* A preview keeps its account links relative, and the mirror produces
+   the same footer when it is handed those hrefs. The builders differ by
+   input, never by drift. */
+{
+    const runtime = runComponent({ type: 'standard-social', scope: 'public', base: '../../', hostname: '100.126.92.122' });
+    const mirror = buildPublicFooter('../../', { loginHref: '../../login', dashboardHref: '../../dashboard' });
+    assert('preview footer matches runtime with relative account links', runtime === mirror);
 }
 
 for (const type of ['standard-social', 'back-to-home']) {

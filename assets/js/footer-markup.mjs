@@ -41,9 +41,9 @@ const TELEGRAM_SUPPORT = {
         path: 'M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z'
     };
 
-export function buildPublicFooter(base) {
+export function buildPublicFooter(base, opts) {
         return '<div class="ff-inner">' +
-            buildColumns(base) +
+            buildColumns(base, opts) +
             buildFollow() +
             buildWordmark() +
             buildLegal(base) +
@@ -55,14 +55,15 @@ export function buildPublicFooter(base) {
             '</div>';
     }
 
-export function buildColumns(base) {
+export function buildColumns(base, opts) {
+        opts = opts || {};
         var groups = [
             {
                 title: 'Platform',
                 links: [
                     { label: 'Track Record',  href: 'track-record' },
                     { label: 'Briefings',     href: 'briefings' },
-                    { label: 'Book a Demo',   href: 'book-demo' }
+                    { label: 'Book a Demo',   href: 'https://calendly.com/bluechipsignals/30min' }
                 ]
             },
             {
@@ -76,8 +77,8 @@ export function buildColumns(base) {
             {
                 title: 'Account',
                 links: [
-                    { label: 'Sign In',       href: 'login' },
-                    { label: 'Dashboard',     href: 'dashboard' }
+                    { label: 'Sign In',       href: opts.loginHref || 'https://dashboard.bcs.ad/login' },
+                    { label: 'Dashboard',     href: opts.dashboardHref || 'https://dashboard.bcs.ad/' }
                 ]
             },
             {
@@ -92,7 +93,8 @@ export function buildColumns(base) {
 
         var cols = groups.map(function (group) {
             var items = group.links.map(function (link) {
-                return '<li><a href="' + base + link.href + '">' + link.label + '</a></li>';
+                var href = /^https?:\/\//.test(link.href) ? link.href : base + link.href;
+                return '<li><a href="' + href + '">' + link.label + '</a></li>';
             }).join('');
             return '<div class="ff-col">' +
                 '<span class="ff-eyebrow">' + group.title + '</span>' +

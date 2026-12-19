@@ -11,6 +11,33 @@ import {
     isEntitlementBlocked,
     isStaffUser
 } from '/assets/js/supabase-member-access.js';
+import {
+    hostnameClass,
+    readMemberHint,
+    writeMemberHint,
+    resolveAuthPage,
+    resolveSignedInDestination,
+    resolveLogoutDestination
+} from '/assets/js/member-origin.js';
+
+export {
+    hostnameClass,
+    readMemberHint,
+    writeMemberHint,
+    resolveAuthPage,
+    resolveSignedInDestination,
+    resolveLogoutDestination,
+    safeLoginNext
+} from '/assets/js/member-origin.js';
+
+/* A confirmed session refreshes the hint the public nav reads. The write
+   only happens when the hint does not already say 1, so member pages do
+   not rewrite the same cookie on every load. Remember-me decides how
+   long a 1 lives, and member-origin.js owns that rule. */
+export function refreshMemberHint() {
+    if (readMemberHint() === '1') return;
+    writeMemberHint('1', { remember: getSupabaseRememberPreference() });
+}
 
 export const ACCOUNT_ISSUE_REASON = 'account_issue';
 export const INACTIVE_ACCOUNT_REASON = 'inactive';
@@ -19,12 +46,17 @@ export function buildAuthStatusUrl(path, reason, extraParams = {}) {
     if (typeof window === 'undefined') {
         return path;
     }
-    const url = new URL(path, window.location.href);
+    const url = new URL(resolveAuthPage(path), window.location.href);
     if (reason) url.searchParams.set('reason', reason);
     Object.entries(extraParams).forEach(([key, value]) => {
         if (value != null && value !== '') url.searchParams.set(key, String(value));
     });
-    return url.pathname + url.search + url.hash;
+    // A resolved auth page can sit on the dashboard origin. Dropping the
+    // origin here would send the member back to a login that no longer
+    // owns their session.
+    return url.origin === window.location.origin
+        ? url.pathname + url.search + url.hash
+        : url.href;
 }
 
 export function getPageId() {
@@ -45,15 +77,16 @@ export async function checkPageMaintenance(pageId, maintenancePath, isAdmin) {
         const doc = data.data;
 
         if (doc.maintenanceMode) {
-            window.location.href = maintenancePath;
+            window.location.href = resolveAuthPage(maintenancePath);
             return true;
         }
 
         const pages = doc.maintenancePages || {};
         const pageEntry = pages[pageId];
         if (pageEntry && pageEntry.enabled) {
-            const sep = maintenancePath.indexOf('?') >= 0 ? '&' : '?';
-            window.location.href = maintenancePath + sep + 'page=' + encodeURIComponent(pageId);
+            const resolved = resolveAuthPage(maintenancePath);
+            const sep = resolved.indexOf('?') >= 0 ? '&' : '?';
+            window.location.href = resolved + sep + 'page=' + encodeURIComponent(pageId);
             return true;
         }
     } catch (e) {
@@ -69,7 +102,9 @@ export function requireAuth(redirectPath) {
         const { data } = await supabase.auth.getSession();
         if (!data?.session) {
             redirectToLogin(target);
+            return;
         }
+        refreshMemberHint();
     };
     run();
     window.addEventListener('pageshow', (e) => {
@@ -99,9 +134,13 @@ export function clearLegacyLoginFlags(opts) {
 /** Go to login and drop stale member-nav flags so chrome matches auth state. */
 export function redirectToLogin(loginPath) {
     clearLegacyLoginFlags({ all: true });
-    const target = loginPath || 'login.html';
+    // No session only proves something on the origin that owns sessions.
+    // On bcs.ad it is the expected state, so it must not erase a hint the
+    // dashboard wrote a minute ago.
+    if (hostnameClass(window.location.hostname) === 'dashboard') writeMemberHint('0');
+    const target = resolveAuthPage(loginPath || 'login.html');
     const sep = target.indexOf('?') >= 0 ? '&' : '?';
-    const back = encodeURIComponent(window.location.pathname + window.location.hash);
+    const back = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
     window.location.href = target + sep + 'reason=session&next=' + back;
 }
 
@@ -129,7 +168,10 @@ export async function performSupabaseLogout(loginPath, options) {
     } catch (_) {}
     // Remember-off: only drop this tab's flags so another tab's remembered chrome stays.
     clearLegacyLoginFlags({ all: remember || scope === 'global' });
-    window.location.replace(loginPath || 'index.html');
+    // An explicit sign-out says 0 on every bcs.ad origin, before the
+    // redirect, so the homepage that loads next already tells the truth.
+    writeMemberHint('0');
+    window.location.replace(resolveLogoutDestination(loginPath || 'index.html'));
 }
 
 export async function redirectToAccountIssue(loginPath) {
@@ -157,7 +199,7 @@ export async function sessionHasActiveMembership(supabase) {
     }
 }
 
-export function redirectIfLoggedIn(destination) {
+export function redirectIfLoggedIn(destination, options) {
     const dest = destination || 'dashboard.html';
     const run = async () => {
         const supabase = await getSupabase();
@@ -172,6 +214,7 @@ export function redirectIfLoggedIn(destination) {
                 );
             } catch (_) {}
             clearLegacyLoginFlags();
+            if (hostnameClass(window.location.hostname) === 'dashboard') writeMemberHint('0');
             // Nav already injected from stale flags — one soft reload rebuilds public chrome.
             if (
                 hadLegacyFlags &&
@@ -190,7 +233,9 @@ export function redirectIfLoggedIn(destination) {
             await redirectToInactiveAccount('login.html');
             return;
         }
-        window.location.href = dest;
+        refreshMemberHint();
+        if (options && typeof options.beforeRedirect === 'function') options.beforeRedirect();
+        window.location.href = resolveSignedInDestination(dest);
     };
     run();
     window.addEventListener('pageshow', (e) => {
@@ -207,6 +252,7 @@ export function redirectIfLoggedIn(destination) {
 // Called only once access is fully granted; redirect paths leave content hidden and
 // navigate away, so member content never paints for a non-member.
 function revealAuthGate() {
+    refreshMemberHint();
     document.documentElement.classList.remove('bcs-auth-pending');
 }
 
@@ -215,15 +261,14 @@ export function requirePlan(planType, ticker, loginPath, upgradePath, pageId) {
         redirectToLogin(loginPath || '../../login.html');
     };
     const _upgrade = () => {
-        window.location.href = upgradePath || '../../upgrade.html';
+        window.location.href = resolveAuthPage(upgradePath || '../../upgrade.html');
     };
     const _welcome = () => {
-        const basePath = (loginPath || '../../login.html').replace(/[^/]+$/, '');
-        window.location.href = basePath + 'welcome-setup.html';
+        window.location.href = resolveAuthPage('welcome-setup.html');
     };
 
     const _pageId = pageId != null ? pageId : getPageId();
-    const _maintenancePath = (loginPath || '../../login.html').replace(/[^/]+$/, '') + 'maintenance.html';
+    const _maintenancePath = resolveAuthPage('maintenance.html');
 
     const _check = async () => {
         const supabase = await getSupabase();
