@@ -6,7 +6,7 @@
    reads were half of what the December 18th smoothness audit
    blamed. The bead itself lives in sliding-bead.mjs, shared with
    the standalone desk and settings so the language cannot drift. */
-import { attachSlidingControls } from './sliding-bead.mjs?v=20261219-tape1';
+import { attachSlidingControls } from './sliding-bead.mjs?v=20261219-tape2';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 attachSlidingControls(document);

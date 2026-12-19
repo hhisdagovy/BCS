@@ -284,29 +284,72 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
       if (Math.hypot(dx, dy) < 6) return;
-      // Direction decides who owns the gesture, from its early
-      // movement, and then holds. A drag along the channel belongs
-      // to the control. A drag across it is the page scrolling, so
-      // the control lets go entirely instead of trapping the
-      // finger. touch-action pan-y hands the vertical case to the
-      // browser; this check covers the diagonal middle.
+      // Direction decides who owns the gesture, and then holds.
+      // A real thumb rarely starts perfectly along the channel:
+      // the first build judged the gesture at 6px and killed the
+      // whole touch if it began even slightly diagonal, so the
+      // glass sat frozen under a finger that then travelled
+      // straight along the tape for seconds. Now the bead claims
+      // any drag that is travelling mostly along the channel,
+      // the page only wins on a clearly steep drag, and the
+      // shallow middle simply waits for the finger to declare
+      // itself instead of being decided against. touch-action
+      // pan-y hands the steep case to the browser; this check
+      // covers the diagonal middle.
       const xs = drag.boxes.map((b) => b.cx);
       const ys = drag.boxes.map((b) => b.cy);
       const vertical = Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs);
       const along = vertical ? Math.abs(dy) : Math.abs(dx);
       const across = vertical ? Math.abs(dx) : Math.abs(dy);
-      if (across > along) {
+      if (across >= 18 && across > along * 1.6) {
         drag = null;
         return;
       }
+      if (along < 6 || along < across * 0.75) return;
       dragging = true;
       container.dataset.glassDragging = '';
-      container.setPointerCapture?.(event.pointerId);
+      try {
+        container.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Safari can refuse capture for a touch it is still
+        // deciding about. The drag works without it, because the
+        // listeners live on the channel the finger started in.
+      }
       drag.last = performance.now();
     }
     event.preventDefault();
     if (!dragFrame) dragFrame = requestAnimationFrame(dragStep);
   });
+
+  // Safari belt. touch-action is supposed to keep a horizontal
+  // bead drag out of the browser's scrolling hands, but it reads
+  // the value off the element the finger actually landed on, and
+  // the logo and label inside a segment carried none of their
+  // own. The stylesheet now covers the children, and this guard
+  // covers a browser that still reaches for the scroll: once a
+  // bead drag is travelling along the channel, the touchmove is
+  // ours. A steep drag is never prevented, so the page keeps its
+  // vertical scroll, including from on top of the bead.
+  container.addEventListener(
+    'touchmove',
+    (event) => {
+      if (!drag || event.touches.length !== 1) return;
+      if (dragging) {
+        event.preventDefault();
+        return;
+      }
+      const touch = event.touches[0];
+      const dx = Math.abs(touch.clientX - drag.startX);
+      const dy = Math.abs(touch.clientY - drag.startY);
+      const xs = drag.boxes.map((b) => b.cx);
+      const ys = drag.boxes.map((b) => b.cy);
+      const vertical = Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs);
+      const along = vertical ? dy : dx;
+      const across = vertical ? dx : dy;
+      if (along >= 6 && along >= across * 0.75) event.preventDefault();
+    },
+    { passive: false },
+  );
 
   const endDrag = (event, cancelled) => {
     if (!drag || event.pointerId !== drag.id) return;

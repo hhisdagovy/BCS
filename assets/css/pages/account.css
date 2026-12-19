@@ -578,6 +578,11 @@
    the channel scrolls natively, the bead keeps its drag. */
 .bs-settings-nav[data-sliding-bead][data-glass-scrollable] { touch-action:pan-x pan-y; overscroll-behavior-x:contain; }
 .bs-settings-nav[data-sliding-bead][data-glass-scrollable] > a[aria-current="page"] { touch-action:pan-y; }
+/* Same child rule as the tape: the finger lands on the label
+   inside the tab, so the tab itself stays the target. */
+.bs-settings-nav[data-sliding-bead] > a * { pointer-events:none; }
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] > a[aria-current="page"] * { touch-action:pan-y; }
+.bs-settings-nav[data-sliding-bead] > a { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
 .bs-settings-nav[data-sliding-bead] > a { position:relative; z-index:1; }
 .bs-settings-nav .dd-glass-bead {
     position:absolute; z-index:0; top:0; left:0; border-radius:14px;
