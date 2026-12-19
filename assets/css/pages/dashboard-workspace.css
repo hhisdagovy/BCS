@@ -1121,3 +1121,10 @@
     background-size:100% 1px; background-position:top; background-repeat:no-repeat;
 }
 .dd-dispatch-dateline:empty { display:none; }
+
+/* The chart title and quote sit centered as one block, logo riding
+   with the title, so the panel reads as a monument over the plot
+   rather than a label in the corner. */
+#tv-spy-chart .dd-panel-head { justify-content:center; }
+#db-chart-title { justify-content:center; }
+#tv-spy-chart .dd-quote { justify-content:center; }
