@@ -37,9 +37,9 @@
     <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="https://api.bcs.ad/api/public/v1/ledger">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/track-record.css?v=20261218-capsule-air">
+    <link rel="stylesheet" href="assets/css/pages/track-record.css?v=20261218-dollar-scale">
     <script src="assets/js/pages/track-record-disclosure.js" defer></script>
-    <script type="module" src="assets/js/pages/track-record-app.js?v=20261218-exit-fix"></script>
+    <script type="module" src="assets/js/pages/track-record-app.js?v=20261218-dollar-scale"></script>
 </head>
 <body>
     <div class="tr-top-floral" aria-hidden="true">
@@ -124,7 +124,7 @@
                         </div>
                         <div class="tr-slider-ends"><span>$1k</span><span>$100k</span></div>
                         <span class="tr-ret-sub">Account size</span>
-                        <input type="range" id="trModelAccount" min="0" max="4" step="1" value="2" aria-label="Model account size">
+                        <input type="range" id="trModelAccount" min="1000" max="100000" step="1" value="10000" aria-label="Model account size in dollars">
                     </div>
                     <div class="tr-modeled-readout">
                         <button type="button" class="tr-modeled-flag" id="trModeledInfo" aria-controls="trModeledDisclosure" aria-expanded="false">Modeled</button>
