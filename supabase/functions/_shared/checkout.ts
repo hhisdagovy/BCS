@@ -39,6 +39,17 @@ export const TERMS_VERSION = "2026-05-18";
 export const CHECKOUT_RETURN_URL =
   "https://bcs.ad/pricing/?checkout=return&session_id={CHECKOUT_SESSION_ID}";
 
+// pricing.bcs.ad serves the same pricing page in place (VPS reverse proxy,
+// December 18th, 2026), so a buyer who started there should land back
+// there, not get bounced to a different address after paying. The return
+// URL is chosen from the already-validated CORS origin, never from
+// anything in the request body.
+export function checkoutReturnUrl(origin: string | null | undefined): string {
+  return origin === "https://pricing.bcs.ad"
+    ? "https://pricing.bcs.ad/?checkout=return&session_id={CHECKOUT_SESSION_ID}"
+    : CHECKOUT_RETURN_URL;
+}
+
 export const PAYMENT_PENDING_STATUS = "payment_pending";
 export const PAYMENT_FAILED_STATUS = "payment_failed";
 
@@ -113,10 +124,12 @@ export function buildCheckoutSessionParams({
   planId,
   priceId,
   now,
+  origin,
 }: {
   planId: CheckoutPlanId;
   priceId: string;
   now: string;
+  origin?: string | null;
 }) {
   const plan = CHECKOUT_PLANS[planId];
   const metadata = {
@@ -130,7 +143,7 @@ export function buildCheckoutSessionParams({
     ui_mode: "embedded" as const,
     mode: "payment" as const,
     line_items: [{ price: priceId, quantity: 1 }],
-    return_url: CHECKOUT_RETURN_URL,
+    return_url: checkoutReturnUrl(origin),
     // A Customer on every purchase, so refunds and the lifecycle webhook
     // always have someone to point at. One-time payments otherwise skip it.
     customer_creation: "always" as const,
@@ -267,7 +280,11 @@ export function createRateLimiter({ limit, windowMs }: { limit: number; windowMs
   };
 }
 
-const ALLOWED_ORIGINS = new Set(["https://bcs.ad", "https://www.bcs.ad"]);
+const ALLOWED_ORIGINS = new Set([
+  "https://bcs.ad",
+  "https://www.bcs.ad",
+  "https://pricing.bcs.ad",
+]);
 
 /**
  * CORS for the pricing sheet: the live site, plus localhost previews on any
