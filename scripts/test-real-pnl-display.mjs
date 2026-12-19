@@ -43,11 +43,12 @@ const BACKEND_SIGNALS_PY = read('backend/routes/signals.py');
 
 /* ── Plumb-through: the 8 fields ride every path to the renderers ── */
 
-test('backend API serializer carries all 8 P&L fields', () => {
-    for (const f of ['entry_premium_source', 'entry_premium_origin', 'exit_premium_origin',
-        'entry_premium_real', 'exit_premium_real', 'realized_pnl', 'premium_source', 'premium_modeled']) {
-        assert.ok(BACKEND_SIGNALS_PY.includes(`'${f}':`), `serializer missing ${f}`);
-    }
+test('the open backend signals route stays retired', () => {
+    // /api/signals/latest served every live row to anyone with the URL, so
+    // it retired on December 19th, 2026. The direct table read under
+    // row-level security is the only path now, and the test below holds
+    // that path to carrying all 8 P&L fields.
+    assert.ok(!BACKEND_SIGNALS_PY.includes("@app.route('/api/signals/latest')"), 'open signals route is back');
 });
 
 test('normalizeSupabaseRow carries all 8 P&L fields', () => {

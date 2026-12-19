@@ -103,12 +103,10 @@ from routes.econ import (  # noqa: E402,F401
 )
 from routes.signals import (  # noqa: E402,F401
     UUID_RE,
-    _signals_json_from_supabase_rows,
     _upsert_signal_to_supabase,
     create_signal,
     delete_all_signals,
     delete_signal,
-    get_latest_signals,
     insert_signal,
     parse_close_message,
     parse_signal_message,
