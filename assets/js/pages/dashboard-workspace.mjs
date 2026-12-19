@@ -1,6 +1,6 @@
 import {getSupabase} from '/src/lib/supabase-browser.js';
 import {tickerLogo,playDashboardMotion,dashboardScrollBehavior} from './dashboard-ui.mjs?v=2';
-import {LIVE_TICKERS,lockedEngineOffer} from '/assets/js/channel-access.js?v=20261219-locked';
+import {LIVE_TICKERS,lockedEngineOffer} from '/assets/js/channel-access.js?v=20261219-lockedcardcard';
 
 const $=id=>document.getElementById(id);
 const widget=$('db-market-svg');

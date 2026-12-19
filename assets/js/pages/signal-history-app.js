@@ -10,7 +10,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             isStaffUser,
             isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
-        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-lockedcard';
 
         const STOCK_STYLES = {
             SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },

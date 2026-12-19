@@ -68,7 +68,7 @@
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
         import { isEntitlementBlocked, isStaffUser } from '/assets/js/supabase-member-access.js';
-        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-lockedcard';
         import { redirectToInactiveAccount, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
 
         let supabase = null;
