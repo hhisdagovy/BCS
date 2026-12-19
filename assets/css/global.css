@@ -1544,21 +1544,36 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
     }
 }
 
-/* Member loading primitives. Each surface supplies its own final-content geometry. */
+/* Member loading primitives, unified December 19th, 2026. History
+   and the dashboard shell had placeholders first, gold-tinted blocks
+   that only breathed, and he liked the newer sheets better. The new
+   tone lives on the base class now, so in-markup skeletons and the
+   generated .bcs-load sheets can't drift into two dialects again.
+   Each surface still supplies its own final-content geometry. */
 .bcs-skeleton {
     display: block;
+    position: relative;
+    overflow-x: clip;
     min-inline-size: 0;
     border-radius: 4px;
-    background: rgba(201, 176, 55, .12);
+    background: rgba(255,255,255,.075);
     pointer-events: none;
     animation: bcs-skeleton-breathe 1.45s ease-in-out infinite alternate;
+}
+.bcs-skeleton::after {
+    content:""; position:absolute; inset:0 auto 0 0; width:55%;
+    background:linear-gradient(100deg,transparent,rgba(255,233,191,.14),transparent);
+    transform:translateX(-110%); animation:bcs-load-sweep 1.9s ease-in-out infinite;
 }
 
 .bcs-load-status {
     color: #c9b037;
-    font-size: .75rem;
-    font-weight: 650;
-    line-height: 1.35;
+    font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    line-height: 1.5;
 }
 
 @keyframes bcs-skeleton-breathe {
@@ -1568,6 +1583,7 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
 
 @media (prefers-reduced-motion: reduce) {
     .bcs-skeleton { animation: none; }
+    .bcs-skeleton::after { animation:none; display:none; }
 }
 
 /* One loading language for the member area, December 19th, 2026.
@@ -1593,12 +1609,6 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
     --bl-serif:'Newsreader',Georgia,'Times New Roman',serif;
     --bl-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
     display:grid; gap:18px; color:var(--bl-muted);
-}
-.bcs-load .bcs-skeleton { position:relative; overflow-x:clip; background:rgba(255,255,255,.075); }
-.bcs-load .bcs-skeleton::after {
-    content:""; position:absolute; inset:0 auto 0 0; width:55%;
-    background:linear-gradient(100deg,transparent,rgba(255,233,191,.14),transparent);
-    transform:translateX(-110%); animation:bcs-load-sweep 1.9s ease-in-out infinite;
 }
 @keyframes bcs-load-sweep { 0%{transform:translateX(-110%)} 65%,100%{transform:translateX(290%)} }
 .bcs-load-note {
@@ -1680,7 +1690,4 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
     .bcs-load-avatar { width:96px; height:96px; }
     .bcs-load-tab { padding:8px 11px; font-size:.8rem; }
     .bcs-load-chart { height:190px; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .bcs-load .bcs-skeleton::after { animation:none; display:none; }
 }

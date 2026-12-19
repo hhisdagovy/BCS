@@ -11,6 +11,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
         import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-lockedcard';
+        import { loadingGate, loadingError } from '/assets/js/member-loading.mjs';
 
         const STOCK_STYLES = {
             SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },
@@ -84,6 +85,22 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
         function setHistoryStatus(id, text) {
             const status = byId(id);
             if (status) status.textContent = text;
+        }
+
+        /* History joins the shared timing, December 19th, 2026. The
+           skeleton paints at once so the panel keeps its geometry, but
+           it stays invisible until the gate says the load is slow
+           enough to need one, and done() holds it briefly so it never
+           strobes. Same 160 and 320 as every other surface. */
+        function holdSkeleton(elements, isCurrent) {
+            const els = elements.filter(Boolean);
+            els.forEach(el => { el.style.visibility = 'hidden'; });
+            const show = () => els.forEach(el => { el.style.visibility = ''; });
+            const gate = loadingGate(() => { if (isCurrent()) show(); });
+            return async () => { await gate.done(); show(); };
+        }
+        function wireHistoryRetry(scope, retry) {
+            scope?.querySelector('[data-bcs-retry]')?.addEventListener('click', retry, { once:true });
         }
 
         function insertArchiveSkeletonRows(tbody, count) {
@@ -643,8 +660,11 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const request = ++_statsRequest;
             _statsLoading = true;
             renderStatsLoading();
+            const settle = holdSkeleton([byId('hist-stats-body'), byId('hsh-kpis'), byId('hist-stats-status')],
+                () => request === _statsRequest);
 
             if (_demoMode) {
+                await settle();
                 _statsDataset = window.BCS_DEMO.SIGNALS.slice();
                 finishStatsLoading();
                 computeAndRenderStats();
@@ -668,18 +688,22 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     if (request === _statsRequest) setHistoryStatus('hist-stats-status', 'Reading stats · ' + count.toLocaleString() + ' signals');
                 });
                 if (request !== _statsRequest) return;
+                await settle();
+                if (request !== _statsRequest) return;
                 _statsDataset = rows;
                 finishStatsLoading();
                 computeAndRenderStats();
             } catch (err) {
                 if (request !== _statsRequest) return;
                 console.error('[BCS Stats]', err);
+                await settle();
+                if (request !== _statsRequest) return;
                 _statsDataset = [];
                 finishStatsLoading();
                 const body = byId('hist-stats-body');
-                body?.replaceChildren();
+                if (body) body.innerHTML = loadingError('Stats could not load.', { detail:'The table below still works.', retry:'Try again' });
+                wireHistoryRetry(body, () => fetchStatsDataset());
                 for (const el of statKpis()) el.textContent = '—';
-                setHistoryStatus('hist-stats-status', 'Could not load stats. Select a period to retry.');
             }
         }
 
@@ -770,6 +794,10 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 setHistoryStatus('hist-more-status', 'Loading more signals…');
                 insertArchiveSkeletonRows(tbody, 2);
             }
+            const settle = holdSkeleton(
+                [...tbody.querySelectorAll('.hist-skeleton-row'),
+                 byId(reset ? 'hist-archive-status' : 'hist-more-status')],
+                () => request === _archiveRequest);
 
             try {
                 if (!_supabase) throw new Error('No Supabase client');
@@ -803,6 +831,8 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const { data: rows, error } = await q;
                 if (request !== _archiveRequest) return;
                 if (error) throw error;
+                await settle();
+                if (request !== _archiveRequest) return;
                 tbody.querySelectorAll('.hist-skeleton-row').forEach(row => row.remove());
 
                 _hasMore = (rows || []).length === PAGE_SIZE;
@@ -827,10 +857,13 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             } catch (err) {
                 if (request !== _archiveRequest) return;
                 console.error('[BCS History]', err);
+                await settle();
+                if (request !== _archiveRequest) return;
                 tbody.querySelectorAll('.hist-skeleton-row').forEach(row => row.remove());
                 if (reset) {
-                    tbody.innerHTML = '<tr><td colspan="11" class="hist-state">Could not load signals. Please refresh to retry.</td></tr>';
-                    setHistoryStatus('hist-archive-status', 'Signals unavailable');
+                    tbody.innerHTML = '<tr><td colspan="11">' + loadingError('Signals could not load.', { detail:'Nothing else on the desk is affected.', retry:'Try again' }) + '</td></tr>';
+                    wireHistoryRetry(tbody, () => fetchPage(true));
+                    setHistoryStatus('hist-archive-status', '');
                 } else {
                     setHistoryStatus('hist-more-status', 'Could not load more. Try again.');
                 }
@@ -1910,8 +1943,11 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             renderHeatmapYearToggle();
             body?.setAttribute('aria-busy', 'true');
             setHistoryStatus('hist-hm-status', 'Loading activity…');
+            const settle = holdSkeleton([body, byId('hist-hm-status')],
+                () => request === _activityRequest);
             try {
                 if (_demoMode) {
+                    await settle();
                     _activityRows = window.BCS_DEMO?.SIGNALS || [];
                     renderSignalHeatmap(_activityRows);
                     return;
@@ -1932,12 +1968,16 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 }, count => {
                     if (request === _activityRequest) setHistoryStatus('hist-hm-status', 'Reading activity · ' + count.toLocaleString() + ' signals');
                 });
+                await settle();
                 if (request === _activityRequest) renderSignalHeatmap(rows);
             } catch (_) {
                 if (request !== _activityRequest) return;
-                body?.replaceChildren();
+                await settle();
+                if (request !== _activityRequest) return;
+                if (body) body.innerHTML = loadingError('Activity could not load.', { retry:'Try again' });
+                wireHistoryRetry(body, () => fetchSignalHeatmap());
                 body?.setAttribute('aria-busy', 'false');
-                setHistoryStatus('hist-hm-status', 'Could not load activity. Select a year to retry.');
+                setHistoryStatus('hist-hm-status', '');
             }
         }
 

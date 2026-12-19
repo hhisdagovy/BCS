@@ -2306,7 +2306,8 @@
         // part: the module import, the session check, then the data. The
         // panel skeleton has to cover all three, so it lives here rather
         // than in either app, and a cached tab never sees it again.
-        // History keeps its own in-markup skeletons and stays untouched.
+        // History keeps its own in-markup skeletons, now in the same
+        // tone and on the same gate as the rest (December 19th, 2026).
         const workspaceHolds = new Map();
         const workspaceSkeleton = view => view === 'activity'
             ? loadingMarkup('statsRows', { note: 'Unusual activity' })
@@ -2347,11 +2348,15 @@
                     return;
                 }
                 if (panel && !panel.querySelector('.desk-load-error')) {
-                    const errorText = document.createElement('p');
-                    errorText.className = 'desk-load-error';
-                    errorText.setAttribute('role', 'status');
-                    errorText.textContent = 'This tab could not load. Reopen the tab or refresh to try again.';
-                    panel.prepend(errorText);
+                    const card = document.createElement('div');
+                    card.className = 'desk-load-error';
+                    card.innerHTML = loadingError('This tab could not load.', {
+                        detail: 'The rest of the desk still works.',
+                        retry: 'Try again',
+                    });
+                    card.querySelector('[data-bcs-retry]')?.addEventListener('click',
+                        () => startWorkspace(view), { once:true });
+                    panel.prepend(card);
                 }
             });
             workspaces.set(view, task);

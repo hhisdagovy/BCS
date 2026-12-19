@@ -407,6 +407,31 @@
         var statusEl = containerEl.querySelector('[data-playc-status]');
         var bodyEl = containerEl.querySelector('[data-playc-body]');
         var loadingEl = containerEl.querySelector('[data-playc-loading]');
+        /* Same timing as member-loading.mjs (160ms before showing,
+           320ms hold). This file is a classic script and can't import
+           it, so the numbers are mirrored here on purpose. The chart
+           shape keeps its geometry while invisible. */
+        var loadShownAt = 0, loadSettled = false;
+        if (loadingEl) loadingEl.style.visibility = 'hidden';
+        if (statusEl) statusEl.style.visibility = 'hidden';
+        var loadTimer = setTimeout(function () {
+            loadShownAt = performance.now();
+            if (loadingEl) loadingEl.style.visibility = '';
+            if (statusEl) statusEl.style.visibility = '';
+        }, 160);
+        function settleLoading() {
+            if (loadSettled) return Promise.resolve();
+            loadSettled = true;
+            clearTimeout(loadTimer);
+            var left = loadShownAt ? 320 - (performance.now() - loadShownAt) : 0;
+            return new Promise(function (resolve) {
+                setTimeout(function () {
+                    if (loadingEl) loadingEl.style.visibility = '';
+                    if (statusEl) statusEl.style.visibility = '';
+                    resolve();
+                }, Math.max(0, left));
+            });
+        }
         var render = function () {
             if (loadingEl) loadingEl.innerHTML = buildLoadingChart(chartSize(containerEl, opts.responsive));
         };
@@ -423,6 +448,9 @@
         }
 
         function fail(msg) {
+            settleLoading().then(function () { failNow(msg); });
+        }
+        function failNow(msg) {
             statusEl.textContent = msg;
             bodyEl.hidden = true;
             bodyEl.setAttribute('aria-busy', 'false');
@@ -513,10 +541,12 @@
             }
             renderChart();
             render = renderChart;
-            bodyEl.hidden = false;
-            bodyEl.setAttribute('aria-busy', 'false');
-            if (loadingEl) loadingEl.hidden = true;
-            statusEl.hidden = true;
+            settleLoading().then(function () {
+                bodyEl.hidden = false;
+                bodyEl.setAttribute('aria-busy', 'false');
+                if (loadingEl) loadingEl.hidden = true;
+                statusEl.hidden = true;
+            });
         }).catch(function () {
             fail('Price data is temporarily unavailable. Try again later.');
         });
