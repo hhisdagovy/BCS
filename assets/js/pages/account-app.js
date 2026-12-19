@@ -356,7 +356,7 @@ export function startAccountPage(root, {embedded=false}={}) {
                   : entitlementStatus || 'pending review';
             const isActive =
                 !hasAccountIssue &&
-                (statusRaw.includes('active') || (plan === 'bundle' && !statusRaw.includes('fail')));
+                (statusRaw === 'active' || (plan === 'bundle' && !statusRaw.includes('fail')));
 
             const statusPill = byId('statusPill');
             const statusText = byId('statusText');

@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { SIGNUM_TICKERS } from "../_shared/tickers.ts";
+import { assertSiteStaff } from "../_shared/staff.ts";
 import { WELCOME_INVOICE_EMAIL_HTML } from "../stripe-checkout-fulfillment/welcome-invoice-email.ts";
 
 // The test email shows the bundle as sold, so it reads the roster
@@ -55,28 +56,6 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     headers: mergeCors({ "Content-Type": "application/json" }),
   });
-}
-
-async function assertSiteStaff(
-  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-) {
-  const { data, error } = await supabaseAdmin
-    .from("bcs_site_staff")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!error && data?.user_id) return;
-
-  const { data: prof } = await supabaseAdmin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-  const role = String(prof?.role || "").toLowerCase();
-  if (["admin", "staff", "owner", "super_admin", "superadmin"].includes(role)) return;
-
-  throw new Error("Forbidden: admin or site staff only.");
 }
 
 function buildTestHtml({ toEmail, loginUrl }: { toEmail: string; loginUrl: string }) {

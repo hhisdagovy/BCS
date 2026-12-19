@@ -1,5 +1,6 @@
 """Admin HTML routes for the Flask backend."""
 
+import hmac
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -19,7 +20,7 @@ def admin_login():
         admin_password = os.environ.get('ADMIN_PASSWORD', '')
         # Fail closed: when ADMIN_PASSWORD is unset/empty, reject all logins
         # instead of authenticating an empty submitted password as admin.
-        if admin_password and password == admin_password:
+        if admin_password and hmac.compare_digest(password, admin_password):
             session['admin_logged_in'] = True
             return redirect('/admin')
         else:

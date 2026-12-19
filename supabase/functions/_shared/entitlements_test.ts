@@ -1,4 +1,4 @@
-import { entitledTickers, grantedTickers, isEntitlementBlocked } from "./entitlements.ts";
+import { entitledTickers, grantedTickers, isEntitlementBlocked, vigilSelectionDecision } from "./entitlements.ts";
 
 import { assertEquals } from "jsr:@std/assert";
 
@@ -109,4 +109,24 @@ Deno.test("Oculus is the eleven live engines, whatever the row stored", () => {
     grantedTickers({ plan: "full", entitlement_status: "revoked", allowed_tickers: ["NVDA"] }),
     [...eleven, "NVDA"],
   );
+});
+
+Deno.test("a Vigil seat picks once, staff reopen it", () => {
+  const active = { plan: "single", entitlement_status: "active", allowed_ticker: "SPY", allowed_tickers: ["SPY"] };
+  assertEquals(vigilSelectionDecision(active, "TSLA").action, "reject");
+  assertEquals(vigilSelectionDecision(active, "SPY").action, "noop");
+  // Staff reset keeps the old engine on the row so the kick knows its target,
+  // and re-picking that same engine still has to flip the row to active.
+  const reset = { ...active, entitlement_status: "pending_channel_selection" };
+  assertEquals(vigilSelectionDecision(reset, "TSLA"), { action: "allow", previousTickers: ["SPY"] });
+  assertEquals(vigilSelectionDecision(reset, "SPY").action, "allow");
+  // Legacy row that never got a ticker.
+  assertEquals(
+    vigilSelectionDecision({ plan: "single", entitlement_status: "active" }, "AMD").action,
+    "allow",
+  );
+  // A stale allowed_ticker beside a newer list doesn't widen the seat, and
+  // both channels come back for the kick.
+  const stale = { plan: "single", entitlement_status: "pending_channel_selection", allowed_ticker: "SPY", allowed_tickers: ["AMD"] };
+  assertEquals(vigilSelectionDecision(stale, "TSLA").previousTickers, ["AMD", "SPY"]);
 });

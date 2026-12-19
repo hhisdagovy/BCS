@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { grantedTickers } from "../_shared/entitlements.ts";
 import { kickFromGrantedChannels } from "../_shared/telegram.ts";
+import { assertSiteStaff } from "../_shared/staff.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -24,28 +25,6 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-}
-
-async function assertSiteStaff(
-  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-) {
-  const { data, error } = await supabaseAdmin
-    .from("bcs_site_staff")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!error && data?.user_id) return;
-
-  const { data: prof } = await supabaseAdmin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-  const role = String(prof?.role || "").toLowerCase();
-  if (["admin", "staff", "owner", "super_admin", "superadmin"].includes(role)) return;
-
-  throw new Error("Forbidden: admin or site staff only.");
 }
 
 function jsonResponse(body: unknown, status: number) {

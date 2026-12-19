@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
-import { isEntitlementBlocked } from "../_shared/entitlements.ts";
+import { isEntitlementBlocked, vigilSelectionDecision } from "../_shared/entitlements.ts";
+import { kickFromGrantedChannels } from "../_shared/telegram.ts";
 import { LIVE_TICKERS, normalizeChannelTicker, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 const ENTITLEMENT_STATUS = {
@@ -38,6 +39,13 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
 
 function normalizeEmail(value: string) {
   return String(value || "").trim().toLowerCase();
+}
+
+/** Escape a value for ilike. An email is full of underscores, and an
+ *  unescaped underscore matches any character, so a@example.com style
+ *  addresses could relink somebody else's orphaned entitlement. */
+function escapeIlike(value: string) {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 async function fetchUserFromAdminWithRetries(
@@ -105,7 +113,7 @@ async function loadEntitlementState(
     const { data: byEmail } = await supabase
       .from("bcs_entitlements")
       .select("*")
-      .ilike("email", normalizedEmail)
+      .ilike("email", escapeIlike(normalizedEmail))
       .maybeSingle();
 
     if (!byEmail) {
@@ -211,6 +219,48 @@ function mergeMetadata(existing: Record<string, any>, updates: Record<string, an
   };
 }
 
+/**
+ * Kick the channels a staff-reset pick is leaving, before the new engine
+ * sticks. A failed kick aborts the switch: letting it through would hand
+ * one seat two channels and leave only a log line to notice it by. The
+ * member can retry, and support sees the audit row either way. Members
+ * who never linked Telegram have nothing to kick.
+ */
+async function kickPreviousChannels(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  userId: string,
+  previousTickers: string[],
+) {
+  if (!previousTickers.length) return;
+  const { data: link } = await supabase
+    .from("bcs_telegram_links")
+    .select("telegram_user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!link?.telegram_user_id) return;
+
+  const { failures } = await kickFromGrantedChannels(
+    previousTickers,
+    Number(link.telegram_user_id),
+    async (result) => {
+      await supabase.from("bcs_telegram_actions").insert({
+        user_id: userId,
+        telegram_user_id: link.telegram_user_id,
+        ticker: result.ticker,
+        action: "kick",
+        status: result.ok ? "ok" : "error",
+        reason: "vigil_channel_change",
+        detail: result.ok ? {} : { description: result.description ?? null },
+      });
+    },
+  );
+  if (failures.length) {
+    throw new Error(
+      "We couldn't close your previous Telegram channel, so nothing changed. Contact support@bcs.ad and we'll finish the switch.",
+    );
+  }
+}
+
 async function updateSingleChannelSelection(
   supabase: ReturnType<typeof getSupabaseAdmin>,
   params: {
@@ -226,6 +276,22 @@ async function updateSingleChannelSelection(
   if (!ticker) {
     throw new Error("A supported ticker is required to unlock single-channel access.");
   }
+
+  // One pick per seat. A member who already holds an engine doesn't get
+  // to rotate through the fleet collecting invites; staff reopen the
+  // pick from admin by setting the member back to pending.
+  const decision = vigilSelectionDecision(params.entitlement, ticker);
+  if (decision.action === "reject") {
+    throw new Error(
+      `Your Vigil seat is set to ${decision.previousTickers.join(", ")}. Contact support@bcs.ad if you want to switch engines.`,
+    );
+  }
+  if (decision.action === "noop") return;
+  await kickPreviousChannels(
+    supabase,
+    params.userId,
+    decision.previousTickers.filter((t) => t !== ticker),
+  );
 
   const now = new Date().toISOString();
   const allowedTickers = [ticker];
