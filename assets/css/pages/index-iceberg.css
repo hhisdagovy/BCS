@@ -871,17 +871,38 @@
    branch and this one stay cleanly separable. The seat holds the
    layout, the arriving digit travels inside it, and the leaving one
    is absolute, which is what keeps a rolling ledger value inside the
-   phone margins the fit fix just earned. Gold figures clip a gradient
-   to their text, so each seat and traveler carries that gradient
-   itself; a transformed child of a clipped parent isn't something
-   Safari should be trusted to paint. */
+   phone margins the fit fix just earned.
+
+   Gold figures clip a gradient to their text, and that clip may only
+   ever sit on a leaf while a roll runs. The first version stacked
+   three clips, the figure block, the seat, and the traveler, and a
+   GPU compositor doesn't owe anyone a correct text mask for
+   transformed, blurred children of a clipped ancestor. On his Mac
+   in Brave the block's own mask collapsed to the block's left edge,
+   so a stray gold wedge or rectangle sat beside every hero figure
+   for part of each roll, then vanished when the figure settled back
+   to plain text. Headless Chromium in the VM never painted it,
+   which is how it shipped. So while seats exist, the figure block
+   gives up its gradient and its drop shadow, a seat holding a
+   traveler carries no clip of its own, and only the digit leaves
+   themselves are clipped. The unit beside the figure gets a leaf
+   clip too, since the block isn't painting it anymore. Settled
+   figures are plain text again and the block clip returns untouched,
+   so the approved look doesn't change. */
 .ice-ch { position: relative; display: inline-block; }
 .ice-new { display: inline-block; }
 .ice-old { position: absolute; left: 0; top: 0; }
-.ice-hero-num:not(.is-white) .ice-ch,
+.ice-hero-num:has(.ice-ch),
+.ice-funnel-row.is-final .ice-funnel-num:has(.ice-ch) {
+    background: none;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    filter: none;
+}
+.ice-hero-num:not(.is-white) .ice-ch:not(:has(.ice-new)),
 .ice-hero-num:not(.is-white) .ice-new,
 .ice-hero-num:not(.is-white) .ice-old,
-.ice-funnel-row.is-final .ice-ch,
+.ice-hero-num:not(.is-white):has(.ice-ch) .ice-hero-unit,
+.ice-funnel-row.is-final .ice-ch:not(:has(.ice-new)),
 .ice-funnel-row.is-final .ice-new,
 .ice-funnel-row.is-final .ice-old {
     background: linear-gradient(135deg, var(--ice-gold) 25%, var(--ice-gold-2) 78%);
