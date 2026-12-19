@@ -66,13 +66,15 @@
 
 /* The sheet itself borrows the checkout sheet's values rather than
    inventing a third glass system: the same ink gradient running away
-   from the light, the same frost, the same hairline and radius. */
+   from the light, the same hairline and radius. Neither sheet carries
+   a backdrop blur of its own since December 18th, 2026, because a
+   gradient this opaque hid the blur while the browser still sampled
+   it on every frame of the opening move. The blurred backdrop and
+   the lit rim below are the glass, and both stay. */
 .bcs-demo-card{position:relative;width:min(1080px,100%);display:flex;flex-direction:column;box-sizing:border-box;
   border-radius:26px;overflow:clip;color:#e8e9ec;text-align:center;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   background:linear-gradient(165deg,rgba(32,35,42,.93),rgba(16,18,22,.95) 46%,rgba(11,13,16,.97));
-  -webkit-backdrop-filter:blur(18px) saturate(160%) brightness(1.08);
-  backdrop-filter:blur(18px) saturate(160%) brightness(1.08);
   border:1px solid rgba(205,220,240,.09);
   box-shadow:0 34px 90px rgba(0,0,0,.62),0 4px 18px rgba(0,0,0,.4)}
 /* The cap has to be a length, not a percentage. A percentage against

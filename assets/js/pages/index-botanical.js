@@ -253,7 +253,7 @@
     const title = dock?.querySelector('.signal-journey-eyebrow');
     if (journey && title) {
         const mobileMotion = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
-        const nextPanel = journey.parentElement.querySelector('.home-tape');
+        const deck = journey.closest('.home-deck');
         let frame = 0;
         let open = false;
         dock.classList.add('mobile-bloom-ready');
@@ -263,11 +263,16 @@
             if (!mobileMotion.matches || !journey.hasAttribute('data-entered')) {
                 open = false;
             } else {
-                const badge = title.getBoundingClientRect();
-                const next = nextPanel?.getBoundingClientRect();
-                // A sticky panel can still be in the viewport after the next card covers it.
-                const edge = Math.min(innerHeight, next && next.bottom > badge.top ? next.top : innerHeight);
-                const visible = Math.max(0, Math.min(badge.bottom, edge) - Math.max(badge.top, 0));
+                // The pill's place comes from the deck's cached
+                // geometry, the same numbers coverage used this
+                // frame. The old code also measured .home-tape here,
+                // an element the page hasn't had in a while, so the
+                // edge it computed was always just the viewport.
+                // That's written plainly now, and the data-entered
+                // gate above is what keeps a covered panel closed.
+                const cached = title.id === 'signal-journey-title' ? deck?._deckGeometry?.().badge : null;
+                const badge = cached || title.getBoundingClientRect();
+                const visible = Math.max(0, Math.min(badge.bottom, innerHeight) - Math.max(badge.top, 0));
                 open = badge.height > 0 && visible / badge.height >= (open ? .35 : .65);
             }
             dock.classList.toggle('mobile-bloom', open);
@@ -279,7 +284,7 @@
         mobileMotion.addEventListener('change', updateBloom);
         window.addEventListener('scroll', queueBloom, { passive: true });
         window.addEventListener('resize', queueBloom);
-        new ResizeObserver(queueBloom).observe(title);
+        new ResizeObserver(() => { deck?._deckGeometry?.invalidate(); queueBloom(); }).observe(title);
         updateBloom();
     }
 

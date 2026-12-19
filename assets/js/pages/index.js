@@ -16,9 +16,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             openingActions.style.removeProperty('clip-path');
             return;
         }
-        const nav = document.querySelector('.nav-premium');
-        const actions = openingActions.getBoundingClientRect();
-        const overlap = nav ? Math.max(0, nav.getBoundingClientRect().bottom - actions.top) : 0;
+        const view = deckGeometry();
+        const actions = view.actions;
+        if (!actions) return;
+        const overlap = view.navBottom !== null ? Math.max(0, view.navBottom - actions.top) : 0;
         const clip = overlap ? `inset(${Math.min(actions.height, overlap)}px 0 0)` : '';
         if (openingActions.style.clipPath !== clip) openingActions.style.clipPath = clip;
     }
@@ -33,6 +34,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         layer.classList.add('home-layer');
         return anchor;
     });
+    // Cached deck geometry, measured in measureDeck below and dropped
+    // whenever something can actually move it. Null means the next
+    // reader measures fresh.
+    let deckGeom = null, deckMeasures = 0;
     // Share one displacement texture across the deck. Only resize rasterizes it.
     const lips = layers.slice(1).map(layer => {
         const lip = document.createElement('span');
@@ -614,8 +619,8 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     function distance(index) {
         const layer = layers[index];
         const pinned = compact.matches && layer.matches('.opening, .signal-journey');
-        const inset = pinned ? parseFloat(getComputedStyle(layer).top) || 0 : 0;
-        return anchors[index].getBoundingClientRect().top - inset;
+        const view = deckGeometry();
+        return view.anchors[index] - (pinned ? view.pins[index] : 0);
     }
     const journeyTitle = deck.querySelector('#signal-journey-title');
     const journeyDock = journeyTitle?.closest('.journey-dock');
@@ -626,6 +631,20 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         journeyDock.style.setProperty('--journey-pill-shift', (dockTuck + dockRoom) + 'px');
     }
     function tuckJourneyTitle() {
+        // Coverage asks for a tuck on every state change, and most of
+        // those tucks land on the stops that were already set. The
+        // cached geometry only goes when a stop, the pill shift, or
+        // the phone lift actually moved, otherwise the next scroll
+        // frame would pay for a fresh measure that reads the same
+        // numbers back.
+        const stops = () => layers.map(layer => layer.style.top).join('|')
+            + (journeyDock?.style.getPropertyValue('--journey-pill-shift') || '')
+            + (journey?.style.getPropertyValue('--journey-phone-lift') || '');
+        const before = stops();
+        tuckStops();
+        if (stops() !== before) deckGeom = null;
+    }
+    function tuckStops() {
         if (!journeyDock) return;
         // Both pills stop centered behind the nav bar, Hamza's call on his
         // phone. The sticky top comes from measuring the pill inside its
@@ -691,6 +710,9 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     }
     const observer = new ResizeObserver(entries => {
         for (const {target} of entries) target.style.setProperty('--layer-height', target.offsetHeight + 'px');
+        // A layer changed size, and --layer-height just moved its
+        // sticky stop with it. Everything below it moved too.
+        deckGeom = null;
         clipOpeningActions();
         // The lift changes the observed panel's padding. Apply it after resize delivery.
         requestAnimationFrame(tuckJourneyTitle);
@@ -701,19 +723,124 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     // Count only the portion of the portrait still above the incoming footer.
     const garden = deck.querySelector('.founder-garden');
     const footer = deck.querySelector('.bcs-footer');
-    function updateGarden(footerTop) {
-        if (!garden || !footer) return;
-        const card = garden.getBoundingClientRect();
-        const edge = Math.min(innerHeight, footerTop ?? footer.getBoundingClientRect().top);
+
+    // Geometry is measured when it can actually change, then the
+    // scroll path does arithmetic on scrollY alone. That's the
+    // pattern the iPhone and the iceberg already use, and the deck
+    // was the last place still reading a rect for every layer, the
+    // garden, and the nav on every frame of every scroll. A rect
+    // during a scroll can force the browser to flush layout inside
+    // the frame that's supposed to be drawing.
+    //
+    // The zero-height anchor before each layer never sticks, so it
+    // gives the layer's true document position even while the layer
+    // itself is pinned. From there the sticky result is arithmetic
+    // the browser also does: the layer travels with the page until
+    // it reaches its top inset, holds there, and the deck's bottom
+    // edge finally carries it away. Layers in normal flow, the
+    // iceberg and the footer, just travel. The few inner elements
+    // the scroll path needs keep their offset from their own layer,
+    // which scrolling can't change, and the nav is fixed, so its
+    // bottom edge only moves on a resize.
+    //
+    // The cache drops on anything that genuinely moves the
+    // geometry: a layer resizing (live data, fonts, an image
+    // landing), a window or visual-viewport resize (rotation, the
+    // iOS toolbar changing dvh), the sticky media query flipping,
+    // a tuck that actually moved a stop, load and fonts settling,
+    // and a layer being entered, since live
+    // content can shift things inside a fixed-height layer without resizing it.
+    function measureDeck() {
+        deckMeasures++;
+        const y = scrollY;
+        const rects = layers.map(layer => layer.getBoundingClientRect());
+        const deckStyle = getComputedStyle(deck);
+        const within = el => {
+            const index = el ? layers.findIndex(layer => layer.contains(el)) : -1;
+            if (index < 0) return null;
+            const rect = el.getBoundingClientRect();
+            let dy = rect.top - rects[index].top;
+            // Minus any reveal still in flight, the way the tuck
+            // already measures pills. The founder frame sits 8px
+            // low until it's been seen, and a cache that believed
+            // that would keep the garden 8px low for good.
+            for (let node = el; node && node !== layers[index]; node = node.parentElement) {
+                if (!node.classList?.contains('ix-reveal')) continue;
+                const t = getComputedStyle(node).transform;
+                if (t && t !== 'none') dy -= new DOMMatrixReadOnly(t).m42;
+            }
+            return { index, dy, height: rect.height };
+        };
+        const nav = document.querySelector('.nav-premium');
+        return {
+            // The containing block a sticky layer can't leave is the
+            // deck's content box, so padding and border come off.
+            deckBottom: deck.getBoundingClientRect().bottom + y
+                - (parseFloat(deckStyle.paddingBottom) || 0)
+                - (parseFloat(deckStyle.borderBottomWidth) || 0),
+            layers: layers.map((layer, index) => {
+                const style = getComputedStyle(layer);
+                const pin = parseFloat(style.top) || 0;
+                return {
+                    anchor: anchors[index].getBoundingClientRect().top + y,
+                    height: rects[index].height,
+                    sticky: style.position === 'sticky' ? pin : null,
+                    pin,
+                };
+            }),
+            garden: within(garden),
+            actions: within(openingActions),
+            badge: within(journeyTitle),
+            navBottom: nav ? nav.getBoundingClientRect().bottom : null,
+            viewY: null, view: null,
+        };
+    }
+    function deckGeometry() {
+        if (!deckGeom) deckGeom = measureDeck();
+        const g = deckGeom, y = scrollY;
+        if (g.viewY === y) return g.view;
+        const bounds = g.layers.map(L => {
+            let top = L.anchor - y;
+            if (L.sticky !== null) top = Math.min(Math.max(top, L.sticky), g.deckBottom - L.height - y);
+            return { top, bottom: top + L.height, height: L.height };
+        });
+        const place = spot => spot ? {
+            top: bounds[spot.index].top + spot.dy,
+            bottom: bounds[spot.index].top + spot.dy + spot.height,
+            height: spot.height,
+        } : null;
+        g.viewY = y;
+        return g.view = {
+            layers, bounds,
+            anchors: g.layers.map(L => L.anchor - y),
+            pins: g.layers.map(L => L.pin),
+            garden: place(g.garden), actions: place(g.actions), badge: place(g.badge),
+            navBottom: g.navBottom, measures: deckMeasures,
+        };
+    }
+    // The flight and the bloom read the same cache instead of keeping
+    // their own sticky math, which would drift from this one. Same
+    // spirit as the iceberg's test hook.
+    deckGeometry.invalidate = () => { deckGeom = null; };
+    deck._deckGeometry = deckGeometry;
+
+    function updateGarden(footerTop, view) {
+        if (!garden || !footer || !view.garden) return;
+        const card = view.garden;
+        const edge = Math.min(innerHeight, footerTop ?? view.bounds[layers.indexOf(footer)].top);
         const visible = Math.min(edge, card.bottom) - Math.max(0, card.top);
         garden.classList.toggle('open', garden.closest('.home-layer').hasAttribute('data-entered') && visible > Math.min(card.height, innerHeight) * .38);
     }
 
     // Sticky elements still intersect the viewport underneath the next layer.
     function updateCoverage() {
-        // Sample once before any coverage change starts or stops an animation.
-        const bounds = layers.map(layer => layer.getBoundingClientRect());
+        // One view of the cached geometry for the whole frame, so a
+        // coverage change can't start an animation halfway through
+        // the numbers it was decided from.
+        const view = deckGeometry();
+        const bounds = view.bounds;
         const tops = bounds.map(rect => rect.top);
+        let enteredNew = false;
 
         // Leave space between the moving rim and the floral crest. Return the
         // label to its measured nav position as the panel reaches its stop.
@@ -743,6 +870,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             if (layer.hasAttribute('data-covered') === covered &&
                 layer.hasAttribute('data-entered') === entered &&
                 layer.hasAttribute('data-active-panel') === active) continue;
+            if (entered && !layer.hasAttribute('data-entered')) enteredNew = true;
             layer.toggleAttribute('data-covered', covered);
             layer.toggleAttribute('data-entered', entered);
             layer.toggleAttribute('data-active-panel', active);
@@ -754,18 +882,23 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
             }
             layer.dispatchEvent(new Event('deckvisibility'));
         }
-        updateGarden(tops.at(-1));
+        updateGarden(tops.at(-1), view);
         strip?.(bounds, true);
+        // Entering a layer is the one scroll moment worth a fresh
+        // measure, on the next frame rather than this one. Live
+        // content can shift things inside a fixed-height layer
+        // without the ResizeObserver ever seeing it.
+        if (enteredNew) deckGeom = null;
     }
-    enabled.addEventListener('change', updateCoverage);
-    window.addEventListener('resize', () => { updateCoverage(); clipOpeningActions(); tuckJourneyTitle(); });
-    window.visualViewport?.addEventListener('resize', tuckJourneyTitle);
-    compact.addEventListener('change', tuckJourneyTitle);
-    enabled.addEventListener('change', tuckJourneyTitle);
+    enabled.addEventListener('change', () => { deckGeom = null; updateCoverage(); });
+    window.addEventListener('resize', () => { deckGeom = null; updateCoverage(); clipOpeningActions(); tuckJourneyTitle(); });
+    window.visualViewport?.addEventListener('resize', () => { deckGeom = null; tuckJourneyTitle(); });
+    compact.addEventListener('change', () => { deckGeom = null; tuckJourneyTitle(); });
+    enabled.addEventListener('change', () => { deckGeom = null; tuckJourneyTitle(); });
     updateCoverage();
     clipOpeningActions();
-    window.addEventListener('load', tuckJourneyTitle);
-    document.fonts?.ready.then(tuckJourneyTitle);
+    window.addEventListener('load', () => { deckGeom = null; tuckJourneyTitle(); });
+    document.fonts?.ready.then(() => { deckGeom = null; tuckJourneyTitle(); });
 
     let last = scrollY, start = null, timer, touching = false, skipUntil = 0;
     // Mac WebKit delivers notched wheels in large pixel steps. Animate only
@@ -906,7 +1039,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         const rect = event.target.getBoundingClientRect();
         const i = layers.findIndex(layer => layer.contains(event.target));
         if (i < 0 || !layers[i + 1]) return;
-        if (rect.bottom > layers[i + 1].getBoundingClientRect().top) {
+        if (rect.bottom > deckGeometry().bounds[i + 1].top) {
             window.scrollBy({top: distance(i), behavior:'instant'});
         }
     });
