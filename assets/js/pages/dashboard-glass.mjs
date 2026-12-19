@@ -8,7 +8,7 @@
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-function beadFor(switchEl, rebuilds = false) {
+function beadFor(switchEl, rebuilds = false, activeSelector = 'button[aria-pressed="true"]', watchedAttribute = 'aria-pressed') {
   const bead = document.createElement('span');
   bead.className = 'dd-glass-bead';
   bead.setAttribute('aria-hidden', 'true');
@@ -16,7 +16,7 @@ function beadFor(switchEl, rebuilds = false) {
 
   let placed = false;
   const place = (instant) => {
-    const on = switchEl.querySelector('button[aria-pressed="true"]');
+    const on = switchEl.querySelector(activeSelector);
     /* A switch inside a hidden workspace measures zero. Leave the
        pressed button carrying the glass itself until it's really on
        screen, then the bead takes over. */
@@ -33,7 +33,7 @@ function beadFor(switchEl, rebuilds = false) {
   };
 
   new MutationObserver(() => place(false))
-    .observe(switchEl, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    .observe(switchEl, { subtree: true, attributes: true, attributeFilter: [watchedAttribute] });
   if (rebuilds) {
     /* The tape rebuilds its buttons when the member's access answer
        lands, which would take the bead with it. Put it back and place
@@ -53,6 +53,24 @@ function beadFor(switchEl, rebuilds = false) {
 document.querySelectorAll('#dd-overview-workspace .dd-switch').forEach(el => beadFor(el));
 const tape = document.getElementById('db-watch-list');
 if (tape) beadFor(tape, true);
+
+/* The desk nav asked for the same slide. It arrives with the embedded
+   desk, after this script runs, and its buttons can be rebuilt when
+   the desk refreshes, so it gets the tape's treatment: watch for the
+   channel to appear, keep the bead alive across rebuilds, and place
+   it instantly then, because a rebuild is data arriving, not a member
+   choosing. A press moves the active class, and that is the only
+   thing that gets to slide. Measurements stay on the press and the
+   resize, never on scroll and never per frame. */
+function beadDeskNav() {
+  const bar = document.querySelector('#dd-embedded-desk .desk-nav .tab-bar:not([data-beaded])');
+  if (!bar) return;
+  bar.dataset.beaded = '';
+  beadFor(bar, true, 'button.active', 'class');
+}
+beadDeskNav();
+const deskSlot = document.getElementById('dd-history-content');
+if (deskSlot) new MutationObserver(beadDeskNav).observe(deskSlot, { childList: true, subtree: true });
 
 /* A new alert should feel inevitable, not announced. The list only
    rebuilds when its signature changes, and a filter press rebuilds it

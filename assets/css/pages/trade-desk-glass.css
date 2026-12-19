@@ -641,3 +641,220 @@
    just inside it. The standalone desk keeps the border, where it still
    separates the summary from the trend above it. */
 #dd-embedded-desk #tab-activity .dp-summary { border-top:0; padding-block:2px; }
+
+/* Picker round, December 19th, second sitting. Four picks landed on
+   this file: the activity tabs and the summary want centering, the
+   plan button wants to be a little diagonal arrow, and two whole
+   sections, the trade detail and the sector card, read as data dumped
+   in a box next to everything else the member area has become. The
+   redesigns below stay inside the settled language. One cohesive
+   object, hairlines that fade before they reach an edge, gold only as
+   type or a rule, serif for the monument line, mono numbers, and the
+   supporting detail quiet underneath the number that matters. */
+
+/* Centered, both of them. The tabs sat at the left of a card they
+   govern whole, and the summary spread four stats edge to edge with
+   each one hugging the left of its column, so the card read lopsided
+   at desktop width. The tab channel centers in its card. The summary
+   becomes one centered block: each stat centered in its column, the
+   hard left borders gone, fading vertical hairlines doing the
+   separating, and the whole block held to a width where four numbers
+   still read as one instrument instead of four corners. */
+#tab-activity .dp-tabs { margin-inline:auto; }
+#tab-activity .dp-summary {
+    max-width:1120px; margin-inline:auto; text-align:center;
+}
+#tab-activity .dp-summary > div {
+    padding-inline:18px; border-left:0; text-align:center;
+    background-image:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 30%,rgba(255,255,255,.12) 70%,transparent);
+    background-size:1px 100%; background-position:left center; background-repeat:no-repeat;
+}
+#tab-activity .dp-summary > div:first-child { background-image:none; }
+#tab-activity .dp-summary .dp-label { color:var(--dd-gold); letter-spacing:.14em; }
+#tab-activity .dp-summary strong {
+    margin-top:6px; font-size:1.65rem; line-height:1.15; letter-spacing:-.03em;
+}
+@media(max-width:760px){
+    #tab-activity .dp-summary > div { padding-inline:6px; }
+    #tab-activity .dp-summary .dp-label { font-size:.58rem; letter-spacing:.08em; }
+    #tab-activity .dp-summary > div:nth-child(odd) { background-image:none; }
+    #tab-activity .dp-summary strong { font-size:1.2rem; margin-top:4px; }
+}
+
+/* The plan button is a little arrow now, pointing up and to the
+   right at 45 degrees, because that is all it ever meant: take this
+   somewhere. The word stays in the button and the label stays on it,
+   so a screen reader hears exactly what it heard before. What the
+   eye gets is one quiet diagonal in a small glass circle, obviously
+   tappable, with a pseudo-element holding the tap target at 44px
+   while the circle itself stays little. */
+#tab-activity .desk-activity-plan {
+    position:relative; display:inline-grid; place-items:center;
+    width:26px; height:26px; min-height:26px; margin-inline-start:7px;
+    padding:0; border:0; border-radius:50%; vertical-align:middle;
+    background:var(--dd-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--dd-rim); color:transparent; font-size:0;
+    transition:transform 180ms var(--dd-ease);
+}
+#tab-activity .desk-activity-plan::before {
+    content:"\2197"; color:var(--ledger-chart);
+    font-size:.8rem; line-height:1; font-weight:600;
+}
+#tab-activity .desk-activity-plan::after {
+    content:""; position:absolute; inset:-9px;
+}
+#tab-activity .desk-activity-plan:hover::before { color:var(--ledger-text); }
+@media(prefers-reduced-motion:no-preference){
+    #tab-activity .desk-activity-plan:active { transform:scale(.92); }
+}
+
+/* The trade detail stops being seven fields and a paragraph. The
+   return is the number the member opened the row for, so it gets the
+   monument treatment at the end of the line, serif and large, while
+   the fields that explain it sit quiet in mono under gold labels. A
+   gold rule fades across the top, the notes read like a journal entry
+   instead of a log line, and the actions step back to the right edge
+   where they stop competing with the story. */
+.jn-ledger .trade-row-detail {
+    position:relative; padding:18px 22px 14px; border-radius:16px;
+    background:
+        radial-gradient(ellipse 55% 120px at 12% 0, #ffe9bf12, transparent 70%),
+        linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));
+    box-shadow:inset 0 1px 1px #fff8e63d, inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.jn-ledger .trade-row-detail::before {
+    content:""; position:absolute; inset:0 8% auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+.jn-ledger .trade-detail-grid {
+    grid-template-columns:repeat(auto-fit,minmax(138px,1fr));
+    gap:14px 22px; padding-top:2px; margin-bottom:4px;
+}
+.jn-ledger .trade-detail-label {
+    font-family:var(--dd-mono); font-size:.62rem; font-weight:400;
+    letter-spacing:.16em; color:var(--dd-gold); margin-bottom:5px;
+}
+.jn-ledger .trade-detail-value {
+    font-family:var(--dd-mono); font-size:.88rem; font-weight:500;
+    letter-spacing:-.01em; color:var(--ledger-text);
+}
+.jn-ledger .trade-detail-grid > div:last-child { text-align:right; }
+.jn-ledger .trade-detail-value.negative { color:var(--ledger-down); }
+.jn-ledger .trade-detail-value.positive { color:var(--ledger-up); }
+.jn-ledger .trade-detail-grid > div:last-child .trade-detail-value {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.55rem; line-height:1.05; letter-spacing:-.01em;
+}
+.jn-ledger .trade-detail-notes {
+    max-width:104ch; margin-top:14px; padding-top:12px; border-top:0;
+    background-image:linear-gradient(to right,rgba(179,161,125,.4),rgba(179,161,125,.08) 55%,transparent);
+    background-size:100% 1px; background-position:top left; background-repeat:no-repeat;
+    font-family:var(--dd-serif); font-size:1rem; line-height:1.6;
+    color:var(--ledger-muted);
+}
+.jn-ledger .trade-detail-notes strong {
+    font-family:var(--dd-mono); font-size:.68rem; font-weight:500;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--dd-gold);
+}
+.jn-ledger .trade-detail-actions {
+    justify-content:flex-end; margin-top:14px;
+}
+@media(max-width:760px){
+    .jn-ledger .trade-row-detail { padding:14px 14px 12px; border-radius:14px; }
+    .jn-ledger .trade-detail-grid { gap:12px 14px; }
+    .jn-ledger .trade-detail-value { font-size:.84rem; }
+    .jn-ledger .trade-detail-label { font-size:.58rem; letter-spacing:.12em; }
+    .jn-ledger .trade-detail-grid > div:last-child { text-align:left; }
+    .jn-ledger .trade-detail-grid > div:last-child .trade-detail-value { font-size:1.45rem; }
+    .jn-ledger .trade-detail-notes { font-size:.94rem; line-height:1.55; margin-top:12px; padding-top:10px; }
+    .jn-ledger .trade-detail-actions { justify-content:flex-start; }
+}
+
+/* The sector card gets the same treatment. It was a list, a bordered
+   box, and a table sharing a card without agreeing on anything. Now
+   the capture time sits centered under a fading gold rule like a
+   dateline, the shortlist reads as three quiet choices with the
+   chosen one in glass, and the evidence drops its box entirely,
+   because the deck card is already the object. A fading vertical
+   hairline separates the two halves, the sector name is the serif
+   monument, and its numbers run mono underneath. */
+#desk-sector-research .sdr-research-time {
+    text-align:center; font-family:var(--dd-mono); font-size:.68rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--dd-gold);
+    margin:0 0 11px; padding-bottom:10px;
+    background-image:linear-gradient(to right,transparent,rgba(179,161,125,.45) 50%,transparent);
+    background-size:100% 1px; background-position:bottom; background-repeat:no-repeat;
+}
+#desk-sector-research .sdr-research-grid { gap:34px; }
+#desk-sector-research .sdr-research-shortlist h3 {
+    font-family:var(--dd-serif); font-size:1.35rem; font-weight:500;
+    letter-spacing:-.01em; margin:0 0 8px;
+}
+#desk-sector-research .sdr-research-list button {
+    min-height:50px; padding:7px 12px; border-bottom:0; border-radius:12px;
+    background-image:linear-gradient(to right,transparent,rgba(255,255,255,.09) 8%,rgba(255,255,255,.09) 92%,transparent);
+    background-size:100% 1px; background-position:bottom; background-repeat:no-repeat;
+}
+#desk-sector-research .sdr-research-list button:hover { background-color:rgba(255,255,255,.03); }
+#desk-sector-research .sdr-research-list button[aria-pressed=true] {
+    background-color:rgb(22 27 38 / .72);
+    background-image:var(--dd-glass);
+    box-shadow:var(--dd-rim);
+}
+#desk-sector-research .sdr-sector-name {
+    font-family:var(--dd-serif); font-size:1.08rem; font-weight:500;
+}
+#desk-sector-research .sdr-sector-name small {
+    font-family:var(--dd-mono); font-size:.66rem; letter-spacing:.06em;
+    color:var(--ledger-muted); margin-top:2px;
+}
+#desk-sector-research .sdr-research-list button > span:last-child {
+    font-family:var(--dd-mono); font-size:.86rem; font-weight:500;
+}
+#desk-sector-research .sdr-research-more {
+    display:block; margin:6px auto 0; color:var(--dd-gold);
+    font-family:var(--dd-mono); font-size:.7rem; letter-spacing:.12em;
+    text-transform:uppercase;
+}
+#desk-sector-research .sdr-research-evidence {
+    background:none; border:0; border-radius:0; box-shadow:none; padding:0 0 0 30px;
+    background-image:linear-gradient(180deg,transparent,rgba(179,161,125,.35) 18%,rgba(179,161,125,.35) 82%,transparent);
+    background-size:1px 100%; background-position:left center; background-repeat:no-repeat;
+}
+#desk-sector-research .sdr-research-evidence h3 {
+    font-family:var(--dd-serif); font-size:1.5rem; font-weight:500;
+    letter-spacing:-.012em; margin:0;
+}
+#desk-sector-research .sdr-research-evidence p {
+    font-family:var(--dd-mono); font-size:.74rem; letter-spacing:.04em;
+    color:var(--dd-gold); margin:5px 0 12px;
+}
+#desk-sector-research .sdr-research-line {
+    min-height:37px; padding:3px 8px; border-bottom:0; border-radius:10px;
+    background-image:linear-gradient(to right,transparent,rgba(255,255,255,.08) 6%,rgba(255,255,255,.08) 94%,transparent);
+    background-size:100% 1px; background-position:bottom; background-repeat:no-repeat;
+}
+#desk-sector-research .sdr-research-line.sdr-research-columns {
+    min-height:28px; font-family:var(--dd-mono); font-size:.64rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--ledger-muted);
+    background-image:linear-gradient(to right,transparent,rgba(179,161,125,.4) 50%,transparent);
+}
+#desk-sector-research .sdr-research-line > span:first-child {
+    font-family:var(--dd-mono); font-weight:500; letter-spacing:.02em;
+}
+#desk-sector-research .sdr-research-line > span:nth-child(2) {
+    font-family:var(--dd-mono); font-variant-numeric:tabular-nums;
+}
+#desk-sector-research .sdr-research-item[open] {
+    background:rgba(255,255,255,.03); border-radius:12px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+@media(max-width:760px){
+    #desk-sector-research .sdr-research-grid { gap:18px; }
+    #desk-sector-research .sdr-research-evidence {
+        padding:13px 0 0;
+        background-image:linear-gradient(to right,transparent,rgba(179,161,125,.4) 50%,transparent);
+        background-size:100% 1px; background-position:top center;
+    }
+    #desk-sector-research .sdr-research-evidence h3 { font-size:1.4rem; }
+}

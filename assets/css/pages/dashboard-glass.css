@@ -338,3 +338,43 @@
    padding every dashboard card has, and the summary drops the border
    the card's rim already draws. Nothing is clipped. */
 #main[data-deck-ready] .dd-desk-card { padding:var(--dd-deck-card-padding); }
+
+/* Picker round, December 19th, second sitting. The market-cap switch
+   sat at the left edge of its panel while everything under it ran the
+   full width, so it read as a label for the first column instead of
+   the control for the whole box. It centers in the panel now. The
+   bead measures from the switch itself, so it travels unchanged. */
+.dd-activity-buckets { margin-inline:auto; }
+
+/* The SPY quote again, and fairly. At 32px tall with a 12.8px face it
+   still read as a headline next to the 11px label beside it. The pill
+   drops to 26px and a .72rem face, the arrow quiets down with it, and
+   the pseudo-element grows to keep the tap target at 44px. The number
+   itself stays mono and whole. Nothing about the data got smaller,
+   only the glass claiming room around it. */
+@media(max-width:700px){
+    .dd-dispatch-top .dd-market-quote {
+        min-height:26px; padding:0 8px; gap:3px;
+        font-size:.72rem; letter-spacing:.01em;
+    }
+    .dd-dispatch-top .dd-market-quote span:last-child { font-size:.62rem; opacity:.75; }
+    .dd-dispatch-top .dd-market-quote::after { inset:-9px 0; }
+}
+
+/* The desk nav joins the bead language. Its glass used to jump from
+   tab to tab, with a little scale animation pretending that was
+   motion. The same travelling bead the switches and the tape carry
+   now slides inside the tab channel, gold rule riding in it, and the
+   active tab stops painting its own glass once the bead is placed.
+   Without the script the active tab still carries the glass itself,
+   so the nav never looks unfinished. */
+.jn-ledger .desk-nav .tab-bar { position:relative; }
+.jn-ledger .desk-nav .tab-btn { position:relative; z-index:1; }
+.jn-ledger .desk-nav .tab-bar[data-glass] .tab-btn.active {
+    background:none; box-shadow:none; animation:none;
+}
+.jn-ledger .desk-nav .tab-bar[data-glass] .tab-btn.active::after { display:none; }
+.jn-ledger .desk-nav .tab-bar[data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .jn-ledger .desk-nav .tab-bar[data-glass-instant] .dd-glass-bead { transition:none; }
+}
