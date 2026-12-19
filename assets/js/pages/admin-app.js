@@ -320,9 +320,12 @@
             return 'Inactive';
         }
         function subscriptionStatusToDb(uiLabel) {
-            const raw = String(uiLabel || '').toLowerCase();
-            if (raw.includes('active')) return 'active';
-            if (raw.includes('pend')) return 'pending_channel_selection';
+            // Exact labels. "Inactive" contains "active", so the old
+            // substring check saved every member active and admin could
+            // not revoke anybody from this form at all.
+            const raw = String(uiLabel || '').trim().toLowerCase();
+            if (raw === 'premium active' || raw === 'active') return 'active';
+            if (raw === 'pending') return 'pending_channel_selection';
             return 'revoked';
         }
 
@@ -506,7 +509,7 @@
                 if (plan === 'bundle') bundle++;
                 if (plan === 'single') single++;
                 if (plan === 'full' || plan === 'oculus') full++;
-                if ((u.subscriptionStatus || '').toLowerCase().includes('active')) active++;
+                if ((u.subscriptionStatus || '') === 'Premium Active') active++;
             });
             document.getElementById('statTotal').textContent  = (usersTotalCount != null ? usersTotalCount : allUsers.length);
             document.getElementById('statBundle').textContent = bundle;
@@ -546,7 +549,7 @@
                 const plan     = (u.plan || '').toLowerCase();
                 const ticker   = (u.allowedTicker || '').toUpperCase();
                 const status   = u.subscriptionStatus || '-';
-                const isActive = status.toLowerCase().includes('active');
+                const isActive = status === 'Premium Active';
                 const name     = u.firstName || u.displayName || '-';
                 const initial  = name.charAt(0).toUpperCase();
                 const joined   = formatDate(u.joinedDate || u.createdAt);
@@ -870,6 +873,9 @@
                     throw new Error('No matching member record was updated. Refresh the table and try again.');
                 }
 
+                // Pending leaves channel access alone on purpose: the old
+                // engine stays on the row so member-onboarding knows which
+                // Telegram channel to kick when the member re-picks.
                 const channelUserId = updatedRow.user_id || member?.userId || null;
                 if (channelUserId) {
                     if (entStatus === 'revoked') {
@@ -881,7 +887,7 @@
                                 updated_at: new Date().toISOString()
                             })
                             .eq('user_id', channelUserId);
-                        if (accessErr) console.warn('channel_access revoke:', accessErr);
+                        if (accessErr) throw new Error('Member saved, but Telegram channel access did not update: ' + accessErr.message);
                     } else if (entStatus === 'active') {
                         const channels = plan === 'full'
                             ? [...LIVE_TICKERS]
@@ -896,7 +902,7 @@
                                 telegram_channels: channels,
                                 updated_at: new Date().toISOString()
                             }, { onConflict: 'user_id' });
-                        if (accessErr) console.warn('channel_access activate:', accessErr);
+                        if (accessErr) throw new Error('Member saved, but Telegram channel access did not update: ' + accessErr.message);
                     }
                 }
 
@@ -1007,7 +1013,7 @@
                     showMsg('addMsg', 'Your session expired. Refresh and sign in again.', 'error');
                     return;
                 }
-                const entStatus = status.toLowerCase().includes('active') ? 'Premium Active' : 'Inactive';
+                const entStatus = subscriptionStatusToDb(status) === 'active' ? 'Premium Active' : 'Inactive';
                 const { data, error } = await supabase.functions.invoke('admin-create-member', {
                     headers: { Authorization: `Bearer ${sess.session.access_token}` },
                     body: {

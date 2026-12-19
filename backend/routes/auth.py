@@ -35,13 +35,19 @@ def _supabase_staff_from_token(token):
         user_id = getattr(user, 'id', None)
         if not user_id:
             return False
+        # Same rule as bcs_is_staff_user() and _shared/staff.ts: an inactive
+        # profiles row revokes everything, site-staff row included. A user
+        # with no CRM profile can still pass on bcs_site_staff alone.
+        profile = state.supabase.table('profiles').select('role,active').eq('id', user_id).limit(1).execute()
+        rows = getattr(profile, 'data', None) or []
+        row = rows[0] if rows else None
+        if row is not None and row.get('active') is not True:
+            return False
         staff = state.supabase.table('bcs_site_staff').select('user_id').eq('user_id', user_id).limit(1).execute()
         if getattr(staff, 'data', None):
             return True
-        profile = state.supabase.table('profiles').select('role').eq('id', user_id).limit(1).execute()
-        rows = getattr(profile, 'data', None) or []
-        role = rows[0].get('role') if rows else None
-        return role in ('admin', 'staff', 'owner', 'super_admin')
+        role = str((row or {}).get('role') or '').strip().lower()
+        return role in ('admin', 'staff', 'owner', 'super_admin', 'superadmin')
     except Exception as exc:
         state.app.logger.warning(f'[BCS] Production Ready staff check failed: {exc}')
         return False

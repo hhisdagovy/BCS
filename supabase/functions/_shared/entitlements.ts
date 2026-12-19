@@ -83,3 +83,42 @@ export function grantedTickers(
   // Fleet order, so logs and tests read the same way every time.
   return CHANNEL_TICKERS.filter((ticker) => granted.has(ticker));
 }
+
+export type VigilSelection =
+  | { action: "allow"; previousTickers: string[] }
+  | { action: "noop"; previousTickers: string[] }
+  | { action: "reject"; previousTickers: string[] };
+
+/**
+ * Whether a Vigil member may pick this engine themselves.
+ *
+ * A seat buys one channel, so the member picks once. Before December
+ * 19th, 2026 complete_setup accepted a new ticker on every call and
+ * nothing kicked the channel they left, which meant eleven rotations
+ * collected the whole fleet for a single-channel price.
+ *
+ * Allow only a first pick: the pending state checkout leaves behind, or
+ * a legacy row that never got a ticker. Staff can reopen the pick by
+ * setting the member back to pending_channel_selection in admin, and
+ * then previousTickers names what the caller must kick before the new
+ * engine sticks. Asking for the engine they already hold is a no-op,
+ * because the setup form can legitimately submit twice.
+ */
+export function vigilSelectionDecision(
+  entitlement: Record<string, unknown> | null,
+  requestedTicker: string,
+): VigilSelection {
+  const previousTickers = entitlement
+    ? [...new Set(storedTickers(entitlement, true))]
+    : [];
+  const status = String(entitlement?.entitlement_status ?? "").trim().toLowerCase();
+  // Pending never no-ops, even on the same engine: the pick is what flips
+  // the row back to active.
+  if (status !== "pending_channel_selection" && previousTickers.length === 1 && previousTickers[0] === requestedTicker) {
+    return { action: "noop", previousTickers };
+  }
+  if (status === "pending_channel_selection" || previousTickers.length === 0) {
+    return { action: "allow", previousTickers };
+  }
+  return { action: "reject", previousTickers };
+}

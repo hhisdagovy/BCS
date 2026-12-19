@@ -7,8 +7,15 @@
 // this one is subscriber-facing (not the founder brief).
 //
 // Auth (verify_jwt = false; validated in-function):
-//   • a service_role JWT  → allowed (scheduler path), OR
+//   • the real service-role key as bearer → allowed (scheduler path), OR
 //   • a signed-in site-staff/admin user → allowed (admin "Send" button).
+//
+// The scheduler bearer gets compared against SUPABASE_SERVICE_ROLE_KEY
+// itself, in constant time. Until December 19th, 2026 this function read
+// the role claim out of an unsigned token, so a hand-made token claiming
+// service_role skipped the staff check entirely and anyone could
+// force-resend briefings to every subscriber. A forged token now falls
+// through to getUser, which checks the signature and says no.
 //
 // Payload: { "slug": "nvda-coils-1280" }            ← send this exact issue
 //          { "briefing_date": "YYYY-MM-DD",          ← or: latest published, unsent
@@ -18,6 +25,7 @@
 // From: BRIEFING_DESK_FROM_EMAIL || FULFILLMENT_FROM_EMAIL || support@bcs.ad
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { constantTimeEqual, isSiteStaff } from "../_shared/staff.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -30,7 +38,6 @@ const EDITION_LABEL: Record<string, string> = {
   morning: "Morning Edition",
   postmarket: "Post-Market Edition",
 };
-const STAFF_ROLES = ["admin", "staff", "owner", "super_admin", "superadmin"];
 
 // Force a staff-typed title's Pre-Market/Post-Market tag to match the row's
 // actual edition, so a copy-pasted heading from the wrong edition never
@@ -71,18 +78,6 @@ function fromEmail(): string {
     Deno.env.get("FULFILLMENT_FROM_EMAIL") ||
     "support@bcs.ad"
   );
-}
-
-function decodeJwtRole(token: string): string | null {
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) return null;
-    const b64 = payload.replace(/-/g, "+").replace(/_/g, "/")
-      .padEnd(Math.ceil(payload.length / 4) * 4, "=");
-    return (JSON.parse(atob(b64)) as { role?: unknown }).role as string ?? null;
-  } catch {
-    return null;
-  }
 }
 
 function esc(s: unknown): string {
@@ -178,20 +173,16 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // ── Auth: service_role JWT (scheduler) OR a signed-in staff user (admin UI) ──
+  // ── Auth: the service-role key itself (scheduler) OR staff (admin UI) ──
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return json({ error: "Missing Authorization header." }, 401);
-  if (decodeJwtRole(token) !== "service_role") {
+  if (!constantTimeEqual(token, serviceKey)) {
     const { data: userData, error: userErr } = await admin.auth.getUser(token);
     const userId = userData?.user?.id;
     if (userErr || !userId) return json({ error: "Invalid session." }, 401);
-    const { data: staff } = await admin.from("bcs_site_staff").select("user_id").eq("user_id", userId).maybeSingle();
-    let allowed = !!staff?.user_id;
-    if (!allowed) {
-      const { data: prof } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
-      allowed = STAFF_ROLES.includes(String(prof?.role || "").toLowerCase());
+    if (!(await isSiteStaff(admin, userId))) {
+      return json({ error: "Forbidden: site staff only." }, 403);
     }
-    if (!allowed) return json({ error: "Forbidden: site staff only." }, 403);
   }
 
   try {

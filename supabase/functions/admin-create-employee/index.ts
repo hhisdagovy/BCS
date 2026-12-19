@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { assertSiteStaff } from "../_shared/staff.ts";
 
 const EMPLOYEE_ROLES = new Set(["sales", "senior_rep", "support"]);
 
@@ -41,33 +42,6 @@ function splitName(fullName: string) {
     firstName: parts[0] || "",
     lastName: parts.slice(1).join(" "),
   };
-}
-
-async function assertActiveCrmAdmin(
-  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-) {
-  const { data: staffRow, error: staffError } = await supabaseAdmin
-    .from("bcs_site_staff")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!staffError && staffRow?.user_id) return;
-
-  const { data, error } = await supabaseAdmin
-    .from("profiles")
-    .select("role, active")
-    .eq("id", userId)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(error.message || "Unable to verify CRM admin access.");
-  }
-
-  const role = String(data?.role || "").trim().toLowerCase();
-  if (!["admin", "staff", "owner", "super_admin", "superadmin"].includes(role) || data?.active !== true) {
-    throw new Error("Forbidden: active CRM admin only.");
-  }
 }
 
 async function findAuthUserByEmail(
@@ -145,7 +119,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: userErr?.message || "Invalid session." }, 401);
     }
 
-    await assertActiveCrmAdmin(supabaseAdmin, userData.user.id);
+    await assertSiteStaff(supabaseAdmin, userData.user.id, "Forbidden: active CRM admin only.");
 
     const existingUser = await findAuthUserByEmail(supabaseAdmin, email);
     const { firstName, lastName } = splitName(fullName);
