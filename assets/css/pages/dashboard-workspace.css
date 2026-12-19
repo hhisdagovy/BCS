@@ -982,7 +982,8 @@
 .dd-locked-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:100px;
     border:1px solid rgba(201,176,55,.35); color:var(--dd-flax);
     font-family:var(--dd-mono); font-size:.64rem; letter-spacing:.09em; text-transform:uppercase; }
-.dd-locked-line { margin:0; color:var(--dd-text); font-size:.9rem; line-height:1.55; max-width:42ch; }
+.dd-locked-line { margin:2px auto 0; text-align:center; color:var(--dd-muted);
+    font-family:var(--dd-serif); font-style:italic; font-size:1.02rem; line-height:1.5; max-width:38ch; text-wrap:balance; }
 .dd-locked-rail { display:flex; gap:5px; padding-top:2px; }
 .dd-locked-tick { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.12); }
 .dd-locked-tick.yours { background:var(--dd-gold); }
@@ -990,7 +991,7 @@
 .dd-locked-count { display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; margin:0;
     font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.04em; color:var(--dd-muted); }
 .dd-locked-count-yours { color:var(--dd-flax); }
-.dd-locked-action { justify-self:start; display:inline-flex; align-items:center; min-height:42px; padding:0 18px;
+.dd-locked-action { justify-self:center; display:inline-flex; align-items:center; min-height:42px; padding:0 18px;
     border-radius:100px; border:1px solid rgba(201,176,55,.45); color:var(--dd-flax);
     font-size:.84rem; font-weight:620; text-decoration:none; transition:background-color 150ms,color 150ms; }
 .dd-locked-action:hover { background:rgba(201,176,55,.12); color:var(--dd-text); }
