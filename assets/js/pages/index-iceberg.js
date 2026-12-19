@@ -353,7 +353,17 @@
         };
         im.src = art.getAttribute('src');
     }
-    function drawShot(p, t = 0, travelling = false) {
+    // region splits a resting frame at the waterline: 'water' repaints
+    // from a few composition pixels above the line down, 'sky' paints
+    // everything above that same edge, and 'all' is the frame this
+    // always drew. The edge sits 7 units above the waterline because
+    // the surface shimmer and ripples reach that far up, and it snaps
+    // to the device pixel grid so the two clips share a boundary
+    // instead of leaving a half-covered row between them. Stars run
+    // in both passes, clipped: the horizon strip belongs to the
+    // water pass, so a water frame never erases a star it doesn't
+    // put back. Same t in both passes, same picture as 'all'.
+    function drawShot(p, t = 0, travelling = false, region = 'all') {
         const q = seqRect();
         ctx.save();
         ctx.translate(q.x, q.y); ctx.scale(q.s, q.s);
@@ -362,16 +372,30 @@
         const bg = ctx.createLinearGradient(0, 0, 0, 1040);
         bg.addColorStop(0, '#030610'); bg.addColorStop(.34, '#061222');
         bg.addColorStop(.52, '#051120'); bg.addColorStop(1, '#02060f');
-        ctx.fillStyle = bg; ctx.fillRect(vx, vy, vw, vh);
-        if (!shot) { ctx.restore(); return; }
+        if (!shot) { ctx.fillStyle = bg; ctx.fillRect(vx, vy, vw, vh); ctx.restore(); return; }
         const cam = camera(p), NW = shot.nw, NH = shot.nh;
+        const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
+        const wlY = dy + WL * NH * cam.s;
+        const dpr0 = Math.min(devicePixelRatio || 1, 1.75);
+        const edge = (Math.round(dpr0 * (q.y + q.s * (wlY - 7))) / dpr0 - q.y) / q.s;
+        const top = region === 'water' ? Math.max(vy, edge) : vy;
+        const bottom = region === 'sky' ? Math.min(vy + vh, edge) : vy + vh;
+        if (bottom <= top) { ctx.restore(); return; } // deep stations have no sky to paint
+        // Only the shared edge is exact. The other three sides run
+        // past the canvas, because a clip that ends on a fractional
+        // device pixel antialiases the last row and column pale.
+        if (region !== 'all') {
+            const ct = region === 'water' ? top : vy - 20;
+            const cb = region === 'sky' ? bottom : vy + vh + 20;
+            ctx.beginPath(); ctx.rect(vx - 20, ct, vw + 40, cb - ct); ctx.clip();
+        }
+        const water = region !== 'sky';
+        ctx.fillStyle = bg; ctx.fillRect(vx, top, vw, bottom - top);
         const gx = 240 + (.505 - cam.u) * NW * cam.s * .35;
         const gy = cam.cy + (.52 - cam.v) * NH * cam.s * .35;
         const gr = 340 + cam.s * 420;
         ctx.drawImage(shot.glow, gx - gr, gy - gr, gr * 2, gr * 2);
         const depth = seg(p, .12, .30) * (1 - seg(p, .88, .99) * .7);
-        const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
-        const wlY = dy + WL * NH * cam.s;
         // Moving water on the phone (prototype, December 18th). Desktop
         // has had living water all along in drawWater; the phone shot was
         // the frozen one, because drawShot only knew scroll progress and
@@ -386,6 +410,7 @@
         // still stays heavy: refraction is zero at the waterline itself
         // and tops out near six composition pixels at the deep tip, and
         // most of what the eye reads as movement is still light.
+        if (water) {
         ctx.save();
         ctx.beginPath(); ctx.rect(vx, Math.max(wlY, vy), vw, vy + vh); ctx.clip();
         ctx.globalCompositeOperation = 'screen';
@@ -399,6 +424,7 @@
             ctx.drawImage(shot.rays, 30 - (cam.u - .505) * 200 - Math.sin(t * .12 + 1.4) * 56, 0, 640, 1040);
         }
         ctx.restore();
+        }
         // The crystal, cropped to what's on screen. Above the waterline
         // it's the one cropped draw it always was. Below it, the same
         // crop arrives in strips, each strip nudged sideways by two slow
@@ -409,9 +435,11 @@
         const x1 = Math.min(dx + NW * cam.s, vx + vw), y1 = Math.min(dy + NH * cam.s, vy + vh);
         if (x1 > x0 && y1 > y0) {
             const dry = Math.min(y1, Math.max(y0, wlY + 1));
-            if (dry > y0)
-                ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
-                    (x1 - x0) / cam.s, (dry - y0) / cam.s, x0, y0, x1 - x0, dry - y0);
+            const dryTop = Math.max(y0, top), dryBot = Math.min(dry, bottom);
+            if (dryBot > dryTop)
+                ctx.drawImage(shot.art, (x0 - dx) / cam.s, (dryTop - dy) / cam.s,
+                    (x1 - x0) / cam.s, (dryBot - dryTop) / cam.s, x0, dryTop, x1 - x0, dryBot - dryTop);
+            if (water) {
             const strip = travelling ? 18 : 8, artBottom = dy + NH * cam.s;
             // Wider than the screen, so a strip leaning right never
             // leaves a dark gap standing at the left edge.
@@ -428,11 +456,12 @@
                 ctx.drawImage(shot.art, (ex0 - dx) / cam.s, (y - dy) / cam.s,
                     (ex1 - ex0) / cam.s, h / cam.s, ex0 + off, y, ex1 - ex0, h);
             }
+            }
         }
         // Caustics: the desktop textures, clipped to the submerged hull
         // through the camera, drifting in two layers at low alpha. This
         // is the layer that says water without moving a single facet.
-        if (y1 > wlY && x1 > x0) {
+        if (water && y1 > wlY && x1 > x0) {
             ctx.save();
             ctx.beginPath();
             HULL.forEach(([u, v], i) => { const hx = dx + u * NW * cam.s, hy = dy + v * NH * cam.s; i ? ctx.lineTo(hx, hy) : ctx.moveTo(hx, hy); });
@@ -483,7 +512,7 @@
                 const st = shot.stars[i];
                 const x = st.x - (cam.u - .505) * 190;
                 const y = st.y - (cam.v - .50) * 170 - (cam.s - .455) * 130;
-                if (x < vx - 8 || x > vx + vw + 8 || y < vy - 8 || y > wlY - 4 || onIce(x, y)) continue;
+                if (x < vx - 8 || x > vx + vw + 8 || y < top - 8 || y > Math.min(wlY - 4, bottom + 8) || onIce(x, y)) continue;
                 // Ease toward the horizon, and twinkle as brightness
                 // only. A point that grows and shrinks breathes, and
                 // breathing is what the bubbles below already do.
@@ -521,7 +550,7 @@
             // either corner. All of them stay clear of the nav (which
             // ends near 60px), the pill and the headline on his phone,
             // and the clip above still retires them at the waterline.
-            if (L.shoot && shootOn && wlY - vy > 150) {
+            if (region !== 'water' && L.shoot && shootOn && wlY - vy > 150) {
                 const FIRST = 2.4, EVERY = 16, DUR = 1.5;
                 const since = shootT - FIRST;
                 const cyc = since < 0 ? -1 : Math.floor(since / EVERY);
@@ -571,7 +600,7 @@
         // Currents: six elongated bands of light travelling through the
         // dark at their own speeds and directions, tied to art depth so
         // the camera carries them, wrapping across the visible slice.
-        if (!travelling) {
+        if (water && !travelling) {
             ctx.save(); ctx.globalCompositeOperation = 'screen';
             ctx.beginPath(); ctx.rect(vx, Math.max(wlY + 4, vy), vw, vh); ctx.clip();
             for (let i = 0; i < 6; i++) {
@@ -611,7 +640,7 @@
         // Surface shimmer: short gold catches drifting along the real
         // waterline, the desktop's own recipe. They live only where the
         // line is on screen, so the deep stations pay nothing for them.
-        if (wlY > vy - 4 && wlY < vy + vh + 4) {
+        if (water && wlY > vy - 4 && wlY < vy + vh + 4) {
             ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
             for (let i = 0; i < 22; i++) {
                 const speed = .020 + (i % 4) * .009;
@@ -660,7 +689,7 @@
         // Bubbles and dust, rising in art space so the camera carries
         // them honestly, gone at the surface. Eleven on a phone, the
         // count layout already chose.
-        for (const b of bubbles) {
+        if (water) for (const b of bubbles) {
             const span = .62;
             const v = WL + .03 + ((b.v - WL - t * b.speed) % span + span) % span;
             const x = dx + b.u * NW * cam.s + Math.sin(t * 1.7 + b.phase) * 7 + Math.sin(t * 3.3 + b.phase * 2) * 2;
@@ -682,7 +711,7 @@
                 }
             }
         }
-        {
+        if (water) {
             for (const q2 of shot.parts) {
                 const par = q2.near ? 1 : .45;
                 const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5 + Math.sin(t * .28 + q2.ph) * 18 * par + Math.sin(t * .07 + q2.ph * 2) * 10;
@@ -1437,7 +1466,7 @@
         stage.style.clipPath = clip ? `inset(${clip}px 0 0)` : '';
     }
     let visible = false, raf = 0, lastWater = 0, waterT = 0, lastFrameAt = 0, smooth = null, velocity = 0,
-        prev = 0, drawn = -1, applied = -1, lastDrawAt = 0;
+        prev = 0, drawn = -1, applied = -1, lastDrawAt = 0, lastSkyAt = 0;
     function frame(now) {
         raf = 0;
         if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
@@ -1476,8 +1505,34 @@
                 && (station === 0 || station === STATIONS.length - 1)
                 && scrollY >= geom.top - 60 && scrollY <= geom.top + geom.h - H + 60;
             if (shootOn) shootT += dtS;
-            if (camP !== drawn || now - lastDrawAt > 33) {
-                drawn = camP; lastDrawAt = now; drawShot(camP, waterT, !!travel);
+            // A resting phone used to repaint the whole shot at 30fps
+            // because the water moves, full screen under a 36px card
+            // blur, while desktop has always repainted water only.
+            // Now the water keeps its 30fps and the sky answers at
+            // 10fps, which its own motion can't tell apart: the
+            // twinkle is a 20% brightness sine on 2.6 to 7 second
+            // periods, so a 100ms step moves it under 5%. A shooting
+            // star is the one fast thing up there, so while a pass is
+            // actually in the air the sky rides every water frame.
+            // Travel still owns full frames, because the camera
+            // genuinely moves everything, and the deep stations gain
+            // nothing here: their waterline is off screen, so the
+            // water honestly is the whole picture. The win is the
+            // opening and the pull-back, which is where a visitor
+            // actually rests and reads.
+            if (camP !== drawn) {
+                drawn = camP; lastDrawAt = lastSkyAt = now; drawShot(camP, waterT, !!travel);
+            } else if (now - lastDrawAt > 33) {
+                lastDrawAt = now;
+                if (travel) { lastSkyAt = now; drawShot(camP, waterT, true); }
+                else {
+                    drawShot(camP, waterT, false, 'water');
+                    const since = shootT - 2.4;
+                    const shooting = shootOn && since >= 0 && since % 16 < 1.5;
+                    if (shooting || now - lastSkyAt > 100) {
+                        lastSkyAt = now; drawShot(camP, waterT, false, 'sky');
+                    }
+                }
             }
             prev = now;
         } else {
