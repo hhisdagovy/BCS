@@ -1,0 +1,280 @@
+/* The homepage's material, brought inside. December 19th, 2026.
+   This morning gave the dashboard the public site's colours and type:
+   flat black, hairlines, gold as type, Newsreader, mono numbers. That
+   stays. This file adds what colour alone can't, which is the glass,
+   the one light source, the flower, and the motion.
+
+   The smoothness audit (December 18th) decides where the glass goes.
+   Backdrop blur over flat black blurs nothing, so in-flow controls get
+   the homepage's glass recipe without the filter: the same warm key
+   light at the top left, the weaker cool return opposite it, the same
+   inset rim. Real frost appears only where content actually passes
+   underneath, which is the sticky greeting and the market-cap menu
+   while it's open. That's one blurred surface at rest. Data rows get
+   no glass at all, because a member scans them during market hours
+   and the numbers are the product. */
+
+.dash-desk {
+    --dd-ease:cubic-bezier(.22,1,.36,1);
+    --dd-glass:
+        radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf1c, transparent),
+        radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef16, transparent),
+        linear-gradient(#c8dff519, #8093aa06 19%, transparent 75%, #cde3ff10);
+    --dd-rim:
+        inset 1px 1px 1px #fff8e670, inset -1px -1px 1px #c3d6ee30,
+        inset 0 0 0 1px #d5e5fa1a, inset 2px 3px 6px -3px #fff3d633,
+        inset -2px -3px 6px -3px #b9d2f21a;
+    --dd-track:
+        linear-gradient(180deg, #ffffff0d, #ffffff04 45%, #00000038);
+    --dd-track-shadow:
+        inset 0 1px 1px #d5e5fa1f, inset 0 -1px 1px #ffffff0d,
+        inset 0 2px 5px -2px rgb(0 0 0 / .65);
+}
+
+/* The greeting is the one surface content scrolls under, so it's the
+   one surface that earns real frost. The flower hangs from the top
+   edge the way it does on the homepage, masked out at the sides and
+   the bottom so there's no hard edge anywhere, and the border under
+   it becomes a gold rule that fades before it reaches either side. */
+.dash-desk .dd-welcome {
+    position:relative; isolation:isolate; border-bottom:0;
+    background-color:rgb(7 8 11 / .78);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);
+    backdrop-filter:blur(16px) saturate(150%);
+}
+.dash-desk .dd-welcome::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    left:50%; top:0; width:min(980px,150%); aspect-ratio:1400/427;
+    transform:translate(-50%,-54%) scaleY(-1);
+    background:url("../../images/ornaments/wrapped-flower-2-h.webp") center/100% 100% no-repeat;
+    opacity:.5;
+    -webkit-mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+    mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+}
+.dash-desk .dd-welcome::after {
+    content:""; position:absolute; inset:auto 0 0; height:1px; pointer-events:none;
+    background:linear-gradient(to right, transparent, rgba(179,161,125,.55) 50%, transparent);
+}
+@media(min-width:701px){ .dash-desk .dd-welcome::before { opacity:.3; transform:translate(-50%,-62%) scaleY(-1); } }
+.dash-desk .dmc-greeting h1 { text-shadow:0 1px 14px rgb(3 5 10 / .6); }
+.dash-desk .dmc-greeting h1 em { font-size:1.08em; }
+
+/* The session rail becomes the homepage's liquid channel, unchanged:
+   a glass channel catching light along its top edge, gold liquid
+   brighter at its surface than at its floor, and the bead riding the
+   head of it. Of course the market day fills like that. The bead
+   shows on desktop now too, since hiding the one living thing on the
+   page was the old design's caution, not a rule. */
+.dash-desk .dmc-session-rail {
+    height:6px; overflow:visible; background:var(--dd-track);
+    box-shadow:inset 0 1px 1px #d5e5fa26, inset 0 -1px 1px #ffffff10,
+               inset 0 2px 3px -1px rgb(0 0 0 / .6);
+}
+.dash-desk .dmc-session-fill {
+    height:calc(100% - 2px); margin-top:1px;
+    background:linear-gradient(180deg,#f6e3b8,#d7b887 42%,#a98a52);
+    box-shadow:0 0 8px #d7b88759, inset 0 1px 0 #fff6ddcc;
+}
+.dash-desk .dd-market-clock .dmc-session-cursor {
+    display:block; top:3px; width:11px; height:11px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:inset 0 -2px 3px -1px #6d5626b3, 0 0 10px #d7b88773,
+               0 1px 3px rgb(0 0 0 / .5);
+}
+.dash-desk .dd-market-clock[data-inactive=true] .dmc-session-cursor { display:none; }
+
+/* Deck cards keep their geometry exactly, because the deck's inset
+   math depends on it. What changes is the material: the hard border
+   goes, the top edge catches the light, and a card arriving over the
+   one below it casts the soft shadow a real sheet of glass would. */
+#main[data-deck-ready] .dd-deck-card {
+    border-color:transparent; border-radius:18px;
+    background:
+        radial-gradient(ellipse 55% 130px at 12% 0, #ffe9bf14, transparent 70%),
+        linear-gradient(180deg,#101116,#08090c 180px);
+    box-shadow:inset 0 1px 1px #fff8e652, inset 1px 0 1px #d5e5fa1a,
+               inset -1px 0 1px #c3d6ee14, inset 0 -1px 1px #ffffff08,
+               0 -18px 36px -18px rgb(0 0 0 / .85);
+}
+@media(max-width:700px){ #main[data-deck-ready] .dd-deck-card { border-radius:16px; } }
+
+/* Panels inside a card stop being boxes inside a box. The card is the
+   object now; inside it, spacing and one fading hairline separate the
+   instruments. The padding the boxes were spending goes back to the
+   data, which is where the density win comes from. */
+.dd-deck .dd-panel { background:none; border:0; border-radius:0; padding:2px 2px 4px; }
+.dd-deck .dd-unusual > .dd-panel-head {
+    margin-inline:0; padding:0 0 10px; background:none; border-bottom:0;
+}
+.dd-deck .dd-context,.dd-deck .dd-alerts { position:relative; }
+@media(min-width:701px){
+    .dd-deck .dd-context,.dd-deck .dd-alerts { padding-inline-start:clamp(16px,2vw,28px); }
+    .dd-deck :is(.dd-context,.dd-alerts)::before {
+        content:""; position:absolute; inset:6px auto 6px 0; width:1px;
+        background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 18%,rgba(255,255,255,.13) 82%,transparent);
+    }
+}
+@media(max-width:700px){
+    .dd-deck .dd-context,.dd-deck .dd-alerts { margin-top:8px; padding-top:14px; }
+    .dd-deck :is(.dd-context,.dd-alerts)::before {
+        content:""; position:absolute; inset:0 0 auto; height:1px;
+        background:linear-gradient(to right,transparent,rgba(179,161,125,.4) 50%,transparent);
+    }
+}
+
+/* Serif where a title earns it. These are the only monuments a working
+   page can afford, and they cost no height. */
+.dd-unusual h2,.dd-context h2,.dd-pair h2,.dd-section-heading h2 {
+    font-family:var(--dd-serif); font-weight:500;
+    font-size:1.42rem; line-height:1.12; letter-spacing:-.012em;
+}
+#db-chart-title { font-size:1.42rem; }
+#db-chart-title span { color:var(--dd-muted); font-size:.78em; }
+
+/* Controls: a glass channel with a glass bead sliding inside it. The
+   script moves one indicator per switch, measuring on a press or a
+   resize and never on scroll. Without the script the pressed button
+   carries the glass itself, so the control never looks unfinished. */
+.dd-switch {
+    position:relative; gap:2px; padding:3px; border-radius:999px;
+    background:var(--dd-track); box-shadow:var(--dd-track-shadow);
+}
+.dd-switch button {
+    position:relative; z-index:1; min-height:30px; padding:0 13px;
+    border:0; border-radius:999px; background:none;
+    transition:color 220ms var(--dd-ease);
+}
+.dd-switch button:hover { background:none; color:var(--dd-text); }
+.dd-switch button[aria-pressed=true] {
+    color:var(--dd-text); background:var(--dd-glass), rgb(22 27 38 / .72);
+    box-shadow:var(--dd-rim);
+}
+.dd-switch[data-glass] button[aria-pressed=true] { background:none; box-shadow:none; }
+.dd-glass-bead {
+    position:absolute; z-index:0; top:0; left:0; border-radius:999px;
+    pointer-events:none; opacity:0;
+    background:var(--dd-glass), rgb(22 27 38 / .72);
+    box-shadow:var(--dd-rim), 0 1px 5px rgb(0 0 0 / .45);
+}
+.dd-switch[data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .dd-glass-bead { transition:transform 420ms var(--dd-ease), width 420ms var(--dd-ease), height 420ms var(--dd-ease), opacity 200ms; }
+    .dd-switch[data-glass-instant] .dd-glass-bead { transition:none; }
+}
+.dd-alert-filters { display:flex; margin:10px 0 6px; }
+.dd-alert-filters button { flex:1; }
+.dd-activity-buckets { width:max-content; max-width:100%; margin:4px 0 6px; }
+
+/* The tape is the control a member touches most, so it gets the full
+   channel treatment at the height it already had. The selected engine
+   sits in glass with a gold rule under it; locked engines stay exactly
+   as quiet as they were this morning. */
+.dd-tape {
+    border:0; border-radius:16px; padding:3px;
+    background:var(--dd-track); box-shadow:var(--dd-track-shadow);
+    scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,black calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to right,black calc(100% - 26px),transparent);
+}
+.dd-tape::-webkit-scrollbar { display:none; }
+.dd-tape button { border-radius:13px; min-height:42px; padding-block:4px; transition:color 220ms var(--dd-ease); }
+.dd-tape button:hover { background:rgba(255,255,255,.035); }
+.dd-tape button[aria-pressed=true] {
+    background:var(--dd-glass), rgb(22 27 38 / .72); box-shadow:var(--dd-rim);
+}
+.dd-tape button[aria-pressed=true]::after {
+    left:22%; right:22%; bottom:4px; height:2px; border-radius:2px;
+    background:linear-gradient(to right,transparent,var(--dd-gold),transparent);
+}
+.dd-tape .dd-tape-lock-start { border-inline-start:0; box-shadow:inset 1px 0 0 rgba(255,255,255,.09); }
+
+/* Small chrome, same material: the SPY quote, the briefing arrows,
+   the market-cap picker, Trade Desk, the locked engine's action. */
+.dd-dispatch-top .dd-market-quote {
+    min-height:36px; padding:0 13px; border-radius:999px;
+    background:var(--dd-glass), rgb(16 22 33 / .48); box-shadow:var(--dd-rim);
+}
+@media(max-width:700px){ .dd-dispatch-top .dd-market-quote { min-height:40px; } }
+.dd-briefing-controls button {
+    position:relative; border:0; background:none;
+    transition:transform 220ms var(--dd-ease), opacity 220ms;
+}
+.dd-briefing-controls button::before {
+    content:""; position:absolute; inset:50% auto auto 50%; width:32px; height:32px;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:var(--dd-glass), rgb(16 22 33 / .48); box-shadow:var(--dd-rim);
+}
+.dd-briefing-controls button svg { position:relative; }
+.dd-briefing-controls button:not([aria-disabled=true]):active { transform:scale(.92); }
+.dd-welcome-desk {
+    min-height:40px; padding:0 16px; border-radius:999px;
+    background:var(--dd-glass), rgb(16 22 33 / .48); box-shadow:var(--dd-rim);
+}
+.dd-welcome-desk:hover { text-decoration:none; color:var(--dd-text); }
+.dd-cap-face {
+    min-height:34px; padding:0 13px; border:0; border-radius:999px;
+    background:var(--dd-glass), rgb(16 22 33 / .48); box-shadow:var(--dd-rim);
+}
+/* The menu floats over live rows, so it's the second real frost, and
+   only while it's open. */
+#dd-cap-options {
+    border:0; border-radius:16px; padding:5px;
+    background:var(--dd-glass), rgb(13 16 22 / .72);
+    box-shadow:var(--dd-rim), 0 18px 40px -12px rgb(0 0 0 / .8);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    backdrop-filter:blur(18px) saturate(150%);
+    transform-origin:100% 0;
+}
+#dd-cap-options button { border-radius:11px; }
+#dd-cap-options button[aria-pressed=true] { background:rgba(255,255,255,.07); }
+@media(prefers-reduced-motion:no-preference){
+    #dd-cap-options:not([hidden]) { animation:dd-menu-in 300ms var(--dd-ease) both; }
+    @keyframes dd-menu-in { from { opacity:0; transform:scale(.96) translateY(-4px); } }
+}
+.dd-locked-engine {
+    border:0; border-radius:20px;
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 0, #ffe9bf17, transparent 70%),
+        var(--dd-glass), rgb(13 16 22 / .55);
+    box-shadow:var(--dd-rim);
+}
+.dd-locked-action {
+    border:0; background:var(--dd-glass), rgb(225 202 165 / .9);
+    box-shadow:var(--dd-rim); color:#241c10; font-weight:680;
+}
+.dd-locked-action:hover { background:#f1dfc5; color:#241c10; }
+.dd-sentiment { background:none; border:0; padding-inline:0; }
+.dd-sentiment-scale { height:6px; border-radius:999px; box-shadow:inset 0 1px 2px rgb(0 0 0 / .55), inset 0 -1px 0 #ffffff14; }
+.dd-sentiment-scale span {
+    width:11px; height:11px; border-radius:50%;
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:inset 0 -2px 3px -1px #6d5626b3, 0 0 8px #d7b88766, 0 1px 3px rgb(0 0 0 / .5);
+}
+.dd-logo { border:0; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 1px #ffffff1a; border-radius:7px; }
+
+/* Rows stay flat and keep their heights. The only change is the edge:
+   hairlines fade at both sides instead of stopping dead, and an open
+   row lifts by light rather than by a block of colour. */
+.dd-alert { border-top:0; position:relative; }
+.dd-alert::before,.dd-sector-row::after {
+    content:""; position:absolute; inset:0 0 auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(255,255,255,.1) 8%,rgba(255,255,255,.1) 92%,transparent);
+}
+.dd-sector-list > .dd-sector-row { position:relative; border-bottom:0; }
+.dd-sector-row::after { inset:auto 0 0; }
+.dd-alert-trigger,.dd-sector-row { border-radius:10px; transition:background-color 180ms; }
+.dd-alert-trigger { padding-inline:6px; }
+.dd-alert-trigger:active { background:rgba(255,255,255,.06); }
+
+/* One inevitable move per element, then rest. The inspector slides on
+   the homepage's easing, a press settles the control it touched, and
+   nothing on the page moves on its own after that. */
+.dd-alert-track { transition:transform 460ms var(--dd-ease); }
+@media(prefers-reduced-motion:no-preference){
+    .dd-switch button:active,.dd-tape button:active { transform:scale(.97); }
+    .dd-switch button,.dd-tape button { transition:color 220ms var(--dd-ease), transform 180ms var(--dd-ease); }
+}
+@media(prefers-reduced-motion:reduce){
+    .dd-alert-track { transition:none; }
+}
