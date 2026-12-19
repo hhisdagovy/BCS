@@ -752,6 +752,10 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
     // content can shift things inside a fixed-height layer without resizing it.
     function measureDeck() {
         deckMeasures++;
+        // An empty deck has no geometry worth touching the DOM for.
+        // The wheel policy test runs this file against exactly that.
+        if (!layers.length) return { deckBottom: 0, layers: [], garden: null,
+            actions: null, badge: null, navBottom: null, viewY: null, view: null };
         const y = scrollY;
         const rects = layers.map(layer => layer.getBoundingClientRect());
         const deckStyle = getComputedStyle(deck);
