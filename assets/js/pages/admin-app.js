@@ -1685,7 +1685,8 @@
             general: 'General',
             signals: 'Signals',
             subscription: 'Subscription',
-            technical: 'Getting Started'
+            technical: 'Getting Started',
+            duediligence: 'Risk & Due Diligence'
         };
 
         let _faqItems = [];
@@ -1881,24 +1882,31 @@
         };
 
         document.getElementById('faqSeedDefaultsBtn').addEventListener('click', async () => {
-            if (!confirm('This will add the 12 default FAQ items to Supabase. Continue?')) return;
+            if (!confirm('This will add the 19 default FAQ items to Supabase. Continue?')) return;
             const btn = document.getElementById('faqSeedDefaultsBtn');
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Seeding…';
 
             const defaults = [
-                { category: 'general', order: 0, question: 'What is Blue Chip Signals?', answer: 'Blue Chip Signals is a premium service that provides real-time trading signals for blue-chip stocks including SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL. We use a proprietary momentum breakout strategy based on VWAP and MFI indicators to identify high-probability trading opportunities.' },
-                { category: 'general', order: 1, question: 'How does Blue Chip Signals work?', answer: 'Our algorithms monitor price action, volume, and momentum indicators throughout the trading day. When a high-probability setup is detected, a signal is immediately sent to your Telegram channel with all the details you need to act on it.' },
-                { category: 'general', order: 2, question: 'How are the signals delivered?', answer: "All signals are delivered instantly via dedicated Telegram channels. Once you subscribe, you'll receive immediate access to the channels included in your plan. Telegram is free to download on iOS, Android, and desktop." },
-                { category: 'signals', order: 3, question: 'How many signals can I expect per day?', answer: 'Each of our signal channels generates between 4 to 7 high-quality signals per trading day, ensuring you have a steady stream of opportunities during live market hours.' },
-                { category: 'signals', order: 4, question: 'What information do the signals include?', answer: 'Each signal includes the stock ticker, whether it\'s a call or put, the suggested strike price, the option premium, and the expiration date. You get everything you need to place the trade immediately.' },
-                { category: 'signals', order: 5, question: 'Which stocks and tickers are covered?', answer: 'We currently cover SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL -  some of the most liquid and actively traded securities in the market. We are continuously evaluating additional tickers to add to the platform.' },
-                { category: 'subscription', order: 6, question: 'Can I cancel my subscription?', answer: 'Yes, you can cancel at any time with no questions asked. You will retain full access to the service for the remainder of your current billing period.' },
-                { category: 'subscription', order: 7, question: 'What plans are available?', answer: "We offer flexible subscription tiers depending on how many tickers you want access to. Visit our pricing page on the homepage to see the current plans and what's included in each." },
-                { category: 'subscription', order: 8, question: 'Is there a free trial?', answer: 'We offer a free demo call so you can see exactly what our signals look like and ask any questions before committing. Book a demo directly from our homepage.' },
-                { category: 'technical', order: 9, question: 'Do I need any trading experience?', answer: 'No prior experience is required. Our signals are designed to be easy to follow for everyone, from complete beginners to seasoned traders. We include all the details you need -  entry point, strike price, expiration, and more.' },
-                { category: 'technical', order: 10, question: 'What do I need to get started?', answer: "You'll need a brokerage account that supports options trading (such as TD Ameritrade, Webull, or Robinhood), a Telegram account to receive signals, and an active Blue Chip Signals subscription." },
-                { category: 'technical', order: 11, question: 'How quickly can I access signals after subscribing?', answer: "Access is granted within minutes of your subscription being confirmed. You'll receive onboarding instructions with links to your Telegram channels immediately after payment." }
+                { category: 'general', order: 0, question: 'What is Blue Chip Signals?', answer: 'A signal service for large-cap options. Each Signal Engine watches one ticker through the trading day and sends an alert when its setup appears. Signum covers SPY, AAPL, TSLA, META, MSFT, and AMZN.' },
+                { category: 'general', order: 1, question: 'How does Blue Chip Signals work?', answer: 'The engines read live market data all session: price action, volume, momentum, and the chart around them. Most scans end in nothing, on purpose. When a setup clears the engine\'s own rules, the alert goes out with the entry, the targets, and the stop.' },
+                { category: 'general', order: 2, question: 'How are the signals delivered?', answer: 'On Telegram, in a private channel for each engine in your membership. The dashboard holds the same signals on record, so nothing depends on catching a notification.' },
+                { category: 'signals', order: 3, question: 'How many signals can I expect per day?', answer: 'There\'s no quota. An engine only fires when its setup appears, so some days bring several alerts and some bring none. A quiet day is the engine doing its job, not missing it.' },
+                { category: 'signals', order: 4, question: 'What information do the signals include?', answer: 'The ticker, call or put, the strike, the expiration, the premium at the alert, and the plan for the trade: entry, targets, and stop. You shouldn\'t have to guess what the alert means.' },
+                { category: 'signals', order: 5, question: 'Which tickers are covered?', answer: 'Signum covers six: SPY, AAPL, TSLA, META, MSFT, and AMZN. Vigil is one Signal Engine of your choosing, so confirm your ticker with us before you buy. Engines that haven\'t earned a live place run in shadow and aren\'t sold.' },
+                { category: 'signals', order: 6, question: 'Where can I see the results?', answer: 'On the track record. Every closed signal stays there, wins and losses, from the same ledger the dashboard reads. We don\'t publish a win rate here because a single number hides more than it shows.' },
+                { category: 'subscription', order: 7, question: 'What plans are available?', answer: 'Vigil is one Signal Engine for $1,995. Signum is the six blue chips with every member tool for $4,995. Oculus, twelve engines, is planned and not for sale yet. The pricing page lays out exactly what\'s in each.' },
+                { category: 'subscription', order: 8, question: 'What does lifetime access cover?', answer: 'The first 100 memberships pay once and never renew. One payment covers your membership and every improvement, for the life of the service. After the founding 100, Vigil becomes $2,995 a year and Signum $9,995 a year.' },
+                { category: 'subscription', order: 9, question: 'Is there a free trial?', answer: 'No. There\'s a free 30-minute demo instead, where you see the engines, a real alert, and the dashboard, and ask whatever you want before you decide. It books right on this site.' },
+                { category: 'subscription', order: 10, question: 'Can I cancel?', answer: 'Founding memberships don\'t renew, so there\'s nothing to cancel. If you\'re on an annual plan, email support@bcs.ad at least 72 hours before the billing date and the renewal stops. Access runs to the end of the term you paid for.' },
+                { category: 'subscription', order: 11, question: 'What about refunds?', answer: 'Payments are final once access is provisioned, and refund requests get reviewed case by case rather than promised. That\'s exactly why the demo exists: see the whole thing first, then decide.' },
+                { category: 'technical', order: 12, question: 'Do I need any trading experience?', answer: 'You need to understand options well enough to place an order and size it, because an option can go to zero. The alerts themselves are written plainly, with the entry and the stop stated, and the demo walks through one end to end.' },
+                { category: 'technical', order: 13, question: 'What do I need to get started?', answer: 'A brokerage account approved for options, Telegram on your phone, and a membership. That\'s the whole list.' },
+                { category: 'technical', order: 14, question: 'How quickly do I get access after paying?', answer: 'Once payment clears, your welcome email carries a link to set your password. Sign in to the dashboard, connect Telegram there, and your engines\' channels open to you. PayPal memberships we set up by hand, so keep your receipt.' },
+                { category: 'duediligence', order: 15, question: 'Why does it cost what it costs?', answer: 'You\'re paying for engines built and tuned one ticker at a time, live market data through every session, and a record we don\'t edit. Whether that\'s worth it depends on what you trade and how often. The demo is where you judge it, without pressure either way.' },
+                { category: 'duediligence', order: 16, question: 'What happens if I lose money on these alerts?', answer: 'You will have losing trades. Options can lose their entire premium, and no signal service changes that. We don\'t guarantee profitability, every trade is your decision with your capital, and you should only trade money you can afford to lose.' },
+                { category: 'duediligence', order: 17, question: 'Is this financial advice?', answer: 'No. Blue Chip Signals isn\'t a registered investment adviser or broker-dealer, and the alerts are educational market ideas, not personalized advice or a recommendation to buy or sell anything. All trading decisions are yours.' },
+                { category: 'duediligence', order: 18, question: 'Does Blue Chip Signals manage funds or execute trades?', answer: 'No. We don\'t manage capital, touch your brokerage account, or place trades for you. The alert arrives, and what happens next is entirely yours.' }
             ];
 
             try {
