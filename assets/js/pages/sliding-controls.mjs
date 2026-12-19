@@ -1,3 +1,3 @@
-import { attachSlidingControls } from './sliding-bead.mjs?v=20261219-scrub2';
+import { attachSlidingControls } from './sliding-bead.mjs?v=20261219-tape1';
 
 attachSlidingControls(document);

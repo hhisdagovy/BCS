@@ -6,6 +6,16 @@
 // arrives from data places instantly, because data arriving is not a
 // member choosing. Measurements happen on a press, a drag start, or
 // a resize, never per frame; the drag itself only writes transform.
+//
+// A channel wider than its box (the ticker tape, the desk nav on a
+// phone) has two horizontal gestures, and they cannot both own a
+// swipe. The first build gave every swipe to the bead, so the tape
+// itself never scrolled: a member swiping for the tickers off the
+// right edge changed ticker instead, and the rest of the fleet was
+// unreachable. The split now follows the recipe's own words. A
+// finger drags the bead itself, starting on the chosen segment.
+// Anywhere else, the swipe is the browser's own scrolling, with
+// its momentum, because nothing hand-rolled feels as inevitable.
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const attached = new WeakSet();
@@ -57,7 +67,54 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
       `scale(${(w / baseW).toFixed(4)}, ${(h / baseH).toFixed(4)})`;
   };
 
+  const scrollableX = () => container.scrollWidth > container.clientWidth + 1;
+
+  // The stylesheet needs to know a channel scrolls before a finger
+  // lands, since touch-action is read at the start of a gesture.
+  // The position rides along so edge fades only fade an edge that
+  // really has more behind it.
+  const markScroll = () => {
+    container.toggleAttribute('data-glass-scrollable', scrollableX());
+    if (!scrollableX()) {
+      container.removeAttribute('data-glass-scroll');
+      return;
+    }
+    const max = container.scrollWidth - container.clientWidth;
+    container.dataset.glassScroll =
+      container.scrollLeft <= 1 ? 'start' : container.scrollLeft >= max - 1 ? 'end' : 'mid';
+  };
+  let scrollFrame = 0;
+  container.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollFrame)
+        scrollFrame = requestAnimationFrame(() => {
+          scrollFrame = 0;
+          markScroll();
+        });
+    },
+    { passive: true },
+  );
+
+  // A choice a member just made ends fully in view. Tapping the
+  // sliver of a ticker at the faded edge, or dragging the bead
+  // past the edge, used to leave the chosen segment half off the
+  // tape, which read as the control not finishing its one motion.
+  const reveal = (el) => {
+    if (!el || !scrollableX()) return;
+    const pad = 12;
+    const left = el.offsetLeft;
+    const right = left + el.offsetWidth;
+    let to = null;
+    if (left < container.scrollLeft + pad) to = Math.max(0, left - pad);
+    else if (right > container.scrollLeft + container.clientWidth - pad)
+      to = right - container.clientWidth + pad;
+    if (to === null) return;
+    container.scrollTo({ left: to, behavior: still.matches ? 'auto' : 'smooth' });
+  };
+
   const place = (instant) => {
+    markScroll();
     if (dragging) return;
     const on = items().find(isActive);
     if (!on) {
@@ -108,6 +165,8 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
         return;
       }
       userChoiceAt = performance.now();
+      const chosen = event.target.closest?.('button, a');
+      if (chosen && container.contains(chosen)) requestAnimationFrame(() => reveal(chosen));
     },
     true,
   );
@@ -150,11 +209,18 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
     // every choice while the page behind it never moves.
     const edge = 34;
     if (container.scrollWidth > container.clientWidth + 1) {
-      if (drag.clientX < drag.rect.left + edge) container.scrollLeft -= 7;
-      else if (drag.clientX > drag.rect.right - edge) container.scrollLeft += 7;
+      // Deeper into the edge, faster, but never so fast the
+      // choices blur past the one the finger wants.
+      // Only toward the edge the finger travelled to. A bead
+      // grabbed near an edge and dragged back across the tape
+      // must not scroll the tape the other way first.
+      if (drag.clientX < drag.rect.left + edge && drag.clientX <= drag.startX + 2)
+        container.scrollLeft -= 1 + ((drag.rect.left + edge - drag.clientX) / edge) * 4;
+      else if (drag.clientX > drag.rect.right - edge && drag.clientX >= drag.startX - 2)
+        container.scrollLeft += 1 + ((drag.clientX - (drag.rect.right - edge)) / edge) * 4;
     }
-    const targetX = drag.clientX - drag.rect.left + container.scrollLeft;
-    const targetY = drag.clientY - drag.rect.top + container.scrollTop;
+    const targetX = drag.clientX - drag.rect.left + container.scrollLeft - drag.grabX;
+    const targetY = drag.clientY - drag.rect.top + container.scrollTop - drag.grabY;
     const dt = Math.min(50, now - drag.last);
     drag.last = now;
     const k = still.matches ? 1 : 1 - Math.exp(-dt / 42);
@@ -180,14 +246,28 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
     const boxes = items().map(geometry);
     if (boxes.length < 2) return;
     const on = boxes.find((g) => isActive(g.el)) || boxes[0];
+    const touched = event.target.closest?.('button, a');
+    const onBead = !!touched && touched === on.el && isActive(touched);
+    // On a scrolling channel a touch that starts anywhere but the
+    // bead belongs to the browser. Claiming it here, even just to
+    // watch it, is what kept the tape frozen. A mouse keeps the
+    // old behavior, since a wheel already scrolls the channel and
+    // a mouse drag has no native scrolling to protect.
+    if (event.pointerType !== 'mouse' && scrollableX() && !onBead) return;
+    const rect = container.getBoundingClientRect();
     drag = {
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       clientX: event.clientX,
       clientY: event.clientY,
-      rect: container.getBoundingClientRect(),
+      rect,
       boxes,
+      // A bead grabbed off center stays grabbed off center, the
+      // way a real object does. A drag that starts elsewhere on a
+      // fixed channel still calls the bead to the finger.
+      grabX: onBead ? event.clientX - rect.left + container.scrollLeft - on.cx : 0,
+      grabY: onBead ? event.clientY - rect.top + container.scrollTop - on.cy : 0,
       cx: on.cx,
       cy: on.cy,
       last: performance.now(),
@@ -232,8 +312,8 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
     if (!drag || event.pointerId !== drag.id) return;
     const wasDragging = dragging;
     const boxes = drag.boxes;
-    const cx = drag.clientX - drag.rect.left + container.scrollLeft;
-    const cy = drag.clientY - drag.rect.top + container.scrollTop;
+    const cx = drag.clientX - drag.rect.left + container.scrollLeft - drag.grabX;
+    const cy = drag.clientY - drag.rect.top + container.scrollTop - drag.grabY;
     dragging = false;
     drag = null;
     cancelAnimationFrame(dragFrame);
@@ -259,6 +339,7 @@ export function attachSlidingBead(container, itemSelector = ':scope > button, :s
     userChoiceAt = performance.now();
     if (isActive(best.el)) {
       place(false);
+      reveal(best.el);
       return;
     }
     // Let the bead settle under its own transition while the choice

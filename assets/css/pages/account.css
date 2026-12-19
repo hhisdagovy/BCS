@@ -574,6 +574,10 @@
    channel, a finger can drag it, and the current section stops
    painting its own glass once the bead is placed. */
 .bs-settings-nav[data-sliding-bead] { position:relative; touch-action:pan-y; }
+/* Same split as the ticker tape if the tabs ever outgrow a phone:
+   the channel scrolls natively, the bead keeps its drag. */
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] { touch-action:pan-x pan-y; overscroll-behavior-x:contain; }
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] > a[aria-current="page"] { touch-action:pan-y; }
 .bs-settings-nav[data-sliding-bead] > a { position:relative; z-index:1; }
 .bs-settings-nav .dd-glass-bead {
     position:absolute; z-index:0; top:0; left:0; border-radius:14px;

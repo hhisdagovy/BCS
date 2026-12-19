@@ -177,6 +177,20 @@
     -webkit-mask-image:linear-gradient(to right,black calc(100% - 26px),transparent);
     mask-image:linear-gradient(to right,black calc(100% - 26px),transparent);
 }
+/* The fade is a promise that more tickers sit behind it, so it
+   follows the tape. Midway both edges fade, at the end only the
+   left does, and a tape that fits fades nothing. */
+.dd-tape[data-glass-scroll="mid"] {
+    -webkit-mask-image:linear-gradient(to right,transparent,black 26px,black calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to right,transparent,black 26px,black calc(100% - 26px),transparent);
+}
+.dd-tape[data-glass-scroll="end"] {
+    -webkit-mask-image:linear-gradient(to right,transparent,black 26px);
+    mask-image:linear-gradient(to right,transparent,black 26px);
+}
+.dd-tape[data-sliding-bead]:not([data-glass-scrollable]) {
+    -webkit-mask-image:none; mask-image:none;
+}
 .dd-tape::-webkit-scrollbar { display:none; }
 .dd-tape button { border-radius:13px; min-height:42px; padding-block:4px; transition:color 220ms var(--dd-ease); }
 .dd-tape button:hover { background:rgba(255,255,255,.035); }
@@ -608,6 +622,23 @@
    scale on press, because text shrinking under a travelling bead
    read as a glitch, not a press. */
 [data-sliding-bead] { position:relative; touch-action:pan-y; }
+
+/* A channel wider than its box scrolls like one. December 19th,
+   2026, after the ticker tape wouldn't slide on a phone: pan-y on
+   the container told the browser every horizontal swipe was ours,
+   so the tape never moved and the bead changed ticker instead.
+   The channel now hands horizontal swipes to native scrolling,
+   and only the chosen segment keeps pan-y, because a finger that
+   starts on the bead is dragging the bead. Vertical stays the
+   page's everywhere, including on the bead itself. */
+[data-sliding-bead][data-glass-scrollable] {
+    touch-action:pan-x pan-y; overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+}
+[data-sliding-bead][data-glass-scrollable] > :is(.active,.sf-tf-active,.is-active,
+    [aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+    touch-action:pan-y;
+}
 [data-sliding-bead] > :is(button,a) { position:relative; z-index:1; }
 .dd-glass-bead { transform-origin:0 0; will-change:transform; }
 @media(prefers-reduced-motion:no-preference){

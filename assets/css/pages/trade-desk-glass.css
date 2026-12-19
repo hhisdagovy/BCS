@@ -1406,6 +1406,23 @@
    press scale are gone, because a segment shrinking under a
    travelling bead read as a glitch. */
 [data-sliding-bead] { position:relative; touch-action:pan-y; }
+
+/* A channel wider than its box scrolls like one. December 19th,
+   2026, after the ticker tape wouldn't slide on a phone: pan-y on
+   the container told the browser every horizontal swipe was ours,
+   so the tape never moved and the bead changed ticker instead.
+   The channel now hands horizontal swipes to native scrolling,
+   and only the chosen segment keeps pan-y, because a finger that
+   starts on the bead is dragging the bead. Vertical stays the
+   page's everywhere, including on the bead itself. */
+[data-sliding-bead][data-glass-scrollable] {
+    touch-action:pan-x pan-y; overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+}
+[data-sliding-bead][data-glass-scrollable] > :is(.active,.sf-tf-active,.is-active,
+    [aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+    touch-action:pan-y;
+}
 [data-sliding-bead] > :is(button,a) { position:relative; z-index:1; }
 .dd-glass-bead {
     position:absolute; z-index:0; top:0; left:0; border-radius:999px;
