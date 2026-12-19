@@ -1569,3 +1569,118 @@ html[data-bcs-transition-hold]::view-transition-new(bcs-navigation) { opacity: 0
 @media (prefers-reduced-motion: reduce) {
     .bcs-skeleton { animation: none; }
 }
+
+/* One loading language for the member area, December 19th, 2026.
+   History had a placeholder and the Trade Desk had a line of text, so
+   waiting felt different depending on where a member tapped. Every
+   surface now waits in the room it will land in: the sheet already in
+   place, fading hairlines where rows will sit, quiet glass where
+   controls will land, and one slow gold light instead of a spinner.
+   A skeleton is shape, never content. Nothing here carries a number,
+   a name, or a row that could read as real for a second, and the
+   geometry matches the panel it stands in for, so data arriving
+   doesn't move the page. Motion is one breath on opacity plus a
+   transform sweep. No blur, no layout reads, and reduced motion
+   gets the still sheet. */
+.bcs-load {
+    --bl-ink:#07080b; --bl-panel:#0c0d10; --bl-rule:rgba(255,255,255,.1);
+    --bl-muted:#adb0b6; --bl-gold:#c9b037;
+    --bl-sheet:radial-gradient(ellipse 55% 130px at 12% 0,#ffe9bf14,transparent 70%),linear-gradient(180deg,#101116,#08090c 180px);
+    --bl-rim:inset 0 1px 1px #fff8e652,inset 1px 0 1px #d5e5fa1a,inset -1px 0 1px #c3d6ee14,inset 0 -1px 1px #ffffff08;
+    --bl-glass:radial-gradient(ellipse 38% 90% at 0 0,#ffe9bf1c,transparent),radial-gradient(ellipse 35% 78% at 100% 100%,#cedeef16,transparent),linear-gradient(#c8dff519,#8093aa06 19%,transparent 75%,#cde3ff10);
+    --bl-glass-rim:inset 1px 1px 1px #fff8e670,inset -1px -1px 1px #c3d6ee30,inset 0 0 0 1px #d5e5fa1a;
+    --bl-track:linear-gradient(180deg,#ffffff0d,#ffffff04 45%,#00000038);
+    --bl-serif:'Newsreader',Georgia,'Times New Roman',serif;
+    --bl-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    display:grid; gap:18px; color:var(--bl-muted);
+}
+.bcs-load .bcs-skeleton { position:relative; overflow-x:clip; background:rgba(255,255,255,.075); }
+.bcs-load .bcs-skeleton::after {
+    content:""; position:absolute; inset:0 auto 0 0; width:55%;
+    background:linear-gradient(100deg,transparent,rgba(255,233,191,.14),transparent);
+    transform:translateX(-110%); animation:bcs-load-sweep 1.9s ease-in-out infinite;
+}
+@keyframes bcs-load-sweep { 0%{transform:translateX(-110%)} 65%,100%{transform:translateX(290%)} }
+.bcs-load-note {
+    margin:0; text-align:center; font-family:var(--bl-mono); font-size:.72rem;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--bl-gold);
+}
+.bcs-load-sheet {
+    background:var(--bl-sheet); box-shadow:var(--bl-rim); border-radius:18px;
+    padding:22px; display:grid; gap:16px; align-content:start;
+}
+.bcs-load-title { width:min(240px,55%); height:26px; margin-inline:auto; border-radius:6px; }
+.bcs-load-rule {
+    height:1px; border:0; margin:0;
+    background:linear-gradient(90deg,transparent,rgba(201,176,55,.55),transparent);
+}
+.bcs-load-hairline { height:1px; background:linear-gradient(90deg,transparent,var(--bl-rule) 18%,var(--bl-rule) 82%,transparent); }
+/* The recessed channel the desk nav lives in, with the real tab names,
+   because chrome is known even when data isn't. */
+.bcs-load-tabs {
+    display:flex; gap:4px; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+    width:fit-content; max-width:100%; margin-inline:auto; padding:4px;
+    border-radius:999px; background:var(--bl-track);
+    box-shadow:inset 0 1px 1px #d5e5fa1f,inset 0 2px 5px -2px rgb(0 0 0/.65);
+}
+.bcs-load-tab {
+    padding:8px 16px; border-radius:999px; white-space:nowrap;
+    font-size:.85rem; color:var(--bl-muted);
+}
+.bcs-load-tab[data-on] { background:var(--bl-glass); box-shadow:var(--bl-glass-rim); color:#faf9f6; }
+.bcs-load-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.bcs-load-stat { display:grid; justify-items:center; gap:9px; padding:6px 10px; position:relative; }
+.bcs-load-stat + .bcs-load-stat::before {
+    content:""; position:absolute; left:0; top:8%; height:84%; width:1px;
+    background:linear-gradient(180deg,transparent,var(--bl-rule),transparent);
+}
+.bcs-load-stat i:first-child { width:64px; height:8px; }
+.bcs-load-stat i:last-child { width:82px; height:20px; }
+.bcs-load-rows { display:grid; }
+.bcs-load-row {
+    min-height:45px; display:grid; grid-template-columns:24px minmax(0,1fr) 18% 14%;
+    align-items:center; gap:12px; padding-inline:6px; position:relative;
+}
+.bcs-load-row + .bcs-load-row::before {
+    content:""; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg,transparent,var(--bl-rule) 12%,var(--bl-rule) 88%,transparent);
+}
+.bcs-load-row i { height:10px; }
+.bcs-load-row i:first-child { width:22px; height:22px; border-radius:50%; }
+.bcs-load-row i:nth-child(2) { width:46%; }
+.bcs-load-row i:nth-child(n+3) { justify-self:end; width:70%; }
+.bcs-load-chart { height:240px; display:flex; flex-direction:column; justify-content:space-between; padding-block:14px; }
+.bcs-load-chart i { height:1px; width:100%; }
+.bcs-load-lines { display:grid; gap:11px; justify-items:center; }
+.bcs-load-lines i { height:10px; width:100%; }
+.bcs-load-lines i:nth-child(3n) { width:72%; }
+.bcs-load-form { display:grid; gap:14px; width:min(440px,100%); margin-inline:auto; }
+.bcs-load-field { display:grid; gap:7px; }
+.bcs-load-field i:first-child { width:96px; height:8px; }
+.bcs-load-field i:last-child { height:48px; border-radius:12px; }
+.bcs-load-split { display:grid; grid-template-columns:200px minmax(0,1fr); gap:22px; align-items:stretch; }
+.bcs-load-nav { display:grid; gap:6px; align-content:center; }
+.bcs-load-nav span { padding:10px 16px; border-radius:999px; font-size:.9rem; }
+.bcs-load-nav span[data-on] { background:var(--bl-glass); box-shadow:var(--bl-glass-rim); color:#faf9f6; }
+.bcs-load-avatar { width:112px; height:112px; border-radius:50%; margin-inline:auto; }
+.bcs-load-error { display:grid; justify-items:center; gap:12px; padding:36px 22px; text-align:center; }
+.bcs-load-error p { margin:0; font-family:var(--bl-serif); font-size:1.15rem; color:#faf9f6; }
+.bcs-load-error small { color:var(--bl-muted); font-size:.85rem; }
+.bcs-load-retry {
+    min-height:44px; padding:0 22px; border:0; border-radius:999px; cursor:pointer;
+    background:var(--bl-glass); box-shadow:var(--bl-glass-rim); color:#faf9f6;
+    font:inherit; font-size:.9rem;
+}
+@media(max-width:700px){
+    .bcs-load-sheet { padding:16px; border-radius:14px; }
+    .bcs-load-stats { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:16px; }
+    .bcs-load-stat:nth-child(3)::before { display:none; }
+    .bcs-load-split { grid-template-columns:minmax(0,1fr); }
+    .bcs-load-nav { display:flex; overflow-x:clip; justify-content:center; }
+    .bcs-load-avatar { width:96px; height:96px; }
+    .bcs-load-tab { padding:8px 11px; font-size:.8rem; }
+    .bcs-load-chart { height:190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bcs-load .bcs-skeleton::after { animation:none; display:none; }
+}

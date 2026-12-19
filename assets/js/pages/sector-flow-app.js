@@ -12,6 +12,8 @@ import {
     isStaffUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
 import * as core from '/assets/js/pages/sector-flow-core.mjs?v=20260801-v2-spacing';
 import * as render from '/assets/js/pages/sector-flow-render.mjs?v=20260801-v2-spacing';
+import { loadingGate, loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
+import { holdRegion, skeletonRows } from '/assets/js/member-loading-region.mjs';
 
 let supabase = null;
 
@@ -23,7 +25,7 @@ const state = {
     edges: [],
     capturedAtMs: null,
     partial: false,
-    overlay: { title: 'Loading sector data…' },
+    overlay: null,
     selectedEtf: null,
     pollTimer: null,
     statusTimer: null,
@@ -217,6 +219,14 @@ async function loadConstituents(etf) {
     if (known && known.holdings.some((h) => h.contribution_pp != null)) return;
 
     constituentRequests.add(etf);
+    // About a second on a first visit to a sector, cached after. The
+    // detail above is real, so only this strip waits, and a miss clears
+    // it silently, which was always the deal for this context.
+    const gate = loadingGate(() => {
+        if (state.selectedEtf === etf && !els.constituents.childElementCount) {
+            els.constituents.innerHTML = skeletonRows(3, 'Loading sector holdings');
+        }
+    });
     try {
         const response = await fetch(
             `${FLASK_BASE}/api/sector/constituents?etf=${encodeURIComponent(etf)}`,
@@ -242,6 +252,11 @@ async function loadConstituents(etf) {
         console.warn('Sector constituents:', error?.message || error);
     } finally {
         constituentRequests.delete(etf);
+        await gate.done();
+        // A successful read already painted over the skeleton. Anything
+        // still wearing it didn't land, so it goes away rather than
+        // promising holdings forever.
+        els.constituents.querySelector(':scope > .bcs-load')?.remove();
     }
 }
 
@@ -256,6 +271,42 @@ function inspectHistory(etf) {
     atlas.agreement = null;
     atlas.agreementFor = null;
     setView('atlas');
+}
+
+/* ── Waiting ─────────────────────────────────────────────────────── */
+
+// The desk holds the whole panel for the first mount. These holds are
+// for what happens after: a timeframe switch, an atlas window. The old
+// code put a sentence over the map and left the previous timeframe's
+// rankings and detail sitting underneath it, labelled as the new one.
+// A switch is new data, so the region waits as a skeleton. A poll is
+// the same data again, so it never touches these and a failed poll
+// leaves the last good capture exactly where it was.
+let liveHold = null;
+let atlasHold = null;
+
+function holdLive() {
+    if (liveHold) { liveHold.again(); return; }
+    liveHold = holdRegion([els.liveView],
+        loadingMarkup('chart', { note: 'Sector rotation' }) + loadingMarkup('rows'));
+}
+async function releaseLive() {
+    const hold = liveHold;
+    liveHold = null;
+    await hold?.release();
+}
+function holdAtlas() {
+    if (atlasHold) { atlasHold.again(); return; }
+    // The window bar stays, because it's how a member changes their mind
+    // mid-load. Everything it controls waits together.
+    atlasHold = holdRegion(
+        [...els.atlas.children].filter(el => !el.classList.contains('sf-atlas-bar')),
+        loadingMarkup('chart', { note: 'Rotation history' }) + loadingMarkup('rows'));
+}
+async function releaseAtlas() {
+    const hold = atlasHold;
+    atlasHold = null;
+    await hold?.release();
 }
 
 /* ── Data loading ────────────────────────────────────────────────── */
@@ -285,9 +336,7 @@ async function loadTimeframe({ showLoading = false } = {}) {
     const controller = new AbortController();
     state.abort = controller;
 
-    if (showLoading) {
-        applyResult(seq, { overlay: { title: 'Loading sector data…' } });
-    }
+    if (showLoading) holdLive();
 
     try {
         const latest = await supabase
@@ -308,6 +357,7 @@ async function loadTimeframe({ showLoading = false } = {}) {
                     message: 'The rotation engine has not published data for this timeframe. Check back during market hours.',
                 },
             });
+            await releaseLive();
             return;
         }
 
@@ -333,6 +383,7 @@ async function loadTimeframe({ showLoading = false } = {}) {
                     message: `The latest capture was rejected (${check.reason}). Nothing is shown rather than showing inconsistent data.`,
                 },
             });
+            await releaseLive();
             return;
         }
 
@@ -344,21 +395,23 @@ async function loadTimeframe({ showLoading = false } = {}) {
             partial: check.partial,
             overlay: null,
         });
+        await releaseLive();
     } catch (error) {
         if (seq !== state.seq || controller.signal.aborted) return;
         console.error('[sector-flow] load error', error);
-        applyResult(seq, {
-            rows: [], edges: [], capturedAtMs: null, partial: false,
-            overlay: isMissingTableError(error)
-                ? {
-                    title: 'Sector flow is not provisioned yet',
-                    message: 'The Supabase tables for this tool have not been created. This is a setup step, not an outage.',
-                }
-                : {
-                    title: 'Unable to load sector data',
-                    message: 'Supabase request failed. The view will retry automatically on the next refresh.',
-                },
-        });
+        // A poll that misses is not news while a capture is on screen.
+        // The timestamp already says how old the data is.
+        if (!showLoading && state.rows.length) return;
+        applyResult(seq, { rows: [], edges: [], capturedAtMs: null, partial: false, overlay: null });
+        if (!liveHold) holdLive();
+        await liveHold.fail(isMissingTableError(error)
+            ? loadingError('Sector flow is not provisioned yet.', {
+                detail: 'This is a setup step, not an outage.',
+            })
+            : loadingError('Sector data could not load.', {
+                detail: 'The view also retries on its own refresh.',
+                retry: 'Try again',
+            }), () => { void loadTimeframe({ showLoading: true }); });
     }
 }
 
@@ -442,9 +495,14 @@ function paintAgreement() {
     const agreement = atlas.agreement;
     if (!agreement || !agreement.captures.length) {
         render.renderTimeframeStrip(els.tfStrip, render.createTooltip(els.tfTooltip, els.tfWrap), { agreement: null });
-        els.tfNote.textContent = atlas.selectedEtf
-            ? 'Loading timeframe detail…'
-            : 'No sector selected yet.';
+        // An agreement that came back with no captures used to say
+        // "Loading" for good. The skeleton in the strip owns the wait,
+        // and this line only speaks once there's a fact to state.
+        els.tfNote.textContent = !atlas.selectedEtf
+            ? 'No sector selected yet.'
+            : atlas.agreementFor === atlas.selectedEtf
+                ? 'No timeframe captures for this sector in this window.'
+                : '';
         return;
     }
     const sector = (atlas.tape ? atlas.tape.sectors : []).find((s) => s.etf === agreement.etf);
@@ -481,7 +539,7 @@ async function loadAtlas({ showLoading = false } = {}) {
     const controller = new AbortController();
     atlas.abort = controller;
 
-    if (showLoading) setAtlasOverlay({ title: 'Building the atlas…' });
+    if (showLoading) holdAtlas();
 
     const floor = core.queryFloorDate(Date.now(), range.days);
     let usedRange = range;
@@ -537,6 +595,7 @@ async function loadAtlas({ showLoading = false } = {}) {
                 message: 'The rotation engine has not published captures for this timeframe and window yet.',
             });
             paintAtlas();
+            await releaseAtlas();
             return;
         }
 
@@ -576,23 +635,24 @@ async function loadAtlas({ showLoading = false } = {}) {
             atlas.selectedEtf = tape.sectors[0].etf;
         }
         paintAtlas();
+        await releaseAtlas();
         if (atlas.selectedEtf) loadAgreement(atlas.selectedEtf);
     } catch (error) {
         if (seq !== atlas.seq || controller.signal.aborted) return;
         console.error('[sector-flow] atlas load error', error);
+        // Same poll rule as the map: a tape on screen outlives a miss.
+        if (!showLoading && atlas.tape) return;
         atlas.tape = null;
-        if (range.source === 'daily' && isMissingTableError(error)) {
-            setAtlasOverlay({
-                title: 'Two-week view needs the rollup views',
-                message: 'sector_flow_daily is not provisioned yet (migration 20260729000001). Use Today or 5 Days until it is applied.',
-            });
-        } else {
-            setAtlasOverlay({
-                title: 'Unable to build the atlas',
-                message: 'The history request failed. Switch windows or reload to retry.',
-            });
-        }
-        paintAtlas();
+        setAtlasOverlay(null);
+        if (!atlasHold) holdAtlas();
+        await atlasHold.fail(range.source === 'daily' && isMissingTableError(error)
+            ? loadingError('The two-week view is not ready yet.', {
+                detail: 'Use Today or 5 Days until it is.',
+            })
+            : loadingError('Rotation history could not load.', {
+                detail: 'The flow map still works.',
+                retry: 'Try again',
+            }), () => { void loadAtlas({ showLoading: true }); });
     }
 }
 
@@ -606,6 +666,24 @@ async function loadAgreement(etf) {
     // a two-week tape does not pull 60,000 rows to fill one panel.
     const days = Math.min(range.days, 5);
     const floor = core.queryFloorDate(Date.now(), days);
+    let slot = els.tfWrap.querySelector(':scope > [data-bcs-load-slot]');
+    if (!slot) {
+        slot = document.createElement('div');
+        slot.dataset.bcsLoadSlot = '';
+        els.tfWrap.append(slot);
+    }
+    slot.innerHTML = '';
+    const gate = loadingGate(() => {
+        if (seq !== atlas.agreementSeq) return;
+        els.tfStrip.style.display = 'none';
+        slot.innerHTML = skeletonRows(4, 'Loading timeframe detail');
+    });
+    const settle = async () => {
+        await gate.done();
+        if (seq !== atlas.agreementSeq) return;
+        slot.innerHTML = '';
+        els.tfStrip.style.display = '';
+    };
     try {
         const { rows } = await fetchAllRows(() => supabase
             .from('sector_flow_snapshots')
@@ -623,12 +701,14 @@ async function loadAgreement(etf) {
         }
         atlas.agreement = core.buildTimeframeAgreement(byTimeframe, etf);
         atlas.agreementFor = etf;
+        await settle();
         if (atlas.view === 'atlas') paintAgreement();
     } catch (error) {
         if (seq !== atlas.agreementSeq) return;
         console.error('[sector-flow] agreement load error', error);
         atlas.agreement = null;
         atlas.agreementFor = null;
+        await settle();
         if (atlas.view === 'atlas') {
             els.tfNote.textContent = 'Timeframe detail could not be loaded for this sector.';
         }

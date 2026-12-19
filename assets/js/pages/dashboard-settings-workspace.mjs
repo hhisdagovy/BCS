@@ -11,8 +11,8 @@ export async function mountWorkspaceSettings(slot, navigate) {
     if (path.origin!==location.origin || path.pathname!=='/assets/css/pages/account.css') throw new Error('Settings styles unavailable');
     const [css,ui,app] = await Promise.all([
         fetch(path,{signal:AbortSignal.timeout(8000)}),
-        import('./account.js?v=shared-workspace'),
-        import('./account-app.js?v=20261219-photodrag')
+        import('./account.js?v=20261219-loading'),
+        import('./account-app.js?v=20261219-loading')
     ]);
     if (!css.ok) throw new Error('Settings styles unavailable');
     if (!document.getElementById('dd-settings-style')) {

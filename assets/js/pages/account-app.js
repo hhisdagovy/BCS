@@ -2,6 +2,8 @@
 import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
+        import { loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
+        import { holdRegion } from '/assets/js/member-loading-region.mjs';
 
 export function startAccountPage(root, {embedded=false}={}) {
         const byId = id => root.querySelector('#'+id);
@@ -16,6 +18,11 @@ export function startAccountPage(root, {embedded=false}={}) {
         let sessionUser = null;
         let memberState = null;
         let canSaveProfile = true;
+        // The first read holds the whole layout, and later reads don't.
+        // Saving a profile re-reads the account, and a member who just
+        // typed their name shouldn't watch it turn back into a skeleton.
+        let accountLoaded = false;
+        let accountHold = null;
         let currentAvatarUrl = '';
         /** 0 = top of image, 100 = bottom. Default 35 favors faces. */
         let currentAvatarPosY = 35;
@@ -440,6 +447,21 @@ export function startAccountPage(root, {embedded=false}={}) {
         });
 
         async function initAccountPage() {
+            // The layout goes away before the first await, not after it.
+            // Embedded in the dashboard the markup is already on screen by
+            // the time this runs, and standalone the auth gate used to
+            // lift before the fetch, so both routes showed a profile with
+            // a "Loading" email, a plan that wasn't a plan yet, and an
+            // avatar letter belonging to nobody.
+            if (!accountLoaded) {
+                if (accountHold) accountHold.again();
+                else accountHold = holdRegion(
+                    [root.querySelector('.bs-settings-header'), root.querySelector('.bs-settings-layout')],
+                    loadingMarkup('settings', { note: 'Your account' }));
+            }
+            // A skeleton carries no account, so the auth gate can lift
+            // over it. Waiting for the session first left a blank page.
+            releaseGate();
             try {
                 if (!await ensureSession()) return false;
 
@@ -455,13 +477,29 @@ export function startAccountPage(root, {embedded=false}={}) {
 
                 canSaveProfile = true;
                 if (!hasAccountIssue) hideAlert('profileError');
+                accountLoaded = true;
+                const hold = accountHold;
+                accountHold = null;
+                await hold?.release();
                 return true;
             } catch (err) {
                 releaseGate();
                 console.error('Error loading account:', err);
-                const issue = byId('accountIssue');
-                if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
-                showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
+                // A refresh that misses keeps the account that's on screen
+                // and says so in the form. A first read that misses has
+                // nothing honest underneath, so the card takes the layout.
+                // Embedded, the shell still gets its false and owns what
+                // happens to the slot from there.
+                if (accountLoaded) {
+                    const issue = byId('accountIssue');
+                    if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
+                    showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
+                } else {
+                    await accountHold?.fail(loadingError('Your account could not load.', {
+                        detail: ACCOUNT_ISSUE_MESSAGE,
+                        retry: 'Try again',
+                    }), () => { void initAccountPage(); });
+                }
                 return false;
             }
         }

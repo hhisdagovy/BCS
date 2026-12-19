@@ -6,16 +6,29 @@
             fetchMemberState,
             evaluateMemberStateAccess,
             isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
-        import { initDeskPlanner, prefillDeskPlanFromSignal, startPlanFromHistory } from './trade-desk-planner.js?v=signal-source';
+        import { initDeskPlanner, prefillDeskPlanFromSignal, startPlanFromHistory } from './trade-desk-planner.js?v=20261219-loading';
         import { signalHistoryHref } from './trade-desk-signal-source.mjs';
         import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs?v=connections';
         import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-lockedcard';
+        import { loadingGate, loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
+        import { holdRegion } from '/assets/js/member-loading-region.mjs';
 
         const embeddedDesk = document.getElementById('dd-embedded-desk');
         const deskRoot = embeddedDesk || document.body;
         const requestedDeskView = () => embeddedDesk
             ? new URLSearchParams(location.search).get('desk') || 'history'
             : location.hash.slice(1);
+        // Standalone, the auth shell covers everything until the first
+        // tab is ready, which meant "Checking membership" was the whole
+        // loading state for a direct visit. The shell wears the desk
+        // skeleton instead, through the same gate, so a fast session
+        // still just lands. Embedded, the dashboard owns that moment.
+        if (!embeddedDesk) loadingGate(() => {
+            const shell = document.getElementById('desk-auth-shell');
+            if (!shell || !document.documentElement.classList.contains('bcs-auth-pending')) return;
+            shell.innerHTML = '<div style="width:min(920px,92vw);text-align:left">'
+                + loadingMarkup('desk', { active: requestedDeskView() || 'overview' }) + '</div>';
+        });
         function onDeskReady(fn) {
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true});
             else queueMicrotask(fn);
@@ -23,6 +36,12 @@
 
         // Trading Journal Application
         let trades = [];
+        // False until a load actually lands, cached trades included.
+        // Every renderer that can say "nothing here" checks it first,
+        // because an empty array before the fetch and an empty journal
+        // after it are not the same fact, and the desk used to print
+        // the second one while the first was still true.
+        let journalLoaded = false;
         let editingTradeId = null;
         let formPlanSnapshot = null;
         let deskRecordingExit = false;
@@ -271,9 +290,10 @@
             initEquityPeriodBar();
             bindLazyDatePickers();
             renderExitRows(null);
-            renderTradesList();
-            updateStats();
-            renderHeatmap();
+            // No first paint of the journal here. The load that brings
+            // the trades paints it, and the skeleton holds the tab
+            // until then. The chart observer still runs, since warming
+            // the libraries while the data is on the way costs nothing.
             observeChartContainer();
 
         });
@@ -612,7 +632,7 @@
         }
 
         async function loadTrades() {
-            if (!currentUserId) return;
+            if (!currentUserId) return false;
             try {
                 const supabase = await getSupabase();
                 const { data, error } = await supabase
@@ -634,17 +654,29 @@
                     }
                 }
 
+                journalLoaded = true;
                 backfillReturnPct();
                 renderTradesList();
                 updateStats();
                 requestChartRender(); renderHeatmap();
+                return true;
             } catch (error) {
                 console.error('Error loading trades:', error);
-                trades = readCachedJournalTrades();
+                // Cached trades are real trades, so a dead fetch with a
+                // cache still opens the journal. A dead fetch without
+                // one knows nothing, and saying "no trades yet" there
+                // would be inventing an empty account. The caller puts
+                // an error card in the skeleton's place instead.
+                let cached = [];
+                try { cached = readCachedJournalTrades(); } catch (_) {}
+                if (!cached.length) return false;
+                trades = cached;
+                journalLoaded = true;
                 backfillReturnPct();
                 renderTradesList();
                 updateStats();
                 requestChartRender(); renderHeatmap();
+                return true;
             }
         }
 
@@ -833,6 +865,7 @@
 
         // Render trades as compact rows
         function renderTradesList(tradesToRender = trades) {
+            if (!journalLoaded) return;
             const container = document.getElementById('tradesListContainer');
 
             if (tradesToRender.length === 0) {
@@ -1107,6 +1140,7 @@
 
         // Update stats
         function updateStats() {
+            if (!journalLoaded) return;
             renderRecentJournalTrades();
             renderDeskPositions();
             window.dispatchEvent(new Event('trade-desk-trades-changed'));
@@ -1248,6 +1282,7 @@
         }
 
         function renderHeatmap() {
+            if (!journalLoaded) return;
             const body   = document.getElementById('jn-heatmap-body');
             const yrBadge = document.getElementById('hm-year-badge');
             if (!body) return;
@@ -1481,38 +1516,74 @@
         }
 
         // Render charts
-        // Guard: never call a charting API before the libs are present. Shows an
-        // unobtrusive loading note on the equity chart while the libs fetch.
+        // Guard: never call a charting API before the libs are present, and
+        // never paint a chart before the journal lands. The scroll observer
+        // can fire while the fetch is still out, and the old code answered
+        // that with "Add closed trades" over an account it hadn't read yet.
+        // The libraries still warm up in parallel. Only the paint waits.
+        let chartRenderSeq = 0;
         async function renderCharts() {
-            const loadingEl = showChartLoading(true);
+            const seq = ++chartRenderSeq;
+            const gate = loadingGate(() => { if (seq === chartRenderSeq) paintChartSkeleton(); });
             try {
                 await ensureChartLibs();
             } catch (e) {
                 console.error('Chart libraries failed to load:', e);
-                showChartLoading(false);
+                // A cached rejection can never succeed on retry, and a script
+                // tag that already errored won't fire again. Clear both, or
+                // the retry button below is decoration.
+                _chartLibsPromise = null;
+                document.querySelectorAll('script[data-lazy-src]:not([data-loaded])')
+                    .forEach(el => el.remove());
+                await gate.done();
+                if (seq === chartRenderSeq) paintChartError();
                 return;
             }
-            showChartLoading(false);
+            await gate.done();
+            if (seq !== chartRenderSeq) return;
+            clearChartSlot();
+            if (!journalLoaded) return;
             [renderEquityCurve, renderPnLByTicker, renderWinRate, renderMonthlyPnL, renderPnLByStrategy]
                 .forEach(fn => { try { fn(); } catch(e) { console.error('Chart render error:', fn.name, e); } });
         }
 
-        // Toggle a lightweight loading message in the equity chart's empty-state slot.
-        function showChartLoading(on) {
+        // The equity plot holds the wait for every chart on the tab. Its
+        // height is fixed, so the skeleton is the shared chart shape at
+        // that height rather than a whole sheet dropped into the plot.
+        function chartSlot() {
             const emptyState = document.getElementById('equityCurveEmpty');
-            const canvasEl = document.getElementById('equityCurveChart');
-            if (!emptyState) return null;
-            if (on) {
-                if (!emptyState.dataset.origHtml) emptyState.dataset.origHtml = emptyState.innerHTML;
-                emptyState.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:2rem;color:rgba(201,176,55,0.35);margin-bottom:0.75rem;"></i><p>Loading chart&hellip;</p>';
-                emptyState.style.display = 'flex';
-                if (canvasEl) canvasEl.style.display = 'none';
-            } else if (emptyState.dataset.origHtml) {
-                emptyState.innerHTML = emptyState.dataset.origHtml;
-                delete emptyState.dataset.origHtml;
-                emptyState.style.display = 'none';
+            if (emptyState && !emptyState.dataset.origHtml) {
+                emptyState.dataset.origHtml = emptyState.innerHTML;
             }
             return emptyState;
+        }
+        function paintChartSkeleton() {
+            const emptyState = chartSlot();
+            if (!emptyState) return;
+            emptyState.innerHTML = '<div class="bcs-load" style="width:100%;height:100%" role="status" aria-label="Loading charts">'
+                + '<div class="bcs-load-chart" style="height:100%" aria-hidden="true">'
+                + '<i class="bcs-skeleton"></i>'.repeat(5) + '</div></div>';
+            emptyState.style.display = 'flex';
+            const canvasEl = document.getElementById('equityCurveChart');
+            if (canvasEl) canvasEl.style.display = 'none';
+        }
+        function paintChartError() {
+            const emptyState = chartSlot();
+            if (!emptyState) return;
+            emptyState.innerHTML = loadingError('The charts could not load.', {
+                detail: 'Your trades are here. Only the chart libraries missed.',
+                retry: 'Try again',
+            });
+            emptyState.style.display = 'flex';
+            emptyState.querySelector('[data-bcs-retry]')
+                ?.addEventListener('click', () => { void renderCharts(); }, { once: true });
+        }
+        function clearChartSlot() {
+            const emptyState = document.getElementById('equityCurveEmpty');
+            if (!emptyState?.dataset.origHtml) return;
+            emptyState.innerHTML = emptyState.dataset.origHtml;
+            delete emptyState.dataset.origHtml;
+            emptyState.style.display = 'none';
         }
 
         // The equity tooltip is a fixed-position div appended to body. Chart.js only
@@ -1529,7 +1600,8 @@
         // Equity Curve. Always guard the lib in case this is called outside renderCharts
         // (period buttons, the 1D date picker). ensureChartLibs() is a cached promise.
         async function renderEquityCurve() {
-            await ensureChartLibs();
+            if (!journalLoaded) return;
+            try { await ensureChartLibs(); } catch (_) { return; }
             hideEquityTooltip();
             if (!_equityTipScrollBound) {
                 _equityTipScrollBound = true;
@@ -2205,7 +2277,7 @@
         async function mountWorkspace(view) {
             if(view==='activity'||view==='sectors') workspaceRoutes.set(view,researchRoute(view));
             if (view === 'activity') {
-                const app = await import('./dark-pool-app.js?v=20261219-plancolumn');
+                const app = await import('./dark-pool-app.js?v=20261219-loading');
                 const params = new URLSearchParams(location.search);
                 const etf = params.get('fromSector'), ticker = params.get('activity');
                 const back = document.getElementById('desk-sector-summary-link');
@@ -2215,9 +2287,9 @@
                 }
                 await app.initDarkPool({ onPlan: workspaceAccess.journal ? window.openDeskResearchPlan : null });
             } else if (view === 'sectors') {
-                const app = await import('./sector-flow-app.js?v=20261207-workspace');
+                const app = await import('./sector-flow-app.js?v=20261219-loading');
                 if (await app.initSectorFlow()) {
-                    const research = await import('./trade-desk-sector-research.js?v=20261219-locked');
+                    const research = await import('./trade-desk-sector-research.js?v=20261219-loading');
                     await research.mountSectorResearch({ canPlan: workspaceAccess.journal, engines: workspaceAccess.engines || [] });
                 }
             } else if (view === 'history') {
@@ -2230,6 +2302,15 @@
                 return app;
             }
         }
+        // Activity and Sectors each mount once, and the mount is the long
+        // part: the module import, the session check, then the data. The
+        // panel skeleton has to cover all three, so it lives here rather
+        // than in either app, and a cached tab never sees it again.
+        // History keeps its own in-markup skeletons and stays untouched.
+        const workspaceHolds = new Map();
+        const workspaceSkeleton = view => view === 'activity'
+            ? loadingMarkup('statsRows', { note: 'Unusual activity' })
+            : loadingMarkup('chart', { note: 'Sector rotation' }) + loadingMarkup('rows');
         function startWorkspace(view) {
             if (!['activity','sectors','history'].includes(view) || workspaces.has(view)) return;
             const panel = document.getElementById('tab-' + view);
@@ -2238,12 +2319,32 @@
                 panel.querySelector('.desk-load-error')?.remove();
                 panel.querySelectorAll('[aria-busy]').forEach(el => el.setAttribute('aria-busy','true'));
             }
-            const task = mountWorkspace(view).catch(error => {
+            let hold = workspaceHolds.get(view);
+            if (view !== 'history' && panel) {
+                if (hold) hold.again();
+                else {
+                    hold = holdRegion([...panel.children], workspaceSkeleton(view));
+                    workspaceHolds.set(view, hold);
+                }
+            }
+            const task = mountWorkspace(view).then(async app => {
+                if (hold) { workspaceHolds.delete(view); await hold.release(); }
+                return app;
+            }).catch(async error => {
                 workspaces.delete(view);
                 console.error('Trade Desk could not load ' + view, error);
                 if (view === 'history' && panel) {
                     panel.setAttribute('data-history-load-failed', '');
                     panel.querySelectorAll('[aria-busy]').forEach(el => el.setAttribute('aria-busy','false'));
+                }
+                // The module itself missed, so the app never got the chance
+                // to show its own error. This card is the whole tab.
+                if (hold) {
+                    await hold.fail(loadingError('This tab could not load.', {
+                        detail: 'The rest of the desk still works.',
+                        retry: 'Try again',
+                    }), () => startWorkspace(view));
+                    return;
                 }
                 if (panel && !panel.querySelector('.desk-load-error')) {
                     const errorText = document.createElement('p');
@@ -2255,16 +2356,63 @@
             });
             workspaces.set(view, task);
         }
+
+        // Overview and Trades read the same journal, so they wait together
+        // and they fail together. The stat strip goes away with them,
+        // because its skeleton shape is already in each panel and a row of
+        // blanks above a skeleton helps nobody.
+        let journalHolds = null;
+        const journalStats = () => deskRoot.querySelector('.desk-journal-stats');
+        function holdJournal() {
+            if (journalHolds) { journalHolds.forEach(hold => hold.again()); return; }
+            const stats = journalStats();
+            if (stats) stats.style.display = 'none';
+            journalHolds = [
+                holdRegion([...document.getElementById('tab-overview').children],
+                    loadingMarkup('statsRows', { note: 'Your journal' }) + loadingMarkup('chart')),
+                holdRegion([...document.getElementById('tab-trades').children],
+                    loadingMarkup('statsRows', { note: 'Trades and plans' })),
+            ].filter(Boolean);
+        }
+        async function releaseJournal() {
+            const holds = journalHolds;
+            journalHolds = null;
+            await Promise.all((holds || []).map(hold => hold.release()));
+            const stats = journalStats();
+            if (stats) stats.style.display = '';
+            // The calendar scrolls itself to today and the charts measure
+            // their hosts, and neither could measure a hidden panel.
+            renderHeatmap();
+            requestChartRender();
+        }
+
         let privateDeskReady;
         async function ensurePrivateDesk() {
             if (!workspaceAccess?.journal) return false;
             if (!privateDeskReady) privateDeskReady = (async () => {
+                if (!workspaceAccess.demo && !journalLoaded) holdJournal();
                 if (!workspaceAccess.demo && await deskInMaintenance(workspaceAccess.staff)) return false;
                 currentUserId = workspaceAccess.user.id;
-                if (!workspaceAccess.demo) await loadTrades();
+                if (!workspaceAccess.demo && !await loadTrades()) {
+                    await Promise.all((journalHolds || []).map(hold => hold.fail(
+                        loadingError('Your journal could not load.', {
+                            detail: 'Nothing is lost. The desk just could not read it this time.',
+                            retry: 'Try again',
+                        }),
+                        () => { void ensurePrivateDesk().catch(e => console.error('Journal data unavailable', e)); })));
+                    return false;
+                }
+                // The journal is in, so Overview opens now. The planner
+                // reads on its own and holds only its own region of Trades.
+                if (journalHolds) await releaseJournal();
                 await initDeskPlanner(workspaceAccess.user);
                 return true;
-            })().catch(error => {
+            })().then(ready => {
+                // A failed load isn't a settled one. The next tab switch or
+                // the retry button gets a real second attempt.
+                if (!ready) privateDeskReady = null;
+                return ready;
+            }).catch(error => {
                 privateDeskReady = null;
                 throw error;
             });
@@ -2426,6 +2574,7 @@
                         }
                         return t;
                     });
+                    journalLoaded = true;
                     renderTradesList();
                     updateStats();
                     requestChartRender(); renderHeatmap();
@@ -2495,7 +2644,7 @@
                 workspaceRoutes.set(view,key);
                 void workspaces.get(view)?.then(async()=>{
                     if(view==='sectors'){
-                        const research = await import('./trade-desk-sector-research.js?v=20261219-locked');
+                        const research = await import('./trade-desk-sector-research.js?v=20261219-loading');
                         return research.mountSectorResearch({canPlan:workspaceAccess.journal,engines:workspaceAccess.engines||[]});
                     }
                     const params = new URLSearchParams(location.search);

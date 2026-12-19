@@ -1,4 +1,6 @@
 import { getSupabase, getSupabaseConfig } from '/src/lib/supabase-browser.js';
+import { loadingError } from '/assets/js/member-loading.mjs';
+import { holdRegion, skeletonRows } from '/assets/js/member-loading-region.mjs';
 
 const byId = id => document.getElementById(id);
 let running = false;
@@ -6,6 +8,7 @@ let active = false;
 let ready = false;
 let revision = 0;
 let lastData;
+let hold = null;
 
 async function invoke(action) {
     const supabase = await getSupabase();
@@ -46,7 +49,17 @@ async function task(action) {
     byId('desk-agent-alert-toggle').disabled = true;
     byId('desk-agent-create').disabled = true;
     byId('desk-agent-disconnect').disabled = true;
-    status.textContent = action === 'status' ? 'Checking access…' : action === 'create' ? 'Creating a key…' : action === 'disconnect' ? 'Disconnecting…' : 'Saving alert preference…';
+    // The first check used to run underneath a markup claim of "Not
+    // available yet", which is an answer, not a placeholder. Now the
+    // controls wait as rows, and a recheck with a status already on
+    // screen says nothing at all. Actions keep their own feedback line,
+    // because a member who clicked Create is owed a word about it.
+    if (action === 'status' && !lastData) {
+        if (hold) hold.again();
+        else hold = holdRegion([document.querySelector('.bs-agent-controls')],
+            skeletonRows(2, 'Checking agent access'));
+    }
+    status.textContent = action === 'status' ? '' : action === 'create' ? 'Creating a key…' : action === 'disconnect' ? 'Disconnecting…' : 'Saving alert preference…';
     try {
         const data = await invoke(action);
         if (!active || request !== revision) return;
@@ -65,9 +78,17 @@ async function task(action) {
             }
         }
         status.textContent = action === 'disconnect' ? 'Agent disconnected.' : action === 'alerts-on' ? 'New signal alerts on.' : action === 'alerts-off' ? 'New signal alerts off.' : '';
+        if (hold) { const settled = hold; hold = null; await settled.release(); }
     } catch {
         if (!active || request !== revision) return;
         if (lastData) render(lastData);
+        else if (hold) {
+            await hold.fail(loadingError('Agent access could not be checked.', {
+                detail: 'Nothing about your connection changed.',
+                retry: 'Try again',
+            }), () => { void task('status'); });
+            return;
+        }
         status.textContent = action === 'status' ? '' : 'Could not complete the request. Try again.';
     } finally {
         running = false;

@@ -1,3 +1,5 @@
+import { loadingError } from '/assets/js/member-loading.mjs';
+
 export function bindAccountSettings(root, {navigate}={}) {
     const tabs = [...root.querySelectorAll('.acc-tab[data-tab]')];
     const panels = [...root.querySelectorAll('.acc-panel')];
@@ -19,12 +21,34 @@ export function bindAccountSettings(root, {navigate}={}) {
             else tab.removeAttribute('aria-current');
         }
         for (const panel of panels) panel.hidden = panel.id !== 'panel-' + current;
-        if (current === 'connections') {
-            void import('./account-connections.mjs?v=agent-alerts').then(module => {
-                connections = module;
-                if (current === 'connections') module.showDeskConnections();
-            }).catch(() => {});
-        } else connections?.hideDeskConnections();
+        if (current === 'connections') loadConnections();
+        else connections?.hideDeskConnections();
+    }
+    function loadConnections() {
+        root.querySelector('[data-bcs-conn-error]')?.remove();
+        const controls = root.querySelector('.bs-agent-controls');
+        if (controls) controls.style.display = '';
+        void import('./account-connections.mjs?v=20261219-loading').then(module => {
+            connections = module;
+            if (current === 'connections') module.showDeskConnections();
+        }).catch(() => {
+            // A swallowed import failure left this section blank for
+            // good, with nothing to click and no way to tell why.
+            if (current !== 'connections') return;
+            if (!controls) return;
+            // Beside the controls, never instead of them, so a retry that
+            // lands still has a Create button to wire up.
+            controls.style.display = 'none';
+            const slot = document.createElement('div');
+            slot.dataset.bcsConnError = '';
+            slot.innerHTML = loadingError('Connections could not load.', {
+                detail: 'The rest of Settings still works.',
+                retry: 'Try again',
+            });
+            controls.after(slot);
+            slot.querySelector('[data-bcs-retry]')
+                ?.addEventListener('click', loadConnections, { once: true });
+        });
     }
     if (navigate) {
         for (const tab of tabs) tab.addEventListener('click',event=>{

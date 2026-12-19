@@ -1,5 +1,6 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
 import { validateSnapshotRows } from './sector-flow-core.mjs';
+import { loadingGate, loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
 
 const tickerSector = { AAPL:'XLK', MSFT:'XLK', NVDA:'XLK', CRM:'XLK', AMD:'XLK',
     META:'XLC', GOOGL:'XLC', AMZN:'XLY', TSLA:'XLY', JPM:'XLF' };
@@ -23,11 +24,16 @@ function marketDay(value) {
 async function snapshot(client,timeframe) {
     const latest = await client.from('sector_flow_snapshots').select('captured_at')
         .eq('timeframe',timeframe).order('captured_at',{ascending:false}).limit(1).maybeSingle();
-    if (latest.error || !latest.data?.captured_at) return [];
+    // A failed read throws. It used to come back as an empty array, and
+    // the card then told the member there were no captures yet, which
+    // nobody had established.
+    if (latest.error) throw latest.error;
+    if (!latest.data?.captured_at) return [];
     const {data,error}=await client.from('sector_flow_snapshots')
         .select('captured_at,market_date,timeframe,etf,sector_name,relative_return_pct,heat_score,confidence,data_status')
         .eq('timeframe',timeframe).eq('captured_at',latest.data.captured_at);
-    return !error && validateSnapshotRows(data,timeframe).ok ? data : [];
+    if (error) throw error;
+    return validateSnapshotRows(data,timeframe).ok ? data : [];
 }
 export function comparableSectorRows(short,long) {
     if (!short.length || !long.length) return [];
@@ -78,12 +84,23 @@ export async function mountSectorResearch({canPlan,engines}) {
     const root=document.getElementById('desk-sector-research');
     if (!root) return;
     const full=document.getElementById('sdr-analysis');
-    root.hidden=false; root.textContent='Loading sector evidence…';
+    root.hidden=false;
+    // A route change remounts this card over evidence that's already on
+    // screen. That refresh stays quiet and swaps when the new read
+    // lands. Only a card with nothing in it earns a skeleton.
+    const gate=root.dataset.bcsLoaded ? null : loadingGate(()=>{
+        root.innerHTML=loadingMarkup('detail',{note:'Sector evidence'});
+    });
     try {
         const client = await getSupabase();
         const [short,long]=await Promise.all([snapshot(client,'30m'),snapshot(client,'1h')]);
         const rows=comparableSectorRows(short,long);
-        if (!rows.length) { root.textContent='No comparable 30-minute and 1-hour captures yet.'; full.open=true; return; }
+        if (!rows.length) {
+            await gate?.done();
+            root.textContent='No comparable 30-minute and 1-hour captures yet.';
+            delete root.dataset.bcsLoaded;
+            full.open=true; return;
+        }
         const captured=rows[0].captured_at, day=marketDay(rows[0].market_date || captured);
         const [activity,alerts]=await Promise.all([readActivity(day),readAlerts(client,day,captured,canPlan,engines)]);
         const params=new URLSearchParams(location.search);
@@ -164,9 +181,19 @@ export async function mountSectorResearch({canPlan,engines}) {
         if(rows.length>shortList.length)left.append(more);
         const layout=node('div','','sdr-research-grid');layout.append(left,panel);
         const info=node('p',stampET.format(new Date(captured))+' capture','sdr-research-time');
+        await gate?.done();
         root.replaceChildren(info,layout);
+        root.dataset.bcsLoaded='';
     } catch {
-        root.textContent='Sector evidence is unavailable. The full analysis is below.';
+        await gate?.done();
+        // Evidence already on screen outlives a failed refresh.
+        if (root.dataset.bcsLoaded) return;
+        root.innerHTML=loadingError('Sector evidence could not load.',{
+            detail:'The full analysis is below.',
+            retry:'Try again',
+        });
+        root.querySelector('[data-bcs-retry]')?.addEventListener('click',
+            ()=>{ root.innerHTML=''; void mountSectorResearch({canPlan,engines}); },{once:true});
         full.open=true;
     }
 }

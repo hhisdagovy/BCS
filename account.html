@@ -59,7 +59,7 @@
                         </div>
                         <div class="bs-setting-row">
                             <div><label for="email">Email address</label><small><a href="mailto:support@bcs.ad">Contact support</a> to change it.</small></div>
-                            <input type="email" id="email" autocomplete="email" placeholder="Loading…" readonly>
+                            <input type="email" id="email" autocomplete="email" readonly>
                         </div>
                         <div class="bs-setting-row">
                             <label for="phone">Phone number <small>Optional</small></label>
@@ -78,8 +78,8 @@
                 <section class="acc-panel" id="panel-subscription" aria-labelledby="account-subscription-title" hidden>
                     <header class="bs-panel-title"><h2 id="account-subscription-title">Subscription</h2></header>
                     <div class="bs-subscription-heading">
-                        <div><small>Current plan</small><strong id="subPlan">Membership details loading</strong></div>
-                        <span class="bs-status" id="statusPill"><i class="fas fa-circle" aria-hidden="true"></i> <span id="statusText">Loading…</span></span>
+                        <div><small>Current plan</small><strong id="subPlan"></strong></div>
+                        <span class="bs-status" id="statusPill"><i class="fas fa-circle" aria-hidden="true"></i> <span id="statusText"></span></span>
                     </div>
                     <dl class="bs-property-list">
                         <div><dt>Billing</dt><dd id="billingText">Annual renewal unless canceled or promotional access applies</dd></div>
@@ -124,8 +124,8 @@
                     <div class="bs-setting-row bs-agent-row">
                         <div><strong>Agent access</strong><small>Read-only. No broker or order access.</small></div>
                         <div class="bs-agent-controls">
-                            <strong id="desk-agent-status">Not available yet</strong>
-                            <span id="desk-agent-description">Read-only access is limited to pilot members.</span>
+                            <strong id="desk-agent-status"></strong>
+                            <span id="desk-agent-description"></span>
                             <div class="desk-agent-actions">
                                 <button type="button" id="desk-agent-create" class="bs-btn" hidden>Create read-only key</button>
                                 <button type="button" id="desk-agent-disconnect" class="bs-btn" hidden>Disconnect</button>
@@ -156,11 +156,11 @@
     <!-- ================================================================
          Settings navigation and password visibility
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account.js?v=shared-workspace"></script>
+    <script type="module" src="assets/js/pages/account.js?v=20261219-loading"></script>
 
     <!-- ================================================================
          MODULE: Supabase session + member-onboarding (same source as dashboard)
     ================================================================ -->
-    <script type="module" src="assets/js/pages/account-app.js?v=20261219-photodrag"></script>
+    <script type="module" src="assets/js/pages/account-app.js?v=20261219-loading"></script>
 </body>
 </html>

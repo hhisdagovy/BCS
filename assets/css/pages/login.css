@@ -220,6 +220,54 @@
             transform: translateY(0);
         }
 
+        /* The button carries the wait. It keeps its gold while it works,
+         * because dimming it reads as unavailable rather than busy, and
+         * the hover lift goes away so nothing invites a second tap. One
+         * slow pass of light crosses it on the same 1.9s timing the
+         * member-area skeletons breathe on, then rests. */
+        .login-button {
+            position: relative;
+            overflow-x: clip;
+        }
+
+        .login-button:disabled {
+            cursor: wait;
+        }
+
+        .login-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .login-button[aria-busy="true"]::after {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 55%;
+            border-radius: inherit;
+            background: linear-gradient(100deg, transparent, rgba(255, 248, 230, 0.45), transparent);
+            transform: translateX(-110%);
+            animation: login-button-light 1.9s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes login-button-light {
+            0% { transform: translateX(-110%); }
+            65%, 100% { transform: translateX(290%); }
+        }
+
+        /* Fields hold their composition through the sign-in and the
+         * destination check. Read-only keeps their colour and size
+         * exactly where they were, just quieter. */
+        .form-group input[readonly] {
+            opacity: 0.75;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .login-button[aria-busy="true"]::after { animation: none; display: none; }
+            .login-button .bcs-icon-spin { animation: none; }
+        }
+
         /* The login mark is pale gold, so on the gold button it is nearly
          * invisible. It renders dark here, like the button text, and at
          * text size (16px) instead of the 24px icon default. */
@@ -271,6 +319,7 @@
             border-radius: 8px;
             margin-bottom: 1.5rem;
             font-size: 0.9rem;
+            text-align: center;
             display: none;
         }
 

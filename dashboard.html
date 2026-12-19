@@ -6,7 +6,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
 <!-- dashboard preload start -->
-<link rel="preload" as="style" href="/assets/css/global.css?v=floral-light1">
+<link rel="preload" as="style" href="/assets/css/global.css?v=20261219-loading">
 <link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +30,17 @@
     #dd-auth-shell{display:none}
     html.bcs-auth-pending #dd-auth-shell{
         display:block;visibility:visible;position:absolute;inset:0 0 auto;
-        min-height:100vh;background:#050810;
+        min-height:100vh;background:#07080b;
     }
+    /* A load that failed after the gate opened shows the banner in the
+       overview, and panels that never landed shouldn't keep breathing
+       under it as if help were on the way. Panels that do land replace
+       their own placeholder, so stilling the motion costs them nothing. */
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton,
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton::after{
+        animation:none!important;
+    }
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton{opacity:.55}
     html.bcs-auth-pending nav.nav-premium:not([data-nav-preparing]){visibility:visible}
     html.bcs-auth-pending nav.nav-premium .nav-container > :not(.logo,.nav-links,.hamburger-menu){visibility:hidden!important}
     html.bcs-auth-pending nav.nav-workspace .nav-container > .nav-member-menu{visibility:inherit!important}
@@ -40,7 +49,7 @@
     </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
 </head><body class="dash-desk">
-<div id="dd-auth-shell">
+<div id="dd-auth-shell" class="bcs-load">
  <div class="dd-welcome dmc-greeting">
   <div class="dmc-greeting-inner">
    <div class="dmc-greeting-top">
@@ -288,7 +297,7 @@
     <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
     <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=20261219-livechart"></script>
     <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
-    <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=alert-slide-return"></script>
+    <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=loading-placeholders"></script>
     <script type="module" src="/assets/js/pages/dashboard-glass.mjs?v=20261219-glass3"></script>
 </body>
 </html>

@@ -71,23 +71,23 @@
         <section class="jn-stat-grid desk-journal-stats" aria-label="Journal at a glance">
             <div class="jn-stat-tile jn-stat-balance">
                 <div class="jn-stat-tile-label">Realized P&amp;L</div>
-                <div class="hero-pnl-number" id="heroPnL">+$0.00</div>
+                <div class="hero-pnl-number" id="heroPnL"></div>
             </div>
             <div class="jn-stat-tile" id="jst-pnl">
                 <div class="jn-stat-tile-label">Total trades</div>
-                <div class="jn-stat-tile-value" id="totalTrades">0</div>
+                <div class="jn-stat-tile-value" id="totalTrades"></div>
             </div>
             <div class="jn-stat-tile" id="jst-winrate">
                 <div class="jn-stat-tile-label">Win rate</div>
-                <div class="jn-stat-tile-value" id="winRate">0%</div>
+                <div class="jn-stat-tile-value" id="winRate"></div>
             </div>
             <div class="jn-stat-tile" id="jst-best">
                 <div class="jn-stat-tile-label">Best trade</div>
-                <div class="jn-stat-tile-value" id="bestTrade">$0.00</div>
+                <div class="jn-stat-tile-value" id="bestTrade"></div>
             </div>
             <div class="jn-stat-tile" id="jst-open">
                 <div class="jn-stat-tile-label">Open positions</div>
-                <div class="jn-stat-tile-value" id="openPositions">0</div>
+                <div class="jn-stat-tile-value" id="openPositions"></div>
             </div>
         </section>
 
@@ -96,22 +96,22 @@
         <div class="tp-stat-grid">
             <div class="tp-stat-tile" id="tpst-plans">
                 <div class="tp-stat-tile-label">Total Plans</div>
-                <div class="tp-stat-tile-value" id="totalPlans">0</div>
+                <div class="tp-stat-tile-value" id="totalPlans"></div>
                 <div class="tp-stat-tile-sub">All time</div>
             </div>
             <div class="tp-stat-tile" id="tpst-active">
                 <div class="tp-stat-tile-label">Active</div>
-                <div class="tp-stat-tile-value" id="activePlansCount">0</div>
+                <div class="tp-stat-tile-value" id="activePlansCount"></div>
                 <div class="tp-stat-tile-sub">In play now</div>
             </div>
             <div class="tp-stat-tile" id="tpst-target">
                 <div class="tp-stat-tile-label">Hit Target</div>
-                <div class="tp-stat-tile-value" id="hitTargetPct">-</div>
+                <div class="tp-stat-tile-value" id="hitTargetPct"></div>
                 <div class="tp-stat-tile-sub">Closed plans</div>
             </div>
             <div class="tp-stat-tile" id="tpst-rr">
                 <div class="tp-stat-tile-label">Avg R:R</div>
-                <div class="tp-stat-tile-value" id="avgRR">-</div>
+                <div class="tp-stat-tile-value" id="avgRR"></div>
                 <div class="tp-stat-tile-sub">Risk / reward</div>
             </div>
         </div>
@@ -320,9 +320,9 @@
             <aside class="jn-recent" aria-labelledby="jn-recent-title">
                 <div class="jn-recent-head"><h2 id="jn-recent-title">Recent trades</h2>
                     <button class="jn-text-btn" type="button" id="jn-view-trades">View all</button></div>
-                <div id="jn-recent-list" class="jn-recent-list">
-                    <p class="jn-recent-empty">Add a trade to start your ledger.</p>
-                </div>
+                <!-- The empty line belongs to the renderer, after a load
+                     actually comes back empty. -->
+                <div id="jn-recent-list" class="jn-recent-list"></div>
             </aside>
             </div>
             <section class="desk-positions jn-recent" aria-labelledby="desk-positions-heading">
@@ -352,7 +352,7 @@
                 <h2>Unusual Activity</h2>
                 <p class="dp-sub">Off-exchange volume, ranked. The tape shows the spike before the story.</p>
             </div>
-            <div class="dp-update"><p id="dp-asof">Checking data</p></div>
+            <div class="dp-update"><p id="dp-asof"></p></div>
         </header>
 
         <section class="dp-trend" id="dp-trend" aria-label="Top mover dark volume trend" hidden>
@@ -386,8 +386,8 @@
                         <label><span class="dp-sr-only">Price direction</span><select id="dp-direction"><option value="all">All moves</option><option value="gainers">Gainers</option><option value="losers">Losers</option></select></label>
                     </div>
                 </div>
-                <div class="dp-table-meta"><h2>Activity rankings</h2><span id="dp-count" role="status" aria-live="polite">Latest daily snapshot</span></div>
-                <div class="dp-loading" id="dp-loading" role="status">Loading unusual activity data.</div>
+                <div class="dp-table-meta"><h2>Activity rankings</h2><span id="dp-count" role="status" aria-live="polite"></span></div>
+                <div id="dp-loading"></div>
                 <div class="dp-error-card" id="dp-error" role="status" hidden>
                     <strong>Unusual activity data is unavailable right now.</strong>
                     <p>The latest snapshot could not be loaded. Try again shortly.</p>
@@ -428,6 +428,7 @@
                     <button type="button" class="dp-date-clear" id="dp-date-clear" hidden>Back to 5-day recap</button>
                     <span id="dp-date-count" role="status" aria-live="polite"></span>
                 </div>
+                <div id="dp-weekly-loading"></div>
                 <div class="dp-card" id="dp-date-card" role="region" aria-label="Activity on the selected date" tabindex="0" hidden>
                     <table class="dp-table dp-date-table" aria-label="Off-exchange activity on the selected date">
                         <thead><tr><th scope="col">Ticker</th><th scope="col">Cap</th><th scope="col" class="dp-num">Off-exchange shares</th><th scope="col" class="dp-num">Activity</th></tr></thead>
@@ -1437,6 +1438,6 @@
     <!-- Footer -->
     <div id="footer-placeholder" data-footer-scope="member" data-footer-type="standard-social" data-base=""></div>
     <script src="/assets/js/footer-component.js?v=20261129-footer-network-links"></script>
-    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=20261219-plancolumn"></script>
+    <script type="module" src="/assets/js/pages/trade-desk-journal.js?v=20261219-loading"></script>
 </body>
 </html>
