@@ -82,7 +82,10 @@ function readPoint(index,visible){
     const [x,y]=xy;
     $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
     $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
-    $('db-chart-beam').setAttribute('x',x-14);
+    const beam=$('db-chart-beam');
+    const beamWidth={c:28,c1:58,c2:18,c3:14}[$('tv-spy-chart').dataset.chartVariant]||28;
+    beam.setAttribute('width',beamWidth);beam.setAttribute('rx',beamWidth/2);beam.setAttribute('x',x-beamWidth/2);
+    $('db-chart-cursor').setAttribute('r',{c:4,c1:6,c2:4,c3:5}[$('tv-spy-chart').dataset.chartVariant]||4);
 }
 function releaseChartSkeleton(){
     $('db-chart-skeleton').hidden=true;
@@ -112,20 +115,29 @@ function drawPlot(bars, requested, force=false) {
         dims.left+pos(b,i)*(dims.right-dims.left),
         dims.bottom-(b.price-lo)/(hi-lo)*(dims.bottom-dims.top)
     ]);
-    // Three design variants, one set of bars. Variant B draws each
-    // bar as one dot at its exact price, no slope invented between
-    // bars.
-    const variant=$('tv-spy-chart').dataset.chartVariant||'a';
-    const line=variant==='b'
-        ? rendered.map(([x,y])=>'M'+x.toFixed(2)+' '+y.toFixed(2)+' h.01').join(' ')
-        : rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+    // Contour, in the original and three varieties. Every one draws
+    // the exact bars as one polyline; only the material around it
+    // changes, so no variety can invent a price.
+    const line=rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
     $('db-chart-line').setAttribute('d',line);
     const [lastX,lastY]=rendered.at(-1);
     $('db-chart-point').setAttribute('cx',lastX);$('db-chart-point').setAttribute('cy',lastY);
     $('db-chart-halo').setAttribute('cx',lastX);$('db-chart-halo').setAttribute('cy',lastY);
     const beam=$('db-chart-beam');
     beam.setAttribute('y',dims.top);beam.setAttribute('height',dims.bottom-dims.top);
-    $('db-chart-fill').setAttribute('d',line+' L'+dims.right+' '+dims.bottom+' L'+dims.left+' '+dims.bottom+' Z');
+    const fillShape=line+' L'+dims.right+' '+dims.bottom+' L'+dims.left+' '+dims.bottom+' Z';
+    $('db-chart-fill').setAttribute('d',fillShape);
+    $('db-chart-clip-path').setAttribute('d',fillShape);
+    $('db-chart-glow').setAttribute('d',line);
+    // Strata repeats the real line lower inside the silhouette,
+    // clipped to it, the way contour bands follow a slope.
+    [...$('db-chart-strata').children].forEach((band,i)=>{
+        band.setAttribute('d',line);
+        band.setAttribute('transform','translate(0 '+((i+1)*19)+')');
+    });
+    const baseline=$('db-chart-baseline');
+    baseline.setAttribute('x1',dims.left);baseline.setAttribute('x2',dims.right);
+    baseline.setAttribute('y1',dims.bottom);baseline.setAttribute('y2',dims.bottom);
     const indices=requested==='day'?[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1]
         :[...new Set([0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day ? i : null).filter(i=>i!=null).slice(0,-1),bars.length-1])];
     const grid=[],prices=[];
@@ -135,7 +147,7 @@ function drawPlot(bars, requested, force=false) {
     }
     for(let i=0;i<5;i++){
         const y=dims.top+(dims.bottom-dims.top)*i/4;
-        grid.push(svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y}));
+        const h=svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y});h.setAttribute('class','dd-grid-h');grid.push(h);
         const tick=make('span',currency.format(hi-(hi-lo)*i/4));
         tick.style.top=(y/dims.height*100)+'%';prices.push(tick);
     }
@@ -756,7 +768,7 @@ if(widget&&tape){
     scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
     document.addEventListener('bcs:chart-variant',event=>{
         const variant=event.detail;
-        if(!['a','b','c'].includes(variant))return;
+        if(!['c','c1','c2','c3'].includes(variant))return;
         $('tv-spy-chart').dataset.chartVariant=variant;
         if(shown.length&&drawPlot(shown,displayedRange,true))
             readPoint(Number(scrub.value),!$('db-chart-readout').hidden);

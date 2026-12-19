@@ -1022,67 +1022,98 @@
 .dd-alerts:has(.dd-locked-engine) #dd-alert-list { flex:1; display:grid; place-items:center; padding-block:18px; }
 .dd-alerts:has(.dd-locked-engine) .dd-locked-engine { margin-top:0; width:100%; }
 
-/* Three chart design variants for his pick, December 19th, 2026.
-   Same bars, same axes values, same scrub and freshness caption in
-   all three; only the material changes. A is the glass line, B is
-   the stepped tape, C is the filled contour. The switcher that
+/* Contour, the original and three varieties, December 19th, 2026.
+   He picked C over Glass and Tape, then asked for three varieties
+   inside it. Same bars drawn as the same exact polyline, same axes
+   values, same scrub place and freshness caption in all four; the
+   material around the price is what changes. The switcher that
    flips data-chart-variant lives in the preview copy only. */
-#db-chart-beam { display:none; }
-#db-chart-halo { display:none; fill:none; stroke:var(--dd-gold); stroke-width:1.5px; }
+#db-chart-beam,#db-chart-strata,#db-chart-baseline,#db-chart-glow { display:none; }
+#db-chart-halo { display:none; fill:none; stroke:#f0d08a; stroke-width:1.5px; }
 #db-chart-grid .dd-grid-v { display:none; }
+@keyframes dd-chart-halo { 0% { transform:scale(1); opacity:.6; } 70% { transform:scale(2.8); opacity:0; } 100% { transform:scale(2.8); opacity:0; } }
 
-/* A, Glass: a lit flax line over a fading gold wash, hairline grid,
-   dashed guide, hollow ring cursor, a soft pulse on the last bar. */
-#tv-spy-chart[data-chart-variant=a] { background:radial-gradient(120% 90% at 50% 0%,#14202f 0%,#0b131e 62%); }
-#tv-spy-chart[data-chart-variant=a] #db-chart-line { stroke:var(--dd-flax); stroke-width:2.5px; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 6px rgb(179 161 125 / .38)); }
-#tv-spy-chart[data-chart-variant=a] #db-chart-fill { fill:url(#dd-fill); }
-#tv-spy-chart[data-chart-variant=a] #db-chart-grid line { stroke:rgb(228 207 180 / .13); stroke-dasharray:2 5; }
-#tv-spy-chart[data-chart-variant=a] #db-chart-guide { stroke:var(--dd-flax); stroke-dasharray:3 4; opacity:.75; }
-#tv-spy-chart[data-chart-variant=a] #db-chart-cursor { fill:#0b131e; stroke:var(--dd-flax); stroke-width:2px; }
-#tv-spy-chart[data-chart-variant=a] #db-chart-point { fill:var(--dd-flax); stroke:#0b131e; stroke-width:1.5px; }
-#tv-spy-chart[data-chart-variant=a] #db-chart-halo { display:block; transform-box:fill-box; transform-origin:center; animation:dd-chart-halo 2.4s ease-out infinite; }
-@keyframes dd-chart-halo { 0% { transform:scale(1); opacity:.55; } 70% { transform:scale(2.7); opacity:0; } 100% { transform:scale(2.7); opacity:0; } }
+/* Shared Contour ground: warm dark panel, heavy bright edge, beam
+   of light under the scrub, price pills, pill readout. */
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-line { stroke:#e3c07a; stroke-width:3.25px; stroke-linejoin:round; stroke-linecap:round; }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-beam { display:block; fill:rgb(227 192 122 / .09); }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-guide { stroke:rgb(227 192 122 / .55); stroke-dasharray:none; }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-cursor { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-point { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-price-axis span { padding:2px 7px; border-radius:999px; background:rgb(227 192 122 / .13); color:var(--dd-flax); font-size:.66rem; font-weight:650; }
+#tv-spy-chart:is([data-chart-variant=c],[data-chart-variant=c1],[data-chart-variant=c2],[data-chart-variant=c3]) #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; background:rgb(227 192 122 / .1); color:var(--dd-flax); font-weight:650; }
 
-/* B, Tape: one bone dot per bar, no wash, ruled grid both ways, boxed
-   mono price labels, solid gold guide, boxed readout. Terminal. */
-#tv-spy-chart[data-chart-variant=b] { background:#07090c; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-line { stroke:#e8e4da; stroke-width:2.5px; stroke-linecap:round; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-fill { fill:none; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-grid line { stroke:#23262d; stroke-dasharray:none; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-grid .dd-grid-v { display:block; stroke:#171a20; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-guide { stroke:var(--dd-gold); stroke-dasharray:none; opacity:.9; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-cursor { fill:var(--dd-gold); stroke:#07090c; stroke-width:1.5px; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-point { fill:var(--dd-gold); stroke:#07090c; stroke-width:1.5px; }
-#tv-spy-chart[data-chart-variant=b] #db-price-axis span { padding:1px 4px; border:1px solid #262a32; border-radius:2px; background:#0d1015; color:#cfccc4; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.64rem; }
-#tv-spy-chart[data-chart-variant=b] #db-time-axis { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.64rem; letter-spacing:.04em; }
-#tv-spy-chart[data-chart-variant=b] #db-chart-readout { padding:2px 7px; border:1px solid #3a3f49; border-radius:2px; background:#0d1015; color:#e8e4da; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-
-/* C, Contour: the area is the design, a deep gold silhouette with a
-   bright heavy edge, grid nearly gone, price pills, and the scrub
-   moment reads as a beam of light with a filled dot. */
-#tv-spy-chart[data-chart-variant=c] { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
-#tv-spy-chart[data-chart-variant=c] #db-chart-line { stroke:#e3c07a; stroke-width:3.25px; stroke-linejoin:round; stroke-linecap:round; }
+/* C, the original: deep gold silhouette fading to almost nothing
+   at the floor, grid nearly gone, even beam. */
 #tv-spy-chart[data-chart-variant=c] #db-chart-fill { fill:url(#dd-fill-c); }
 #tv-spy-chart[data-chart-variant=c] #db-chart-grid line { stroke:rgb(228 207 180 / .07); stroke-dasharray:none; }
-#tv-spy-chart[data-chart-variant=c] #db-chart-beam { display:block; fill:rgb(227 192 122 / .09); }
-#tv-spy-chart[data-chart-variant=c] #db-chart-guide { stroke:rgb(227 192 122 / .55); stroke-dasharray:none; }
-#tv-spy-chart[data-chart-variant=c] #db-chart-cursor { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
-#tv-spy-chart[data-chart-variant=c] #db-chart-point { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
-#tv-spy-chart[data-chart-variant=c] #db-price-axis span { padding:2px 7px; border-radius:999px; background:rgb(227 192 122 / .13); color:var(--dd-flax); font-size:.66rem; font-weight:650; }
-#tv-spy-chart[data-chart-variant=c] #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; background:rgb(227 192 122 / .1); color:var(--dd-flax); font-weight:650; }
+
+/* C1, Dusk: the fill evaporates halfway down and the grid goes
+   entirely, so the silhouette floats. The edge carries a wide
+   soft glow, the beam is a broad wash of light with no guide line
+   inside it, and the cursor is a hollow ring. */
+#tv-spy-chart[data-chart-variant=c1] { background:radial-gradient(120% 95% at 50% 0%,#16202e 0%,#090e15 66%); }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-fill { fill:url(#dd-fill-c1); }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-grid { display:none; }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-glow { display:block; stroke:rgb(227 192 122 / .28); stroke-width:9px; stroke-linejoin:round; stroke-linecap:round; filter:blur(5px); }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-line { stroke:#f0d8a2; stroke-width:3px; }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-beam { fill:url(#dd-beam-c1); }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-guide { display:none; }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-cursor { fill:#0a0f16; stroke:#f0d8a2; stroke-width:2.5px; }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-point { fill:#0a0f16; stroke:#f0d8a2; stroke-width:2px; }
+#tv-spy-chart[data-chart-variant=c1] #db-price-axis span { background:rgb(228 207 180 / .07); color:rgb(228 207 180 / .72); font-weight:550; }
+#tv-spy-chart[data-chart-variant=c1] #db-chart-readout { border-color:rgb(228 207 180 / .28); background:rgb(10 15 22 / .72); font-weight:550; }
+
+/* C2, Strata: contour bands repeat the real line down through the
+   fill, clipped to the silhouette, like a slope on a map. Time
+   rules survive and price rules don't, the beam narrows to a
+   measured slice with a dashed guide, labels go mono and outlined. */
+#tv-spy-chart[data-chart-variant=c2] #db-chart-fill { fill:url(#dd-fill-c2); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata { display:block; }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path { fill:none; stroke:rgb(240 216 162 / .34); stroke-width:1px; stroke-linejoin:round; }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(2) { stroke:rgb(240 216 162 / .26); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(3) { stroke:rgb(240 216 162 / .2); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(4) { stroke:rgb(240 216 162 / .15); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(5) { stroke:rgb(240 216 162 / .11); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(6) { stroke:rgb(240 216 162 / .08); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-grid .dd-grid-h { display:none; }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-grid .dd-grid-v { display:block; stroke:rgb(228 207 180 / .1); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-line { stroke-width:2.75px; }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-beam { fill:rgb(227 192 122 / .13); }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-guide { stroke:#f0d8a2; stroke-dasharray:2 4; }
+#tv-spy-chart[data-chart-variant=c2] #db-price-axis span { background:transparent; border:1px solid rgb(227 192 122 / .32); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
+#tv-spy-chart[data-chart-variant=c2] #db-chart-readout { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#0a0f16; }
+
+/* C3, Ember: the silhouette stays solid all the way to the floor,
+   a lit baseline holds it, the edge burns pale over a narrow glow,
+   the last bar pulses, and the beam is a thin intense shaft with
+   a solid gold readout. */
+#tv-spy-chart[data-chart-variant=c3] { background:radial-gradient(130% 110% at 50% 125%,#2a1e0c 0%,#0a0c11 62%); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-fill { fill:url(#dd-fill-c3); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-grid line { stroke:rgb(228 207 180 / .05); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-baseline { display:block; stroke:rgb(240 208 138 / .65); stroke-width:1.5px; }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-glow { display:block; stroke:rgb(217 168 79 / .45); stroke-width:7px; stroke-linejoin:round; stroke-linecap:round; filter:blur(3px); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-line { stroke:#f6e3b0; stroke-width:3.5px; }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-beam { fill:url(#dd-beam-c3); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-guide { stroke:#f6e3b0; }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-cursor { fill:#f6e3b0; }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-point { fill:#f6e3b0; }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-halo { display:block; transform-box:fill-box; transform-origin:center; animation:dd-chart-halo 2.4s ease-out infinite; }
+#tv-spy-chart[data-chart-variant=c3] #db-price-axis span { background:#171208; border:1px solid rgb(227 192 122 / .4); }
+#tv-spy-chart[data-chart-variant=c3] #db-chart-readout { background:#e3c07a; border-color:#e3c07a; color:#1c1508; }
 
 @media (prefers-reduced-motion:reduce) {
- #tv-spy-chart[data-chart-variant=a] #db-chart-halo { animation:none; opacity:.35; }
+ #tv-spy-chart[data-chart-variant=c3] #db-chart-halo { animation:none; opacity:.35; }
 }
 
-/* The readout never wraps inside its chip, and B and C give their
-   boxed and pill price labels a wider axis column so they stay
-   clear of the plot. The ResizeObserver redraws on the change. */
+/* The readout never wraps inside its pill, and the pill price
+   labels get a wider axis column so they stay clear of the plot.
+   The column is the same for every variety, so switching never
+   moves the plot or the scrub place. */
 #db-chart-caption { flex:1; min-width:0; }
 #db-chart-readout { flex:none; white-space:nowrap; }
-#tv-spy-chart[data-chart-variant=b] .dd-chart-frame,
-#tv-spy-chart[data-chart-variant=c] .dd-chart-frame { grid-template-columns:minmax(0,1fr) 66px; }
+#tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 66px; }
 @media (max-width:470px) {
- #tv-spy-chart[data-chart-variant=b] .dd-chart-frame,
- #tv-spy-chart[data-chart-variant=c] .dd-chart-frame { grid-template-columns:minmax(0,1fr) 62px; }
+ #tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 62px; }
 }
