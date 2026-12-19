@@ -23,7 +23,19 @@ const endpoint='https://api.bcs.ad/api/replay/bars';
 const svgNS='http://www.w3.org/2000/svg';
 let plotWidth=0, plotHeight=0;
 const cache=new Map();
-let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day', status='all', requestId=0, started=false;
+// The endpoint serves one-minute bars one session at a time, about
+// sixty days back, today refreshed at most once a minute. Larger
+// bars are aggregated here from those minutes, anchored at the
+// 9:30 open, so every timeframe is the same real data at a
+// different grain. Sessions widen with the grain so the plot stays
+// readable, and nothing beyond ten sessions is offered, because a
+// daily chart would mean dozens of per-day fetches for history the
+// endpoint only keeps for about sixty days.
+const TIMEFRAMES={'1m':{minutes:1,sessions:1,label:'1-minute bars'},'5m':{minutes:5,sessions:1,label:'5-minute bars'},'15m':{minutes:15,sessions:5,label:'15-minute bars'},'30m':{minutes:30,sessions:5,label:'30-minute bars'},'1h':{minutes:60,sessions:10,label:'1-hour bars'}};
+let choice='all', chartRange='1m', shown=[], rendered=[], displayedRange='1m', status='all', requestId=0, started=false;
+try{const saved=localStorage.getItem('bcs-chart-timeframe');if(TIMEFRAMES[saved])chartRange=saved;}catch{}
+const chartStill=matchMedia('(prefers-reduced-motion: reduce)');
+let plotAnim=0,cursorAnim=0,cursorAt=null,chartPainted=false,chartSignature='';
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
 let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', alertPnlRefresh=[], sentiment=[];
 let alertPaint=0, sentimentRequest=null;
@@ -70,23 +82,48 @@ async function readDay(symbol,day,force=false){
     cache.set(key,{at:Date.now(),promise});
     try{return await promise;}catch(error){cache.delete(key);throw error;}
 }
+function aggregateBars(bars,minutes){
+    if(minutes===1)return bars;
+    const buckets=new Map();
+    for(const b of bars){
+        const [h,m]=etTime.format(b.time).split(':').map(Number);
+        const key=b.day+':'+Math.floor((h*60+m-570)/minutes);
+        const open=buckets.get(key);
+        if(!open)buckets.set(key,{...b,endTime:b.time});
+        else{open.high=Math.max(open.high,b.high);open.low=Math.min(open.low,b.low);open.price=b.price;open.endTime=b.time;}
+    }
+    return [...buckets.values()];
+}
 function svg(tag,attrs){
     const el=document.createElementNS(svgNS,tag);
     Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));return el;
 }
-function readPoint(index,visible){
+function readPoint(index,visible,instant=false){
     const point=shown[index],xy=rendered[index];if(!point||!xy)return;
-    const text=(displayedRange==='week'?etShort.format(point.time)+' · ':'')+etClock.format(point.time)+' ET · '+currency.format(point.price);
+    const text=(TIMEFRAMES[displayedRange].sessions>1?etShort.format(point.time)+' · ':'')+etClock.format(point.time)+' ET · '+currency.format(point.price);
     const output=$('db-chart-readout');output.textContent=text;output.hidden=!visible;
     const scrub=$('db-chart-scrub');scrub.value=String(index);scrub.setAttribute('aria-valuetext',text);
     $('db-chart-crosshair').setAttribute('visibility',visible?'visible':'hidden');
-    const [x,y]=xy;
-    $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
-    $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
-    const beam=$('db-chart-beam');
-    const beamWidth={s1:18,s2:22,s3:34,c2:18}[$('tv-spy-chart').dataset.chartVariant]||28;
-    beam.setAttribute('width',beamWidth);beam.setAttribute('rx',beamWidth/2);beam.setAttribute('x',x-beamWidth/2);
-    $('db-chart-cursor').setAttribute('r',{s1:4,s2:4,s3:5,c2:4}[$('tv-spy-chart').dataset.chartVariant]||4);
+    $('db-chart-beam').style.opacity=visible?'1':'0';
+    // The readout answers at once. The beam and cursor follow with a
+    // little weight, a short exponential settle, so scrubbing feels
+    // held rather than teleported. No layout reads, and reduced
+    // motion snaps.
+    const place=([x,y])=>{
+        $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
+        $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
+        $('db-chart-beam').setAttribute('x',x-9);
+    };
+    cancelAnimationFrame(cursorAnim);
+    if(instant||chartStill.matches||!cursorAt||!visible){cursorAt=xy.slice();place(cursorAt);return;}
+    let last=performance.now();
+    const step=now=>{
+        const k=1-Math.exp(-(now-last)/55);last=now;
+        cursorAt=cursorAt.map((v,i)=>v+(xy[i]-v)*k);place(cursorAt);
+        if(Math.hypot(xy[0]-cursorAt[0],xy[1]-cursorAt[1])>.15)cursorAnim=requestAnimationFrame(step);
+        else{cursorAt=xy.slice();place(cursorAt);}
+    };
+    cursorAnim=requestAnimationFrame(step);
 }
 function releaseChartSkeleton(){
     $('db-chart-skeleton').hidden=true;
@@ -96,7 +133,7 @@ function releaseChartSkeleton(){
         element.classList.remove('bcs-skeleton','dd-sk-quote','dd-sk-move');
     }
 }
-function drawPlot(bars, requested, force=false) {
+function drawPlot(bars, requested, force=false, motion='none') {
     // Measure the actual plot, not the viewport. One SVG unit stays one
     // CSS pixel so the price markers and pointer never stretch.
     const {width,height}=widget.getBoundingClientRect();
@@ -111,36 +148,69 @@ function drawPlot(bars, requested, force=false) {
     const min=Math.min(...bars.map(b=>b.low??b.price)),max=Math.max(...bars.map(b=>b.high??b.price));
     const pad=Math.max((max-min)*.12,last.price*.0003),lo=min-pad,hi=max+pad;
     const daySpan=last.time-first.time||1;
-    const pos=(b,i)=>requested==='day'?(b.time-first.time)/daySpan:i/(bars.length-1);
+    const single=TIMEFRAMES[requested].sessions===1;
+    const pos=(b,i)=>single?(b.time-first.time)/daySpan:i/(bars.length-1);
+    const previous=rendered;
     rendered=bars.map((b,i)=>[
         dims.left+pos(b,i)*(dims.right-dims.left),
         dims.bottom-(b.price-lo)/(hi-lo)*(dims.bottom-dims.top)
     ]);
-    // Contour, in the original and three varieties. Every one draws
-    // the exact bars as one polyline; only the material around it
-    // changes, so no variety can invent a price.
-    const line=rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
-    $('db-chart-line').setAttribute('d',line);
-    const [lastX,lastY]=rendered.at(-1);
-    $('db-chart-point').setAttribute('cx',lastX);$('db-chart-point').setAttribute('cy',lastY);
-    $('db-chart-halo').setAttribute('cx',lastX);$('db-chart-halo').setAttribute('cy',lastY);
+    // S1, Levels, settled as the chart. The line is a fine bright
+    // core over a soft falloff, light rather than mass, so minute
+    // detail survives at phone width. One render path serves every
+    // moment: first paint, a timeframe morph, and a new bar
+    // settling in all draw the same exact bars.
     const beam=$('db-chart-beam');
     beam.setAttribute('y',dims.top);beam.setAttribute('height',dims.bottom-dims.top);
-    const fillShape=line+' L'+dims.right+' '+dims.bottom+' L'+dims.left+' '+dims.bottom+' Z';
-    $('db-chart-fill').setAttribute('d',fillShape);
-    $('db-chart-clip-path').setAttribute('d',fillShape);
-    $('db-chart-glow').setAttribute('d',line);
-    // Strata repeats the real line lower inside the silhouette,
-    // clipped to it, the way contour bands follow a slope.
-    [...$('db-chart-strata').children].forEach((band,i)=>{
-        band.setAttribute('d',line);
-        band.setAttribute('transform','translate(0 '+((i+1)*19)+')');
-    });
-    const baseline=$('db-chart-baseline');
-    baseline.setAttribute('x1',dims.left);baseline.setAttribute('x2',dims.right);
-    baseline.setAttribute('y1',dims.bottom);baseline.setAttribute('y2',dims.bottom);
-    const indices=requested==='day'?[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1]
-        :[...new Set([0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day ? i : null).filter(i=>i!=null).slice(0,-1),bars.length-1])];
+    const paintPoints=points=>{
+        const line=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+        $('db-chart-line').setAttribute('d',line);
+        $('db-chart-glow').setAttribute('d',line);
+        const fillShape=line+' L'+points.at(-1)[0].toFixed(2)+' '+dims.bottom+' L'+points[0][0].toFixed(2)+' '+dims.bottom+' Z';
+        $('db-chart-fill').setAttribute('d',fillShape);
+        $('db-chart-clip-path').setAttribute('d',fillShape);
+        const [lastX,lastY]=points.at(-1);
+        $('db-chart-point').setAttribute('cx',lastX);$('db-chart-point').setAttribute('cy',lastY);
+        $('db-chart-halo').setAttribute('cx',lastX);$('db-chart-halo').setAttribute('cy',lastY);
+    };
+    cancelAnimationFrame(plotAnim);
+    if(motion==='morph'&&previous.length>1&&!chartStill.matches){
+        // The chart eases between shapes instead of cutting. Each new
+        // point starts where the old line sat at the same share of
+        // the plot, which also lets the scale adjust gently when a
+        // new minute lands. Points only, never a layout read.
+        const at=f=>{const p=f*(previous.length-1),i=Math.min(previous.length-2,Math.floor(p)),k=p-i;
+            return previous[i].map((v,j)=>v+(previous[i+1][j]-v)*k);};
+        const from=rendered.map((_,i)=>at(rendered.length>1?i/(rendered.length-1):0));
+        const target=rendered.map(p=>p.slice()),t0=performance.now(),dur=560;
+        const step=now=>{
+            const t=Math.min(1,(now-t0)/dur),e=1-(1-t)**5;
+            paintPoints(target.map((p,i)=>p.map((v,j)=>from[i][j]+(v-from[i][j])*e)));
+            if(t<1)plotAnim=requestAnimationFrame(step);
+        };
+        paintPoints(from);plotAnim=requestAnimationFrame(step);
+    }else{
+        paintPoints(rendered);
+        if(motion==='draw'&&!chartStill.matches){
+            // First data draws itself in once, left to right, with the
+            // fill and levels arriving under it. Then it rests.
+            const lineEl=$('db-chart-line'),glowEl=$('db-chart-glow');
+            for(const el of [lineEl,glowEl]){
+                el.setAttribute('pathLength','1');
+                el.animate([{strokeDasharray:'1',strokeDashoffset:'1'},{strokeDasharray:'1',strokeDashoffset:'0'}],
+                    {duration:760,easing:'cubic-bezier(.22,1,.36,1)'});
+            }
+            for(const id of ['db-chart-fill','db-chart-levels','db-chart-point','db-chart-halo'])
+                $(id).animate([{opacity:0},{opacity:1}],{duration:560,delay:180,easing:'ease-out',fill:'backwards'});
+        }
+    }
+    let indices;
+    if(single)indices=[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1];
+    else{
+        const starts=[0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day?i:null).filter(i=>i!=null)];
+        const step=Math.max(1,Math.ceil(starts.length/5));
+        indices=starts.filter((_,i)=>i%step===0);
+    }
     const grid=[],prices=[];
     for(const index of new Set(indices)){
         const v=svg('line',{x1:rendered[index][0],x2:rendered[index][0],y1:dims.top,y2:dims.bottom});
@@ -153,37 +223,14 @@ function drawPlot(bars, requested, force=false) {
         tick.style.top=(y/dims.height*100)+'%';prices.push(tick);
     }
     $('db-chart-grid').replaceChildren(...grid);$('db-price-axis').replaceChildren(...prices);
-    // S1 clips those same five labelled price levels inside the
+    // The same five labelled price levels inside the
     // silhouette, so every interior line is a price on the axis.
     $('db-chart-levels').replaceChildren(...[0,1,2,3,4].map(i=>{
         const y=dims.top+(dims.bottom-dims.top)*i/4;
         return svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y});
     }));
-    // S2 keeps the fill clean and draws only facts the bars carry:
-    // the first bar's open and the real high and low across what is
-    // on screen. Labels nudge apart when facts sit close, while the
-    // lines themselves never move off their prices.
-    const scope=requested==='day'?'Session':'Week';
-    const facts=[
-        ['high',scope+' high',max],
-        ['open',requested==='day'?'Open':'First open',first.open??first.price],
-        ['low',scope+' low',min]
-    ].map(([kind,label,value])=>({kind,label,value,y:dims.bottom-(value-lo)/(hi-lo)*(dims.bottom-dims.top)}))
-     .sort((a,b)=>a.y-b.y);
-    facts.forEach((fact,i)=>{
-        fact.labelY=Math.max(dims.top+7,Math.min(dims.bottom-3,fact.y-5));
-        if(i&&fact.labelY<facts[i-1].labelY+15)fact.labelY=Math.min(dims.bottom-3,facts[i-1].labelY+15);
-    });
-    $('db-chart-facts').replaceChildren(...facts.flatMap(fact=>{
-        const line=svg('line',{x1:dims.left,x2:dims.right,y1:fact.y,y2:fact.y});
-        line.setAttribute('class','dd-fact-'+fact.kind);
-        const text=svg('text',{x:dims.right-6,y:fact.labelY,'text-anchor':'end'});
-        text.setAttribute('class','dd-fact-label dd-fact-'+fact.kind);
-        text.textContent=fact.label+' '+currency.format(fact.value);
-        return [line,text];
-    }));
     $('db-time-axis').replaceChildren(...[...new Set(indices)].map((index,i,items)=>{
-        const tick=make('span',requested==='day'?etClock.format(bars[index].time):etWeekday.format(bars[index].time));
+        const tick=make('span',single?etClock.format(bars[index].time):etShort.format(bars[index].time));
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
         tick.style.left=(rendered[index][0]/dims.width*100)+'%';return tick;
     }));
@@ -224,27 +271,27 @@ function scheduleChartRefresh(){
     if(chartFailures)delay=Math.min(300000,60000*2**chartFailures);
     chartTimer=setTimeout(()=>loadChart(false,{silent:true}),delay);
 }
-function paintChart(bars,motion,requested,symbol){
+function paintChart(bars,motion,requested,symbol,silent=false){
     shown=bars;displayedRange=requested;
     $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
     const first=bars[0],last=bars.at(-1);
     releaseChartSkeleton();
     $('db-chart-frame').hidden=false;$('db-chart-state').hidden=true;
-    drawPlot(bars,requested,true);
+    drawPlot(bars,requested,true,!chartPainted?'draw':'morph');
+    chartPainted=true;
     $('db-chart-price').textContent=currency.format(last.price);
     const move=(last.price/first.price-1)*100;
     $('db-chart-move').textContent=fmtPct(move);$('db-chart-move').dataset.tone=priceTone(move);
     $('db-chart-move').title='Change from the first plotted price';
     const days=[...new Set(bars.map(b=>b.day))].length;
-    chartCaptionBase=requested==='week'?days+' available sessions':'Regular session';
-    chartLastBar=last.time;
+    chartCaptionBase=TIMEFRAMES[requested].label+(days>1?' · '+days+' sessions':'');
+    chartLastBar=last.endTime??last.time;
     paintChartFreshness();
     const scrub=$('db-chart-scrub');
-    const inspecting=Number(scrub.value)<Number(scrub.max);
+    const inspecting=!motion&&Number(scrub.value)<Number(scrub.max);
     const keepIndex=inspecting?Math.min(Number(scrub.value),bars.length-1):bars.length-1;
     scrub.max=String(bars.length-1);
     readPoint(keepIndex,inspecting&&!$('db-chart-readout').hidden);
-    if(motion)playDashboardMotion($('db-chart-frame'));
 }
 async function loadChart(motion=false,{silent=false}={}){
     if(!started)return;
@@ -260,7 +307,7 @@ async function loadChart(motion=false,{silent=false}={}){
         state.hidden=false;
         state.classList.add('dd-chart-overlay');
         $('db-chart-skeleton').hidden=keepChart;
-        state.textContent='Loading '+symbol+' '+(requested==='week'?'1W':'1D')+'…';
+        state.textContent='Loading '+symbol+' '+requested+'…';
     }
     const unavailable=(message)=>{
         releaseChartSkeleton();
@@ -274,18 +321,23 @@ async function loadChart(motion=false,{silent=false}={}){
     };
     try{
         const result=[];
-        const target=requested==='week'?5:1;
-        for(const day of dates(requested==='week'?8:4)){
+        const target=TIMEFRAMES[requested].sessions;
+        for(const day of dates(target+5)){
             if(id!==requestId)return;
             const bars=await readDay(symbol,day,silent&&day===dates(1)[0]);
             if(bars.length)result.unshift(bars);
             if(result.length===target)break;
         }
         if(id!==requestId)return;
-        const bars=result.flat();
+        const bars=aggregateBars(result.flat(),TIMEFRAMES[requested].minutes);
         if(bars.length<2){if(!silent)unavailable('Not enough '+symbol+' bars.');return;}
         chartFailures=0;
-        paintChart(bars,motion,requested,symbol);
+        const signature=symbol+requested+bars.length+':'+(bars.at(-1).endTime??bars.at(-1).time)+':'+bars.at(-1).price+':'+Math.min(...bars.map(b=>b.low))+':'+Math.max(...bars.map(b=>b.high));
+        // A refresh that changes nothing moves nothing. The caption
+        // still ages honestly.
+        if(silent&&signature===chartSignature){paintChartFreshness();return;}
+        chartSignature=signature;
+        paintChart(bars,motion,requested,symbol,silent);
     }catch{
         if(id===requestId){
             chartFailures++;
@@ -774,15 +826,19 @@ if(widget&&tape){
     observer.observe(chartRegion);
     document.getElementById('dashboard-market-spy')?.addEventListener('click',()=>selectSymbol('SPY',true));
     document.addEventListener('bcs:dashboard-symbol',event=>selectSymbol(event.detail?.symbol,event.detail?.scroll));
-    document.querySelectorAll('[data-db-chart-range]').forEach(btn=>btn.addEventListener('click',()=>{
-        if(chartRange===btn.dataset.dbChartRange)return;chartRange=btn.dataset.dbChartRange;
-        document.querySelectorAll('[data-db-chart-range]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
-        loadChart(true);
-    }));
+    document.querySelectorAll('[data-db-chart-range]').forEach(btn=>{
+        btn.setAttribute('aria-pressed',String(btn.dataset.dbChartRange===chartRange));
+        btn.addEventListener('click',()=>{
+            if(chartRange===btn.dataset.dbChartRange)return;chartRange=btn.dataset.dbChartRange;
+            try{localStorage.setItem('bcs-chart-timeframe',chartRange);}catch{}
+            document.querySelectorAll('[data-db-chart-range]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+            loadChart(true);
+        });
+    });
     const scrub=$('db-chart-scrub');
     new ResizeObserver(()=>{
         if (shown.length && drawPlot(shown,displayedRange)) {
-            readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
+            readPoint(Number(scrub.value),!$('db-chart-readout').hidden,true);
         }
     }).observe(widget);
     scrub.addEventListener('input',()=>readPoint(Number(scrub.value),true));
@@ -796,13 +852,6 @@ if(widget&&tape){
         readPoint(closest,true);
     });
     scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
-    document.addEventListener('bcs:chart-variant',event=>{
-        const variant=event.detail;
-        if(!['s1','s2','s3','c2'].includes(variant))return;
-        $('tv-spy-chart').dataset.chartVariant=variant;
-        if(shown.length&&drawPlot(shown,displayedRange,true))
-            readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
-    });
     document.querySelectorAll('[data-db-alert]').forEach(btn=>btn.addEventListener('click',()=>{
         if(status===btn.dataset.dbAlert)return;
         status=btn.dataset.dbAlert;document.querySelectorAll('[data-db-alert]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));

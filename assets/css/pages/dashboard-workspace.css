@@ -1022,75 +1022,48 @@
 .dd-alerts:has(.dd-locked-engine) #dd-alert-list { flex:1; display:grid; place-items:center; padding-block:18px; }
 .dd-alerts:has(.dd-locked-engine) .dd-locked-engine { margin-top:0; width:100%; }
 
-/* Strata descendants, December 19th, 2026. C2 repeated the price
-   line at fixed pixel offsets as decoration, and he couldn't tell
-   whether the bands meant anything. They didn't. Every line in the
-   three descendants either means something real or reads as
-   shading. Original C2 stays in reach for comparison. Same bars,
-   axes, scrub place, and freshness caption throughout; the
-   switcher lives in the preview copy only. */
-#db-chart-beam,#db-chart-strata,#db-chart-levels,#db-chart-facts,#db-chart-baseline,#db-chart-glow { display:none; }
-#db-chart-halo { display:none; fill:none; stroke:#f0d08a; stroke-width:1.5px; }
-#db-chart-grid .dd-grid-v { display:none; }
-
-/* Shared ground from C2: warm panel, bright edge, measured beam,
-   mono outlined labels. */
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-fill { fill:url(#dd-fill-c2); }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-line { stroke:#e3c07a; stroke-width:2.75px; stroke-linejoin:round; stroke-linecap:round; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-beam { display:block; fill:rgb(227 192 122 / .13); }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-guide { stroke:#f0d8a2; stroke-dasharray:2 4; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-cursor { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-point { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-price-axis span { padding:2px 7px; border-radius:999px; background:transparent; border:1px solid rgb(227 192 122 / .32); color:var(--dd-flax); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#0a0f16; color:var(--dd-flax); font-weight:650; }
-#tv-spy-chart:is([data-chart-variant=s1],[data-chart-variant=s2],[data-chart-variant=s3],[data-chart-variant=c2]) #db-chart-grid .dd-grid-v { display:block; stroke:rgb(228 207 180 / .09); }
-
-/* S1, Levels: the only lines inside the fill are the five labelled
-   axis prices, clipped to the silhouette. Outside the fill the
-   price grid doesn't exist, so a line you can see is a price you
-   can read on the right. */
-#tv-spy-chart[data-chart-variant=s1] #db-chart-grid .dd-grid-h { display:none; }
-#tv-spy-chart[data-chart-variant=s1] #db-chart-levels { display:block; }
-#tv-spy-chart[data-chart-variant=s1] #db-chart-levels line { stroke:rgb(240 216 162 / .42); stroke-width:1px; }
-
-/* S2, Session: clean fill, three real facts only. High and low are
-   dotted bounds, the open is dashed, each labelled with its value
-   in the chart so nobody needs the axis to decode it. */
-#tv-spy-chart[data-chart-variant=s2] #db-chart-grid .dd-grid-h { display:none; }
-#tv-spy-chart[data-chart-variant=s2] #db-chart-facts { display:block; }
-#tv-spy-chart[data-chart-variant=s2] #db-chart-facts line { stroke:rgb(240 216 162 / .55); stroke-width:1px; stroke-dasharray:1 5; stroke-linecap:round; }
-#tv-spy-chart[data-chart-variant=s2] #db-chart-facts line.dd-fact-open { stroke:rgb(228 207 180 / .7); stroke-dasharray:6 5; }
-#tv-spy-chart[data-chart-variant=s2] .dd-fact-label { fill:#e4cfb4; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:600; letter-spacing:.02em; paint-order:stroke; stroke:#0a0f16; stroke-width:3px; stroke-linejoin:round; }
-
-/* S3, Shade: Strata's slope kept as material only. Three broad,
-   blurred, very faint echoes sit far under the line, too soft and
-   too wide to read as data, while the faint labelled price grid
-   stays the only sharp interior line. */
-#tv-spy-chart[data-chart-variant=s3] #db-chart-grid .dd-grid-h { stroke:rgb(228 207 180 / .1); stroke-dasharray:none; }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata { display:block; filter:blur(7px); }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata path { fill:none; stroke:rgb(227 192 122 / .16); stroke-width:13px; stroke-linejoin:round; }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata path:nth-child(1) { transform:translateY(34px); }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata path:nth-child(2) { transform:translateY(72px); stroke:rgb(227 192 122 / .11); }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata path:nth-child(3) { transform:translateY(112px); stroke:rgb(227 192 122 / .07); }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-strata path:nth-child(n+4) { display:none; }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-beam { fill:rgb(227 192 122 / .09); }
-#tv-spy-chart[data-chart-variant=s3] #db-chart-guide { stroke:rgb(227 192 122 / .55); stroke-dasharray:none; }
-
-/* C2, the original Strata, kept for comparison. */
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata { display:block; }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path { fill:none; stroke:rgb(240 216 162 / .34); stroke-width:1px; stroke-linejoin:round; }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(2) { stroke:rgb(240 216 162 / .26); }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(3) { stroke:rgb(240 216 162 / .2); }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(4) { stroke:rgb(240 216 162 / .15); }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(5) { stroke:rgb(240 216 162 / .11); }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-strata path:nth-child(6) { stroke:rgb(240 216 162 / .08); }
-#tv-spy-chart[data-chart-variant=c2] #db-chart-grid .dd-grid-h { display:none; }
+/* S1, Levels, settled December 19th, 2026, after three rounds of
+   variants. The only lines inside the fill are the five labelled
+   axis prices, clipped to the silhouette, and the vertical rules
+   are the labelled times. A line you can see is a price or a time
+   you can read. The price line is light rather than mass: a fine
+   bright core over a soft falloff, because a 2.75px marker ate the
+   detail between minutes on a phone. */
+#tv-spy-chart { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
+#db-chart-fill { fill:url(#dd-fill-levels); }
+#db-chart-glow { stroke:rgb(227 192 122 / .13); stroke-width:3.75px; stroke-linejoin:round; stroke-linecap:round; }
+#db-chart-line { stroke:#f6e3b8; stroke-width:1.35px; stroke-linejoin:round; stroke-linecap:round; shape-rendering:geometricPrecision; }
+#db-chart-beam { fill:url(#dd-beam-light); opacity:0; transition:opacity 180ms ease-out; }
+#db-chart-guide { stroke:rgb(240 216 162 / .65); stroke-dasharray:2 4; stroke-width:1px; }
+#db-chart-cursor { fill:#f3dcab; stroke:#0a0f16; stroke-width:1.5px; }
+#db-chart-point { fill:#f3dcab; stroke:#0a0f16; stroke-width:1.25px; }
+#db-chart-halo { fill:rgb(240 208 138 / .16); stroke:rgb(240 208 138 / .35); stroke-width:1px; }
+#db-chart-grid .dd-grid-v { stroke:rgb(228 207 180 / .09); }
+#db-chart-grid .dd-grid-h { display:none; }
+#db-chart-levels line { stroke:rgb(240 216 162 / .4); stroke-width:1px; }
+#tv-spy-chart #db-price-axis span { padding:2px 7px; border-radius:999px; background:transparent; border:1px solid rgb(227 192 122 / .32); color:var(--dd-flax); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
+#tv-spy-chart #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#0a0f16; color:var(--dd-flax); font-weight:650; }
+@media (max-width:470px) {
+ #db-chart-line { stroke-width:1.1px; }
+ #db-chart-glow { stroke-width:3px; }
+}
+/* The timeframe picker gets its own recessed channel across the
+   panel, equal shares, the bead travelling inside it. Five grains
+   never crowd a phone this way, and every target stays honest. */
+.dd-timeframes { display:flex; margin:2px 0 8px; }
+.dd-timeframes button { flex:1; min-height:36px; padding:0 4px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.72rem; letter-spacing:.02em; }
+/* While another timeframe loads the current chart stays, quieter,
+   instead of strobing into a skeleton it may not need. */
+#db-chart-frame { transition:opacity 220ms ease-out; }
+#db-chart-frame[aria-busy=true] { opacity:.55; }
+@media (prefers-reduced-motion: reduce) {
+ #db-chart-beam,#db-chart-frame { transition:none; }
+}
 
 /* The readout never wraps inside its pill, and the pill price
    labels get a wider axis column so they stay clear of the plot.
-   The column is the same for every variety, so switching never
-   moves the plot or the scrub place. */
+   The column never changes with the timeframe, so switching
+   never moves the plot sideways. */
 #db-chart-caption { flex:1; min-width:0; }
 #db-chart-readout { flex:none; white-space:nowrap; }
 #tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 66px; }
