@@ -1190,3 +1190,196 @@
 @media(max-width:760px){
     .jn-ledger .desk-journal-stats .jn-stat-tile { background-image:none; }
 }
+
+/* History, whole surface, December 19th, 2026. He walked it and
+   flagged the detail, then the overview: "it looks okay" and "also
+   needs to be improved". Okay was the tell. The rows, table and
+   filters already belong; the overview and the expanded detail were
+   still wearing the old ledger clothes, hard dividers, boxed chart,
+   rainbow timeline dots, sans labels. Both join the shared recipe
+   above. Nothing moves a number, a level, or a behavior. */
+
+/* Overview titles take the serif monument, the way every other
+   section title in the desk already does. */
+#tab-history .hist-overview :is(.hist-stats-title,.pa-header-label) {
+    font-family:var(--dd-serif); font-weight:500; font-size:1.22rem;
+    letter-spacing:-.01em; text-transform:none; color:var(--ledger-text);
+}
+#tab-history .desk-history-stat-label {
+    font-family:var(--dd-mono); font-size:.62rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--dd-gold); margin:2px 0 4px;
+}
+/* The two halves separate with a fading hairline, not a full-height
+   rule, and the KPI strip centers as one instrument with fading
+   dividers. Return is the number the member came for, so it gets
+   the moment in gold; the rest stay quiet mono. */
+#tab-history .hist-overview > .pa-panel {
+    border-inline-end:0;
+    background-image:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 18%,rgba(255,255,255,.12) 82%,transparent);
+    background-size:1px 100%; background-position:right center; background-repeat:no-repeat;
+}
+#tab-history .hsh-kpis { border-block:0; margin-bottom:12px; }
+#tab-history .hsh-kpi {
+    text-align:center; padding:10px 8px; border-inline-start:0;
+    background-image:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 30%,rgba(255,255,255,.12) 70%,transparent);
+    background-size:1px 100%; background-position:left center; background-repeat:no-repeat;
+}
+#tab-history .hsh-kpi:first-child { background-image:none; }
+#tab-history .hsh-kpi-val {
+    font-family:var(--dd-mono); font-weight:500; letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums; font-size:1.3rem;
+}
+#tab-history .hsh-kpi:nth-child(2) .hsh-kpi-val { font-size:1.62rem; color:var(--dd-gold); }
+#tab-history .hsh-kpi-label {
+    font-family:var(--dd-mono); font-size:.6rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--dd-gold); margin-top:5px;
+}
+/* Period and year controls sit in the recessed track channel with
+   the chosen one in glass, like every other switch in the desk. */
+#tab-history :is(.hsp-period-bar,.pa-year-toggle) {
+    display:inline-flex; gap:2px; padding:3px; border-radius:999px;
+    background:var(--dd-track); box-shadow:var(--dd-track-shadow);
+}
+#tab-history :is(.hsp-period-btn,.pa-yr-btn) {
+    border:0; border-radius:999px; min-height:30px; padding:0 12px;
+    background:none; color:var(--ledger-muted);
+    font-family:var(--dd-mono); font-size:.68rem; font-weight:500;
+    letter-spacing:.06em; cursor:pointer;
+    transition:color 200ms var(--dd-ease);
+}
+#tab-history :is(.hsp-period-btn,.pa-yr-btn):hover { color:var(--ledger-text); }
+#tab-history :is(.hsp-period-btn.active,.pa-yr-btn.active) {
+    color:var(--ledger-text);
+    background:var(--dd-glass), rgb(22 27 38 / .78);
+    box-shadow:var(--dd-rim), inset 0 -2px 0 rgba(179,161,125,.75);
+}
+/* Return by ticker rows go flat with a fading hairline, mono
+   numbers, direction colour only. */
+#tab-history .hsp-ticker-card {
+    border-bottom:0; border-radius:10px;
+    background-image:linear-gradient(to right,transparent,rgba(255,255,255,.1) 6%,rgba(255,255,255,.1) 94%,transparent);
+    background-size:100% 1px; background-position:bottom; background-repeat:no-repeat;
+}
+#tab-history .hsp-ticker-card:hover { background-color:rgba(255,255,255,.035); }
+#tab-history :is(.desk-hist-ticker-rate,.desk-hist-ticker-pnl,.desk-hist-ticker-count) {
+    font-family:var(--dd-mono); font-variant-numeric:tabular-nums;
+}
+#tab-history .desk-hist-ticker-arrow { color:var(--dd-gold); }
+
+/* The expanded detail becomes the trade detail's sibling: one lit
+   object, fading gold rule across the top, no hard borders. The
+   play chart drops its box, because the detail is already the
+   object, and "The Play" takes the serif monument. */
+#tab-history .sig-detail.sig-detail-history {
+    position:relative; border:0; border-radius:16px;
+    padding:20px 22px 16px; margin:4px 2px 8px;
+    background:
+        radial-gradient(ellipse 55% 120px at 12% 0, #ffe9bf12, transparent 70%),
+        linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));
+    box-shadow:inset 0 1px 1px #fff8e63d, inset 0 0 0 1px rgba(255,255,255,.05);
+}
+#tab-history .sig-detail-history::before {
+    content:""; position:absolute; inset:0 8% auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+#tab-history .sig-detail-history .sig-play {
+    background:none; border:0; border-radius:0; padding:0; margin:0;
+}
+#tab-history .sig-detail-history .sig-play [data-play-chart] {
+    width:100%; margin-left:0;
+}
+#tab-history .sig-detail-history .sig-play-head h4,
+#tab-history .sig-detail-history .sig-detail-section h4 {
+    font-family:var(--dd-serif); font-weight:500; font-size:1.22rem;
+    letter-spacing:-.01em; text-transform:none; color:var(--ledger-text);
+}
+#tab-history .sig-detail-history .sig-play-sub {
+    font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.02em;
+    color:var(--ledger-muted); margin:4px 0 10px;
+}
+#tab-history .sig-detail-history :is(.sig-play-dir,.sig-play-outcome) {
+    border:0; border-radius:999px; padding:5px 13px;
+    background:var(--dd-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--dd-rim);
+    font-family:var(--dd-mono); font-size:.64rem; font-weight:500;
+    letter-spacing:.14em;
+}
+#tab-history .sig-detail-history .sig-play-outcome {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.05rem; letter-spacing:0; text-transform:none;
+    padding:2px 14px 4px;
+}
+#tab-history .sig-detail-history .sig-play-link {
+    color:var(--dd-gold); text-decoration:none;
+    font-family:var(--dd-mono); font-size:.66rem; font-weight:500;
+    letter-spacing:.12em; text-transform:uppercase;
+    min-height:44px; display:inline-flex; align-items:center;
+}
+#tab-history .sig-detail-history .sig-play-link:hover { color:var(--ledger-text); }
+/* Entry grid: gold mono labels over mono values, the alert and
+   trade detail treatment. */
+#tab-history .sig-detail-history .sig-detail-grid { gap:14px 22px; }
+#tab-history .sig-detail-history .sig-detail-grid .label {
+    font-family:var(--dd-mono); font-size:.62rem; font-weight:400;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--dd-gold);
+}
+#tab-history .sig-detail-history .sig-detail-grid .value {
+    font-family:var(--dd-mono); font-size:.88rem; font-weight:500;
+    letter-spacing:-.01em; color:var(--ledger-text); margin-top:5px;
+    font-variant-numeric:tabular-nums;
+}
+#tab-history .sig-detail-history .sig-tip-icon {
+    background:rgba(255,255,255,.05); border:0; color:var(--ledger-muted);
+}
+#tab-history .sig-detail-history .sig-tip-bubble {
+    background:rgb(13 16 22 / .96); border:0; border-radius:12px;
+    box-shadow:var(--dd-rim), 0 12px 32px rgba(0,0,0,.5);
+    color:var(--ledger-muted);
+}
+/* Lifecycle: the line fades at its ends, done steps are gold,
+   pending stay hollow, and only a stopped-out close is red.
+   Colour says outcome, nothing else. */
+#tab-history .sig-detail-history .sig-detail-lifecycle .sig-detail-section {
+    border-top:0; padding-top:16px;
+    background-image:linear-gradient(to right,transparent,rgba(179,161,125,.35) 50%,transparent);
+    background-size:100% 1px; background-position:top; background-repeat:no-repeat;
+}
+#tab-history .sig-detail-history .sig-timeline::before {
+    background:linear-gradient(to right,transparent,rgba(255,255,255,.14) 12%,rgba(255,255,255,.14) 88%,transparent);
+}
+#tab-history .sig-detail-history .sig-step::before {
+    background:#0c0d10; border:1px solid rgba(255,255,255,.22); box-shadow:none;
+}
+#tab-history .sig-detail-history .sig-step.done::before {
+    background:var(--dd-gold); border-color:var(--dd-gold);
+    box-shadow:0 0 0 3px rgba(179,161,125,.16);
+}
+#tab-history .sig-detail-history .sig-step.closed.done.loss::before {
+    background:var(--ledger-down); border-color:var(--ledger-down);
+    box-shadow:0 0 0 3px rgba(244,139,139,.16);
+}
+#tab-history .sig-detail-history .sig-step-title {
+    font-weight:600; color:var(--ledger-text);
+}
+#tab-history .sig-detail-history .sig-step-meta {
+    font-family:var(--dd-mono); font-size:.64rem; color:var(--ledger-muted);
+}
+#tab-history .sig-detail-history .sig-step-meta .price { color:var(--ledger-text); }
+#tab-history .sig-detail-history .sig-step-reason {
+    font-family:var(--dd-serif); font-style:italic; font-size:.82rem;
+    color:var(--ledger-muted);
+}
+@media(max-width:760px){
+    #tab-history .hist-overview > .pa-panel {
+        background-image:linear-gradient(to right,transparent,rgba(255,255,255,.12) 8%,rgba(255,255,255,.12) 92%,transparent);
+        background-size:100% 1px; background-position:bottom;
+    }
+    #tab-history :is(.hsp-period-btn,.pa-yr-btn) { min-height:40px; padding-inline:9px; }
+    #tab-history .hsp-period-bar { display:flex; width:100%; }
+    #tab-history .hsp-period-btn { flex:1 1 0; }
+    #tab-history .hsh-kpi:nth-child(odd) { background-image:none; }
+    #tab-history .sig-detail.sig-detail-history { padding:16px 14px 12px; border-radius:14px; }
+    #tab-history .sig-detail-history .sig-detail-grid { gap:12px 14px; }
+    #tab-history .sig-detail-history .sig-detail-grid .value { font-size:.84rem; }
+    #tab-history .sig-detail-history .sig-detail-grid .label { font-size:.58rem; letter-spacing:.12em; }
+}
