@@ -16,6 +16,17 @@
    The filename does real work. The dashboard shell scopes stylesheets
    matching trade-desk or trading-journal into #dd-history-content, so
    the embedded desk inherits this file with no shell change. That
+   The shared recipe, December 19th, 2026. One sheet object with a
+   rim, not a border. One serif monument per section, gold only as
+   type or a fading rule. Mono gold uppercase labels, mono tabular
+   values, quiet detail under. Fading hairlines, never hard dividers.
+   Number strips center as one instrument. Segmented controls slide:
+   a choice sits in a recessed channel, the glass bead travels to it
+   on the homepage easing, and a finger can drag the bead itself and
+   feel it settle into the nearest choice. One inevitable motion,
+   then things rest, and a choice arriving from data places instantly
+   rather than sliding. Phone drops sheet padding and keeps 44px
+   targets.
    route shapes two rules here. Selectors stay class-based, since the
    shell rewrites body and :root, and image paths stay absolute, since
    the shell injects this text into dashboard.html where a relative
@@ -1382,4 +1393,43 @@
     #tab-history .sig-detail-history .sig-detail-grid { gap:12px 14px; }
     #tab-history .sig-detail-history .sig-detail-grid .value { font-size:.84rem; }
     #tab-history .sig-detail-history .sig-detail-grid .label { font-size:.58rem; letter-spacing:.12em; }
+}
+
+/* Sliding controls on the standalone desk, same language as the
+   dashboard: transform-only bead, drag follows the finger, release
+   settles, data places instantly. The tab landing scale and the
+   press scale are gone, because a segment shrinking under a
+   travelling bead read as a glitch. */
+[data-sliding-bead] { position:relative; touch-action:none; }
+[data-sliding-bead] > :is(button,a) { position:relative; z-index:1; }
+.dd-glass-bead {
+    position:absolute; z-index:0; top:0; left:0; border-radius:999px;
+    pointer-events:none; opacity:0; transform-origin:0 0;
+    will-change:transform;
+    background:var(--dd-glass), rgb(31 37 52 / .88);
+    box-shadow:var(--dd-rim), 0 2px 8px rgb(0 0 0 / .5),
+               inset 0 1px 0 #fff3d640;
+}
+.dd-glass-bead::after {
+    content:""; position:absolute; left:30%; right:30%; bottom:3px;
+    height:2px; border-radius:2px;
+    background:linear-gradient(to right,transparent,var(--dd-gold),transparent);
+}
+.jn-ledger .desk-nav .tab-bar .dd-glass-bead { border-radius:13px; }
+[data-sliding-bead][data-glass] > :is(.active,.sf-tf-active,.is-active,
+    [aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+    background:none; box-shadow:none; animation:none;
+}
+[data-sliding-bead][data-glass] > :is(.active,.sf-tf-active,.is-active)::after { display:none; }
+[data-sliding-bead][data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .dd-glass-bead { transition:transform 460ms var(--dd-ease), opacity 200ms; }
+    [data-glass-instant] .dd-glass-bead,
+    [data-glass-dragging] .dd-glass-bead { transition:none; }
+    .jn-ledger .desk-nav .tab-btn.active { animation:none; }
+    .jn-ledger :is(.tab-btn,.equity-period-btn,.hsp-period-btn,.desk-plan-tab-btn,
+        .sf-tf-btn,.dp-filter,.toggle-btn,.dp-tab):active { transform:none; }
+}
+@media(prefers-reduced-motion:reduce){
+    .dd-glass-bead { transition:none; }
 }

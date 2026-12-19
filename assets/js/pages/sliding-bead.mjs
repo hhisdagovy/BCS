@@ -1,0 +1,294 @@
+// One sliding control language for the member area. A choice sits in
+// a recessed channel, the glass bead slides to it on the homepage
+// easing, and a finger can drag the bead itself: it follows with a
+// little weight, then settles into the nearest choice on release.
+// Tapping and keyboard keep their native behavior. A choice that
+// arrives from data places instantly, because data arriving is not a
+// member choosing. Measurements happen on a press, a drag start, or
+// a resize, never per frame; the drag itself only writes transform.
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const attached = new WeakSet();
+
+const isActive = (el) =>
+  el.getAttribute('aria-pressed') === 'true' ||
+  el.getAttribute('aria-selected') === 'true' ||
+  el.getAttribute('aria-current') === 'page' ||
+  el.classList.contains('active') ||
+  el.classList.contains('sf-tf-active') ||
+  el.classList.contains('is-active');
+
+export function attachSlidingBead(container, itemSelector = ':scope > button, :scope > a') {
+  if (!container || attached.has(container)) return;
+  attached.add(container);
+  container.dataset.slidingBead = '';
+
+  const bead = document.createElement('span');
+  bead.className = 'dd-glass-bead';
+  bead.setAttribute('aria-hidden', 'true');
+  container.prepend(bead);
+
+  let baseW = 0;
+  let baseH = 0;
+  let placed = false;
+  let dragging = false;
+  let userChoiceAt = 0;
+  let suppressClickUntil = 0;
+
+  const items = () =>
+    [...container.querySelectorAll(itemSelector)].filter(
+      (el) => el.offsetWidth > 0 && el.offsetHeight > 0 && !el.disabled && el.getAttribute('aria-disabled') !== 'true',
+    );
+
+  const geometry = (el) => ({
+    el,
+    x: el.offsetLeft,
+    y: el.offsetTop,
+    w: el.offsetWidth,
+    h: el.offsetHeight,
+    cx: el.offsetLeft + el.offsetWidth / 2,
+    cy: el.offsetTop + el.offsetHeight / 2,
+  });
+
+  const paint = (x, y, w, h) => {
+    if (!baseW || !baseH) return;
+    bead.style.transform =
+      `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) ` +
+      `scale(${(w / baseW).toFixed(4)}, ${(h / baseH).toFixed(4)})`;
+  };
+
+  const place = (instant) => {
+    if (dragging) return;
+    const on = items().find(isActive);
+    if (!on) {
+      container.removeAttribute('data-glass');
+      placed = false;
+      return;
+    }
+    const g = geometry(on);
+    if (!baseW || !baseH) {
+      baseW = g.w;
+      baseH = g.h;
+      bead.style.width = baseW + 'px';
+      bead.style.height = baseH + 'px';
+    }
+    if (instant || !placed || still.matches) container.dataset.glassInstant = '';
+    paint(g.x, g.y, g.w, g.h);
+    container.dataset.glass = '';
+    placed = true;
+    if (container.hasAttribute('data-glass-instant')) {
+      requestAnimationFrame(() => container.removeAttribute('data-glass-instant'));
+    }
+  };
+
+  // Active state changes slide only when a member just chose. The
+  // click that caused the change is the evidence; anything else is
+  // data landing and places instantly.
+  new MutationObserver(() => {
+    if (!bead.isConnected) container.prepend(bead);
+    place(performance.now() - userChoiceAt > 600);
+  }).observe(container, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['aria-pressed', 'aria-selected', 'aria-current', 'class', 'hidden'],
+  });
+  new ResizeObserver(() => {
+    baseW = 0;
+    baseH = 0;
+    place(true);
+  }).observe(container);
+
+  container.addEventListener(
+    'click',
+    (event) => {
+      if (performance.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      userChoiceAt = performance.now();
+    },
+    true,
+  );
+
+  let drag = null;
+  let dragFrame = 0;
+
+  const nearest = (cx, cy) => {
+    let best = null;
+    let bestDist = Infinity;
+    for (const g of drag.boxes) {
+      const d = (g.cx - cx) ** 2 + (g.cy - cy) ** 2;
+      if (d < bestDist) {
+        bestDist = d;
+        best = g;
+      }
+    }
+    return best;
+  };
+
+  // Size follows the two choices the bead is between, so it grows and
+  // shrinks into each segment instead of snapping at the midpoint.
+  const sizeAt = (cx, cy) => {
+    const sorted = [...drag.boxes].sort(
+      (a, b) => (a.cx - cx) ** 2 + (a.cy - cy) ** 2 - ((b.cx - cx) ** 2 + (b.cy - cy) ** 2),
+    );
+    const [a, b] = sorted;
+    if (!b) return a;
+    const da = Math.hypot(a.cx - cx, a.cy - cy);
+    const db = Math.hypot(b.cx - cx, b.cy - cy);
+    const k = da + db ? da / (da + db) : 0;
+    return { w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k };
+  };
+
+  const dragStep = (now) => {
+    dragFrame = 0;
+    if (!drag || !dragging) return;
+    // A scrollable channel (the tape, the desk nav) scrolls itself
+    // when the finger reaches an edge, so dragging can still reach
+    // every choice while the page behind it never moves.
+    const edge = 34;
+    if (container.scrollWidth > container.clientWidth + 1) {
+      if (drag.clientX < drag.rect.left + edge) container.scrollLeft -= 7;
+      else if (drag.clientX > drag.rect.right - edge) container.scrollLeft += 7;
+    }
+    const targetX = drag.clientX - drag.rect.left + container.scrollLeft;
+    const targetY = drag.clientY - drag.rect.top + container.scrollTop;
+    const dt = Math.min(50, now - drag.last);
+    drag.last = now;
+    const k = still.matches ? 1 : 1 - Math.exp(-dt / 42);
+    drag.cx += (targetX - drag.cx) * k;
+    drag.cy += (targetY - drag.cy) * k;
+    const boxes = drag.boxes;
+    const minCx = Math.min(...boxes.map((b) => b.cx));
+    const maxCx = Math.max(...boxes.map((b) => b.cx));
+    const minCy = Math.min(...boxes.map((b) => b.cy));
+    const maxCy = Math.max(...boxes.map((b) => b.cy));
+    drag.cx = Math.max(minCx, Math.min(maxCx, drag.cx));
+    drag.cy = Math.max(minCy, Math.min(maxCy, drag.cy));
+    const size = sizeAt(drag.cx, drag.cy);
+    paint(drag.cx - size.w / 2, drag.cy - size.h / 2, size.w, size.h);
+    if (Math.hypot(targetX - drag.cx, targetY - drag.cy) > 0.4 || container.scrollLeft !== drag.lastScroll) {
+      drag.lastScroll = container.scrollLeft;
+      dragFrame = requestAnimationFrame(dragStep);
+    }
+  };
+
+  container.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const boxes = items().map(geometry);
+    if (boxes.length < 2) return;
+    const on = boxes.find((g) => isActive(g.el)) || boxes[0];
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      rect: container.getBoundingClientRect(),
+      boxes,
+      cx: on.cx,
+      cy: on.cy,
+      last: performance.now(),
+      lastScroll: container.scrollLeft,
+    };
+    dragging = false;
+  });
+
+  container.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    drag.clientX = event.clientX;
+    drag.clientY = event.clientY;
+    if (!dragging) {
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+      dragging = true;
+      container.dataset.glassDragging = '';
+      container.setPointerCapture?.(event.pointerId);
+      drag.last = performance.now();
+    }
+    event.preventDefault();
+    if (!dragFrame) dragFrame = requestAnimationFrame(dragStep);
+  });
+
+  const endDrag = (event, cancelled) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const wasDragging = dragging;
+    const boxes = drag.boxes;
+    const cx = drag.clientX - drag.rect.left + container.scrollLeft;
+    const cy = drag.clientY - drag.rect.top + container.scrollTop;
+    dragging = false;
+    drag = null;
+    cancelAnimationFrame(dragFrame);
+    dragFrame = 0;
+    container.removeAttribute('data-glass-dragging');
+    if (!wasDragging) return;
+    // The release click the browser fires next is not a second choice.
+    suppressClickUntil = performance.now() + 400;
+    if (cancelled) {
+      place(false);
+      return;
+    }
+    let best = null;
+    let bestDist = Infinity;
+    for (const g of boxes) {
+      const d = (g.cx - cx) ** 2 + (g.cy - cy) ** 2;
+      if (d < bestDist) {
+        bestDist = d;
+        best = g;
+      }
+    }
+    if (!best) return;
+    userChoiceAt = performance.now();
+    if (isActive(best.el)) {
+      place(false);
+      return;
+    }
+    // Let the bead settle under its own transition while the choice
+    // lands. The mutation observer would place it again, so the
+    // transform is written first and the observer's write agrees.
+    paint(best.x, best.y, best.w, best.h);
+    suppressClickUntil = 0;
+    best.el.click();
+    suppressClickUntil = performance.now() + 400;
+  };
+  container.addEventListener('pointerup', (event) => endDrag(event, false));
+  container.addEventListener('pointercancel', (event) => endDrag(event, true));
+
+  place(true);
+}
+
+// Every segmented control in the member area, present or arriving
+// later. Embedded workspaces fetch their markup, so new channels are
+// watched for rather than assumed.
+export const SLIDING_SELECTORS = [
+  '.dd-switch',
+  '.dd-tape',
+  '.desk-nav .tab-bar',
+  '.equity-period-bar',
+  '.hsp-period-bar',
+  '.desk-plan-tab-bar',
+  '.sf-tf-bar',
+  '.dp-cap-filters',
+  '.dp-tabs',
+  '.pa-year-toggle',
+  '.toggle-group',
+  '.dp-bucket-seg',
+  '.bs-settings-nav',
+].join(',');
+
+export function attachSlidingControls(root = document) {
+  const scan = () => root.querySelectorAll(SLIDING_SELECTORS).forEach((el) => attachSlidingBead(el));
+  scan();
+  const host = root === document ? document.body : root;
+  if (host) {
+    new MutationObserver((records) => {
+      const arrived = records.some((r) =>
+        [...r.addedNodes].some(
+          (n) => n.nodeType === 1 && (n.matches?.(SLIDING_SELECTORS) || n.querySelector?.(SLIDING_SELECTORS)),
+        ),
+      );
+      if (arrived) scan();
+    }).observe(host, { childList: true, subtree: true });
+  }
+}

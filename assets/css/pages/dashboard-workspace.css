@@ -1070,3 +1070,54 @@
 @media (max-width:470px) {
  #tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 62px; }
 }
+
+/* Picker round, December 19th, 2026. The chart caption used to grow
+   when the scrub readout appeared, wrapping the freshness text and
+   shoving the plot down 11px, or 35px with a longer timeframe
+   caption, in a single frame. The row now holds one fixed height,
+   the freshness line truncates instead of wrapping, and the readout
+   floats over its right end. Nothing under it can move. */
+.dd-chart-caption { position:relative; height:24px; min-height:24px; }
+#db-chart-caption {
+    flex:1; min-width:0; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+}
+#tv-spy-chart #db-chart-readout {
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    z-index:1;
+}
+.dd-chart-caption:has(#db-chart-readout:not([hidden])) #db-chart-caption { opacity:.45; }
+/* A timeframe load no longer dims the whole plot while the morph
+   runs. Two animations fighting over the same pixels read as a
+   glitch; the state pill alone says loading. */
+#db-chart-frame { transition:none; }
+#db-chart-frame[aria-busy=true] { opacity:1; }
+
+/* The company mark sits beside the chart title, sized to the type,
+   in a fixed box so a logo arriving late cannot move the panel.
+   SpaceX carries its white X in a wider box, never an S and P mark. */
+#db-chart-title { display:flex; align-items:center; gap:9px; min-height:32px; }
+#db-chart-logo { display:inline-flex; flex:none; }
+#db-chart-logo .dd-logo { width:28px; height:28px; border-radius:8px; }
+#db-chart-logo .dd-logo img { width:21px; height:21px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] { width:46px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] img { width:40px; height:21px; }
+
+/* Signal Engines lines up with the Trade Desk link beside it. The
+   title is 25px of type in a 44px row, so centering both in the row
+   is the move down he asked for, at phone and desktop alike. */
+.dd-channel-heading { align-items:center; }
+.dd-channel-heading h2 { align-self:center; }
+
+/* The market time is a dateline under the paragraph it belongs to,
+   centered, mono, with the fading gold rule over it. It reads as
+   part of the story rather than a stray timestamp in the label row. */
+.dd-dispatch-dateline {
+    display:block; width:max-content; max-width:100%;
+    margin:10px auto 2px; padding-top:8px; text-align:center;
+    font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.06em;
+    color:var(--dd-muted); white-space:nowrap;
+    background-image:linear-gradient(to right,transparent,rgba(179,161,125,.5),transparent);
+    background-size:100% 1px; background-position:top; background-repeat:no-repeat;
+}
+.dd-dispatch-dateline:empty { display:none; }

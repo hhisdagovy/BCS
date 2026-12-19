@@ -569,3 +569,29 @@
     .bs-property-list dd { text-align:right; }
 }
 #panel-connections #desk-agent-status { justify-self:center; }
+
+/* Settings tabs join the sliding language: the bead travels the
+   channel, a finger can drag it, and the current section stops
+   painting its own glass once the bead is placed. */
+.bs-settings-nav[data-sliding-bead] { position:relative; touch-action:none; }
+.bs-settings-nav[data-sliding-bead] > a { position:relative; z-index:1; }
+.bs-settings-nav .dd-glass-bead {
+    position:absolute; z-index:0; top:0; left:0; border-radius:14px;
+    pointer-events:none; opacity:0; transform-origin:0 0;
+    will-change:transform;
+    background:var(--bs-glass), rgb(31 37 52 / .88);
+    box-shadow:var(--bs-rim), 0 2px 8px rgb(0 0 0 / .5);
+}
+.bs-settings-nav[data-glass] > a[aria-current="page"] {
+    background:none; box-shadow:none;
+}
+.bs-settings-nav[data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .bs-settings-nav .dd-glass-bead { transition:transform 460ms var(--bs-ease), opacity 200ms; }
+    .bs-settings-nav[data-glass-instant] .dd-glass-bead,
+    .bs-settings-nav[data-glass-dragging] .dd-glass-bead { transition:none; }
+    .bs-settings-nav a:active { transform:none; }
+}
+@media(prefers-reduced-motion:reduce){
+    .bs-settings-nav .dd-glass-bead { transition:none; }
+}

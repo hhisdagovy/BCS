@@ -591,3 +591,34 @@
     background:var(--dd-gold);
 }
 #db-chart-caption[data-state="stale"] { color:var(--dd-gold); }
+
+
+/* Sliding controls, December 19th, 2026. The bead is the only thing
+   that moves: transform alone, sized by scale, so a slide never
+   triggers layout on a phone. Width and height used to transition
+   with it, which repainted the glass every frame. While a finger
+   drags, the transition is off and the bead follows the finger;
+   on release it settles on the homepage easing. Buttons no longer
+   scale on press, because text shrinking under a travelling bead
+   read as a glitch, not a press. */
+[data-sliding-bead] { position:relative; touch-action:none; }
+[data-sliding-bead] > :is(button,a) { position:relative; z-index:1; }
+.dd-glass-bead { transform-origin:0 0; will-change:transform; }
+@media(prefers-reduced-motion:no-preference){
+    .dd-glass-bead { transition:transform 460ms var(--dd-ease), opacity 200ms; }
+    [data-glass-dragging] .dd-glass-bead { transition:none; }
+    .dd-switch button:active,.dd-tape button:active { transform:none; }
+}
+@media(prefers-reduced-motion:reduce){
+    .dd-glass-bead { transition:none; }
+}
+/* Embedded desk and settings controls arrive inside the dashboard
+   shell, so their bead rules ride here as well as in their own
+   sheets. The chosen segment stops painting its own glass once the
+   bead is placed, wherever the control lives. */
+[data-sliding-bead][data-glass] > :is(.active,.sf-tf-active,.is-active,
+    [aria-pressed="true"],[aria-selected="true"],[aria-current="page"]) {
+    background:none; box-shadow:none; animation:none;
+}
+[data-sliding-bead][data-glass] > :is(.active,.sf-tf-active,.is-active)::after { display:none; }
+[data-sliding-bead][data-glass] .dd-glass-bead { opacity:1; }
