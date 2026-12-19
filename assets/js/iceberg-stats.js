@@ -6,13 +6,16 @@
  * is visible and the market is open, and stillness wherever the data
  * hasn't actually changed.
  *
- * Every data figure rolls the way the hero premium does, digit by
- * digit, straight from the old recorded value to the new one. That
- * replaced the walks and count-ups this file used to run, and the
- * replacement is the point: a counter ticking through intermediate
- * values shows numbers nobody recorded, however real the endpoints
- * were. Closed totals still wait for their card, then roll once from
- * the zero they were holding. Nothing here derives motion from the
+ * Every figure rolls the way the hero premium does, digit by digit,
+ * live counters and static copy alike, straight from the old
+ * recorded value to the new one. That replaced the walks and
+ * count-ups this file used to run, and the replacement is the
+ * point: a counter ticking through intermediate values shows
+ * numbers nobody recorded, however real the endpoints were. Each
+ * figure reserves its exact width while hidden, then rolls in when
+ * its card arrives; nothing holds zero, because a visible zero
+ * that jumps to full width is exactly the glitch station 07 had.
+ * Nothing here derives motion from the
  * clock or the scroll, because no figure in this section is scrubbed:
  * values change when a poll lands or a card arrives, and only then.
  *
@@ -309,30 +312,48 @@
       // for the frost, while desktop fades the card. Trust whichever
       // signal the section is actually driving.
       var driven = card.style.getPropertyValue('--ice-a');
-      if (driven !== '') return parseFloat(driven) > 0.5;
+      if (driven !== '') return parseFloat(driven) > 0.35;
       // Before the section's first frame nothing is driven yet, and a
       // phone card's stylesheet opacity is 1 for the frost. Reading
       // that as active fired every count-up on arrival (measured in
       // the harness: the variant book was already at 141 of 148 with
       // the intro still up), so an undriven card simply isn't active.
       if (card.style.opacity === '') return false;
-      return parseFloat(style.opacity) > 0.5;
+      return parseFloat(style.opacity) > 0.35;
     }
 
-    function figure(counter, value) {
-      return counter.prefix + (counter.format === 'millions'
+    // One temperament for every figure, slowed a little at his call on
+    // December 18th: the hero premium's 500ms read brisk down here,
+    // where the cards are the whole show, so the iceberg settles in
+    // 800ms with the stagger eased up to match. A poll lands every
+    // 30 seconds at the fastest, so nothing can interrupt a roll
+    // that hasn't finished, and a rapid manual change still cancels
+    // cleanly.
+    var ROLL_MS = 800;
+    var LEAVE_MS = 610;
+    var STAGGER_MS = 45;
+
+    function formatFigure(value, options) {
+      return (options.prefix || '') + (options.format === 'millions'
         ? (value / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
         : value.toLocaleString('en-US'));
     }
 
-    function paint(counter, value) {
-      counter.displayed = value;
-      if (counter.el) counter.el.textContent = figure(counter, value);
+    function counterFor(key) {
+      return counters[key] || (counters[key] = {
+        el: null, card: null, dot: null, anims: [], roll: 0,
+        arrived: false, pending: false,
+        displayedText: null, displayedValue: null,
+        targetText: null, targetValue: null
+      });
     }
 
-    function stopFrame(counter) {
-      if (counter.frame) cancelAnimationFrame(counter.frame);
-      counter.frame = null;
+    function paintPlain(counter, text) {
+      counter.displayedText = text;
+      if (counter.el) {
+        counter.el.style.visibility = '';
+        counter.el.textContent = text;
+      }
     }
 
     function pulse(counter) {
@@ -342,60 +363,30 @@
       counter.dot.classList.add('is-pulsing');
     }
 
-    // The hero premium's roll, lifted from index-opening.mjs on the
-    // hero-premium branch and kept to its behavior exactly. Only
-    // changed digits move. The tilde, commas, decimal point, the M,
-    // and every unchanged digit stay put, digits rise when the value
-    // went up and fall when it went down, and the old digit blurs out
-    // one way while the new one arrives from the other. It goes
-    // straight from the old figure to the new one, never through
-    // values in between. First paint and reduced motion land
-    // instantly, and a rapid second change cancels the first roll
-    // cleanly, since the displayed value moves the moment a roll
-    // starts rather than when it finishes.
-    function rollTo(counter, target) {
-      stopFrame(counter);
-      (counter.anims || []).forEach(function (anim) { anim.cancel(); });
-      counter.anims = [];
-      var prior = counter.displayed;
-      var roll = (counter.roll = (counter.roll || 0) + 1);
-      if (reduced.matches || prior === null || !counter.el
-          || !counter.el.animate || figure(counter, prior) === figure(counter, target)) {
-        paint(counter, target);
-        return;
-      }
-      // Cards rebuild on each payload, so a counter often rebinds to
-      // a span that isn't in the document yet, and an animation
-      // started on a disconnected node finishes before anyone sees
-      // it (measured: no digit spans left 190ms into a roll). Hold
-      // the old figure for one frame and roll once the card is in.
-      if (!counter.el.isConnected) {
-        counter.el.textContent = figure(counter, prior);
-        requestAnimationFrame(function () {
-          if (counter.target === target && counter.displayed === prior) rollTo(counter, target);
-        });
-        return;
-      }
-      var oldText = figure(counter, prior), text = figure(counter, target);
-      var rise = target > prior ? .55 : -.55;
-      counter.displayed = target;
-      // The wrapper takes the new figure's layout at once, with one
-      // seat per character. A leaving digit is absolute inside its
-      // seat, so it can't drag a leader, a margin, or the next
-      // character anywhere while it travels.
+    // The hero premium's roll, lifted from index-opening.mjs. On a
+    // change, only changed digits move: the tilde, commas, decimal
+    // point, the M, and every unchanged digit stay put, digits rise
+    // when the value went up and fall when it went down, and the old
+    // digit blurs out one way while the new one arrives from the
+    // other. It goes straight from the old figure to the new one,
+    // never through values in between. On arrival (oldText null)
+    // there is no old figure, so the characters simply roll into
+    // seats that were already holding the figure's exact width.
+    function animateFigure(counter, el, roll, oldText, text, rise) {
+      el.style.visibility = '';
       var spans = text.split('').map(function (ch) {
         var span = document.createElement('span');
         span.className = 'ice-ch';
         span.textContent = ch;
         return span;
       });
-      setContent(counter.el, spans);
+      setContent(el, spans);
       spans.forEach(function (span, i) {
         // Align from the right, so separators keep their place when a
         // figure gains or loses a digit.
-        var oldCh = oldText[oldText.length - text.length + i];
-        if (!/\d/.test(span.textContent) || oldCh === span.textContent) return;
-        var timing = { duration: 500, delay: i * 28,
+        var oldCh = oldText ? oldText[oldText.length - text.length + i] : null;
+        if (oldText && (!/\d/.test(span.textContent) || oldCh === span.textContent)) return;
+        var timing = { duration: ROLL_MS, delay: i * STAGGER_MS,
           easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' };
         var fresh = document.createElement('span');
         fresh.className = 'ice-new';
@@ -414,7 +405,7 @@
           var leaving = old.animate([
             { transform: 'none', opacity: 1, filter: 'blur(0)' },
             { transform: 'translateY(' + -rise + 'em)', opacity: 0, filter: 'blur(2px)' }],
-            Object.assign({}, timing, { duration: 380 }));
+            Object.assign({}, timing, { duration: LEAVE_MS }));
           leaving.finished.then(function () { old.remove(); })
             .catch(function () { old.remove(); });
           counter.anims.push(leaving);
@@ -422,36 +413,64 @@
       });
       // Settled means plain text again, no seats left behind. The
       // roll number guards the cleanup, so a canceled roll can't
-      // wipe the one that replaced it.
+      // wipe the one that replaced it, and the captured element
+      // means a rebuild's fresh span is never touched by an old roll.
       Promise.allSettled(counter.anims.map(function (a) { return a.finished; }))
         .then(function () {
-          if (counter.roll === roll && counter.el) {
-            counter.el.textContent = figure(counter, counter.displayed);
-          }
+          if (counter.roll === roll) el.textContent = text;
         });
     }
 
-    // A closed total holds zero until its card is the one speaking,
-    // then rolls straight to the real figure once. After that it's an
-    // ordinary counter: a newer payload rolls it again, scrolling
-    // never does.
-    function startCountup(counter) {
-      counter.pending = false;
-      counter.counted = true;
-      rollTo(counter, counter.target);
+    function startRoll(counter, oldText, text, rise) {
+      (counter.anims || []).forEach(function (anim) { anim.cancel(); });
+      counter.anims = [];
+      var roll = ++counter.roll;
+      var el = counter.el;
+      if (!el || !el.animate) { paintPlain(counter, text); return; }
+      // Cards rebuild on each payload, so a counter often rebinds to
+      // a span that isn't in the document yet, and an animation
+      // started on a disconnected node finishes before anyone sees
+      // it. Hold the right width for one frame, then roll.
+      if (!el.isConnected) {
+        el.textContent = oldText || text;
+        el.style.visibility = oldText ? '' : 'hidden';
+        requestAnimationFrame(function () {
+          if (counter.roll === roll && counter.el === el) {
+            animateFigure(counter, el, roll, oldText, text, rise);
+          }
+        });
+        return;
+      }
+      animateFigure(counter, el, roll, oldText, text, rise);
     }
 
-    // A light check only while count-ups are waiting on their card.
-    // The section's own frame loop owns the geometry; we just ask.
-    function watchCountups() {
+    function arrive(counter) {
+      counter.pending = false;
+      counter.arrived = true;
+      counter.displayedValue = counter.targetValue;
+      var text = counter.targetText;
+      counter.displayedText = text;
+      startRoll(counter, null, text, .55);
+    }
+
+    // A light check only while figures are waiting on their card.
+    // The section's own frame loop owns the geometry; we just ask,
+    // often enough that the roll starts with the card's fade rather
+    // than noticeably after it.
+    function watchArrivals() {
       if (countupWatcher) return;
       countupWatcher = setInterval(function () {
         var waiting = false;
         Object.keys(counters).forEach(function (key) {
           var counter = counters[key];
           if (!counter.pending) return;
-          if (reduced.matches || (!document.hidden && cardActive(counter.card))) {
-            startCountup(counter);
+          if (reduced.matches) {
+            counter.pending = false;
+            counter.arrived = true;
+            counter.displayedValue = counter.targetValue;
+            paintPlain(counter, counter.targetText);
+          } else if (!document.hidden && cardActive(counter.card)) {
+            arrive(counter);
           } else {
             waiting = true;
           }
@@ -460,60 +479,89 @@
           clearInterval(countupWatcher);
           countupWatcher = null;
         }
-      }, 150);
+      }, 60);
     }
 
-    function setCounter(counter, value) {
-      counter.target = value;
-      if (counter.kind === 'countup' && !counter.counted) {
-        if (reduced.matches) {
-          counter.counted = true;
-          paint(counter, value);
-          return;
+    // Every figure in the section comes through here, live counters
+    // and static copy alike, and every one of them animates. Before
+    // its card arrives, a figure reserves its exact final width
+    // while hidden. That reservation is the station 07 fix: the lab
+    // used to hold a visible "0M", then jump to the full width of
+    // 366 in one frame while the digits were still invisible, which
+    // stranded the M out on its own. Nothing here holds zero, and
+    // nothing changes width when a roll starts, so the unit, the
+    // leaders, and the phone margins never move. After arrival, a
+    // figure rolls only when a payload actually changes it.
+    function setFigure(counter, text, value) {
+      counter.targetText = text;
+      counter.targetValue = value;
+      if (reduced.matches) {
+        counter.arrived = true;
+        counter.pending = false;
+        counter.displayedValue = value;
+        paintPlain(counter, text);
+        return;
+      }
+      if (!counter.arrived) {
+        if (counter.el) {
+          counter.el.textContent = text;
+          counter.el.style.visibility = 'hidden';
         }
-        if (counter.displayed === null) paint(counter, 0);
-        else if (counter.el) counter.el.textContent = figure(counter, counter.displayed);
         if (!document.hidden && cardActive(counter.card)) {
-          startCountup(counter);
+          arrive(counter);
         } else {
           counter.pending = true;
-          watchCountups();
+          watchArrivals();
         }
         return;
       }
-      // Everything else, and every count-up after its arrival. The
-      // old kinds survive in the call sites because they still say
-      // what a count is, a monotonic total or a figure that can fall,
-      // but they no longer choose different motion. A poll either
-      // changed the number or it didn't, and the roll reads its
-      // direction from the values themselves.
       counter.pending = false;
-      if (counter.displayed !== null && counter.displayed !== value) pulse(counter);
-      rollTo(counter, value);
+      if (counter.displayedText === text) {
+        counter.displayedValue = value;
+        paintPlain(counter, text);
+        return;
+      }
+      pulse(counter);
+      var oldText = counter.displayedText;
+      var oldValue = counter.displayedValue;
+      counter.displayedText = text;
+      counter.displayedValue = value;
+      startRoll(counter, oldText, text,
+        value !== null && oldValue !== null && value < oldValue ? -.55 : .55);
     }
 
     // Cards rebuild their copy on each payload, since clauses come and
     // go with the gates. The counter object survives the rebuild and
-    // rebinds to the fresh span, which is what lets a walk start from
-    // the number already on screen instead of from nothing.
+    // rebinds to the fresh span, which is what lets a roll start from
+    // the number already on screen instead of from nothing. The kind
+    // in the call sites still says what a count is, but it no longer
+    // chooses different motion: arrival is arrival, and a poll
+    // either changed the number or it didn't.
     function num(key, kind, value, options) {
       options = options || {};
-      var counter = counters[key];
-      if (!counter) {
-        counter = counters[key] = {
-          kind: kind, el: null, card: null, displayed: null, target: null,
-          frame: null, pending: false, counted: false, prefix: '', dot: null
-        };
-      }
-      counter.kind = kind;
+      var counter = counterFor(key);
       if (options.card) counter.card = options.card;
-      counter.prefix = options.prefix || '';
-      counter.format = options.format || null;
       counter.dot = options.dot || null;
       var span = document.createElement('span');
       span.className = 'ice-num' + (options.title ? ' ice-num--title' : '');
       counter.el = span;
-      setCounter(counter, value);
+      setFigure(counter, formatFigure(value, options), value);
+      return span;
+    }
+
+    // A figure the copy owns rather than the payload: 12 versions,
+    // 80 trades tested, the lab's 11.5M bars. It never changes on a
+    // poll, so it rolls once when its card arrives, straight to the
+    // figure as written. Static doesn't mean still anymore; he asked
+    // for all of the numbers, twice.
+    function still(key, text, card) {
+      var counter = counterFor(key);
+      counter.card = card;
+      counter.dot = null;
+      var span = document.createElement('span');
+      span.className = 'ice-num';
+      counter.el = span;
+      setFigure(counter, text, null);
       return span;
     }
 
@@ -615,7 +663,8 @@
       var dot = ctx.live ? liveDot() : null;
       var at = { card: card, dot: dot };
       var rows = [
-        [num('session-scans', 'walk', s.scans, at), 'Scans · 20 names', s.scans, false]
+        [num('session-scans', 'walk', s.scans, at),
+          ['Scans · ', still('session-names', '20', card), ' names'], s.scans, false]
       ];
       // The regime's verdict, not the clock's permission, so the
       // label says regime rather than implying entries were open.
@@ -696,14 +745,17 @@
       }
       if (p.text) setContent(p.text, [
         support("Almost all of them got a no."),
-        statRow([today, ['20', 'Names'], ['~120', 'Hours a day']])]);
+        statRow([today, [still('names-total', '20', card), 'Names'],
+          [still('hours-a-day', '~120', card), 'Hours a day']])]);
       var stamp = ctx.open
         ? (ctx.live ? 'Live' : 'Last confirmed') + asOfSuffix(ctx.asOf)
         : 'As of the close' + (ctx.sessionDate ? ' · ' + formatDate(ctx.sessionDate) : '');
       setMeta(p.meta, [dot, stamp, el('br'), METHOD_LINE]);
     }
 
-    // 3. The gates stay static in the HTML. Anecdotes don't tick.
+    // 3. The gates stay static in the HTML. The anecdote doesn't
+    // tick on a poll, but its figures still roll in on arrival,
+    // through the data-ice-fig registration below.
 
     // 4. Twelve ways. Opens step plainly, since they fall as well.
     function renderBook(ctx) {
@@ -712,7 +764,7 @@
       if (!card || !b || !b.variant_closed) return;
       var p = parts(card);
       var dot = ctx.live && b.variant_open !== undefined ? liveDot() : null;
-      if (p.title) setContent(p.title, [hero('12', 'Paper versions per fire')]);
+      if (p.title) setContent(p.title, [hero(still('paper-versions', '12', card), 'Paper versions per fire')]);
       if (p.text) setContent(p.text, [
         support('Each fire is graded against eleven other versions.'),
         statRow([
@@ -736,7 +788,7 @@
       var p = parts(card);
       if (p.title) setContent(p.title, [ratio(
         num('shadow-engines', 'step', f.shadow_engines, { card: card }),
-        'Shadow engines', '0', 'Alerts sent')]);
+        'Shadow engines', still('shadow-alerts', '0', card), 'Alerts sent')]);
       if (p.text) setContent(p.text, [support('Whole engines are still being told no.')]);
       setMeta(p.meta, f.as_of ? [formatDate(f.as_of)] : null);
     }
@@ -777,7 +829,7 @@
           showPrints && sweep.symbols
             ? [num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
               'Symbols swept nightly'] : null,
-          ['80', 'Trades tested']])]);
+          [still('trades-tested', '80', card), 'Trades tested']])]);
 
       var meta = [];
       if (showPrints) {
@@ -790,7 +842,7 @@
       setMeta(p.meta, meta.length ? [dot, meta.join(' · ')] : null);
     }
 
-    // 7. Our own lab. One count-up, then it never moves again.
+    // 7. Our own lab. The records roll in once, then never move.
     function renderLab(ctx) {
       var card = cards['7'];
       var b = ctx.data.build;
@@ -801,7 +853,7 @@
          el('span', 'ice-hero-unit', ['M'])], 'Options records')]);
       if (p.text) setContent(p.text, [
         support("Our own lab couldn't beat the engine. We say no to ourselves, too."),
-        statRow([['11.5M', 'One-minute bars'],
+        statRow([[still('lab-bars', '11.5M', card), 'One-minute bars'],
           [num('tests', 'countup', b.tests, { card: card }), 'Automated tests']])]);
       setMeta(p.meta, ['Closed September 25th, 2026'
         + (b.tests_as_of ? ' · Tests ' + formatDate(b.tests_as_of) : '')]);
@@ -894,23 +946,29 @@
         });
     }
 
-    // The lab's 366 ships in the HTML, so its count-up doesn't wait on
-    // an endpoint that may never answer. If tests arrive later, the
-    // rebuilt card rebinds the same counter and it won't count twice.
-    section.querySelectorAll('[data-ice-countup]').forEach(function (span, i) {
-      var value = cleanCount(parseInt(span.getAttribute('data-ice-countup'), 10));
-      if (value === undefined) return;
+    // The static HTML's figures register themselves, so the honest
+    // floor animates too and a card the payload later rebuilds
+    // rebinds the same counter instead of animating twice. The
+    // station kickers get the same quiet arrival. Dates stay text,
+    // since a rolling date reads as broken rather than alive, and
+    // the market line's time isn't a figure anyone reads as data.
+    section.querySelectorAll('[data-ice-fig]').forEach(function (span) {
       var card = span;
       while (card && !(card.getAttribute && card.getAttribute('data-ice-card'))) {
         card = card.parentNode;
       }
-      var key = card && card.getAttribute('data-ice-card') === '7' && value === 366
-        ? 'lab-records' : 'static-countup-' + i;
-      var counter = counters[key] = {
-        kind: 'countup', el: span, card: card, displayed: null, target: null,
-        frame: null, pending: false, counted: false, prefix: '', dot: null
-      };
-      setCounter(counter, value);
+      var counter = counterFor(span.getAttribute('data-ice-fig'));
+      counter.card = card;
+      counter.el = span;
+      setFigure(counter, span.textContent.trim(), null);
+    });
+    Object.keys(cards).forEach(function (n) {
+      var kicker = cards[n].querySelector('.ice-card-kicker');
+      if (!kicker) return;
+      var counter = counterFor('kicker-' + n);
+      counter.card = cards[n];
+      counter.el = kicker;
+      setFigure(counter, kicker.textContent.trim(), null);
     });
 
     if ('IntersectionObserver' in window) {
