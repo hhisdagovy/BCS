@@ -74,6 +74,17 @@ and NVDA, plus BCS TESTING if you want a live test:
 Verify with `getChatAdministrators` before deploying. Every channel should
 list the support bot with both rights true.
 
+Done December 18th, 2026, verified through the live Bot API as the support
+bot itself rather than taken on anyone's word: all twelve signal channels
+plus BCS TESTING list the bot as administrator with `can_invite_users` and
+`can_restrict_members` true and posting, editing, deleting, and promoting
+false. It took three rounds. The first check found the bot missing from CRM,
+SPCX, MSFT, GOOGL, AMD, and BCS TESTING, with TSLA's invite right and both
+of TSM's rights off, so a single check at the end would have missed real
+gaps. The live-safe proof then ran in BCS TESTING only: Telegram accepted a
+single-use expiring link from the bot, then accepted the revoke and
+confirmed the link dead.
+
 ## 2. Secrets (done December 18th, 2026)
 
 - [x] `TELEGRAM_CHAT_ID_<TICKER>` for all eleven live channels plus NVDA.
@@ -87,8 +98,10 @@ list the support bot with both rights true.
 
 ## 3. Deploy the functions (manual, after step 1)
 
-This branch stacks on the Signum MSFT roster swap, so that merges first or
-the two go together. Deploy `telegram-bot`, `stripe-lifecycle`,
+This branch stacks on the Signum MSFT roster swap. The swap landed first
+(PR #885, main a3dfc365, migration run and its functions deployed), because
+deploying the Telegram versions of the three overlapping functions first
+would have let the swap deploy overwrite them. Deploy `telegram-bot`, `stripe-lifecycle`,
 `member-onboarding`, and `admin-delete-member`. The versions live on
 December 18th, 2026 predated all of this: telegram-bot and stripe-lifecycle
 were from September 24th, member-onboarding from December 2nd.
