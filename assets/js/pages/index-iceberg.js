@@ -102,6 +102,38 @@
     // deep, pull back to rest. The dots below use the same math,
     // which is how they stay on the ice instead of floating.
     const stage = pin.querySelector('.ice-stage');
+    // Desktop's sky, on its own canvas. The stars were never lost
+    // up here. They only ever existed inside drawShot, the phone
+    // camera, because the Starlight round was a phone round, and
+    // desktop's one canvas is masked to the art's rectangle and
+    // paints below the waterline besides. A second canvas keeps
+    // the canopy off that mask and above the shade, whose side
+    // darkening would swallow stars at the edges. Phones never
+    // size or paint it, so the approved phone shot can't move.
+    const sky = document.createElement('canvas');
+    sky.className = 'ice-sky'; sky.setAttribute('aria-hidden', 'true');
+    stage.querySelector('.ice-shade').after(sky);
+    const skyCtx = sky.getContext('2d');
+    let skyStars = [], skyT = 0;
+    // The phone canopy's own recipe, seeded separately so its
+    // arrangement stays exactly what he approved: minute points
+    // carrying brightness instead of size, cool white mostly, a
+    // handful with diffraction spikes, thinning toward the
+    // horizon. Positions are fractions of the sky here, because
+    // a desktop sky changes shape with the window.
+    const SKY_SEED_STARS = (() => {
+        let seed = 20261218;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        return Array.from({ length: 1700 }, (_, i) => {
+            const m = rnd(), tint = rnd();
+            const spike = i % 59 === 23;
+            return { x: rnd(), y: rnd() ** 1.28,
+                a: spike ? 1 : .36 + .64 * (m ** 1.55),
+                big: !spike && m > .94, spike,
+                rgb: tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202',
+                tw: rnd() > .38, ph: rnd() * 6.28, per: 2.6 + rnd() * 4.4 };
+        });
+    })();
     // [p, scale, focusU, focusV, centerY] in the 480x1040 composition
     const CAM = [
         [0, .455, .505, .500, 505], [.06, .445, .510, .465, 495],
@@ -650,14 +682,63 @@
             img = { nw, nh, w: nw * scale, h: nh * scale };
             img.x = (W - img.w) / 2; img.y = (H - img.h) / 2;
         } else {
-            // About 15% under cover, at Hamza's call: at full bleed the
-            // deck lip's glass band sliced straight through the peak as
-            // the section covered the walkthrough. Smaller, the tip sits
-            // clear of the distortion, and the art's edges feather into
-            // the section's dark instead of ending in a rectangle.
-            const scale = Math.max(W / nw, H / nh) * .85;
-            img = { nw, nh, w: nw * scale, h: nh * scale };
-            img.x = (W - img.w) / 2; img.y = (H - img.h) / 2 + H * .015;
+            // The scene takes the space the type doesn't need, no
+            // more and no less. The old rule, 15% under cover, was
+            // sized for a headline parked in the corner, and on a
+            // wide or short window cover is decided by width, so
+            // the crystal grew straight through where a centered
+            // headline has to sit. These reserves mirror the
+            // desktop head in index-iceberg.css exactly: head top,
+            // a 59px pill, the gap, the title clamp, then air
+            // before the peak; at the bottom, the cue's top with
+            // air under the deep tip. The peak and tip sit at 9.5%
+            // and 90.5% of the art, so the height between the two
+            // reserves decides the scale, and their midpoint is
+            // the art's own midpoint. A tall, narrow window would
+            // let that height push the art far past the screen, so
+            // width caps it there and the crystal centers in the
+            // space instead. The lip still can't slice the peak:
+            // the peak sits well below the nav now, farther than
+            // the old rule ever put it.
+            const short = H <= 720;
+            const headTop = short ? 86 : clamp(H * .10, 90, 110);
+            const title = clamp(Math.min(W * .04, H * .06), 36, 58);
+            const peakY = headTop + 59 + (short ? 10 : 14) + title * .99 + 12;
+            const tipY = H - H * .035 - 122 - 16;
+            let h = Math.max(240, (tipY - peakY) / .81);
+            h = Math.min(h, W * 1.22 * nh / nw, H * .78);
+            img = { nw, nh, w: nw * h / nh, h };
+            img.x = (W - img.w) / 2;
+            img.y = (peakY + tipY) / 2 - h / 2;
+        }
+        // Place the canopy for this window. Count follows the
+        // sky's area, so a big screen doesn't spread the phone's
+        // 740 points thin and a small one doesn't crowd them into
+        // noise, and the inflated peak outline keeps stars off
+        // the crystal the same way the phone shot does.
+        if (mobile) { skyStars = []; sky.width = sky.height = 0; }
+        else {
+            sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const wlY = img.y + WL * img.h;
+            const peak = PEAK.map(([u, v]) => [img.x + u * img.w, img.y + v * img.h]);
+            const onIce = (x, y) => {
+                let inside = false;
+                for (let i = 0, j = peak.length - 1; i < peak.length; j = i++) {
+                    const [xi, yi] = peak[i], [xj, yj] = peak[j];
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                }
+                return inside;
+            };
+            const n = Math.round(clamp(W * Math.max(0, wlY) / 620, 480, 1600));
+            skyStars = [];
+            for (let i = 0; i < n; i++) {
+                const st = SKY_SEED_STARS[i % SKY_SEED_STARS.length];
+                const x = st.x * W, y = 6 + st.y * Math.max(0, wlY - 14);
+                if (y > wlY - 4 || onIce(x, y)) continue;
+                skyStars.push({ ...st, x, y,
+                    base: Math.min(1, st.a * STAR_LEVEL.a) * (.22 + .78 * clamp((wlY - 8 - y) / 120)) });
+            }
         }
         art.style.cssText = `left:${img.x}px;top:${img.y}px;width:${img.w}px;height:${img.h}px;object-fit:fill`;
         // The water canvas covers the whole stage but only paints
@@ -708,6 +789,80 @@
             speed: mobile ? .015 + (i % 5) * .006 : .006 + (i % 5) * .0022,
             phase: i * 1.7, dust: mobile ? i % 4 === 3 : i % 3 === 2,
         }));
+    }
+
+    function drawSky(t) {
+        if (!skyStars.length || !img) return;
+        const g = skyCtx, wlY = img.y + WL * img.h;
+        g.clearRect(0, 0, W, H);
+        // Crispness is the whole effect, so points snap to the
+        // canvas's device pixel grid, the phone's own lesson. A
+        // point off that grid smears into a soft disc, and soft
+        // discs read as bubbles.
+        const dpr = Math.min(devicePixelRatio || 1, 1.75), dev = 1 / dpr;
+        g.save();
+        g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+        g.globalCompositeOperation = 'screen';
+        for (const st of skyStars) {
+            let a = st.base;
+            if (st.tw) a *= .80 + .20 * Math.sin(t * 6.283 / st.per + st.ph);
+            if (a < .03) continue;
+            const px = Math.round(st.x * dpr) / dpr, py = Math.round(st.y * dpr) / dpr;
+            if (st.spike) {
+                const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+                g.lineWidth = dev;
+                for (const [x0, y0, x1, y1] of [[cx - len, cy, cx + len, cy],
+                        [cx, cy - len * .78, cx, cy + len * .78]]) {
+                    const gr = g.createLinearGradient(x0, y0, x1, y1);
+                    gr.addColorStop(0, `rgba(${st.rgb},0)`);
+                    gr.addColorStop(.5, `rgba(${st.rgb},${a * .82})`);
+                    gr.addColorStop(1, `rgba(${st.rgb},0)`);
+                    g.strokeStyle = gr;
+                    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+                }
+            }
+            g.fillStyle = `rgba(${st.rgb},${a})`;
+            const size = (st.big ? 2 : 1) * dev;
+            g.fillRect(px, py, size, size);
+        }
+        // The occasional shooting star he picked with the high
+        // canopy, on visible time: the first pass a few seconds
+        // after the section arrives, then a long stillness
+        // between passes. Paths stay in the open sky at the sides
+        // and over the headline's shoulders, clear of the nav and
+        // the pill, and the clip above retires them at the water.
+        if (STAR_LEVEL.shoot && wlY > 170) {
+            const FIRST = 3, EVERY = 18, DUR = 1.5, since = skyT - FIRST;
+            const cyc = since < 0 ? -1 : Math.floor(since / EVERY);
+            const u = since - cyc * EVERY;
+            if (cyc >= 0 && u < DUR) {
+                const k = u / DUR;
+                const PATHS = [
+                    [.97, 64, .79, 128], [.03, 58, .20, 118],
+                    [.88, 44, .66, 84], [.12, 40, .33, 78],
+                ];
+                const [ax, ay, bx, by] = PATHS[cyc % PATHS.length];
+                const sx = ax * W, sy = ay, ex = bx * W, ey = by;
+                const e = 1 - (1 - k) ** 1.35;
+                const hx = sx + (ex - sx) * e, hy = sy + (ey - sy) * e;
+                const fade = Math.sin(Math.PI * Math.min(1, k * 1.04)) ** .8;
+                const dist = Math.hypot(ex - sx, ey - sy);
+                const tail = Math.min(dist * e, 150) * Math.min(1, k * 5);
+                const tx = hx - (ex - sx) / dist * tail, ty = hy - (ey - sy) / dist * tail;
+                g.lineCap = 'round';
+                for (const [w, a0, a1] of [[3.4, .16, .44], [1.8, .55, 1]]) {
+                    const gr = g.createLinearGradient(tx, ty, hx, hy);
+                    gr.addColorStop(0, 'rgba(220,235,255,0)');
+                    gr.addColorStop(.65, `rgba(220,235,255,${fade * a0})`);
+                    gr.addColorStop(1, `rgba(248,251,255,${fade * a1})`);
+                    g.strokeStyle = gr; g.lineWidth = w * dev;
+                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+                }
+                g.fillStyle = `rgba(252,254,255,${fade})`;
+                g.fillRect(Math.round(hx * dpr) / dpr, Math.round(hy * dpr) / dpr, 2.5 * dev, 2.5 * dev);
+            }
+        }
+        g.restore();
     }
 
     function drawWater(t) {
@@ -811,6 +966,7 @@
             ctx.save(); ctx.globalCompositeOperation = 'screen';
             ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52); ctx.restore();
         }
+        drawSky(t);
     }
 
     // Desktop: eight arrivals across the scroll, one card at a time.
@@ -1199,6 +1355,7 @@
             const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H - geom.cover * H));
             const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
             prev = now;
+            skyT += Math.min(50, dt) / 1000; // visible time, the shooting star's clock
             if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
             else {
                 // The walkthrough's critically damped spring, closed form,
@@ -1263,5 +1420,5 @@
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
     section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, shootT: () => shootT, shootOn: () => shootOn, img: () => img,
-        station: () => station, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
+        station: () => station, skyStars: () => skyStars.length, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();

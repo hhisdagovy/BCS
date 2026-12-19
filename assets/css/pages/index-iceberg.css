@@ -455,13 +455,13 @@
     .ice-head .ice-market-state { font-size: 10px; letter-spacing: .1em; }
 }
 
-/* Underwater thesis, phones only.
-   On phones the thesis sits in the dark water under the crystal, so it
+/* Underwater thesis.
+   The thesis sits in the dark water under the crystal on phones, and
+   since December 18th on desktop too, so it
    gets light through deep water: the letters themselves go blue-grey
    the way anything submerged does, and slow caustic bands drift across
    them and bring them back to ivory as they pass. Desktop keeps the
-   line in the left stack, above the waterline and in the air, so
-   nothing in this file applies there.
+   line in the dark water now, so the same light belongs there.
    The light is the scene's own light. index-iceberg.js paints its rays
    and caustics in rgba(170,200,225) slanting down to the right, so the
    bands here use that blue at their edges, lean the same way, and
@@ -479,7 +479,7 @@
    this, desktop reads the thesis twice in a row. */
 .ice-thesis-light { display: none; }
 
-@media (max-width: 820px) {
+@media (max-width: 820px), (min-width: 821px) {
     .ice-thesis-line { position: relative; display: inline-block; isolation: isolate; }
 
     /* The submerged base. Muted and blue-shifted, but still far above
@@ -761,4 +761,84 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .iceberg-section.ice-live .ice-scroll-cue .arrow { animation: none; }
+}
+
+/* ============================================================
+   The desktop opening, December 18th, 2026. He approved the
+   phone composition and then opened the desktop, where the
+   whole head still sat as a left-aligned block in the corner
+   and the sky had no stars at all. The text read as a caption
+   parked beside the scene. Desktop now speaks the phone's
+   language at desktop scale: the pill and headline centered in
+   the sky over the crystal, then the cue, the thesis, and the
+   market line centered in the dark water under the tip, in the
+   phone's own reading order.
+
+   One deliberate difference. The headline runs on one line
+   here, because a two-line stack under the nav and the pill
+   would either fight the crystal's peak or shrink the crystal
+   to a thumbnail to clear it. The script sizes the art to the
+   space actually left between the headline and the cue, so
+   the scene keeps every pixel the type doesn't need, and the
+   fixed reserves below are the numbers that math mirrors:
+   head top clamp(90px, 10svh, 110px), a 59px pill, 14px,
+   the title clamp, and a cue whose top sits 3.5svh + 122px
+   above the bottom. Change one side and change the other.
+
+   The head spans the pin so its children can anchor to the
+   screen instead of to each other. It still fades and hides
+   as one group during the first travel, and nothing about
+   the sticky, the scrub, or the card seats moved. Only the
+   live version gets this. Without the script the still
+   picture keeps its plain left stack, since there's no pin
+   for a full-screen head to anchor to. */
+.ice-sky { display: none; }
+@media (min-width: 821px) {
+    .iceberg-section.ice-live .ice-head {
+        inset: 0; padding: clamp(90px, 10svh, 110px) 24px 0;
+        text-align: center;
+    }
+    .iceberg-section.ice-live .ice-head .ice-kicker { margin: 0; }
+    .iceberg-section.ice-live .ice-title {
+        margin-top: 14px;
+        font-size: clamp(36px, min(4vw, 6svh), 58px);
+        white-space: nowrap;
+    }
+    .iceberg-section.ice-live .ice-title br { display: none; }
+    /* The markup has no space across the <br>, so the gold half
+       carries its own when the line joins up. */
+    .iceberg-section.ice-live .ice-title em::before { content: " "; }
+    /* The caption under the picture, exactly where the phone
+       puts it: thesis first, market line as its timestamp. */
+    .iceberg-section.ice-live .ice-thesis {
+        position: absolute; left: 24px; right: 24px; margin: 0;
+        bottom: calc(3.5svh + 36px);
+    }
+    .iceberg-section.ice-live .ice-head .ice-market-state {
+        position: absolute; left: 24px; right: 24px; width: auto;
+        margin: 0; bottom: 3.5svh; text-align: center;
+        /* Trailing tracking counts in the width, so without this
+           the visible letters sit a touch left of true center. */
+        text-indent: .14em; white-space: nowrap;
+    }
+    /* The cue between the tip and the thesis, the phone's seat.
+       This replaces the old bottom-edge spot and the 45vw that
+       compensated for a head starting at 5vw. */
+    .iceberg-section.ice-live .ice-scroll-cue {
+        left: 50%; top: auto; bottom: calc(3.5svh + 86px);
+    }
+    /* The sky canvas the script paints the canopy on. It sits
+       above the shade, because the shade's side darkening exists
+       for the cards and would swallow stars at the edges, and
+       below the leader lines, dots, and head, which all carry
+       their own z-index. */
+    .ice-sky { position: absolute; inset: 0; width: 100%; height: 100%;
+        display: block; pointer-events: none; }
+}
+/* Short desktop windows: the nav and pill are fixed costs, so the
+   type gives a little back before the crystal has to. The script
+   reads the same title clamp, so the scene follows. */
+@media (min-width: 821px) and (max-height: 720px) {
+    .iceberg-section.ice-live .ice-head { padding-top: 86px; }
+    .iceberg-section.ice-live .ice-title { margin-top: 10px; }
 }
