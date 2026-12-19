@@ -638,17 +638,21 @@
 }
 
 /* The Trade Desk link sits at the top right of the Signal Engines
-   heading at every width. It was phone-only and hidden on desktop,
-   which left the heading's right edge empty there and let a stale
-   cached sheet drop it under the title instead. One placement,
-   both widths: title left, access note beside it, link top right.
-   On a phone the note takes its own line under the title, which is
-   the arrangement already approved there. */
+   heading at every width, placed explicitly in the first row.
+   Auto-placement was the bug he kept seeing: on a phone the access
+   note spans the full width, so the link after it in the markup
+   landed in a third row under the note, bottom right instead of
+   top right, but only when the note had text. With an empty note
+   it measured flush, which is how it passed twice. Every cell is
+   named now, so the note can say anything and the link stays put. */
 .dd-channel-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
-.dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; min-height:44px; gap:4px; }
+.dd-channel-heading h2 { grid-column:1; grid-row:1; }
+.dd-channel-heading .dd-access-note { grid-column:2; grid-row:1; }
+.dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; grid-column:3; grid-row:1; min-height:44px; gap:4px; }
 @media(max-width:700px) {
- .dd-channel-heading { grid-template-columns:minmax(0,1fr) auto; }
- .dd-channel-heading .dd-access-note { grid-column:1/-1; margin-inline-end:0; }
+ .dd-channel-heading { grid-template-columns:minmax(0,1fr) auto; align-items:start; }
+ .dd-channel-heading .dd-access-note { grid-column:1/-1; grid-row:2; margin-inline-end:0; }
+ .dd-phone-desk { grid-column:2; grid-row:1; }
 }
 
 #dash-darkpool { scroll-margin-top:90px; }
@@ -1017,3 +1021,68 @@
 .dd-alerts:has(.dd-locked-engine) .dd-alert-summary { flex:1; display:flex; flex-direction:column; }
 .dd-alerts:has(.dd-locked-engine) #dd-alert-list { flex:1; display:grid; place-items:center; padding-block:18px; }
 .dd-alerts:has(.dd-locked-engine) .dd-locked-engine { margin-top:0; width:100%; }
+
+/* Three chart design variants for his pick, December 19th, 2026.
+   Same bars, same axes values, same scrub and freshness caption in
+   all three; only the material changes. A is the glass line, B is
+   the stepped tape, C is the filled contour. The switcher that
+   flips data-chart-variant lives in the preview copy only. */
+#db-chart-beam { display:none; }
+#db-chart-halo { display:none; fill:none; stroke:var(--dd-gold); stroke-width:1.5px; }
+#db-chart-grid .dd-grid-v { display:none; }
+
+/* A, Glass: a lit flax line over a fading gold wash, hairline grid,
+   dashed guide, hollow ring cursor, a soft pulse on the last bar. */
+#tv-spy-chart[data-chart-variant=a] { background:radial-gradient(120% 90% at 50% 0%,#14202f 0%,#0b131e 62%); }
+#tv-spy-chart[data-chart-variant=a] #db-chart-line { stroke:var(--dd-flax); stroke-width:2.5px; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 0 6px rgb(179 161 125 / .38)); }
+#tv-spy-chart[data-chart-variant=a] #db-chart-fill { fill:url(#dd-fill); }
+#tv-spy-chart[data-chart-variant=a] #db-chart-grid line { stroke:rgb(228 207 180 / .13); stroke-dasharray:2 5; }
+#tv-spy-chart[data-chart-variant=a] #db-chart-guide { stroke:var(--dd-flax); stroke-dasharray:3 4; opacity:.75; }
+#tv-spy-chart[data-chart-variant=a] #db-chart-cursor { fill:#0b131e; stroke:var(--dd-flax); stroke-width:2px; }
+#tv-spy-chart[data-chart-variant=a] #db-chart-point { fill:var(--dd-flax); stroke:#0b131e; stroke-width:1.5px; }
+#tv-spy-chart[data-chart-variant=a] #db-chart-halo { display:block; transform-box:fill-box; transform-origin:center; animation:dd-chart-halo 2.4s ease-out infinite; }
+@keyframes dd-chart-halo { 0% { transform:scale(1); opacity:.55; } 70% { transform:scale(2.7); opacity:0; } 100% { transform:scale(2.7); opacity:0; } }
+
+/* B, Tape: one bone dot per bar, no wash, ruled grid both ways, boxed
+   mono price labels, solid gold guide, boxed readout. Terminal. */
+#tv-spy-chart[data-chart-variant=b] { background:#07090c; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-line { stroke:#e8e4da; stroke-width:2.5px; stroke-linecap:round; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-fill { fill:none; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-grid line { stroke:#23262d; stroke-dasharray:none; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-grid .dd-grid-v { display:block; stroke:#171a20; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-guide { stroke:var(--dd-gold); stroke-dasharray:none; opacity:.9; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-cursor { fill:var(--dd-gold); stroke:#07090c; stroke-width:1.5px; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-point { fill:var(--dd-gold); stroke:#07090c; stroke-width:1.5px; }
+#tv-spy-chart[data-chart-variant=b] #db-price-axis span { padding:1px 4px; border:1px solid #262a32; border-radius:2px; background:#0d1015; color:#cfccc4; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.64rem; }
+#tv-spy-chart[data-chart-variant=b] #db-time-axis { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.64rem; letter-spacing:.04em; }
+#tv-spy-chart[data-chart-variant=b] #db-chart-readout { padding:2px 7px; border:1px solid #3a3f49; border-radius:2px; background:#0d1015; color:#e8e4da; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+
+/* C, Contour: the area is the design, a deep gold silhouette with a
+   bright heavy edge, grid nearly gone, price pills, and the scrub
+   moment reads as a beam of light with a filled dot. */
+#tv-spy-chart[data-chart-variant=c] { background:radial-gradient(130% 100% at 50% 115%,#1c1a10 0%,#0a0f16 64%); }
+#tv-spy-chart[data-chart-variant=c] #db-chart-line { stroke:#e3c07a; stroke-width:3.25px; stroke-linejoin:round; stroke-linecap:round; }
+#tv-spy-chart[data-chart-variant=c] #db-chart-fill { fill:url(#dd-fill-c); }
+#tv-spy-chart[data-chart-variant=c] #db-chart-grid line { stroke:rgb(228 207 180 / .07); stroke-dasharray:none; }
+#tv-spy-chart[data-chart-variant=c] #db-chart-beam { display:block; fill:rgb(227 192 122 / .09); }
+#tv-spy-chart[data-chart-variant=c] #db-chart-guide { stroke:rgb(227 192 122 / .55); stroke-dasharray:none; }
+#tv-spy-chart[data-chart-variant=c] #db-chart-cursor { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
+#tv-spy-chart[data-chart-variant=c] #db-chart-point { fill:#e3c07a; stroke:#0a0f16; stroke-width:2px; }
+#tv-spy-chart[data-chart-variant=c] #db-price-axis span { padding:2px 7px; border-radius:999px; background:rgb(227 192 122 / .13); color:var(--dd-flax); font-size:.66rem; font-weight:650; }
+#tv-spy-chart[data-chart-variant=c] #db-chart-readout { padding:3px 10px; border:1px solid rgb(227 192 122 / .45); border-radius:999px; background:rgb(227 192 122 / .1); color:var(--dd-flax); font-weight:650; }
+
+@media (prefers-reduced-motion:reduce) {
+ #tv-spy-chart[data-chart-variant=a] #db-chart-halo { animation:none; opacity:.35; }
+}
+
+/* The readout never wraps inside its chip, and B and C give their
+   boxed and pill price labels a wider axis column so they stay
+   clear of the plot. The ResizeObserver redraws on the change. */
+#db-chart-caption { flex:1; min-width:0; }
+#db-chart-readout { flex:none; white-space:nowrap; }
+#tv-spy-chart[data-chart-variant=b] .dd-chart-frame,
+#tv-spy-chart[data-chart-variant=c] .dd-chart-frame { grid-template-columns:minmax(0,1fr) 66px; }
+@media (max-width:470px) {
+ #tv-spy-chart[data-chart-variant=b] .dd-chart-frame,
+ #tv-spy-chart[data-chart-variant=c] .dd-chart-frame { grid-template-columns:minmax(0,1fr) 62px; }
+}

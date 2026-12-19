@@ -82,6 +82,7 @@ function readPoint(index,visible){
     const [x,y]=xy;
     $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
     $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
+    $('db-chart-beam').setAttribute('x',x-14);
 }
 function releaseChartSkeleton(){
     $('db-chart-skeleton').hidden=true;
@@ -111,12 +112,27 @@ function drawPlot(bars, requested, force=false) {
         dims.left+pos(b,i)*(dims.right-dims.left),
         dims.bottom-(b.price-lo)/(hi-lo)*(dims.bottom-dims.top)
     ]);
-    const line=rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+    // Three design variants, one set of bars. Variant B draws each
+    // bar as one dot at its exact price, no slope invented between
+    // bars.
+    const variant=$('tv-spy-chart').dataset.chartVariant||'a';
+    const line=variant==='b'
+        ? rendered.map(([x,y])=>'M'+x.toFixed(2)+' '+y.toFixed(2)+' h.01').join(' ')
+        : rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
     $('db-chart-line').setAttribute('d',line);
     const [lastX,lastY]=rendered.at(-1);
     $('db-chart-point').setAttribute('cx',lastX);$('db-chart-point').setAttribute('cy',lastY);
+    $('db-chart-halo').setAttribute('cx',lastX);$('db-chart-halo').setAttribute('cy',lastY);
+    const beam=$('db-chart-beam');
+    beam.setAttribute('y',dims.top);beam.setAttribute('height',dims.bottom-dims.top);
     $('db-chart-fill').setAttribute('d',line+' L'+dims.right+' '+dims.bottom+' L'+dims.left+' '+dims.bottom+' Z');
+    const indices=requested==='day'?[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1]
+        :[...new Set([0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day ? i : null).filter(i=>i!=null).slice(0,-1),bars.length-1])];
     const grid=[],prices=[];
+    for(const index of new Set(indices)){
+        const v=svg('line',{x1:rendered[index][0],x2:rendered[index][0],y1:dims.top,y2:dims.bottom});
+        v.setAttribute('class','dd-grid-v');grid.push(v);
+    }
     for(let i=0;i<5;i++){
         const y=dims.top+(dims.bottom-dims.top)*i/4;
         grid.push(svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y}));
@@ -124,8 +140,6 @@ function drawPlot(bars, requested, force=false) {
         tick.style.top=(y/dims.height*100)+'%';prices.push(tick);
     }
     $('db-chart-grid').replaceChildren(...grid);$('db-price-axis').replaceChildren(...prices);
-    const indices=requested==='day'?[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1]
-        :[...new Set([0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day ? i : null).filter(i=>i!=null).slice(0,-1),bars.length-1])];
     $('db-time-axis').replaceChildren(...[...new Set(indices)].map((index,i,items)=>{
         const tick=make('span',requested==='day'?etClock.format(bars[index].time):etWeekday.format(bars[index].time));
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
@@ -740,6 +754,13 @@ if(widget&&tape){
         readPoint(closest,true);
     });
     scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
+    document.addEventListener('bcs:chart-variant',event=>{
+        const variant=event.detail;
+        if(!['a','b','c'].includes(variant))return;
+        $('tv-spy-chart').dataset.chartVariant=variant;
+        if(shown.length&&drawPlot(shown,displayedRange,true))
+            readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
+    });
     document.querySelectorAll('[data-db-alert]').forEach(btn=>btn.addEventListener('click',()=>{
         if(status===btn.dataset.dbAlert)return;
         status=btn.dataset.dbAlert;document.querySelectorAll('[data-db-alert]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));

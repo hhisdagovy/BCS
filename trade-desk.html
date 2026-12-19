@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-activity.css?v=workspace-3">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sectors.css?v=workspace-1">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-sector-desk.css?v=workspace-2">
-    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=20261215-tab-order">
+    <link rel="stylesheet" href="/assets/css/pages/trade-desk-history.css?v=20261219-mastheadcenter1">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/assets/css/pages/trade-desk-glass.css?v=20261219-glass7">
@@ -46,12 +46,14 @@
     <main class="container jn-shell" id="journal-main">
         <header class="jn-masthead">
             <h1>Trade <em>Desk</em></h1>
-            <button class="jn-add-btn desk-masthead-action" id="desk-log-trade" type="button" onclick="openTradeModal()">
-                <span>Log Trade</span>
-            </button>
-            <button class="jn-add-btn desk-masthead-action" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
-                <span>New Plan</span>
-            </button>
+            <div class="jn-masthead-actions">
+                <button class="jn-add-btn desk-masthead-action" id="desk-log-trade" type="button" onclick="openTradeModal()">
+                    <span>Log Trade</span>
+                </button>
+                <button class="jn-add-btn desk-masthead-action" id="desk-new-plan" type="button" onclick="openPlanModal()" hidden>
+                    <span>New Plan</span>
+                </button>
+            </div>
         </header>
 
         <!-- Trade Desk views -->
