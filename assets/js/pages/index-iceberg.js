@@ -735,9 +735,31 @@
         ctx.restore();
     }
     const NS = 'http://www.w3.org/2000/svg';
-    const lines = POINTS.map(() => {
-        const l = document.createElementNS(NS, 'line');
-        svg.append(l); return l;
+    // The line shoots out with light on it, at his December 19th call
+    // once the pacing landed perfect. Each leader is four pieces: a
+    // soft glow under the hairline, the hairline itself, a glint that
+    // rides the leading tip, and a small ring that blooms where the
+    // line lands beside the card. Every piece is a plain function of
+    // the card's scroll clock, so it reverses cleanly, reads no layout
+    // per frame, and rests completely once the card is up. Reduced
+    // motion never adds .ice-live, so none of this exists there, and
+    // phones hide the whole SVG.
+    const defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML = '<radialGradient id="ice-tip-grad">'
+        + '<stop offset="0" stop-color="#fff3d9" stop-opacity=".95"/>'
+        + '<stop offset=".28" stop-color="#e2cfb5" stop-opacity=".55"/>'
+        + '<stop offset="1" stop-color="#e2cfb5" stop-opacity="0"/></radialGradient>';
+    svg.append(defs);
+    const lines = [], glows = [], tips = [], blooms = [], lineGeom = [];
+    POINTS.forEach(() => {
+        const mk = (tag, cls) => { const el = document.createElementNS(NS, tag); el.setAttribute('class', cls); svg.append(el); return el; };
+        glows.push(mk('line', 'ice-line-glow'));
+        lines.push(mk('line', 'ice-line'));
+        const tip = mk('g', 'ice-line-tip');
+        tip.innerHTML = '<circle r="15" fill="url(#ice-tip-grad)"/><circle r="2.3" class="ice-tip-core"/>';
+        tip.style.opacity = 0; tips.push(tip);
+        const bloom = mk('circle', 'ice-line-bloom');
+        bloom.style.opacity = 0; blooms.push(bloom);
     });
 
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -895,11 +917,14 @@
                 const lr = lab.getBoundingClientRect(), pr = pin.getBoundingClientRect();
                 const x2 = side === 'l' ? lr.right - pr.left + 18 : lr.left - pr.left - 18;
                 const y2 = clamp(y, top + 26, top + Math.max(26, lh - 26));
-                const l = lines[i];
-                l.setAttribute('x1', x); l.setAttribute('y1', y);
-                l.setAttribute('x2', x2); l.setAttribute('y2', y2);
-                l.dataset.len = Math.hypot(x2 - x, y2 - y);
-                l.style.strokeDasharray = l.dataset.len;
+                lineGeom[i] = { x, y, x2, y2, len: Math.hypot(x2 - x, y2 - y) };
+                for (const l of [glows[i], lines[i]]) {
+                    l.setAttribute('x1', x); l.setAttribute('y1', y);
+                    l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+                    l.dataset.len = lineGeom[i].len;
+                    l.style.strokeDasharray = lineGeom[i].len;
+                }
+                blooms[i].setAttribute('cx', x2); blooms[i].setAttribute('cy', y2);
             }
         });
         // The phone got more life at his call: 26 rising, about two and
@@ -1137,8 +1162,8 @@
     // The dots accumulate and stay, because the descent is the story,
     // but the cards take turns: eight cards this size accumulating in
     // two columns would run off a 900px screen before the lab even
-    // arrived. Each card owns an eighth of the scrub, arrives in the
-    // first quarter of it, holds still long enough to read, and hands
+    // arrived. Each card owns an eighth of the scrub, arrives across the
+    // first half of it, holds still long enough to read, and hands
     // over at the boundary. The last one stays, so the section rests
     // on the months with every dot lit before Numbers covers it. The
     // headline leaves during the first handover, the way it already
@@ -1177,16 +1202,50 @@
             dot.style.setProperty('--ice-dot-act', speak.toFixed(3));
             dot.style.opacity = settle;
             dot.style.transform = `scale(${(.4 + settle * .6) * (1 + speak * .14)})`;
-            const pulse = seg(t, .04, .45);
+            const pulse = seg(t, .04, .58);
             dot.style.boxShadow = pulse > 0 && pulse < 1
                 ? `0 0 0 1px rgba(226,207,181,.92), 0 2px 7px rgba(0,0,0,.62), 0 0 0 ${9 + pulse * 18}px rgba(226,207,181,${.18 * (1 - pulse)}), 0 0 16px rgba(226,207,181,.45)`
                 : '';
             const len = +lines[i].dataset.len || 0;
-            lines[i].style.strokeDashoffset = len * (1 - easeInOut(seg(t, .08, .38)));
-            lines[i].style.opacity = speak > 0 ? Math.min(1, speak * 1.6) : 0;
-            const a = easeOut(seg(t, .14, .38)) * (last ? 1 : 1 - easeOut(seg(t, .88, 1.04)));
+            // December 19th, after the doubled track still read as
+            // way too fast: he asked for the line coming out of the
+            // iceberg slowed by half, and the line alone couldn't
+            // honestly deliver that. Stretching its draw from .30 to
+            // .45 of the card's clock only cuts its speed by a third,
+            // so the CSS track grew with it, to 105svh a point, then
+            // 140, then back to 127 when he asked for 10% of the
+            // speed returned. Together the line takes 57svh of scroll
+            // to come out instead of 21, and the whole
+            // section slows with it. The card rides the same arrival
+            // instead of finishing before its own line lands, fading
+            // in across .18 to .55 before its reading hold.
+            const drawRaw = seg(t, .08, .53), draw = easeInOut(drawRaw);
+            const lineA = speak > 0 ? Math.min(1, speak * 1.6) : 0;
+            lines[i].style.strokeDashoffset = len * (1 - draw);
+            lines[i].style.opacity = lineA;
+            // Light on the shot. The glow is strongest while the line
+            // travels and settles to a whisper under it at rest. The
+            // glint leaves the dot with the line, rides its tip at the
+            // eased position so the two can't drift apart, swells a
+            // little mid-flight, and dies into the landing. The ring
+            // answers at the card, once, then nothing moves.
+            const g = lineGeom[i];
+            glows[i].style.strokeDashoffset = len * (1 - draw);
+            glows[i].style.opacity = draw > 0 ? lineA * seg(t, .08, .15) * (1 - .82 * seg(t, .55, .82)) : 0;
+            const tipA = seg(t, .08, .16) * (1 - seg(t, .50, .58));
+            tips[i].style.opacity = tipA.toFixed(3);
+            if (g && tipA > 0) {
+                const swell = .72 + .38 * Math.sin(drawRaw * Math.PI);
+                tips[i].setAttribute('transform',
+                    `translate(${(g.x + (g.x2 - g.x) * draw).toFixed(1)} ${(g.y + (g.y2 - g.y) * draw).toFixed(1)}) scale(${swell.toFixed(3)})`);
+            }
+            const bloom = seg(t, .53, .74);
+            blooms[i].style.opacity = bloom > 0 && bloom < 1 ? (.8 * (1 - bloom)).toFixed(3) : 0;
+            if (bloom > 0 && bloom < 1) blooms[i].setAttribute('r', (3 + easeOut(bloom) * 16).toFixed(1));
+            const arrive = easeOut(seg(t, .18, .55));
+            const a = arrive * (last ? 1 : 1 - easeOut(seg(t, .88, 1.04)));
             lab.style.opacity = a;
-            lab.style.transform = `translateY(${(1 - easeOut(seg(t, .14, .38))) * 16 - (last ? 0 : easeOut(seg(t, .88, 1.04)) * 10)}px)`;
+            lab.style.transform = `translateY(${(1 - arrive) * 16 - (last ? 0 : easeOut(seg(t, .88, 1.04)) * 10)}px)`;
             lab.style.visibility = a > .01 ? 'visible' : 'hidden';
         });
     }
