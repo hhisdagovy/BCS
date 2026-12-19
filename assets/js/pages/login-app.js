@@ -140,7 +140,7 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                 if (reason === INACTIVE_ACCOUNT_REASON) {
                     showError('This account is inactive. Contact support@bcs.ad if you need help.');
                 } else if (reason === 'session') {
-                    showError('Your session ended. Feel free to sign back in.');
+                    showError('Your Session Ended');
                 }
             } catch (_e) {
                 // Ignore malformed query strings.

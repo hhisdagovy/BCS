@@ -41,8 +41,10 @@ test('login still stands', () => {
     assert.ok(htmlSrc.includes('id="password"'), 'password input missing');
     assert.ok(htmlSrc.includes('class="login-button"'), 'submit button missing');
     assert.ok(htmlSrc.includes('login-header-logo'), 'crest logo missing');
-    assert.ok(htmlSrc.includes('id="googleLogin"'), 'Google sign-in button missing');
-    assert.ok(htmlSrc.includes('fa-google'), 'Google icon missing (icons allowlist entry)');
+    assert.ok(!htmlSrc.includes('id="googleLogin"'), 'Google sign-in button still in login.html');
+    assert.ok(!htmlSrc.includes('id="employeeLogin"'), 'Employee Login button still in login.html');
+    assert.ok(!htmlSrc.includes('class="divider"'), 'OR divider still in login.html');
+    assert.ok(appSrc.includes("showError('Your Session Ended')"), 'session-ended wording missing');
     assert.ok(htmlSrc.includes('id="fpEmail"'), 'forgot-password email input missing');
 });
 
