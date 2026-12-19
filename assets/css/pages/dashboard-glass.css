@@ -378,3 +378,116 @@
 @media(prefers-reduced-motion:no-preference){
     .jn-ledger .desk-nav .tab-bar[data-glass-instant] .dd-glass-bead { transition:none; }
 }
+
+/* Picker round, December 19th, third sitting. On a phone the market
+   headline sat flush against the date and SPY row above it, with no
+   measured gap at all. Twelve pixels of headroom on mobile only.
+   Desktop keeps the spacing he already approved. */
+@media(max-width:700px){
+    #dashboard-market-title { margin-top:12px; }
+}
+
+/* The trend card has potential and he said so. What it looked like
+   was a chart stretched across a sheet with its caption pushed to
+   opposite corners, so the card read as three unrelated things. Now
+   it is one instrument: the caption centers above the chart like a
+   dateline, gold mono with a dot between its halves, the chart sits
+   under it with its sides faded so the line arrives out of the dark
+   and leaves the same way, and the callout becomes the serif
+   monument at the spike. The whole block centers in the card the
+   deck already sized, so the card height never moves. */
+.dd-desk-card > .dp-trend {
+    height:100%; margin:0; display:flex; flex-direction:column;
+    justify-content:center; gap:10px;
+}
+.dd-desk-card .dp-trend-caption {
+    order:-1; display:flex; justify-content:center; gap:8px; margin:0;
+    font-family:var(--dd-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; color:var(--dd-gold);
+}
+.dd-desk-card .dp-trend-caption span:last-child::before {
+    content:"\00B7"; margin-inline-end:8px; color:var(--dd-muted);
+}
+.dd-desk-card .dp-trend-chart { position:relative; height:62px; }
+.dd-desk-card .dp-trend-chart svg {
+    display:block; width:100%; height:100%;
+    -webkit-mask-image:linear-gradient(to right,transparent,black 5%,black 95%,transparent);
+    mask-image:linear-gradient(to right,transparent,black 5%,black 95%,transparent);
+}
+.dd-desk-card .dp-trend-fill { fill:rgba(179,161,125,.07); stroke:none; }
+.dd-desk-card .dp-trend-line { fill:none; stroke:var(--dd-gold); stroke-width:1.5; }
+.dd-desk-card .dp-trend-dot {
+    position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px;
+    border-radius:50%;
+}
+.dd-desk-card .dp-trend-callout { position:absolute; }
+.dd-desk-card .dp-trend-dot {
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:0 0 10px #d7b88773;
+}
+.dd-desk-card .dp-trend-callout {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.05rem; letter-spacing:-.01em; color:var(--dd-gold); white-space:nowrap;
+}
+@media(max-width:700px){
+    .dd-desk-card .dp-trend-chart { height:54px; }
+    .dd-desk-card .dp-trend-caption { font-size:.6rem; letter-spacing:.1em; }
+    .dd-desk-card .dp-trend-callout { font-size:.95rem; }
+}
+
+/* The flower gets the index page's lighting, which is a specific
+   mechanism and not a glow. On the homepage the vine-trace pools
+   sit in exactly the engraving's box, flipped with it, and the
+   engraving itself masks them, so light only ever falls where the
+   flower is. Same box here, same flip, same mask, same radial
+   falloff the greeting already used, intersected so neither mask
+   can widen the other. The layer is its own span because the
+   header's two pseudo-elements already carry the flower and the
+   gold rule, and the trace needs its own opacity. Reduced motion
+   gets no layer at all, matching global.css, since the trace is
+   the animated part. Blur count does not grow: this is paint
+   inside the one frosted surface, not a second filter. */
+.dash-desk .dmc-flower-light { display:none; }
+@media(prefers-reduced-motion:no-preference){
+    .dash-desk .dmc-flower-light {
+        display:block; position:absolute; z-index:-1; pointer-events:none;
+        left:50%; top:0; width:min(980px,150%); aspect-ratio:1400/427;
+        transform:translate(-50%,-54%) scaleY(-1);
+        background:url("../../images/ornaments/vine-trace.svg") center/100% 100% no-repeat;
+        opacity:.55;
+        -webkit-mask-image:url("../../images/ornaments/wrapped-flower-2-h.webp"),
+            radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+        -webkit-mask-size:100% 100%, 100% 100%;
+        -webkit-mask-position:center, center;
+        -webkit-mask-repeat:no-repeat, no-repeat;
+        -webkit-mask-composite:source-in;
+        mask-image:url("../../images/ornaments/wrapped-flower-2-h.webp"),
+            radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+        mask-size:100% 100%, 100% 100%;
+        mask-position:center, center;
+        mask-repeat:no-repeat, no-repeat;
+        mask-composite:intersect;
+    }
+    @media(min-width:701px){
+        .dash-desk .dmc-flower-light {
+            opacity:.7; transform:translate(-50%,-62%) scaleY(-1);
+        }
+    }
+}
+
+/* Picks eleven and twelve, same sitting. Both final summary links
+   asked to be centered, each in its own half. The label and the
+   number center as one block, the hard divider between the halves
+   becomes a fading vertical hairline, and the padding goes
+   symmetric so the centering is exact rather than offset by the
+   gutter one side used to carry. */
+.dd-final-summary a {
+    display:grid; text-align:center; justify-items:center;
+    padding-inline:16px;
+}
+.dd-final-summary a + a {
+    border-inline-start:0; padding-inline:16px;
+    background-image:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 30%,rgba(255,255,255,.12) 70%,transparent);
+    background-size:1px 100%; background-position:left center;
+    background-repeat:no-repeat;
+}

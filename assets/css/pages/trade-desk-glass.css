@@ -858,3 +858,151 @@
     }
     #desk-sector-research .sdr-research-evidence h3 { font-size:1.4rem; }
 }
+
+/* Picker round, December 19th, third sitting. Seven picks landed on
+   this file. Two are reactions to the last round, the arrow that
+   came out too big for its circle and the planner pieces that
+   still read as leftovers, and the rest are him asking for the
+   centering and the material the rest of the member area already
+   has. Same language throughout: glass on the controls a member
+   touches, data flat, gold only as type or a rule, hairlines that
+   fade before they reach an edge. */
+
+/* The research actions looked bad because they were two bare text
+   links pushed to the right edge of an open row, the one cluster in
+   the desk with no material at all. They become a centered pair of
+   glass pills, the same shape as every other action in the member
+   area, with the plan action carrying the gold. */
+#desk-sector-research .sdr-research-actions {
+    justify-content:center; gap:8px; padding:10px 6px 12px;
+}
+#desk-sector-research .sdr-research-actions :is(a,button) {
+    min-height:36px; padding:0 15px; border-radius:999px;
+    background:var(--dd-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--dd-rim); color:var(--ledger-text);
+    font-size:.78rem; font-weight:620; text-decoration:none;
+    transition:transform 180ms var(--dd-ease), color 200ms;
+}
+#desk-sector-research .sdr-research-actions :is(a,button):hover {
+    color:var(--ledger-chart); text-decoration:none;
+}
+#desk-sector-research .sdr-research-actions button {
+    color:var(--dd-gold);
+}
+#desk-sector-research .sdr-research-actions span {
+    margin:0; text-align:center; font-family:var(--dd-serif);
+    font-style:italic; font-size:.92rem; color:var(--ledger-muted);
+}
+@media(max-width:760px){
+    #desk-sector-research .sdr-research-actions :is(a,button) { min-height:44px; }
+}
+@media(prefers-reduced-motion:no-preference){
+    #desk-sector-research .sdr-research-actions :is(a,button):active { transform:scale(.96); }
+}
+
+/* Center all of these. The sector controls sat at the left of a
+   bordered box that governed the whole panel, so they read as a
+   label for the first column. The box goes, since the panel is
+   already the object, and the three clusters center as one
+   instrument with their labels centered over their channels. The
+   state note centers under them instead of hugging the left. */
+#tab-sectors .sf-controls {
+    justify-content:center; flex-wrap:wrap; border:0; background:none;
+    padding-inline:0;
+}
+#tab-sectors .sf-control-cluster { align-items:center; }
+#tab-sectors .sf-control-label { text-align:center; }
+#tab-sectors .sf-state-note {
+    flex:0 0 100%; width:100%; max-width:none; margin:0; text-align:center;
+}
+#tab-sectors .sf-controls { row-gap:4px; }
+@media(max-width:860px){
+    #tab-sectors .sf-control-cluster { flex:1 1 180px; }
+    #tab-sectors .sf-tf-bar { margin-inline:auto; }
+}
+
+/* The arrow was too big for the circle. It drops from .8rem to
+   .58rem inside the same 26px glass circle, so the diagonal reads
+   as a mark in the glass rather than filling it. The pseudo-element
+   still holds the tap target at 44px and the label never changed. */
+#tab-activity .desk-activity-plan::before { font-size:.58rem; }
+
+/* The planner's legal note, smaller and more subtle. It was a
+   bordered gold-tinted box, which made a disclosure shout louder
+   than the form it belongs to. The box goes, the type drops to
+   .68rem and centers in a measure a member can actually read, and
+   the fading gold hairline the glass already drew above it stays
+   as the only edge. The wording is untouched, and .68rem at 1.55
+   line height is still plainly legible on a phone, because subtle
+   is not hidden. */
+.jn-ledger #planForm .bcs-legal-note {
+    max-width:62ch; margin:18px auto 4px; padding:12px 18px 2px;
+    border:0; background:none; border-radius:0;
+    font-size:.68rem; line-height:1.55; text-align:center;
+    color:var(--ledger-muted);
+}
+.jn-ledger #planForm .bcs-legal-note a {
+    color:var(--dd-gold); text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+/* The planner's closing pieces center and take the material. Save
+   and Reset sat at the left in stock buttons with clip-art icons.
+   They center as a pair, the icons go, and the buttons keep the
+   glass they already had at a height a thumb can trust. The
+   calculations title centers over the numbers it names, gold mono
+   like every other instrument label, icon gone. The modal title
+   centers as the serif monument it already was, with the close
+   button stepped out to the right edge so the centering is exact
+   rather than balanced against it. */
+.jn-ledger #planForm > div:last-child {
+    justify-content:center; gap:10px; margin-top:16px;
+}
+.jn-ledger #planForm > div:last-child .btn {
+    min-height:44px; padding-inline:22px;
+}
+.jn-ledger #planForm > div:last-child .btn i { display:none; }
+.jn-ledger .calc-preview-title {
+    display:flex; justify-content:center; text-align:center;
+    font-family:var(--dd-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.16em; color:var(--dd-gold);
+}
+.jn-ledger .calc-preview-title i { display:none; }
+.jn-ledger #planModal .modal-header {
+    position:relative; justify-content:center; text-align:center;
+}
+.jn-ledger #planModal .modal-title {
+    justify-content:center; margin:0 auto; font-size:1.35rem;
+    line-height:1.15;
+}
+.jn-ledger #planModal .modal-title i { display:none; }
+.jn-ledger #planModal .close-modal {
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    width:36px; height:36px;
+}
+@media(max-width:760px){
+    .jn-ledger #planModal .modal-title { font-size:1.22rem; }
+    .jn-ledger #planForm .bcs-legal-note { padding-inline:6px; }
+}
+
+/* The trend instrument, standalone side. The deck card version is
+   in dashboard-glass.css; the desk's own trend section gets the
+   same centered dateline caption and faded chart sides so the two
+   never disagree about what this object is. */
+#tab-activity .dp-trend-caption {
+    justify-content:center; gap:8px;
+    font-family:var(--dd-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; color:var(--dd-gold);
+}
+#tab-activity .dp-trend-caption span:last-child::before {
+    content:"\00B7"; margin-inline-end:8px; color:var(--ledger-muted);
+}
+#tab-activity .dp-trend-chart svg {
+    -webkit-mask-image:linear-gradient(to right,transparent,black 5%,black 95%,transparent);
+    mask-image:linear-gradient(to right,transparent,black 5%,black 95%,transparent);
+}
+#tab-activity .dp-trend-fill { fill:rgba(179,161,125,.07); }
+#tab-activity .dp-trend-callout {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.05rem; letter-spacing:-.01em; color:var(--dd-gold); white-space:nowrap;
+}
