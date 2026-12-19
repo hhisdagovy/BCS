@@ -270,8 +270,17 @@ test('site copy: coverage lists name all ten', () => {
         assert.match(read(rel), /for SPY, AAPL, AMZN, META, TSLA, MSFT, CRM, TSM, GOOGL, AMD, and SpaceX \(SPCX\) with contract details/, rel + ' JSON-LD lists all eleven live');
     }
     const admin = read('assets/js/pages/admin-app.js');
-    assert.match(admin, /including SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL\./, 'FAQ intro lists all ten');
-    assert.match(admin, /We currently cover SPY, META, AAPL, TSLA, NVDA, AMZN, CRM, SPCX, MSFT, and GOOGL/, 'FAQ coverage answer lists all ten');
+    // (2026-12-18 FAQ) The admin FAQ seed carries the nineteen current
+    // answers, not the old twelve. It lives in the FAQ seed and nowhere
+    // else: the branch first dropped it into the roadmap milestone seed,
+    // whose insert wants label/status/features, and this test is what
+    // caught the swap.
+    const faqSeed = admin.slice(admin.indexOf('faqSeedDefaultsBtn'));
+    assert.match(faqSeed, /Signum covers SPY, AAPL, TSLA, META, MSFT, and AMZN\./, 'FAQ intro names Signum as sold');
+    assert.match(faqSeed, /Signum covers six: SPY, AAPL, TSLA, META, MSFT, and AMZN\./, 'FAQ coverage answer names the same six');
+    assert.equal((faqSeed.match(/\{ category: '/g) || []).length, 19, 'FAQ seed is nineteen answers');
+    assert.match(faqSeed, /category: 'duediligence'/, 'FAQ seed carries Risk and Due Diligence');
+    assert.doesNotMatch(faqSeed, /TD Ameritrade|4 to 7 high-quality|NVDA/, 'FAQ seed carries no stale quota, broker, or shadow engine');
     assert.match(read('docs/runbooks/subscription-lifecycle-telegram-setup.md'), /SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL, TSM, AMD,\s*\n?\s*and NVDA/, 'runbook names every channel the bot needs rights in');
 });
 
