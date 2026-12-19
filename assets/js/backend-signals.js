@@ -1838,7 +1838,12 @@
                 const live = closed ? null : finiteAlertNumber(s.active_stop_price);
                 const planned = finiteAlertNumber(s.play_stop);
                 const level = live > 0 ? live : planned;
-                return {level: level > 0 ? level : null, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
+                // hit rides the same shared flags as the targets:
+                // stopDone means the trade closed on a stop or a
+                // failed continuation, never a time close. The
+                // detail used to receive no stop outcome at all,
+                // so it could not tell a fired stop from a plan.
+                return {level: level > 0 ? level : null, hit: !!flags?.stopDone, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
             })(),
             pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
             readOpenPnl: !closed && entryPremium > 0 ? () => readCompactOpenPnl(s, entryPremium) : null

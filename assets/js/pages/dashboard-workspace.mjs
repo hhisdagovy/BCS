@@ -592,16 +592,49 @@ function filterAlerts(motion=false){
         identity.append(titleEl);
         if(row.label)identity.append(make('span',row.label));
         const targets=make('div');targets.className='dd-alert-targets';
+        // Every column keeps a mark row under its number, filled
+        // or not, so the four numbers share one baseline and
+        // nothing moves when a target lands. A check means the
+        // target was reached. The stop turns red only when it
+        // actually fired. A red cross under the stop means TP3
+        // finished the trade and the stop never will fire, so
+        // the stop number itself stays white. A trade that
+        // reached TP1 and then stopped keeps its check and its
+        // red stop, because both really happened, while a time
+        // close earns no mark and no red it did not earn.
+        const outcomeMark=kind=>{
+            const mark=make('i');mark.className='dd-alert-mark';mark.setAttribute('aria-hidden','true');
+            if(kind)mark.dataset.mark=kind;
+            if(kind==='check')mark.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+            if(kind==='cross')mark.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+            return mark;
+        };
         const stop=make('span');stop.className='dd-alert-target dd-alert-stop';
-        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)));
-        if(row.stop?.live)stop.title='Live trailing stop';
+        const stopHit=!!row.stop?.hit;
+        const finalHit=!!row.levels[2]?.hit;
+        stop.dataset.hit=String(stopHit);
+        if(finalHit&&!stopHit)stop.dataset.settled='tp3';
+        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)),
+            outcomeMark(finalHit&&!stopHit?'cross':null));
+        if(stopHit)stop.title='Stop loss hit';
+        else if(finalHit)stop.title='TP3 reached, stop never hit';
+        else if(row.stop?.live)stop.title='Live trailing stop';
+        if(stopHit||finalHit){
+            const spoken=make('span',stopHit?'stop loss hit':'TP3 reached, stop never hit');
+            spoken.className='dd-visually-hidden';stop.append(spoken);
+        }
         targets.append(stop);
         row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
             const target=make('span');target.className='dd-alert-target dd-alert-tp'+(i+1);
             target.dataset.hit=String(hit);
-            target.append(make('span',label),make('b',(level==null?'—':currency.format(level))+(hit?' ✓':'')));
-            if(hit)target.title=label+' reached';
+            target.append(make('span',label),make('b',level==null?'—':currency.format(level)),
+                outcomeMark(hit?'check':null));
+            if(hit){
+                target.title=label+' reached';
+                const spoken=make('span',label+' reached');
+                spoken.className='dd-visually-hidden';target.append(spoken);
+            }
             targets.append(target);
         });
         const badge=make('span');badge.className='dd-alert-pnl';

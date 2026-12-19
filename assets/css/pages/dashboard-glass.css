@@ -628,3 +628,87 @@
 }
 [data-sliding-bead][data-glass] > :is(.active,.sf-tf-active,.is-active)::after { display:none; }
 [data-sliding-bead][data-glass] .dd-glass-bead { opacity:1; }
+
+/* Picker round, December 19th, 2026: one centered title block over
+   the chart, one level for the stop and targets, and the alert
+   detail opening on its center line. He asked for all three in one
+   pass, and they share one idea, which is that a block reads as one
+   instrument when nothing in it hangs off the side. */
+
+/* The company mark sits above the ticker and centers over it, so
+   the mark, the name, the quote, and the caption stack on one axis
+   instead of a logo floating beside a word. The slot keeps a fixed
+   height while the logo loads, the wider SpaceX box centers by the
+   same rule as every square mark, and the border goes, because a
+   boxed mark over a bare ticker read as an app icon, not a title. */
+#db-chart-title {
+    display:grid; justify-items:center; gap:7px;
+    min-height:0; text-align:center;
+}
+#db-chart-logo {
+    display:grid; place-items:center;
+    width:100%; height:34px;
+}
+#db-chart-logo .dd-logo {
+    width:34px; height:34px; border:0; background:none;
+    box-shadow:none; border-radius:0; overflow:visible;
+}
+#db-chart-logo .dd-logo img { width:29px; height:29px; border-radius:7px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] { width:58px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] img { width:54px; height:28px; border-radius:0; }
+#db-chart-title-text { text-align:center; }
+/* The caption centers on the same axis. Its row stays the fixed
+   24px an earlier round earned, since a scrub readout growing the
+   row shoved the chart 35px in one frame, and the readout still
+   floats over the right end while a finger scrubs. */
+#db-chart-caption { text-align:center; }
+
+/* The alert detail opens as one header block: the ticker title,
+   its expiry line, and the Closed line all share the center axis.
+   The expiry used to carry a phone indent left over from a
+   left-aligned title, which put it visibly off center under a
+   centered name, so the indent goes with the old alignment. The
+   facts below stay a data grid, because times and premiums are
+   read in columns, not as a heading. */
+.dd-alert-detail > p:first-child { text-align:center; }
+@media (max-width:640px) {
+    .dd-alert-detail-exp { padding-left:0; text-align:center; }
+}
+
+/* Stop loss and targets, one strip on one level. Every column
+   reserves the same three rows, label, number, and mark, whether
+   a mark shows or not, so the four numbers keep one baseline and
+   a check landing under a target moves nothing. Columns center
+   as one instrument, the way number strips do everywhere else,
+   and the heading centers over them. Colour stays honest and
+   plain: a reached target and its check take the up colour, a
+   stop that fired takes the down colour, the cross under a stop
+   that TP3 made moot is red while the stop number stays white,
+   and everything a trade never reached stays white. No glow. */
+.dd-alert-detail-targets h4 { text-align:center; }
+.dd-alert-targets { align-items:start; }
+.dd-alert-target {
+    grid-template-rows:14px 20px 16px;
+    justify-items:center; text-align:center; gap:4px;
+    min-width:0;
+}
+.dd-alert-target > span:first-child {
+    white-space:nowrap; line-height:14px;
+    /* The label tracking adds space after the last letter, so a
+       centered label sits half a track left of true. The indent
+       puts the visible letters on the axis instead. */
+    text-indent:.16em;
+}
+.dd-alert-target b { white-space:nowrap; line-height:20px; }
+.dd-alert-mark {
+    display:grid; place-items:center;
+    width:16px; height:16px; line-height:0;
+}
+.dd-alert-mark[data-mark="check"] { color:var(--dd-up); }
+.dd-alert-mark[data-mark="cross"] { color:var(--dd-down); }
+.dd-alert-stop[data-hit="true"] b { color:var(--dd-down); }
+.dd-alert-stop[data-hit="true"] > span:first-child { color:var(--dd-down); }
+.dd-alert-target[data-hit="false"] b { color:var(--dd-text); }
+@media(max-width:760px){
+    .dd-alert-target > span:first-child { text-indent:.12em; }
+}
