@@ -1,7 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 import { entitledTickers } from "../_shared/entitlements.ts";
-import { approveJoinRequest, declineJoinRequest, sendMessage } from "../_shared/telegram.ts";
+import {
+  approveJoinRequest,
+  declineJoinRequest,
+  mintInvites,
+  sendMessage,
+  tickerForChatId,
+} from "../_shared/telegram.ts";
 
 /**
  * Telegram bot webhook.
@@ -17,11 +23,17 @@ import { approveJoinRequest, declineJoinRequest, sendMessage } from "../_shared/
  *   setWebhook(url, secret_token=<TELEGRAM_WEBHOOK_SECRET>)
  * Telegram then sends it back in the X-Telegram-Bot-Api-Secret-Token header.
  *
+ * Once the identity is stored, the bot mints this member a single-use,
+ * expiring invite link for each channel their purchase covers and sends
+ * them here. It does not read shared links out of secrets anymore. That
+ * needs the bot to be a channel admin with "Add subscribers"; without it
+ * the mint fails, the failure lands in the logs and in
+ * bcs_telegram_actions, and the member is told which channels are
+ * missing rather than handed a shorter list in silence.
+ *
  * Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SUPPORT_BOT_TOKEN,
- * TELEGRAM_WEBHOOK_SECRET, TELEGRAM_INVITE_<TICKER>.
+ * TELEGRAM_WEBHOOK_SECRET, TELEGRAM_CHAT_ID_<TICKER>.
  */
-
-const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -39,14 +51,6 @@ function getSupabaseAdmin() {
 
 type Supa = ReturnType<typeof getSupabaseAdmin>;
 
-function inviteLinks(tickers: string[]): string {
-  const lines: string[] = [];
-  for (const ticker of tickers) {
-    const url = String(Deno.env.get(`TELEGRAM_INVITE_${ticker}`) ?? "").trim();
-    if (url) lines.push(`• <a href="${url}">${ticker} signals</a>`);
-  }
-  return lines.join("\n");
-}
 
 async function loadEntitlement(supabase: Supa, userId: string | null, email: string | null) {
   if (userId) {
@@ -106,10 +110,38 @@ async function handleStart(supabase: Supa, token: string, from: Record<string, a
     return;
   }
 
-  const links = inviteLinks(tickers);
+  const { links, failures } = await mintInvites(tickers);
+  for (const minted of links) {
+    await supabase.from("bcs_telegram_actions").insert({
+      user_id: link.user_id,
+      telegram_user_id: from.id,
+      ticker: minted.ticker,
+      action: "invite",
+      status: "ok",
+      reason: "deep_link_start",
+    });
+  }
+  for (const failure of failures) {
+    await supabase.from("bcs_telegram_actions").insert({
+      user_id: link.user_id,
+      telegram_user_id: from.id,
+      ticker: failure.ticker,
+      action: "invite",
+      status: "error",
+      reason: "deep_link_start",
+      detail: { description: failure.description },
+    });
+  }
+
+  const lines = links.map((l) => `• <a href="${l.url}">${l.ticker} signals</a>`).join("\n");
+  const missing = failures.length
+    ? `\n\nI couldn't create your ${failures.map((f) => f.ticker).join(", ")} link${failures.length > 1 ? "s" : ""} just now. That one is on us, not your account. Message @BCSSupport and we'll get you in.`
+    : "";
   await sendMessage(
     chatId,
-    `You're connected to Blue Chip Signals. Tap to join your channel${tickers.length > 1 ? "s" : ""}:\n\n${links}`,
+    links.length
+      ? `You're connected to Blue Chip Signals. Each link below works once and expires in a day, so tap through now; reconnecting from your dashboard makes fresh ones.\n\n${lines}${missing}`
+      : `You're connected to Blue Chip Signals.${missing}`,
   );
 }
 
@@ -140,20 +172,35 @@ async function handleJoinRequest(supabase: Supa, joinRequest: Record<string, any
   }
 
   const entitlement = link ? await loadEntitlement(supabase, link.user_id, link.email) : null;
-  const allowed = entitledTickers(entitlement).length > 0;
+  // The channel being asked for decides this, not whether the member
+  // holds something somewhere. The old check was "any entitlement at
+  // all", so one Vigil channel bought approval into every channel whose
+  // join link the member could get hold of.
+  const ticker = tickerForChatId(String(chatId));
+  const allowed = Boolean(ticker) && entitledTickers(entitlement).includes(ticker);
+  if (!ticker) {
+    console.error(`telegram join request for an unconfigured chat id; declining (user=${fromId})`);
+  }
 
-  if (allowed) {
-    await approveJoinRequest(String(chatId), Number(fromId));
-  } else {
-    await declineJoinRequest(String(chatId), Number(fromId));
+  const result = allowed
+    ? await approveJoinRequest(String(chatId), Number(fromId))
+    : await declineJoinRequest(String(chatId), Number(fromId));
+  // Telegram's answer, not our intention. This used to log "ok" for five
+  // approvals the bot had no rights to make.
+  if (!result.ok) {
+    console.error(
+      `telegram join request ${allowed ? "approve" : "decline"} FAILED ticker=${ticker || "unknown"}: ${result.description ?? "unknown"}`,
+    );
   }
 
   await supabase.from("bcs_telegram_actions").insert({
     user_id: link?.user_id ?? null,
     telegram_user_id: fromId,
+    ticker: ticker || null,
     action: "approve",
-    status: allowed ? "ok" : "declined",
+    status: !result.ok ? "error" : allowed ? "ok" : "declined",
     reason: "chat_join_request",
+    detail: result.ok ? {} : { description: result.description ?? null, allowed },
   });
 }
 

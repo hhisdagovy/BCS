@@ -2,7 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import Stripe from "npm:stripe@18.0.0";
 
 import { ENTITLEMENT_STATUS, normalizeEmail } from "../_shared/stripe.ts";
-import { getChannelChatIds, kickFromChannel, SUPPORTED_TICKERS } from "../_shared/telegram.ts";
+import { grantedTickers } from "../_shared/entitlements.ts";
+import { kickFromGrantedChannels } from "../_shared/telegram.ts";
 
 /**
  * Stripe subscription lifecycle webhook.
@@ -17,7 +18,7 @@ import { getChannelChatIds, kickFromChannel, SUPPORTED_TICKERS } from "../_share
  *
  * On a lapse it sets bcs_entitlements.entitlement_status = 'revoked' (which the
  * member-onboarding function treats as no access) and kicks the member from
- * every Telegram channel via the bot.
+ * the Telegram channels they were granted, via the bot.
  *
  * Required secrets: STRIPE_SECRET_KEY, STRIPE_LIFECYCLE_WEBHOOK_SECRET,
  * SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SUPPORT_BOT_TOKEN,
@@ -112,8 +113,14 @@ async function resolveTarget(
   return { entitlement: ent, userId: userId ?? ent?.user_id ?? null, email: resolvedEmail || null };
 }
 
-/** Kick the member from every Telegram channel and log each action. */
-async function kickFromAllChannels(supabase: Supa, userId: string | null, email: string | null, reason: string) {
+/** Kick the member from exactly the channels they were granted, and log
+ *  each channel, failures included. */
+async function kickGrantedChannels(
+  supabase: Supa,
+  target: ResolvedTarget,
+  reason: string,
+) {
+  const { userId, email } = target;
   if (!userId && !email) return { kicked: 0, skipped: "no user" };
 
   let linkQuery = supabase.from("bcs_telegram_links").select("telegram_user_id, user_id").limit(1);
@@ -122,29 +129,30 @@ async function kickFromAllChannels(supabase: Supa, userId: string | null, email:
   const link = Array.isArray(links) ? links[0] : null;
 
   if (!link?.telegram_user_id) {
-    // Member never linked their Telegram identity; nothing to kick. DB access
-    // is already revoked, which stops new invite links from the dashboard.
+    // Member never linked their Telegram identity, so there is no user id
+    // to ban. DB access is already revoked, which stops the bot minting
+    // them anything new, but a channel they joined before linking can
+    // only be cleaned up by hand. Say so in the logs.
+    console.error(`telegram kick SKIPPED reason=${reason}: member has no linked telegram_user_id`);
     return { kicked: 0, skipped: "no telegram link" };
   }
 
-  const chatIds = getChannelChatIds();
-  let kicked = 0;
-  for (const ticker of SUPPORTED_TICKERS) {
-    const chatId = chatIds[ticker];
-    if (!chatId) continue;
-    const result = await kickFromChannel(chatId, Number(link.telegram_user_id));
+  const { data: channelAccess } = userId
+    ? await supabase.from("bcs_channel_access").select("telegram_channels").eq("user_id", userId).maybeSingle()
+    : { data: null };
+  const tickers = grantedTickers(target.entitlement, channelAccess?.telegram_channels);
+
+  return kickFromGrantedChannels(tickers, Number(link.telegram_user_id), async (result) => {
     await supabase.from("bcs_telegram_actions").insert({
       user_id: userId,
       telegram_user_id: link.telegram_user_id,
-      ticker,
+      ticker: result.ticker,
       action: "kick",
       status: result.ok ? "ok" : "error",
       reason,
       detail: result.ok ? {} : { description: result.description ?? null },
     });
-    if (result.ok) kicked += 1;
-  }
-  return { kicked };
+  });
 }
 
 async function revokeAccess(
@@ -157,7 +165,11 @@ async function revokeAccess(
     return { revoked: false, note: "no matching entitlement" };
   }
   if (String(target.entitlement.entitlement_status).toLowerCase() === ENTITLEMENT_STATUS.REVOKED) {
-    return { revoked: true, alreadyRevoked: true };
+    // Still run the kick. A redelivered event is the only retry a failed
+    // kick ever gets, and ban-then-unban on somebody already out is a
+    // no-op Telegram reports as fine.
+    const tg = await kickGrantedChannels(supabase, target, reason);
+    return { revoked: true, alreadyRevoked: true, telegram: tg };
   }
 
   const now = new Date().toISOString();
@@ -175,7 +187,7 @@ async function revokeAccess(
 
   if (error) throw new Error(error.message || "Failed to revoke entitlement.");
 
-  const tg = await kickFromAllChannels(supabase, target.userId, target.email, reason);
+  const tg = await kickGrantedChannels(supabase, target, reason);
   return { revoked: true, telegram: tg };
 }
 

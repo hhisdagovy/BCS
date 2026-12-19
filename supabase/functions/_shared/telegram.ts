@@ -1,19 +1,26 @@
 /**
- * Telegram Bot API helpers shared by the telegram-bot and stripe-lifecycle
- * functions. The bot must be an administrator (with "Ban users" permission)
- * in every channel for banChatMember to succeed.
+ * Telegram Bot API helpers shared by the telegram-bot, stripe-lifecycle,
+ * and admin-delete-member functions. The support bot must be an
+ * administrator in every channel with both "Add subscribers" (Telegram
+ * calls it can_invite_users, and minting an invite link needs it) and
+ * "Remove subscribers" (can_restrict_members, for the kick). Posting
+ * rights buy neither one. As of December 18th, 2026 the bot is an admin
+ * in no channel at all, which is why invites used to be static links
+ * pasted into secrets by hand and every kick would have failed.
  *
  * Required secrets:
  *   TELEGRAM_SUPPORT_BOT_TOKEN           the @BotFather token
  *   TELEGRAM_CHAT_ID_<TICKER>    numeric channel id per ticker, e.g.
  *                                TELEGRAM_CHAT_ID_SPY=-1001234567890
  *
- * Note: the chat id (-100...) is NOT the public invite link. To kick a user
- * you need the numeric id, which is why these are separate env vars from the
- * TELEGRAM_INVITE_<TICKER> links used elsewhere.
+ * The TELEGRAM_INVITE_<TICKER> secrets are gone from the code. A static
+ * link forwards forever, works for whoever holds it, and cannot be tied
+ * to a member, so the bot mints a single-use link per member per channel
+ * at connect time instead. When it cannot, that failure gets logged
+ * loudly rather than papered over with a shared link.
  */
 
-export const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"] as const;
+import { CHANNEL_TICKERS } from "./tickers.ts";
 
 export function getBotToken(): string {
   const token = Deno.env.get("TELEGRAM_SUPPORT_BOT_TOKEN");
@@ -26,7 +33,7 @@ export function getBotToken(): string {
 /** Map of ticker -> numeric channel chat id (empty string if unset). */
 export function getChannelChatIds(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const ticker of SUPPORTED_TICKERS) {
+  for (const ticker of CHANNEL_TICKERS) {
     out[ticker] = String(Deno.env.get(`TELEGRAM_CHAT_ID_${ticker}`) ?? "").trim();
   }
   return out;
@@ -46,7 +53,10 @@ export async function tgApi<T = unknown>(
   body: Record<string, unknown>,
 ): Promise<TgResult<T>> {
   const token = getBotToken();
-  const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+  // TELEGRAM_API_BASE exists for the integration tests, which point the
+  // real function at a local mock. It is never set in production.
+  const base = String(Deno.env.get("TELEGRAM_API_BASE") ?? "https://api.telegram.org").replace(/\/$/, "");
+  const response = await fetch(`${base}/bot${token}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -117,4 +127,112 @@ export async function sendMessage(chatId: number | string, text: string) {
     parse_mode: "HTML",
     disable_web_page_preview: true,
   });
+}
+
+/** How long a minted invite stays good. Long enough to tap through a
+ *  signup that got interrupted, short enough that a leaked link dies on
+ *  its own. Reconnecting from the dashboard mints a fresh one. */
+export const INVITE_TTL_SECONDS = 24 * 60 * 60;
+
+export interface InviteFailure {
+  ticker: string;
+  description: string;
+}
+
+/**
+ * Mint one invite link for one member in one channel: member_limit 1, so
+ * the first join spends it, and an expiry, so an unused link does not sit
+ * live in a chat history forever. The name is what the channel's invite
+ * list shows an admin later, so it says which channel and when, never who.
+ */
+export async function mintInviteLink(
+  chatId: string,
+  ticker: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): Promise<{ ok: boolean; url?: string; description?: string }> {
+  if (!chatId) return { ok: false, description: `missing TELEGRAM_CHAT_ID_${ticker}` };
+  const result = await tgApi<{ invite_link?: string }>("createChatInviteLink", {
+    chat_id: chatId,
+    name: `BCS ${ticker} ${new Date(nowSeconds * 1000).toISOString().slice(0, 10)}`,
+    expire_date: nowSeconds + INVITE_TTL_SECONDS,
+    member_limit: 1,
+  });
+  const url = String(result.result?.invite_link ?? "").trim();
+  if (!result.ok || !url) {
+    return { ok: false, description: result.description ?? "createChatInviteLink returned no link" };
+  }
+  return { ok: true, url };
+}
+
+/** Mint invites for exactly these tickers. Failures come back named, not
+ *  swallowed: the caller logs them and tells the member which channels
+ *  are missing, instead of handing over a shorter list in silence. */
+export async function mintInvites(
+  tickers: string[],
+  chatIds: Record<string, string> = getChannelChatIds(),
+): Promise<{ links: Array<{ ticker: string; url: string }>; failures: InviteFailure[] }> {
+  const links: Array<{ ticker: string; url: string }> = [];
+  const failures: InviteFailure[] = [];
+  for (const ticker of tickers) {
+    const minted = await mintInviteLink(chatIds[ticker] ?? "", ticker);
+    if (minted.ok && minted.url) links.push({ ticker, url: minted.url });
+    else {
+      const description = minted.description ?? "unknown Telegram error";
+      console.error(`telegram invite FAILED ticker=${ticker}: ${description}`);
+      failures.push({ ticker, description });
+    }
+  }
+  return { links, failures };
+}
+
+/** Which ticker a numeric chat id belongs to, or "". Join requests arrive
+ *  carrying only the chat, and approving one without this mapping is how
+ *  a Vigil member used to be waved into any channel that asked. */
+export function tickerForChatId(
+  chatId: string | number,
+  chatIds: Record<string, string> = getChannelChatIds(),
+): string {
+  const wanted = String(chatId ?? "").trim();
+  if (!wanted) return "";
+  for (const [ticker, id] of Object.entries(chatIds)) {
+    if (id && id === wanted) return ticker;
+  }
+  return "";
+}
+
+export interface KickResult {
+  ticker: string;
+  ok: boolean;
+  description?: string;
+}
+
+/**
+ * Remove a member from exactly the channels they were granted, reporting
+ * every channel through onResult so the caller can write the audit row.
+ * A missing chat id is a failure with a name on it. The old loop skipped
+ * unset channels silently, which meant an unset channel was one nobody
+ * could be removed from and nothing anywhere said so.
+ */
+export async function kickFromGrantedChannels(
+  tickers: string[],
+  telegramUserId: number,
+  onResult: (result: KickResult) => Promise<void> | void = () => {},
+  chatIds: Record<string, string> = getChannelChatIds(),
+): Promise<{ kicked: number; failures: InviteFailure[] }> {
+  let kicked = 0;
+  const failures: InviteFailure[] = [];
+  for (const ticker of tickers) {
+    const chatId = chatIds[ticker] ?? "";
+    const result: KickResult = chatId
+      ? { ticker, ...(await kickFromChannel(chatId, telegramUserId)) }
+      : { ticker, ok: false, description: `missing TELEGRAM_CHAT_ID_${ticker}` };
+    if (result.ok) kicked += 1;
+    else {
+      const description = result.description ?? "unknown Telegram error";
+      console.error(`telegram kick FAILED ticker=${ticker} user=${telegramUserId}: ${description}`);
+      failures.push({ ticker, description });
+    }
+    await onResult(result);
+  }
+  return { kicked, failures };
 }
