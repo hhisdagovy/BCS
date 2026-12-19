@@ -15,171 +15,239 @@
     <link rel="stylesheet" data-bd-archive-fonts href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/assets/css/signal-style.css">
     <style id="bd-archive-style">
+        /* The Briefing Desk, archive. December 19th, 2026. The same
+           language the track record and signal pages landed on: flat
+           black, the flower lit at the top with its light masked to the
+           art, a Times monument with one gold italic word, and hairlines
+           doing every separation a navy panel used to do. This style
+           stays inline because the generator only replaces the marked
+           lead, count, archive, and more regions below, so nothing here
+           can be overwritten by tomorrow's run. */
         :root {
             --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --bd-display: "Times New Roman", Times, serif;
             --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-            --bd-hair: rgba(179, 161, 125, 0.16);
+            --bd-ink: #faf9f6;
+            --bd-text: #dbd8d1;
+            --bd-muted: #adb0b6;
+            --bd-faint: #8b8f97;
+            --bd-rule-fade: linear-gradient(90deg, transparent, rgba(226,207,181,.34) 50%, transparent);
+            --bd-rule-left: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.055) 62%, transparent);
         }
 
-        /* The Desk is editorial: no ambient gold glow. Also prevents the glow
-           from reading as a half-gold page while the issue list loads. */
-        /* .bd-masthead's 110px margin-top collapses out through main, starting
-           main at y=110. Cancel it for the floral so it hangs from the page
-           edge like every other page. Keep in step with .bd-masthead. */
-        main { background-image: none; position: relative; --bcs-top-floral-offset: -110px; }
-        body.briefings-page { background-image: none; }
-
-        .bd-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 1; }
-
-        /* ── Masthead ── */
-        .bd-masthead { text-align: center; padding: 2.5rem 0 2rem; margin-top: 110px; }
-        .bd-kicker {
-            display: inline-flex; align-items: center; gap: 1rem;
-            font-family: var(--bd-mono); font-size: 0.66rem; letter-spacing: 0.3em;
-            text-transform: uppercase; color: var(--primary-gold); margin-bottom: 1.4rem;
+        html, body { overflow-x: clip; }
+        body.briefings-page { background: #07080b; background-image: none; }
+        /* .bd-masthead's margin-top collapses out through main. Cancel it
+           for the floral so the flower hangs from the page edge like every
+           other page. Keep the offset in step with .bd-masthead. */
+        main {
+            background: #07080b; background-image: none;
+            position: relative; overflow-x: clip;
+            --bcs-top-floral-offset: -110px;
         }
-        .bd-kicker::before, .bd-kicker::after {
-            content: ""; height: 1px; width: 46px;
-            background: linear-gradient(90deg, transparent, rgba(179,161,125,0.6));
+        @media (max-width: 1080px) {
+            main > .bcs-top-floral { display: block; width: 200%; }
+            main > .bcs-top-floral img { opacity: .17; }
+            main > .bcs-top-floral::after { opacity: .56; }
         }
-        .bd-kicker::after { background: linear-gradient(90deg, rgba(179,161,125,0.6), transparent); }
+
+        .bd-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+        /* Masthead: track record's, at the Desk's scale. No gradient text,
+           because metal type on a newspaper nameplate read as chrome. */
+        .bd-masthead { text-align: center; padding: 2.6rem 0 3.4rem; margin-top: 110px; }
         .bd-title {
-            margin: 0; font-family: var(--bd-serif); font-weight: 500;
-            font-size: clamp(3rem, 8vw, 4.6rem); line-height: 0.98; letter-spacing: -0.02em;
-            background: linear-gradient(180deg, #fff 30%, var(--secondary-gold));
-            -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent; color: transparent;
+            margin: 0; font-family: var(--bd-display); font-weight: 400;
+            font-size: clamp(3.2rem, 8.5vw, 5.6rem); line-height: 1.0;
+            letter-spacing: -.055em; color: var(--bd-ink); text-wrap: balance;
+            padding-bottom: .08em;
+        }
+        .bd-title em { font-weight: 400; color: var(--secondary-gold); }
+        /* Kept for the standfirst markup older shells carried. */
+        .bd-kicker {
+            font-family: var(--bd-display); font-size: .8rem; line-height: 1;
+            letter-spacing: .38em; text-indent: .38em; text-transform: uppercase;
+            color: var(--primary-gold); margin-bottom: 1.6rem;
         }
         .bd-standfirst {
             max-width: 36rem; margin: 1.4rem auto 0; font-family: var(--bd-serif);
-            font-style: italic; font-size: clamp(1.1rem, 2.4vw, 1.35rem);
-            color: #cfd3da; line-height: 1.4;
+            font-style: italic; font-size: 1.2rem; color: var(--bd-muted); line-height: 1.55;
         }
-        .bd-sub {
-            max-width: 33rem; margin: 0.9rem auto 0; color: var(--gray-text);
-            font-size: 0.88rem; line-height: 1.65;
-        }
+        .bd-sub { max-width: 33rem; margin: 0.9rem auto 0; color: var(--bd-muted); font-size: 0.95rem; line-height: 1.65; }
 
-        /* ── Edition filter ── */
-        .bd-filter { display: flex; justify-content: center; gap: 0.5rem; margin: 2rem 0 0; flex-wrap: wrap; }
+        /* Edition filter: one frosted capsule, the material the track
+           record gives its controls, because controls are chrome. The
+           active edition takes pricing's off-white pill. */
+        .bd-filter {
+            display: inline-flex; justify-content: center; gap: 4px;
+            margin: 2.4rem auto 0; padding: 5px; border-radius: 999px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.12);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+        }
         .bd-filter-btn {
-            font-family: var(--bd-mono); font-size: 0.72rem; letter-spacing: 0.08em;
-            text-transform: uppercase; color: var(--gray-text); cursor: pointer;
-            background: transparent; border: 1px solid var(--bd-hair); padding: 0.5rem 1rem;
-            border-radius: 50px; transition: color .2s, border-color .2s, background .2s;
+            font-family: inherit; font-size: 0.88rem; font-weight: 550;
+            letter-spacing: -.01em; color: var(--bd-muted); cursor: pointer;
+            background: transparent; border: none; padding: 10px 22px;
+            border-radius: 999px; white-space: nowrap;
+            transition: color .18s, background .18s;
         }
-        .bd-filter-btn:hover { color: var(--secondary-gold); border-color: rgba(179,161,125,0.4); }
-        .bd-filter-btn.active {
-            color: var(--dark-bg); background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            border-color: transparent; font-weight: 500;
-        }
+        .bd-filter-btn:hover { color: var(--bd-ink); }
+        .bd-filter-btn.active { color: var(--dark-bg); background: #f8f7f4; }
+        .bd-filter-btn:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
 
-        /* ── Section front: lead story + secondary column (Forbes-style) ── */
-        .bd-front { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.6rem; padding: 1.2rem 0 0; align-items: start; }
+        /* Front page: the lead carries the page, the side column reads as
+           two quieter stories under fading rules rather than cards. */
+        .bd-front {
+            display: grid; grid-template-columns: 1.75fr 1fr; gap: 3.4rem;
+            padding: 0; align-items: start;
+        }
         .bd-meta-line {
-            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.16em;
-            text-transform: uppercase; color: #7d828c; margin: 0.9rem 0 0.7rem;
-            display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+            text-transform: uppercase; color: var(--bd-faint); margin: 1.3rem 0 0.8rem;
+            display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap;
+            font-variant-numeric: tabular-nums;
         }
-        .bd-edition-tag {
-            font-family: var(--bd-mono); font-size: 0.6rem; letter-spacing: 0.14em;
-            text-transform: uppercase; color: var(--secondary-gold);
-            border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
-        }
+        .bd-edition-tag { color: var(--secondary-gold); letter-spacing: 0.16em; }
         .bd-card { display: block; text-decoration: none; }
+        .bd-card:focus-visible, .bd-row:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 5px; }
         .bd-card-art {
-            border-radius: 4px; overflow-x: clip; line-height: 0;
-            border: 1px solid rgba(179,161,125,0.14); transition: border-color .2s;
+            overflow-x: clip; overflow-y: clip; line-height: 0;
             aspect-ratio: 1200 / 560;
         }
         .bd-card-art svg { width: 100%; height: auto; display: block; }
         .bd-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bd-card-art img, .bd-card-art svg, .bd-row-thumb img, .bd-row-thumb svg {
+            transition: transform .55s cubic-bezier(.22,1,.36,1);
+        }
         .bd-card-art:has(img) svg { display: none; }
-        .bd-card:hover .bd-card-art { border-color: rgba(179,161,125,0.42); }
-        .bd-card:hover .bd-card-title { color: var(--secondary-gold); }
+        .bd-card:hover .bd-card-art img, .bd-card:hover .bd-card-art svg { transform: scale(1.018); }
+        .bd-card:hover .bd-card-title, .bd-card:hover .bd-lead-title { color: var(--secondary-gold); }
         .bd-lead-title {
-            margin: 0 0 0.7rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: clamp(1.7rem, 3.6vw, 2.4rem); letter-spacing: -0.01em;
-            line-height: 1.12; color: var(--light-text); transition: color .2s;
+            margin: 0 0 0.9rem; font-family: var(--bd-display); font-weight: 400;
+            font-size: clamp(2.2rem, 4.4vw, 3.1rem); letter-spacing: -.045em;
+            line-height: 1.05; color: var(--bd-ink); transition: color .2s;
+            text-wrap: balance; padding-bottom: .06em;
         }
-        .bd-card:hover .bd-lead-title { color: var(--secondary-gold); }
-        .bd-lead-dek { margin: 0 0 0.9rem; color: #a3a8b2; font-size: 1rem; line-height: 1.7; }
+        .bd-lead-dek {
+            margin: 0 0 1rem; max-width: 34rem;
+            font-family: var(--bd-serif); font-size: 1.15rem;
+            color: var(--bd-muted); line-height: 1.65;
+        }
         .bd-card-by {
-            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.08em;
-            color: #7d828c;
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--bd-faint);
         }
-        .bd-card-by span { color: rgba(226,207,181,0.85); }
+        .bd-card-by span { color: var(--bd-muted); }
 
-        /* Secondary column cards */
-        .bd-side { display: flex; flex-direction: column; gap: 1.8rem; }
+        .bd-side { display: flex; flex-direction: column; }
+        .bd-side .bd-card { padding: 1.6rem 0; position: relative; }
+        .bd-side .bd-card:first-child { padding-top: 0; }
+        .bd-side .bd-card + .bd-card::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: var(--bd-rule-left);
+        }
         .bd-side .bd-card-title {
-            margin: 0.7rem 0 0.4rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: 1.18rem; line-height: 1.25; color: var(--light-text); transition: color .2s;
+            margin: 1rem 0 0.55rem; font-family: var(--bd-display); font-weight: 400;
+            font-size: 1.55rem; line-height: 1.14; letter-spacing: -.035em;
+            color: var(--bd-ink); transition: color .2s; text-wrap: balance;
         }
 
-        /* ── Archive rows with thumbnails ── */
-        .bd-archive { padding: 3.5rem 0 1rem; }
-        .bd-archive-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid rgba(179,161,125,0.2); padding-bottom: 0.8rem; }
-        .bd-archive-head h2 { font-family: var(--bd-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--secondary-gold); margin: 0; }
-        .bd-archive-count { font-family: var(--bd-mono); font-size: 0.72rem; color: #7d828c; }
-        .bd-row { display: flex; gap: 1.3rem; padding: 1.15rem 0.15rem; border-bottom: 1px solid rgba(179,161,125,0.1); align-items: center; text-decoration: none; transition: padding-left .2s; }
-        .bd-row:hover { padding-left: 0.6rem; }
+        /* Archive: ledger inscriptions. A fading rule opens the section,
+           the heading is Times at reading scale, and each row is a
+           thumbnail, a headline, and tabular metadata on flat black. */
+        .bd-archive { padding: 4.5rem 0 1rem; position: relative; }
+        .bd-archive::before {
+            content: ""; position: absolute; top: 1.2rem; left: 0; right: 0; height: 1px;
+            background: var(--bd-rule-fade);
+        }
+        .bd-archive-head {
+            display: flex; align-items: baseline; justify-content: space-between;
+            gap: 1rem; margin-bottom: 0.6rem;
+        }
+        .bd-archive-head h2 {
+            font-family: var(--bd-display); font-weight: 400; font-size: 2.1rem;
+            letter-spacing: -.04em; color: var(--bd-ink); margin: 0;
+        }
+        .bd-archive-count {
+            font-family: var(--bd-mono); font-size: 0.66rem; letter-spacing: .08em;
+            text-transform: uppercase; color: var(--bd-faint); white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .bd-row {
+            display: flex; gap: 1.6rem; padding: 1.5rem 0; position: relative;
+            align-items: center; text-decoration: none;
+        }
+        .bd-row::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: var(--bd-rule-left);
+        }
         .bd-row:hover .bd-row-title { color: var(--secondary-gold); }
+        .bd-row:hover .bd-row-thumb img, .bd-row:hover .bd-row-thumb svg { transform: scale(1.03); }
         .bd-row-thumb {
-            flex: 0 0 108px; width: 108px; border-radius: 3px; overflow-x: clip;
-            line-height: 0; border: 1px solid rgba(179,161,125,0.14);
+            flex: 0 0 148px; width: 148px;
+            overflow-x: clip; overflow-y: clip; line-height: 0;
             aspect-ratio: 1200 / 675;
         }
         .bd-row-thumb svg { width: 100%; height: auto; display: block; }
         .bd-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .bd-row-thumb:has(img) svg { display: none; }
         .bd-row-mid { flex: 1; min-width: 0; }
-        .bd-row-title { margin: 0; font-family: var(--bd-serif); font-weight: 500; font-size: 1.18rem; color: var(--light-text); line-height: 1.3; transition: color .2s; }
-        .bd-row-edition { font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: #7d828c; margin-top: 0.3rem; }
-        .bd-row-read { font-family: var(--bd-mono); font-size: 0.7rem; color: #7d828c; white-space: nowrap; }
-        .bd-archive-more { display: flex; justify-content: center; padding: 1.15rem 0 0; }
-        .bd-more-btn {
-            min-width: 15rem; background: rgba(26,31,46,0.48); color: var(--secondary-gold);
-            border: 1px solid rgba(179,161,125,0.24); border-radius: 8px; cursor: pointer;
-            padding: 0.68rem 1.1rem; font-family: var(--bd-mono); font-size: 0.68rem;
-            letter-spacing: 0.06em; transition: color .2s, border-color .2s, background .2s;
+        .bd-row-title {
+            margin: 0; font-family: var(--bd-display); font-weight: 400;
+            font-size: 1.5rem; color: var(--bd-ink); line-height: 1.16;
+            letter-spacing: -.03em; transition: color .2s; text-wrap: balance;
         }
-        .bd-more-btn:hover { color: #fff; border-color: rgba(179,161,125,0.44); background: rgba(26,31,46,0.72); }
+        .bd-row-edition {
+            font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+            text-transform: uppercase; color: var(--bd-faint); margin-top: 0.6rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .bd-row-read {
+            font-family: var(--bd-mono); font-size: 0.7rem; color: var(--bd-faint);
+            white-space: nowrap; font-variant-numeric: tabular-nums;
+        }
+        .bd-archive-more { display: flex; justify-content: center; padding: 2.6rem 0 3.5rem; }
+        .bd-more-btn {
+            background: rgba(255,255,255,.04); color: var(--bd-ink);
+            border: 1px solid rgba(255,255,255,.14); border-radius: 999px; cursor: pointer;
+            padding: 13px 30px; font-family: inherit; font-size: 0.9rem; font-weight: 550;
+            letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+            transition: color .18s, border-color .18s, background .18s, transform .12s;
+        }
+        .bd-more-btn:hover { background: #f8f7f4; color: var(--dark-bg); border-color: #f8f7f4; }
+        .bd-more-btn:active { transform: scale(.985); }
         .bd-more-btn:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
         .bd-more-btn[hidden] { display: none; }
 
-        /* ── Subscribe (single CTA) ── */
-        .bd-subscribe { text-align: center; padding: 4rem 0 3rem; margin-top: 2rem; border-top: 1px solid rgba(179,161,125,0.18); }
-        .bd-subscribe h2 { margin: 0 0 0.7rem; font-family: var(--bd-serif); font-weight: 500; font-size: clamp(1.6rem, 4vw, 2rem); letter-spacing: -0.01em; color: var(--light-text); }
-        .bd-subscribe p { margin: 0 auto 1.5rem; max-width: 28rem; color: var(--gray-text); font-size: 0.9rem; line-height: 1.6; }
-        .bd-form { max-width: 27rem; margin: 0 auto; display: flex; gap: 0.5rem; }
-        .bd-form input {
-            flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3);
-            border-radius: 10px; padding: 0.85rem 1rem; color: var(--light-text); font-size: 0.92rem;
-            font-family: inherit;
+        #bd-archive-status { text-align: center; margin: 0 0 .75rem; }
+        #bd-archive-status:empty { display: none; }
+        .bd-state {
+            text-align: center; padding: 4rem 0; color: var(--bd-muted);
+            font-family: var(--bd-mono); font-size: 0.8rem; letter-spacing: 0.06em; line-height: 1.9;
         }
-        .bd-form input:focus { outline: none; border-color: var(--primary-gold); }
-        .bd-form button {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px;
-            padding: 0 1.5rem; font-size: 0.92rem; cursor: pointer; white-space: nowrap; transition: transform .2s;
-        }
-        .bd-form button:hover { transform: translateY(-1px); }
-        .bd-form button:disabled { opacity: 0.6; cursor: default; transform: none; }
-        .bd-form-note { margin: 1rem auto 0; font-family: var(--bd-mono); font-size: 0.64rem; letter-spacing: 0.04em; color: #5f646d; }
-        .bd-form-msg { margin: 0.9rem auto 0; font-size: 0.82rem; min-height: 1.1rem; }
-        .bd-form-msg.ok { color: var(--secondary-gold); }
-        .bd-form-msg.err { color: var(--danger-red); }
-
-        #bd-archive-status { text-align:center; margin:0 0 .75rem; }
-        #bd-archive-status:empty { display:none; }
-        .bd-state { text-align: center; padding: 3rem 0; color: var(--gray-text); font-family: var(--bd-mono); font-size: 0.82rem; letter-spacing: 0.05em; }
 
         @media (max-width: 860px) {
-            .bd-front { grid-template-columns: 1fr; gap: 2rem; }
-            .bd-masthead { padding: 1.5rem 0 1.5rem; margin-top: 90px; }
-            .bd-kicker::before, .bd-kicker::after { width: 24px; }
-            .bd-row-thumb { flex-basis: 84px; width: 84px; }
+            .bd-front { grid-template-columns: 1fr; gap: 2.6rem; }
+            .bd-masthead { padding: 1.6rem 0 2.6rem; margin-top: 90px; }
+            main { --bcs-top-floral-offset: -90px; }
+            .bd-wrap { padding: 0 16px; }
+            .bd-side .bd-card:first-child { padding-top: 1.6rem; }
+            .bd-side .bd-card:first-child::before {
+                content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+                background: var(--bd-rule-left);
+            }
+            .bd-row { gap: 1.1rem; padding: 1.2rem 0; }
+            .bd-row-thumb { flex-basis: 96px; width: 96px; }
+            .bd-row-title { font-size: 1.25rem; }
+            .bd-filter-btn { padding: 9px 16px; font-size: 0.84rem; }
+            .bd-archive-head h2 { font-size: 1.8rem; }
+            /* The read time is the first thing a phone can spare; the
+               headline and date need the width more. */
+            .bd-row-read { display: none; }
+            .bd-row { align-items: flex-start; }
         }
 
         .briefings-page .bcs-footer .ff-inner { padding-top: 1.25rem; }
@@ -199,7 +267,7 @@
         <div class="bd-wrap" id="bd-archive-page">
             <!-- ── Masthead ── -->
             <header class="bd-masthead">
-                <h1 class="bd-title">The Briefing Desk</h1>
+                <h1 class="bd-title">The Briefing <em>Desk</em></h1>
                 <div class="bd-filter" id="bd-filter">
                     <button class="bd-filter-btn active" data-edition="all" aria-pressed="true">All issues</button>
                     <button class="bd-filter-btn" data-edition="morning" aria-pressed="false">Morning</button>

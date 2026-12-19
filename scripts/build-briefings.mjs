@@ -187,8 +187,8 @@ export function pageHtml(b, articleHtml) {
 ${articleHtml}
         </div>
 
-        <section class="bd-end-cta" id="bd-end-cta" style="display:none">
-            <h2>Get the desk in your inbox.</h2>
+        <section class="bd-end-cta" id="bd-end-cta">
+            <h2>Get the <em>desk</em> in your inbox.</h2>
             <p>The Morning and Post-Market briefings, every trading day.</p>
             <form class="bd-form" id="bd-subscribe-form" novalidate>
                 <input type="email" id="bd-email" placeholder="you@email.com" autocomplete="email" required aria-label="Email address">

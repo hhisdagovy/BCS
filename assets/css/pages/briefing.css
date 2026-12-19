@@ -1,517 +1,575 @@
-        :root {
-            --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-            --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-            --bd-hair: rgba(179, 161, 125, 0.16);
-            --bd-hair-mid: rgba(179, 161, 125, 0.28);
-        }
+/* The Briefing Desk, article. December 19th, 2026.
+ *
+ * One stylesheet carries briefing.html and every dated page the generator
+ * writes, so this file is the whole redesign for 206 issues at once. It
+ * speaks the language signals and the track record landed on: flat black,
+ * no washes or panels, hairlines that fade before they reach an edge, gold
+ * only where it's type or a rule, and the Times serif for display moments.
+ *
+ * Reading outranks drama here. The drama stays at the top, in the flower,
+ * the title, and a hero that breaks wider than the column. Below that the
+ * page gets out of the way: Newsreader at a real text size, a measure a
+ * person can actually read, and boxes turned into inscriptions so nothing
+ * competes with the sentences. */
 
-        /* The Desk is editorial: no ambient gold glow. Also prevents the glow
-           from reading as a half-gold page while the briefing data loads. */
-        body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-        }
+:root {
+    --bd-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --bd-display: "Times New Roman", Times, serif;
+    --bd-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --bd-ink: #faf9f6;
+    --bd-text: #dbd8d1;
+    --bd-muted: #adb0b6;
+    --bd-faint: #8b8f97;
+    --bd-hair: rgba(255,255,255,.1);
+    --bd-hair-soft: rgba(255,255,255,.07);
+    /* The fading rule signal pages use everywhere a section needs an edge. */
+    --bd-rule-fade: linear-gradient(90deg, transparent, rgba(226,207,181,.34) 50%, transparent);
+    --bd-rule-left: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.055) 62%, transparent);
+}
 
-        main {
-            flex: 1 0 auto;
-            background-image: none;
-            position: relative;
-        }
-        main > .bd-wrap,
-        main > .bd-end-cta {
-            position: relative;
-            z-index: 1;
-        }
+html, body { overflow-x: clip; }
+body {
+    background: #07080b;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+main {
+    flex: 1 0 auto;
+    background: #07080b;
+    background-image: none;
+    position: relative;
+    overflow-x: clip;
+}
+main > .bd-wrap,
+main > .bd-end-cta { position: relative; z-index: 1; }
+body > footer { flex-shrink: 0; }
 
-        body > footer { flex-shrink: 0; }
+/* Phones keep the flower. Global CSS drops the top floral under 1080px,
+   but pricing and the signal pages both kept it, cropped tighter and a
+   step quieter, because the page shouldn't lose its one piece of art on
+   the screen most people read it on. The light stays masked to the art
+   in global.css; nothing here paints a wash behind it. */
+@media (max-width: 1080px) {
+    main > .bcs-top-floral { display: block; width: 200%; }
+    main > .bcs-top-floral img { opacity: .17; }
+    main > .bcs-top-floral::after { opacity: .56; }
+}
 
-        .bd-wrap {
-            max-width: 72rem;
-            margin: 0 auto;
-            padding: 120px 1.5rem 0;
-            overflow-x: clip;
-        }
-        @media (max-width: 760px) { .bd-wrap { padding-top: 90px; padding-left: 1.1rem; padding-right: 1.1rem; } }
+.bd-wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 124px 1.5rem 0;
+    overflow-x: clip;
+}
+@media (max-width: 760px) {
+    .bd-wrap { padding-top: 96px; padding-left: 1.1rem; padding-right: 1.1rem; }
+}
 
-        /* ── Article layout: single column, Forbes-style ── */
-        .bd-layout { display: block; }
-        .bd-main { min-width: 0; }
-        .bd-article-col { max-width: 46rem; margin: 0 auto; }
+.bd-layout { display: block; }
+.bd-main { min-width: 0; }
+.bd-article-col { max-width: 46rem; margin: 0 auto; }
 
-        /* ── Byline row ── */
-        .bd-byline {
-            display: flex; align-items: center; gap: 0.85rem;
-            padding: 1.1rem 0;
-            border-top: 1px solid var(--bd-hair);
-            border-bottom: 1px solid var(--bd-hair);
-            margin-bottom: 1.6rem;
-        }
-        .bd-byline-avatar {
-            width: 40px; height: 40px; border-radius: 50%;
-            border: 1.5px solid rgba(179,161,125,0.5);
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; background: rgba(8, 11, 15, 0.8);
-        }
-        .bd-byline-avatar img {
-            width: 26px; height: 26px; object-fit: contain; display: block;
-        }
-        .bd-byline-who {
-            font-size: 0.9rem; color: var(--light-text); font-weight: 600;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-        .bd-byline-role { color: var(--gray-text); font-weight: 400; }
-        .bd-byline-when {
-            font-family: var(--bd-mono); font-size: 0.6rem;
-            letter-spacing: 0.06em; color: rgba(160,160,160,0.8);
-            margin-top: 0.25rem; text-transform: uppercase;
-        }
+/* ---------- back link and masthead ----------
+ * The nameplate used to shout almost as loud as the headline. Now it takes
+ * the tracked serif capitals the signal pages open with, so the reader
+ * knows whose desk this is and the title still owns the page. */
+.bd-back {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    text-decoration: none; font-family: var(--bd-mono);
+    font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--bd-faint); margin-bottom: 3.2rem; transition: color .2s;
+}
+.bd-back:hover { color: var(--secondary-gold); }
+.bd-back:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 4px; }
 
-        /* ── Generated hero art ── */
-        .bd-hero {
-            margin: 0 0 0.65rem; border-radius: 4px; overflow-x: clip;
-            line-height: 0; border: 1px solid rgba(179,161,125,0.14);
-        }
-        .bd-hero svg { width: 100%; height: auto; display: block; }
+.bd-masthead { text-align: center; margin-bottom: 3.4rem; }
+.bd-mast-rules { display: flex; flex-direction: column; gap: 3px; }
+.bd-mast-rules span { display: block; height: 1px; background: var(--bd-rule-fade); }
+.bd-mast-rules span:last-child { opacity: .45; }
+.bd-mast-nameplate {
+    font-family: var(--bd-display); font-weight: 400;
+    font-size: .82rem; line-height: 1;
+    letter-spacing: .38em; text-indent: .38em; text-transform: uppercase;
+    color: var(--primary-gold); padding: 1.4rem 0 0;
+}
+.bd-mast-dateline {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.4rem; flex-wrap: wrap;
+    font-family: var(--bd-mono); font-size: 0.62rem;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--bd-faint); padding: 0.9rem 0 0;
+    font-variant-numeric: tabular-nums;
+}
+.bd-mast-sep { color: rgba(226,207,181,.4); }
+.bd-edition-pill {
+    font-family: var(--bd-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--secondary-gold);
+}
 
-.bd-hero img { width: 100%; aspect-ratio: 3 / 1; object-fit: cover; display: block; }
-        .bd-hero-caption {
-            font-family: var(--bd-mono); font-size: 0.56rem;
-            letter-spacing: 0.08em; text-transform: uppercase;
-            color: rgba(160,160,160,0.55); margin: 0 0 2.2rem;
-        }
+/* ---------- article header ----------
+ * Track record's masthead, set for a headline: Times, tight, balanced,
+ * with real air under the descenders. Headlines run long here, so the
+ * size stops well short of the archive's monument. */
+.bd-art-title {
+    margin: 0 auto 1.2rem; max-width: 15em; text-align: center;
+    font-family: var(--bd-display); font-weight: 400;
+    font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.04;
+    letter-spacing: -.045em; color: var(--bd-ink); text-wrap: balance;
+    padding-bottom: .08em;
+}
+.bd-art-dek {
+    margin: 0 auto 2.2rem; max-width: 34rem; text-align: center;
+    font-family: var(--bd-serif); font-style: italic;
+    font-size: 1.22rem; line-height: 1.55; color: var(--bd-muted);
+    text-wrap: balance;
+}
+.bd-art-tickers {
+    display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center;
+    margin: 0 0 3.2rem;
+}
+.bd-chip {
+    font-family: var(--bd-mono); font-size: 0.66rem; letter-spacing: .12em;
+    color: var(--bd-muted); text-decoration: none;
+    border: 1px solid rgba(255,255,255,.14);
+    padding: 6px 14px; border-radius: 999px;
+    transition: color .2s, border-color .2s;
+}
+a.bd-chip:hover { color: var(--secondary-gold); border-color: rgba(226,207,181,.45); }
+a.bd-chip:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
 
-        /* ── Compact source links (article footer) ── */
-        .bd-src-foot {
-            margin-top: 3rem; padding-top: 1.3rem;
-            border-top: 1px solid var(--bd-hair);
-        }
-        .bd-src-foot-hd {
-            font-family: var(--bd-mono); font-size: 0.58rem; font-weight: 700;
-            letter-spacing: 0.18em; text-transform: uppercase;
-            color: rgba(255,255,255,0.38); margin: 0 0 0.7rem;
-        }
-        .bd-src-list {
-            list-style: none; padding: 0; margin: 0;
-            display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem;
-        }
-        .bd-src-list a {
-            display: inline-flex; align-items: baseline; gap: 0.4rem;
-            font-family: var(--bd-mono); font-size: 0.62rem;
-            letter-spacing: 0.04em; text-decoration: none;
-            color: rgba(196,200,208,0.85);
-            border: 1px solid rgba(179,161,125,0.18);
-            border-radius: 50px; padding: 4px 11px;
-            transition: color .2s, border-color .2s;
-        }
-        .bd-src-list a:hover { color: var(--secondary-gold); border-color: rgba(179,161,125,0.42); }
-        .bd-src-list .bd-src-when { font-size: 0.54rem; color: rgba(160,160,160,0.6); }
+.bd-byline {
+    display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+    padding: 0; margin-bottom: 2.6rem; text-align: left;
+}
+.bd-byline-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid rgba(226,207,181,.35);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; background: #07080b;
+}
+.bd-byline-avatar img { width: 25px; height: 25px; object-fit: contain; display: block; }
+.bd-byline-who {
+    font-size: 0.9rem; color: var(--bd-ink); font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.bd-byline-role { color: var(--bd-muted); font-weight: 400; }
+.bd-byline-when {
+    font-family: var(--bd-mono); font-size: 0.6rem;
+    letter-spacing: 0.08em; color: var(--bd-faint);
+    margin-top: 0.28rem; text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+}
 
-        /* ── More From The Desk ── */
-        .bd-more {
-            max-width: 72rem; margin: 3.2rem auto 0; padding-top: 2rem;
-            border-top: 1px solid rgba(179,161,125,0.18);
-        }
-        .bd-more-hd {
-            font-family: var(--bd-serif); font-weight: 500; font-size: 1.5rem;
-            color: var(--light-text); margin: 0 0 1.4rem;
-        }
-        .bd-more-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 1.4rem;
-        }
-        .bd-more-card { text-decoration: none; display: block; }
-        .bd-more-art {
-            border-radius: 4px; overflow-x: clip; line-height: 0;
-            border: 1px solid rgba(179,161,125,0.14); margin-bottom: 0.7rem;
-            transition: border-color .2s;
-        }
-        .bd-more-art svg { width: 100%; height: auto; display: block; }
-        .bd-more-card:hover .bd-more-art { border-color: rgba(179,161,125,0.4); }
-        .bd-more-card:hover .bd-more-title { color: var(--secondary-gold); }
-        .bd-more-title {
-            font-family: var(--bd-serif); font-weight: 500; font-size: 1.02rem;
-            line-height: 1.3; color: var(--light-text); margin: 0 0 0.35rem;
-            transition: color .2s;
-        }
-        .bd-more-meta {
-            font-family: var(--bd-mono); font-size: 0.56rem;
-            letter-spacing: 0.1em; text-transform: uppercase;
-            color: rgba(160,160,160,0.65);
-        }
+/* ---------- hero ----------
+ * The photo is the one wide thing on the page. It breaks past the reading
+ * column the way a newspaper front does, borderless, with its credit kept
+ * small underneath. Old issues carry generated SVG art instead of a
+ * photo; the same frame holds both, so June doesn't look like a different
+ * publication than December. */
+.bd-hero {
+    width: min(1040px, calc(100vw - 3rem));
+    margin: 0 0 0.7rem 50%;
+    transform: translateX(-50%);
+    overflow-x: clip; line-height: 0;
+}
+/* Generated art for pre-photo issues sits very dark on flat black, so it
+   gets one step of light. Real photos are untouched. */
+.bd-hero svg, .bd-more-art svg { filter: brightness(1.45); }
+.bd-hero svg { width: 100%; height: auto; display: block; }
+.bd-hero img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; display: block; }
+.bd-hero-caption {
+    width: min(1040px, calc(100vw - 3rem));
+    margin: 0 0 2.6rem 50%;
+    transform: translateX(-50%);
+    font-family: var(--bd-mono); font-size: 0.58rem;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--bd-faint); line-height: 1.6;
+}
+@media (max-width: 760px) {
+    .bd-hero, .bd-hero-caption { width: calc(100vw - 2.2rem); }
+    .bd-hero img { aspect-ratio: 16 / 10; }
+}
 
-        /* ── Back link ── */
-        .bd-back {
-            display: inline-flex; align-items: center; gap: 0.5rem;
-            text-decoration: none; font-family: var(--bd-mono);
-            font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
-            color: var(--gray-text); margin-bottom: 2.4rem; transition: color .2s;
-        }
-        .bd-back:hover { color: var(--secondary-gold); }
+/* ---------- intelligence bar ----------
+ * This was a frosted navy box, which made metadata look like a product
+ * panel. Now it's a ledger line: two fading rules, tracked labels, and
+ * tabular values, the same treatment the track record gives its header.
+ * Briefings carry no separate index tiles in their markup, so this bar is
+ * where the issue's numbers live and it stays quiet about it. */
+.bd-intel-bar {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: center;
+    gap: 0.7rem 1.4rem;
+    margin: 0 0 1.6rem; padding: 1.15rem 0;
+    position: relative;
+}
+.bd-intel-bar::before, .bd-intel-bar::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-fade);
+}
+.bd-intel-bar::before { top: 0; }
+.bd-intel-bar::after { bottom: 0; opacity: .6; }
+.bd-intel-item {
+    display: inline-flex; align-items: baseline; gap: 0.5rem;
+    font-family: var(--bd-mono); font-size: 0.6rem;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--bd-faint); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.bd-intel-item .bd-intel-val {
+    color: var(--bd-ink); font-weight: 500; letter-spacing: 0.06em;
+}
+.bd-intel-item .bd-intel-val.gold { color: var(--secondary-gold); }
+.bd-intel-item .bd-intel-val.bull { color: #8fd79a; }
+.bd-intel-item .bd-intel-val.bear { color: #e89a9a; }
+.bd-intel-sep { display: none; }
+.bd-intel-divider { width: 100%; height: 0; margin: 0; border: none; }
+@media (min-width: 640px) { .bd-intel-divider { display: none; } }
 
-        /* ── Newspaper masthead ── */
-        .bd-masthead { text-align: center; margin-bottom: 2.8rem; }
-        .bd-mast-rules { display: flex; flex-direction: column; gap: 3px; }
-        .bd-mast-rules span { display: block; height: 1px; }
-        .bd-mast-rules span:first-child { background: var(--bd-hair-mid); }
-        .bd-mast-rules span:last-child  { background: var(--bd-hair); }
-        .bd-mast-nameplate {
-            font-family: var(--bd-serif); font-weight: 300;
-            font-size: clamp(1.5rem, 4.5vw, 2.2rem);
-            letter-spacing: 0.22em; text-transform: uppercase;
-            color: var(--secondary-gold); padding: 1rem 0 0.8rem;
-        }
-        .bd-mast-dateline {
-            display: flex; align-items: center; justify-content: center;
-            gap: 0.4rem; flex-wrap: wrap;
-            font-family: var(--bd-mono); font-size: 0.62rem;
-            letter-spacing: 0.12em; text-transform: uppercase;
-            color: rgba(255,255,255,0.35);
-            padding: 0.65rem 0 0.7rem;
-            border-top: 1px solid var(--bd-hair);
-            border-bottom: 1px solid var(--bd-hair);
-        }
-        .bd-mast-sep { color: var(--bd-hair-mid); }
-        .bd-edition-pill {
-            font-family: var(--bd-mono); font-size: 0.58rem; letter-spacing: 0.13em;
-            text-transform: uppercase; color: var(--secondary-gold);
-            border: 1px solid rgba(179,161,125,0.3); padding: 2px 8px; border-radius: 4px;
-        }
+/* ---------- body ----------
+ * Newsreader, 19px, a 40rem measure. Body text sits near white rather
+ * than muted gray, because a briefing read at 6am on a phone shouldn't
+ * make anyone raise their brightness. */
+.bd-body {
+    max-width: 40rem; margin: 0 auto;
+    font-family: var(--bd-serif);
+    font-size: 1.1875rem; line-height: 1.78; color: var(--bd-text);
+    font-variant-numeric: tabular-nums;
+}
+.bd-body p { margin: 0 0 1.5rem; text-wrap: pretty; }
 
-        /* ── Article header ── */
-        .bd-art-title {
-            margin: 0 0 0.9rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: clamp(2.1rem, 5.5vw, 3.1rem); line-height: 1.1;
-            letter-spacing: -0.025em; color: var(--light-text);
-        }
-        .bd-art-dek {
-            margin: 0 0 1.5rem; font-family: var(--bd-serif); font-style: italic;
-            font-size: 1.18rem; line-height: 1.6; color: rgba(185,189,198,0.9);
-        }
-        .bd-art-tickers {
-            display: flex; gap: 0.4rem; flex-wrap: wrap;
-            margin-bottom: 0;
-        }
+.bd-body h2 {
+    font-family: var(--bd-display); font-weight: 400;
+    color: var(--bd-ink); font-size: 1.95rem; line-height: 1.12;
+    letter-spacing: -.03em; text-wrap: balance;
+    margin: 3.6rem 0 1.1rem; padding-top: 1.6rem; position: relative;
+}
+.bd-body h2::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-left);
+}
+.bd-body > h2:first-child { margin-top: 0; padding-top: 0; }
+.bd-body > h2:first-child::before { display: none; }
+.bd-body h3 {
+    font-family: var(--bd-display); font-weight: 400;
+    color: var(--bd-ink); font-size: 1.45rem; line-height: 1.2;
+    letter-spacing: -.02em; margin: 2.4rem 0 0.7rem;
+}
+.bd-body h4, .bd-takeaway-label, .bd-arc-kicker, .bd-src-foot-hd {
+    display: flex; align-items: center; gap: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: .68rem; font-weight: 600; line-height: 1;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: var(--primary-gold);
+}
+.bd-body h4 { margin: 2.2rem 0 0.7rem; }
+.bd-body h4::after, .bd-takeaway-label::after, .bd-arc-kicker::after, .bd-src-foot-hd::after {
+    content: ""; width: 58px; height: 1px; flex: none;
+    background: linear-gradient(90deg, rgba(226,207,181,.85), transparent);
+}
 
-        /* ── Intelligence metadata bar ── */
-        .bd-intel-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.45rem 0.65rem;
-            margin: 1.6rem 0 2rem;
-            padding: 0.85rem 1rem;
-            background: rgba(8, 11, 15, 0.72);
-            border: 1px solid rgba(179, 161, 125, 0.14);
-            border-radius: 10px;
-            backdrop-filter: blur(8px);
-        }
-        .bd-intel-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-family: var(--bd-mono);
-            font-size: 0.58rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(160, 160, 160, 0.92);
-            white-space: nowrap;
-        }
-        .bd-intel-item .bd-intel-val {
-            color: rgba(255, 255, 255, 0.78);
-            font-weight: 500;
-        }
-        .bd-intel-item .bd-intel-val.gold { color: var(--secondary-gold); }
-        .bd-intel-item .bd-intel-val.bull { color: #7adf85; }
-        .bd-intel-item .bd-intel-val.bear { color: #ff8a8a; }
-        .bd-intel-sep {
-            width: 3px; height: 3px; border-radius: 50%;
-            background: rgba(179, 161, 125, 0.35);
-            flex-shrink: 0;
-        }
-        .bd-intel-divider {
-            width: 100%;
-            height: 0;
-            margin: 0;
-            border: none;
-        }
-        @media (min-width: 640px) {
-            .bd-intel-divider { display: none; }
-        }
-        .bd-chip {
-            font-family: var(--bd-mono); font-size: 0.63rem;
-            color: var(--primary-gold); border: 1px solid rgba(179,161,125,0.22);
-            padding: 4px 11px; border-radius: 50px;
-        }
+.bd-body ul, .bd-body ol { margin: 0 0 1.45rem; padding-left: 1.5rem; }
+.bd-body li { margin-bottom: 0.55rem; }
+.bd-body li::marker { color: var(--primary-gold); }
+.bd-body a {
+    color: var(--secondary-gold);
+    text-decoration: underline;
+    text-decoration-color: rgba(226,207,181,.4);
+    text-underline-offset: 3px;
+    transition: color .2s, text-decoration-color .2s;
+}
+.bd-body a:hover { color: #f1dfc5; text-decoration-color: rgba(226,207,181,.9); }
+.bd-body strong { color: var(--bd-ink); font-weight: 600; }
+.bd-body em { font-style: italic; }
 
-        /* ── Body: base prose ── */
-        .bd-body {
-            font-family: var(--bd-serif);
-            font-size: 1.1rem; line-height: 1.88; color: #c4c8d0;
-        }
-        .bd-body p { margin: 0 0 1.5rem; }
+.bd-body blockquote {
+    margin: 3rem 0; padding: 1.8rem 1rem; text-align: center; position: relative;
+}
+.bd-body blockquote::before, .bd-body blockquote::after {
+    content: ""; position: absolute; left: 12%; right: 12%; height: 1px;
+    background: var(--bd-rule-fade);
+}
+.bd-body blockquote::before { top: 0; }
+.bd-body blockquote::after { bottom: 0; }
+.bd-body blockquote p {
+    font-family: var(--bd-display); font-style: italic;
+    font-size: 1.55rem; line-height: 1.35; letter-spacing: -.02em;
+    color: var(--bd-ink); margin: 0; text-wrap: balance;
+}
+.bd-body code {
+    font-family: var(--bd-mono); font-size: 0.85em;
+    border: 1px solid var(--bd-hair); padding: 1px 6px;
+    border-radius: 4px; color: var(--secondary-gold);
+}
+.bd-body hr {
+    border: none; height: 1px; margin: 2.6rem 0; background: var(--bd-rule-fade);
+}
 
-        /* Section headers from the parser */
-        .bd-body h2 {
-            font-family: var(--bd-serif); font-weight: 600;
-            color: var(--light-text); font-size: 1.5rem; line-height: 1.25;
-            letter-spacing: -0.01em;
-            margin: 3rem 0 0.9rem;
-            padding-top: 1.2rem;
-            border-top: 1px solid var(--bd-hair);
-        }
-        .bd-body h3 {
-            font-family: var(--bd-serif); font-weight: 600;
-            color: var(--light-text); font-size: 1.25rem; line-height: 1.3;
-            margin: 2.2rem 0 0.7rem;
-        }
-        .bd-body h4 {
-            font-family: var(--bd-mono); font-size: 0.63rem; font-weight: 700;
-            letter-spacing: 0.16em; text-transform: uppercase;
-            color: rgba(201,176,55,0.65); margin: 2rem 0 0.5rem;
-        }
+/* Thesis checks and plain lists: ledger rows, not bullets in a box. */
+.bd-bullets { list-style: none; padding: 0; margin: 0 0 1.8rem; }
+.bd-bullets li {
+    padding: 0.85rem 0; margin: 0; position: relative;
+    font-family: var(--bd-serif); font-size: 1.08rem; line-height: 1.65;
+    color: var(--bd-text);
+}
+.bd-bullets li::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-left);
+}
+.bd-bullets li:last-child::after { display: none; }
 
-        .bd-body ul, .bd-body ol { margin: 0 0 1.45rem; padding-left: 1.5rem; }
-        .bd-body li { margin-bottom: 0.55rem; }
-        .bd-body a {
-            color: var(--secondary-gold);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color 0.2s;
-        }
-        .bd-body a:hover { color: var(--primary-gold); }
-        .bd-body strong { color: var(--light-text); font-weight: 600; }
-        .bd-body em { font-style: italic; }
+/* ---------- the Arc ----------
+ * The thesis spine loses its navy box and becomes an inscription, the way
+ * signal pages set their notes: the label holds a left axis, the call and
+ * its grade read in a column beside it, and a fading hairline opens each
+ * row. The grade stays muted so the call itself reads first. */
+.bd-arc-box { margin: 3rem 0 2.6rem; padding: 0; }
+.bd-arc-kicker { margin: 0 0 1.4rem; }
+.bd-arc-row {
+    display: grid; grid-template-columns: 148px minmax(0, 1fr);
+    column-gap: 2.2rem; padding: 1.15rem 0 1.25rem; position: relative;
+}
+.bd-arc-row::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-left);
+}
+.bd-arc-label {
+    grid-row: span 2; padding-top: 0.35rem;
+    font-family: var(--bd-mono); font-size: 0.64rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.7;
+    color: var(--secondary-gold); font-variant-numeric: tabular-nums;
+}
+.bd-arc-text {
+    font-family: var(--bd-serif); font-size: 1.12rem; line-height: 1.65;
+    color: var(--bd-text);
+}
+.bd-arc-grade {
+    font-family: var(--bd-serif); font-style: italic;
+    font-size: 1rem; line-height: 1.6; color: var(--bd-muted);
+    margin-top: 0.35rem;
+}
+@media (max-width: 600px) {
+    .bd-arc-row { grid-template-columns: 1fr; row-gap: 0.4rem; }
+    .bd-arc-label { grid-row: auto; padding-top: 0; }
+}
 
-        /* Pull quote */
-        .bd-body blockquote {
-            margin: 2.6rem 0; padding: 1.4rem 1.8rem 1.4rem 2rem;
-            border-top: 1px solid var(--bd-hair-mid);
-            border-bottom: 1px solid var(--bd-hair-mid); position: relative;
-        }
-        .bd-body blockquote::before {
-            content: '\201C'; font-family: var(--bd-serif); font-size: 5rem; line-height: 0;
-            color: rgba(179,161,125,0.2); position: absolute; top: 1.8rem; left: 0.3rem;
-        }
-        .bd-body blockquote p {
-            font-family: var(--bd-serif); font-style: italic;
-            font-size: 1.25rem; line-height: 1.65; color: rgba(255,255,255,0.82); margin: 0;
-        }
-        .bd-body code {
-            font-family: var(--bd-mono); font-size: 0.87em;
-            background: var(--field-bg); padding: 1px 6px;
-            border-radius: 4px; color: var(--secondary-gold);
-        }
-        .bd-body hr { border: none; border-top: 1px solid var(--bd-hair); margin: 2.2rem 0; }
+/* ---------- ticker bias ----------
+ * Six navy cards became six inscriptions on a hairline grid. The ticker
+ * carries the gold, the direction keeps its green or red, and nothing
+ * else on the row asks for attention. */
+.bd-bias-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    column-gap: 2.6rem; margin: 0.4rem 0 2rem;
+}
+.bd-bias-card { padding: 1.15rem 0 1.3rem; position: relative; }
+.bd-bias-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-left);
+}
+.bd-bias-ticker {
+    font-family: var(--bd-mono); font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.18em; color: var(--secondary-gold); margin-bottom: 0.35rem;
+}
+.bd-bias-dir {
+    font-family: var(--bd-mono); font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem;
+    font-variant-numeric: tabular-nums;
+}
+.bd-bias-dir.bullish { color: #8fd79a; }
+.bd-bias-dir.bearish { color: #e89a9a; }
+.bd-bias-dir.neutral { color: var(--bd-faint); }
+.bd-bias-note {
+    font-family: var(--bd-serif); font-size: 1.02rem; line-height: 1.65;
+    color: var(--bd-text);
+}
+@media (max-width: 600px) { .bd-bias-grid { grid-template-columns: 1fr; } }
 
-        /* ── Market Takeaway callout ── */
-        .bd-takeaway {
-            margin: 3rem 0 2.4rem;
-            padding-top: 0.2rem;
-        }
-        .bd-takeaway-label {
-            font-family: var(--bd-mono);
-            font-size: 0.63rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: rgba(201, 176, 55, 0.72);
-            margin: 0 0 1rem;
-        }
-        .bd-takeaway-intro { margin-bottom: 0; }
-        .bd-quote-card {
-            margin-top: 1.65rem;
-            background: rgba(10, 14, 22, 0.72);
-            border: 1px solid rgba(179, 161, 125, 0.16);
-            border-radius: 14px;
-            padding: 1.45rem 1.5rem 1.35rem 2.4rem;
-            position: relative;
-        }
-        .bd-quote-card::before {
-            content: '\201C';
-            font-family: var(--bd-serif);
-            font-size: 3.8rem;
-            line-height: 0;
-            color: rgba(179, 161, 125, 0.32);
-            position: absolute;
-            top: 1.75rem;
-            left: 0.85rem;
-        }
-        .bd-quote-text {
-            font-family: var(--bd-serif);
-            font-size: 1.14rem;
-            line-height: 1.68;
-            color: rgba(255, 255, 255, 0.86);
-            margin: 0 0 0.8rem;
-        }
-        .bd-quote-attr {
-            font-family: var(--bd-mono);
-            font-size: 0.58rem;
-            letter-spacing: 0.08em;
-            color: rgba(160, 160, 160, 0.78);
-        }
+/* ---------- takeaway quote ---------- */
+.bd-takeaway { margin: 3.2rem 0 2.6rem; }
+.bd-takeaway-label { margin: 0 0 1.2rem; }
+.bd-takeaway-intro { margin-bottom: 0; }
+.bd-quote-card { margin-top: 1.8rem; padding: 1.8rem 1rem; text-align: center; position: relative; }
+.bd-quote-card::before, .bd-quote-card::after {
+    content: ""; position: absolute; left: 12%; right: 12%; height: 1px;
+    background: var(--bd-rule-fade);
+}
+.bd-quote-card::before { top: 0; }
+.bd-quote-card::after { bottom: 0; }
+.bd-quote-text {
+    font-family: var(--bd-display); font-style: italic;
+    font-size: 1.5rem; line-height: 1.38; letter-spacing: -.02em;
+    color: var(--bd-ink); margin: 0 0 1rem; text-wrap: balance;
+}
+.bd-quote-attr {
+    font-family: var(--bd-mono); font-size: 0.6rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--bd-faint);
+}
 
-        /* ── The Arc box: daily / weekly / monthly thesis spine ── */
-        .bd-arc-box {
-            margin: 2.2rem 0;
-            padding: 1.35rem 1.5rem 1.1rem;
-            background: rgba(10, 14, 22, 0.55);
-            border: 1px solid rgba(179, 161, 125, 0.28);
-            border-radius: 14px;
-        }
-        .bd-arc-kicker {
-            font-family: var(--bd-mono);
-            font-size: 0.63rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: rgba(201, 176, 55, 0.72);
-            margin: 0 0 0.9rem;
-        }
-        .bd-arc-row {
-            padding: 0.85rem 0;
-            border-top: 1px solid var(--bd-hair);
-        }
-        .bd-arc-row:first-child { border-top: none; padding-top: 0; }
-        .bd-arc-label {
-            font-family: var(--bd-mono);
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            color: var(--primary-gold);
-            margin-bottom: 0.25rem;
-        }
-        .bd-arc-text {
-            font-family: var(--bd-serif);
-            font-size: 1rem;
-            line-height: 1.6;
-            color: rgba(255, 255, 255, 0.86);
-        }
-        .bd-arc-grade {
-            font-size: 0.78rem;
-            color: rgba(160, 160, 160, 0.78);
-            margin-top: 0.25rem;
-        }
+/* ---------- sources, disclaimer ---------- */
+.bd-src-foot { margin-top: 3.4rem; padding-top: 0; }
+.bd-src-foot-hd { margin: 0 0 1.1rem; }
+.bd-src-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-wrap: wrap; gap: 0.45rem;
+}
+.bd-src-list a {
+    display: inline-flex; align-items: baseline; gap: 0.45rem;
+    font-family: var(--bd-mono); font-size: 0.64rem;
+    letter-spacing: 0.04em; text-decoration: none;
+    color: var(--bd-muted);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px; padding: 6px 13px;
+    transition: color .2s, border-color .2s;
+    font-variant-numeric: tabular-nums;
+}
+.bd-src-list a:hover { color: var(--secondary-gold); border-color: rgba(226,207,181,.45); }
+.bd-src-list .bd-src-when { font-size: 0.56rem; color: var(--bd-faint); }
 
-        /* ── Scroll reveal (article body) ── */
-        @media (prefers-reduced-motion: no-preference) {
-            .bd-reveal {
-                opacity: 0;
-                transform: translateY(16px);
-                transition: opacity 0.52s ease, transform 0.52s ease;
-            }
-            .bd-reveal.bd-visible {
-                opacity: 1;
-                transform: translateY(0);
-            }
-            .bd-reveal--stagger > .bd-reveal-child {
-                opacity: 0;
-                transform: translateY(12px);
-                transition: opacity 0.46s ease, transform 0.46s ease;
-            }
-            .bd-reveal--stagger.bd-visible > .bd-reveal-child {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+.bd-article-divider { border: none; height: 1px; margin: 0 0 2.2rem; background: var(--bd-rule-fade); }
+.bd-disclaimer {
+    max-width: 40rem; margin: 2.8rem auto 0; padding-top: 1.5rem; position: relative;
+    font-family: var(--bd-mono); font-size: 0.66rem;
+    line-height: 1.85; letter-spacing: 0.02em; color: var(--bd-faint);
+}
+.bd-disclaimer::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-left);
+}
+.bd-disclaimer a { color: var(--bd-muted); }
 
-        /* ── Parsed: plain bullet list ── */
-        .bd-bullets {
-            list-style: none; padding: 0; margin: 0 0 1.5rem;
-        }
-        .bd-bullets li {
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--bd-hair);
-            font-family: var(--bd-serif); font-size: 1rem; line-height: 1.7;
-            color: #c4c8d0;
-        }
-        .bd-bullets li:last-child { border-bottom: none; }
+/* ---------- more from the desk ---------- */
+.bd-more { max-width: 64rem; margin: 5rem auto 0; padding-top: 2.6rem; position: relative; }
+.bd-more::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--bd-rule-fade);
+}
+.bd-more-hd {
+    font-family: var(--bd-display); font-weight: 400; font-size: 2rem;
+    letter-spacing: -.035em; color: var(--bd-ink); margin: 0 0 2rem;
+}
+.bd-more-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 2.4rem 2rem;
+}
+.bd-more-card { text-decoration: none; display: block; }
+.bd-more-art { overflow-x: clip; overflow-y: clip; line-height: 0; margin-bottom: 1rem; }
+.bd-more-art svg, .bd-more-art img {
+    width: 100%; height: auto; display: block;
+    transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+.bd-more-card:hover .bd-more-art img, .bd-more-card:hover .bd-more-art svg { transform: scale(1.02); }
+.bd-more-card:hover .bd-more-title { color: var(--secondary-gold); }
+.bd-more-card:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 4px; }
+.bd-more-title {
+    font-family: var(--bd-display); font-weight: 400; font-size: 1.3rem;
+    line-height: 1.18; letter-spacing: -.025em; color: var(--bd-ink);
+    margin: 0 0 0.55rem; transition: color .2s; text-wrap: balance;
+}
+.bd-more-meta {
+    font-family: var(--bd-mono); font-size: 0.6rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--bd-faint);
+    font-variant-numeric: tabular-nums;
+}
 
-        /* ── Parsed: ticker bias card grid ── */
-        .bd-bias-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 0.85rem;
-            margin: 0.5rem 0 1.6rem;
-        }
-        .bd-bias-card {
-            background: rgba(10,14,22,0.55);
-            border: 1px solid rgba(201,176,55,0.13);
-            border-radius: 12px; padding: 1rem 1.1rem;
-        }
-        .bd-bias-ticker {
-            font-family: var(--bd-mono); font-size: 0.7rem; font-weight: 700;
-            letter-spacing: 0.14em; color: var(--primary-gold); margin-bottom: 0.25rem;
-        }
-        .bd-bias-dir {
-            font-family: var(--bd-mono); font-size: 0.72rem; font-weight: 500;
-            letter-spacing: 0.06em; margin-bottom: 0.5rem;
-        }
-        .bd-bias-dir.bullish  { color: #7adf85; }
-        .bd-bias-dir.bearish  { color: #ff8a8a; }
-        .bd-bias-dir.neutral  { color: var(--gray-text); }
-        .bd-bias-note {
-            font-family: var(--bd-serif); font-size: 0.92rem; line-height: 1.6;
-            color: rgba(196,200,208,0.82);
-        }
+/* ---------- the close ----------
+ * Pricing's close, the same copy the signal pages made in .sg-close:
+ * flat black, a large Times line with one gold italic word, one quiet
+ * sentence, and a solid off-white pill. The pill here holds an email
+ * field, so the form wears the frosted capsule the track record gives
+ * its controls and the button keeps pricing's exact pill. */
+.bd-end-cta {
+    max-width: 72rem; margin: 4rem auto 0;
+    padding: 96px 16px 104px; text-align: center; background: #07080b;
+    position: relative;
+}
+.bd-end-cta::before {
+    content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+    background: var(--bd-rule-fade);
+}
+.bd-end-cta h2 {
+    margin: 0; font-family: var(--bd-display); font-weight: 400;
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem); line-height: 1.02;
+    letter-spacing: -.055em; color: var(--bd-ink); text-wrap: balance;
+    padding-bottom: .08em;
+}
+.bd-end-cta h2 em { font-weight: 400; color: var(--secondary-gold); }
+.bd-end-cta p {
+    margin: 20px auto 0; max-width: 28rem;
+    color: var(--bd-muted); font-size: 1rem; line-height: 1.5; text-wrap: balance;
+}
+.bd-form {
+    max-width: 27rem; margin: 2rem auto 0; display: flex; gap: 6px;
+    padding: 5px; border-radius: 999px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.bd-form:focus-within { border-color: rgba(226,207,181,.5); }
+.bd-form input {
+    flex: 1; min-width: 0; background: transparent; border: none;
+    padding: 0.7rem 0.4rem 0.7rem 1.1rem; color: var(--bd-ink);
+    font-size: 0.95rem; font-family: inherit;
+}
+.bd-form input::placeholder { color: var(--bd-faint); }
+.bd-form input:focus { outline: none; }
+.bd-form button {
+    background: #f8f7f4; color: var(--dark-bg);
+    font-weight: 550; border: none; border-radius: 999px;
+    padding: 12px 28px; font-size: .9rem; line-height: 1.4;
+    cursor: pointer; white-space: nowrap;
+    transition: background .18s, transform .12s;
+}
+.bd-form button:hover { background: var(--secondary-gold); }
+.bd-form button:active { transform: scale(.985); }
+.bd-form button:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+.bd-form button:disabled { opacity: .6; cursor: default; transform: none; }
+.bd-form-msg { margin: 1rem auto 0; font-size: 0.85rem; min-height: 1.1rem; }
+.bd-form-msg.ok { color: var(--secondary-gold); }
+.bd-form-msg.err { color: #e89a9a; }
+.bd-end-cta .bd-form-note {
+    margin: 0.6rem auto 0; max-width: 30rem;
+    font-family: var(--bd-mono); font-size: 0.62rem; line-height: 1.8;
+    letter-spacing: 0.03em; color: var(--bd-faint);
+}
+@media (max-width: 600px) {
+    .bd-end-cta { padding: 72px 16px 80px; }
+    .bd-form button { padding: 12px 20px; }
+}
 
-        .bd-article-divider {
-            border: none;
-            border-top: 1px solid var(--bd-hair);
-            margin: 0 0 2.2rem;
-        }
+/* ---------- states and reveal ---------- */
+.bd-state {
+    text-align: center; padding: 6rem 1.5rem;
+    color: var(--bd-muted); font-family: var(--bd-mono);
+    font-size: 0.8rem; letter-spacing: 0.06em; line-height: 1.9;
+}
+.bd-state a { color: var(--secondary-gold); }
 
-        /* ── Disclaimer ── */
-        .bd-disclaimer {
-            margin: 2.4rem 0 0; padding-top: 1.4rem;
-            border-top: 1px solid var(--bd-hair);
-            font-family: var(--bd-mono); font-size: 0.63rem;
-            line-height: 1.8; letter-spacing: 0.03em; color: #5c616b;
-        }
-        .bd-disclaimer a { color: #7a8090; }
-
-        /* ── Subscribe CTA ── */
-        .bd-end-cta {
-            max-width: 72rem; margin: 2.5rem auto 3rem; padding: 2.4rem 1.5rem;
-            text-align: center; border-top: 1px solid rgba(179,161,125,0.18);
-        }
-        .bd-end-cta h2 {
-            margin: 0 0 0.6rem; font-family: var(--bd-serif); font-weight: 500;
-            font-size: 1.6rem; color: var(--light-text);
-        }
-        .bd-end-cta p {
-            margin: 0 auto 1.4rem; max-width: 26rem;
-            color: var(--gray-text); font-size: 0.88rem; line-height: 1.6;
-        }
-        .bd-form { max-width: 26rem; margin: 0 auto; display: flex; gap: 0.5rem; }
-        .bd-form input {
-            flex: 1; background: var(--field-bg); border: 1px solid rgba(179,161,125,0.3);
-            border-radius: 10px; padding: 0.8rem 1rem; color: var(--light-text);
-            font-size: 0.9rem; font-family: inherit;
-        }
-        .bd-form input:focus { outline: none; border-color: var(--primary-gold); }
-        .bd-form button {
-            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
-            color: var(--dark-bg); font-weight: 700; border: none; border-radius: 10px;
-            padding: 0 1.4rem; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
-        }
-        .bd-form button:disabled { opacity: 0.6; cursor: default; }
-        .bd-form-msg { margin: 0.8rem auto 0; font-size: 0.8rem; min-height: 1rem; }
-        .bd-form-msg.ok  { color: var(--secondary-gold); }
-        .bd-form-msg.err { color: var(--danger-red); }
-        .bd-form-note { margin: 0.9rem auto 0; font-family: var(--bd-mono); font-size: 0.61rem; color: #5c616b; }
-
-        /* ── State ── */
-        .bd-state {
-            text-align: center; padding: 5rem 1.5rem;
-            color: var(--gray-text); font-family: var(--bd-mono);
-            font-size: 0.88rem; letter-spacing: 0.05em;
-        }
-        .bd-state a { color: var(--secondary-gold); }
-
-        @media (max-width: 600px) {
-            .bd-mast-nameplate { letter-spacing: 0.12em; }
-            .bd-body blockquote { padding: 1.2rem 1rem 1.2rem 1.4rem; }
-            .bd-bias-grid { grid-template-columns: 1fr; }
-        }
+/* The hidden state only exists once briefing-app.js has put
+   bd-reveal-armed on the root with an observer in hand, the same guard
+   the signal pages use. Before this, the CSS hid every paragraph on its
+   own, so an issue read without JS was a headline and a blank page. */
+@media (prefers-reduced-motion: no-preference) {
+    .bd-reveal-armed .bd-reveal {
+        opacity: 0; transform: translateY(16px);
+        transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+    }
+    .bd-reveal-armed .bd-reveal.bd-visible { opacity: 1; transform: translateY(0); }
+    .bd-reveal-armed .bd-reveal--stagger > .bd-reveal-child {
+        opacity: 0; transform: translateY(12px);
+        transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+    }
+    .bd-reveal-armed .bd-reveal--stagger.bd-visible > .bd-reveal-child,
+    .bd-reveal-armed .bd-reveal--stagger > .bd-reveal-child.bd-visible {
+        opacity: 1; transform: translateY(0);
+    }
+}
+@media (max-width: 600px) {
+    .bd-mast-nameplate { letter-spacing: .28em; text-indent: .28em; }
+    .bd-body { font-size: 1.125rem; }
+    .bd-body h2 { font-size: 1.7rem; }
+    .bd-art-dek { font-size: 1.12rem; }
+}
