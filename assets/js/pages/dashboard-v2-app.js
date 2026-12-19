@@ -613,9 +613,9 @@ function renderAccess() {
     const allowedTicker = String(state.memberState?.allowedTicker || '').toUpperCase();
     const title = state.localPreview ? 'Local Design Preview' : (name || (state.isStaff ? 'Staff Access' : 'Member Access'));
     const detail = plan === 'single' && allowedTicker
-        ? `Single channel: ${allowedTicker}`
+        ? `Vigil: ${allowedTicker}`
         : plan === 'bundle'
-            ? 'Bundle member access'
+            ? 'Signum member access'
             : plan === 'staff'
                 ? 'Staff access'
                 : plan.replace(/_/g, ' ') || 'Member access';
@@ -1323,8 +1323,8 @@ function renderAccountPanel() {
     const email = $('#v2-prof-email'); if (email) email.value = state.user?.email || profile.email || '';
     const phone = $('#v2-prof-phone'); if (phone) phone.value = profile.phone || '';
     setText('#v2-acc-status', state.isStaff ? 'Staff' : 'Member');
-    const planText = plan === 'bundle' ? 'Full bundle — all channels'
-        : plan === 'single' && allowed ? `Single channel · ${allowed}` : plan.replace(/_/g, ' ');
+    const planText = plan === 'bundle' ? 'Signum · Six Signal Engines'
+        : plan === 'single' && allowed ? `Vigil · ${allowed}` : plan.replace(/_/g, ' ');
     setText('#v2-sub-plan', planText);
     const since = state.memberState?.memberSince || state.memberState?.createdAt;
     setText('#v2-sub-since', since ? formatDateShort(new Date(since)) : '—');

@@ -134,3 +134,23 @@ test('sector research counts only the engines the member owns', () => {
     assert.match(desk, /window\.bcsDashboardAccess\?\.entitled/, 'embedded desk follows the dashboard preview');
     assert.equal((desk.match(/engines:/g) || []).length >= 4, true);
 });
+
+test('settings, admin, and the upgrade page speak Vigil and Signum', () => {
+    for (const file of ['admin.html', 'upgrade.html', 'assets/js/pages/account-app.js',
+        'assets/js/pages/admin-app.js', 'assets/js/pages/dashboard-v2-app.js']) {
+        assert.doesNotMatch(read(file), /Single [Cc]hannel|Full [Bb]undle/, file + ' keeps no old plan name');
+    }
+    const admin = read('admin.html');
+    assert.equal((admin.match(/value="bundle">Signum/g) || []).length, 2, 'add and edit both offer Signum');
+    assert.equal((admin.match(/value="single">Vigil/g) || []).length, 2, 'add and edit both offer Vigil');
+    // Oculus stays visible but ungrantable: its roster and price are
+    // pending, and the server only accepts bundle or single today.
+    assert.equal((admin.match(/value="full" disabled>Oculus/g) || []).length, 2);
+    assert.match(read('supabase/functions/admin-create-member/index.ts'),
+        /plan !== "bundle" && plan !== "single"/, 'if this opens up, the disabled option needs revisiting');
+    const app = read('assets/js/pages/admin-app.js');
+    assert.match(app, /allowed_tickers: plan === 'bundle' \? \[\.\.\.SIGNUM_TICKERS\]/,
+        'an edited Signum grant stores the six, not an empty list');
+    assert.doesNotMatch(app, /\['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN'\]/,
+        'admin reads the generated roster');
+});

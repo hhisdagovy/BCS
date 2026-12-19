@@ -48,14 +48,14 @@
                 <div class="admin-stat-icon"><i class="fas fa-crown"></i></div>
                 <div>
                     <div class="admin-stat-value" id="statBundle">-</div>
-                    <div class="admin-stat-label">Full Bundle</div>
+                    <div class="admin-stat-label">Signum</div>
                 </div>
             </div>
             <div class="admin-stat-card">
                 <div class="admin-stat-icon"><i class="fas fa-satellite-dish"></i></div>
                 <div>
                     <div class="admin-stat-value" id="statSingle">-</div>
-                    <div class="admin-stat-label">Single Channel</div>
+                    <div class="admin-stat-label">Vigil</div>
                 </div>
             </div>
             <div class="admin-stat-card">
@@ -105,8 +105,8 @@
                     </div>
                     <div class="filter-pills">
                         <button class="filter-pill active" data-filter="all">All</button>
-                        <button class="filter-pill" data-filter="bundle">Bundle</button>
-                        <button class="filter-pill" data-filter="single">Single</button>
+                        <button class="filter-pill" data-filter="bundle">Signum</button>
+                        <button class="filter-pill" data-filter="single">Vigil</button>
                         <button class="filter-pill" data-filter="none">Unassigned</button>
                     </div>
                 </div>
@@ -226,12 +226,13 @@
                             <label class="form-label">Plan <span class="req">*</span></label>
                             <select class="form-select" id="addPlan" required>
                                 <option value="">- Select plan -</option>
-                                <option value="bundle">Full Bundle</option>
-                                <option value="single">Single Channel</option>
+                                <option value="bundle">Signum · Six Signal Engines</option>
+                                <option value="single">Vigil · One Signal Engine</option>
+                                <option value="full" disabled>Oculus · Planned, not grantable yet</option>
                             </select>
                         </div>
                         <div class="form-field" id="addTickerField" style="display:none;">
-                            <label class="form-label">Allowed Ticker <span class="req">*</span></label>
+                            <label class="form-label">Signal Engine <span class="req">*</span></label>
                             <select class="form-select" id="addTicker">
                                 <option value="">- Select ticker -</option>
                                 <option value="SPY">SPY - S&amp;P 500 ETF</option>
@@ -632,12 +633,13 @@
                         <label class="form-label">Plan</label>
                         <select class="form-select" id="editPlan">
                             <option value="">Unassigned</option>
-                            <option value="bundle">Full Bundle</option>
-                            <option value="single">Single Channel</option>
+                            <option value="bundle">Signum · Six Signal Engines</option>
+                            <option value="single">Vigil · One Signal Engine</option>
+                            <option value="full" disabled>Oculus · Planned, not grantable yet</option>
                         </select>
                     </div>
                     <div class="form-field" id="editTickerField" style="display:none;">
-                        <label class="form-label">Allowed Ticker</label>
+                        <label class="form-label">Signal Engine</label>
                         <select class="form-select" id="editTicker">
                             <option value="">- none -</option>
                             <option value="SPY">SPY</option>
@@ -781,7 +783,7 @@
         </div>
     </div>
 
-    <script type="module" src="assets/js/pages/admin-app.js"></script>
+    <script type="module" src="assets/js/pages/admin-app.js?v=20261219-plans"></script>
 
     <!-- ── Icon Picker ── -->
     <div id="rm-icon-picker">

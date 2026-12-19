@@ -12,7 +12,7 @@ export async function mountWorkspaceSettings(slot, navigate) {
     const [css,ui,app] = await Promise.all([
         fetch(path,{signal:AbortSignal.timeout(8000)}),
         import('./account.js?v=shared-workspace'),
-        import('./account-app.js?v=shared-workspace')
+        import('./account-app.js?v=20261219-plans')
     ]);
     if (!css.ok) throw new Error('Settings styles unavailable');
     if (!document.getElementById('dd-settings-style')) {

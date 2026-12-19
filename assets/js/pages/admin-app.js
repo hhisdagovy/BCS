@@ -1,6 +1,7 @@
         import { getSupabase } from '/src/lib/supabase-browser.js';
         import { isStaffUser, redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
+        import { SIGNUM_TICKERS } from '/assets/js/tickers.js';
 
         let supabase = null;
 
@@ -548,8 +549,8 @@
                 const joined   = formatDate(u.joinedDate || u.createdAt);
 
                 const planBadge =
-                    plan === 'bundle' ? `<span class="plan-badge plan-bundle"><i class="fas fa-crown"></i> Full Bundle</span>` :
-                    plan === 'single' ? `<span class="plan-badge plan-single"><i class="fas fa-satellite-dish"></i> Single</span>` :
+                    plan === 'bundle' ? `<span class="plan-badge plan-bundle"><i class="fas fa-crown"></i> Signum</span>` :
+                    plan === 'single' ? `<span class="plan-badge plan-single"><i class="fas fa-satellite-dish"></i> Vigil</span>` :
                                         `<span class="plan-badge plan-none">-</span>`;
 
                 const statusBadge = `<span class="status-chip ${isActive ? 'status-active' : 'status-inactive'}">
@@ -824,7 +825,7 @@
                     plan,
                     plan_key: plan,
                     allowed_ticker: ticker || null,
-                    allowed_tickers: ticker ? [ticker] : [],
+                    allowed_tickers: plan === 'bundle' ? [...SIGNUM_TICKERS] : (ticker ? [ticker] : []),
                     entitlement_status: entStatus,
                     fulfillment_status: entStatus,
                     updated_at: new Date().toISOString()
@@ -879,7 +880,7 @@
                         if (accessErr) console.warn('channel_access revoke:', accessErr);
                     } else if (entStatus === 'active') {
                         const channels = plan === 'bundle'
-                            ? ['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN']
+                            ? [...SIGNUM_TICKERS]
                             : (ticker ? [ticker] : []);
                         const { error: accessErr } = await supabase
                             .from('bcs_channel_access')
@@ -987,7 +988,7 @@
             const status    = document.getElementById('addStatus').value;
 
             if (plan === 'single' && !ticker) {
-                showMsg('addMsg', 'Please select an allowed ticker for the Single Channel plan.', 'error');
+                showMsg('addMsg', 'Please pick the Signal Engine for Vigil.', 'error');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-user-plus"></i> Create User';
                 return;
@@ -1644,7 +1645,7 @@
                 { order: 4, label: 'Q4 2026', status: 'planned', features: [
                     { icon: 'fas fa-brain',           name: 'AI Signal Confidence Scoring', desc: 'Each signal gets an AI-generated confidence score based on market conditions.', detail: 'Our model evaluates trend strength, volume confirmation, macro backdrop, and historical pattern similarity to produce a 1–10 confidence score for every signal.' },
                     { icon: 'fas fa-scale-balanced',  name: 'Portfolio Benchmarking',       desc: 'Compare your returns against SPY and see exactly where you\'re winning.',       detail: 'See your cumulative P/L plotted against SPY\'s performance over the same period. Know at a glance whether you\'re outperforming the market.' },
-                    { icon: 'fas fa-users',           name: 'Member Community Hub',         desc: 'Private Discord integration and early-access forum for bundle members.',        detail: 'A private Discord server for bundle members only, plus an in-app discussion board for sharing trade ideas, asking questions, and peer feedback.' }
+                    { icon: 'fas fa-users',           name: 'Member Community Hub',         desc: 'Private Discord integration and early-access forum for Signum members.',        detail: 'A private Discord server for Signum members only, plus an in-app discussion board for sharing trade ideas, asking questions, and peer feedback.' }
                 ]},
                 { order: 5, label: 'Q1 2027', status: 'planned', features: [
                     { icon: 'fas fa-link',    name: 'Brokerage API Integrations', desc: 'Connect your broker for paper trading and one-click order execution.',          detail: 'Connect TD Ameritrade, Schwab, or Interactive Brokers. Execute paper trades directly from the planner with one click, and go live when you\'re confident.' },
@@ -1654,7 +1655,7 @@
                 { order: 6, label: 'Q2 2027', status: 'planned', features: [
                     { icon: 'fab fa-apple',   name: 'iOS Application',            desc: 'Full Blue Chip Signals experience on iPhone - signals, journal & dashboard.', detail: 'Built natively for iPhone. Receive push notifications, view your dashboard, log trades, and check signals - the full platform from your pocket.' },
                     { icon: 'fab fa-android', name: 'Android Application',        desc: 'Complete feature parity on Android devices at launch.',                       detail: 'Full feature parity with iOS at launch - available on the Google Play Store with the same native performance and real-time signal delivery.' },
-                    { icon: 'fas fa-crown',   name: 'Bundle Member Early Access', desc: 'Bundle members get priority beta access to both apps before public release.', detail: 'Bundle members get private beta access 60 days before the public launch. Help shape the final product and be the first to trade with both apps.' }
+                    { icon: 'fas fa-crown',   name: 'Signum Early Access', desc: 'Signum members get priority beta access to both apps before public release.', detail: 'Signum members get private beta access 60 days before the public launch. Help shape the final product and be the first to trade with both apps.' }
                 ]}
             ];
 

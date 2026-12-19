@@ -1871,7 +1871,7 @@
          * ignores is decoration. Staff pass no set and see the fleet. */
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
-            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
+            container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your Signal Engine in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
             _renderActivityList([]);
             var footerNA = document.querySelector('.sig-carousel-footer');
             if (footerNA) footerNA.style.display = 'none';

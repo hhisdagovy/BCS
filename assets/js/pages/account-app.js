@@ -335,11 +335,13 @@ export function startAccountPage(root, {embedded=false}={}) {
             if (hasAccountIssue) {
                 planText = 'Membership details unavailable';
             } else if (plan === 'bundle') {
-                planText = 'Full Bundle — All channels';
+                planText = 'Signum · Six Signal Engines';
             } else if (plan === 'single' && allowedTicker) {
-                planText = 'Single channel · ' + allowedTicker;
+                planText = 'Vigil · ' + allowedTicker;
+            } else if (plan === 'full' || plan === 'oculus') {
+                planText = 'Oculus · Every live Signal Engine';
             } else if (plan === 'single' && pendingSingle) {
-                planText = 'Single channel · Pending selection';
+                planText = 'Vigil · Pending selection';
             } else {
                 planText = 'Membership review needed';
             }
@@ -349,7 +351,7 @@ export function startAccountPage(root, {embedded=false}={}) {
 
             const statusRaw = hasAccountIssue
                 ? 'needs review'
-                : plan === 'bundle'
+                : (plan === 'bundle' || plan === 'full' || plan === 'oculus')
                   ? 'active'
                   : entitlementStatus || 'pending review';
             const isActive =
