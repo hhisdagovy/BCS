@@ -1,0 +1,211 @@
+/* Upgrade, in the homepage's material. December 19th, 2026.
+
+   This is the one member page that's really a sales moment, so it
+   carries the most homepage drama of the member area: the flower,
+   a serif monument, glass plan cards, gold as type and as a rule.
+   The drama is material only. Every price, plan fact, and line of
+   copy stays exactly as it was, and there's no proof on this page
+   that wasn't already true.
+
+   One emphasis fix is worth naming. The old page gave the gold
+   border and the tint to Vigil, the plan the member already has,
+   and left Signum as the plain grey card. The eye went to what they
+   own instead of what they'd gain. Now Vigil sits quiet and flat,
+   still labelled as their access, and Signum is the lifted sheet of
+   glass with the light on it.
+
+   Tokens are dashboard-glass.css verbatim. Nothing floats over
+   scrolling content here, so nothing earns a backdrop blur; the
+   glass is the recipe, not the filter. */
+
+body { overflow-x:clip; background:#07080b; }
+
+.up-hero {
+    --up-ease:cubic-bezier(.22,1,.36,1);
+    --up-serif:'Newsreader',Georgia,'Times New Roman',serif;
+    --up-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --up-text:#faf9f6; --up-muted:#adb0b6;
+    --up-glass:
+        radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf1c, transparent),
+        radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef16, transparent),
+        linear-gradient(#c8dff519, #8093aa06 19%, transparent 75%, #cde3ff10);
+    --up-rim:
+        inset 1px 1px 1px #fff8e670, inset -1px -1px 1px #c3d6ee30,
+        inset 0 0 0 1px #d5e5fa1a, inset 2px 3px 6px -3px #fff3d633,
+        inset -2px -3px 6px -3px #b9d2f21a;
+    position:relative; isolation:isolate;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100svh;
+    padding:6.5rem 1.25rem 4rem;
+    text-align:center;
+}
+
+/* The flower hangs from the top edge the way it does on the homepage
+   and behind the dashboard greeting, masked out at every edge. A
+   warm key light sits under the monument, and that's the whole
+   scene: no glow on the data, no second light source. */
+.up-hero::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    left:50%; top:0; width:min(1100px,170%); aspect-ratio:1400/427;
+    transform:translate(-50%,-30%) scaleY(-1);
+    background:url("/assets/images/ornaments/wrapped-flower-2-h.webp") center/100% 100% no-repeat;
+    opacity:.55;
+    -webkit-mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+    mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+}
+.up-hero::after {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:0;
+    background:radial-gradient(ellipse 62% 42% at 50% 30%, #ffe9bf0f, transparent 70%);
+}
+@media(min-width:701px){ .up-hero::before { opacity:.4; transform:translate(-50%,-38%) scaleY(-1); } }
+
+.up-inner { position:relative; width:min(720px,100%); }
+
+/* The lock becomes a small glass squircle catching the same light as
+   everything else, and the label speaks in the dashboard's mono. */
+.up-icon {
+    width:62px; height:62px; margin:0 auto 1.4rem;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:19px; font-size:1.35rem; color:var(--secondary-gold,#e2cfb5);
+    background:var(--up-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--up-rim), 0 10px 26px -12px rgb(0 0 0 / .8);
+}
+.up-label {
+    display:inline-flex; align-items:center; min-height:30px; padding:0 14px;
+    font-family:var(--up-mono); font-size:.68rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--primary-gold,#b3a17d);
+    border-radius:999px;
+    background:var(--up-glass), rgb(16 22 33 / .4);
+    box-shadow:var(--up-rim);
+    margin-bottom:1.3rem;
+}
+
+/* The monument. Newsreader at homepage weight, with the second line
+   in italic gold type rather than a gradient clipped through it. */
+.up-inner h1 {
+    margin:0 0 1.1rem;
+    font-family:var(--up-serif); font-weight:500;
+    font-size:clamp(2.5rem,8vw,3.7rem); line-height:1.06; letter-spacing:-.016em;
+    color:var(--up-text);
+    text-shadow:0 1px 18px rgb(3 5 10 / .65);
+}
+.up-inner h1 em {
+    font-style:italic; font-weight:400; font-size:1.06em;
+    color:var(--secondary-gold,#e2cfb5);
+}
+.up-desc {
+    max-width:560px; margin:0 auto 2.4rem;
+    font-size:1.02rem; line-height:1.68; color:var(--up-muted);
+    text-wrap:balance;
+}
+.up-desc strong { color:var(--up-text); }
+
+/* Two sheets, one light. Vigil is where the member stands, so it's
+   flat and quiet with its label intact. Signum lifts: warmer light
+   at the top, a gold rule that fades before either side, and the
+   soft shadow a real sheet of glass casts. */
+.up-plans {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    margin:0 0 2.2rem; text-align:left; align-items:stretch;
+}
+.up-plan-card {
+    position:relative; border-radius:20px; padding:1.5rem 1.5rem 1.6rem;
+    background:rgba(255,255,255,.022);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 1px rgba(255,255,255,.06);
+}
+.up-plan-card:not(.featured) {
+    background:
+        radial-gradient(ellipse 80% 170px at 50% 0, #ffe9bf1f, transparent 72%),
+        var(--up-glass), rgb(14 17 24 / .72);
+    box-shadow:var(--up-rim), 0 26px 50px -22px rgb(0 0 0 / .9);
+}
+.up-plan-card:not(.featured)::before {
+    content:""; position:absolute; inset:0 12% auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(226,207,181,.85) 50%,transparent);
+}
+.up-plan-card.featured::before {
+    content:"YOUR ACCESS";
+    position:absolute; top:14px; right:14px;
+    font-family:var(--up-mono); font-size:.6rem; letter-spacing:.13em;
+    color:var(--primary-gold,#b3a17d);
+    padding:5px 10px; border-radius:999px;
+    box-shadow:inset 0 0 0 1px rgba(179,161,125,.4);
+}
+.up-plan-name {
+    font-family:var(--up-mono); font-size:.68rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--primary-gold,#b3a17d);
+    margin:0 0 .45rem;
+}
+.up-plan-card.featured .up-plan-name { color:#8d9099; }
+.up-plan-title {
+    font-family:var(--up-serif); font-weight:500;
+    font-size:1.9rem; line-height:1.08; letter-spacing:-.012em;
+    color:var(--up-text); margin:0 0 .85rem;
+}
+.up-plan-card.featured .up-plan-title { color:#d8d5cd; }
+.up-plan-features {
+    list-style:none; padding:0; margin:0;
+    display:flex; flex-direction:column;
+}
+.up-plan-features li {
+    position:relative;
+    font-size:.88rem; line-height:1.45; color:#c9cbd1;
+    display:flex; align-items:baseline; gap:.6rem;
+    padding-block:.44rem;
+}
+.up-plan-features li + li::before {
+    content:""; position:absolute; inset:0 0 auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(255,255,255,.09) 10%,rgba(255,255,255,.09) 90%,transparent);
+}
+.up-plan-features li i { font-size:.68rem; color:var(--secondary-gold,#e2cfb5); flex:none; }
+/* Locked lines stay readable. A member deciding whether to upgrade
+   needs to read exactly what they don't have yet. */
+.up-plan-features li.locked { color:#7e8189; }
+.up-plan-features li.locked i { color:#6d7078; }
+
+/* One gold action, in the locked engine's glass, and a quiet way
+   back. No travelling gradient, no lift on hover; a press settles. */
+.up-cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.up-btn-primary,.up-btn-secondary {
+    display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+    min-height:52px; padding:0 1.9rem; border-radius:999px;
+    font-size:.92rem; font-weight:680; text-decoration:none; cursor:pointer;
+    transition:color 220ms var(--up-ease), transform 180ms var(--up-ease);
+}
+.up-btn-primary {
+    color:#241c10;
+    background:var(--up-glass), rgb(225 202 165 / .94);
+    box-shadow:var(--up-rim), 0 14px 34px -14px rgba(179,161,125,.5);
+}
+.up-btn-primary:hover { background:#f1dfc5; color:#241c10; }
+.up-btn-secondary {
+    color:var(--up-muted); padding:0 1.6rem;
+    background:var(--up-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--up-rim);
+}
+.up-btn-secondary:hover { color:var(--up-text); }
+.up-cta-row :is(a):focus-visible { outline:2px solid var(--secondary-gold,#e2cfb5); outline-offset:3px; }
+
+@media(max-width:600px){
+    .up-hero { padding:5.1rem 1.1rem 3.5rem; justify-content:flex-start; }
+    .up-plans { grid-template-columns:1fr; }
+    .up-plan-card { padding:1.3rem 1.3rem 1.4rem; }
+    .up-cta-row { flex-direction:column; align-items:stretch; }
+    .up-btn-primary,.up-btn-secondary { width:100%; }
+    .up-desc { margin-bottom:1.6rem; }
+}
+
+/* One inevitable move per element, then rest. The monument arrives,
+   the two sheets settle after it, and nothing on the page moves
+   again. Reduced motion gets the finished page immediately, which
+   the old inline style didn't manage: its fade ran either way. */
+@media(prefers-reduced-motion:no-preference){
+    .up-inner { animation:up-in 620ms var(--up-ease) both; }
+    .up-plan-card { animation:up-in 620ms var(--up-ease) both; }
+    .up-plan-card:nth-child(1) { animation-delay:140ms; }
+    .up-plan-card:nth-child(2) { animation-delay:230ms; }
+    .up-cta-row { animation:up-in 620ms var(--up-ease) 320ms both; }
+    @keyframes up-in { from { opacity:0; transform:translateY(16px); } }
+    .up-btn-primary:active,.up-btn-secondary:active { transform:scale(.97); }
+}

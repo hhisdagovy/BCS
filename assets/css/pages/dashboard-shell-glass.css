@@ -1,0 +1,108 @@
+/* The shell's chrome, in the dashboard's material. December 19th, 2026.
+
+   A member leaves the approved dashboard and lands in Briefings,
+   Settings, or the Trade Desk in one gesture, so the back button and
+   the toolbar around it have to feel like the controls they just
+   touched. This file owns only that chrome. The briefing article and
+   archive keep the public Briefing Desk design exactly as approved,
+   History's content belongs to the Trade Desk, and Settings carries
+   its own glass in account.css.
+
+   Every selector here is scoped to a workspace section, which is what
+   keeps the approved overview untouched: the toolbars live inside
+   sections that sit hidden while the overview shows, so this file
+   can't move a pixel of it. Hidden also means unrendered, so the
+   frost below costs nothing until a workspace actually opens.
+
+   Frost follows the smoothness audit. The greeting already sticks
+   and already blurs. The briefing and settings toolbars now stick
+   directly under it, which means a long article and a long form pass
+   under their pills, so those pills earn real frost. The toolbar row
+   itself stays transparent and lets touches through, because a
+   full-width blur band over a briefing is a frame tax with nothing
+   to show for it. The Trade Desk toolbar doesn't stick at all, since
+   the Desk's own tab bar already pins in that exact spot on a phone,
+   so its pills get the glass recipe without the filter. */
+
+.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar {
+    padding-block:2px 8px;
+}
+
+/* Back buttons and toolbar links: the dashboard's glass pills, the
+   same recipe as the SPY quote and the Trade Desk action. */
+.dd-workspace-back,#dd-return-dashboard,
+:is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link {
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:40px; padding:0 16px; border:0; border-radius:999px;
+    color:var(--dd-flax); font:inherit; font-size:.82rem; font-weight:650;
+    text-decoration:none; white-space:nowrap; cursor:pointer;
+    background:var(--dd-glass), rgb(16 22 33 / .48);
+    box-shadow:var(--dd-rim);
+    transition:color 220ms var(--dd-ease);
+}
+:is(.dd-workspace-back,#dd-return-dashboard):hover,
+:is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link:hover {
+    color:var(--dd-text); text-decoration:none;
+}
+@media(max-width:760px){
+    .dd-workspace-back,#dd-return-dashboard,
+    :is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link {
+        min-height:44px;
+    }
+}
+
+/* Sticky only where the greeting is sticky, and pinned by the same
+   measured variable the Desk's tab bar uses, so there's no new
+   geometry to keep in sync and no layout read anywhere. On short
+   screens and under reduced motion the greeting doesn't stick, so
+   neither does this. */
+@media(min-height:560px) and (prefers-reduced-motion:no-preference){
+    #main[data-deck-ready] :is(#dd-briefing-workspace,#dd-settings-workspace):not([hidden]) :is(.dd-briefing-toolbar,.dd-settings-toolbar) {
+        position:sticky;
+        top:calc(var(--dd-desk-nav-top,0px) + 6px);
+        z-index:5;
+        pointer-events:none;
+    }
+    #main[data-deck-ready] :is(#dd-briefing-workspace,#dd-settings-workspace):not([hidden]) :is(.dd-briefing-toolbar,.dd-settings-toolbar) > * {
+        pointer-events:auto;
+    }
+    /* The 6px sits inside the deck gap, so the toolbar never
+       shifts down at rest; it only stops on the way up. Gating on
+       :not([hidden]) means a closed workspace carries no frost at
+       all, computed or rendered. Content passes under these two pills and nothing else, so these
+       two pills are the only new frost in the shell. */
+    #main[data-deck-ready] :is(#dd-briefing-workspace,#dd-settings-workspace):not([hidden]) :is(.dd-briefing-toolbar,.dd-settings-toolbar) :is(button,.dd-link) {
+        background:var(--dd-glass), rgb(13 16 22 / .62);
+        -webkit-backdrop-filter:blur(14px) saturate(150%);
+        backdrop-filter:blur(14px) saturate(150%);
+        box-shadow:var(--dd-rim), 0 6px 18px -8px rgb(0 0 0 / .7);
+    }
+}
+
+/* Embedded Settings sits directly under a greeting that already
+   carries the flower, so it doesn't carry a second one. Standalone
+   /account keeps it. */
+#dd-settings-content .bs-settings::before { display:none; }
+/* The workspace sheet sizes the embedded title by ID; match the
+   standalone serif monument instead of shrinking it. */
+#dd-settings-content .bs-settings-header h2 {
+    font-size:clamp(1.9rem,4.5vw,2.4rem); letter-spacing:-.014em; line-height:1.08;
+}
+
+/* Loading and fallback lines speak in the dashboard's mono, quietly. */
+.dd-history-loading,#dd-settings-status {
+    font-family:var(--dd-mono); font-size:.74rem; letter-spacing:.03em;
+    color:var(--dd-muted);
+}
+
+/* One press, one settle, then rest. */
+@media(prefers-reduced-motion:no-preference){
+    .dd-workspace-back,#dd-return-dashboard,
+    :is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link {
+        transition:color 220ms var(--dd-ease), transform 180ms var(--dd-ease);
+    }
+    :is(.dd-workspace-back,#dd-return-dashboard):active,
+    :is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link:active {
+        transform:scale(.96);
+    }
+}
