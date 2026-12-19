@@ -1,0 +1,128 @@
+{
+  "ticker": "NFLX",
+  "slug": "nflx-signal",
+  "name": "Netflix",
+  "about": {
+    "type": "Corporation",
+    "name": "Netflix, Inc.",
+    "tickerSymbol": "NASDAQ:NFLX",
+    "url": "https://www.netflix.com/"
+  },
+  "logo": {
+    "src": "assets/logos/NFLX.svg"
+  },
+  "accent": "#e50914",
+  "glow": "rgba(229, 9, 20, 0.18)",
+  "seo": {
+    "description": "Netflix options signals in shadow, where subscriber growth, advertising revenue, and violent earnings gaps decide whether weekly options deserve an engine.",
+    "schemaDescription": "A shadow Netflix options engine studying subscriber trends, ad revenue, and earnings gaps."
+  },
+  "hero": {
+    "badgeLabel": "Subscribers and advertising",
+    "line": "A hit show matters less than the next subscriber count.",
+    "description": "Netflix is a shadow name, observed rather than offered, because its calm stretches and its earnings explosions barely resemble the same stock. The shadow engine records weekly calls and puts overnight and learns whether ordinary trends pay enough to justify living next to those gaps.",
+    "source": {
+      "label": "Netflix investor relations",
+      "url": "https://ir.netflix.net/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Subscribers decide the reaction",
+      "body": "Investors forgive an expensive content slate when membership keeps growing and churn stays low. A soft quarter for additions, or guidance suggesting the password crackdown has run its course, can erase months of gains in a single after-hours session."
+    },
+    {
+      "title": "Advertising is the second engine",
+      "body": "The ad-supported tier turned Netflix into a media company that sells attention as well as subscriptions. Ad revenue growth now carries real expectations, so a weak advertising market can hurt the shares even while viewers keep watching."
+    },
+    {
+      "title": "Earnings gaps dwarf the trend",
+      "body": "Netflix reports after the close, and the reaction regularly overwhelms whatever tidy trend preceded it. A weekly option held through that print is a wager on one number and one outlook, which is a very different thing from trading momentum."
+    },
+    {
+      "title": "Content costs never sleep",
+      "body": "Rivals keep bidding for shows, films, sports rights, and talent, so Netflix cannot simply stop spending and harvest margins. The market rewards discipline until engagement slips, then it punishes the same discipline for starving the catalog."
+    }
+  ],
+  "setupsIntro": "Shadow observation covers call momentum, call reversal, and put momentum on Netflix, with report-day violence treated as risk rather than opportunity.",
+  "setups": [
+    {
+      "name": "Call momentum as subscriber confidence builds",
+      "body": "Netflix's larger trend reads agree on an uptrend while buyers run the session, and the shadow engine records a weekly call in the direction of that strength. Subscriber confidence tends to build gradually between quarters as analysts raise expectations and engagement chatter stays friendly. Shadow measures whether joining that drift survives the premiums actually quoted, including the weeks when the drift turns out to have been mostly anticipation.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered Monday through Wednesday.",
+      "risk": "A downgrade or a rival's subscriber surprise can end the drift overnight. The stop protects the shadow record from turning a trend trade into hope."
+    },
+    {
+      "name": "Call reversal after an overdone selloff",
+      "body": "A disappointing headline sometimes knocks Netflix far below a larger rising trend without actually breaking the business. The engine still refuses to catch the fall. Price must close back above the session's volume-weighted average price before a shadow call counts, because subscriber disappointments have a history of getting worse before they get better. Hope for a loyal audience is not confirmation.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, only once the turn is visible.",
+      "risk": "Bounces fail when the next data point confirms slower growth. Shadow stops the trade there instead of defending a story about engagement."
+    },
+    {
+      "name": "Put momentum when subscriber doubt trends",
+      "body": "The more interesting shadow question may be this one. Netflix's larger trend turns lower in agreement, sellers control the session, and doubt about additions or advertising stops being a one-day mood and becomes a downtrend. The engine records a weekly put with that pressure instead of shorting a premiere or a valuation opinion. Whether those declines travel far enough, soon enough, to beat rich premiums is exactly what the scorecard is for.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, entered Monday through Wednesday.",
+      "risk": "One upgrade, a rival's stumble, or better engagement chatter can snap Netflix higher overnight. The stop ends the put rather than debating the catalog."
+    }
+  ],
+  "nonSetups": "There is no Netflix earnings setup and no trade built around a premiere weekend. A euphoric top earns no short by itself either, because put reversals stay gated off fleet-wide and bearish trades need a downtrend already under way. The report is the largest risk in the name. Treating it as a signal would be gambling dressed as process.",
+  "fit": {
+    "attention": "Netflix demands comfort with two personalities: weeks of orderly drifting, then an earnings reaction that reprices the company before breakfast. Anyone studying this shadow name should expect the gaps to dominate their memory of it, however well the quieter setups behave in between.",
+    "skip": "Leave Netflix alone if a single after-hours report undoing a position would ruin your week, or if subscriber estimates feel like guesswork to you. The name is in shadow in any case, so there is nothing here you need to decide today."
+  },
+  "faq": [
+    {
+      "q": "Why isn't Netflix an engine when the stock moves this much?",
+      "a": "Movement alone does not make weekly options pay, especially when so much of it arrives in one earnings gap. Shadow trading tests whether the momentum and reversal lanes earn their keep on Netflix itself, premiums included. The record decides, and nobody has promised when or whether it will.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What matters more now, subscribers or advertising?",
+      "a": "Subscribers still dominate report night, while advertising increasingly decides how much growth investors believe comes next. A quarter can satisfy one audience and disappoint the other. That tension is a large part of why Netflix reactions feel so violent.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the shadow engine trade Netflix earnings?",
+      "a": "Not as an event. No setup here positions for the report or guesses at additions, because the gap can exceed any premium a weekly contract reasonably carries. Ordinary price lanes govern shadow entries all the same, and the weekly window does not magically remove report risk from a position whose timing runs into it.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "How long do shadow Netflix positions stay open?",
+      "a": "Targets or the stop close most of them. Entries open Monday through Wednesday on weekly Friday contracts, and anything still open force closes Thursday at 3:30 PM ET rather than drifting toward expiry on hope.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "META",
+      "reason": "Meta also lives on advertising and attention, though its gaps come from spending guidance rather than subscriber counts."
+    },
+    {
+      "kind": "ticker",
+      "ref": "GOOGL",
+      "reason": "Alphabet owns YouTube, the competitor Netflix executives name most often, inside a far more diversified business."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMZN",
+      "reason": "Amazon bundles streaming into Prime, which shows how differently the same viewer can be monetized."
+    }
+  ],
+  "close": {
+    "punchline": "Netflix drifts for weeks, then one report rewrites the price."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Netflix stays in shadow while the record builds",
+      "body": "Netflix is not for sale here, and this page should not read as a coming attraction. The engine runs the name in shadow, recording weekly call and put entries, stops, targets, and recorded premiums under the same rules the fleet uses elsewhere, while sending no alerts to anyone. Promotion would require Netflix's own shadow trades to clear the standard applied to every shadow name, across enough trades that one lucky earnings season cannot carry the argument. The stock's fame and volatility earn it observation, nothing more. No date has been promised, and shadow may be the permanent answer."
+    }
+  }
+}

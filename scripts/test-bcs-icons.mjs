@@ -28,12 +28,19 @@ const EXPECTED_REMAINING = {
     'index.html': [],
     'pricing.html': [],
     'login.html': ['google'],
-    'pages/signals/spy-signal.html': ['telegram'],
-    'pages/signals/tsla-signal.html': ['telegram'],
-    'pages/signals/meta-signal.html': ['meta', 'telegram', 'trophy'],
-    'pages/signals/aapl-signal.html': ['apple', 'telegram'],
-    'pages/signals/nvda-signal.html': ['telegram'],
-    'pages/signals/amzn-signal.html': ['amazon', 'telegram'],
+    // (2026-12-18) All twenty channel pages and the hub come from
+    // scripts/signal-pages/generate.mjs. The engraved ticker is the mark,
+    // so no company glyph survives anywhere. The one Font Awesome left
+    // says whether the channel alerts: Telegram on a live channel,
+    // bell-slash on a shadow engine, which has no channel to promise.
+    // Status decides, read from the same snapshot the generator reads,
+    // so a promotion can't leave this list quietly wrong. The hub
+    // carries none at all.
+    ...Object.fromEntries(Object.entries(
+        JSON.parse(read('scripts/signal-pages/data/status.json')).modeByTicker)
+        .map(([t, mode]) => [`pages/signals/${t.toLowerCase()}-signal.html`,
+            [mode === 'live' ? 'telegram' : 'bell-slash']])),
+    'pages/signals.html': [],
     'assets/js/pages/dashboard.js': [],
     'assets/js/pages/dashboard-app.js': ['telegram'],
     'assets/js/backend-signals.js': [],
@@ -203,7 +210,10 @@ test('pages: every referenced SVG resolves to a file in assets/icons/', () => {
         // filenames, not paths; they resolve the same way.
         for (const m of src.matchAll(/icon: '([a-z0-9-]+\.svg)'/g)) referenced.add(m[1]);
     }
-    assert.ok(referenced.size > 40, 'a real set of icons is referenced, got ' + referenced.size);
+    // The generated channel pages use type and light instead of BCS marks,
+    // so the referenced set shrank on purpose when they replaced the
+    // hand-built pages. The floor still proves a real set resolves.
+    assert.ok(referenced.size > 25, 'a real set of icons is referenced, got ' + referenced.size);
     for (const file of referenced) {
         assert.ok(existing.has(file), file + ' exists in assets/icons/');
     }

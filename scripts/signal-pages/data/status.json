@@ -1,0 +1,25 @@
+{
+  "generatedAtEt": "2026-12-18 16:35 ET",
+  "modeByTicker": {
+    "AAPL": "live",
+    "AMD": "live",
+    "AMZN": "live",
+    "AVGO": "shadow_only",
+    "BABA": "demoted",
+    "COIN": "shadow_only",
+    "CRM": "live",
+    "GOOGL": "live",
+    "JPM": "shadow_only",
+    "META": "live",
+    "MSFT": "live",
+    "NFLX": "shadow_only",
+    "NVDA": "demoted",
+    "ORCL": "shadow_only",
+    "PLTR": "shadow_only",
+    "QQQ": "shadow_only",
+    "SPCX": "live",
+    "SPY": "live",
+    "TSLA": "live",
+    "TSM": "live"
+  }
+}

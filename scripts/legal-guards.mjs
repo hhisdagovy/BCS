@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -101,7 +101,10 @@ const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' 
   .trim()
   .split('\n')
   .filter(Boolean)
-  .filter((file) => !file.startsWith('scripts/node_modules/'));
+  .filter((file) => !file.startsWith('scripts/node_modules/'))
+  // A file deleted in the working tree is still tracked until the commit
+  // lands, and scanning it would crash the guard instead of running it.
+  .filter((file) => existsSync(join(root, file)));
 
 const jwtLike = /eyJ[A-Za-z0-9_-]{20,}/;
 const liveSecret = /\b(?:sk_live|rk_live|pk_live)_[A-Za-z0-9]{12,}/;

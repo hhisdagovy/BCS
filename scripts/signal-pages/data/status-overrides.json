@@ -1,0 +1,11 @@
+{
+  "byTicker": {
+    "BABA": {
+      "checkedAt": "2026-12-18",
+      "displayMode": "shadow_only",
+      "reason": "No demotion is on record for BABA. Forge checked production code comments and config, Forge notes, the engine topic file, and engine repo commit messages on December 18th, 2026 and found no demotion, no reason, and no date. The public ledger also holds no closed live BABA row. What the record shows is a shadow template that was never promoted, so the pages describe a name under observation that hasn't earned a live spot. NVDA is the fleet's documented demotion, and it keeps that mode. Fix the production mode when someone decides what BABA's mode should say, then delete this override.",
+      "sourceMode": "demoted"
+    }
+  },
+  "note": "Display overrides for data/status.json, which fetch-status.mjs overwrites from production. The production value stays untouched in status.json. An override here only says how the pages may describe a symbol while the source value and the record disagree, and the generator refuses to apply one once the source value moves, so a stale override can't outlive the fact it was written for."
+}

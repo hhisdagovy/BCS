@@ -1,0 +1,129 @@
+{
+  "ticker": "QQQ",
+  "slug": "qqq-signal",
+  "name": "Invesco QQQ",
+  "about": {
+    "type": "InvestmentFund",
+    "name": "Invesco QQQ Trust",
+    "tickerSymbol": "NASDAQ:QQQ",
+    "url": "https://www.invesco.com/qqq-etf/en/home.html"
+  },
+  "logo": {
+    "src": "assets/logos/QQQ.png"
+  },
+  "accent": "#1a7f8e",
+  "glow": "rgba(26, 127, 142, 0.18)",
+  "seo": {
+    "description": "QQQ options signals in shadow, where a handful of mega-cap technology names steer the Nasdaq-100 fund and weekly contracts replace same-day trades.",
+    "schemaDescription": "A shadow QQQ options engine watching mega-cap concentration inside the Nasdaq-100 fund."
+  },
+  "hero": {
+    "badgeLabel": "Nasdaq-100 index fund",
+    "line": "An index fund that a handful of giants can still hijack.",
+    "description": "QQQ is in shadow, and it is the odd name in this group: a fund tracking the Nasdaq-100 rather than a company with earnings of its own. The shadow engine treats it like the other weekly names instead of copying SPY's same-day approach, then measures whether mega-cap trends pay after premiums.",
+    "source": {
+      "label": "Invesco QQQ fund page",
+      "url": "https://www.invesco.com/qqq-etf/en/home.html"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Concentration wears an index costume",
+      "body": "The largest technology companies carry so much weight that QQQ often trades like a basket of a few giants plus decoration. One giant's earnings gap can move the whole fund, so diversification here is thinner than the word index suggests."
+    },
+    {
+      "title": "Rates press on expensive growth",
+      "body": "High multiples make the Nasdaq-100 sensitive to bond yields, and a hot inflation report can hit QQQ harder than the broader market. Falling yields do the reverse. The fund therefore trades macro news with an amplifier attached."
+    },
+    {
+      "title": "Earnings season comes in waves",
+      "body": "QQQ has no report of its own, yet its giants report in clusters, so a few weeks each quarter carry most of the gap risk. A weekly contract held overnight during that stretch owns whichever giant speaks after the close."
+    },
+    {
+      "title": "Liquidity is the genuine gift",
+      "body": "QQQ options trade in enormous size with tight markets, which makes entries and exits cleaner than in most single names. Clean execution does not create an edge by itself. It simply means shadow results reflect the setups rather than slippage."
+    }
+  ],
+  "setupsIntro": "Call momentum, call reversal, and put momentum run in shadow on QQQ, all on weekly contracts, while SPY keeps the same-day job to itself.",
+  "setups": [
+    {
+      "name": "Call momentum when the giants align",
+      "body": "QQQ trends higher across timeframes while buyers control the session, usually because several mega-cap names are pulling together rather than one carrying the fund. The shadow engine records a weekly call with that alignment instead of predicting a top. Index trends can persist for days once rates and earnings stop fighting them, and shadow measures how much of that persistence survives premiums.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, held overnight after a Monday to Wednesday entry.",
+      "risk": "One giant reporting badly after the close can gap the fund lower. The stop governs the next session, since no stop trades through the night."
+    },
+    {
+      "name": "Call reversal after a rates scare",
+      "body": "A yield spike sometimes knocks QQQ well below a larger rising trend without changing anything about the underlying businesses. The engine waits for price to close back above the session's volume-weighted average price before recording a shadow call. Rates scares can deepen for days, so that confirmed close separates a washout from the middle of a repricing far better than a brave guess about bond yields would.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered only once price turns.",
+      "risk": "If inflation data keeps surprising, the bounce fails and the fund makes new lows. Shadow takes the stop rather than forecasting the Federal Reserve."
+    },
+    {
+      "name": "Put momentum when the giants fall together",
+      "body": "QQQ's larger trend turns lower in agreement while sellers control the session, and the shadow engine records a weekly put with the decline. Holding a mega-cap index put overnight is a genuinely different animal from SPY's same-day put, which clocks out before the news begins. Here the position keeps its exposure through after-hours earnings and the next morning's rates reaction. That difference is the honest reason the two index names are not redundant, and shadow is where we learn whether it helps or simply adds gap risk.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, held overnight after a Monday to Wednesday entry.",
+      "risk": "One giant reporting beautifully after the close can gap the whole fund higher. The stop can only act in the next session, after the gap has already happened."
+    }
+  ],
+  "nonSetups": "QQQ gets no same-day setup here and no trade built around a constituent's earnings. A stretched top earns no short on its own either, since put reversals stay gated off fleet-wide. SPY is the fleet's same-day index name. Pretending QQQ had earned the same treatment would be invention.",
+  "fit": {
+    "attention": "QQQ asks you to watch bond yields and a short list of giant companies at the same time, because either can seize the fund for a day. Overnight holding during earnings clusters deserves particular respect, since the gap arrives courtesy of a company you may not even follow.",
+    "skip": "Look at SPY instead if you want same-day index exposure that closes before the overnight news begins. QQQ is in shadow in any case, so it offers observation today and nothing tradeable."
+  },
+  "faq": [
+    {
+      "q": "Why is QQQ weekly when SPY closes the same day?",
+      "a": "SPY is the one name the fleet runs same-day, with its own rules and a daily force close. Every other name, QQQ included, uses weekly contracts with Monday through Wednesday entries and a Thursday force close. The contrast matters most on the short side, where a QQQ put stays exposed overnight to giant earnings while a SPY put never does. Shadow tests QQQ on those terms rather than assuming SPY's approach transfers.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is QQQ really diversified?",
+      "a": "Less than most people assume. A handful of mega-cap technology companies dominate the Nasdaq-100's weight, so their earnings and valuations steer the fund. You avoid single-company blowups in full, yet you keep a meaningful share of each giant's gap.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why keep an index fund in shadow at all?",
+      "a": "Liquidity and familiarity do not prove weekly options on QQQ pay after premiums. The shadow record has to clear the same promotion standard as every other name, on QQQ's own trades. Nobody has promised it will, or said when the question gets settled.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do shadow QQQ positions close?",
+      "a": "Targets or the stop end most of them. Anything still open force closes Thursday at 3:30 PM ET, so a weekly shadow position never drifts into Friday expiry hoping a giant rescues it.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY is the broader index and the fleet's same-day name, which makes it the natural contrast to weekly QQQ."
+    },
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft is one of the giants whose weight can steer QQQ, traded here as a company in its own right."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/spy-vix.html",
+      "label": "SPY and the VIX",
+      "reason": "Volatility regimes shape index premiums on both funds, so the VIX relationship matters before judging any QQQ contract."
+    }
+  ],
+  "close": {
+    "punchline": "QQQ looks diversified until its giants report in the same week."
+  },
+  "modules": {
+    "shadow": {
+      "title": "QQQ is in shadow, not a second SPY",
+      "body": "QQQ is not an engine anyone can join, and SPY's same-day record lends this fund nothing. The engine runs QQQ in shadow on weekly contracts, recording call and put entries, stops, targets, and recorded premiums so the fund accumulates evidence under its own terms, without sending alerts to anyone. Promotion would require that record to clear the standard applied to every shadow name, across enough trades to trust the sample. Enormous liquidity makes the measurement cleaner, not shorter. No date has been promised, and shadow remains the status until the trades argue otherwise."
+    }
+  }
+}

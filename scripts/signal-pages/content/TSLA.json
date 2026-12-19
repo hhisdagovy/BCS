@@ -1,0 +1,122 @@
+{
+  "ticker": "TSLA",
+  "slug": "tsla-signal",
+  "name": "Tesla",
+  "about": {
+    "type": "Corporation",
+    "name": "Tesla, Inc.",
+    "tickerSymbol": "NASDAQ:TSLA",
+    "url": "https://www.tesla.com/"
+  },
+  "logo": { "src": "assets/logos/TSLA.svg" },
+  "accent": "#e82127",
+  "glow": "rgba(232, 33, 39, 0.12)",
+  "seo": {
+    "description": "Tesla options signals for a stock that trends hard and gaps on deliveries, with weekly contracts, reversal bounces, and no special earnings setup.",
+    "schemaDescription": "Weekly Tesla options signals that respect violent swings and delivery gaps."
+  },
+  "hero": {
+    "badgeLabel": "Electric vehicles and energy",
+    "line": "Tesla trends like it means it, then gaps on a delivery number.",
+    "description": "This engine trades weekly Tesla options overnight, in both directions, on a stock whose ordinary day would count as a crisis elsewhere. The engine does not try to tame Tesla. It waits for washouts that actually turn, breakouts that are already moving, and declines with real momentum behind them, then lets fixed exits argue with the volatility.",
+    "source": {
+      "label": "Tesla investor relations",
+      "url": "https://ir.tesla.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Deliveries are a second earnings season",
+      "body": "Tesla reports how many cars it delivered before it reports what those cars earned, so the stock gets two scheduled shocks each quarter instead of one. A delivery miss can gap the shares before anyone has seen a margin. Holding weekly contracts overnight means owning that calendar, like it or not."
+    },
+    {
+      "title": "The story is bigger than the cars",
+      "body": "Investors argue about Tesla as an autonomy and robotics company while the income statement still runs on vehicle margins and price cuts. That gap between story and spreadsheet is where the volatility lives. News that touches the future can move the stock more than news about this quarter's profit."
+    },
+    {
+      "title": "Trends persist, then snap",
+      "body": "Tesla trends hard in both directions and regularly travels further than reasonable people expect. The same conviction makes reversals violent when positioning gets one-sided. Fading a Tesla trend because it looks extended is one of the most reliable ways to fund somebody else's account."
+    },
+    {
+      "title": "Rich premiums demand small sizing",
+      "body": "Implied volatility stays elevated, so Tesla contracts are expensive and their value swings with mood as well as price. A position sized like a calm mega-cap will feel nothing like one. The engine can pick the setup, but only sizing decides whether a normal Tesla shakeout stays normal."
+    }
+  ],
+  "setupsIntro": "Three behaviors earn entries here: a washout that turns, a breakout already under way, and a decline with sellers in charge. Everything else Tesla does, and it does a lot, is just weather.",
+  "setups": [
+    {
+      "name": "Reversal bounce off a washout",
+      "body": "Tesla washes out below its lower band, then closes back above it with momentum turning up. The engine enters on that turn rather than catching the falling knife on the way down. Tesla washouts often mark the moment sellers exhaust themselves, and the bounce can be as aggressive as the decline that produced it.",
+      "contract": "Weekly Friday expiry. In the money call after the turn confirms.",
+      "risk": "Some washouts keep sliding because the news was real. The stop separates a bounce that failed from a hope that lingers."
+    },
+    {
+      "name": "Breakout momentum, gaps included",
+      "body": "Tesla breaks higher with the larger trend behind it and holds above VWAP, so the engine enters momentum that is already moving instead of a breakout it hopes will happen. A gap up at the open that keeps going is not a separate setup here. It is this same breakout behavior applied to a gap open, with the same rules deciding whether it qualifies.",
+      "contract": "Weekly Friday expiry. In the money call, entered Monday through Wednesday.",
+      "risk": "Gaps fill and breakouts fail back below VWAP, sometimes within the hour. The stop treats a failed gap exactly like any other failed breakout."
+    },
+    {
+      "name": "Put momentum when sellers run it",
+      "body": "Tesla trends lower across timeframes with sellers controlling the session, and the engine trades with the decline rather than assuming a famous stock must bounce. This lane carries much of the engine's recent history, because Tesla downtrends feed on themselves. Delivery doubt, margin worry, and crowded positioning can keep pressure on for days.",
+      "contract": "Weekly Friday expiry. In the money put, held overnight after a Monday to Wednesday entry.",
+      "risk": "Tesla short-covering rallies are legendary for a reason. An overnight headline can gap the stock through levels that looked solid at the close."
+    }
+  ],
+  "nonSetups": "There is no separate earnings or delivery setup, and that is a deliberate choice worth understanding. The same setups decide every entry, report week or not, so no trade gets skipped because earnings are near and none gets forced because a report is due. Put reversals are gated off as well. A stretched Tesla top, by itself, earns nothing.",
+  "fit": {
+    "attention": "Tesla asks for genuine tolerance of overnight gaps and intraday swings that would end the week on a calmer name. Contracts sit at the expensive end of our engines, positions stay open through delivery reports, and stops are wider because the stock needs room to breathe. Expect excitement, including the kind you did not order.",
+    "skip": "Skip this engine if a position gapping past its stop on a delivery morning would ruin more than your day. That event is not a tail risk here, it is part of the calendar. Microsoft or SPY will teach the same process without the adrenaline."
+  },
+  "faq": [
+    {
+      "q": "Is there a special setup for Tesla earnings or deliveries?",
+      "a": "No. Earnings and delivery reports arrive on a set calendar, yet the engine runs the same setups on those days as any other. Nothing gets skipped because a report is near, and nothing gets forced because one is due. You should know what that means, though: a position held into a report can gap past its stop, and the engine does not pretend otherwise.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is gap and go its own Tesla setup?",
+      "a": "Not really, and we would rather say so than pad the list. When Tesla gaps up and keeps going, the breakout setup is what evaluates it, with the same trend and VWAP requirements as any other session. Older versions of this page listed it separately. The engine never did.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why does Tesla need smaller position sizing?",
+      "a": "Elevated implied volatility makes the contracts expensive, and the stock's normal daily range dwarfs most mega-caps. One contract here can carry the risk of several elsewhere. Sizing down is not timidity on Tesla. It is how you stay in the game long enough for the setups to matter.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do Tesla positions close?",
+      "a": "Targets or the stop close most trades, and entries only open Monday through Wednesday. Anything still open force closes Thursday at 3:30 PM ET, so a weekly Tesla contract never rides into Friday expiry on a hope and a headline.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "guide",
+      "ref": "pages/guides/tsla-delivery-production.html",
+      "label": "Tesla deliveries and production",
+      "reason": "Delivery reports gap Tesla before earnings ever arrive, so the production calendar explains half this engine's overnight risk."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/tsla-trend-following.html",
+      "label": "Following Tesla trends",
+      "reason": "Tesla trends travel further than skeptics expect, which is why this engine rides confirmed moves instead of fading them."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY closes flat every afternoon with no delivery report waiting overnight, the cleanest contrast to holding Tesla."
+    }
+  ],
+  "close": {
+    "punchline": "Tesla will gap on a delivery number, so this engine sizes for the calendar it has."
+  }
+}

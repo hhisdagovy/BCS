@@ -162,9 +162,9 @@ test('mirrorPathFor maps sources to their index mirrors', () => {
   );
 });
 
-test('derived mirror list is exactly the 38 verified pages', async () => {
+test('derived mirror list is exactly the 53 verified pages', async () => {
   const sources = await listMirrorSources();
-  assert.equal(sources.length, 38);
+  assert.equal(sources.length, 53);
   const expected = [
     'about.html',
     'about/due-diligence.html',
@@ -193,12 +193,27 @@ test('derived mirror list is exactly the 38 verified pages', async () => {
     'pages/guides/spy-vix.html',
     'pages/guides/tsla-delivery-production.html',
     'pages/guides/tsla-trend-following.html',
+    'pages/signals.html',
     'pages/signals/aapl-signal.html',
+    'pages/signals/amd-signal.html',
     'pages/signals/amzn-signal.html',
+    'pages/signals/avgo-signal.html',
+    'pages/signals/baba-signal.html',
+    'pages/signals/coin-signal.html',
+    'pages/signals/crm-signal.html',
+    'pages/signals/googl-signal.html',
+    'pages/signals/jpm-signal.html',
     'pages/signals/meta-signal.html',
+    'pages/signals/msft-signal.html',
+    'pages/signals/nflx-signal.html',
     'pages/signals/nvda-signal.html',
+    'pages/signals/orcl-signal.html',
+    'pages/signals/pltr-signal.html',
+    'pages/signals/qqq-signal.html',
+    'pages/signals/spcx-signal.html',
     'pages/signals/spy-signal.html',
     'pages/signals/tsla-signal.html',
+    'pages/signals/tsm-signal.html',
     'pricing.html',
     'privacy.html',
     'refund.html',

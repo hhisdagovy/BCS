@@ -1,0 +1,110 @@
+{
+  "ticker": "AMD",
+  "slug": "amd-signal",
+  "name": "AMD",
+  "about": {
+    "type": "Corporation",
+    "name": "Advanced Micro Devices, Inc.",
+    "tickerSymbol": "NASDAQ:AMD",
+    "url": "https://www.amd.com/"
+  },
+  "logo": {
+    "src": "assets/logos/AMD.svg"
+  },
+  "accent": "#f43f5e",
+  "glow": "rgba(244, 63, 94, 0.18)",
+  "seo": {
+    "description": "AMD options signals for a new live engine riding AI accelerator hopes, server share gains, and violent repricings, with weekly overnight contracts.",
+    "schemaDescription": "A new AMD options engine built for AI chip expectations and sharp weekly swings."
+  },
+  "hero": {
+    "badgeLabel": "AI accelerators and server chips",
+    "line": "The challenger in AI chips, priced on hope and punished on proof.",
+    "description": "AMD is one of our newest engines, trading weekly options overnight on a stock that rarely does anything quietly. Its early live entries have come from the short side, which tells you something honest about this name: when AI enthusiasm cools, AMD gives back ground faster than the companies it chases.",
+    "source": {
+      "label": "AMD investor relations",
+      "url": "https://ir.amd.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Second place is the whole story",
+      "body": "AMD sells real AI accelerators to real hyperscalers, yet Nvidia sets the pace everyone measures it against. A big customer win can rerate the stock in days. Any sign that the gap is widening instead sends investors back to asking what the challenger is actually worth."
+    },
+    {
+      "title": "Server CPUs pay the bills",
+      "body": "EPYC processors have taken steady share in data center servers, and that quieter business funds the AI fight. Traders who only watch accelerator headlines miss the base. When server growth slows too, AMD loses the cushion that made its AI story easier to believe."
+    },
+    {
+      "title": "PC cycles still bite",
+      "body": "Client processors tie part of AMD to the personal computer market, which booms, digests inventory, and booms again. A weak PC quarter rarely breaks the long story. It can absolutely break a weekly options trade that assumed data center strength was the only thing being graded."
+    },
+    {
+      "title": "Expectations swing the contracts",
+      "body": "Recent AMD contracts have cost substantially more than our steadier engines, because the market prices in large moves in both directions. Rich premium is a warning, not an invitation. One contract here can carry the risk someone meant to spread across a whole account."
+    }
+  ],
+  "setupsIntro": "AMD's live history is short, and this page won't pretend otherwise. Below is the setup its early public entries actually came from, described without borrowing age from older engines.",
+  "setups": [
+    {
+      "name": "Put momentum when AI enthusiasm cools",
+      "body": "AMD trends lower across timeframes while sellers control the session, and the engine trades with that decline rather than bottom-fishing a challenger story. This name falls for a reason more often than it falls by accident. Doubt about accelerator orders, a competitor's launch, or a broad chip selloff can keep pressure on for days, and a weekly put is built for exactly that stretch. So far the engine's young ledger shows this setup and no other.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday and held overnight.",
+      "risk": "One hyperscaler headline can gap AMD sharply higher and end a put trade at the open. The stop exists because challenger stories reverse on news, not on charts."
+    }
+  ],
+  "nonSetups": "No earnings setup is claimed here, and this page doesn't claim a proxy setup that trades Nvidia's report through AMD, tempting as that read-through is. Bullish setups also aren't listed yet, because the engine's early public ledger doesn't show them. A short history should look short.",
+  "fit": {
+    "attention": "AMD demands a larger account and genuine tolerance for gaps. The stock reprices on customer headlines, competitor news, and chip-sector mood, sometimes all in one week, while the engine's small early sample has carried contracts costing substantially more than recent trades on steadier names. Position size is the first conversation, not an afterthought.",
+    "skip": "Skip AMD if you want a long live record or gentle weekly moves. This engine is new, its public sample is small, and the underlying stock specializes in making careful people feel late. Steadier names teach the same process with less whiplash."
+  },
+  "faq": [
+    {
+      "q": "How new is the AMD engine?",
+      "a": "Very new. It joined the live roster in the most recent expansion, so its public record is still being built and the early entries happened to be puts. We'd rather show a small honest sample than dress it up with history borrowed from our older engines.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why does Nvidia news move AMD so much?",
+      "a": "Because investors price AMD partly as the alternative supplier of AI accelerators. When Nvidia looks unbeatable, the alternative looks less necessary. When supply is tight or customers want a second source, AMD gets credit fast. The engine trades the resulting trend, not the headline itself.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Are AMD contracts expensive?",
+      "a": "Recently, yes, substantially more than steadier names like Apple or Amazon. The market charges for how far this stock can travel in a week. That cost cuts both ways, since a contract bought after a large move needs the move to keep going just to stand still.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does AMD stay open overnight?",
+      "a": "Yes. Entries open Monday through Wednesday in weekly Friday contracts, and positions can be held overnight with a stop attached. Anything remaining force closes Thursday at 3:30 PM ET.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "TSM",
+      "reason": "Taiwan Semiconductor manufactures AMD's advanced chips, so capacity and geopolitics there sit directly underneath this engine."
+    },
+    {
+      "kind": "ticker",
+      "ref": "NVDA",
+      "reason": "Nvidia is the pace-setter AMD gets measured against, and its shadow page explains why that engine isn't sold today."
+    },
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft is the kind of hyperscale buyer whose data center budgets decide whether AMD's accelerator story keeps growing."
+    }
+  ],
+  "close": {
+    "punchline": "AMD trades on the challenger's promise, and promises reprice fast."
+  }
+}

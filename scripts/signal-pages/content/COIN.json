@@ -1,0 +1,128 @@
+{
+  "ticker": "COIN",
+  "slug": "coin-signal",
+  "name": "Coinbase",
+  "about": {
+    "type": "Corporation",
+    "name": "Coinbase Global, Inc.",
+    "tickerSymbol": "NASDAQ:COIN",
+    "url": "https://www.coinbase.com/"
+  },
+  "logo": {
+    "src": "assets/logos/COIN.png"
+  },
+  "accent": "#0052ff",
+  "glow": "rgba(0, 82, 255, 0.14)",
+  "seo": {
+    "description": "Coinbase is a shadow engine at Blue Chip Signals, where the engine studies Bitcoin-driven swings and wide options spreads before selling anything.",
+    "schemaDescription": "Coinbase sits in shadow while the engine measures crypto beta against options costs."
+  },
+  "hero": {
+    "badgeLabel": "Crypto exchange, in shadow",
+    "line": "A stock that trades like Bitcoin with an earnings report attached.",
+    "description": "Coinbase has never been live here, and the reason is not a lack of interest. The stock inherits crypto's volatility, adds exchange volumes and regulation on top, and carries options spreads wide enough to matter. The shadow engine tracks it anyway, because the honest way to answer whether weekly options can harvest that volatility is to score real entries rather than argue about it.",
+    "source": {
+      "label": "Coinbase investor relations",
+      "url": "https://investor.coinbase.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Bitcoin sets the weather",
+      "body": "Coinbase revenue follows trading activity, and trading activity follows crypto prices, so Bitcoin's mood usually matters more than anything the company announces. A crypto rally lifts volumes, asset values, and the stock together. A crypto winter takes all three away at the same time, which is why this name rarely moves a little."
+    },
+    {
+      "title": "Crypto trades all weekend, COIN does not",
+      "body": "Bitcoin moves on Saturday and Sunday while Coinbase shares sit closed, so Monday opens have to absorb two days of crypto history at once. Gaps that would be remarkable elsewhere are routine here. Any engine holding weekly contracts overnight has to price that weekend, and options sellers certainly do."
+    },
+    {
+      "title": "Regulation is a permanent catalyst",
+      "body": "Coinbase operates where the rulebook is still being written, so legislation, court decisions, and agency posture can reprice the business overnight. Clearer rules expand what the exchange can offer. Hostile ones threaten products that already produce revenue. Few stocks carry a catalyst this large that no chart can schedule."
+    },
+    {
+      "title": "Expensive options, wide spreads",
+      "body": "Implied volatility runs hot, and the gap between what an option costs and what it can be sold for is wider here than on our live names. That spread is a toll on every entry and exit. A setup can be right about direction and still lose to the toll, which is the central question shadow has to answer."
+    }
+  ],
+  "setupsIntro": "Shadow entries on Coinbase are real, put momentum included, and they get scored from the quotes recorded at entry and exit. When a quote is too wide to be clean, its premium carries an estimate label.",
+  "setups": [
+    {
+      "name": "Put momentum when crypto rolls over",
+      "body": "Coinbase trends lower across timeframes with sellers controlling the session, usually because crypto itself is falling, and the shadow engine records put momentum in that direction. This lane has actually fired in shadow, which makes it the most concrete thing on this page. The scoring pays close attention to spreads, since a correct put that costs too much to enter and exit is still a bad trade.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, with any estimated premium labelled as one.",
+      "risk": "Crypto bounces without warning, including over weekends the stock cannot trade. A Monday gap can erase a week of being right."
+    },
+    {
+      "name": "Call momentum in a crypto uptrend",
+      "body": "When crypto trends higher and Coinbase buyers control the session with the larger trend agreeing, the shadow engine watches call momentum on the same terms as the rest of the fleet. The danger is familiar to anyone who has traded this name: the most exciting entries arrive after the stock has already run, with premiums at their richest. Shadow exists to find out whether discipline survives that temptation in the numbers.",
+      "contract": "Weekly Friday expiry. In the money call, scored in shadow and never sent as a member alert.",
+      "risk": "Rich premiums plus a weekend crypto reversal is the classic Coinbase trap. Shadow records the damage in the quote, though a quoted premium is not a fill."
+    },
+    {
+      "name": "Call reversal after a confirmed turn",
+      "body": "A crypto selloff can stretch Coinbase far below a larger trend that still rises, and the shadow engine watches that washout for a call reversal. It doesn't buy the first green candle. Price has to close back above the session's volume-weighted average price, or the gate kills the setup outright, because on this name a bounce that can't reclaim the average is usually sellers pausing rather than buyers returning.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, scored from the quotes recorded at entry and exit.",
+      "risk": "Washed-out crypto names can stay washed out for weeks. The reclaim requirement filters the worst entries, but it can't make a crypto winter end on schedule."
+    }
+  ],
+  "nonSetups": "There is no Bitcoin price target trade here, no regulatory headline lane, and no setup built around anyone's long-term opinion of crypto. Fading a euphoric Coinbase top is out as well, since the fleet does not trade put reversals. And there is no Coinbase alert to act on, because every shadow entry goes to a scorecard that has not yet earned a promotion.",
+  "fit": {
+    "attention": "This page suits someone curious about how we treat a volatile name that would be trivially easy to market. Coinbase in shadow, scored on recorded quotes and honest spreads, tells you more about our standard than any sales copy could. Tesla carries the live high-volatility exposure while this evaluation runs.",
+    "skip": "Skip any plan that depends on Coinbase signals from us, since the engine is not for sale and may never be. If crypto exposure is what you want, an options signal service in shadow on the name is being honest with you, not withholding something."
+  },
+  "faq": [
+    {
+      "q": "Why is Coinbase only in shadow?",
+      "a": "The volatility is obvious and the costs are the question. Wide spreads, rich premiums, and weekend crypto gaps can eat a correct idea alive, so the engine scores shadow entries from recorded quotes until the record proves the setups survive those costs. Sometimes the spread is too wide for a clean premium, and then the number gets labelled an estimate rather than dressed up as exact. Excitement is not evidence.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is the Coinbase engine for sale?",
+      "a": "No. Coinbase is not a live engine, no plan includes it, and there is nothing here to purchase. The most recent closed shadow trade can stand on this page for inspection, win or lose, but nobody receives it as an alert. If the record ever earns a promotion, we will say so plainly rather than hint at it.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does a bullish view on Bitcoin make COIN calls a good trade?",
+      "a": "Not by itself, and that gap is the whole lesson of this name. Weekly options need the move to arrive on schedule and exceed premiums that already price in a wild week, spreads included. Plenty of people have been right about crypto over a year and wrong about Coinbase contracts over a week.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What would promote Coinbase to live?",
+      "a": "The same thing every symbol needs: a shadow record that clears the promotion bar over a sample large enough to mean something, costs and spreads included. There is no promised date, and a crypto bull market does not lower the bar.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "TSLA",
+      "reason": "Tesla is our live high-volatility engine, with delivery gaps standing in for crypto weekends and spreads that behave far better."
+    },
+    {
+      "kind": "ticker",
+      "ref": "NVDA",
+      "reason": "Nvidia shows the other road into shadow, a famous name that traded live, stopped earning its place, and got demoted."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY is the opposite pole entirely, tight spreads and flat by the closing bell, with no weekend gap to absorb."
+    }
+  ],
+  "close": {
+    "punchline": "Coinbase inherits crypto's weekends, and shadow is pricing what that really costs."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Shadow, because costs are the question",
+      "body": "Coinbase is not a live engine, so members receive no alerts on it and no plan includes it. The shadow engine still records entries from the premiums quoted at the time, put momentum included, and it labels a premium as an estimate whenever the spread was too wide for a clean quote. That scoring is deliberately unforgiving about spreads and weekend gaps, because those costs are exactly where Coinbase options trades go to die. If the setups prove they can pay the toll over a meaningful sample, the engine earns a real conversation about promotion. Until then, this page is the whole product: an honest account of an evaluation in progress."
+    }
+  }
+}

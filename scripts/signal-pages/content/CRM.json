@@ -1,0 +1,110 @@
+{
+  "ticker": "CRM",
+  "slug": "crm-signal",
+  "name": "Salesforce",
+  "about": {
+    "type": "Corporation",
+    "name": "Salesforce, Inc.",
+    "tickerSymbol": "NYSE:CRM",
+    "url": "https://www.salesforce.com/"
+  },
+  "logo": {
+    "src": "assets/logos/CRM.svg"
+  },
+  "accent": "#0176d3",
+  "glow": "rgba(1, 118, 211, 0.18)",
+  "seo": {
+    "description": "Salesforce options signals for a new live engine where enterprise budgets, AI agents, and slowing growth fight it out in weekly overnight contracts.",
+    "schemaDescription": "A new Salesforce options engine trading enterprise software pressure in weekly contracts."
+  },
+  "hero": {
+    "badgeLabel": "Enterprise software and AI agents",
+    "line": "The software incumbent, now asked to prove AI won't eat its seats.",
+    "description": "Our Salesforce engine joined the live roster only recently, with weekly contracts held overnight. Its early live entries have all come from the short side, during a stretch when investors kept asking whether AI agents grow this business or quietly replace the subscriptions it sells.",
+    "source": {
+      "label": "Salesforce investor relations",
+      "url": "https://investor.salesforce.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Agents versus seats",
+      "body": "Salesforce built its empire selling subscriptions per employee, and AI agents raise an awkward question about how many employees need seats. Agentforce is the company's answer. The stock moves on whether investors believe agent revenue arrives faster than seat growth fades."
+    },
+    {
+      "title": "Enterprise budgets set the pace",
+      "body": "Large companies buy Salesforce in long contracts, so demand rarely collapses or explodes in one quarter. That steadiness hides slow turns. When chief information officers get cautious, growth bleeds away a point at a time, and the stock can trend lower for months without a single dramatic headline."
+    },
+    {
+      "title": "Margins replaced the old story",
+      "body": "For years Salesforce bought growth through acquisitions and asked investors to wait on profit. Buybacks and operating margin now carry part of the case. That shift supports the stock in calm weeks, yet it also means a growth miss has fewer believers willing to look past it."
+    },
+    {
+      "title": "Contract costs have varied widely",
+      "body": "Recent Salesforce contracts haven't clustered around one tidy price, and at least one entry cost far more than the engine's typical trade. A bare average would mislead you here. Sizing this engine means asking what a contract costs today, not trusting a number from a quieter week."
+    }
+  ],
+  "setupsIntro": "Salesforce has a short live history, and so far the public ledger shows one setup doing all the work. This page describes that setup rather than inventing a fuller menu.",
+  "setups": [
+    {
+      "name": "Put momentum in a slow software repricing",
+      "body": "Salesforce trends lower across timeframes with sellers controlling the session, and the engine joins the decline instead of assuming a quality incumbent must bounce. Software repricings tend to grind rather than crash, as budget caution and AI seat questions accumulate week after week. That persistence is what a weekly put needs. Every early live entry on this engine has come from this setup, which says more about the recent tape than about any permanent view of the company.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday and held overnight.",
+      "risk": "A strong Agentforce headline or a reassuring earnings guide can squeeze a crowded software short quickly. The stop is what keeps a grind from becoming a squeeze you fund."
+    }
+  ],
+  "nonSetups": "No earnings setup is claimed here, and no Dreamforce or product-announcement setup is listed either. Bullish setups aren't listed yet either, because this engine's early public ledger simply doesn't show them. When the tape changes, the page can change with evidence.",
+  "fit": {
+    "attention": "Salesforce suits someone patient enough for trends that grind. Moves here often build over days as enterprise software sentiment shifts, and contract costs have varied enough that each alert deserves its own sizing check. Overnight holding still means earnings and guidance can gap the stock.",
+    "skip": "Skip it if you need a mature live record or predictable contract prices. This engine is new, its sample is small and one-directional so far, and a single expensive entry proved how quickly the cost of participation can change."
+  },
+  "faq": [
+    {
+      "q": "Why has Salesforce only traded puts so far?",
+      "a": "Because that's the trend the market offered. Enterprise software spent the engine's early live window under pressure from AI seat questions and cautious budgets, so the qualifying entries pointed down. A one-directional sample is a fact about that window, not a forecast for the next one.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What would change the Salesforce story?",
+      "a": "Evidence that AI agents add revenue faster than they threaten seat growth. Agentforce adoption, large deal commentary, and guidance that reaccelerates growth would all matter. The engine doesn't need to predict that turn, since price will show it when investors believe it.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why warn about contract costs here?",
+      "a": "Because recent Salesforce entries haven't cost anything like a consistent amount, and one was far pricier than the rest. Quoting a simple average would hide exactly the trade that could oversize an account. Check the actual contract on each alert before deciding it fits.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the engine hold Salesforce overnight?",
+      "a": "Yes. Entries open Monday through Wednesday in weekly Friday contracts, with a stop attached to every position. Anything still open force closes Thursday at 3:30 PM ET.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft sells enterprise software too, but Azure carries its story, which shows what Salesforce lacks as a second engine."
+    },
+    {
+      "kind": "ticker",
+      "ref": "GOOGL",
+      "reason": "Alphabet competes for the same AI budgets from the platform side, so its engine reads the spending Salesforce depends on."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY closes the same day with no single-company guidance risk, the cleanest contrast to holding a software name overnight."
+    }
+  ],
+  "close": {
+    "punchline": "Salesforce grinds instead of crashing, so this engine trades accumulating pressure."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "ticker": "JPM",
+  "slug": "jpm-signal",
+  "name": "JPMorgan Chase",
+  "about": {
+    "type": "Corporation",
+    "name": "JPMorgan Chase & Co.",
+    "tickerSymbol": "NYSE:JPM",
+    "url": "https://www.jpmorganchase.com/"
+  },
+  "logo": {
+    "src": "assets/logos/JPM.png"
+  },
+  "accent": "#117aca",
+  "glow": "rgba(17, 122, 202, 0.18)",
+  "seo": {
+    "description": "JPMorgan Chase options signals in shadow, where interest rates, credit quality, and dealmaking decide whether the biggest American bank trends or stalls.",
+    "schemaDescription": "A shadow JPMorgan options engine watching rates, credit losses, and capital markets activity."
+  },
+  "hero": {
+    "badgeLabel": "Rates, credit, and dealmaking",
+    "line": "America's biggest bank trades like an interest-rate opinion.",
+    "description": "JPMorgan Chase runs in shadow, which means the engine records what it would have done without offering anyone a bank engine. The question under observation is a narrow one: whether weekly calls and puts can earn their keep in a stock that often moves on bond yields and credit worries rather than company news.",
+    "source": {
+      "label": "JPMorgan Chase investor relations",
+      "url": "https://www.jpmorganchase.com/ir"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "The yield curve writes the mood",
+      "body": "Higher long-term rates can widen what JPMorgan earns between deposits and loans, while a falling curve invites recession talk. Inflation reports and Federal Reserve meetings therefore move the shares even on days when the bank itself says nothing at all."
+    },
+    {
+      "title": "Credit quality is the tail risk",
+      "body": "Calm delinquencies let investors focus on earnings power. Rising card losses, trouble in commercial real estate, or a borrower failure somewhere unexpected can reprice every large bank at once, and JPMorgan's size gives it no exemption from that reflex."
+    },
+    {
+      "title": "Deals and trading add the swing",
+      "body": "Investment banking fees depend on chief executives feeling brave enough to merge, borrow, or go public. Markets revenue swings with volatility itself. Those two businesses explain why JPMorgan can beat expectations in a quarter when lending looked perfectly ordinary."
+    },
+    {
+      "title": "Scale steadies, then caps",
+      "body": "Chase deposits, cards, payments, asset management, and the investment bank rarely all struggle together, so trends here tend to be steadier than in technology names. Steadier also means smaller moves, and a weekly option needs the stock to travel far enough to matter."
+    }
+  ],
+  "setupsIntro": "Three fleet lanes run in shadow on JPMorgan, and all of them face the same honest problem: a bank this large does not always move enough for weekly options.",
+  "setups": [
+    {
+      "name": "Call momentum in a bank trend",
+      "body": "When JPMorgan trends higher across timeframes and buyers control the session, the shadow engine records a weekly call with the move instead of fading strength in the strongest bank. Rate-driven advances can persist for days once investors decide the earnings backdrop improved. Shadow exists to learn whether those advances travel far enough, after premiums, to deserve more than observation.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, held overnight after a Monday to Wednesday entry.",
+      "risk": "One hot inflation report can flip rate expectations and bank shares together. The stop ends the shadow trade rather than debating the Federal Reserve."
+    },
+    {
+      "name": "Call reversal after a credit scare",
+      "body": "Bank selloffs often punish JPMorgan for somebody else's problem, stretching price below a larger trend that has not broken. The engine does not assume the biggest bank must bounce. A shadow call needs price to close back above the session's volume-weighted average price, since a genuine credit cycle and a one-day scare look identical during the first decline. An intraday poke above that line does not count.",
+      "contract": "Weekly Friday expiry. In the money call in shadow, entered only after the turn.",
+      "risk": "Credit worries compound when a second borrower or bank adds bad news. A reversal that fails stops out instead of averaging down into a cycle."
+    },
+    {
+      "name": "Put momentum when credit worries take hold",
+      "body": "Credit pressure stops being a one-day scare and becomes the direction of travel, with JPMorgan's larger trend pointing lower and sellers running the session. Only then does the shadow engine record a weekly put. This is where the bank's steadiness cuts hardest against the trade. Investors can doubt borrowers for days, yet the shares may still travel too little for the premium paid. Shadow exists to learn which of those facts wins on this name, rather than assuming a scary headline makes a good put.",
+      "contract": "Weekly Friday expiry. In the money put in shadow, only inside an aligned downtrend.",
+      "risk": "A calm inflation print or a reassuring word from regulators can lift every large bank at once. Small underlying moves also mean the stop can arrive quickly."
+    }
+  ],
+  "nonSetups": "Nothing here trades Federal Reserve meetings, jobs reports, or bank earnings as events in their own right. Shorting JPMorgan because a rally looks tired is out as well, since the fleet keeps put reversals gated off everywhere. Economic releases move the stock. Price still has to qualify through the ordinary shadow lanes.",
+  "fit": {
+    "attention": "JPMorgan asks you to care about bond yields whether you enjoy them or not, because rate expectations drive much of the daily movement. The swings are usually smaller than in technology names, yet credit scares arrive suddenly and hit the whole sector before anyone can sort the strong banks from the weak ones.",
+    "skip": "Skip watching this one if you want large, frequent moves, since a diversified bank often refuses to provide them. It also suits nobody looking for something to trade today, because JPMorgan remains in shadow with no promotion promised."
+  },
+  "faq": [
+    {
+      "q": "Why is a bank this important only in shadow?",
+      "a": "Importance is not the test. Weekly options need enough movement, often enough, after premiums, and JPMorgan's diversification works against that requirement as much as it helps the business. Shadow trading answers whether the setups clear the fleet's standard on this name before anyone pretends they do.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What moves JPMorgan more, rates or the bank itself?",
+      "a": "On most ordinary days, rates and the economic outlook do the work, with the whole bank sector moving together. Earnings, credit losses, and capital plans take over when JPMorgan reports. A trader who ignores the bond market will keep being surprised by this stock.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does JPMorgan's size make its options safer?",
+      "a": "Size steadies the business, not the option. A weekly contract can still expire worthless in a quiet week, and a credit scare can gap every large bank lower before the open. Calmer underlying shares deserve respect rather than larger positions.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What would have to change for JPMorgan to leave shadow?",
+      "a": "Its own shadow record would need to clear the promotion standard applied across the fleet, over a sample large enough to trust. Nobody has promised a date, and a strong quarter for the bank would not substitute for that evidence.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY carries the same rate and recession worries in index form, closes the same day, and skips single-bank credit risk."
+    },
+    {
+      "kind": "ticker",
+      "ref": "QQQ",
+      "reason": "QQQ shows the other side of rate sensitivity, since expensive technology shares usually suffer when yields climb."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/spy-economic-data.html",
+      "label": "How economic data moves SPY",
+      "reason": "Inflation and jobs reports move bank shares through rate expectations, so the calendar matters as much here as it does for the index."
+    }
+  ],
+  "close": {
+    "punchline": "JPMorgan moves on yields first and its own news second."
+  },
+  "modules": {
+    "shadow": {
+      "title": "JPMorgan runs in shadow, not as an engine",
+      "body": "JPMorgan is not an engine anyone can subscribe to here, because no such engine exists to offer. The engine trades it in shadow only, recording weekly entries, stops, targets, and recorded premiums so the name builds a record under real conditions, and it sends no alerts while doing it. That record has to clear the same promotion standard as every other shadow name, on JPMorgan's own trades and over a sample worth trusting. The bank being enormous and well run settles nothing about whether its weekly options pay. Until the evidence says otherwise, shadow is where it stays, with no date attached."
+    }
+  }
+}

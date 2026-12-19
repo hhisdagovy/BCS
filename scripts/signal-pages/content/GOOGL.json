@@ -1,0 +1,110 @@
+{
+  "ticker": "GOOGL",
+  "slug": "googl-signal",
+  "name": "Alphabet",
+  "about": {
+    "type": "Corporation",
+    "name": "Alphabet Inc.",
+    "tickerSymbol": "NASDAQ:GOOGL",
+    "url": "https://abc.xyz/"
+  },
+  "logo": {
+    "src": "assets/logos/GOOGL.svg"
+  },
+  "accent": "#fbbc04",
+  "glow": "rgba(251, 188, 4, 0.18)",
+  "seo": {
+    "description": "Alphabet options signals for a new live engine balancing search advertising, AI competition, cloud growth, and antitrust risk in weekly contracts.",
+    "schemaDescription": "A new Alphabet options engine where search ads fund an AI and cloud fight."
+  },
+  "hero": {
+    "badgeLabel": "Search, YouTube, cloud, AI",
+    "line": "The search monopoly's profits, funding the fight to replace search.",
+    "description": "Alphabet joined the live roster in the latest expansion, and its weekly positions stay open overnight. Its early live entries have come from the short side, in a period when investors weighed enormously profitable search advertising against the AI assistants trying to change how people search at all.",
+    "source": {
+      "label": "Alphabet investor relations",
+      "url": "https://abc.xyz/investor/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Search ads fund everything",
+      "body": "Google Search remains one of the most profitable businesses ever built, and its advertising cash pays for cloud, AI models, and every experiment. When ad growth looks healthy, Alphabet can absorb almost any worry. A soft search quarter makes the whole empire look suddenly mortal."
+    },
+    {
+      "title": "AI answers threaten the toll booth",
+      "body": "Chatbots and AI overviews change where questions get asked and how many ads a question can carry. Google is building the replacement itself, which is both the defense and the risk. The stock trades on whether AI search grows the pie or slices the old one thinner."
+    },
+    {
+      "title": "Cloud is the growth proof",
+      "body": "Google Cloud gives Alphabet a second engine that doesn't depend on advertising, and its growth rate gets compared with Amazon and Microsoft every quarter. Strong cloud numbers let investors forgive search anxiety. Weak ones leave the stock leaning entirely on the business everyone worries about."
+    },
+    {
+      "title": "Courts move slowly, then suddenly",
+      "body": "Antitrust rulings on search and ad technology hang over Alphabet for years, mostly ignored between headlines. Then a remedy decision lands and the stock reprices in a session. Weekly options holders feel that kind of legal gap in full, which is worth remembering before sizing anything here."
+    }
+  ],
+  "setupsIntro": "Alphabet's live sample is still small, and the recent public ledger shows a single setup at work. The page keeps that honesty visible instead of borrowing setups from Meta's longer history.",
+  "setups": [
+    {
+      "name": "Put momentum when search doubt spreads",
+      "body": "Alphabet trends lower across timeframes while sellers control the session, and the engine trades with the decline rather than assuming search profits must rescue it. Doubt about AI competition rarely resolves in a day, and neither do court headlines or a soft advertising read. That persistence across sessions is what a weekly put is designed to capture. So far, every early live entry on this engine has come from this setup.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday and held overnight.",
+      "risk": "A strong cloud number or a friendly court ruling can gap Alphabet higher against a put. The stop matters because this stock's biggest relief rallies start with news, not price."
+    }
+  ],
+  "nonSetups": "No court-date, AI-launch, or earnings setup is listed here as a dedicated event trade. Those headlines matter through the trend they create afterward. Bullish setups also stay off the page until the engine's own public ledger shows them, however reasonable they'd look in a brochure.",
+  "fit": {
+    "attention": "Alphabet fits someone who wants mega-cap technology with a genuinely open strategic question attached. The business throws off enormous cash, yet AI competition and antitrust remedies can reprice it quickly. Overnight weekly contracts mean you carry those headlines, not just the chart.",
+    "skip": "Skip it for now if a short, one-directional live sample isn't enough for you. This engine is new, and no copy can turn a handful of put entries into a mature record. Older engines offer more history to judge."
+  },
+  "faq": [
+    {
+      "q": "How is Alphabet different from trading Meta?",
+      "a": "Both live on advertising, but Meta's risk is spending while Alphabet's is substitution. Nobody wonders whether people will keep scrolling Instagram. Plenty of people wonder whether questions move from Google Search to AI assistants, and cloud plus antitrust add drivers Meta simply doesn't have.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why have the early entries all been puts?",
+      "a": "The engine went live into a stretch of search and AI skepticism, so the qualifying trends pointed down. That tells you about the tape it launched into. It doesn't mean the engine holds a permanent opinion about Alphabet, and the page will change when the ledger does.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Do antitrust cases really matter for weekly trades?",
+      "a": "Most weeks, no, and then one ruling matters enormously. Remedy decisions can gap the stock in either direction before anyone can react. The engine doesn't trade the court calendar, but position sizing here should assume a legal headline is always possible.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When does an Alphabet position close?",
+      "a": "Targets or the stop handle most exits during the week. Anything remaining force closes Thursday at 3:30 PM ET, so nothing drifts into Friday expiry. Entries open Monday through Wednesday only.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "META",
+      "reason": "Meta is the closest advertising comparison, though its fight is about AI spending rather than whether search itself survives."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMZN",
+      "reason": "Amazon's AWS is one of the two cloud benchmarks Google Cloud gets graded against every single quarter."
+    },
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft competes with Alphabet in cloud and AI assistants, yet advertising matters far less to its investment case."
+    }
+  ],
+  "close": {
+    "punchline": "Search profits fund their own replacement, and this engine trades the doubt."
+  }
+}

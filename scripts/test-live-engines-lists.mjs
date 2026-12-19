@@ -267,7 +267,7 @@ test('site copy: coverage lists name all ten', () => {
     assert.match(read('docs/runbooks/subscription-lifecycle-telegram-setup.md'), /to all 9 live channels \(SPY, TSLA, META, AAPL, AMZN, CRM, SPCX, MSFT, GOOGL\)/, 'runbook lists 9 live channels');
 });
 
-test('guards: pricing, bundle, and nav stay at six', () => {
+test('guards: pricing and bundle stay at six, nav points at the channel hub', () => {
     for (const rel of ['pricing.html', 'pricing/index.html']) {
         const page = read(rel);
         // Vigil / Signum / Oculus, Signal Engines rather than chat rooms.
@@ -294,5 +294,10 @@ test('guards: pricing, bundle, and nav stay at six', () => {
     assert.ok(bundleMatch, 'bundle entitlement list found');
     assert.deepEqual(bundleMatch[1].split(',').map((s) => s.trim().replace(/'/g, '')), ORIGINAL_SIX, 'bundle entitlement stays the six');
     const manifest = JSON.parse(read('assets/data/nav-manifest.json'));
-    assert.deepEqual([...manifest.stocks.map((s) => s.sym)].sort(), [...ORIGINAL_SIX].sort(), 'nav stocks stay six (no signal pages for the four)');
+    // 2026-12-18: all twenty channels have pages, so the dropdown keeps
+    // five live names and points at the hub. NVDA left the menu when it
+    // went back to shadow, and twenty links were never the answer.
+    assert.deepEqual(manifest.stocks.map((s) => s.sym),
+        ['SPY', 'META', 'AAPL', 'TSLA', 'AMZN', 'ALL CHANNELS'], 'nav is five live names plus the hub');
+    assert.equal(manifest.stocks.at(-1).path, 'pages/signals');
 });

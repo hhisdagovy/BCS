@@ -1,0 +1,129 @@
+{
+  "ticker": "NVDA",
+  "slug": "nvda-signal",
+  "name": "Nvidia",
+  "about": {
+    "type": "Corporation",
+    "name": "NVIDIA Corporation",
+    "tickerSymbol": "NASDAQ:NVDA",
+    "url": "https://www.nvidia.com/"
+  },
+  "logo": {
+    "src": "assets/logos/NVDA.png"
+  },
+  "accent": "#76b900",
+  "glow": "rgba(118, 185, 0, 0.10)",
+  "seo": {
+    "description": "Nvidia sits in shadow at Blue Chip Signals after its time trading live did not earn its place, and this page explains what the engine watches instead.",
+    "schemaDescription": "Nvidia is a shadow engine, tracked and scored while it works to earn a live spot."
+  },
+  "hero": {
+    "badgeLabel": "AI accelerators, in shadow",
+    "line": "The most important AI stock we track, and we still will not sell it to you.",
+    "description": "Nvidia traded live here once. It did not earn its place, so we moved it to shadow, where the engine keeps tracking and scoring its setups without asking anyone to pay for them. This page exists because pretending it never happened would be easier and less honest. What follows is what the shadow engine watches, and what would have to change.",
+    "source": {
+      "label": "Nvidia investor relations",
+      "url": "https://investor.nvidia.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "AI spending is the whole debate",
+      "body": "Nvidia sells the accelerators that train and run large AI models, so the stock rises and falls on one question: how long will the biggest companies keep spending like this? A single customer's capital budget can move Nvidia more than its own product news. Few stocks this large hang on so few buyers."
+    },
+    {
+      "title": "Parabolic, then punishing",
+      "body": "Nvidia advances often go vertical, drawing in buyers at exactly the point where entries get dangerous. The pullbacks that follow are fast enough to erase weeks of patience. A momentum engine has to respect that shape, because chasing the steepest part of the move is how this stock collects tuition."
+    },
+    {
+      "title": "Earnings move the whole market",
+      "body": "Nvidia reports late in earnings season and regularly reprices every AI-adjacent stock with it. Guidance matters more than the quarter just finished, and expectations usually arrive already elevated. Beating the number is not always enough when the number everyone wanted was higher."
+    },
+    {
+      "title": "Custom chips circle the moat",
+      "body": "The cloud giants buying Nvidia accelerators are also designing their own, with Broadcom's help among others. Export controls keep redrawing which chips can be sold where. The moat is real, and it is also the most contested ground in the entire semiconductor industry."
+    }
+  ],
+  "setupsIntro": "Shadow work here covers three lanes: the put momentum we rebuilt in December 2026, plus call momentum and call reversal. All three get scored. None gets sold.",
+  "setups": [
+    {
+      "name": "Shadow put momentum with entry discipline",
+      "body": "When Nvidia trends lower across timeframes with sellers in control, the shadow engine tracks put momentum, with an entry-location rule that refuses the worst spots. We re-enabled this lane in shadow in mid-December 2026 after finding Nvidia sitting silent for months, which helped nobody. Every allowed and blocked entry now gets scored, so the discipline itself has to prove it helps. Put momentum here is shadow by construction, not just shadow for now, so a future promotion wouldn't automatically bring Nvidia puts with it.",
+      "contract": "Weekly Friday expiry. In the money put, tracked in shadow from recorded quotes.",
+      "risk": "Nvidia bounces are violent when AI spending fears ease for a day. Shadow scoring records those reversals in the quote, though a quoted premium is not a fill."
+    },
+    {
+      "name": "Call momentum, under review",
+      "body": "The engine also watches Nvidia's uptrends, where buyers control the session and the larger trend agrees. This is the behavior that disappointed when the engine was live, largely because parabolic advances offer terrible entry locations disguised as strength. Shadow is where the engine has to show it can tell a durable trend from the last hour of a vertical move.",
+      "contract": "Weekly Friday expiry. In the money call, scored in shadow and never sent as a member alert.",
+      "risk": "Chasing a vertical Nvidia move leaves no room for an ordinary pullback. That mistake is precisely what shadow exists to measure."
+    },
+    {
+      "name": "Call reversal after a confirmed turn",
+      "body": "When an AI-spending scare stretches Nvidia far below a larger trend that still rises, the shadow engine watches for a call reversal. Price has to close back above the session's volume-weighted average price before the lane counts the turn as real, and anything short of that gets refused. A lane that runs isn't a lane that fires often, though. The larger trend still has to align first, and Nvidia spent much of the autumn refusing to do that.",
+      "contract": "Weekly Friday expiry. In the money call, tracked in shadow from recorded quotes.",
+      "risk": "Nvidia washouts attract buyers early, and early has been expensive on this stock. The reclaim gate helps, but a confirmed turn can still fail when the next spending headline lands."
+    }
+  ],
+  "nonSetups": "There is no separate earnings setup, whatever older versions of this page implied about earnings plays and sector trackers. The engine also refuses put reversals, so puts need a decline already under way and a vertical Nvidia top never earns a short by itself. Most importantly, there is no Nvidia alert you can act on here today, because shadow entries go to a scorecard, not to members.",
+  "fit": {
+    "attention": "This page fits someone evaluating how we treat an engine that stops performing. Nvidia is famous, liquid, and easy to market, and we demoted it anyway. If that standard matters to you, the live engines are where it gets applied on your behalf, with the same willingness to pull a name that stops earning its spot.",
+    "skip": "Skip the idea of trading Nvidia signals from us for now, because there are none to trade. Anyone selling you Nvidia alerts on the strength of the ticker alone is selling the ticker. TSMC or AMD gives you live semiconductor exposure that actually passed our bar."
+  },
+  "faq": [
+    {
+      "q": "Why is Nvidia in shadow?",
+      "a": "Its run trading live did not earn its place. The setups kept firing into a stock whose parabolic shape punished the entries, and keeping it live because Nvidia is popular would have been marketing, not discipline. Shadow lets the engine keep learning on the name without charging anyone for the lesson.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is the Nvidia engine for sale?",
+      "a": "No, and there is nothing to buy. Nvidia is not a live engine, shadow entries are scored rather than sent, and no plan includes it. If the shadow record ever earns a promotion, that decision will be announced plainly instead of slipped into a checkout.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What changed for Nvidia in December 2026?",
+      "a": "We found the shadow engine had sat silent on Nvidia for months, with nothing firing and no adjustments, which meant the name was parked rather than studied. Put momentum came back in shadow with entry-location discipline, and allowed versus blocked entries now get scored every week. The latest closed shadow trade stands on this page win or lose, which is rather the point. Silence was the bug. Scoring is the fix.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What would bring Nvidia back?",
+      "a": "A shadow record that clears the same promotion bar every symbol faces, over a sample large enough to mean something. There is no promised date and no shortcut for a famous ticker. The bar is the point.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "TSM",
+      "reason": "TSMC manufactures Nvidia's advanced chips and trades live today, so it carries AI demand without the parabolic entry problem."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/nvda-parabolic-moves.html",
+      "label": "Nvidia parabolic moves",
+      "reason": "Vertical advances are exactly where Nvidia entries went wrong, and this guide walks through that shape in detail."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMD",
+      "reason": "AMD is the live alternative in AI accelerators, with its own drivers and an engine that currently earns its place."
+    }
+  ],
+  "close": {
+    "punchline": "Nvidia is too important to ignore and, for now, too punishing to sell."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Shadow means scored, not sold",
+      "body": "Nvidia once traded live here, and it did not earn its place, so the engine moved to shadow rather than coasting on a famous name. The engine still watches every session, records shadow entries from recorded quotes, and scores them against the same promotion bar every symbol faces. No alerts go out on this name, because there is nothing here we are willing to charge for. That may change if the shadow record earns it over a meaningful sample. It also may not, and this page will say so either way instead of quietly disappearing."
+    }
+  }
+}
