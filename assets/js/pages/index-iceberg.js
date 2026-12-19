@@ -18,7 +18,79 @@
 (() => {
     const section = document.querySelector('.iceberg-section');
     if (!section) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // still picture, every label readable
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        staticDesktopSky(); return; // still picture, every label readable, sky included
+    }
+    // Reduced motion still deserves the canopy, just without a clock.
+    // This paints the desktop stars once per size from the same seeded
+    // recipe the live sky uses, then nothing animates, twinkles, or
+    // shoots. Phones keep their still art exactly as it was. The
+    // literals repeat WL and PEAK below because this runs before those
+    // constants exist; the art hasn't moved, so neither have they.
+    function staticDesktopSky() {
+        const stage = section.querySelector('.ice-stage');
+        const shade = stage && stage.querySelector('.ice-shade');
+        if (!stage || !shade) return;
+        const sky = document.createElement('canvas');
+        sky.className = 'ice-sky'; sky.setAttribute('aria-hidden', 'true');
+        shade.after(sky);
+        const g = sky.getContext('2d');
+        const PEAK = [[.255,.347],[.315,.275],[.38,.225],[.45,.155],[.505,.095],
+            [.56,.16],[.625,.225],[.69,.285],[.76,.347]];
+        const paint = () => {
+            const W = stage.clientWidth, H = stage.clientHeight;
+            if (W <= 820 || !H) { sky.width = sky.height = 0; return; }
+            const dpr = Math.min(devicePixelRatio || 1, 1.75), dev = 1 / dpr;
+            sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // The still art is object-fit: cover, so reproduce that fit
+            // to know where the waterline and peak actually landed.
+            const sc = Math.max(W / 2048, H / 1152);
+            const iw = 2048 * sc, ih = 1152 * sc, ix = (W - iw) / 2, iy = (H - ih) / 2;
+            const wlY = iy + .347 * ih;
+            const peak = PEAK.map(([u, v]) => [ix + u * iw, iy + v * ih]);
+            const onIce = (x, y) => { let inside = false;
+                for (let i = 0, j = peak.length - 1; i < peak.length; j = i++) {
+                    const [xi, yi] = peak[i], [xj, yj] = peak[j];
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                } return inside; };
+            let seed = 20261218;
+            const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            const clamp01 = v => Math.max(0, Math.min(1, v));
+            g.save();
+            g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+            g.globalCompositeOperation = 'screen';
+            const n = Math.round(Math.max(480, Math.min(1600, W * Math.max(0, wlY) / 620)));
+            for (let i = 0; i < n; i++) {
+                const m = rnd(), tint = rnd(), spike = i % 59 === 23;
+                const x = rnd() * W, y = 6 + (rnd() ** 1.28) * Math.max(0, wlY - 14);
+                rnd(); rnd(); rnd(); // keep the seeded sequence in step with the live sky
+                if (y > wlY - 4 || onIce(x, y)) continue;
+                const a = Math.min(1, (spike ? 1 : .36 + .64 * (m ** 1.55)) * 1.14)
+                    * (.22 + .78 * clamp01((wlY - 8 - y) / 120));
+                if (a < .03) continue;
+                const rgb = tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202';
+                const px = Math.round(x * dpr) / dpr, py = Math.round(y * dpr) / dpr;
+                if (spike) {
+                    const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+                    g.lineWidth = dev;
+                    for (const [x0,y0,x1,y1] of [[cx-len,cy,cx+len,cy],[cx,cy-len*.78,cx,cy+len*.78]]) {
+                        const gr = g.createLinearGradient(x0,y0,x1,y1);
+                        gr.addColorStop(0, `rgba(${rgb},0)`);
+                        gr.addColorStop(.5, `rgba(${rgb},${a * .82})`);
+                        gr.addColorStop(1, `rgba(${rgb},0)`);
+                        g.strokeStyle = gr; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke();
+                    }
+                }
+                g.fillStyle = `rgba(${rgb},${a})`;
+                const size = (!spike && m > .94 ? 2 : 1) * dev;
+                g.fillRect(px, py, size, size);
+            }
+            g.restore();
+        };
+        paint();
+        new ResizeObserver(paint).observe(stage);
+    }
 
     const pin = section.querySelector('.ice-pin');
     const art = section.querySelector('.ice-art');
@@ -102,6 +174,45 @@
     // deep, pull back to rest. The dots below use the same math,
     // which is how they stay on the ice instead of floating.
     const stage = pin.querySelector('.ice-stage');
+    // Desktop's sky, on its own canvas. The stars were never lost
+    // up here. They only ever existed inside drawShot, the phone
+    // camera, because the Starlight round was a phone round, and
+    // desktop's one canvas is masked to the art's rectangle and
+    // paints below the waterline besides. A second canvas keeps
+    // the canopy off that mask and above the shade, whose side
+    // darkening would swallow stars at the edges. Phones never
+    // size or paint it, so the approved phone shot can't move.
+    const sky = document.createElement('canvas');
+    sky.className = 'ice-sky'; sky.setAttribute('aria-hidden', 'true');
+    stage.querySelector('.ice-shade').after(sky);
+    const skyCtx = sky.getContext('2d');
+    let skyStars = [], skyT = 0;
+    const skyBase = document.createElement('canvas'); // steady stars, painted once per layout
+    // The phone canopy's own recipe, seeded separately so its
+    // arrangement stays exactly what he approved: minute points
+    // carrying brightness instead of size, cool white mostly, a
+    // handful with diffraction spikes, thinning toward the
+    // horizon. Positions are fractions of the sky here, because
+    // a desktop sky changes shape with the window.
+    const SKY_SEED_STARS = (() => {
+        let seed = 20261218;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        return Array.from({ length: 1700 }, (_, i) => {
+            const m = rnd(), tint = rnd();
+            const spike = i % 59 === 23;
+            return { x: rnd(), y: rnd() ** 1.28,
+                a: spike ? 1 : .36 + .64 * (m ** 1.55),
+                big: !spike && m > .94, spike,
+                rgb: tint < .62 ? '205,226,255' : tint < .88 ? '246,249,255' : '255,233,202',
+                // A small share twinkles, on long staggered cycles.
+                // The first desktop sky breathed most of the field on
+                // a faint sine, and he read it, correctly, as a sky
+                // with no life in it: everything moving a little is
+                // the same as nothing moving. Here and there means
+                // most stars never change at all.
+                tw: rnd() > .82, ph: rnd() * 6.28, per: 5.5 + rnd() * 6.5 };
+        });
+    })();
     // [p, scale, focusU, focusV, centerY] in the 480x1040 composition
     const CAM = [
         [0, .455, .505, .500, 505], [.06, .445, .510, .465, 495],
@@ -242,7 +353,17 @@
         };
         im.src = art.getAttribute('src');
     }
-    function drawShot(p, t = 0, travelling = false) {
+    // region splits a resting frame at the waterline: 'water' repaints
+    // from a few composition pixels above the line down, 'sky' paints
+    // everything above that same edge, and 'all' is the frame this
+    // always drew. The edge sits 7 units above the waterline because
+    // the surface shimmer and ripples reach that far up, and it snaps
+    // to the device pixel grid so the two clips share a boundary
+    // instead of leaving a half-covered row between them. Stars run
+    // in both passes, clipped: the horizon strip belongs to the
+    // water pass, so a water frame never erases a star it doesn't
+    // put back. Same t in both passes, same picture as 'all'.
+    function drawShot(p, t = 0, travelling = false, region = 'all') {
         const q = seqRect();
         ctx.save();
         ctx.translate(q.x, q.y); ctx.scale(q.s, q.s);
@@ -251,16 +372,30 @@
         const bg = ctx.createLinearGradient(0, 0, 0, 1040);
         bg.addColorStop(0, '#030610'); bg.addColorStop(.34, '#061222');
         bg.addColorStop(.52, '#051120'); bg.addColorStop(1, '#02060f');
-        ctx.fillStyle = bg; ctx.fillRect(vx, vy, vw, vh);
-        if (!shot) { ctx.restore(); return; }
+        if (!shot) { ctx.fillStyle = bg; ctx.fillRect(vx, vy, vw, vh); ctx.restore(); return; }
         const cam = camera(p), NW = shot.nw, NH = shot.nh;
+        const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
+        const wlY = dy + WL * NH * cam.s;
+        const dpr0 = Math.min(devicePixelRatio || 1, 1.75);
+        const edge = (Math.round(dpr0 * (q.y + q.s * (wlY - 7))) / dpr0 - q.y) / q.s;
+        const top = region === 'water' ? Math.max(vy, edge) : vy;
+        const bottom = region === 'sky' ? Math.min(vy + vh, edge) : vy + vh;
+        if (bottom <= top) { ctx.restore(); return; } // deep stations have no sky to paint
+        // Only the shared edge is exact. The other three sides run
+        // past the canvas, because a clip that ends on a fractional
+        // device pixel antialiases the last row and column pale.
+        if (region !== 'all') {
+            const ct = region === 'water' ? top : vy - 20;
+            const cb = region === 'sky' ? bottom : vy + vh + 20;
+            ctx.beginPath(); ctx.rect(vx - 20, ct, vw + 40, cb - ct); ctx.clip();
+        }
+        const water = region !== 'sky';
+        ctx.fillStyle = bg; ctx.fillRect(vx, top, vw, bottom - top);
         const gx = 240 + (.505 - cam.u) * NW * cam.s * .35;
         const gy = cam.cy + (.52 - cam.v) * NH * cam.s * .35;
         const gr = 340 + cam.s * 420;
         ctx.drawImage(shot.glow, gx - gr, gy - gr, gr * 2, gr * 2);
         const depth = seg(p, .12, .30) * (1 - seg(p, .88, .99) * .7);
-        const dx = 240 - cam.u * NW * cam.s, dy = cam.cy - cam.v * NH * cam.s;
-        const wlY = dy + WL * NH * cam.s;
         // Moving water on the phone (prototype, December 18th). Desktop
         // has had living water all along in drawWater; the phone shot was
         // the frozen one, because drawShot only knew scroll progress and
@@ -275,6 +410,7 @@
         // still stays heavy: refraction is zero at the waterline itself
         // and tops out near six composition pixels at the deep tip, and
         // most of what the eye reads as movement is still light.
+        if (water) {
         ctx.save();
         ctx.beginPath(); ctx.rect(vx, Math.max(wlY, vy), vw, vy + vh); ctx.clip();
         ctx.globalCompositeOperation = 'screen';
@@ -288,6 +424,7 @@
             ctx.drawImage(shot.rays, 30 - (cam.u - .505) * 200 - Math.sin(t * .12 + 1.4) * 56, 0, 640, 1040);
         }
         ctx.restore();
+        }
         // The crystal, cropped to what's on screen. Above the waterline
         // it's the one cropped draw it always was. Below it, the same
         // crop arrives in strips, each strip nudged sideways by two slow
@@ -298,9 +435,11 @@
         const x1 = Math.min(dx + NW * cam.s, vx + vw), y1 = Math.min(dy + NH * cam.s, vy + vh);
         if (x1 > x0 && y1 > y0) {
             const dry = Math.min(y1, Math.max(y0, wlY + 1));
-            if (dry > y0)
-                ctx.drawImage(shot.art, (x0 - dx) / cam.s, (y0 - dy) / cam.s,
-                    (x1 - x0) / cam.s, (dry - y0) / cam.s, x0, y0, x1 - x0, dry - y0);
+            const dryTop = Math.max(y0, top), dryBot = Math.min(dry, bottom);
+            if (dryBot > dryTop)
+                ctx.drawImage(shot.art, (x0 - dx) / cam.s, (dryTop - dy) / cam.s,
+                    (x1 - x0) / cam.s, (dryBot - dryTop) / cam.s, x0, dryTop, x1 - x0, dryBot - dryTop);
+            if (water) {
             const strip = travelling ? 18 : 8, artBottom = dy + NH * cam.s;
             // Wider than the screen, so a strip leaning right never
             // leaves a dark gap standing at the left edge.
@@ -317,11 +456,12 @@
                 ctx.drawImage(shot.art, (ex0 - dx) / cam.s, (y - dy) / cam.s,
                     (ex1 - ex0) / cam.s, h / cam.s, ex0 + off, y, ex1 - ex0, h);
             }
+            }
         }
         // Caustics: the desktop textures, clipped to the submerged hull
         // through the camera, drifting in two layers at low alpha. This
         // is the layer that says water without moving a single facet.
-        if (y1 > wlY && x1 > x0) {
+        if (water && y1 > wlY && x1 > x0) {
             ctx.save();
             ctx.beginPath();
             HULL.forEach(([u, v], i) => { const hx = dx + u * NW * cam.s, hy = dy + v * NH * cam.s; i ? ctx.lineTo(hx, hy) : ctx.moveTo(hx, hy); });
@@ -372,7 +512,7 @@
                 const st = shot.stars[i];
                 const x = st.x - (cam.u - .505) * 190;
                 const y = st.y - (cam.v - .50) * 170 - (cam.s - .455) * 130;
-                if (x < vx - 8 || x > vx + vw + 8 || y < vy - 8 || y > wlY - 4 || onIce(x, y)) continue;
+                if (x < vx - 8 || x > vx + vw + 8 || y < top - 8 || y > Math.min(wlY - 4, bottom + 8) || onIce(x, y)) continue;
                 // Ease toward the horizon, and twinkle as brightness
                 // only. A point that grows and shrinks breathes, and
                 // breathing is what the bubbles below already do.
@@ -410,7 +550,7 @@
             // either corner. All of them stay clear of the nav (which
             // ends near 60px), the pill and the headline on his phone,
             // and the clip above still retires them at the waterline.
-            if (L.shoot && shootOn && wlY - vy > 150) {
+            if (region !== 'water' && L.shoot && shootOn && wlY - vy > 150) {
                 const FIRST = 2.4, EVERY = 16, DUR = 1.5;
                 const since = shootT - FIRST;
                 const cyc = since < 0 ? -1 : Math.floor(since / EVERY);
@@ -460,7 +600,7 @@
         // Currents: six elongated bands of light travelling through the
         // dark at their own speeds and directions, tied to art depth so
         // the camera carries them, wrapping across the visible slice.
-        if (!travelling) {
+        if (water && !travelling) {
             ctx.save(); ctx.globalCompositeOperation = 'screen';
             ctx.beginPath(); ctx.rect(vx, Math.max(wlY + 4, vy), vw, vh); ctx.clip();
             for (let i = 0; i < 6; i++) {
@@ -500,7 +640,7 @@
         // Surface shimmer: short gold catches drifting along the real
         // waterline, the desktop's own recipe. They live only where the
         // line is on screen, so the deep stations pay nothing for them.
-        if (wlY > vy - 4 && wlY < vy + vh + 4) {
+        if (water && wlY > vy - 4 && wlY < vy + vh + 4) {
             ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
             for (let i = 0; i < 22; i++) {
                 const speed = .020 + (i % 4) * .009;
@@ -549,7 +689,7 @@
         // Bubbles and dust, rising in art space so the camera carries
         // them honestly, gone at the surface. Eleven on a phone, the
         // count layout already chose.
-        for (const b of bubbles) {
+        if (water) for (const b of bubbles) {
             const span = .62;
             const v = WL + .03 + ((b.v - WL - t * b.speed) % span + span) % span;
             const x = dx + b.u * NW * cam.s + Math.sin(t * 1.7 + b.phase) * 7 + Math.sin(t * 3.3 + b.phase * 2) * 2;
@@ -571,7 +711,7 @@
                 }
             }
         }
-        {
+        if (water) {
             for (const q2 of shot.parts) {
                 const par = q2.near ? 1 : .45;
                 const x = q2.x * 480 - (cam.u - .505) * 900 * par + Math.sin(p * 4 + q2.ph) * 5 + Math.sin(t * .28 + q2.ph) * 18 * par + Math.sin(t * .07 + q2.ph * 2) * 10;
@@ -650,15 +790,72 @@
             img = { nw, nh, w: nw * scale, h: nh * scale };
             img.x = (W - img.w) / 2; img.y = (H - img.h) / 2;
         } else {
-            // About 15% under cover, at Hamza's call: at full bleed the
-            // deck lip's glass band sliced straight through the peak as
-            // the section covered the walkthrough. Smaller, the tip sits
-            // clear of the distortion, and the art's edges feather into
-            // the section's dark instead of ending in a rectangle.
-            const scale = Math.max(W / nw, H / nh) * .85;
-            img = { nw, nh, w: nw * scale, h: nh * scale };
-            img.x = (W - img.w) / 2; img.y = (H - img.h) / 2 + H * .015;
+            // The scene takes the space the type doesn't need, no
+            // more and no less. The old rule, 15% under cover, was
+            // sized for a headline parked in the corner, and on a
+            // wide or short window cover is decided by width, so
+            // the crystal grew straight through where a centered
+            // headline has to sit. These reserves mirror the
+            // desktop head in index-iceberg.css exactly: head top,
+            // a 59px pill, the gap, the title clamp, then air
+            // before the peak; at the bottom, the cue's top with
+            // air under the deep tip. The peak and tip sit at 9.5%
+            // and 90.5% of the art, so the height between the two
+            // reserves decides the scale, and their midpoint is
+            // the art's own midpoint. A tall, narrow window would
+            // let that height push the art far past the screen, so
+            // width caps it there and the crystal centers in the
+            // space instead. The lip still can't slice the peak:
+            // the peak sits well below the nav now, farther than
+            // the old rule ever put it.
+            const short = H <= 720;
+            const headTop = short ? 86 : clamp(H * .10, 90, 110);
+            const title = clamp(Math.min(W * .04, H * .06), 36, 58);
+            const peakY = headTop + 59 + (short ? 10 : 14) + title * .99 + 12;
+            const tipY = H - H * .035 - 122 - 16;
+            let h = Math.max(240, (tipY - peakY) / .81);
+            h = Math.min(h, W * 1.22 * nh / nw, H * .78);
+            img = { nw, nh, w: nw * h / nh, h };
+            img.x = (W - img.w) / 2;
+            img.y = (peakY + tipY) / 2 - h / 2;
         }
+        // Place the canopy for this window. Count follows the
+        // sky's area, so a big screen doesn't spread the phone's
+        // 740 points thin and a small one doesn't crowd them into
+        // noise, and the inflated peak outline keeps stars off
+        // the crystal the same way the phone shot does.
+        if (mobile) { skyStars = []; sky.width = sky.height = 0; }
+        else {
+            sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const wlY = img.y + WL * img.h;
+            const peak = PEAK.map(([u, v]) => [img.x + u * img.w, img.y + v * img.h]);
+            const onIce = (x, y) => {
+                let inside = false;
+                for (let i = 0, j = peak.length - 1; i < peak.length; j = i++) {
+                    const [xi, yi] = peak[i], [xj, yj] = peak[j];
+                    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                }
+                return inside;
+            };
+            const n = Math.round(clamp(W * Math.max(0, wlY) / 620, 480, 1600));
+            skyStars = [];
+            for (let i = 0; i < n; i++) {
+                const st = SKY_SEED_STARS[i % SKY_SEED_STARS.length];
+                const x = st.x * W, y = 6 + st.y * Math.max(0, wlY - 14);
+                if (y > wlY - 4 || onIce(x, y)) continue;
+                skyStars.push({ ...st, x, y,
+                    base: Math.min(1, st.a * STAR_LEVEL.a) * (.22 + .78 * clamp((wlY - 8 - y) / 120)) });
+            }
+            paintSkyBase(wlY);
+        }
+        if (mobile) skyBase.width = skyBase.height = 0;
+        // The stage background continues the art's deep water, so it
+        // needs the art's rectangle in CSS terms. Desktop only in
+        // effect: the rule that reads these lives above the phone width.
+        stage.style.setProperty('--ice-art-w', img.w + 'px');
+        stage.style.setProperty('--ice-art-h', img.h + 'px');
+        stage.style.setProperty('--ice-art-bottom', (img.y + img.h) + 'px');
         art.style.cssText = `left:${img.x}px;top:${img.y}px;width:${img.w}px;height:${img.h}px;object-fit:fill`;
         // The water canvas covers the whole stage but only paints
         // inside the art's rectangle, so its feather has to be placed
@@ -666,8 +863,16 @@
         // would leave the refraction strips starting with real alpha
         // at the art's edge, which is the hard line Hamza saw.
         if (!mobile) {
-            const m = `linear-gradient(90deg, transparent ${img.x}px, #000 ${img.x + img.w * .17}px, #000 ${img.x + img.w * .83}px, transparent ${img.x + img.w}px),`
-                + `linear-gradient(180deg, transparent ${img.y}px, #000 ${img.y + img.h * .07}px, #000 ${img.y + img.h * .93}px, transparent ${img.y + img.h}px)`;
+            // Smoothstep stops, not one linear ramp, and they mirror
+            // the art's mask in index-iceberg.css stop for stop. A
+            // linear feather changes slope all at once where it
+            // starts and again where it ends, and the eye reads both
+            // corners as edges even when the colors nearly match.
+            // The bottom keeps full alpha just past the tip at 90.5%,
+            // then eases away into the stage glow that continues it.
+            const X = f => img.x + img.w * f, Y = f => img.y + img.h * f;
+            const m = `linear-gradient(90deg, transparent ${X(0)}px, rgba(0,0,0,.16) ${X(.0425)}px, rgba(0,0,0,.5) ${X(.085)}px, rgba(0,0,0,.84) ${X(.1275)}px, #000 ${X(.17)}px, #000 ${X(.83)}px, rgba(0,0,0,.84) ${X(.8725)}px, rgba(0,0,0,.5) ${X(.915)}px, rgba(0,0,0,.16) ${X(.9575)}px, transparent ${X(1)}px),`
+                + `linear-gradient(180deg, transparent ${Y(0)}px, rgba(0,0,0,.16) ${Y(.0175)}px, rgba(0,0,0,.5) ${Y(.035)}px, rgba(0,0,0,.84) ${Y(.0525)}px, #000 ${Y(.07)}px, #000 ${Y(.905)}px, rgba(0,0,0,.84) ${Y(.929)}px, rgba(0,0,0,.5) ${Y(.953)}px, rgba(0,0,0,.16) ${Y(.976)}px, transparent ${Y(1)}px)`;
             canvas.style.webkitMaskImage = m; canvas.style.maskImage = m;
             canvas.style.webkitMaskComposite = 'source-in'; canvas.style.maskComposite = 'intersect';
         } else { canvas.style.webkitMaskImage = ''; canvas.style.maskImage = ''; }
@@ -708,6 +913,120 @@
             speed: mobile ? .015 + (i % 5) * .006 : .006 + (i % 5) * .0022,
             phase: i * 1.7, dust: mobile ? i % 4 === 3 : i % 3 === 2,
         }));
+    }
+
+    // One star, brightness only. Crispness is the whole effect, so
+    // points snap to the canvas's device pixel grid, the phone's own
+    // lesson. A point off that grid smears into a soft disc, and soft
+    // discs read as bubbles.
+    function paintStar(g, st, a, dpr) {
+        if (a < .03) return;
+        const dev = 1 / dpr;
+        const px = Math.round(st.x * dpr) / dpr, py = Math.round(st.y * dpr) / dpr;
+        if (st.spike) {
+            const cx = px + dev / 2, cy = py + dev / 2, len = 7 * dev;
+            g.lineWidth = dev;
+            for (const [x0, y0, x1, y1] of [[cx - len, cy, cx + len, cy],
+                    [cx, cy - len * .78, cx, cy + len * .78]]) {
+                const gr = g.createLinearGradient(x0, y0, x1, y1);
+                gr.addColorStop(0, `rgba(${st.rgb},0)`);
+                gr.addColorStop(.5, `rgba(${st.rgb},${a * .82})`);
+                gr.addColorStop(1, `rgba(${st.rgb},0)`);
+                g.strokeStyle = gr;
+                g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+            }
+        }
+        g.fillStyle = `rgba(${st.rgb},${a})`;
+        const size = (st.big ? 2 : 1) * dev;
+        g.fillRect(px, py, size, size);
+    }
+    // The steady field, painted once when the window changes shape.
+    // Repainting a thousand points at the water's 30fps to move a
+    // handful of them was the old sky's quiet waste.
+    function paintSkyBase(wlY) {
+        const dpr = Math.min(devicePixelRatio || 1, 1.75);
+        skyBase.width = sky.width; skyBase.height = sky.height;
+        const g = skyBase.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.save();
+        g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+        g.globalCompositeOperation = 'screen';
+        for (const st of skyStars) if (!st.tw) paintStar(g, st, st.base, dpr);
+        g.restore();
+    }
+
+    function drawSky(t) {
+        if (!skyStars.length || !img) return;
+        const g = skyCtx, wlY = img.y + WL * img.h;
+        g.clearRect(0, 0, W, H);
+        const dpr = Math.min(devicePixelRatio || 1, 1.75), dev = 1 / dpr;
+        // A frame is one blit of the steady field, the twinkling
+        // share, and maybe a shooting star. The loop itself only
+        // runs while the section is on screen, the same observer
+        // the water already answers to.
+        if (skyBase.width) g.drawImage(skyBase, 0, 0, W, H);
+        g.save();
+        g.beginPath(); g.rect(0, 0, W, Math.max(0, wlY - 2)); g.clip();
+        g.globalCompositeOperation = 'screen';
+        // Here and there, in numbers: about 18% of the field can
+        // twinkle at all, each on its own 5.5 to 12 second cycle,
+        // and the event itself takes only the first fifth of that
+        // cycle. At any moment a few percent of the sky is mid-flare
+        // and the rest is honestly still, which is what makes the
+        // ones that move readable. Dim stars flare toward bright,
+        // because a multiplier alone can't lift a faint point into
+        // notice. The spiked stars already sit at full brightness,
+        // so theirs is a brief dip instead, a blink rather than a
+        // flare. Size never changes either way.
+        for (const st of skyStars) {
+            if (!st.tw) continue;
+            const u = ((t / st.per + st.ph / 6.283) % 1 + 1) % 1;
+            let a = st.base;
+            if (u < .22) {
+                const bell = Math.sin(Math.PI * u / .22) ** 2;
+                a = st.spike ? st.base * (1 - .52 * bell)
+                    : Math.min(1, st.base + bell * .38 * (1 - st.base));
+            }
+            paintStar(g, st, a, dpr);
+        }
+        // The occasional shooting star he picked with the high
+        // canopy, on visible time: the first pass a few seconds
+        // after the section arrives, then a long stillness
+        // between passes. Paths stay in the open sky at the sides
+        // and over the headline's shoulders, clear of the nav and
+        // the pill, and the clip above retires them at the water.
+        if (STAR_LEVEL.shoot && wlY > 170) {
+            const FIRST = 3, EVERY = 18, DUR = 1.5, since = skyT - FIRST;
+            const cyc = since < 0 ? -1 : Math.floor(since / EVERY);
+            const u = since - cyc * EVERY;
+            if (cyc >= 0 && u < DUR) {
+                const k = u / DUR;
+                const PATHS = [
+                    [.97, 64, .79, 128], [.03, 58, .20, 118],
+                    [.88, 44, .66, 84], [.12, 40, .33, 78],
+                ];
+                const [ax, ay, bx, by] = PATHS[cyc % PATHS.length];
+                const sx = ax * W, sy = ay, ex = bx * W, ey = by;
+                const e = 1 - (1 - k) ** 1.35;
+                const hx = sx + (ex - sx) * e, hy = sy + (ey - sy) * e;
+                const fade = Math.sin(Math.PI * Math.min(1, k * 1.04)) ** .8;
+                const dist = Math.hypot(ex - sx, ey - sy);
+                const tail = Math.min(dist * e, 150) * Math.min(1, k * 5);
+                const tx = hx - (ex - sx) / dist * tail, ty = hy - (ey - sy) / dist * tail;
+                g.lineCap = 'round';
+                for (const [w, a0, a1] of [[3.4, .16, .44], [1.8, .55, 1]]) {
+                    const gr = g.createLinearGradient(tx, ty, hx, hy);
+                    gr.addColorStop(0, 'rgba(220,235,255,0)');
+                    gr.addColorStop(.65, `rgba(220,235,255,${fade * a0})`);
+                    gr.addColorStop(1, `rgba(248,251,255,${fade * a1})`);
+                    g.strokeStyle = gr; g.lineWidth = w * dev;
+                    g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+                }
+                g.fillStyle = `rgba(252,254,255,${fade})`;
+                g.fillRect(Math.round(hx * dpr) / dpr, Math.round(hy * dpr) / dpr, 2.5 * dev, 2.5 * dev);
+            }
+        }
+        g.restore();
     }
 
     function drawWater(t) {
@@ -811,6 +1130,7 @@
             ctx.save(); ctx.globalCompositeOperation = 'screen';
             ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52); ctx.restore();
         }
+        drawSky(t);
     }
 
     // Desktop: eight arrivals across the scroll, one card at a time.
@@ -824,6 +1144,22 @@
     // headline leaves during the first handover, the way it already
     // does on phones, which frees the left column for card two.
     const head = stage.querySelector('.ice-head');
+    const cue = head.querySelector('.ice-scroll-cue');
+    let cueA = -1;
+    // The cue retires as soon as the scroll into the pin says it
+    // worked, well before the head's own fade during the first
+    // travel. It reads scrollY and the cached geometry, the same
+    // two numbers the lip already uses, and it writes only when
+    // the value actually moved. Scrolling back to the whole
+    // iceberg brings it back with the headline it belongs to.
+    function updateCue() {
+        if (!cue || !geom) return;
+        const a = 1 - seg(scrollY - geom.top, 24, 160);
+        if (Math.abs(a - cueA) < .001) return;
+        cueA = a;
+        cue.style.opacity = a.toFixed(3);
+        cue.style.visibility = a > .01 ? 'visible' : 'hidden';
+    }
     function applyProgress(p) {
         const ha = 1 - easeOut(seg(p, .012, .07));
         head.style.opacity = ha;
@@ -1130,12 +1466,13 @@
         stage.style.clipPath = clip ? `inset(${clip}px 0 0)` : '';
     }
     let visible = false, raf = 0, lastWater = 0, waterT = 0, lastFrameAt = 0, smooth = null, velocity = 0,
-        prev = 0, drawn = -1, applied = -1, lastDrawAt = 0;
+        prev = 0, drawn = -1, applied = -1, lastDrawAt = 0, lastSkyAt = 0;
     function frame(now) {
         raf = 0;
         if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
         if (!geom) cacheGeom();
         updateLip();
+        updateCue();
         if (mobile) {
             if (!stationInit) { initStation(); applied = -1; }
             else syncStation();
@@ -1168,8 +1505,34 @@
                 && (station === 0 || station === STATIONS.length - 1)
                 && scrollY >= geom.top - 60 && scrollY <= geom.top + geom.h - H + 60;
             if (shootOn) shootT += dtS;
-            if (camP !== drawn || now - lastDrawAt > 33) {
-                drawn = camP; lastDrawAt = now; drawShot(camP, waterT, !!travel);
+            // A resting phone used to repaint the whole shot at 30fps
+            // because the water moves, full screen under a 36px card
+            // blur, while desktop has always repainted water only.
+            // Now the water keeps its 30fps and the sky answers at
+            // 10fps, which its own motion can't tell apart: the
+            // twinkle is a 20% brightness sine on 2.6 to 7 second
+            // periods, so a 100ms step moves it under 5%. A shooting
+            // star is the one fast thing up there, so while a pass is
+            // actually in the air the sky rides every water frame.
+            // Travel still owns full frames, because the camera
+            // genuinely moves everything, and the deep stations gain
+            // nothing here: their waterline is off screen, so the
+            // water honestly is the whole picture. The win is the
+            // opening and the pull-back, which is where a visitor
+            // actually rests and reads.
+            if (camP !== drawn) {
+                drawn = camP; lastDrawAt = lastSkyAt = now; drawShot(camP, waterT, !!travel);
+            } else if (now - lastDrawAt > 33) {
+                lastDrawAt = now;
+                if (travel) { lastSkyAt = now; drawShot(camP, waterT, true); }
+                else {
+                    drawShot(camP, waterT, false, 'water');
+                    const since = shootT - 2.4;
+                    const shooting = shootOn && since >= 0 && since % 16 < 1.5;
+                    if (shooting || now - lastSkyAt > 100) {
+                        lastSkyAt = now; drawShot(camP, waterT, false, 'sky');
+                    }
+                }
             }
             prev = now;
         } else {
@@ -1182,6 +1545,7 @@
             const raw = clamp((scrollY - geom.top) / Math.max(1, geom.h - H - geom.cover * H));
             const dt = prev ? Math.min(250, Math.max(0, now - prev)) : 0;
             prev = now;
+            skyT += Math.min(50, dt) / 1000; // visible time, the shooting star's clock
             if (smooth === null || !dt) { smooth = smooth === null ? raw : smooth; }
             else {
                 // The walkthrough's critically damped spring, closed form,
@@ -1246,5 +1610,5 @@
     // Test hook, same spirit as the deck's measured vars: lets a scroll
     // test read progress without reaching into closures.
     section._ice = { progress: () => mobile ? camP : smooth, layout, shot: () => !!shot, geom: () => geom, draw: drawShot, waterT: () => waterT, shootT: () => shootT, shootOn: () => shootOn, img: () => img,
-        station: () => station, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
+        station: () => station, skyStars: () => skyStars.length, skyTwinkle: () => skyStars.filter(s => s.tw).length, drawSky, hysteresis: HYSTERESIS, stationFor: (y, from) => geom ? stationFor(y, from) : null, offsets: () => geom ? stationOffsets() : null, travelling: () => !!travel, earned: () => earned, range: () => geom ? pinnedRange() : null };
 })();
