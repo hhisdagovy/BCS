@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
+import { grantedTickers } from "../_shared/entitlements.ts";
+import { kickFromGrantedChannels } from "../_shared/telegram.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -113,6 +115,34 @@ Deno.serve(async (request) => {
       }, 400);
     }
 
+    // Channels first, rows second. Deleting the entitlement and the
+    // Telegram link used to be the whole job, which threw away the only
+    // record of which channels the member sat in and which Telegram user
+    // to remove. A kick failure does not block the deletion an admin
+    // asked for, but it comes back in the response and in the audit rows.
+    const { data: entitlement } = await supabaseAdmin
+      .from("bcs_entitlements").select("*").eq("user_id", targetUserId).maybeSingle();
+    const { data: channelAccess } = await supabaseAdmin
+      .from("bcs_channel_access").select("telegram_channels").eq("user_id", targetUserId).maybeSingle();
+    const { data: telegramLink } = await supabaseAdmin
+      .from("bcs_telegram_links").select("telegram_user_id").eq("user_id", targetUserId).maybeSingle();
+    let telegram: { kicked: number; failures?: unknown[]; skipped?: string } = { kicked: 0, skipped: "no telegram link" };
+    if (telegramLink?.telegram_user_id) {
+      const tickers = grantedTickers(entitlement, channelAccess?.telegram_channels);
+      telegram = await kickFromGrantedChannels(tickers, Number(telegramLink.telegram_user_id), async (result) => {
+        await supabaseAdmin.from("bcs_telegram_actions").insert({
+          user_id: targetUserId,
+          telegram_user_id: telegramLink.telegram_user_id,
+          ticker: result.ticker,
+          action: "kick",
+          status: result.ok ? "ok" : "error",
+          reason: "admin_delete",
+          detail: result.ok ? {} : { description: result.description ?? null },
+        });
+      });
+    }
+
+    await tryDeleteUserRows(supabaseAdmin, "bcs_telegram_links", targetUserId);
     await tryDeleteUserRows(supabaseAdmin, "bcs_channel_access", targetUserId);
     await tryDeleteUserRows(supabaseAdmin, "bcs_member_app_state", targetUserId);
     await tryDeleteUserRows(supabaseAdmin, "bcs_entitlements", targetUserId);
@@ -137,6 +167,7 @@ Deno.serve(async (request) => {
     return jsonResponse({
       ok: true,
       message: "Member data removed and Supabase Auth user deleted.",
+      telegram,
     }, 200);
   } catch (error) {
     console.error("admin-delete-member error", error);

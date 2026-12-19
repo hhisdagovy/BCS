@@ -36,14 +36,6 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
   });
 }
 
-// Invite links come from TELEGRAM_INVITE_<TICKER> for whichever tickers
-// the member holds. The old hardcoded six meant a member granted MSFT
-// would have been handed no link at all, silently, because the config
-// object had no MSFT key to read.
-function telegramInvite(ticker: string) {
-  return String(Deno.env.get(`TELEGRAM_INVITE_${ticker}`) ?? "").trim();
-}
-
 function normalizeEmail(value: string) {
   return String(value || "").trim().toLowerCase();
 }
@@ -171,26 +163,20 @@ async function loadEntitlementState(
   return null;
 }
 
-async function loadChannelAccess(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-): Promise<{ telegram_channels: string[] } | null> {
-  const { data } = await supabase
-    .from("bcs_channel_access")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-  return data || null;
-}
-
+/**
+ * Which channels this member holds, and nothing a browser could forward.
+ * The dashboard only ever read inviteUrl as a yes-or-no availability flag,
+ * but the shared link itself still rode along in every state response.
+ * Real invites are single-use and the bot mints them in Telegram, where
+ * the member's identity is known; `access` is the flag the dashboard
+ * already accepts.
+ */
 function buildTelegramChannels(allowedTickers: string[]) {
-  return allowedTickers
-    .map((ticker) => ({
-      ticker,
-      label: `${ticker} Telegram`,
-      inviteUrl: telegramInvite(ticker),
-    }))
-    .filter((channel) => Boolean(channel.inviteUrl));
+  return allowedTickers.map((ticker) => ({
+    ticker,
+    label: `${ticker} Telegram`,
+    access: true,
+  }));
 }
 
 function isTruthySetupCompleted(value: unknown): boolean {
@@ -293,11 +279,9 @@ async function updateSingleChannelSelection(
 function buildStateResponse({
   authUser,
   entitlement,
-  channelAccess,
 }: {
   authUser: any;
   entitlement: Record<string, any> | null;
-  channelAccess: Record<string, any> | null;
 }) {
   const metadataProfile = mapProfileFromMetadata(authUser.user_metadata || {});
   const entitlementStatus = String(entitlement?.entitlement_status || "").toLowerCase();
@@ -318,11 +302,10 @@ function buildStateResponse({
 
   // A revoked member keeps their plan record for history but loses all channel
   // access: no Telegram invite links are handed out by the dashboard.
-  const telegramChannels = accessRevoked
-    ? []
-    : plan !== "bundle" && channelAccess?.telegram_channels?.length
-      ? buildTelegramChannels((channelAccess.telegram_channels as string[]).map((t) => normalizeChannelTicker(t)).filter(Boolean))
-      : buildTelegramChannels(allowedTickers);
+  // The entitlement is the purchase, so it decides. A channel-access row
+  // used to override it for single plans, which meant a stale row could
+  // keep showing, and handing out, a channel nobody had paid for lately.
+  const telegramChannels = accessRevoked ? [] : buildTelegramChannels(allowedTickers);
 
   const pendingTickerSelection = !accessRevoked && plan === "single" && (entitlementStatus === ENTITLEMENT_STATUS.PENDING || (!allowedTicker && !allowedTickers.length));
 
@@ -350,7 +333,6 @@ async function handleAction(
 ) {
   const action = String(body?.action || "fetch_state").toLowerCase();
   const entitlement = await loadEntitlementState(supabase, authUser.id, authUser.email || "");
-  const channelAccess = entitlement ? await loadChannelAccess(supabase, entitlement.user_id || authUser.id) : null;
 
   if (action === "complete_setup") {
     if (isEntitlementBlocked(entitlement?.entitlement_status)) {
@@ -392,12 +374,10 @@ async function handleAction(
     }
 
     const refreshedEntitlement = await loadEntitlementState(supabase, authUser.id, authUser.email || "");
-    const refreshedAccess = await loadChannelAccess(supabase, authUser.id);
 
     return buildStateResponse({
       authUser: { ...authUser, user_metadata: metadata },
       entitlement: refreshedEntitlement,
-      channelAccess: refreshedAccess,
     });
   }
 
@@ -442,7 +422,7 @@ async function handleAction(
     };
   }
 
-  return buildStateResponse({ authUser, entitlement, channelAccess });
+  return buildStateResponse({ authUser, entitlement });
 }
 
 function jsonResponse(body: unknown, status: number) {
