@@ -879,7 +879,7 @@
                         if (accessErr) console.warn('channel_access revoke:', accessErr);
                     } else if (entStatus === 'active') {
                         const channels = plan === 'bundle'
-                            ? ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN']
+                            ? ['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN']
                             : (ticker ? [ticker] : []);
                         const { error: accessErr } = await supabase
                             .from('bcs_channel_access')

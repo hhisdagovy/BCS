@@ -1,4 +1,4 @@
-import { SUPPORTED_TICKERS } from "./telegram.ts";
+import { normalizeChannelTicker, SIGNUM_TICKERS } from "./tickers.ts";
 
 export const ENTITLEMENT_BLOCKED_STATUSES = [
   "revoked",
@@ -18,10 +18,12 @@ export function entitledTickers(entitlement: Record<string, unknown> | null): st
   if (isEntitlementBlocked(entitlement.entitlement_status)) return [];
 
   const plan = String(entitlement.plan ?? "").trim().toLowerCase();
-  if (plan === "bundle") return [...SUPPORTED_TICKERS];
+  // The plan decides the bundle, not the stored row, so a row written
+  // before the MSFT swap cannot keep granting NVDA.
+  if (plan === "bundle") return [...SIGNUM_TICKERS];
 
   const tickers = Array.isArray(entitlement.allowed_tickers) ? entitlement.allowed_tickers : [];
-  return tickers
-    .map((t) => String(t).trim().toUpperCase())
-    .filter((t) => (SUPPORTED_TICKERS as readonly string[]).includes(t));
+  // Stored rows keep legacy channels. New selections are gated to the
+  // live fleet where they are made, not here.
+  return tickers.map((t) => normalizeChannelTicker(t)).filter(Boolean);
 }

@@ -1,9 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { ENTITLEMENT_STATUS } from "../_shared/stripe.ts";
-
-const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
-const DEFAULT_BUNDLE_TICKERS = [...SUPPORTED_TICKERS];
+import { normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -30,11 +28,6 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
 
 function normalizeEmail(value: string) {
   return String(value || "").trim().toLowerCase();
-}
-
-function normalizeTicker(value: string) {
-  const ticker = String(value || "").trim().toUpperCase();
-  return SUPPORTED_TICKERS.includes(ticker) ? ticker : "";
 }
 
 async function assertSiteStaff(
@@ -90,7 +83,7 @@ Deno.serve(async (request) => {
     const firstName = String(body?.firstName || body?.first_name || "").trim();
     const lastName = String(body?.lastName || body?.last_name || "").trim();
     const plan = String(body?.plan || "").trim().toLowerCase();
-    const ticker = normalizeTicker(body?.ticker || body?.allowedTicker || "");
+    const ticker = normalizeLiveTicker(body?.ticker || body?.allowedTicker || "");
     const statusLabel = String(body?.subscriptionStatus || body?.status || "Premium Active").trim();
 
     if (!email || !password || password.length < 6) {
@@ -141,7 +134,7 @@ Deno.serve(async (request) => {
     const now = new Date().toISOString();
 
     const allowedTickers = plan === "bundle"
-      ? DEFAULT_BUNDLE_TICKERS
+      ? [...SIGNUM_TICKERS]
       : [ticker];
 
     const entitlementRow = {

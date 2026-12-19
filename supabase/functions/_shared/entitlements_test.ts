@@ -22,9 +22,20 @@ Deno.test("entitledTickers returns empty for revoked members", () => {
   );
 });
 
-Deno.test("entitledTickers bundle grants all supported tickers", () => {
-  const tickers = entitledTickers({ plan: "bundle", entitlement_status: "active" });
-  assertEquals(tickers, ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"]);
+Deno.test("entitledTickers bundle grants Signum, stale row or not", () => {
+  assertEquals(
+    entitledTickers({ plan: "bundle", entitlement_status: "active" }),
+    ["SPY", "TSLA", "META", "AAPL", "MSFT", "AMZN"],
+  );
+  // A comp row written before the swap still stores NVDA. The plan wins.
+  assertEquals(
+    entitledTickers({
+      plan: "bundle",
+      entitlement_status: "active",
+      allowed_tickers: ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"],
+    }),
+    ["SPY", "TSLA", "META", "AAPL", "MSFT", "AMZN"],
+  );
 });
 
 Deno.test("entitledTickers single plan respects allowed_tickers", () => {
@@ -35,6 +46,16 @@ Deno.test("entitledTickers single plan respects allowed_tickers", () => {
       allowed_tickers: ["meta", "FAKE"],
     }),
     ["META"],
+  );
+  // Newer live symbols provision correctly, and a legacy single NVDA row
+  // keeps reading as NVDA instead of vanishing.
+  assertEquals(
+    entitledTickers({ plan: "single", entitlement_status: "active", allowed_tickers: ["MSFT"] }),
+    ["MSFT"],
+  );
+  assertEquals(
+    entitledTickers({ plan: "single", entitlement_status: "active", allowed_tickers: ["NVDA"] }),
+    ["NVDA"],
   );
 });
 

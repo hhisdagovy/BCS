@@ -8,7 +8,7 @@
     },
     "admin-create-member": {
       "entrypoint": "supabase/functions/admin-create-member/index.ts",
-      "sha256": "ab0bd6110c78ba821f9c1b3c4e49ddbf019887c1347560c30e8d62de44816e9f"
+      "sha256": "29b2249c58e0775bd095ab29802df18ccf93dc68174f4287c74dd5c1fb726299"
     },
     "admin-delete-member": {
       "entrypoint": "supabase/functions/admin-delete-member/index.ts",
@@ -48,7 +48,7 @@
     },
     "member-onboarding": {
       "entrypoint": "supabase/functions/member-onboarding/index.ts",
-      "sha256": "9f8b684fd37eafbf9c238bb5b389f171806ba723e10309ee28e69b800dccb133"
+      "sha256": "0e71a53c10d336a0c588e9cf8f5189ab01a2385f8e9393368b543df4f26152ca"
     },
     "morning-brief-notify": {
       "entrypoint": "supabase/functions/morning-brief-notify/index.ts",
@@ -68,7 +68,7 @@
     },
     "send-test-welcome-email": {
       "entrypoint": "supabase/functions/send-test-welcome-email/index.ts",
-      "sha256": "5df3a036449554bee72ceea880880e3a10d1cc048d2d2a5d2a410217e14e29fe"
+      "sha256": "a7e217b6190281f5f9061efefd1a86720d951aa877650956e24e7da064413eb5"
     },
     "stripe-checkout-fulfillment": {
       "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
@@ -76,11 +76,11 @@
     },
     "stripe-lifecycle": {
       "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",
-      "sha256": "d84cbe7b40e867c517c6185bfca191994d4c269555c90379bb58d69122f51f2d"
+      "sha256": "e4ee8ae8782093b9dce1299fb19a8c716d01382ddff0f2c9399f28c8f4677750"
     },
     "telegram-bot": {
       "entrypoint": "supabase/functions/telegram-bot/index.ts",
-      "sha256": "2c87bdf2617ffc5385e8be37bdced0279b87198d64fb6bef1a4ce01ae06b9f01"
+      "sha256": "0133ba885e6a58611988de6732ffbffb065217af2d56a16ce7ddaa5077a52a2f"
     },
     "trade-desk-mcp": {
       "entrypoint": "supabase/functions/trade-desk-mcp/index.ts",
@@ -88,13 +88,14 @@
     }
   },
   "shared": {
-    "supabase/functions/_shared/checkout.ts": "743d54c6dff62963b3b56b933533927d6e45a11d446ca4dc6c5977639e066643",
+    "supabase/functions/_shared/checkout.ts": "c140cb857bda9a7520577f14023882e2aa66ebd386674ce0e0c52c4d7da365bf",
     "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
     "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
-    "supabase/functions/_shared/entitlements.ts": "cfd81641da7b44e9d1cad916a8bfd88405e692804c3c93a15106f93ac816c135",
+    "supabase/functions/_shared/entitlements.ts": "833a7ff53e7a165749e10584c73697fa18a0002559690ceeb9d93a3d874ba703",
     "supabase/functions/_shared/hygiene-score.ts": "d7cb19eb50260ee6c37f27a3782ce4892b21ad51eb2057e2dbaf75af7efa55b7",
-    "supabase/functions/_shared/stripe.ts": "b18de45bed800aea335a89c67e1fb647522b03549fc4a246144c958508bb1c8a",
-    "supabase/functions/_shared/telegram.ts": "2b2e26f9f6bdcee2632ffbe07e43d39aa443278434c6f55520dfbb6ce03ffc44",
+    "supabase/functions/_shared/stripe.ts": "e5a7ddc6eb1031c3529d805315386dba4b01c187dccb142e0c953b4dc1b8861d",
+    "supabase/functions/_shared/telegram.ts": "f05e0ce4af0b0a8830b6fc6d3d12cf1880f6b97d358a2765c4cfbd2d03bf4b46",
+    "supabase/functions/_shared/tickers.ts": "1551de78017dc424e178a5e124d7d312c3ac7e9d39ebdd577d8d388fc8cc30af",
     "supabase/functions/_shared/trade-desk-alerts.ts": "d9465a27d41065679205c8be016958dcee8306b5ceb9d3f96ea407a9c694b5e5",
     "supabase/functions/_shared/trade-desk-mcp.ts": "79f86ae8fc6f9a7d5a8f98b0ea2cf36468b1ba938c988d4eec8676d44414d8fc"
   }

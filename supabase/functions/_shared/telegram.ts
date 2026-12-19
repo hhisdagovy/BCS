@@ -13,7 +13,7 @@
  * TELEGRAM_INVITE_<TICKER> links used elsewhere.
  */
 
-export const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"] as const;
+import { CHANNEL_TICKERS } from "./tickers.ts";
 
 export function getBotToken(): string {
   const token = Deno.env.get("TELEGRAM_SUPPORT_BOT_TOKEN");
@@ -26,7 +26,7 @@ export function getBotToken(): string {
 /** Map of ticker -> numeric channel chat id (empty string if unset). */
 export function getChannelChatIds(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const ticker of SUPPORTED_TICKERS) {
+  for (const ticker of CHANNEL_TICKERS) {
     out[ticker] = String(Deno.env.get(`TELEGRAM_CHAT_ID_${ticker}`) ?? "").trim();
   }
   return out;
