@@ -110,6 +110,9 @@
         .bd-filter-btn:hover { color: var(--bd-ink); }
         .bd-filter-btn.active { color: var(--dark-bg); background: #f8f7f4; }
         .bd-filter-btn:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+        /* inline-flex above beats the hidden attribute, and the app hides
+           the capsule when the archive fetch fails. */
+        .bd-filter[hidden] { display: none; }
 
         /* The lead. One centered column, type first: the edition line
            between two short rules, the headline at true display size, the
