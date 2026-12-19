@@ -87,7 +87,7 @@ test('view-as is staff only, and it only ever narrows', () => {
 test('a locked engine offers only what is actually for sale', () => {
     const bundle = dashboardAccess({ plan: 'bundle' });
     const offer = lockedEngineOffer('CRM', bundle);
-    assert.match(offer.line, /planned, not for sale/, 'the five outside Signum get no buy button');
+    assert.match(offer.line, /not on sale yet/, 'the five outside Signum get no buy button');
     assert.equal(offer.href, '/contact.html');
     const vigil = dashboardAccess({ plan: 'single', allowedTicker: 'SPY' });
     assert.match(lockedEngineOffer('META', vigil).href, /pricing\.bcs\.ad/, 'an engine inside Signum is a real upgrade');
@@ -133,4 +133,31 @@ test('sector research counts only the engines the member owns', () => {
     const desk = read('assets/js/pages/trade-desk-journal.js');
     assert.match(desk, /window\.bcsDashboardAccess\?\.entitled/, 'embedded desk follows the dashboard preview');
     assert.equal((desk.match(/engines:/g) || []).length >= 4, true);
+});
+
+test('settings, admin, and the upgrade page speak Vigil and Signum', () => {
+    for (const file of ['admin.html', 'upgrade.html', 'assets/js/pages/account-app.js',
+        'assets/js/pages/admin-app.js', 'assets/js/pages/dashboard-v2-app.js']) {
+        assert.doesNotMatch(read(file), /Single [Cc]hannel|Full [Bb]undle/, file + ' keeps no old plan name');
+    }
+    const admin = read('admin.html');
+    assert.equal((admin.match(/value="bundle">Signum/g) || []).length, 2, 'add and edit both offer Signum');
+    assert.equal((admin.match(/value="single">Vigil/g) || []).length, 2, 'add and edit both offer Vigil');
+    // (2026-12-19, his call) Oculus is grantable in admin at the eleven
+    // live engines. Checkout keeps its own narrower list, so granting it
+    // here does not put it on sale.
+    assert.equal((admin.match(/value="full">Oculus/g) || []).length, 2, 'add and edit both offer Oculus');
+    assert.match(read('supabase/functions/admin-create-member/index.ts'),
+        /plan !== "bundle" && plan !== "single" && plan !== "full"/);
+    assert.match(read('supabase/functions/_shared/checkout.ts'),
+        /planId !== "single" && planId !== "bundle"/, 'checkout still sells two plans');
+    assert.match(read('supabase/functions/_shared/entitlements.ts'),
+        /plan === "full" \|\| plan === "oculus"\) return \[\.\.\.LIVE_TICKERS\]/);
+    assert.match(read('assets/js/supabase-member-access.js'),
+        /\['bundle', 'full', 'oculus'\]\.includes\(plan\)/, 'Oculus passes the Signum tools gate');
+    const app = read('assets/js/pages/admin-app.js');
+    assert.match(app, /allowed_tickers: plan === 'full' \? \[\.\.\.LIVE_TICKERS\] : plan === 'bundle' \? \[\.\.\.SIGNUM_TICKERS\]/,
+        'an edited Signum grant stores the six, not an empty list');
+    assert.doesNotMatch(app, /\['SPY', 'TSLA', 'META', 'AAPL', 'MSFT', 'AMZN'\]/,
+        'admin reads the generated roster');
 });

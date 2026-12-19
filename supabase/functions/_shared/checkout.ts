@@ -227,7 +227,10 @@ export function shouldKeepExistingEntitlement(
 
   const existingPlan = String(existing.plan_key ?? existing.plan ?? "").trim();
   const existingProduct = String(existing.product_key ?? "").trim();
+  // Oculus counts as kept too: checkout sells nothing wider, so a Signum
+  // purchase by an Oculus member must not shrink eleven engines to six.
   const existingIsBundle = existingPlan === "bundle" ||
+    existingPlan === "full" || existingPlan === "oculus" ||
     existingProduct === CHECKOUT_PLANS.bundle.productKey;
 
   if (existingIsBundle) return true;

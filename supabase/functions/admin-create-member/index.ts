@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { ENTITLEMENT_STATUS } from "../_shared/stripe.ts";
-import { normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
+import { LIVE_TICKERS, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -92,11 +92,13 @@ Deno.serve(async (request) => {
     if (!firstName) {
       return jsonResponse({ error: "First name is required." }, 400);
     }
-    if (plan !== "bundle" && plan !== "single") {
-      return jsonResponse({ error: "Plan must be bundle or single." }, 400);
+    // Admin may grant Oculus (full, the eleven live engines). Checkout
+    // keeps its own narrower list, so this does not put it on sale.
+    if (plan !== "bundle" && plan !== "single" && plan !== "full") {
+      return jsonResponse({ error: "Plan must be bundle, single, or full." }, 400);
     }
     if (plan === "single" && !ticker) {
-      return jsonResponse({ error: "Single-channel members require an allowed ticker." }, 400);
+      return jsonResponse({ error: "Vigil members require a Signal Engine." }, 400);
     }
 
     const isActive = statusLabel.toLowerCase().includes("active");
@@ -133,9 +135,11 @@ Deno.serve(async (request) => {
     const userId = created.user.id;
     const now = new Date().toISOString();
 
-    const allowedTickers = plan === "bundle"
-      ? [...SIGNUM_TICKERS]
-      : [ticker];
+    const allowedTickers = plan === "full"
+      ? [...LIVE_TICKERS]
+      : plan === "bundle"
+        ? [...SIGNUM_TICKERS]
+        : [ticker];
 
     const entitlementRow = {
       user_id: userId,

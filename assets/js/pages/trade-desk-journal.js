@@ -9,7 +9,7 @@
         import { initDeskPlanner, prefillDeskPlanFromSignal, startPlanFromHistory } from './trade-desk-planner.js?v=signal-source';
         import { signalHistoryHref } from './trade-desk-signal-source.mjs';
         import { deskViewAccess, initialDeskView } from './trade-desk-access.mjs?v=connections';
-        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-lockedcard';
 
         const embeddedDesk = document.getElementById('dd-embedded-desk');
         const deskRoot = embeddedDesk || document.body;

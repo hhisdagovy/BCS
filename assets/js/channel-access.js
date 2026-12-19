@@ -113,8 +113,8 @@ export function visibleChannelTickers(access) {
 }
 
 /**
- * What a locked engine honestly offers this member. Oculus is planned
- * and its price and list are pending, so the five outside Signum do not
+ * What a locked engine honestly offers this member. Oculus is
+ * grantable in admin but not on sale, so the five outside Signum do not
  * get a buy button dressed up as an upgrade. An engine inside Signum is
  * a real upgrade for a Vigil member, and it can say so.
  */
@@ -129,7 +129,7 @@ export function lockedEngineOffer(symbol, access) {
     }
     if (access && access.plan === 'bundle') {
         return {
-            line: 'Signum covers six engines. ' + symbol + ' is not one of them, and the plan that adds the rest is still planned, not for sale.',
+            line: 'Signum stops at the six blue chips. ' + symbol + ' sits in Oculus, which we grant by hand for now, since it is not on sale yet.',
             action: 'Ask about ' + symbol,
             href: '/contact.html',
         };

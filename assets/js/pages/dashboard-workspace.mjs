@@ -1,6 +1,6 @@
 import {getSupabase} from '/src/lib/supabase-browser.js';
 import {tickerLogo,playDashboardMotion,dashboardScrollBehavior} from './dashboard-ui.mjs?v=2';
-import {LIVE_TICKERS,lockedEngineOffer} from '/assets/js/channel-access.js?v=20261219-locked';
+import {LIVE_TICKERS,lockedEngineOffer} from '/assets/js/channel-access.js?v=20261219-lockedcardcard';
 
 const $=id=>document.getElementById(id);
 const widget=$('db-market-svg');
@@ -325,12 +325,35 @@ function renderLockedEngine(symbol){
     alertSignature='locked:'+symbol+':'+(access?.plan||'');
     const offer=lockedEngineOffer(symbol,access);
     const panel=make('div');panel.className='dd-locked-engine';
-    const head=make('p');head.className='dd-locked-head';
-    head.append(lockMark(),make('strong',symbol+' is locked'));
+    // One frosted card instead of text floating in the alert list. The
+    // coverage rail does the explaining: every live engine as a tick,
+    // gold where this plan reaches, faint where it doesn't, and the
+    // engine you're looking at ringed. No blurred alerts, because the
+    // honest version of "you don't have this" is a map, not a tease.
+    const head=make('div');head.className='dd-locked-head';
+    const mark=make('span');mark.className='dd-locked-mark';mark.append(tickerLogo(symbol));
+    const name=make('div');name.className='dd-locked-name';
+    name.append(make('strong',symbol),make('span','Signal Engine · Live'));
+    const pill=make('span');pill.className='dd-locked-pill';
+    pill.append(lockMark(),make('span','Locked'));
+    head.append(mark,name,pill);
     const line=make('p',offer.line);line.className='dd-locked-line';
-    const chart=make('p','The price chart stays open. Alerts, stops, and targets do not.');chart.className='dd-locked-note';
+    const rail=make('div');rail.className='dd-locked-rail';
+    rail.setAttribute('role','img');
+    const mine=access?.entitled||[], fleet=access?.display||LIVE_TICKERS;
+    rail.setAttribute('aria-label',(access?.label||'Your plan')+' covers '+mine.length+' of '+fleet.length+' engines. '+symbol+' is not one of them.');
+    for(const ticker of fleet){
+        const tick=make('span');
+        tick.className='dd-locked-tick'+(mine.includes(ticker)?' yours':'')+(ticker===symbol?' here':'');
+        tick.title=ticker;
+        rail.append(tick);
+    }
+    const count=make('p');count.className='dd-locked-count';
+    const yours=make('span');yours.className='dd-locked-count-yours';
+    yours.textContent=(access?.label||'Your plan')+' · '+mine.length+' of '+fleet.length;
+    count.append(yours,make('span','Chart open · Alerts, stops, targets locked'));
     const link=make('a',offer.action+' ↗');link.className='dd-locked-action';link.href=offer.href;
-    panel.append(head,line,chart,link);
+    panel.append(head,line,rail,count,link);
     root.replaceChildren(panel);
 }
 function lockMark(){

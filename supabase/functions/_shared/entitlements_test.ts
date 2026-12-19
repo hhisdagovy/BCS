@@ -81,15 +81,32 @@ Deno.test("grantedTickers remembers every grant, status and swap notwithstanding
 });
 
 Deno.test("entitledTickers leaves an unknown plan on its stored row", () => {
-  // Oculus is not sold through checkout yet. If a row ever carries it, the
-  // stored tickers are the grant; this module does not invent a roster.
+  // A plan this module does not know keeps its stored tickers as the
+  // grant. Oculus used to be that example; admin can grant it as of
+  // December 19th, 2026, so it has a real roster below.
   assertEquals(
-    entitledTickers({ plan: "oculus", entitlement_status: "active", allowed_tickers: ["SPY", "CRM"] }),
+    entitledTickers({ plan: "legacy_comp", entitlement_status: "active", allowed_tickers: ["SPY", "CRM"] }),
     ["SPY", "CRM"],
   );
   // A stale allowed_ticker beside a newer list must not widen Vigil.
   assertEquals(
     entitledTickers({ plan: "single", entitlement_status: "active", allowed_tickers: ["AMD"], allowed_ticker: "SPY" }),
     ["AMD"],
+  );
+});
+
+Deno.test("Oculus is the eleven live engines, whatever the row stored", () => {
+  const eleven = ["SPY", "TSLA", "META", "AAPL", "AMZN", "CRM", "SPCX", "MSFT", "GOOGL", "TSM", "AMD"];
+  assertEquals(entitledTickers({ plan: "full", entitlement_status: "active" }), eleven);
+  // A stored row with NVDA or a narrow list cannot shrink or widen it:
+  // the plan tracks the live fleet, so demotions land the same day.
+  assertEquals(
+    entitledTickers({ plan: "full", entitlement_status: "active", allowed_tickers: ["SPY", "NVDA"] }),
+    eleven,
+  );
+  assertEquals(entitledTickers({ plan: "full", entitlement_status: "revoked" }), []);
+  assertEquals(
+    grantedTickers({ plan: "full", entitlement_status: "revoked", allowed_tickers: ["NVDA"] }),
+    [...eleven, "NVDA"],
   );
 });
