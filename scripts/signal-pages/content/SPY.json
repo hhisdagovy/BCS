@@ -1,0 +1,130 @@
+{
+  "ticker": "SPY",
+  "slug": "spy-signal",
+  "name": "SPY",
+  "about": {
+    "type": "InvestmentFund",
+    "name": "SPDR S&P 500 ETF Trust",
+    "tickerSymbol": "NYSEARCA:SPY",
+    "url": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"
+  },
+  "logo": {
+    "src": "assets/logos/SPY.png"
+  },
+  "accent": "#c9b037",
+  "glow": "rgba(201, 176, 55, 0.12)",
+  "seo": {
+    "description": "SPY options signals that open and close the same day, trading call momentum, washout reversals, and put momentum with no overnight gap to carry.",
+    "schemaDescription": "Same-day SPY options signals built on index momentum and defined intraday exits."
+  },
+  "hero": {
+    "badgeLabel": "S&P 500 index fund",
+    "line": "The whole market in one contract, and nothing held past the closing bell.",
+    "description": "This is our only same-day engine. SPY trades options that expire the day they open, so every position is finished before the session ends and no single company's earnings report can gap it overnight. The trade-off is speed. Index moves are smaller than single-stock moves, and same-day contracts lose value to time all afternoon.",
+    "source": {
+      "label": "State Street SPY fund page",
+      "url": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"
+    }
+  },
+  "contract": {
+    "holding": "same-day",
+    "shape": "Same-day expiry. Positions open and close within one session.",
+    "entryDays": "Any trading day a setup qualifies before early afternoon, one position at a time.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Every SPY position force closes at 3:45 PM ET the same day."
+  },
+  "drivers": [
+    {
+      "title": "Five hundred companies, one mood",
+      "body": "SPY follows the broad market rather than any one business. A disastrous earnings report from a single name gets diluted across the index, while interest rates, inflation data, and Federal Reserve language can move the whole thing at once. Trading SPY means trading the economy's mood that day."
+    },
+    {
+      "title": "Liquidity you never have to think about",
+      "body": "SPY options are among the most heavily traded contracts anywhere. Spreads stay tight and fills come easily, even in fast sessions. That matters more than it sounds, because a signal is only worth what you can actually execute it for, and SPY rarely taxes you for entering or leaving."
+    },
+    {
+      "title": "Small moves, fast contracts",
+      "body": "The index rarely travels as far in a day as Tesla or Meta, yet same-day options still swing hard because expiry is hours away. Being right about direction and slow about timing can still lose money here. SPY punishes hesitation in a way weekly contracts simply do not."
+    },
+    {
+      "title": "Economic data sets the schedule",
+      "body": "Inflation prints, jobs reports, and rate decisions land on a public calendar, and SPY often does its real moving around those releases. Quiet stretches between them can chop intraday traders apart. The engine would rather sit through the chop than pretend every wiggle is a trend."
+    }
+  ],
+  "setupsIntro": "SPY runs three same-day lanes, all judged inside one session. The larger trend can veto either side, which is why this engine sometimes goes quiet on purpose.",
+  "setups": [
+    {
+      "name": "Call momentum with the index",
+      "body": "When SPY commits higher and buyers keep control of the session, the engine rides that move instead of predicting where it ends. The larger trend holds a veto over the idea, so a clearly bearish day blocks calls outright. A strong intraday push against that backdrop does not earn a call here, however convincing it looks on a small chart. Entries stop in the early afternoon, since a same-day contract needs time for the trend to pay before decay takes over.",
+      "contract": "Same-day expiry. In the money call, closed before the bell either way.",
+      "risk": "A stop rides with every entry. Index trends roll over fastest around economic releases, and same-day premium decays while you wait."
+    },
+    {
+      "name": "Call reversal after a washout",
+      "body": "SPY has to sell off hard enough to count as a real washout first, then show an actual turn: a close back above the lower band that framed the decline, an up bar, and confirmation on the shorter timeframe. The engine also refuses to fire this lane into an intact bear trend, where washed out usually just means early. Those requirements will miss the exact bottom, on purpose. The trade here is evidence that selling has loosened its grip, not a guess that it must.",
+      "contract": "Same-day expiry. In the money call once the turn has actually printed.",
+      "risk": "Reversals fail when the washout was the start of real selling rather than the end of it. The stop keeps one failed turn from becoming an afternoon of arguing."
+    },
+    {
+      "name": "Put momentum on a genuine breakdown",
+      "body": "The short side needs SPY already breaking down with sellers in control, and a clearly bullish larger trend vetoes the put just as firmly as a bearish one vetoes calls. Nothing about a top looking stretched qualifies. Put momentum returned to this engine in December 2026 after a long stretch where the code silenced it, while put reversals stayed silenced. That split is deliberate, because fading strength in the index has a long history of expensive lessons.",
+      "contract": "Same-day expiry. In the money put, with the same force close as every SPY trade.",
+      "risk": "Breakdowns snap back fast when a data print or a headline changes the mood. Same-day puts feel that snap immediately, so the stop does the admitting."
+    }
+  ],
+  "nonSetups": "There is no overnight SPY position, no earnings play, no range fade, and no put reversal that shorts a top just for looking tired. The three lanes above are the whole menu, and the larger trend still vetoes whichever side fights it. Quiet weeks are the veto working, not the engine sleeping.",
+  "fit": {
+    "attention": "SPY suits someone who can act during market hours and likes knowing the day ends flat. Contracts cost less than most of our weekly engines, so it is often where a smaller account starts. In exchange, you need to be reachable when an alert lands, because a same-day contract will not wait politely until lunch.",
+    "skip": "Skip it if your work keeps you away from your phone for hours at a time. Same-day expiry turns a late entry into a different, worse trade, and no signal quality fixes that. A weekly engine will fit your schedule with far less friction."
+  },
+  "faq": [
+    {
+      "q": "Why is SPY the only same-day engine?",
+      "a": "The index has the liquidity to support same-day options with tight spreads, and it carries no single-company earnings gap, so closing everything by 3:45 PM ET removes overnight risk entirely. Single stocks need weekly contracts because their moves take days to develop and their same-day options are far less forgiving.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why does the SPY engine sometimes go quiet?",
+      "a": "The larger trend can veto calls or puts outright, so a clearly bearish stretch blocks bullish entries even when the intraday chart looks tempting. In December 2026 that veto, plus a put lane the code had silenced, kept SPY quiet for nearly two weeks. Puts trade again now, but the veto stays, and quiet still means the rules are holding.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does SPY trade puts, or only calls?",
+      "a": "Both. Put momentum returned in December 2026, and it needs a genuine breakdown with sellers in control. What you will not see is a put reversal shorting a stretched top, since that lane stayed silenced when momentum came back. A clearly bullish larger trend can still veto the short side entirely.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do SPY positions close?",
+      "a": "Targets or the stop close most trades during the session. Anything still open gets closed by the engine at 3:45 PM ET the same day, so the plan never carries SPY exposure into the next morning or into expiry settlement.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "guide",
+      "ref": "pages/guides/spy-vix.html",
+      "label": "SPY and the VIX",
+      "reason": "Volatility expectations shape what same-day SPY contracts cost, so the VIX explains why identical setups carry very different premiums."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/spy-economic-data.html",
+      "label": "Economic data that moves SPY",
+      "reason": "Inflation and rate releases move the whole index at once, which is exactly the calendar a same-day SPY trader lives by."
+    },
+    {
+      "kind": "ticker",
+      "ref": "META",
+      "reason": "Meta is the opposite experience, an expensive weekly contract held overnight through advertising headlines and earnings gaps."
+    }
+  ],
+  "close": {
+    "punchline": "SPY keeps the whole market in one contract, and it still clocks out by the bell."
+  },
+  "modules": {
+    "zeroDte": {
+      "title": "What same-day expiry really means",
+      "body": "A same-day option expires the afternoon you open it, so time decay is not an abstraction here. The contract loses value every hour the index stands still, and that decay speeds up into the close. This cuts both ways. A real move pays quickly, while a correct idea that arrives two hours late can still lose. Our engine accounts for that clock with defined targets, a stop on every entry, and an end-of-day force close at 3:45 PM ET. Nothing drifts into settlement hoping for a rescue, and you always know the worst case is the premium you paid that morning."
+    }
+  }
+}

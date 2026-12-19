@@ -177,8 +177,11 @@ function getNavManifest() {
             { sym: 'META', path: 'pages/signals/meta-signal' },
             { sym: 'AAPL', path: 'pages/signals/aapl-signal' },
             { sym: 'TSLA', path: 'pages/signals/tsla-signal' },
-            { sym: 'NVDA', path: 'pages/signals/nvda-signal' },
-            { sym: 'AMZN', path: 'pages/signals/amzn-signal' }
+            { sym: 'AMZN', path: 'pages/signals/amzn-signal' },
+            // Twenty channels don't fit a dropdown, and NVDA sits in
+            // shadow, so the menu keeps five live names and points at
+            // the hub for the full roster, live and shadow separated.
+            { sym: 'ALL CHANNELS', path: 'pages/signals' }
         ],
         publicLinks: [
             { label: 'TRACK RECORD', href: 'track-record' },

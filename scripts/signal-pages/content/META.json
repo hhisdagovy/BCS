@@ -1,0 +1,129 @@
+{
+  "ticker": "META",
+  "slug": "meta-signal",
+  "name": "Meta",
+  "about": {
+    "type": "Corporation",
+    "name": "Meta Platforms, Inc.",
+    "tickerSymbol": "NASDAQ:META",
+    "url": "https://about.meta.com/"
+  },
+  "logo": {
+    "src": "assets/logos/META.svg"
+  },
+  "accent": "#1877f2",
+  "glow": "rgba(24, 119, 242, 0.18)",
+  "seo": {
+    "description": "Meta options signals built around advertising strength, AI spending, and overnight gaps, with weekly contracts and no chasing extended call rallies.",
+    "schemaDescription": "Weekly Meta options signals that respect expensive contracts, earnings gaps, and the cost of chasing a rally too late."
+  },
+  "hero": {
+    "badgeLabel": "Advertising and AI spending",
+    "line": "A powerful advertising business whose stock can still gap hard on spending.",
+    "description": "This engine trades weekly Meta options overnight, in both directions when the larger trend agrees. Meta rewards patience more than excitement. Its rallies can look unstoppable right before a pullback, so the engine refuses to pay up simply because price has already run.",
+    "source": {
+      "label": "Meta investor relations",
+      "url": "https://investor.atmeta.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Advertising pays for everything",
+      "body": "Facebook and Instagram advertising remains the engine of the company. When ad demand looks strong, investors forgive a great deal elsewhere. When that growth cools, the market suddenly notices every expensive project Meta has promised to fund."
+    },
+    {
+      "title": "AI spending cuts both ways",
+      "body": "Artificial intelligence can improve ad targeting and keep users engaged, yet the data centers behind it cost enormous sums. A good revenue report can still send Meta lower if guidance tells investors the spending bill is growing faster than they expected."
+    },
+    {
+      "title": "Reality Labs and regulators linger",
+      "body": "Reality Labs losses and regulatory pressure rarely set the daily direction by themselves. They do shape how much patience investors bring into an earnings report, which is one reason reactions to Meta news can feel larger than the headline deserves."
+    },
+    {
+      "title": "Expensive contracts punish haste",
+      "body": "Meta options are among the priciest engines we trade. A contract bought after a long intraday run starts with two handicaps, a high premium and little room for an ordinary pullback. Oversizing turns a normal Meta shakeout into an account problem."
+    }
+  ],
+  "setupsIntro": "Meta gets four live behaviors, and the fourth exists to restrain the first. Direction matters, but entry location matters just as much when contracts cost this much.",
+  "setups": [
+    {
+      "name": "Call momentum with buyers in control",
+      "body": "Meta is trending higher across timeframes and buyers are controlling the session, so the engine enters with the move instead of arguing against it. Advertising strength can keep a Meta advance going longer than skeptics expect. The engine wants that persistence, provided the entry still makes sense after the run that revealed it.",
+      "contract": "Weekly Friday expiry. In the money call, entered Monday through Wednesday.",
+      "risk": "A stop rides with every entry. An overnight spending headline can gap Meta lower before the next session gives anyone a choice."
+    },
+    {
+      "name": "Put momentum when sellers take over",
+      "body": "The mirror image puts Meta in a downtrend across timeframes, with sellers controlling the session and the engine trading in their direction. A location guard keeps it from chasing puts at washed-out lows, where the easy part of the decline has already happened and a sharp bounce becomes the larger risk.",
+      "contract": "Weekly Friday expiry. In the money put, held overnight after a Monday to Wednesday entry.",
+      "risk": "Meta can reverse violently when investors decide the bad news was already in the price. The stop exists because downside momentum deserves respect, not faith."
+    },
+    {
+      "name": "Call reversal inside a rising trend",
+      "body": "A Meta selloff sometimes goes too far without breaking the larger rising trend. The engine does not buy simply because the stock looks cheaper. It waits for price to actually turn back up first, since catching a falling advertising giant during a guidance panic is a very different trade from joining a confirmed bounce.",
+      "contract": "Weekly Friday expiry. In the money call after the turn, never on hope alone.",
+      "risk": "Reversals fail when the selloff was information rather than emotion. Overnight headlines and a broken bounce can both trigger the stop."
+    },
+    {
+      "name": "Pullback wait instead of the chase",
+      "body": "When a momentum entry would mean chasing a move that already ran, Meta's engine holds the alert and waits for price to pull back to a healthier location. It then asks that level to prove it held before sending an entry, while keeping one live Meta position at a time. This is discipline, not proven performance. The engine would rather miss a move than buy the top of it.",
+      "contract": "Weekly Friday expiry. The waiting lane changes timing, not the weekly overnight contract.",
+      "risk": "Waiting can miss the trade entirely, and a pullback can keep falling. No entry is owed to anyone just because the engine noticed momentum earlier."
+    }
+  ],
+  "nonSetups": "There is no separate Meta earnings setup, and advertising headlines do not create entries by themselves. Put reversals are not live, even though older history contains them. The pullback lane is also new enough that this page describes its discipline without claiming a track record for it.",
+  "fit": {
+    "attention": "Meta asks for a larger account and a calm stomach. Positions stay open overnight, earnings can gap the stock, and the contracts cost enough that position size deserves a real conversation before the first alert arrives. You should expect fast moves without needing to watch every tick.",
+    "skip": "Skip this engine if one Meta contract would dominate your account, or if overnight earnings risk keeps you awake. A cheaper, steadier name will teach the same discipline with far less pressure attached to each decision."
+  },
+  "faq": [
+    {
+      "q": "Why won't the Meta engine chase an extended rally?",
+      "a": "Buying after Meta has already run means paying a rich premium at the point where an ordinary pullback hurts most. Since mid-December 2026, the engine waits for that pullback instead of buying the top. Waiting can mean missing a move. It also avoids making the worst entry of the day.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does Meta need a bigger account than other engines?",
+      "a": "Usually, yes. Meta contracts are among the most expensive engines we trade, so the same one-contract habit that feels comfortable elsewhere can be too much here. Talk through sizing before you start, and never let a single advertising headline decide your month.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is there a special setup for Meta earnings?",
+      "a": "No. Earnings matter enormously for Meta because advertising growth and AI spending guidance arrive together, but the engine has no separate earnings setup. The regular momentum and reversal setups decide entries, and overnight gaps remain a real risk around a report.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do Meta positions close?",
+      "a": "Targets or the stop close most trades. Anything still open force closes Thursday at 3:30 PM ET, so a weekly Meta position never drifts into Friday expiry hoping for a rescue. Entries open Monday through Wednesday only.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "GOOGL",
+      "reason": "Alphabet is the closest advertising comparison, though search, YouTube, and cloud give its stock a different set of worries."
+    },
+    {
+      "kind": "guide",
+      "ref": "pages/guides/meta-ad-revenue-growth.html",
+      "label": "Meta advertising revenue growth",
+      "reason": "Advertising growth explains why investors tolerate Meta's spending, and why they stop tolerating it when growth cools."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY closes the same day and carries no single-company earnings gap, which makes it the cleanest contrast to holding Meta overnight."
+    }
+  ],
+  "close": {
+    "punchline": "Meta punishes haste, so this engine would rather wait than pay up for a run."
+  }
+}

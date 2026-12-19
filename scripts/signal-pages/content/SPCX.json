@@ -1,0 +1,129 @@
+{
+  "ticker": "SPCX",
+  "slug": "spcx-signal",
+  "name": "SpaceX",
+  "about": {
+    "type": "Corporation",
+    "name": "Space Exploration Technologies Corp. (SpaceX)",
+    "tickerSymbol": "NASDAQ:SPCX",
+    "url": "https://www.spacex.com/"
+  },
+  "logo": {
+    "src": "assets/logos/SPCX.png",
+    "display": "wide"
+  },
+  "accent": "#a78bfa",
+  "glow": "rgba(167, 139, 250, 0.18)",
+  "seo": {
+    "description": "SpaceX options signals under ticker SPCX, a new live engine trading launches, Starlink growth, and a short public history in weekly overnight contracts.",
+    "schemaDescription": "Weekly SpaceX options signals for a newly public rocket and Starlink company."
+  },
+  "hero": {
+    "badgeLabel": "Launches, Starlink, Starship",
+    "line": "A rocket company with a brand-new ticker and very little price history.",
+    "description": "SPCX is SpaceX, and this is one of our newest engines, trading weekly options overnight. Unusually for a new engine, its early live entries already cover both directions, with call momentum, call reversals, and put momentum all appearing in the public ledger. A short trading history cuts both ways here.",
+    "source": {
+      "label": "SpaceX",
+      "url": "https://www.spacex.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Starlink is the recurring business",
+      "body": "Rockets get the footage, but Starlink subscriptions bring in the recurring revenue investors can model. Subscriber growth, pricing, and the cost of constantly refreshing the satellite fleet decide whether SpaceX looks like a communications company with rockets or a rocket company with a side project."
+    },
+    {
+      "title": "Launches are visible catalysts",
+      "body": "Few companies test their product live in front of the whole market. A clean Starship flight can lift sentiment for days, while a failure on camera can do the opposite before management says a word. The engine doesn't trade the launch clock. It trades the trend the reaction leaves behind."
+    },
+    {
+      "title": "Government work anchors and constrains",
+      "body": "NASA and defense contracts give SpaceX durable demand that consumer companies would envy. They also tie part of the story to budgets, procurement politics, and a founder whose public life overlaps with government in ways no earnings model captures cleanly."
+    },
+    {
+      "title": "Barely any trading history",
+      "body": "SpaceX only became a public company in 2026, so there's no long record of how this stock behaves through earnings, lockups, or a real market selloff. Levels that look meaningful on a young chart have been tested very few times. That thin history is the central risk of this engine, ahead of any single headline."
+    }
+  ],
+  "setupsIntro": "SpaceX has already traded in both directions live, which most new engines can't say. All three setups below appear in the recent public ledger, even though the sample behind each one is small.",
+  "setups": [
+    {
+      "name": "Call momentum when sentiment runs",
+      "body": "SpaceX trends higher across timeframes with buyers controlling the session, and the engine enters with the move instead of fading excitement on principle. A newly public name with this much retail attention can travel further than fundamentals justify in a week. The setup wants that persistence while it lasts, with a stop attached because enthusiasm in a young stock ends without much warning.",
+      "contract": "Weekly Friday expiry. In the money call, entered Monday through Wednesday and held overnight.",
+      "risk": "Momentum in a stock with little price history has few tested floors beneath it. A failed test flight or a lockup headline can gap SpaceX lower fast."
+    },
+    {
+      "name": "Call reversal after the flush",
+      "body": "A sharp selloff stretches too far inside a larger rising trend, then price turns back up before the engine buys the bounce. SpaceX flushes hard because so many holders bought a story rather than a valuation. Waiting for the turn matters more here than on an old mega-cap, since nobody really knows yet where committed buyers of this stock live.",
+      "contract": "Weekly Friday expiry. In the money call after confirmation, never during the flush itself.",
+      "risk": "Reversals fail when the selloff was information, like a Starship setback with real schedule cost. The stop keeps a bounce trade from becoming hope."
+    },
+    {
+      "name": "Put momentum when the story cools",
+      "body": "SpaceX trends lower across timeframes and sellers control the session, so the engine trades in their direction rather than defending the narrative. Cooling sentiment in a newly listed name can persist as early holders take profits and skeptics finally get a ticker to short. A weekly put is built for that kind of sustained deflation.",
+      "contract": "Weekly Friday expiry. In the money put, held overnight after a Monday to Wednesday entry.",
+      "risk": "One spectacular launch can gap SpaceX sharply higher against a put. Shorting a company that livestreams its catalysts requires respecting the stop completely."
+    }
+  ],
+  "nonSetups": "No launch-date, Starship-test, or founder-headline setup is listed here as a scheduled event trade, however tempting that calendar looks. The engine reads price after the market reacts. Nothing here should be read as a long record either, since the company itself hasn't been public long enough to have one.",
+  "fit": {
+    "attention": "SpaceX fits someone who knowingly wants a young, story-driven stock and will size it like one. Recent contracts have tended to cost less than the pricier engines, but cheap contracts on a volatile newcomer aren't the same as low risk. Expect gaps around launches, earnings, and headlines no calendar predicted.",
+    "skip": "Skip it if you need tested price levels or a mature engine record. SpaceX has been public only since 2026, and this engine is newer than that. Anyone who'd be bothered by a livestreamed rocket deciding their week should choose a steadier name."
+  },
+  "faq": [
+    {
+      "q": "Is SPCX really SpaceX?",
+      "a": "Yes. SPCX is the Nasdaq ticker for Space Exploration Technologies Corp., the rocket and Starlink company, which became public in 2026. SPCX is not an ETF and it has nothing to do with the S&P 500, despite how the letters look next to SPY.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Do you trade around launch dates?",
+      "a": "No launch-date setup is claimed here. Launches slip, succeed, and fail on their own schedule, and guessing a rocket is a poor use of an options contract. The engine waits for the market's reaction to form a trend or a reversal, then trades that with a stop attached.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why does the short history matter so much?",
+      "a": "Because almost nothing about this stock has been tested. Support levels have held once or twice, earnings reactions number in the low single digits, and no real bear market has graded its holders. Small samples deserve small size, and this page won't pretend the sample is anything else.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the engine hold SpaceX overnight?",
+      "a": "Yes. Entries open Monday through Wednesday in weekly Friday contracts, and positions can stay open overnight. Anything remaining force closes Thursday at 3:30 PM ET, ahead of expiry.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "TSLA",
+      "reason": "Tesla shares a founder and a retail shareholder base with SpaceX, so its engine shows how that sentiment behaves with real history."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "SPY is the actual index fund SPCX gets confused with, and it closes the same day with none of this single-company drama."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMD",
+      "reason": "AMD is another new engine built on a big story and rich expectations, though its stock has decades of history SpaceX lacks."
+    }
+  ],
+  "close": {
+    "punchline": "SpaceX livestreams its catalysts, so this engine trades the trend after the smoke clears."
+  },
+  "modules": {
+    "identityNote": {
+      "title": "SPCX is SpaceX, not an index fund",
+      "body": "The ticker invites confusion, so let's be plain about it. SPCX is not an ETF, not a space fund, and not connected to the S&P 500. It's Space Exploration Technologies Corp., SpaceX, listed on the Nasdaq since 2026, and the white X mark on this page is the company's own. Buying this engine means trading one young rocket and satellite company with everything that implies, launches, Starlink subscriptions, government contracts, and a founder who makes news. If you wanted broad index exposure, SPY is the engine you were looking for."
+    }
+  }
+}

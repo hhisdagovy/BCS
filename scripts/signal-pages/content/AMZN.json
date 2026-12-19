@@ -1,0 +1,117 @@
+{
+  "ticker": "AMZN",
+  "slug": "amzn-signal",
+  "name": "Amazon",
+  "about": {
+    "type": "Corporation",
+    "name": "Amazon.com, Inc.",
+    "tickerSymbol": "NASDAQ:AMZN",
+    "url": "https://www.amazon.com/"
+  },
+  "logo": {
+    "src": "assets/logos/AMZN.png"
+  },
+  "accent": "#ff9900",
+  "glow": "rgba(255, 153, 0, 0.18)",
+  "seo": {
+    "description": "Amazon options signals balancing AWS growth against retail margins, with weekly overnight contracts, call reversals, and put momentum when sellers lead.",
+    "schemaDescription": "Weekly Amazon options signals where AWS growth and retail margins pull the same stock."
+  },
+  "hero": {
+    "badgeLabel": "AWS, retail, advertising",
+    "line": "Two enormous businesses in one ticker, rarely worried about the same thing.",
+    "description": "Amazon has been one of our original engines, trading weekly options overnight in both directions. Recent live entries show the range: call reversals after selloffs went too far, and put momentum when sellers genuinely took control. Which business investors are grading that week usually explains the move.",
+    "source": {
+      "label": "Amazon investor relations",
+      "url": "https://ir.aboutamazon.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "AWS carries the valuation",
+      "body": "Amazon Web Services supplies a disproportionate share of the profit and nearly all of the growth story investors pay up for. When cloud growth accelerates, retail worries fade into the background. When it cools, the market suddenly remembers warehouses are expensive."
+    },
+    {
+      "title": "Retail margins swing sentiment",
+      "body": "Delivery speed, labor costs, and consumer spending decide whether the store looks like a machine or a burden. Prime Day and the holidays bring volume every year. What moves the stock is whether that volume arrived with margins attached."
+    },
+    {
+      "title": "Advertising is the quiet third leg",
+      "body": "Sponsored listings and Prime Video ads have become a high-margin business hiding inside a retailer. Advertising growth gives Amazon a cushion neither pure retailers nor pure cloud names have. It also ties part of this stock to the same ad budgets that move Meta and Alphabet."
+    },
+    {
+      "title": "Spending questions return each cycle",
+      "body": "Data centers, chips, and logistics all demand capital before they return it. Amazon has a long history of spending through skepticism and being right later. Weekly options don't get paid for later, so guidance about capital spending can dominate an otherwise fine quarter."
+    }
+  ],
+  "setupsIntro": "Amazon's recent public ledger shows both directions working, which fits a stock pulled by cloud growth one week and retail margins the next. Both setups below have fired live.",
+  "setups": [
+    {
+      "name": "Call reversal after the selloff stretches",
+      "body": "Amazon falls further than its larger rising trend seems to justify, then price actually turns back up before the engine buys anything. This stock invites bottom-fishing because the business feels inevitable. The setup refuses that invitation until buyers prove they've returned, since a selloff driven by AWS doubt can keep going well past the point where Amazon merely looks cheap.",
+      "contract": "Weekly Friday expiry. In the money call after the turn, entered Monday through Wednesday.",
+      "risk": "A bounce fails when cloud expectations keep falling. The stop keeps a reversal trade from quietly becoming a long-term opinion about Amazon."
+    },
+    {
+      "name": "Put momentum when sellers take control",
+      "body": "The other direction needs Amazon trending lower across timeframes with sellers controlling the session, and the engine trades in their direction. Retail margin scares and spending guidance can pressure this stock for days at a time. A weekly put suits that kind of sustained repricing better than guessing the exact morning sentiment bottoms.",
+      "contract": "Weekly Friday expiry. In the money put, held overnight after a Monday to Wednesday entry.",
+      "risk": "Amazon snaps back quickly when investors decide the spending will pay. Overnight headlines about AWS can gap it against a put before the open."
+    }
+  ],
+  "nonSetups": "This page claims neither a Prime Day setup nor a holiday positioning setup, despite what older marketing pages suggested about seasonal windows. Retail events matter through margins and guidance, not through a calendar trade. Setups the recent ledger can't show aren't listed either.",
+  "fit": {
+    "attention": "Amazon fits someone who can hold two stories at once, a cloud company and a retailer sharing one stock price. Recent contracts have tended to cost less than the pricier engines, and liquidity is deep. Earnings still gap this name hard, because AWS growth and spending guidance land in the same hour.",
+    "skip": "Skip it if you want one clean driver to follow. Amazon can report a strong store and still fall on cloud numbers, which frustrates traders who need the headline they watched to be the one that mattered."
+  },
+  "faq": [
+    {
+      "q": "What moves Amazon more, AWS or retail?",
+      "a": "AWS, most quarters. Cloud growth carries the valuation, so a small change there outweighs a lot of retail noise. Retail takes over when margins surprise badly or consumer spending cracks, which is why this engine follows price rather than picking a favorite segment.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Do you trade Prime Day or the holidays?",
+      "a": "No dedicated seasonal setup is claimed here. Everyone knows those dates, so the volume is rarely the surprise. Margins, delivery costs, and what management says afterward are what reprice the stock, and the regular trend and reversal setups are how the engine responds.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why wait for a turn on call reversals?",
+      "a": "Because Amazon looking cheap has never been a timing signal. A selloff built on AWS doubt can stretch for weeks while the business stays excellent. Waiting for buyers to actually show up gives up the first part of a bounce and avoids funding the last part of a decline.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When do Amazon positions close?",
+      "a": "Most close on targets or the stop during the week. Anything still open force closes Thursday at 3:30 PM ET, ahead of Friday expiry. New entries only open Monday through Wednesday.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "guide",
+      "ref": "pages/guides/amzn-aws-news.html",
+      "label": "AWS news and cloud demand",
+      "reason": "Cloud demand explains most of Amazon's larger moves, so the AWS guide is the background this engine's trades happen against."
+    },
+    {
+      "kind": "ticker",
+      "ref": "MSFT",
+      "reason": "Microsoft's Azure is the direct cloud rival, and comparing the two shows what AWS growth is really being graded against."
+    },
+    {
+      "kind": "ticker",
+      "ref": "META",
+      "reason": "Meta shares Amazon's advertising exposure without the warehouses, which makes it a useful read on ad budgets alone."
+    }
+  ],
+  "close": {
+    "punchline": "Amazon is two giants in one coat, and this engine trades whichever gets graded."
+  }
+}

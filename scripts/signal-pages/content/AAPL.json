@@ -1,0 +1,111 @@
+{
+  "ticker": "AAPL",
+  "slug": "aapl-signal",
+  "name": "Apple",
+  "about": {
+    "type": "Corporation",
+    "name": "Apple Inc.",
+    "tickerSymbol": "NASDAQ:AAPL",
+    "url": "https://www.apple.com/"
+  },
+  "logo": {
+    "src": "assets/logos/AAPL.svg"
+  },
+  "accent": "#d8d8d8",
+  "glow": "rgba(216, 216, 216, 0.18)",
+  "seo": {
+    "description": "Apple options signals shaped by iPhone cycles, services growth, and enormous buybacks, using weekly overnight contracts on a deeply liquid name.",
+    "schemaDescription": "Weekly Apple options signals that respect iPhone demand, services, and a stock institutions defend."
+  },
+  "hero": {
+    "badgeLabel": "iPhone, services, buybacks",
+    "line": "The market's anchor stock, steady until iPhone expectations shift.",
+    "description": "Apple has been one of our original engines from the beginning. The engine trades weekly options overnight, and its recent public entries have come from the short side, when sellers finally pushed this heavily owned stock into a genuine downtrend rather than a dip buyers repaired by lunch.",
+    "source": {
+      "label": "Apple investor relations",
+      "url": "https://investor.apple.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "iPhone still sets the mood",
+      "body": "Services get the praise, but the iPhone still brings in roughly half the revenue and most of the anxiety. A strong upgrade cycle lets investors relax about everything else. Soft unit checks from the supply chain can drag Apple lower weeks before any earnings report confirms the worry."
+    },
+    {
+      "title": "Services cushion the hardware",
+      "body": "Subscriptions, the App Store, and iCloud turn a billion devices into recurring high-margin revenue. That base is why Apple pullbacks usually look orderly instead of panicked. It also means a legal threat to App Store economics matters far beyond the dollars in any single quarter."
+    },
+    {
+      "title": "Buybacks put a bid underneath",
+      "body": "Apple returns cash at a scale almost nothing else matches, and index funds have to own it in size. That structural buying softens declines and frustrates shorts who arrive late. Trading puts here means respecting how quickly a defended stock can reclaim ground."
+    },
+    {
+      "title": "China and AI keep questions open",
+      "body": "Competition in China, tariff exposure on imported hardware, and a slower public rollout of Apple intelligence features give skeptics fresh material every quarter. None of those stories moves the stock alone for long. Together they decide whether a pullback stays shallow or turns into a real trend."
+    }
+  ],
+  "setupsIntro": "This page lists what the recent public ledger can actually show for Apple, not a menu padded out to look complete. Lately that means one setup, traded against a stock buyers normally defend.",
+  "setups": [
+    {
+      "name": "Put momentum when the defense breaks",
+      "body": "Apple trends lower across timeframes and sellers control the session, so the engine joins the decline instead of assuming the buyback bid must save it. That distinction matters on this name. Ordinary Apple dips get bought quickly, so a downtrend strong enough to qualify here usually reflects real concern about iPhone demand, China, or valuation rather than a quiet Tuesday. The engine's recent live entries have all come from this setup.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday and held overnight.",
+      "risk": "A defended stock bounces hard when supply-chain fears fade. The stop matters because shorting Apple into institutional buying is a trade, never a belief."
+    }
+  ],
+  "nonSetups": "This page doesn't claim an iPhone launch setup, whatever older marketing implied about product events and pre-positioning. Keynotes and supplier headlines shape the trend, then the regular price-based setups decide. We also aren't claiming setups here that the recent public ledger can't show.",
+  "fit": {
+    "attention": "Apple suits someone who wants a single stock without Tesla-style drama. Options liquidity is excellent and recent contracts have tended to cost less than the pricier engines, though weekly positions still carry overnight and earnings gap risk. Calm by reputation is not the same as calm into a report.",
+    "skip": "Skip Apple if you need big daily ranges to stay interested. This stock often moves in a measured way, and a weekly contract can lose time value while the thesis is merely early. Impatience turns its steadiness into a cost."
+  },
+  "faq": [
+    {
+      "q": "Why have recent Apple entries been puts?",
+      "a": "Because the recent qualifying trend pointed down. Apple spent that window under pressure, and the engine traded with sellers rather than buying every dip out of habit. That describes a window of price action. It isn't a permanent view on Apple, and it isn't a promise about which direction comes next.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the engine trade iPhone launch events?",
+      "a": "No dedicated launch setup is claimed here. A launch can change expectations for the upgrade cycle, and that change shows up in the trend the engine reads. Trading the keynote itself would mean guessing at marketing. This engine waits for price to say whether investors actually believed it.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is Apple a good first engine?",
+      "a": "For many people, yes, with eyes open. The options market is deep, the business is easy to follow, and moves tend to be more measured than the high-beta names. Overnight weekly contracts can still gap on earnings or China headlines, so sizing deserves a conversation first.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "When does an Apple position close?",
+      "a": "Targets or the stop close most trades during the week. Anything still open force closes Thursday at 3:30 PM ET, so a weekly position never drifts into Friday expiry. Entries only open Monday through Wednesday.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "guide",
+      "ref": "pages/guides/aapl-product-cycles.html",
+      "label": "Apple product cycles",
+      "reason": "The iPhone calendar explains why supplier checks and launch expectations can move Apple weeks before earnings arrive."
+    },
+    {
+      "kind": "ticker",
+      "ref": "SPY",
+      "reason": "Apple weighs so heavily in the index that SPY shows how much of a move is Apple itself and how much is the whole market."
+    },
+    {
+      "kind": "ticker",
+      "ref": "TSM",
+      "reason": "Taiwan Semiconductor builds the chips inside iPhones, so its engine carries the supply side of the same demand story."
+    }
+  ],
+  "close": {
+    "punchline": "Apple gets defended on every dip, so this engine waits until the defense cracks."
+  }
+}

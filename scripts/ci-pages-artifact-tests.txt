@@ -31,5 +31,9 @@ scripts/test-checkout-contract.mjs
 scripts/test-demo-sheet.mjs
 scripts/test-dashboard-subdomain.mjs
 scripts/test-signal-pages.mjs
+scripts/signal-pages/test-validate.mjs
+scripts/signal-pages/test-generate.mjs
+scripts/signal-pages/test-latest-trade.mjs
+scripts/signal-pages/test-shadow-trades.mjs
 scripts/test-sales-deck.mjs
 scripts/test-unpublished-decks.mjs

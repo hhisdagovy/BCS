@@ -1,0 +1,122 @@
+{
+  "ticker": "TSM",
+  "slug": "tsm-signal",
+  "name": "TSMC",
+  "about": {
+    "type": "Corporation",
+    "name": "Taiwan Semiconductor Manufacturing Company Limited",
+    "tickerSymbol": "NYSE:TSM",
+    "url": "https://www.tsmc.com/english"
+  },
+  "logo": {
+    "src": "assets/logos/TSM.svg"
+  },
+  "accent": "#38bdf8",
+  "glow": "rgba(56, 189, 248, 0.14)",
+  "seo": {
+    "description": "TSMC options signals from a new live engine, trading weekly contracts on the foundry behind advanced chips while its public record still builds.",
+    "schemaDescription": "A new TSMC options engine trading weekly overnight contracts on the leading chip foundry."
+  },
+  "hero": {
+    "badgeLabel": "Advanced chip foundry",
+    "line": "Everyone designs the future, but TSMC is the one who manufactures it.",
+    "description": "This is one of our newest engines, live since the start of December 2026, and its early history is all puts so far. TSMC fabricates the advanced chips that Nvidia, Apple, and others design, which makes the stock a toll booth on the entire AI buildout. It also makes the stock a hostage to geopolitics in a way no American mega-cap is.",
+    "source": {
+      "label": "TSMC investor relations",
+      "url": "https://investor.tsmc.com/english"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "The foundry nobody can replace",
+      "body": "Leading-edge chips mostly come from TSMC fabs, whoever designed them. That near-monopoly on advanced manufacturing gives the company pricing power and a backlog that consumer cycles barely dent. It also means every AI spending scare, anywhere in the chain, eventually lands on this stock."
+    },
+    {
+      "title": "Monthly revenue, unusual transparency",
+      "body": "TSMC reports revenue every month, a habit American companies would never tolerate. Traders get a fresh read on chip demand long before quarterly earnings, and the stock often moves on those prints. Few engines we trade hand you scheduled information this frequently."
+    },
+    {
+      "title": "Taiwan sits in every valuation",
+      "body": "The fabs that matter most sit on an island at the center of US and China tension, and export controls reshape TSMC's customer list by decree. Overseas plants in Arizona and Japan ease the worry without removing it. A geopolitical headline can reprice this stock overnight for reasons no chart predicted."
+    },
+    {
+      "title": "Capex is the tell",
+      "body": "When TSMC raises capital spending, it is telling you its biggest customers see demand years out. When it trims, the whole semiconductor complex feels it. The stock trades less on its own quarter than on what its spending implies for everybody else's."
+    }
+  ],
+  "setupsIntro": "TSMC runs the fleet's weekly behaviors, but only put momentum has actually fired since the engine went live in December 2026. This page keeps that distinction where you can see it.",
+  "setups": [
+    {
+      "name": "Put momentum when chip doubt spreads",
+      "body": "TSMC trends lower across timeframes with sellers controlling the session, and the engine trades with the decline instead of assuming an irreplaceable company must bounce. Every live entry so far has come from this lane. Doubt about AI spending rarely clears in a day, and a weekly put is built for pressure that persists.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday.",
+      "risk": "A strong monthly revenue print or a customer headline can snap TSMC back fast. The stop matters most when the decline looks obvious."
+    },
+    {
+      "name": "Call momentum in a foundry uptrend",
+      "body": "TSMC trends higher across timeframes while buyers control the session, and the engine is built to enter with that move rather than wait for a pullback that may never come. Foundry uptrends tend to grind on capacity news and customer demand. Honesty requires the next sentence, though: this lane had not fired live as of December 2026.",
+      "contract": "Weekly Friday expiry. In the money call, held overnight after a Monday to Wednesday entry.",
+      "risk": "Export-control headlines do not check the chart first. An overnight policy story can gap TSMC through a tidy uptrend."
+    },
+    {
+      "name": "Call reversal after a confirmed turn",
+      "body": "A selloff stretches too far inside a rising TSMC trend, and the engine still waits for price to close back above the session's volume-weighted average price before it will consider the bounce. That confirmed close matters here because semiconductor selloffs often carry real information about orders. Like the call momentum lane, this behavior is live and untested in this engine's short history.",
+      "contract": "Weekly Friday expiry. In the money call after the turn, never on the way down.",
+      "risk": "Bounces fail when order doubt keeps building. The stop keeps a reversal idea from quietly becoming a long-term opinion."
+    }
+  ],
+  "nonSetups": "There is no separate setup for monthly revenue prints, earnings, or geopolitical headlines, however much each one moves the stock. Shorting a stretched TSMC top is not on the menu either, since put reversals stay gated off. And no bullish TSMC example on this site should be read as live history yet, because the call lanes simply have not fired in this engine's first weeks.",
+  "fit": {
+    "attention": "TSMC suits someone who wants semiconductor exposure without betting on a single chip designer, and who can accept an engine still proving itself in public. Contracts sit toward the expensive end of our range, positions stay open overnight, and Taiwan headlines arrive on their own schedule. The process is older than this engine is.",
+    "skip": "Skip it for now if you need a long live record before trusting a signal, or if overnight geopolitical risk is a category you refuse on principle. The first real live signal came on December 1st, 2026. No honest copy can make that window longer than it is."
+  },
+  "faq": [
+    {
+      "q": "How new is the TSMC engine?",
+      "a": "Very new. Its first real live signal came on December 1st, 2026, and the early history is entirely put momentum. We would rather tell you that plainly than borrow credibility from older engines or dress a few weeks up as a mature record.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Why trade TSMC instead of a chip designer?",
+      "a": "Designers compete with each other, while nearly all of them pay TSMC to manufacture the advanced chips. The stock captures AI demand with less single-product risk, and monthly revenue reports give you fresher information than quarterly earnings alone. The trade-off is Taiwan, which no American designer carries the same way.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What moves TSMC most?",
+      "a": "Customer demand for advanced chips leads, with capital spending guidance as the clearest tell about what those customers expect. Monthly revenue prints move it in between quarters. Export controls and cross-strait tension can override all of that in a single overnight headline.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the engine hold TSMC overnight?",
+      "a": "Yes. Entries open Monday through Wednesday on weekly Friday contracts, and positions can stay open across sessions. Targets or the stop close most trades, while anything remaining force closes Thursday at 3:30 PM ET.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "NVDA",
+      "reason": "Nvidia designs the chips TSMC manufactures, and its engine sits in shadow, which makes the pair an honest study in what earns a live spot."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMD",
+      "reason": "AMD is another TSMC customer with a live engine, so it shows the designer side of the same AI spending cycle."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AAPL",
+      "reason": "Apple anchors TSMC's advanced capacity with phone chips, a steadier demand source than AI accelerators and a calmer engine."
+    }
+  ],
+  "close": {
+    "punchline": "TSMC manufactures everyone else's future, and this engine is still earning its record."
+  }
+}

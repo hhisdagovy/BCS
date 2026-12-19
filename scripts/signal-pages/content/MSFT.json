@@ -1,0 +1,123 @@
+{
+  "ticker": "MSFT",
+  "slug": "msft-signal",
+  "name": "Microsoft",
+  "about": {
+    "type": "Corporation",
+    "name": "Microsoft Corporation",
+    "tickerSymbol": "NASDAQ:MSFT",
+    "url": "https://www.microsoft.com/"
+  },
+  "logo": {
+    "src": "assets/logos/MSFT.svg",
+    "display": "square"
+  },
+  "accent": "#00a4ef",
+  "glow": "rgba(0, 164, 239, 0.18)",
+  "seo": {
+    "description": "Microsoft options signals for a new live engine, with weekly overnight contracts, Azure-driven trends, and a public record still being built.",
+    "schemaDescription": "A new Microsoft options engine trading weekly overnight contracts while its public record is still building."
+  },
+  "hero": {
+    "badgeLabel": "Azure and enterprise software",
+    "line": "The steadier mega-cap, until Azure guidance reminds everyone it can gap.",
+    "description": "Microsoft is one of our newest engines, trading weekly options overnight when momentum or a call reversal earns an entry. Enterprise software gives the business a durable base. Azure growth and AI infrastructure costs decide whether investors feel generous about paying for it.",
+    "source": {
+      "label": "Microsoft investor relations",
+      "url": "https://www.microsoft.com/en-us/Investor"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, held overnight rather than closed the same session.",
+    "entryDays": "Entries open Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Any open position force closes Thursday at 3:30 PM ET."
+  },
+  "drivers": [
+    {
+      "title": "Azure is the scorecard",
+      "body": "Investors can admire Windows, Office, LinkedIn, and gaming, then ignore all of them if Azure growth disappoints. Cloud demand carries the growth story, so a small change in expectations can move Microsoft more than its calm reputation suggests."
+    },
+    {
+      "title": "AI infrastructure must pay",
+      "body": "Microsoft is spending heavily on data centers and chips while customers learn what artificial intelligence is actually worth to them. The stock rises when cloud revenue seems to justify that buildout. Doubt arrives quickly whenever spending grows ahead of visible returns."
+    },
+    {
+      "title": "Enterprise demand steadies the base",
+      "body": "Long software contracts with large companies make Microsoft less dependent on consumer mood than many technology names. That durability supports orderly trends. It does not make the shares immune to a broad valuation reset or a cautious earnings outlook."
+    },
+    {
+      "title": "Calm stock, serious gaps",
+      "body": "Microsoft generally behaves more steadily than Meta or Tesla, which can lull traders into oversizing. Earnings guidance still arrives after the close, and an overnight weekly contract feels the full gap before anyone gets a chance to react."
+    }
+  ],
+  "setupsIntro": "Microsoft runs three live setups, though its early live history has only tested one of them. The page keeps that distinction visible instead of borrowing age from the engine.",
+  "setups": [
+    {
+      "name": "Call momentum in an orderly trend",
+      "body": "Microsoft trends higher across timeframes while buyers control the session, and the engine enters with that move rather than waiting for drama. Azure confidence often builds gradually, so the appeal is participation in a durable advance. This setup is live, but it had not fired live as of December 2026.",
+      "contract": "Weekly Friday expiry. In the money call, held overnight after a Monday to Wednesday entry.",
+      "risk": "Orderly does not mean safe. A stop stays attached because guidance or a market-wide selloff can end a tidy advance abruptly."
+    },
+    {
+      "name": "Put momentum when cloud doubt spreads",
+      "body": "Microsoft trends lower across timeframes and sellers control the session, so the engine trades with the decline instead of assuming a quality company must bounce. This is the setup behind the engine's early live history. Doubt about Azure growth or AI spending can persist for days, and weekly puts are built for that kind of pressure.",
+      "contract": "Weekly Friday expiry. In the money put, entered Monday through Wednesday.",
+      "risk": "Microsoft can snap back when investors decide the valuation reset went far enough. The stop matters most when the decline starts looking obvious."
+    },
+    {
+      "name": "Call reversal after a real turn",
+      "body": "A selloff stretches too far inside a rising Microsoft trend, then price shows an actual turn back up. Only then can the engine buy the bounce. The setup is live, although it had not fired live as of December 2026, so this page describes the intended behavior without pretending the engine has already proven it.",
+      "contract": "Weekly Friday expiry. In the money call after confirmation, held overnight.",
+      "risk": "A bounce can fail if Azure expectations keep falling. The stop prevents a reversal idea from quietly becoming a long-term opinion."
+    }
+  ],
+  "nonSetups": "No separate earnings setup exists for Microsoft, despite how much Azure guidance matters. Put reversals are gated off, and Meta's live pullback-wait lane is only shadow work here while Meta proves it. A bullish Microsoft example would therefore be illustrative, not live history.",
+  "fit": {
+    "attention": "Microsoft suits someone who wants mega-cap technology exposure without Tesla-style swings every session. Overnight holding still demands respect, especially into earnings, and the engine's short history means you are evaluating the process before a long public record can speak for it.",
+    "skip": "Skip it for now if you need years of live engine history before you can trust a signal. The first real live signal came on November 30th, 2026, and no honest copy can turn that short window into a mature track record."
+  },
+  "faq": [
+    {
+      "q": "How new is the Microsoft engine?",
+      "a": "Very new. Its first real live signal came on November 30th, 2026, so the public record is still building. We would rather say that plainly than borrow credibility from older engines or dress a small sample up as proof.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is Microsoft calmer than Meta or Tesla?",
+      "a": "Generally, yes. Recurring enterprise software revenue gives Microsoft a steadier base, and its trends are often more orderly. Azure guidance can still gap the stock overnight, though, so calmer should never be read as harmless.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What moves Microsoft most?",
+      "a": "Azure growth usually matters most, followed closely by AI infrastructure spending and the guidance that connects the two. Enterprise software demand steadies the business, but investors pay the premium valuation for cloud growth.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Does the engine hold Microsoft overnight?",
+      "a": "Yes. Entries open Monday through Wednesday using weekly Friday contracts, and positions can stay open overnight. Targets or the stop close most trades, while anything remaining force closes Thursday at 3:30 PM ET.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "AMZN",
+      "reason": "Amazon offers the direct cloud comparison through AWS, with retail and advertising adding drivers Microsoft simply does not have."
+    },
+    {
+      "kind": "ticker",
+      "ref": "CRM",
+      "reason": "Salesforce is a purer enterprise software name, so it shows what this sector looks like without Azure carrying the story."
+    },
+    {
+      "kind": "ticker",
+      "ref": "GOOGL",
+      "reason": "Alphabet competes in cloud and AI, yet advertising still drives far more of its investment case than it does for Microsoft."
+    }
+  ],
+  "close": {
+    "punchline": "Microsoft stays calm until Azure speaks, and this engine respects both moods."
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "ticker": "AVGO",
+  "slug": "avgo-signal",
+  "name": "Broadcom",
+  "about": {
+    "type": "Corporation",
+    "name": "Broadcom Inc.",
+    "tickerSymbol": "NASDAQ:AVGO",
+    "url": "https://www.broadcom.com/"
+  },
+  "logo": {
+    "src": "assets/logos/AVGO.png"
+  },
+  "accent": "#d946ef",
+  "glow": "rgba(217, 70, 239, 0.12)",
+  "seo": {
+    "description": "Broadcom is a shadow engine at Blue Chip Signals, where the engine studies custom AI chip momentum and VMware cash flow before selling anything.",
+    "schemaDescription": "Broadcom sits in shadow while its setups get scored against the promotion bar."
+  },
+  "hero": {
+    "badgeLabel": "Custom AI chips, in shadow",
+    "line": "The quiet alternative to Nvidia, still proving it belongs on the roster.",
+    "description": "Broadcom has never been a live engine here, and this page will not pretend otherwise. The engine tracks it in shadow because the company sits in a genuinely interesting spot, designing custom AI accelerators for the cloud giants while VMware software throws off cash underneath. Interesting is not the same as proven, though. Shadow is where that gap gets measured.",
+    "source": {
+      "label": "Broadcom investor relations",
+      "url": "https://investors.broadcom.com/"
+    }
+  },
+  "contract": {
+    "holding": "overnight",
+    "shape": "Weekly Friday expiry, tracked in shadow rather than traded for members.",
+    "entryDays": "Shadow entries follow the fleet window, Monday through Wednesday.",
+    "moneyness": "In the money contracts, chosen in general terms by the engine.",
+    "forceClose": "Shadow positions force close Thursday at 3:30 PM ET, same as live ones."
+  },
+  "drivers": [
+    {
+      "title": "Custom chips for the cloud giants",
+      "body": "Broadcom helps the largest cloud companies design their own AI accelerators instead of renting the whole future from Nvidia. Each new customer program can be worth years of revenue, so the stock jumps on design wins that arrive as hints in earnings calls. Concentration cuts both ways when one program slips."
+    },
+    {
+      "title": "VMware pays the bills",
+      "body": "Underneath the AI story sits infrastructure software, led by VMware, with recurring revenue that does not care about accelerator cycles. That cash flow funds acquisitions and steadies the valuation. It also means Broadcom rarely trades as a pure semiconductor, however the headlines frame it."
+    },
+    {
+      "title": "Guidance gaps, then long digestion",
+      "body": "Broadcom tends to do its real moving around earnings, when AI revenue guidance resets expectations in one evening. The sessions after can grind sideways for weeks while investors digest the new number. A weekly options engine has to find its edge in that digestion, not just in the gap."
+    },
+    {
+      "title": "An acquirer with a balance sheet",
+      "body": "Management built this company by acquiring franchises and running them for cash, so debt levels and deal appetite are permanent parts of the debate. A big acquisition headline can reprice Broadcom overnight for reasons that have nothing to do with chips at all."
+    }
+  ],
+  "setupsIntro": "The shadow engine watches Broadcom through call momentum, put momentum, and call reversal. None of those lanes has a live history on this name, and this page describes the evaluation rather than inventing one.",
+  "setups": [
+    {
+      "name": "Momentum, in whichever direction earns it",
+      "body": "When Broadcom's larger trend reads agree and one side clearly controls the session, the shadow engine records momentum in that direction, call momentum in an advance and put momentum in a decline. The open question is specific to this stock: whether its post-earnings digestion periods offer clean trends at all, or mostly chop that bleeds weekly premium. A mixed tape earns no entry, which may turn out to be the most useful behavior of all here. Shadow scoring answers with entries, not opinions.",
+      "contract": "Weekly Friday expiry. In the money call or put, tracked in shadow from recorded quotes.",
+      "risk": "Sideways digestion is the enemy here. A weekly contract can be right about Broadcom's story and still expire worth less."
+    },
+    {
+      "name": "Call reversal after a real turn",
+      "body": "A selloff that stretches too far inside a rising Broadcom trend gets watched for an actual turn back up, and only a close above the session's volume-weighted average price counts as that turn. Software cash flow gives this stock a valuation floor that pure chip names lack, which is the theory. The scorecard decides whether that floor shows up in options results or only in analyst notes.",
+      "contract": "Weekly Friday expiry. In the money call after confirmation, scored rather than sent.",
+      "risk": "A lost customer program is not a dip, it is information. Reversals that ignore that distinction are exactly what shadow is meant to catch."
+    }
+  ],
+  "nonSetups": "There is no earnings setup, no design-win headline trade, and no acquisition rumor lane, however tempting each sounds on this name. A stretched Broadcom top earns no short on its own, because reversal puts are disabled fleet-wide. Above all, there is no Broadcom alert a member can act on, because every entry described here goes to a scorecard.",
+  "fit": {
+    "attention": "This page is for someone who wants to see how a name earns its way onto our roster. Broadcom would be easy to market as the other AI chip stock, and we are not selling it until the shadow record says we should. TSMC and AMD carry the live semiconductor exposure in the meantime.",
+    "skip": "Skip any expectation of Broadcom signals from us today, since the engine is not for sale at any tier. If custom-chip exposure is the whole reason you came, say so on a call and we will tell you honestly where the shadow record stands."
+  },
+  "faq": [
+    {
+      "q": "Why is Broadcom only in shadow?",
+      "a": "Because it has not yet cleared the promotion bar every symbol faces, and a good story is not a substitute. Custom AI chips plus VMware cash flow make Broadcom worth studying closely. The shadow engine still has to show that weekly options on this particular stock, with its long post-earnings digestion periods, actually pay.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "Is the Broadcom engine for sale?",
+      "a": "No. No plan carries Broadcom and the engine has never traded live, so there is nothing here to purchase. The latest closed shadow trade can stand on this page as it happened, yet no alert ever went out on it. A promotion, if the record ever earns one, will be announced plainly.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "How is Broadcom different from Nvidia as a trade?",
+      "a": "Nvidia moves on accelerator demand and goes parabolic doing it, while Broadcom mixes custom-chip design wins with recurring VMware software revenue. The software base can cushion selloffs, and it can also make the stock grind sideways when chip names are running. Weekly options feel that difference in every contract.",
+      "symbolSpecific": true
+    },
+    {
+      "q": "What would promote Broadcom to live?",
+      "a": "A shadow record that clears the same bar as every other symbol, over a sample large enough to mean something. There is no promised date. Famous AI exposure does not get a shortcut here, which Nvidia's demotion should make believable.",
+      "symbolSpecific": false
+    }
+  ],
+  "related": [
+    {
+      "kind": "ticker",
+      "ref": "NVDA",
+      "reason": "Nvidia is the accelerator incumbent Broadcom's custom chips compete with, and it sits in shadow for the opposite reason, a live record that disappointed."
+    },
+    {
+      "kind": "ticker",
+      "ref": "TSM",
+      "reason": "TSMC manufactures the advanced chips both companies depend on, and its young engine is already live."
+    },
+    {
+      "kind": "ticker",
+      "ref": "AMD",
+      "reason": "AMD offers live AI accelerator exposure today, with a purer semiconductor story and none of Broadcom's software cushion."
+    }
+  ],
+  "close": {
+    "punchline": "Broadcom builds the alternative to Nvidia, and shadow decides whether that pays weekly."
+  },
+  "modules": {
+    "shadow": {
+      "title": "Studied in shadow, sold to nobody",
+      "body": "Members get no Broadcom alerts, because this name has never traded live here and no tier carries it. The engine tracks shadow entries from recorded quotes and scores them against the same promotion bar every symbol faces, including the names that were once live and lost their place. We keep this page public because the evaluation itself is worth showing: a compelling AI story, a software cash engine underneath, and an open question about whether weekly options capture any of it. The scorecard answers that over time. Marketing does not get a vote."
+    }
+  }
+}

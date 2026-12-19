@@ -1,30 +1,84 @@
 {
   "stocks": [
-    { "sym": "SPY", "path": "pages/signals/spy-signal" },
-    { "sym": "META", "path": "pages/signals/meta-signal" },
-    { "sym": "AAPL", "path": "pages/signals/aapl-signal" },
-    { "sym": "TSLA", "path": "pages/signals/tsla-signal" },
-    { "sym": "NVDA", "path": "pages/signals/nvda-signal" },
-    { "sym": "AMZN", "path": "pages/signals/amzn-signal" }
+    {
+      "sym": "SPY",
+      "path": "pages/signals/spy-signal"
+    },
+    {
+      "sym": "META",
+      "path": "pages/signals/meta-signal"
+    },
+    {
+      "sym": "AAPL",
+      "path": "pages/signals/aapl-signal"
+    },
+    {
+      "sym": "TSLA",
+      "path": "pages/signals/tsla-signal"
+    },
+    {
+      "sym": "AMZN",
+      "path": "pages/signals/amzn-signal"
+    },
+    {
+      "sym": "ALL CHANNELS",
+      "path": "pages/signals"
+    }
   ],
   "publicLinks": [
-    { "label": "TRACK RECORD", "href": "track-record" },
-    { "label": "BRIEFINGS", "href": "briefings" },
-    { "label": "PRICING", "href": "pricing" }
+    {
+      "label": "TRACK RECORD",
+      "href": "track-record"
+    },
+    {
+      "label": "BRIEFINGS",
+      "href": "briefings"
+    },
+    {
+      "label": "PRICING",
+      "href": "pricing"
+    }
   ],
   "aboutLinks": [
-    { "label": "Due Diligence", "href": "about/due-diligence" },
-    { "label": "FAQ", "href": "faq" },
-    { "label": "Contact", "href": "contact" }
+    {
+      "label": "Due Diligence",
+      "href": "about/due-diligence"
+    },
+    {
+      "label": "FAQ",
+      "href": "faq"
+    },
+    {
+      "label": "Contact",
+      "href": "contact"
+    }
   ],
   "memberLinks": [
-    { "label": "DASHBOARD", "href": "dashboard" },
-    { "label": "BRIEFINGS", "href": "briefings" }
+    {
+      "label": "DASHBOARD",
+      "href": "dashboard"
+    },
+    {
+      "label": "BRIEFINGS",
+      "href": "briefings"
+    }
   ],
   "adminLinks": [
-    { "label": "Admin Panel", "href": "admin" },
-    { "label": "Agents", "href": "agents" },
-    { "label": "Connections", "href": "agents/thought-web" },
-    { "label": "Think Bank", "href": "think-bank" }
+    {
+      "label": "Admin Panel",
+      "href": "admin"
+    },
+    {
+      "label": "Agents",
+      "href": "agents"
+    },
+    {
+      "label": "Connections",
+      "href": "agents/thought-web"
+    },
+    {
+      "label": "Think Bank",
+      "href": "think-bank"
+    }
   ]
 }
