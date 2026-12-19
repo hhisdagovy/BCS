@@ -97,6 +97,15 @@ Deno.test("shouldKeepExistingEntitlement never reduces active access", () => {
   ));
   assertEquals(existingEntitlementTickers(single), ["SPY"]);
   assertEquals(existingEntitlementTickers({ allowed_ticker: "META" }), ["META"]);
+  // A kept bundle greets the member with Signum as sold today, even when
+  // the stored row predates the MSFT swap.
+  assertEquals(
+    existingEntitlementTickers({
+      plan: "bundle",
+      allowed_tickers: ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"],
+    }),
+    ["SPY", "TSLA", "META", "AAPL", "MSFT", "AMZN"],
+  );
   assertEquals(existingEntitlementTickers(null), []);
 });
 

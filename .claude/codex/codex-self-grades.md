@@ -4129,3 +4129,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: a-compositor-fix-capped-at-a-width, measure rendered geometry at his phone size, his phone is the verdict on motion.
 - What I did: The build was verified at phone and desktop sizes before the merge chat, and he approved the caustics thesis, so the merge chat shipped exactly that commit and removed the unjudged ?thesis=b refraction variant whole: its banner, ghost markup, rules, keyframes, and the inline script that selected it. Main had not moved, so nothing needed resolving, and a separate worktree kept the boxes redesign still being built in the original one completely untouched.
 - What cost the points: A resting phone redraws the water at 30fps, so heat over a long rest is still unproven, and the tip line crosses the apex at 402x714. He saw that crossing and approved it, but it stays a known imperfection rather than a solved one.
+
+### 2026-12-18 · Iceberg counter cards as a hero ledger
+- Task: Replace the dark slab over the crystal on phones with the direction he picked after three rounds: type only under a gold rule, one big serif figure in the hero seat, the ledger lines beside it. Desktop untouched.
+- Self-grade: **8.5/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: delete-the-losing-variant-whole, measure rendered geometry at his phone size, his phone is the verdict on layout.
+- What I did: The winner moved onto current main in a fresh worktree as one clean CSS block, with A4, L1, L2 and the ?box= selector never making the trip. Real scrolling at 402x714 and 390x844 covered cards 01, 02, 03 and 08 in the closed state, the water canvas kept changing at rest under the Starlight sky, one sticky held everywhere, and credibility passed 39 of 39.
+- What cost the points: Removing the variant attribute quietly dropped specificity, so the base card rules won the grid back on the first check and the final card ballooned to 302px before I scoped the block to the live section. A giant 0 on a zero-alert day and Safari's own serif are his phone's calls, not headless Chromium's.
+
+### 2026-12-18 · Signal record leak closed in copy, tests, and the artifact
+- Task: Fix the TSLA and SPY FAQ leak he flagged, where stale November win rates, counts, streaks, and an internal status survived the December 3rd removal of the verdict strip.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: delete-the-losing-variant-whole, no metric over an inaccurate one, verify production after merge.
+- What I did: Both FAQ answers and their schema now point at the track record page instead of printing a snapshot, mirrors included. The test scan covers copy on every signal page and mirror, the suite joined CI, and the publicly served verdicts.json plus its generator went in the same PR. The sales deck stayed untouched because its numbers are his sales call.
+- What cost the points: The fix only came after he found the leak. The old test actively asserted the stale counts as proof the FAQ had landed, and nothing ran it, so the guard existed on paper for weeks.
+
+### 2026-12-18 · Sales deck stripped of its stale snapshot, PDF included
+- Task: Remove the hand-typed March to June win rates and counts from the sales deck, take NVDA out of coverage, and point readers at the track record.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 8.
+- Applied prior lessons: a-test-that-asserts-the-leak, no metric over an inaccurate one, delete-the-losing-variant-whole.
+- What I did: The record slide now sells the ledger itself and the coverage slide sells per-symbol engines, with live names labelled as examples and no roster count. The same audit caught the old plan names, the six-channel bundle math, full-portal claims for Vigil, and the dead domain in every link, so pricing keeps only the founding prices and future annual rates. The publicly served PDF got regenerated in the same branch, and a CI guard scans the visible copy for the whole claim class.
+- What cost the points: Regenerating the PDF exposed that the phone breakpoint stacks the print grids and spills slides off the page, which needed a print fix I had not scoped for. The guard then widened to every deck in pitch-decks/, which pulled the fundraising and inside-the-algo decks and their PDFs into the same strip. Pricing still names NVDA in Signum, and that needs a call beyond this branch.
+
+### 2026-12-18 · Signum swaps NVDA for MSFT, entitlement included
+- Task: Make the six-engine bundle honest after NVDA's demotion to shadow, at his call to swap rather than expand to eleven, and make provisioning grant what pricing sells.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: a test that asserts the leak, generated mirrors change at the source, a merge is not a deploy.
+- What I did: Six files carried their own copy of the old six, and that one list did three jobs, which is how the code sold a shadow engine while refusing every newer live symbol for Vigil. The roster lives in one shared module now with three lists: Signum's six, the eleven live engines a purchase may name, and the twelve channels a kick must remember. The plan decides the bundle over a stale stored row, invite links read the member's own tickers instead of a fixed six that had no MSFT key to read, and the setup and admin dropdowns offer the live fleet. Stripe needed no edit, since no product, price, or payment link names a ticker. Deno shared and webhook suites, the 316-test pages list, mirrors, legal, secrets, and the edge manifest all passed, and the pricing preview served the new six on the tailnet.
+- What cost the point: The branch cannot finish the job alone. Supabase still holds invite and chat-id secrets for the old six only, so an MSFT member gets one link fewer until somebody sets them, and the dashboard still clears nine live channels for bundle members, which is neither six nor eleven and needs his call rather than my guess. The nav also still names NVDA, correctly for now, because it lists signal pages and MSFT has none.

@@ -1,4 +1,4 @@
-const SUPPORTED_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN'] as const
+import { normalizeLiveTicker, SIGNUM_TICKERS } from './tickers.ts'
 
 export const ENTITLEMENT_STATUS = {
   ACTIVE: 'active',
@@ -12,17 +12,16 @@ export const PRODUCT_KEYS = {
   FULL_BUNDLE: 'full_bundle'
 } as const
 
-const DEFAULT_BUNDLE_TICKERS = [...SUPPORTED_TICKERS]
+const DEFAULT_BUNDLE_TICKERS = [...SIGNUM_TICKERS]
 
 export function normalizeEmail(value: unknown) {
   return String(value ?? '').trim().toLowerCase()
 }
 
 export function normalizeTicker(value: unknown) {
-  const normalized = String(value ?? '').trim().toUpperCase()
-  return SUPPORTED_TICKERS.includes(normalized as (typeof SUPPORTED_TICKERS)[number])
-    ? normalized
-    : ''
+  // A purchase may only name a live engine. NVDA in checkout metadata
+  // lands as pending channel selection instead of a shadow grant.
+  return normalizeLiveTicker(value)
 }
 
 export function deriveProductKey({

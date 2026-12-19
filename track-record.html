@@ -37,9 +37,9 @@
     <link rel="preload" as="fetch" fetchpriority="low" crossorigin href="https://api.bcs.ad/api/public/v1/ledger">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
-    <link rel="stylesheet" href="assets/css/pages/track-record.css?v=20261218-sizing">
+    <link rel="stylesheet" href="assets/css/pages/track-record.css?v=20261218-capsule-air">
     <script src="assets/js/pages/track-record-disclosure.js" defer></script>
-    <script type="module" src="assets/js/pages/track-record-app.js?v=20261216-snapshot"></script>
+    <script type="module" src="assets/js/pages/track-record-app.js?v=20261218-exit-fix"></script>
 </head>
 <body>
     <div class="tr-top-floral" aria-hidden="true">
@@ -51,12 +51,15 @@
     <script src="assets/js/nav-component.js"></script>
 
     <!-- ================================================================
-         WORK AREA — filter rail beside the ledger. The controls stay
-         pinned while the trade list scrolls, so narrowing to one ticker
-         never means scrolling back to the top.
+         WORK AREA — one stationary frosted capsule above the ledger.
+         The capsule holds the count, the filters, the account slider,
+         and the modeled figure. The ledger underneath stays flat.
          ================================================================ -->
     <section class="tr-work-wrap" aria-labelledby="trPageTitle">
-        <h1 class="tr-page-title" id="trPageTitle">Signal track record</h1>
+        <div class="tr-masthead">
+            <h1 class="tr-page-title" id="trPageTitle">Signal <em>track record</em></h1>
+            <p class="tr-masthead-lead">The latest closed trades, wins and losses included. Open positions stay with members.</p>
+        </div>
         <div class="tr-shell tr-work">
             <aside class="tr-rail">
                 <div class="tr-rail-panel">
@@ -161,12 +164,16 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="tr-demo">
-                    <p>Want to see the full track record?</p>
-                    <a class="tr-load-more" href="https://calendly.com/bluechipsignals/30min">Schedule a demo</a>
-                </div>
             </div>
         </div>
+    </section>
+
+    <!-- Pricing's finale (.pr-breakdown), full bleed, same order:
+         serif headline, one lead line, one white pill. -->
+    <section class="tr-demo">
+        <h2 class="tr-demo-title">Want to see the <em>full</em> track record?</h2>
+        <p class="tr-demo-lead">See every closed trade, the engines, and the dashboard. Thirty minutes, free.</p>
+        <a class="tr-load-more" href="https://calendly.com/bluechipsignals/30min">Schedule a demo</a>
     </section>
 
     <!-- Footer -->

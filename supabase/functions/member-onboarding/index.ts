@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { isEntitlementBlocked } from "../_shared/entitlements.ts";
+import { normalizeChannelTicker, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 const ENTITLEMENT_STATUS = {
   ACTIVE: "active",
@@ -8,9 +9,6 @@ const ENTITLEMENT_STATUS = {
   FAILED: "provisioning_failed",
   REVOKED: "revoked",
 };
-
-const SUPPORTED_TICKERS = ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"];
-const DEFAULT_BUNDLE_TICKERS = [...SUPPORTED_TICKERS];
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -36,22 +34,6 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-}
-
-function getTelegramConfig() {
-  return {
-    SPY: Deno.env.get("TELEGRAM_INVITE_SPY") ?? "",
-    TSLA: Deno.env.get("TELEGRAM_INVITE_TSLA") ?? "",
-    META: Deno.env.get("TELEGRAM_INVITE_META") ?? "",
-    AAPL: Deno.env.get("TELEGRAM_INVITE_AAPL") ?? "",
-    NVDA: Deno.env.get("TELEGRAM_INVITE_NVDA") ?? "",
-    AMZN: Deno.env.get("TELEGRAM_INVITE_AMZN") ?? "",
-  };
-}
-
-function normalizeTicker(value: string) {
-  const ticker = String(value || "").trim().toUpperCase();
-  return SUPPORTED_TICKERS.includes(ticker) ? ticker : "";
 }
 
 function normalizeEmail(value: string) {
@@ -157,9 +139,11 @@ async function loadEntitlementState(
       return null;
     }
 
-    const tickers = Array.isArray(byEmail.allowed_tickers) && byEmail.allowed_tickers.length
-      ? byEmail.allowed_tickers
-      : DEFAULT_BUNDLE_TICKERS;
+    const tickers = String(byEmail.plan || byEmail.plan_key || "").toLowerCase() === "bundle"
+      ? [...SIGNUM_TICKERS]
+      : Array.isArray(byEmail.allowed_tickers)
+        ? byEmail.allowed_tickers.map((t: string) => normalizeChannelTicker(t)).filter(Boolean)
+        : [];
     const { error: caErr } = await supabase.from("bcs_channel_access").upsert(
       {
         user_id: userId,
@@ -179,27 +163,20 @@ async function loadEntitlementState(
   return null;
 }
 
-async function loadChannelAccess(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-): Promise<{ telegram_channels: string[] } | null> {
-  const { data } = await supabase
-    .from("bcs_channel_access")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-  return data || null;
-}
-
+/**
+ * Which channels this member holds, and nothing a browser could forward.
+ * The dashboard only ever read inviteUrl as a yes-or-no availability flag,
+ * but the shared link itself still rode along in every state response.
+ * Real invites are single-use and the bot mints them in Telegram, where
+ * the member's identity is known; `access` is the flag the dashboard
+ * already accepts.
+ */
 function buildTelegramChannels(allowedTickers: string[]) {
-  const config = getTelegramConfig();
-  return allowedTickers
-    .map((ticker) => ({
-      ticker,
-      label: `${ticker} Telegram`,
-      inviteUrl: config[ticker as keyof typeof config] || "",
-    }))
-    .filter((channel) => Boolean(channel.inviteUrl));
+  return allowedTickers.map((ticker) => ({
+    ticker,
+    label: `${ticker} Telegram`,
+    access: true,
+  }));
 }
 
 function isTruthySetupCompleted(value: unknown): boolean {
@@ -240,7 +217,9 @@ async function updateSingleChannelSelection(
     entitlement: Record<string, any> | null;
   },
 ) {
-  const ticker = normalizeTicker(params.selectedTicker);
+  // A fresh selection names a live engine or it fails loudly here,
+  // rather than storing a shadow ticker the dashboard then hides.
+  const ticker = normalizeLiveTicker(params.selectedTicker);
   if (!ticker) {
     throw new Error("A supported ticker is required to unlock single-channel access.");
   }
@@ -300,33 +279,33 @@ async function updateSingleChannelSelection(
 function buildStateResponse({
   authUser,
   entitlement,
-  channelAccess,
 }: {
   authUser: any;
   entitlement: Record<string, any> | null;
-  channelAccess: Record<string, any> | null;
 }) {
   const metadataProfile = mapProfileFromMetadata(authUser.user_metadata || {});
   const entitlementStatus = String(entitlement?.entitlement_status || "").toLowerCase();
   const plan = String(entitlement?.plan || entitlement?.plan_key || "").toLowerCase();
-  const allowedTicker = normalizeTicker(entitlement?.allowed_ticker || "");
+  const allowedTicker = normalizeChannelTicker(entitlement?.allowed_ticker || "");
   let allowedTickers = Array.isArray(entitlement?.allowed_tickers)
-    ? entitlement!.allowed_tickers.map((t: string) => normalizeTicker(t)).filter(Boolean)
+    ? entitlement!.allowed_tickers.map((t: string) => normalizeChannelTicker(t)).filter(Boolean)
     : (allowedTicker ? [allowedTicker] : []);
 
-  if (!allowedTickers.length && plan === "bundle") {
-    allowedTickers = DEFAULT_BUNDLE_TICKERS;
+  // Signum is what the plan says today, not what a row stored before the
+  // MSFT swap. Comp and test bundle rows still carry NVDA, and trusting
+  // them here would keep the dashboard and the invite list on the old six.
+  if (plan === "bundle") {
+    allowedTickers = [...SIGNUM_TICKERS];
   }
 
   const accessRevoked = isEntitlementBlocked(entitlementStatus);
 
   // A revoked member keeps their plan record for history but loses all channel
   // access: no Telegram invite links are handed out by the dashboard.
-  const telegramChannels = accessRevoked
-    ? []
-    : channelAccess?.telegram_channels?.length
-      ? buildTelegramChannels((channelAccess.telegram_channels as string[]).map(normalizeTicker).filter(Boolean))
-      : buildTelegramChannels(allowedTickers);
+  // The entitlement is the purchase, so it decides. A channel-access row
+  // used to override it for single plans, which meant a stale row could
+  // keep showing, and handing out, a channel nobody had paid for lately.
+  const telegramChannels = accessRevoked ? [] : buildTelegramChannels(allowedTickers);
 
   const pendingTickerSelection = !accessRevoked && plan === "single" && (entitlementStatus === ENTITLEMENT_STATUS.PENDING || (!allowedTicker && !allowedTickers.length));
 
@@ -354,7 +333,6 @@ async function handleAction(
 ) {
   const action = String(body?.action || "fetch_state").toLowerCase();
   const entitlement = await loadEntitlementState(supabase, authUser.id, authUser.email || "");
-  const channelAccess = entitlement ? await loadChannelAccess(supabase, entitlement.user_id || authUser.id) : null;
 
   if (action === "complete_setup") {
     if (isEntitlementBlocked(entitlement?.entitlement_status)) {
@@ -396,12 +374,10 @@ async function handleAction(
     }
 
     const refreshedEntitlement = await loadEntitlementState(supabase, authUser.id, authUser.email || "");
-    const refreshedAccess = await loadChannelAccess(supabase, authUser.id);
 
     return buildStateResponse({
       authUser: { ...authUser, user_metadata: metadata },
       entitlement: refreshedEntitlement,
-      channelAccess: refreshedAccess,
     });
   }
 
@@ -446,7 +422,7 @@ async function handleAction(
     };
   }
 
-  return buildStateResponse({ authUser, entitlement, channelAccess });
+  return buildStateResponse({ authUser, entitlement });
 }
 
 function jsonResponse(body: unknown, status: number) {

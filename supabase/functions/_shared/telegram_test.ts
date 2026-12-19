@@ -1,14 +1,18 @@
 import { assertEquals } from "jsr:@std/assert";
 
-import { getChannelChatIds, SUPPORTED_TICKERS } from "./telegram.ts";
+import { getChannelChatIds } from "./telegram.ts";
+import { CHANNEL_TICKERS } from "./tickers.ts";
 
-Deno.test("SUPPORTED_TICKERS stays aligned to the six BCS channels", () => {
-  assertEquals(SUPPORTED_TICKERS, ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"]);
+Deno.test("the kick loop walks every channel a member could hold", () => {
+  assertEquals(CHANNEL_TICKERS, [
+    "SPY", "TSLA", "META", "AAPL", "AMZN", "CRM",
+    "SPCX", "MSFT", "GOOGL", "TSM", "AMD", "NVDA",
+  ]);
 });
 
 Deno.test("getChannelChatIds returns numeric ids and empty strings for unset channels", () => {
   const previous = new Map<string, string | undefined>();
-  for (const ticker of SUPPORTED_TICKERS) {
+  for (const ticker of CHANNEL_TICKERS) {
     const key = `TELEGRAM_CHAT_ID_${ticker}`;
     previous.set(key, Deno.env.get(key));
     Deno.env.delete(key);

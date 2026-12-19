@@ -23,7 +23,7 @@ select
   'bundle',
   'bundle',
   null,
-  array['SPY','TSLA','META','AAPL','NVDA','AMZN']::text[],
+  array['SPY','TSLA','META','AAPL','MSFT','AMZN']::text[],
   'active',
   'active',
   now()
@@ -41,7 +41,7 @@ insert into public.bcs_channel_access (
 select
   u.id,
   'active',
-  array['SPY','TSLA','META','AAPL','NVDA','AMZN']::text[],
+  array['SPY','TSLA','META','AAPL','MSFT','AMZN']::text[],
   now()
 from auth.users u
 where u.email is not null

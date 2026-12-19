@@ -45,6 +45,19 @@ const FORBIDDEN_ROOTS = new Set([
   'railpack.toml', 'railway.toml', 'reports', 'scripts', 'supabase',
 ]);
 
+// Source files that stay in the repo but never reach the public site.
+// The fundraising deck came off bcs.ad on December 18th, 2026: there is
+// no raise running, so an investor deck has no business on a public URL.
+// The source stays for a real raise later, and the deck guards in
+// scripts/test-sales-deck.mjs still scan it in pitch-decks/. Publishing
+// it again is a deliberate edit to this list, never a side effect of
+// widening a copy rule: copyTree skips these paths, copyRelative refuses
+// them outright, and validateArtifact fails if one is in _site anyway.
+const UNPUBLISHED_FILES = new Set([
+  'pitch-decks/bcs-fundraising-deck.html',
+  'pitch-decks/bcs-fundraising-deck.pdf',
+]);
+
 const REQUIRED_FILES = [
   'index.html',
   'pricing.html',
@@ -82,6 +95,9 @@ async function exists(path) {
 }
 
 async function copyRelative(relativePath) {
+  if (UNPUBLISHED_FILES.has(relativePath)) {
+    throw new Error(`Refusing unpublished Pages artifact entry: ${relativePath}`);
+  }
   const source = join(repoRoot, relativePath);
   if (!(await exists(source))) return false;
   const info = await lstat(source);
@@ -105,7 +121,7 @@ async function copyTree(relativeDirectory, accept = (path) => PUBLIC_EXTENSIONS.
     }
     if (entry.isDirectory()) {
       await copyTree(child, accept);
-    } else if (entry.isFile() && accept(child)) {
+    } else if (entry.isFile() && !UNPUBLISHED_FILES.has(child) && accept(child)) {
       await copyRelative(child);
     }
   }
@@ -133,6 +149,10 @@ async function validateArtifact() {
   const forbidden = files.filter((path) => FORBIDDEN_ROOTS.has(path.split('/')[0]));
   if (forbidden.length) {
     throw new Error(`Forbidden Pages artifact files: ${forbidden.slice(0, 10).join(', ')}`);
+  }
+  const unpublished = files.filter((path) => UNPUBLISHED_FILES.has(path));
+  if (unpublished.length) {
+    throw new Error(`Unpublished files reached the Pages artifact: ${unpublished.join(', ')}`);
   }
   const missing = REQUIRED_FILES.filter((path) => !fileSet.has(path));
   if (missing.length) throw new Error(`Missing required Pages files: ${missing.join(', ')}`);

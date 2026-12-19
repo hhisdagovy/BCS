@@ -203,3 +203,37 @@ test('nav keeps five live names and points at the hub', () => {
     assert.ok(sitemap.includes('<loc>https://bcs.ad/pages/signals</loc>'));
     for (const t of TICKERS) assert.ok(sitemap.includes(`/pages/signals/${t.toLowerCase()}-signal<`), t);
 });
+// The upstream December 18th record-leak scan, kept whole when the
+// twenty pages replaced the hand-built ones. Internal labels are
+// uppercase tokens, so "the engine watches Tesla" stays fine while a
+// status label fails. Record patterns need numbers, so earnings moves
+// and CSS widths are not record numbers. Mirrors and the hub scan too.
+const RECORD_LEAKS = [
+    [/\bKEEP LIVE\b/, 'internal status label'],
+    [/\bSTAY SHADOW\b/, 'internal status label'],
+    [/\bWATCH\b/, 'internal status label'],
+    [/\bverdict\b/i, 'internal assessment language'],
+    [/\bstatus is\b/i, 'engine status in copy'],
+    [/\d+ of \d+ trades\b/i, 'hand-typed trade count'],
+    [/\d+(?:\.\d+)?\s*(?:percent|%) of (?:\w+ ){0,3}trades\b/i, 'hand-typed record percentage'],
+    [/\blast[- ]20\b/i, 'last-20 record'],
+    [/\bstreak\b/i, 'record streak'],
+    [/\bbreakeven line\b/i, 'internal breakeven comparison'],
+    [/\b(?:tp1|tp2|tp3|stop)_rate\b/i, 'internal record field'],
+    [/sp-record|data-verdict|signal-page-verdicts/, 'record strip markup or loader'],
+];
+
+test('no internal status or hand-typed record on any page, mirror, or the hub', () => {
+    const files = { 'pages/signals.html': HUB };
+    for (const t of TICKERS) {
+        files[`pages/signals/${t.toLowerCase()}-signal.html`] = PAGES[t];
+        files[`pages/signals/${t.toLowerCase()}-signal/index.html`] =
+            read(`pages/signals/${t.toLowerCase()}-signal/index.html`);
+    }
+    for (const [rel, html] of Object.entries(files)) {
+        for (const [pattern, label] of RECORD_LEAKS) {
+            const hit = html.match(pattern);
+            assert.ok(!hit, `${rel}: ${label} leaked: ${hit && hit[0]}`);
+        }
+    }
+});

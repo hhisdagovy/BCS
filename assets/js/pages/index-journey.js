@@ -120,9 +120,20 @@
             return;
         }
         const mobile = compact.matches;
-        const from = anchor(opening).getBoundingClientRect().top;
-        const pin = mobile ? Math.max(0, parseFloat(getComputedStyle(section).top) || 0) : 0;
-        const to = anchor(section).getBoundingClientRect().top - pin;
+        // The anchors and the stop come from the deck's cached
+        // geometry. This ran two rects and a computed style on every
+        // scroll frame of the whole page, mostly to decide the flight
+        // was already finished, so scrolling the simulator paid for
+        // a plane that landed screens earlier. The rects further
+        // down stay, because those only run while the plane is
+        // actually in the air and the phone under it is turning.
+        const view = section.closest('.home-deck')?._deckGeometry?.();
+        const fromIndex = view ? view.layers.indexOf(opening) : -1;
+        const toIndex = view ? view.layers.indexOf(section) : -1;
+        const cached = fromIndex >= 0 && toIndex >= 0;
+        const from = cached ? view.anchors[fromIndex] : anchor(opening).getBoundingClientRect().top;
+        const pin = mobile ? Math.max(0, cached ? view.pins[toIndex] : parseFloat(getComputedStyle(section).top) || 0) : 0;
+        const to = (cached ? view.anchors[toIndex] : anchor(section).getBoundingClientRect().top) - pin;
         const target = clamp(-from / Math.max(1, to - from));
         if (now && target === 1 && atPhone && flightProgress === 1) return;
         if (target !== goal) {

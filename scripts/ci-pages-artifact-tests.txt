@@ -35,3 +35,5 @@ scripts/signal-pages/test-validate.mjs
 scripts/signal-pages/test-generate.mjs
 scripts/signal-pages/test-latest-trade.mjs
 scripts/signal-pages/test-shadow-trades.mjs
+scripts/test-sales-deck.mjs
+scripts/test-unpublished-decks.mjs
