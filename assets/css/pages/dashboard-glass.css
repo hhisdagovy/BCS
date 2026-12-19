@@ -491,3 +491,94 @@
     background-size:1px 100%; background-position:left center;
     background-repeat:no-repeat;
 }
+
+/* The alert detail joins the trade detail's family. Opening either
+   one should feel like the same desk, so this is the same object:
+   warm light at the top left, a rim instead of a border, a gold rule
+   fading across the top, gold mono labels over mono values, and the
+   number the member opened the row for as the serif italic monument
+   at the end of the line. Here that number is the exit premium, or
+   the entry premium while the trade is still open, since the facts
+   grid always ends on the latest premium. The stop and targets sit
+   quiet underneath, planned levels exactly as stored, and the way
+   out steps back to the right edge like the trade detail's actions. */
+.dd-alert-detail {
+    position:relative; gap:14px; margin:2px 6px 14px;
+    padding:18px 22px 14px; border-radius:16px;
+    background:
+        radial-gradient(ellipse 55% 120px at 12% 0, #ffe9bf12, transparent 70%),
+        linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));
+    box-shadow:inset 0 1px 1px #fff8e63d, inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.dd-alert-detail::before {
+    content:""; position:absolute; inset:0 8% auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+.dd-alert-detail > p:first-child {
+    text-align:left; font-family:var(--dd-serif); font-style:italic;
+    font-size:1.05rem; line-height:1.3; color:var(--dd-text);
+}
+.dd-alert-detail-facts {
+    gap:14px 22px; padding-block:0; border-block:0;
+}
+.dd-alert-detail-facts > span { gap:5px; }
+.dd-alert-detail-facts small,
+.dd-alert-detail-targets h4,
+.dd-alert-target > span {
+    font-family:var(--dd-mono); font-size:.62rem; font-weight:400;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--dd-gold);
+}
+.dd-alert-detail-facts :is(strong,time) {
+    font-family:var(--dd-mono); font-size:.88rem; font-weight:500;
+    letter-spacing:-.01em; color:var(--dd-text);
+}
+.dd-alert-detail-facts > span:last-child { text-align:right; }
+.dd-alert-detail-facts > span:last-child strong {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.55rem; line-height:1.05; letter-spacing:-.01em;
+}
+.dd-alert-detail-targets {
+    padding-top:12px;
+    background-image:linear-gradient(to right,rgba(179,161,125,.4),rgba(179,161,125,.08) 55%,transparent);
+    background-size:100% 1px; background-position:top left; background-repeat:no-repeat;
+}
+.dd-alert-detail-targets h4 { margin:0 0 10px; }
+.dd-alert-targets { column-gap:22px; }
+.dd-alert-target { gap:5px; }
+.dd-alert-target > span { color:var(--dd-muted); }
+.dd-alert-stop > span { color:var(--dd-down); }
+.dd-alert-target[data-hit=true] > span { color:var(--dd-up); }
+.dd-alert-target b {
+    font-family:var(--dd-mono); font-size:.88rem; font-weight:500;
+    letter-spacing:-.01em; color:var(--dd-text);
+}
+.dd-alert-detail .dd-link { justify-self:end; }
+@media(max-width:760px){
+    .dd-alert-detail { padding:14px 14px 12px; border-radius:14px; margin-inline:2px; }
+    .dd-alert-detail-facts { gap:12px 14px; }
+    .dd-alert-detail-facts :is(strong,time),.dd-alert-target b { font-size:.84rem; }
+    .dd-alert-detail-facts small,.dd-alert-detail-targets h4,.dd-alert-target > span {
+        font-size:.58rem; letter-spacing:.12em;
+    }
+    .dd-alert-detail-facts > span:last-child { text-align:left; }
+    .dd-alert-detail-facts > span:last-child strong { font-size:1.45rem; }
+    .dd-alert-targets { column-gap:14px; }
+    .dd-alert-detail .dd-link { justify-self:start; }
+}
+/* An open trade's exit premium reads Pending, and Pending is not a
+   monument. The scanner note only exists while a trade is open, so
+   its presence moves the monument to the entry premium instead. */
+.dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:last-child { text-align:left; }
+.dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:last-child strong {
+    font-family:var(--dd-mono); font-style:normal; font-size:.88rem; line-height:inherit;
+}
+.dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:nth-child(2) { text-align:right; }
+.dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:nth-child(2) strong {
+    font-family:var(--dd-serif); font-style:italic; font-weight:500;
+    font-size:1.55rem; line-height:1.05; letter-spacing:-.01em;
+}
+@media(max-width:760px){
+    .dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:nth-child(2) { text-align:left; }
+    .dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:nth-child(2) strong { font-size:1.45rem; }
+    .dd-alert-detail:has(> section + p) .dd-alert-detail-facts > span:last-child strong { font-size:.84rem; }
+}
