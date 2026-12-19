@@ -37,3 +37,5 @@ scripts/signal-pages/test-latest-trade.mjs
 scripts/signal-pages/test-shadow-trades.mjs
 scripts/test-sales-deck.mjs
 scripts/test-unpublished-decks.mjs
+
+scripts/test-channel-access.mjs

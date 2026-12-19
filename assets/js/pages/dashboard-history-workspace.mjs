@@ -125,7 +125,7 @@ function mount() {
         surface.append(deskContent,modal);
         layerDeskSections(surface);
         slot.replaceChildren(surface);
-        const app = await import('./trade-desk-journal.js?v=workspace-deck');
+        const app = await import('./trade-desk-journal.js?v=20261219-locked');
         await app.startEmbeddedDesk();
         slot.hidden = false;
         deckChanged();

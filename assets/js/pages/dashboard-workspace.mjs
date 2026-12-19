@@ -1,5 +1,6 @@
 import {getSupabase} from '/src/lib/supabase-browser.js';
 import {tickerLogo,playDashboardMotion,dashboardScrollBehavior} from './dashboard-ui.mjs?v=2';
+import {LIVE_TICKERS,lockedEngineOffer} from '/assets/js/channel-access.js?v=20261219-locked';
 
 const $=id=>document.getElementById(id);
 const widget=$('db-market-svg');
@@ -12,7 +13,12 @@ const scanTime=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:
 const etShort=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric'});
 const etWeekday=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short'});
 const currency=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-const symbols=['SPY','AAPL','AMZN','AMD','CRM','GOOGL','META','MSFT','NVDA','SPCX','TSLA','TSM'];
+// The tape starts as the live fleet from the shared roster, then the
+// member's access answer reorders it: their engines first, locks after.
+// NVDA is shadow, so it only appears for staff or a legacy pick.
+let symbols=LIVE_TICKERS.slice();
+let access=null;
+const isLocked=symbol=>Boolean(access&&access.locked.includes(symbol));
 const endpoint='https://api.bcs.ad/api/replay/bars';
 const svgNS='http://www.w3.org/2000/svg';
 let plotWidth=0, plotHeight=0;
@@ -309,7 +315,31 @@ document.addEventListener('keydown',event=>{
     exitAlert();
 });
 
+function renderLockedEngine(symbol){
+    const root=$('dd-alert-list');
+    root.removeAttribute('aria-busy');
+    $('dd-alert-progress').textContent='';
+    $('dd-open-alerts').textContent='';
+    $('dd-alert-count').textContent=symbol+' is locked in your plan';
+    if(inspectedAlertKey!==null)exitAlert({instant:true});
+    alertSignature='locked:'+symbol+':'+(access?.plan||'');
+    const offer=lockedEngineOffer(symbol,access);
+    const panel=make('div');panel.className='dd-locked-engine';
+    const head=make('p');head.className='dd-locked-head';
+    head.append(lockMark(),make('strong',symbol+' is locked'));
+    const line=make('p',offer.line);line.className='dd-locked-line';
+    const chart=make('p','The price chart stays open. Alerts, stops, and targets do not.');chart.className='dd-locked-note';
+    const link=make('a',offer.action+' ↗');link.className='dd-locked-action';link.href=offer.href;
+    panel.append(head,line,chart,link);
+    root.replaceChildren(panel);
+}
+function lockMark(){
+    const span=make('span');span.className='dd-lock';span.setAttribute('aria-hidden','true');
+    span.innerHTML='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    return span;
+}
 function filterAlerts(motion=false){
+    if(choice!=='all'&&isLocked(choice)){renderLockedEngine(choice);return;}
     if(!alerts)return;
     const root=$('dd-alert-list'),progress=$('dd-alert-progress');
     root.removeAttribute('aria-busy');
@@ -447,8 +477,33 @@ function selectSymbol(symbol,scroll=false){
 }
 function addTicker(symbol){
     const btn=make('button');btn.type='button';btn.dataset.symbol=symbol;btn.setAttribute('aria-pressed',String(symbol===choice));
-    btn.append(tickerLogo(symbol),make('b',symbol==='all'?'All':symbol));
+    const locked=symbol!=='all'&&isLocked(symbol);
+    if(locked){btn.classList.add('dd-tape-locked');btn.setAttribute('aria-label',symbol+', locked in your plan');}
+    btn.append(tickerLogo(symbol),make('b',symbol==='all'?(access?.locked.length?'Yours':'All'):symbol));
+    if(locked)btn.append(lockMark());
     btn.addEventListener('click',()=>selectSymbol(symbol));tape.append(btn);
+}
+function renderTape(){
+    tape.replaceChildren();
+    ['all',...symbols].forEach(addTicker);
+    tape.querySelector('.dd-tape-locked')?.classList.add('dd-tape-lock-start');
+    const note=$('dd-access-note');
+    if(!note||!access)return;
+    note.replaceChildren();
+    if(access.viewAs){
+        note.append(make('span',(access.label||access.viewAs)+' preview · '+access.locked.length+' locked · '));
+        const exit=make('a','Staff view');exit.href=location.pathname;note.append(exit);
+    }else if(access.locked.length&&access.label){
+        note.textContent=access.label+' · '+access.entitled.length+(access.entitled.length===1?' engine':' engines')+' · '+access.locked.length+' locked';
+    }else if(access.isStaff){
+        note.textContent='Staff · the whole fleet, NVDA included';
+    }
+}
+function applyAccess(next){
+    if(!next)return;
+    access=next;symbols=access.display.slice();
+    if(choice!=='all'&&!symbols.includes(choice))choice='all';
+    renderTape();renderBreadth();filterAlerts();
 }
 function renderBreadth(){
     if (!Array.isArray(window.bcsDashboardQuotes)) return;
@@ -576,7 +631,9 @@ async function sectorWeek(){
 }
 
 if(widget&&tape){
-    ['all',...symbols].forEach(addTicker);
+    renderTape();
+    document.addEventListener('bcs:dashboard-access',event=>applyAccess(event.detail));
+    if(window.bcsDashboardAccess)applyAccess(window.bcsDashboardAccess);
     tape.addEventListener('keydown',event=>{
         const items=[...tape.querySelectorAll('button')], index=items.indexOf(event.target);
         if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;

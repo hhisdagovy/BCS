@@ -10,6 +10,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             isStaffUser,
             isAdminUser, redirectToLogin } from '/assets/js/supabase-auth-check.js';
         import { statsPeriodToDates } from '/assets/js/stats-period.js';
+        import { dashboardAccess } from '/assets/js/channel-access.js?v=20261219-locked';
 
         const STOCK_STYLES = {
             SPY:  { bg: 'rgba(179,161,125,0.18)', color: '#c9b037' },
@@ -36,6 +37,12 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
         let _hasMore      = false;
         let _userPlan     = 'bundle';
         let _allowedTicker = null;
+        /* The entitled set, or null for staff and demo. Signum history
+         * used to mean every engine, because the page only knew how to
+         * lock one ticker. Six is a set, so the queries take a set. */
+        let _allowedTickers = null;
+        const tickerEntitled = (t) => !_allowedTickers || _allowedTickers.includes(t);
+        const scopeSignals = (q) => _allowedTickers ? q.in('stock', _allowedTickers) : q;
         let _demoMode     = false;
         let _isAdmin      = false;
         let _supabase     = null;
@@ -561,9 +568,9 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             if (_statsLoading) return;
             const ALL_TICKERS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
 
-            const visibleTickers = _allowedTicker
-                ? [_allowedTicker]
-                : (_filterTicker !== 'ALL' ? [_filterTicker] : ALL_TICKERS);
+            const visibleTickers = (_filterTicker !== 'ALL' && tickerEntitled(_filterTicker))
+                ? [_filterTicker]
+                : ALL_TICKERS.filter(tickerEntitled);
 
             const dirFilter = _filterDirection !== 'ALL'
                 ? (_filterDirection.charAt(0).toUpperCase() + _filterDirection.slice(1).toLowerCase())
@@ -578,9 +585,8 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
 
             /* Summary stats across all visible data */
             const allVisible = _statsDataset.filter(r => {
-                const tickerOk = _allowedTicker
-                    ? r.stock === _allowedTicker
-                    : (_filterTicker === 'ALL' || r.stock === _filterTicker);
+                const tickerOk = tickerEntitled(r.stock)
+                    && (_filterTicker === 'ALL' || r.stock === _filterTicker);
                 return tickerOk && (dirFilter ? isContractType(r, dirFilter) : true);
             });
             const allResolved      = allVisible.filter(isResolved);
@@ -654,7 +660,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                         .from('bcs_signals')
                         .select('stock, contract_type, status, price, tp1_at, tp1_price, tp2_at, exit_reason, exit_price, timestamp, realized_pnl, entry_premium_real')
                         .order('timestamp', { ascending: false });
-                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                    q = scopeSignals(q);
                     if (statsFrom) q = q.gte('timestamp', statsFrom.toISOString());
                     if (statsTo)   q = q.lte('timestamp', statsTo.toISOString());
                     return q;
@@ -774,8 +780,8 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     .limit(PAGE_SIZE);
                 if (_sourceSignalId) q = q.eq('id', _sourceSignalId);
 
-                if (_allowedTicker) q = q.eq('stock', _allowedTicker);
-                else if (_filterTicker !== 'ALL') q = q.eq('stock', _filterTicker);
+                q = scopeSignals(q);
+                if (_filterTicker !== 'ALL') q = q.eq('stock', tickerEntitled(_filterTicker) ? _filterTicker : '__LOCKED__');
 
                 if (_filterDirection !== 'ALL') {
                     const dir =
@@ -1377,10 +1383,29 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 tickerSelect.disabled = true;
             }
 
+            /* Locked engines stay visible and stay locked. The pill
+             * carries a lock and refuses the filter, rather than
+             * vanishing or returning an empty table with no reason. */
+            if (_allowedTickers) {
+                document.querySelectorAll('#hist-ticker-group [data-ticker]').forEach(pill => {
+                    const t = pill.dataset.ticker;
+                    if (t !== 'ALL' && !tickerEntitled(t)) {
+                        pill.classList.add('hfc-locked');
+                        pill.setAttribute('aria-disabled', 'true');
+                        pill.title = t + ' is locked in your plan';
+                        pill.append(Object.assign(document.createElement('span'), {className:'hfc-lock', textContent:'Locked'}));
+                    }
+                });
+                if (tickerSelect) Array.from(tickerSelect.options).forEach(o => {
+                    if (o.value !== 'ALL' && !tickerEntitled(o.value)) { o.disabled = true; o.textContent = o.value + ' · Locked'; }
+                });
+                if (_filterTicker !== 'ALL' && !tickerEntitled(_filterTicker)) _filterTicker = 'ALL';
+            }
+
             /* Ticker pills */
             document.getElementById('hist-ticker-group').addEventListener('click', e => {
                 const pill = e.target.closest('[data-ticker]');
-                if (!pill) return;
+                if (!pill || pill.classList.contains('hfc-locked')) return;
                 document.querySelectorAll('[data-ticker]').forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
                 _filterTicker = pill.dataset.ticker;
@@ -1902,7 +1927,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                         .order('timestamp', { ascending: false })
                         .gte('timestamp', from)
                         .lt('timestamp', to);
-                    if (_allowedTicker) q = q.eq('stock', _allowedTicker);
+                    q = scopeSignals(q);
                     return q;
                 }, count => {
                     if (request === _activityRequest) setHistoryStatus('hist-hm-status', 'Reading activity · ' + count.toLocaleString() + ' signals');
@@ -1918,9 +1943,9 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
 
         async function fetchTotalSignalCount() {
             try {
-                const { count } = await _supabase
+                const { count } = await scopeSignals(_supabase
                     .from('bcs_signals')
-                    .select('*', { count: 'exact', head: true });
+                    .select('*', { count: 'exact', head: true }));
                 if (count != null) {
                     _totalSignalCount = count;
                     if (_activityRows) renderSignalHeatmap(_activityRows);
@@ -1940,7 +1965,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             _sourceSignalId = normalizeSignalId(params.get('historySignal'));
             document.getElementById('hist-source-filter').hidden = !_sourceSignalId;
             const ticker = (params.get('historyTicker') || '').toUpperCase();
-            _filterTicker = _allowedTicker || (Object.hasOwn(STOCK_STYLES,ticker) ? ticker : 'ALL');
+            _filterTicker = _allowedTicker || (Object.hasOwn(STOCK_STYLES,ticker) && tickerEntitled(ticker) ? ticker : 'ALL');
             document.querySelectorAll('#hist-ticker-group [data-ticker]').forEach(p=>p.classList.toggle('active',p.dataset.ticker===_filterTicker));
             syncCompactFilterControls();
             updateActiveCount();
@@ -1984,6 +2009,22 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     fetchSignalHeatmap();
                     fetchStatsDataset();
                     window.BCS_DEMO.injectBanner();
+                    return;
+                }
+
+                const viewAs = new URLSearchParams(location.search).get('view') || '';
+                if (staff && (viewAs === 'signum' || viewAs === 'vigil')) {
+                    // The dashboard preview has to survive a tap into
+                    // History, or the locks were only ever skin deep.
+                    const preview = dashboardAccess({ isStaff: true, viewAs });
+                    _allowedTickers = preview.entitled;
+                    _allowedTicker = preview.plan === 'single' ? preview.entitled[0] : null;
+                    _userPlan = preview.plan;
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    const badgeEl = document.getElementById('hist-plan-badge');
+                    if (badgeEl) badgeEl.textContent = preview.label + ' preview';
+                    wireFilters(); wireStatsPeriod(); wireRowExpansion();
+                    fetchPage(true); fetchSignalHeatmap(); fetchStatsDataset();
                     return;
                 }
 
@@ -2041,13 +2082,10 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const plan = (accessResult.profile?.plan || '').toLowerCase();
                 _userPlan = plan;
                 const badgeEl = document.getElementById('hist-plan-badge');
-                _allowedTicker = null;
-                if (plan === 'single' && accessResult.profile?.allowedTicker) {
-                    _allowedTicker = accessResult.profile.allowedTicker.toUpperCase();
-                    if (badgeEl) badgeEl.textContent = 'Single · ' + _allowedTicker;
-                } else if (badgeEl) {
-                    badgeEl.textContent = 'Full Bundle';
-                }
+                const memberAccess = dashboardAccess({ plan, allowedTicker: accessResult.profile?.allowedTicker });
+                _allowedTickers = memberAccess.entitled.length ? memberAccess.entitled : ['__LOCKED__'];
+                _allowedTicker = plan === 'single' ? (memberAccess.entitled[0] || null) : null;
+                if (badgeEl) badgeEl.textContent = _allowedTicker ? 'Vigil · ' + _allowedTicker : (memberAccess.label || 'Member');
 
                 wireFilters();
                 wireStatsPeriod();

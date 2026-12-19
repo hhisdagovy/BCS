@@ -31,7 +31,8 @@
     };
 
     /* ── Module-level state ── */
-    var _tickerFilter    = null;   // hard lock for single-channel users (null = bundle/all)
+    var _tickerFilter    = null;   // '__NO_ACCESS__', or the one Vigil pick
+    var _tickerFilters   = null;   // the entitled set: Signum's six, Vigil's one, null for staff
     var _limit           = 9;
     var _interval        = null;
     var _allSignals      = [];     // cached last fetch result
@@ -1822,12 +1823,12 @@
             exitPremium: closed ? finiteAlertNumber(s.exit_premium_real) : null,
             closed,
             label: status.label,
+            // Planned levels, always. A reached target used to swap in
+            // the actual touch price, which quietly moved the target to
+            // wherever price went and made the plan look exact.
             levels: [s.play_tp1,s.play_tp2,s.play_tp3].map((value,i)=>{
                 const planned = finiteAlertNumber(value);
-                const hit = !!flags?.['tp'+(i+1)+'Done'];
-                const actual = finiteAlertNumber(s['tp'+(i+1)+'_price']);
-                const level = hit && actual > 0 ? actual : planned;
-                return {level:level > 0 ? level : null,hit};
+                return {level:planned > 0 ? planned : null,hit:!!flags?.['tp'+(i+1)+'Done']};
             }),
             // Stop loss: the live trailing stop while open, planned stop
             // otherwise. Display only, never recomputed here.
@@ -1865,7 +1866,9 @@
             return;
         }
 
-        /* Hard ticker lock for single-channel users */
+        /* The entitled set decides before anything renders. Signum gets
+         * its six here, not just in the tape, because a lock the feed
+         * ignores is decoration. Staff pass no set and see the fleet. */
         if (_tickerFilter === '__NO_ACCESS__') {
             container.style.height = '';
             container.innerHTML = '<p class="sig-empty"><img class="bcs-icon" src="/assets/icons/time.svg" width="24" height="24" alt="" aria-hidden="true"> Choose your channel in <a href="welcome-setup.html" style="color:var(--primary-gold);text-decoration:underline;">welcome setup</a> to see live signals.</p>';
@@ -1875,7 +1878,12 @@
             if (badge) badge.textContent = '0';
             return;
         }
-        if (_tickerFilter) {
+        if (_tickerFilters) {
+            signals = signals.filter(function (s) { return _tickerFilters.includes(stockUpper(s.stock)); });
+            if (_activeTicker !== 'ALL') {
+                signals = signals.filter(function (s) { return stockUpper(s.stock) === _activeTicker; });
+            }
+        } else if (_tickerFilter) {
             signals = signals.filter(function (s) { return stockUpper(s.stock) === _tickerFilter; });
         } else {
             /* Bundle: apply ticker filter */
@@ -2143,7 +2151,12 @@
                 .select('*')
                 .order('timestamp', { ascending: false })
                 .limit(_limit);
-            if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
+            // Ask only for engines this member paid for. The table would
+            // hand over the rest today, which is exactly why the query
+            // should not request them.
+            if (_tickerFilters) {
+                q = q.in('stock', _tickerFilters);
+            } else if (_tickerFilter && _tickerFilter !== '__NO_ACCESS__') {
                 q = q.ilike('stock', _tickerFilter);
             }
             var result = await q.abortSignal(AbortSignal.timeout(12000));
@@ -2189,7 +2202,10 @@
     window.BCSSignals = {
         init: function (options) {
             _tickerFilter    = (options && options.tickerFilter) ? options.tickerFilter.toUpperCase() : null;
-            _limit           = _tickerFilter ? 30 : 50;
+            _tickerFilters   = (options && Array.isArray(options.tickerFilters) && options.tickerFilters.length)
+                ? options.tickerFilters.map(function (t) { return String(t).toUpperCase(); })
+                : null;
+            _limit           = _tickerFilter && !_tickerFilters ? 30 : 50;
             _activeTicker    = 'ALL';
             _activeDirection = 'ALL';
             _activeStatus    = 'ALL';
