@@ -48,11 +48,12 @@ export function tradableBars(rows,day){
     const map=new Map();
     for(const row of rows){
         if(!Array.isArray(row)||row.length<5||typeof row[0]!=='number'||typeof row[4]!=='number'||!Number.isFinite(row[0])||!Number.isFinite(row[4])||row[4]<=0)continue;
+        const real=n=>typeof n==='number'&&Number.isFinite(n)&&n>0?n:row[4];
         const d=new Date(row[0]);
         if(!Number.isFinite(d.valueOf())||etDate.format(d)!==day)continue;
         const t=etTime.format(d);
         if(t<'09:30'||t>='16:00')continue;
-        map.set(row[0],{time:row[0],price:row[4],day});
+        map.set(row[0],{time:row[0],price:row[4],open:real(row[1]),high:real(row[2]),low:real(row[3]),day});
     }
     return [...map.values()].sort((a,b)=>a.time-b.time);
 }
@@ -83,9 +84,9 @@ function readPoint(index,visible){
     $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
     $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
     const beam=$('db-chart-beam');
-    const beamWidth={c:28,c1:58,c2:18,c3:14}[$('tv-spy-chart').dataset.chartVariant]||28;
+    const beamWidth={s1:18,s2:22,s3:34,c2:18}[$('tv-spy-chart').dataset.chartVariant]||28;
     beam.setAttribute('width',beamWidth);beam.setAttribute('rx',beamWidth/2);beam.setAttribute('x',x-beamWidth/2);
-    $('db-chart-cursor').setAttribute('r',{c:4,c1:6,c2:4,c3:5}[$('tv-spy-chart').dataset.chartVariant]||4);
+    $('db-chart-cursor').setAttribute('r',{s1:4,s2:4,s3:5,c2:4}[$('tv-spy-chart').dataset.chartVariant]||4);
 }
 function releaseChartSkeleton(){
     $('db-chart-skeleton').hidden=true;
@@ -107,7 +108,7 @@ function drawPlot(bars, requested, force=false) {
     $('db-chart-guide').setAttribute('y1',dims.top);
     $('db-chart-guide').setAttribute('y2',dims.bottom);
     const first=bars[0],last=bars.at(-1);
-    const min=Math.min(...bars.map(b=>b.price)),max=Math.max(...bars.map(b=>b.price));
+    const min=Math.min(...bars.map(b=>b.low??b.price)),max=Math.max(...bars.map(b=>b.high??b.price));
     const pad=Math.max((max-min)*.12,last.price*.0003),lo=min-pad,hi=max+pad;
     const daySpan=last.time-first.time||1;
     const pos=(b,i)=>requested==='day'?(b.time-first.time)/daySpan:i/(bars.length-1);
@@ -152,6 +153,35 @@ function drawPlot(bars, requested, force=false) {
         tick.style.top=(y/dims.height*100)+'%';prices.push(tick);
     }
     $('db-chart-grid').replaceChildren(...grid);$('db-price-axis').replaceChildren(...prices);
+    // S1 clips those same five labelled price levels inside the
+    // silhouette, so every interior line is a price on the axis.
+    $('db-chart-levels').replaceChildren(...[0,1,2,3,4].map(i=>{
+        const y=dims.top+(dims.bottom-dims.top)*i/4;
+        return svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y});
+    }));
+    // S2 keeps the fill clean and draws only facts the bars carry:
+    // the first bar's open and the real high and low across what is
+    // on screen. Labels nudge apart when facts sit close, while the
+    // lines themselves never move off their prices.
+    const scope=requested==='day'?'Session':'Week';
+    const facts=[
+        ['high',scope+' high',max],
+        ['open',requested==='day'?'Open':'First open',first.open??first.price],
+        ['low',scope+' low',min]
+    ].map(([kind,label,value])=>({kind,label,value,y:dims.bottom-(value-lo)/(hi-lo)*(dims.bottom-dims.top)}))
+     .sort((a,b)=>a.y-b.y);
+    facts.forEach((fact,i)=>{
+        fact.labelY=Math.max(dims.top+7,Math.min(dims.bottom-3,fact.y-5));
+        if(i&&fact.labelY<facts[i-1].labelY+15)fact.labelY=Math.min(dims.bottom-3,facts[i-1].labelY+15);
+    });
+    $('db-chart-facts').replaceChildren(...facts.flatMap(fact=>{
+        const line=svg('line',{x1:dims.left,x2:dims.right,y1:fact.y,y2:fact.y});
+        line.setAttribute('class','dd-fact-'+fact.kind);
+        const text=svg('text',{x:dims.right-6,y:fact.labelY,'text-anchor':'end'});
+        text.setAttribute('class','dd-fact-label dd-fact-'+fact.kind);
+        text.textContent=fact.label+' '+currency.format(fact.value);
+        return [line,text];
+    }));
     $('db-time-axis').replaceChildren(...[...new Set(indices)].map((index,i,items)=>{
         const tick=make('span',requested==='day'?etClock.format(bars[index].time):etWeekday.format(bars[index].time));
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
@@ -768,7 +798,7 @@ if(widget&&tape){
     scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
     document.addEventListener('bcs:chart-variant',event=>{
         const variant=event.detail;
-        if(!['c','c1','c2','c3'].includes(variant))return;
+        if(!['s1','s2','s3','c2'].includes(variant))return;
         $('tv-spy-chart').dataset.chartVariant=variant;
         if(shown.length&&drawPlot(shown,displayedRange,true))
             readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
