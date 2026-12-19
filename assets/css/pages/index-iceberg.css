@@ -865,3 +865,26 @@
     .iceberg-section.ice-live .ice-head { padding-top: 86px; }
     .iceberg-section.ice-live .ice-title { margin-top: 10px; }
 }
+
+/* The digit roll, December 18th, 2026. These are the hero premium's
+   three rules under iceberg names, kept in this file so the hero
+   branch and this one stay cleanly separable. The seat holds the
+   layout, the arriving digit travels inside it, and the leaving one
+   is absolute, which is what keeps a rolling ledger value inside the
+   phone margins the fit fix just earned. Gold figures clip a gradient
+   to their text, so each seat and traveler carries that gradient
+   itself; a transformed child of a clipped parent isn't something
+   Safari should be trusted to paint. */
+.ice-ch { position: relative; display: inline-block; }
+.ice-new { display: inline-block; }
+.ice-old { position: absolute; left: 0; top: 0; }
+.ice-hero-num:not(.is-white) .ice-ch,
+.ice-hero-num:not(.is-white) .ice-new,
+.ice-hero-num:not(.is-white) .ice-old,
+.ice-funnel-row.is-final .ice-ch,
+.ice-funnel-row.is-final .ice-new,
+.ice-funnel-row.is-final .ice-old {
+    background: linear-gradient(135deg, var(--ice-gold) 25%, var(--ice-gold-2) 78%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+}

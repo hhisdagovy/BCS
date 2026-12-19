@@ -6,14 +6,15 @@
  * is visible and the market is open, and stillness wherever the data
  * hasn't actually changed.
  *
- * Motion follows what a count is, not how lively we want the page to
- * feel. Monotonic event counts walk between fetched values, because
- * every step happened. Candidates, alerts, open variant trades, and
- * prints step plainly, because they can arrive all at once, fall, or
- * get corrected by the evening file. A few closed totals count up once
- * when their card arrives and then never perform again. Nothing here
- * derives motion from the clock, and nothing invents an increment
- * between polls.
+ * Every data figure rolls the way the hero premium does, digit by
+ * digit, straight from the old recorded value to the new one. That
+ * replaced the walks and count-ups this file used to run, and the
+ * replacement is the point: a counter ticking through intermediate
+ * values shows numbers nobody recorded, however real the endpoints
+ * were. Closed totals still wait for their card, then roll once from
+ * the zero they were holding. Nothing here derives motion from the
+ * clock or the scroll, because no figure in this section is scrubbed:
+ * values change when a poll lands or a card arrives, and only then.
  *
  * The static HTML is the honest floor. If no payload ever arrives, it
  * stands as written, and this file holds no fallback scan number to
@@ -32,7 +33,6 @@
   var DEFAULT_ENDPOINT = 'https://api.bcs.ad/api/iceberg/stats';
   var POLL_MS = 30000;
   var FETCH_TIMEOUT_MS = 8000;
-  var COUNTUP_MS = 1200;
   var METHOD_LINE = 'Est. before Sept 2026 · recorded since';
 
   // The exact field list from the brief, group by group. A field that
@@ -319,13 +319,15 @@
       return parseFloat(style.opacity) > 0.5;
     }
 
+    function figure(counter, value) {
+      return counter.prefix + (counter.format === 'millions'
+        ? (value / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
+        : value.toLocaleString('en-US'));
+    }
+
     function paint(counter, value) {
       counter.displayed = value;
-      if (counter.el) {
-        counter.el.textContent = counter.prefix + (counter.format === 'millions'
-          ? (value / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
-          : value.toLocaleString('en-US'));
-      }
+      if (counter.el) counter.el.textContent = figure(counter, value);
     }
 
     function stopFrame(counter) {
@@ -340,59 +342,103 @@
       counter.dot.classList.add('is-pulsing');
     }
 
-    // Walk through a real burst one event at a time, exactly as the
-    // shipped scan counter does. A correction downward isn't a walk
-    // in reverse, it's the real number, so it lands plainly.
-    function walkTo(counter, target) {
+    // The hero premium's roll, lifted from index-opening.mjs on the
+    // hero-premium branch and kept to its behavior exactly. Only
+    // changed digits move. The tilde, commas, decimal point, the M,
+    // and every unchanged digit stay put, digits rise when the value
+    // went up and fall when it went down, and the old digit blurs out
+    // one way while the new one arrives from the other. It goes
+    // straight from the old figure to the new one, never through
+    // values in between. First paint and reduced motion land
+    // instantly, and a rapid second change cancels the first roll
+    // cleanly, since the displayed value moves the moment a roll
+    // starts rather than when it finishes.
+    function rollTo(counter, target) {
       stopFrame(counter);
-      if (reduced.matches || counter.displayed === null || target <= counter.displayed) {
+      (counter.anims || []).forEach(function (anim) { anim.cancel(); });
+      counter.anims = [];
+      var prior = counter.displayed;
+      var roll = (counter.roll = (counter.roll || 0) + 1);
+      if (reduced.matches || prior === null || !counter.el
+          || !counter.el.animate || figure(counter, prior) === figure(counter, target)) {
         paint(counter, target);
         return;
       }
-      var from = counter.displayed;
-      var steps = target - from;
-      var duration = Math.min(2000, Math.max(400, steps * 130));
-      pulse(counter);
-      var start = null;
-      function frame(now) {
-        if (start === null) start = now;
-        var t = Math.min(1, (now - start) / duration);
-        var eased = 1 - Math.pow(1 - t, 3); // ease-out, things settle
-        paint(counter, from + Math.round(steps * eased));
-        if (t < 1) {
-          counter.frame = requestAnimationFrame(frame);
-        } else {
-          counter.frame = null;
-          paint(counter, target);
-        }
-      }
-      counter.frame = requestAnimationFrame(frame);
-    }
-
-    function startCountup(counter) {
-      counter.pending = false;
-      if (reduced.matches) {
-        counter.counted = true;
-        paint(counter, counter.target);
+      // Cards rebuild on each payload, so a counter often rebinds to
+      // a span that isn't in the document yet, and an animation
+      // started on a disconnected node finishes before anyone sees
+      // it (measured: no digit spans left 190ms into a roll). Hold
+      // the old figure for one frame and roll once the card is in.
+      if (!counter.el.isConnected) {
+        counter.el.textContent = figure(counter, prior);
+        requestAnimationFrame(function () {
+          if (counter.target === target && counter.displayed === prior) rollTo(counter, target);
+        });
         return;
       }
-      var start = null;
-      function frame(now) {
-        if (start === null) start = now;
-        var t = Math.min(1, (now - start) / COUNTUP_MS);
-        var eased = 1 - Math.pow(1 - t, 3);
-        // The target reads live, so a poll mid-count still ends the
-        // animation exactly on the newest fetched value.
-        paint(counter, Math.round(counter.target * eased));
-        if (t < 1) {
-          counter.frame = requestAnimationFrame(frame);
-        } else {
-          counter.frame = null;
-          counter.counted = true;
-          paint(counter, counter.target);
+      var oldText = figure(counter, prior), text = figure(counter, target);
+      var rise = target > prior ? .55 : -.55;
+      counter.displayed = target;
+      // The wrapper takes the new figure's layout at once, with one
+      // seat per character. A leaving digit is absolute inside its
+      // seat, so it can't drag a leader, a margin, or the next
+      // character anywhere while it travels.
+      var spans = text.split('').map(function (ch) {
+        var span = document.createElement('span');
+        span.className = 'ice-ch';
+        span.textContent = ch;
+        return span;
+      });
+      setContent(counter.el, spans);
+      spans.forEach(function (span, i) {
+        // Align from the right, so separators keep their place when a
+        // figure gains or loses a digit.
+        var oldCh = oldText[oldText.length - text.length + i];
+        if (!/\d/.test(span.textContent) || oldCh === span.textContent) return;
+        var timing = { duration: 500, delay: i * 28,
+          easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' };
+        var fresh = document.createElement('span');
+        fresh.className = 'ice-new';
+        fresh.textContent = span.textContent;
+        span.textContent = '';
+        span.appendChild(fresh);
+        counter.anims.push(fresh.animate([
+          { transform: 'translateY(' + rise + 'em)', opacity: 0, filter: 'blur(2px)' },
+          { transform: 'none', opacity: 1, filter: 'blur(0)' }], timing));
+        if (oldCh && /\d/.test(oldCh)) {
+          var old = document.createElement('span');
+          old.className = 'ice-old';
+          old.setAttribute('aria-hidden', 'true');
+          old.textContent = oldCh;
+          span.appendChild(old);
+          var leaving = old.animate([
+            { transform: 'none', opacity: 1, filter: 'blur(0)' },
+            { transform: 'translateY(' + -rise + 'em)', opacity: 0, filter: 'blur(2px)' }],
+            Object.assign({}, timing, { duration: 380 }));
+          leaving.finished.then(function () { old.remove(); })
+            .catch(function () { old.remove(); });
+          counter.anims.push(leaving);
         }
-      }
-      counter.frame = requestAnimationFrame(frame);
+      });
+      // Settled means plain text again, no seats left behind. The
+      // roll number guards the cleanup, so a canceled roll can't
+      // wipe the one that replaced it.
+      Promise.allSettled(counter.anims.map(function (a) { return a.finished; }))
+        .then(function () {
+          if (counter.roll === roll && counter.el) {
+            counter.el.textContent = figure(counter, counter.displayed);
+          }
+        });
+    }
+
+    // A closed total holds zero until its card is the one speaking,
+    // then rolls straight to the real figure once. After that it's an
+    // ordinary counter: a newer payload rolls it again, scrolling
+    // never does.
+    function startCountup(counter) {
+      counter.pending = false;
+      counter.counted = true;
+      rollTo(counter, counter.target);
     }
 
     // A light check only while count-ups are waiting on their card.
@@ -419,22 +465,14 @@
 
     function setCounter(counter, value) {
       counter.target = value;
-      if (counter.kind === 'walk') {
-        if (counter.displayed !== null) paint(counter, counter.displayed);
-        walkTo(counter, value);
-        return;
-      }
       if (counter.kind === 'countup' && !counter.counted) {
-        if (counter.frame) {
-          paint(counter, counter.displayed); // fresh span, same count
-          return; // already counting, the target just moved
-        }
         if (reduced.matches) {
           counter.counted = true;
           paint(counter, value);
           return;
         }
-        paint(counter, 0);
+        if (counter.displayed === null) paint(counter, 0);
+        else if (counter.el) counter.el.textContent = figure(counter, counter.displayed);
         if (!document.hidden && cardActive(counter.card)) {
           startCountup(counter);
         } else {
@@ -443,13 +481,15 @@
         }
         return;
       }
-      // Step, and also every count-up after its one performance.
-      // Alerts land the instant a poll confirms them, never smoothed
-      // into existence early, and opens fall as plainly as they rise.
-      stopFrame(counter);
+      // Everything else, and every count-up after its arrival. The
+      // old kinds survive in the call sites because they still say
+      // what a count is, a monotonic total or a figure that can fall,
+      // but they no longer choose different motion. A poll either
+      // changed the number or it didn't, and the roll reads its
+      // direction from the values themselves.
       counter.pending = false;
       if (counter.displayed !== null && counter.displayed !== value) pulse(counter);
-      paint(counter, value);
+      rollTo(counter, value);
     }
 
     // Cards rebuild their copy on each payload, since clauses come and
@@ -617,10 +657,15 @@
       // already said which day this is, so the story doesn't repeat
       // it, apart from a past zero day, where "that day" is what
       // keeps the refusal attached to its date.
+      // The sentence's figures are counters too, not text typed into
+      // a string. They're the same recorded counts as the funnel
+      // above them, so they roll on the same poll that moves it.
       var story = s.alerts
-        ? (ctx.open ? 'So far, ' : '')
-          + refused.toLocaleString('en-US') + " no's. " + s.alerts + ' '
-          + plural(s.alerts, 'yes', 'yeses') + '.'
+        ? [(ctx.open ? 'So far, ' : ''),
+            num('story-refused', 'step', refused, { card: card }),
+            " no's. ",
+            num('story-alerts', 'step', s.alerts, { card: card }),
+            ' ' + plural(s.alerts, 'yes', 'yeses') + '.']
         : ctx.open ? "So far, it hasn't said yes once."
         : isToday ? 'It said yes to nothing.'
           : 'That day, it said yes to nothing.';
@@ -720,8 +765,10 @@
       if (p.title) setContent(p.title, [showPrints
         ? hero(num('prints-total', 'step', prints.engine_names_total,
             { card: card, dot: dot, format: 'millions' }),
-            'Dark-pool prints'
-              + (prints.names ? ' · ' + prints.names + ' names' : ''))
+            ['Dark-pool prints',
+              prints.names
+                ? [' · ', num('prints-names', 'step', prints.names, { card: card }), ' names']
+                : ''])
         : hero(num('sweep-symbols', 'countup', sweep.symbols, { card: card }),
             'Symbols swept nightly')]);
       if (p.text) setContent(p.text, [
@@ -890,8 +937,8 @@
       }
     });
 
-    // For the test harness: feed a second payload and watch scans
-    // walk, alerts step, and opens fall. The site needs neither.
+    // For the test harness: feed a second payload and watch the
+    // digits roll up, roll down, and settle clean. The site needs neither.
     window.BCSIcebergStats = { refresh: fetchNow, apply: apply, sanitize: sanitize };
   }
 
