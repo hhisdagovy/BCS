@@ -191,7 +191,10 @@
 }
 .bs-settings-nav a[aria-current="page"] :is(.fas,.bs-settings-icon) { color:var(--settings-gold); }
 @media(min-width:701px){
-    .bs-settings-sidebar { border-inline-end:0; position:relative; }
+    /* The sidebar keeps the panel's full height so its hairline runs
+       the whole sheet, and the nav centers down that height instead
+       of pinning to the top beside a tall profile form. */
+    .bs-settings-sidebar { border-inline-end:0; position:relative; display:grid; align-content:center; }
     .bs-settings-sidebar::after {
         content:""; position:absolute; inset:6px 0 6px auto; width:1px;
         background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 18%,rgba(255,255,255,.13) 82%,transparent);
