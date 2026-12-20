@@ -690,7 +690,16 @@ if(params.has("t")){
     }
     wcFeedMore();
   };
-  (async()=>{
+  // The clip is 1.8MB and decoding starts as soon as it lands, so it
+  // waits until the phone is about to enter, or the visitor has
+  // had the hero to themselves for a few seconds. Fetching it at load made it compete with the hero
+  // chart, the hand plates, and the live data for the same first seconds.
+  let wcLoadStarted=false;
+  const wcLoad=()=>{ if(wcLoadStarted) return; wcLoadStarted=true; wcFetch(); };
+  new IntersectionObserver((es,o)=>{ if(es.some(e=>e.isIntersecting)){ o.disconnect(); wcLoad(); } },
+    {rootMargin:"20% 0px"}).observe($("wt-panel"));
+  setTimeout(()=>{ if("requestIdleCallback" in window) requestIdleCallback(wcLoad,{timeout:3000}); else wcLoad(); },5000);
+  async function wcFetch(){
     if(typeof VideoDecoder==="undefined" || typeof EncodedVideoChunk==="undefined"){
       wcFallback(); return;
     }
@@ -703,7 +712,7 @@ if(params.has("t")){
       if(!support.supported){ wcFallback(); return; }
       wcActive=true; wcShim(); wcNewDecoder(0); wcFeedMore();
     }catch(e){ wcFallback(e); }
-  })();
+  }
   // The clock waits for first sight, so visitors get the clip from the
   // beginning instead of joining it halfway through.
   new IntersectionObserver(es=>es.forEach(e=>{

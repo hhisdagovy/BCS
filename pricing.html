@@ -941,7 +941,7 @@
                             <div id="co-paypal-block">
                             <div class="co-divider">or</div>
                             <button class="co-paypal" id="co-paypal" type="button" aria-label="Check out with PayPal" disabled>
-                                <img src="assets/images/paypal-checkout.png" alt="PayPal Checkout" width="752" height="140">
+                                <img src="assets/images/paypal-checkout.png" alt="PayPal Checkout" width="752" height="140" loading="lazy" decoding="async">
                             </button>
                             <p class="co-paypal-note">PayPal opens in a popup. We set up PayPal memberships by hand after payment, so keep your PayPal receipt.</p>
                             </div>
@@ -963,7 +963,6 @@
             </div>
         </section>
     </div>
-    <script src="https://js.stripe.com/v3/"></script>
     <script>
     (function () {
         var overlay = document.getElementById('co-overlay');
@@ -1026,7 +1025,24 @@
                 overlay.classList.add('co-open'); sheet.focus({ preventScroll: true });
             }); });
         }
+        // Stripe.js is about 1.2MB and only the sheet needs it, so it
+        // loads when the sheet opens instead of on every pricing visit.
+        // Accepting the terms gives it plenty of time, and startCheckout
+        // waits on the same promise either way.
+        var stripeLoad = null;
+        function loadStripe() {
+            if (typeof window.Stripe === 'function') return Promise.resolve();
+            if (!stripeLoad) stripeLoad = new Promise(function (resolve, reject) {
+                var el = document.createElement('script');
+                el.src = 'https://js.stripe.com/v3/';
+                el.onload = resolve;
+                el.onerror = function () { stripeLoad = null; reject(new Error('stripe-js-missing')); };
+                document.head.append(el);
+            });
+            return stripeLoad;
+        }
         function open(id) {
+            loadStripe().catch(function () {});
             fillSummary(document.getElementById(id));
             syncPayPal();
             sheet.classList.remove('co-no-summary');
@@ -1293,6 +1309,7 @@
             var planId = plan.id;
             stripeState('loading');
             try {
+                await loadStripe();
                 if (typeof window.Stripe !== 'function') {
                     throw new Error('stripe-js-missing');
                 }
