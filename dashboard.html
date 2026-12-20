@@ -5,6 +5,15 @@
     <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
+<!-- Installable dashboard, December 20th, 2026. Alert notifications live in Settings, Connections, and iPhone only sends them to a home-screen app. The service worker caches nothing, so the dashboard is never stale. -->
+<link rel="manifest" href="/dashboard-manifest.json">
+<meta name="theme-color" content="#050810">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BCS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/assets/images/dashboard-icons/apple-touch-icon.png">
+<script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bcsInstallPrompt=e;});</script>
 <!-- dashboard preload start -->
 <link rel="preload" as="style" href="/assets/css/global.css?v=20261219-loading2">
 <link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
@@ -23,6 +32,7 @@
 <link rel="stylesheet" href="/assets/css/pages/dashboard-history-workspace.css?v=embedded-settings">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-glass.css?v=20261219-readphoto1">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-shell-glass.css?v=20261219-controlscale1">
+<link rel="stylesheet" href="/assets/css/pages/push-alerts.css?v=20261220-push1">
 
 
     <style id="bcs-auth-gate-style">
@@ -304,5 +314,6 @@
     <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
     <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=loading-placeholders"></script>
     <script type="module" src="/assets/js/pages/dashboard-glass.mjs?v=20261219-tape2"></script>
+    <script type="module" src="/assets/js/push-alerts.js?v=20261220-push1"></script>
 </body>
 </html>
