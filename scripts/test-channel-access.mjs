@@ -87,11 +87,14 @@ test('view-as is staff only, and it only ever narrows', () => {
 test('a locked engine offers only what is actually for sale', () => {
     const bundle = dashboardAccess({ plan: 'bundle' });
     const offer = lockedEngineOffer('CRM', bundle);
-    assert.match(offer.line, /not on sale yet/, 'the five outside Signum get no buy button');
-    assert.equal(offer.href, '/contact.html');
+    // Oculus went on sale December 19th, 2026, so the five outside
+    // Signum point at its card now instead of a contact form.
+    assert.match(offer.line, /Oculus, every live Signal Engine/);
+    assert.equal(offer.href, 'https://pricing.bcs.ad/#oculus');
     const vigil = dashboardAccess({ plan: 'single', allowedTicker: 'SPY' });
-    assert.match(lockedEngineOffer('META', vigil).href, /pricing\.bcs\.ad/, 'an engine inside Signum is a real upgrade');
-    assert.equal(lockedEngineOffer('TSM', vigil).href, '/contact.html');
+    assert.match(lockedEngineOffer('META', vigil).href, /#bundle/, 'an engine inside Signum names the cheaper plan');
+    assert.equal(lockedEngineOffer('TSM', vigil).href, 'https://pricing.bcs.ad/#oculus');
+    assert.equal(lockedEngineOffer('TSM', dashboardAccess({})).href, '/contact.html', 'no plan, no upgrade pitch');
 });
 
 test('the feed and History consult the answer before they query', () => {
@@ -143,14 +146,17 @@ test('settings, admin, and the upgrade page speak Vigil and Signum', () => {
     const admin = read('admin.html');
     assert.equal((admin.match(/value="bundle">Signum/g) || []).length, 2, 'add and edit both offer Signum');
     assert.equal((admin.match(/value="single">Vigil/g) || []).length, 2, 'add and edit both offer Vigil');
-    // (2026-12-19, his call) Oculus is grantable in admin at the eleven
-    // live engines. Checkout keeps its own narrower list, so granting it
-    // here does not put it on sale.
+    // (2026-12-19, his calls) Oculus is grantable in admin at the eleven
+    // live engines, and later that evening it went on sale at $7,995
+    // founding lifetime. Checkout sells exactly three plans by name;
+    // the admin row value "full" is not a plan the browser can ask for.
     assert.equal((admin.match(/value="full">Oculus/g) || []).length, 2, 'add and edit both offer Oculus');
     assert.match(read('supabase/functions/admin-create-member/index.ts'),
         /plan !== "bundle" && plan !== "single" && plan !== "full"/);
-    assert.match(read('supabase/functions/_shared/checkout.ts'),
-        /planId !== "single" && planId !== "bundle"/, 'checkout still sells two plans');
+    const checkout = read('supabase/functions/_shared/checkout.ts');
+    assert.match(checkout, /!\(planId in CHECKOUT_PLANS\)/, 'checkout only sells its named plans');
+    assert.match(checkout, /Plan must be "single", "bundle", or "oculus"\./, 'checkout sells Vigil, Signum, and Oculus');
+    assert.doesNotMatch(checkout, /^  full: \{/m, '"full" is an entitlement row value, never a checkout plan');
     assert.match(read('supabase/functions/_shared/entitlements.ts'),
         /plan === "full" \|\| plan === "oculus"\) return \[\.\.\.LIVE_TICKERS\]/);
     assert.match(read('assets/js/supabase-member-access.js'),

@@ -4,13 +4,15 @@
 # Preflight, and with --deploy the actual deploy, for the two Supabase Edge
 # Functions behind the pricing sheet:
 #
-#   1. stripe-checkout-fulfillment   (updated; an older version is live now)
-#   2. create-checkout-session       (new)
+#   1. stripe-checkout-fulfillment   (the receiver)
+#   2. stripe-lifecycle              (refunds and disputes)
+#   3. create-checkout-session       (the sender)
 #
-# The order matters. The receiver goes first, so no session the new function
+# The order matters. The receivers go first, so no session the sender
 # creates can ever land on a webhook that doesn't know about unpaid bank
-# debits yet. If the first deploy fails the script stops; it never deploys
-# the sender on its own.
+# debits or Oculus yet, and no refund can revoke an upgrade the lifecycle
+# function hasn't learned to spare. If a deploy fails the script stops; it
+# never deploys the sender on its own.
 #
 # Where this runs: the Oracle VPS (ssh bcs-backend), as root. The Supabase
 # CLI lives at /opt/bcs/bin/supabase there and the access token at
@@ -27,9 +29,14 @@
 #
 #   sudo bash scripts/deploy-checkout-functions.sh --deploy --constraint-checked
 #
-# --constraint-checked is your word that you've run the check in
+# --constraint-checked is your word that you've run the checks in
 # supabase/migrations/20261218000000_checkout_payment_statuses.sql and
-# applied it if a constraint needed the two new statuses. The new
+# supabase/migrations/20261219210000_oculus_checkout_constraints.sql and
+# applied whatever a constraint needed (the payment statuses, then
+# product_key 'oculus' and orders plan_key 'full'). Set the
+# STRIPE_PRICE_OCULUS secret before this script too: fulfillment's price
+# fallback and the sender both read it, and a missing one leaves Oculus
+# checkout failing closed with a 503 that names it. The new
 # fulfillment writes payment_pending and payment_failed to bcs_orders and
 # bcs_provisioning_events. A CHECK constraint that doesn't allow them makes
 # the webhook throw on every unpaid bank debit. Stripe redelivers, so it's
@@ -77,8 +84,8 @@ API_BASE="${SUPABASE_API_BASE:-https://api.supabase.com}"
 FUNCTIONS_BASE="${BCS_FUNCTIONS_BASE:-https://${PROJECT_REF}.supabase.co/functions/v1}"
 SITE_ORIGIN="https://bcs.ad"
 
-# Receiver first, sender second. See the header.
-FUNCTIONS=(stripe-checkout-fulfillment create-checkout-session)
+# Receivers first, sender last. See the header.
+FUNCTIONS=(stripe-checkout-fulfillment stripe-lifecycle create-checkout-session)
 
 # Names only, always. The first six are the checkout path itself.
 # FULFILLMENT_FROM_EMAIL is also a hard requireEnv in the welcome email, so a
@@ -88,6 +95,8 @@ REQUIRED_SECRETS=(
   STRIPE_PUBLISHABLE_KEY
   STRIPE_PRICE_SINGLE_CHANNEL
   STRIPE_PRICE_FULL_BUNDLE
+  STRIPE_PRICE_OCULUS
+  STRIPE_LIFECYCLE_WEBHOOK_SECRET
   STRIPE_WEBHOOK_SECRET
   APP_LOGIN_URL
   FULFILLMENT_FROM_EMAIL
@@ -100,6 +109,7 @@ OPTIONAL_SECRETS=(APP_SET_PASSWORD_REDIRECT_URL)
 INJECTED_SECRETS=(SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_DB_URL)
 
 SQL_FILE="supabase/migrations/20261218000000_checkout_payment_statuses.sql"
+OCULUS_SQL_FILE="supabase/migrations/20261219210000_oculus_checkout_constraints.sql"
 RUNBOOK="docs/runbooks/checkout-functions-deploy.md"
 
 MODE="dry-run"
@@ -212,6 +222,7 @@ for fn in "${FUNCTIONS[@]}"; do
   fi
 done
 if [[ -f "$REPO_DIR/$SQL_FILE" ]]; then ok "$SQL_FILE"; else warn "SQL check not found at $SQL_FILE (partial copy of the repo?)"; fi
+if [[ -f "$REPO_DIR/$OCULUS_SQL_FILE" ]]; then ok "$OCULUS_SQL_FILE"; else warn "SQL check not found at $OCULUS_SQL_FILE (partial copy of the repo?)"; fi
 
 if command -v git >/dev/null 2>&1 && git -C "$REPO_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   info "git $(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null) at $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null)"
@@ -489,7 +500,7 @@ if [[ -f "$REPO_DIR/supabase/config.toml" ]]; then
     fail "[inbucket] is still in the throwaway config; CLI 3.5.0 will reject it"
   fi
 
-  # Both functions must stay public at the gateway. Stripe signs its webhook
+  # Every function must stay public at the gateway. Stripe signs its webhook
   # and the pricing sheet has no Supabase session; a JWT check here would
   # refuse both before our own code ever ran.
   for fn in "${FUNCTIONS[@]}"; do
@@ -649,7 +660,7 @@ if [[ "$MODE" == "deploy" ]]; then
       if [[ ${#DEPLOYED[@]} -eq 0 ]]; then
         warn "Nothing changed on Supabase: the first deploy failed and the script stopped before the second."
       else
-        warn "stripe-checkout-fulfillment IS live with the new code, but create-checkout-session isn't. That's the safe half to be stuck in. Fix the error and re-run; deploying fulfillment again is harmless."
+        warn "The receivers that deployed ARE live with the new code, but create-checkout-session isn't. That's the safe half to be stuck in. Fix the error and re-run; deploying a receiver again is harmless."
       fi
     else
       head2 "After the deploy"
@@ -684,10 +695,10 @@ fi
 head2 "Report"
 if [[ "$MODE" == "dry-run" ]]; then
   echo "  Dry run only. Nothing was deployed and nothing on Supabase changed."
-elif [[ ${#DEPLOYED[@]} -eq 2 ]]; then
-  echo "  Both functions deployed: ${DEPLOYED[*]}"
-elif [[ ${#DEPLOYED[@]} -eq 1 ]]; then
-  echo "  One function deployed: ${DEPLOYED[*]}"
+elif [[ ${#DEPLOYED[@]} -eq ${#FUNCTIONS[@]} ]]; then
+  echo "  All functions deployed: ${DEPLOYED[*]}"
+elif [[ ${#DEPLOYED[@]} -gt 0 ]]; then
+  echo "  Partly deployed: ${DEPLOYED[*]}"
 else
   echo "  Nothing was deployed."
 fi
@@ -704,7 +715,7 @@ fi
 cat <<EOF
 
   Still on a human, because no script should guess at these:
-    - The SQL in $SQL_FILE, reviewed and run in the dashboard before deploying.
+    - The SQL in $SQL_FILE and $OCULUS_SQL_FILE, reviewed and run in the dashboard before deploying.
     - The Stripe webhook endpoint must send checkout.session.completed AND
       checkout.session.async_payment_succeeded AND
       checkout.session.async_payment_failed. The code handles all three, but

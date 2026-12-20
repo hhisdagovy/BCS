@@ -308,10 +308,26 @@ test('guards: pricing and bundle stay at six, nav points at the channel hub', ()
         assert.doesNotMatch(bundle, /buy\.stripe\.com/);
         assert.match(page, /single: 'https:\/\/www\.paypal\.com\/ncp\/payment\/M8EFBDUFM3L8N'/, rel);
         assert.match(page, /bundle: 'https:\/\/www\.paypal\.com\/ncp\/payment\/WQBC88N644RCU'/, rel);
-        const preview = page.match(/<article[^>]*id="full"[^>]*>([\s\S]*?)<\/article>/)?.[1];
-        assert.match(preview, /Oculus/);
-        assert.match(preview, /12 planned Signal Engines/);
-        assert.doesNotMatch(preview, /buy\.stripe\.com|paypal\.com/);
+        // Oculus went on sale December 19th, 2026 at $7,995 for every
+        // live engine, eleven that day. The card sells through the same
+        // sheet as the others, and it carries no PayPal link, because
+        // no Oculus PayPal link exists and inventing one would strand
+        // a buyer. Nothing planned or coming soon survives on a card
+        // people can buy.
+        const oculus = page.match(/<article[^>]*id="oculus"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        assert.match(oculus, /Oculus/);
+        assert.match(oculus, /Every live Signal Engine, 11 today/);
+        assert.match(oculus, /\$7,995/);
+        assert.match(oculus, /class="pr-action pr-plan-cta"/, 'smoke selector on the paid card');
+        assert.doesNotMatch(oculus, /buy\.stripe\.com|paypal\.com|Coming soon|planned|Preview only|Proposed/);
+        assert.doesNotMatch(page, /12 planned|twelve engines|12-engine|Oculus is planned|oculus: 'https:\/\/www\.paypal\.com/);
+        assert.match(page, /\['single', 'bundle', 'oculus'\]/, 'sheet opens for all three');
+        assert.match(page, /oculus: 'Oculus'/, 'return landing knows the plan');
+        // Shortcut amounts match the cards they jump to.
+        for (const [id, price] of [['single', '$1,995'], ['bundle', '$4,995'], ['oculus', '$7,995']]) {
+            assert.ok(page.includes(`href="#${id}"`), id + ' shortcut');
+            assert.ok(page.match(new RegExp(`href="#${id}"[^<]*<strong>\\${price}</strong>`)), id + ' shortcut price');
+        }
     }
     const admin = read('assets/js/pages/admin-app.js');
     assert.match(admin, /name: '6 Live Signal Channels',  desc: 'SPY, AAPL, TSLA, META, NVDA & AMZN with entry & exit signals\.'/, 'admin milestone stays 6 Live Signal Channels');

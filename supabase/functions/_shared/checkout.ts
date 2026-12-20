@@ -10,7 +10,7 @@
  * never in a request body.
  */
 
-import { SIGNUM_TICKERS } from "./tickers.ts";
+import { LIVE_TICKERS, SIGNUM_TICKERS } from "./tickers.ts";
 
 export const CHECKOUT_PLANS = {
   single: {
@@ -24,6 +24,19 @@ export const CHECKOUT_PLANS = {
     productKey: "full_bundle",
     priceEnv: "STRIPE_PRICE_FULL_BUNDLE",
     displayName: "Signum",
+  },
+  // The browser says "oculus"; the entitlement row says plan "full".
+  // That is not two names for fun: "full" is what the admin grant has
+  // written since December 19th, 2026, what every reader (dashboard,
+  // History, Telegram, journal, planner, trade desk) already understands,
+  // and the only wide value the bcs_entitlements plan check allows.
+  // Keeping the browser id distinct also keeps "full" and "full_bundle"
+  // refused at the door, where they read like product keys.
+  oculus: {
+    planId: "oculus",
+    productKey: "oculus",
+    priceEnv: "STRIPE_PRICE_OCULUS",
+    displayName: "Oculus",
   },
 } as const;
 
@@ -54,9 +67,10 @@ export const PAYMENT_PENDING_STATUS = "payment_pending";
 export const PAYMENT_FAILED_STATUS = "payment_failed";
 
 export function planDisplayName(productKey: string): string {
-  return productKey === CHECKOUT_PLANS.bundle.productKey
-    ? CHECKOUT_PLANS.bundle.displayName
-    : CHECKOUT_PLANS.single.displayName;
+  for (const plan of Object.values(CHECKOUT_PLANS)) {
+    if (plan.productKey === productKey) return plan.displayName;
+  }
+  return CHECKOUT_PLANS.single.displayName;
 }
 
 export function planIdForProductKey(productKey: unknown): CheckoutPlanId | "" {
@@ -72,7 +86,7 @@ export type CreateCheckoutValidation =
   | { ok: false; status: number; error: string };
 
 /**
- * The whole browser contract: { plan: "single" | "bundle",
+ * The whole browser contract: { plan: "single" | "bundle" | "oculus",
  * terms_accepted: true }. Unknown fields are rejected rather than ignored,
  * so a request carrying a price, an amount, or metadata fails loudly
  * instead of looking like it worked.
@@ -93,8 +107,8 @@ export function validateCreateCheckoutBody(body: unknown): CreateCheckoutValidat
     };
   }
   const planId = String(record.plan ?? "").trim();
-  if (planId !== "single" && planId !== "bundle") {
-    return { ok: false, status: 400, error: 'Plan must be "single" or "bundle".' };
+  if (!(planId in CHECKOUT_PLANS)) {
+    return { ok: false, status: 400, error: 'Plan must be "single", "bundle", or "oculus".' };
   }
   if (record.terms_accepted !== true) {
     return {
@@ -103,7 +117,7 @@ export function validateCreateCheckoutBody(body: unknown): CreateCheckoutValidat
       error: "Terms must be accepted before checkout can start.",
     };
   }
-  return { ok: true, plan: CHECKOUT_PLANS[planId] };
+  return { ok: true, plan: CHECKOUT_PLANS[planId as CheckoutPlanId] };
 }
 
 /**
@@ -206,14 +220,40 @@ export interface ExistingEntitlement {
 }
 
 /**
- * A purchase must never reduce access a member already has. The sharp
- * case is a Signum member buying Vigil: the old code upserted the single
- * entitlement straight over the bundle. The quieter case is an active
- * Vigil member buying Vigil again, where the incoming row is
- * pending_channel_selection and would wipe the chosen ticker.
+ * How wide a plan is, for upgrade and refund decisions. Entitlement rows
+ * say single / bundle / full (full is Oculus, see CHECKOUT_PLANS), orders
+ * carry the same plan_key, and older rows may carry only a product_key.
+ * The plan wins when it is one we know, because an admin grant says
+ * product_key "admin_created" beside a perfectly good plan. 0 means the
+ * row names nothing recognizable.
+ */
+export function entitlementPlanRank(row: ExistingEntitlement | null | undefined): number {
+  if (!row) return 0;
+  const plan = String(row.plan_key ?? row.plan ?? "").trim().toLowerCase();
+  if (plan === "single") return 1;
+  if (plan === "bundle") return 2;
+  if (plan === "full" || plan === "oculus") return 3;
+  const product = String(row.product_key ?? "").trim().toLowerCase();
+  if (product === CHECKOUT_PLANS.single.productKey) return 1;
+  if (product === CHECKOUT_PLANS.bundle.productKey) return 2;
+  if (product === CHECKOUT_PLANS.oculus.productKey) return 3;
+  return 0;
+}
+
+/**
+ * A purchase must never reduce access a member already has, and a wider
+ * purchase upgrades the one entitlement row in place. Rank decides both:
+ * a Signum member buying Vigil keeps Signum, an Oculus member buying
+ * anything keeps Oculus, a repeat purchase keeps what is there (a fresh
+ * Vigil row is pending_channel_selection and would wipe the chosen
+ * ticker), and only a strictly wider plan replaces an active row. The
+ * earlier bundle-or-nothing check would have blocked the Signum to
+ * Oculus upgrade it now allows.
  *
- * Upgrades still go through: single to bundle replaces, and a revoked or
- * pending row never blocks a fresh purchase.
+ * A revoked, pending, or absent row never blocks a fresh purchase. An
+ * active row whose plan nobody recognizes is kept against everything
+ * except Oculus, since Oculus is the whole live fleet and the one
+ * purchase that cannot be narrower than whatever that row was.
  */
 export function shouldKeepExistingEntitlement(
   existing: ExistingEntitlement | null | undefined,
@@ -222,38 +262,108 @@ export function shouldKeepExistingEntitlement(
   if (!existing) return false;
   const existingStatus = String(
     existing.entitlement_status ?? existing.fulfillment_status ?? "",
-  ).trim();
+  ).trim().toLowerCase();
   if (existingStatus !== "active") return false;
 
-  const existingPlan = String(existing.plan_key ?? existing.plan ?? "").trim();
-  const existingProduct = String(existing.product_key ?? "").trim();
-  // Oculus counts as kept too: checkout sells nothing wider, so a Signum
-  // purchase by an Oculus member must not shrink eleven engines to six.
-  const existingIsBundle = existingPlan === "bundle" ||
-    existingPlan === "full" || existingPlan === "oculus" ||
-    existingProduct === CHECKOUT_PLANS.bundle.productKey;
+  const existingRank = entitlementPlanRank(existing);
+  const incomingRank = entitlementPlanRank({ plan: incoming.plan });
+  if (existingRank === 0) return incomingRank < 3;
+  return incomingRank <= existingRank;
+}
 
-  if (existingIsBundle) return true;
-  // Active single: only a bundle purchase may replace it.
-  return incoming.plan !== "bundle";
+/**
+ * Whether refunding (or disputing) one order should revoke the member's
+ * current access. A full refund of a purchase the member has since
+ * upgraded past must not take the upgrade with it: refunding last
+ * month's Signum after this month's Oculus leaves Oculus standing, and
+ * so does refunding a repeat Vigil an Oculus member never needed. An
+ * order as wide as the current row, or one nobody can rank, revokes
+ * exactly as it always has.
+ */
+export function refundRevokesEntitlement(
+  order: ExistingEntitlement | null | undefined,
+  entitlement: ExistingEntitlement | null | undefined,
+): boolean {
+  const orderRank = entitlementPlanRank(order);
+  if (orderRank === 0) return true;
+  return orderRank >= entitlementPlanRank(entitlement);
 }
 
 export function existingEntitlementTickers(
   existing: ExistingEntitlement | null | undefined,
 ): string[] {
   if (!existing) return [];
-  // A kept bundle is Signum as sold today. Reading the stored row here
-  // would put NVDA back in the welcome email of a repeat purchase.
-  const plan = String(existing.plan_key ?? existing.plan ?? "").trim();
-  const product = String(existing.product_key ?? "").trim();
-  if (plan === "bundle" || product === CHECKOUT_PLANS.bundle.productKey) {
-    return [...SIGNUM_TICKERS];
-  }
+  // A kept plan is the plan as sold today. Reading the stored row here
+  // would put NVDA back in the welcome email of a repeat purchase, and
+  // would freeze Oculus at whatever the fleet looked like on grant day.
+  const rank = entitlementPlanRank(existing);
+  if (rank === 3) return [...LIVE_TICKERS];
+  if (rank === 2) return [...SIGNUM_TICKERS];
   if (Array.isArray(existing.allowed_tickers)) {
     return existing.allowed_tickers.map((t) => String(t).trim()).filter(Boolean);
   }
   const single = String(existing.allowed_ticker ?? "").trim();
   return single ? [single] : [];
+}
+
+export interface MappedEntitlement {
+  plan: string;
+  allowedTicker: string;
+  allowedTickers: string[];
+  fulfillmentStatus: string;
+  pendingChannelSelection: boolean;
+}
+
+/**
+ * The two rows a fulfilled purchase upserts, both on user_id, which is
+ * what makes an upgrade an upgrade in place rather than a second
+ * entitlement. Field for field this is the row admin-create-member
+ * writes, with two honest differences: product_key names what Stripe
+ * sold instead of "admin_created", and checkout_session_id records the
+ * session that paid for it. Oculus therefore lands exactly where an
+ * admin grant lands, plan "full" at the eleven live engines, and every
+ * reader that already handles the grant handles the purchase.
+ */
+export function purchaseRows({
+  userId,
+  email,
+  productKey,
+  entitlement,
+  checkoutSessionId,
+  now,
+}: {
+  userId: string | null;
+  email: string;
+  productKey: string;
+  entitlement: MappedEntitlement;
+  checkoutSessionId: string;
+  now: string;
+}) {
+  return {
+    entitlementRow: {
+      user_id: userId,
+      email,
+      product_key: productKey,
+      plan_key: entitlement.plan,
+      plan: entitlement.plan,
+      allowed_ticker: entitlement.allowedTicker || null,
+      allowed_tickers: entitlement.allowedTickers,
+      fulfillment_status: entitlement.fulfillmentStatus,
+      entitlement_status: entitlement.fulfillmentStatus,
+      checkout_session_id: checkoutSessionId,
+      // A member who buys again after a refund isn't revoked anymore,
+      // and the stamp shouldn't keep saying they are.
+      revoked_at: null,
+      revocation_reason: null,
+      updated_at: now,
+    },
+    accessRow: {
+      user_id: userId,
+      entitlement_status: entitlement.fulfillmentStatus,
+      telegram_channels: entitlement.allowedTickers,
+      updated_at: now,
+    },
+  };
 }
 
 /**
@@ -319,9 +429,8 @@ export function isCheckoutSessionId(value: unknown): boolean {
 export function existingEntitlementDisplayName(
   existing: ExistingEntitlement | null | undefined,
 ): string {
-  const plan = String(existing?.plan_key ?? existing?.plan ?? "").trim();
-  const product = String(existing?.product_key ?? "").trim();
-  return plan === "bundle" || product === CHECKOUT_PLANS.bundle.productKey
-    ? CHECKOUT_PLANS.bundle.displayName
-    : CHECKOUT_PLANS.single.displayName;
+  const rank = entitlementPlanRank(existing);
+  if (rank === 3) return CHECKOUT_PLANS.oculus.displayName;
+  if (rank === 2) return CHECKOUT_PLANS.bundle.displayName;
+  return CHECKOUT_PLANS.single.displayName;
 }

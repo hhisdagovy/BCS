@@ -1,4 +1,4 @@
-import { normalizeLiveTicker, SIGNUM_TICKERS } from './tickers.ts'
+import { LIVE_TICKERS, normalizeLiveTicker, SIGNUM_TICKERS } from './tickers.ts'
 
 export const ENTITLEMENT_STATUS = {
   ACTIVE: 'active',
@@ -9,10 +9,16 @@ export const ENTITLEMENT_STATUS = {
 
 export const PRODUCT_KEYS = {
   SINGLE_CHANNEL: 'single_channel',
-  FULL_BUNDLE: 'full_bundle'
+  FULL_BUNDLE: 'full_bundle',
+  // Oculus, every live engine. The entitlement plan it maps to is 'full',
+  // the value the admin grant writes and the database check allows.
+  OCULUS: 'oculus'
 } as const
 
+const KNOWN_PRODUCT_KEYS: string[] = Object.values(PRODUCT_KEYS)
+
 const DEFAULT_BUNDLE_TICKERS = [...SIGNUM_TICKERS]
+const OCULUS_TICKERS = [...LIVE_TICKERS]
 
 export function normalizeEmail(value: unknown) {
   return String(value ?? '').trim().toLowerCase()
@@ -35,10 +41,7 @@ export function deriveProductKey({
     metadata.product_key ?? metadata.productKey ?? metadata.plan ?? ''
   ).trim().toLowerCase()
 
-  if (
-    metadataProduct === PRODUCT_KEYS.SINGLE_CHANNEL
-    || metadataProduct === PRODUCT_KEYS.FULL_BUNDLE
-  ) {
+  if (KNOWN_PRODUCT_KEYS.includes(metadataProduct)) {
     return metadataProduct
   }
 
@@ -53,10 +56,7 @@ export function deriveProductKey({
       ?? ''
     ).trim().toLowerCase()
 
-    if (
-      candidate === PRODUCT_KEYS.SINGLE_CHANNEL
-      || candidate === PRODUCT_KEYS.FULL_BUNDLE
-    ) {
+    if (KNOWN_PRODUCT_KEYS.includes(candidate)) {
       return candidate
     }
   }
@@ -75,7 +75,21 @@ export function mapEntitlements({
     return {
       plan: 'bundle',
       allowedTicker: '',
-      allowedTickers: DEFAULT_BUNDLE_TICKERS,
+      allowedTickers: [...DEFAULT_BUNDLE_TICKERS],
+      fulfillmentStatus: ENTITLEMENT_STATUS.ACTIVE,
+      pendingChannelSelection: false
+    }
+  }
+
+  if (productKey === PRODUCT_KEYS.OCULUS) {
+    // Byte for byte the row admin writes for Oculus (admin-create-member):
+    // plan 'full', the eleven live engines read from LIVE_TICKERS rather
+    // than copied here, active at once, nothing to pick. A ticker riding
+    // in Stripe metadata changes none of that.
+    return {
+      plan: 'full',
+      allowedTicker: '',
+      allowedTickers: [...OCULUS_TICKERS],
       fulfillmentStatus: ENTITLEMENT_STATUS.ACTIVE,
       pendingChannelSelection: false
     }

@@ -17,6 +17,7 @@ import {
   PAYMENT_PENDING_STATUS,
   paymentGate,
   planDisplayName,
+  purchaseRows,
   shouldKeepExistingEntitlement,
 } from "../_shared/checkout.ts";
 import { WELCOME_INVOICE_EMAIL_HTML } from "./welcome-invoice-email.ts";
@@ -103,29 +104,6 @@ function extractPricingInfo(session: Stripe.Checkout.Session): PricingInfo {
     couponName,
     hasDiscount: discountAmountCents > 0,
   };
-}
-
-function deriveProductKeyFromPriceId(lineItems: Array<Record<string, any>>) {
-  const singleChannelPriceId = getOptionalEnv("STRIPE_PRICE_SINGLE_CHANNEL");
-  const fullBundlePriceId = getOptionalEnv("STRIPE_PRICE_FULL_BUNDLE");
-
-  for (const item of lineItems) {
-    const priceId = String(item?.price?.id ?? "").trim();
-
-    if (!priceId) {
-      continue;
-    }
-
-    if (singleChannelPriceId && priceId === singleChannelPriceId) {
-      return PRODUCT_KEYS.SINGLE_CHANNEL;
-    }
-
-    if (fullBundlePriceId && priceId === fullBundlePriceId) {
-      return PRODUCT_KEYS.FULL_BUNDLE;
-    }
-  }
-
-  return "";
 }
 
 async function markProvisioningFailed({
@@ -233,18 +211,24 @@ function deriveProductKeyWithFallback({
     return { productKey: fromMetadata, source: 'metadata' }
   }
 
-  const singlePriceId = String(Deno.env.get('STRIPE_PRICE_SINGLE_CHANNEL') ?? '').trim()
-  const bundlePriceId = String(Deno.env.get('STRIPE_PRICE_FULL_BUNDLE') ?? '').trim()
+  // Sessions this site creates always carry product_key metadata. The
+  // price ids cover a session that somehow lost it, and they come from
+  // the same secrets create-checkout-session sells from, so the fallback
+  // can never name a price checkout doesn't offer.
+  const priceSecrets: Array<[string, string]> = [
+    ['STRIPE_PRICE_SINGLE_CHANNEL', PRODUCT_KEYS.SINGLE_CHANNEL],
+    ['STRIPE_PRICE_FULL_BUNDLE', PRODUCT_KEYS.FULL_BUNDLE],
+    ['STRIPE_PRICE_OCULUS', PRODUCT_KEYS.OCULUS],
+  ]
   const sessionPriceIds = lineItems
     .map((item) => String(item?.price?.id ?? '').trim())
     .filter(Boolean)
 
-  if (singlePriceId && sessionPriceIds.includes(singlePriceId)) {
-    return { productKey: PRODUCT_KEYS.SINGLE_CHANNEL, source: 'price_id_fallback' }
-  }
-
-  if (bundlePriceId && sessionPriceIds.includes(bundlePriceId)) {
-    return { productKey: PRODUCT_KEYS.FULL_BUNDLE, source: 'price_id_fallback' }
+  for (const [secretName, productKey] of priceSecrets) {
+    const priceId = String(Deno.env.get(secretName) ?? '').trim()
+    if (priceId && sessionPriceIds.includes(priceId)) {
+      return { productKey, source: 'price_id_fallback' }
+    }
   }
 
   return { productKey: '', source: 'unknown' }
@@ -910,9 +894,14 @@ Deno.serve(async (request) => {
       });
     }
 
-    // A purchase never reduces access. A Signum member who buys Vigil
-    // keeps Signum, and a repeat Vigil purchase keeps the chosen ticker;
-    // the order still records what they paid for.
+    // A purchase never reduces access, and a wider one upgrades the one
+    // entitlement row in place. A Signum member who buys Vigil keeps
+    // Signum, a Signum or Vigil member who buys Oculus lands on plan
+    // 'full' at the eleven live engines, an Oculus member keeps Oculus
+    // whatever they buy next, and a repeat Vigil purchase keeps the
+    // chosen ticker. The order always records what they paid for; only
+    // the entitlement and channel-access writes wait on this decision,
+    // so nobody ends up with a second entitlement.
     const { data: existingEntitlement, error: existingEntitlementError } = await supabase
       .from("bcs_entitlements")
       .select("plan, plan_key, product_key, entitlement_status, fulfillment_status, allowed_ticker, allowed_tickers")
@@ -966,26 +955,14 @@ Deno.serve(async (request) => {
       updated_at: now,
     };
 
-    const entitlementRow = {
-      user_id: userId,
+    const { entitlementRow, accessRow } = purchaseRows({
+      userId,
       email: customerEmail,
-      product_key: productKey,
-      plan_key: entitlement.plan,
-      plan: entitlement.plan,
-      allowed_ticker: entitlement.allowedTicker || null,
-      allowed_tickers: entitlement.allowedTickers,
-      fulfillment_status: entitlement.fulfillmentStatus,
-      entitlement_status: entitlement.fulfillmentStatus,
-      checkout_session_id: session.id,
-      updated_at: now,
-    };
-
-    const accessRow = {
-      user_id: userId,
-      entitlement_status: entitlement.fulfillmentStatus,
-      telegram_channels: entitlement.allowedTickers,
-      updated_at: now
-    }
+      productKey,
+      entitlement,
+      checkoutSessionId: session.id,
+      now,
+    });
 
     const { error: orderError } = await supabase
       .from("bcs_orders")

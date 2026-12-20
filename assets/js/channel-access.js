@@ -14,8 +14,8 @@
  * - Signum (bundle): the six, from the generated roster. The other five
  *   live engines show locked.
  * - Vigil (single): their one pick. Everything else locked.
- * - Oculus (full): all eleven live. Oculus is not sold through checkout
- *   yet, so this only matters for a row granted by hand.
+ * - Oculus (full): every live engine, eleven today. On sale through
+ *   checkout since December 19th, 2026, and still grantable in admin.
  * - Staff: the live fleet plus NVDA, because the shadow history is work
  *   product, not a member surface.
  * - No plan, or a Vigil member who has not picked: nothing entitled.
@@ -113,10 +113,9 @@ export function visibleChannelTickers(access) {
 }
 
 /**
- * What a locked engine honestly offers this member. Oculus is
- * grantable in admin but not on sale, so the five outside Signum do not
- * get a buy button dressed up as an upgrade. An engine inside Signum is
- * a real upgrade for a Vigil member, and it can say so.
+ * What a locked engine honestly offers this member. Every plan is on
+ * sale now, so the offer names the cheapest plan that actually carries
+ * the engine: Signum for its six, Oculus for the rest of the live fleet.
  */
 export function lockedEngineOffer(symbol, access) {
     const inSignum = SIGNUM_TICKERS.includes(symbol);
@@ -127,11 +126,12 @@ export function lockedEngineOffer(symbol, access) {
             href: 'https://pricing.bcs.ad/#bundle',
         };
     }
-    if (access && access.plan === 'bundle') {
+    if (access && (access.plan === 'bundle' || access.plan === 'single')) {
         return {
-            line: 'Signum stops at the six blue chips. ' + symbol + ' sits in Oculus, which we grant by hand for now, since it is not on sale yet.',
-            action: 'Ask about ' + symbol,
-            href: '/contact.html',
+            line: (access.plan === 'bundle' ? 'Signum stops at the six blue chips. ' : '')
+                + symbol + ' sits in Oculus, every live Signal Engine.',
+            action: 'See Oculus',
+            href: 'https://pricing.bcs.ad/#oculus',
         };
     }
     return {

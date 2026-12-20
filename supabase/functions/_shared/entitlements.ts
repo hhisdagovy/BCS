@@ -30,9 +30,9 @@ function storedTickers(entitlement: Record<string, unknown>, unionSingle = false
 /** Tickers a member may access via Telegram, or [] when revoked / inactive.
  *  This is the purchase, read at invite time: Vigil gets the one live ticker
  *  stored when they chose it, Signum gets today's six, and Oculus gets
- *  the eleven live engines. Oculus is grantable in admin only (his call,
- *  December 19th, 2026); checkout still sells Vigil and Signum alone, and
- *  the roster reads LIVE_TICKERS so a demoted engine leaves Oculus the
+ *  the eleven live engines. Admin grants and checkout both write plan
+ *  "full" for Oculus, and the roster reads LIVE_TICKERS so a demoted
+ *  engine leaves Oculus the
  *  same day it leaves the fleet. */
 export function entitledTickers(entitlement: Record<string, unknown> | null): string[] {
   if (!entitlement) return [];
