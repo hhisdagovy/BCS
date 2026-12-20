@@ -13,6 +13,14 @@
     <link rel="preload" as="style" href="assets/css/nav-premium.css?v=dashboard-chip1">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
+    <script>
+        (() => {
+            const design = new URLSearchParams(location.search).get('design');
+            const review = ['a','b','c'].includes(design);
+            document.documentElement.dataset.design = review ? design : 'a';
+            if (review) document.documentElement.dataset.review = '';
+        })();
+    </script>
     <style>
         body { overflow-x: clip; }
 
@@ -23,8 +31,6 @@
             color: var(--light-text);
         }
         .pr-inner { max-width: 1080px; margin: auto; padding-inline: 24px; }
-        .pr-hero { position: relative; text-align: center; }
-        .pr-hero .pr-inner { position: relative; z-index: 1; padding-block: 126px 44px; }
         .pr-headline {
             font: 400 clamp(2.8rem, 5.4vw, 4.8rem)/.99 "Times New Roman", Times, serif;
             letter-spacing: -.055em;
@@ -35,215 +41,295 @@
         .pr-lead { margin-top: 20px; color: var(--muted); line-height: 1.5; text-wrap: balance; }
         .pr-inner a { text-underline-offset: 4px; }
 
-        /* Top floral — same art + treatment as the index hero / footer ornament */
-        .pr-hero-floral {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 0;
-            height: clamp(160px, 24vh, 280px);
-            pointer-events: none;
-            user-select: none;
-            overflow-x: clip;
-            overflow-y: clip;
+        /* Shared plan information and checkout actions. */
+        .pr-intro {
+            --serif: "Times New Roman", Times, serif;
+            --gold: var(--secondary-gold);
+            --paper: #f8f6f1;
+            padding: 120px 24px 0;
+            position: relative;
+            isolation: isolate;
         }
-
-        .pr-hero-floral img {
-            position: absolute;
-            left: 50%;
-            top: 0;
-            display: block;
-            width: min(1400px, 160%);
-            height: auto;
-            max-width: none;
-            transform: translate(-50%, -48%) scaleY(-1);
-            opacity: 0.21;
+        .pr-mast, .pr-options, .pr-jump { max-width: 1120px; margin-inline: auto; }
+        .pr-mast { text-align: center; margin-bottom: 32px; }
+        .pr-kicker, .pr-descriptor, .pr-match {
+            font: 550 .68rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: .16em;
         }
-
-        @media (max-width: 768px) {
-            /* The flower belongs on phones too, just quieter and cropped
-               tighter so it frames the nav instead of crowding the title. */
-            .pr-hero-floral { height: 190px; -webkit-mask-image: linear-gradient(black 55%, transparent); mask-image: linear-gradient(black 55%, transparent); }
-            .pr-hero-floral img { width: 200%; opacity: .17; }
-            /* The gold light rides the same crop as the engraving. */
-            .pr-hero .pr-hero-floral::after { width: 200%; }
-        }
-
-        .pr-shortcuts { display: none; }
-        .pr-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-        }
-        /* The cards and the checkout sheet are one product, so the
-           card header uses the sheet summary's composition: the plan
-           in serif, the price alone on its line so nothing drags it
-           off center, lifetime quiet beneath it, a short gold rule,
-           then the saving with the amount in gold and the comparison
-           muted. One checkout button carries the action, since the
-           sheet already holds every payment method. It sits under
-           the saving and above the features, so it's in reach on a
-           phone without scrolling past the list, and the desktop
-           subgrid keeps all three buttons on one line. */
+        .pr-kicker { display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .pr-kicker::before, .pr-kicker::after { content: ""; width: 40px; border-top: 1px solid #b3a17d80; }
+        .pr-mast h1 { font-size: clamp(3.25rem, 5.1vw, 4.75rem); margin-top: 16px; }
+        .pr-mast .pr-lead { margin-top: 16px; font-size: .98rem; }
+        .pr-shortcuts, .pr-picker, .pr-empty, .pr-match, .pr-details, .pr-index,
+        .pr-heading-b, .pr-heading-c, .pr-review { display: none; }
+        .pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
         .pr-plan {
-            padding: 30px clamp(22px, 2vw, 30px) 30px;
-            background:
-                radial-gradient(ellipse 120% 220px at 50% 0, rgba(226,207,181,.07), transparent 70%),
-                linear-gradient(165deg, #1a1d22, #101216 46%, #0c0e11);
-            border: 1px solid rgba(255,255,255,.09);
-            border-radius: 20px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-            color: var(--muted);
-            font-size: .875rem;
-            line-height: 1.5;
-            scroll-margin-top: 92px;
-        }
-        #full { scroll-margin-top: 122px; }
-        /* The bundle earns its emphasis with light, not badges: a
-           warmer crown, a gold-tinted edge, and the gold button. */
-        #bundle {
-            background:
-                radial-gradient(ellipse 130% 260px at 50% 0, rgba(226,207,181,.16), rgba(226,207,181,.04) 55%, transparent 78%),
-                linear-gradient(165deg, #201d18, #131216 48%, #0d0e11);
-            border-color: rgba(226,207,181,.32);
-            box-shadow: inset 0 1px 0 rgba(226,207,181,.18), 0 18px 50px -30px rgba(226,207,181,.35);
-        }
-        @media (min-width: 901px) {
-            .pr-plan {
-                display: grid;
-                grid-row: span 6;
-                grid-template-rows: subgrid;
-                row-gap: 0;
-            }
-        }
-        .pr-plan h2 {
+            position: relative;
+            isolation: isolate;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            text-align: center;
-            color: #faf9f6;
-            font: 400 1.9rem/1.1 "Times New Roman", Times, serif;
+            align-items: stretch;
+            padding: 32px 28px 24px;
+            border-radius: 22px;
+            border: 1px solid #ffffff21;
+            background: #121419;
+            scroll-margin-top: 108px;
+            font-size: .9rem;
+            line-height: 1.5;
         }
-        /* Display titles only: tracked serif capitals, engraved rather
-           than shouted. The underlying text stays Vigil, Signum, and
-           Oculus for screen readers, sheet data, and running copy.
-           The negative margin removes trailing tracking from centering. */
-        .pr-plan-name {
-            text-transform: uppercase;
-            letter-spacing: .17em;
-            margin-right: -.17em;
+        #full { scroll-margin-top: 175px; }
+        .pr-plan h2 {
+            color: var(--paper);
+            font: 400 3.25rem/1 var(--serif);
+            letter-spacing: -.045em;
+            margin-top: 8px;
         }
-        #bundle h2, .pr-saving strong, .pr-faq a { color: var(--secondary-gold); }
-        /* Bare names: one serif word carries the card, and the
-           descriptor under it does the counting. */
-        .pr-descriptor {
-            margin: 10px auto 0;
-            text-wrap: balance;
-            text-align: center;
-            font-size: .80rem;
-            line-height: 1.45;
-            color: #b7bbc3;
+        :is([data-design="a"],[data-design="b"]) .pr-scope { order: -1; }
+        .pr-price { font-size: 2.1rem; line-height: 1.1; font-weight: 500; letter-spacing: -.04em; margin-top: 32px; }
+        .pr-price span { margin-left: 8px; color: var(--muted); font-size: .84rem; letter-spacing: 0; font-weight: 400; }
+        .pr-plan ul {
+            padding: 20px 0 24px;
+            margin: 22px 0 auto;
+            border-top: var(--rule);
+            list-style: none;
+            color: #c5c7cd;
         }
-        .pr-price {
-            font-size: clamp(2.7rem, 3.55vw, 3.3rem);
-            color: #fdfcf9;
-            font-weight: 450;
-            line-height: 1;
-            letter-spacing: -.055em;
-            font-variant-numeric: tabular-nums;
-            margin: 16px 0 0;
-            text-align: center;
-        }
-        .pr-price span {
-            display: block;
-            margin-top: 12px;
-            color: #a9adb6;
-            font-size: .7rem;
-            font-weight: 400;
-            letter-spacing: .2em;
-            text-indent: .2em;
-            text-transform: uppercase;
-        }
-        /* Visual only, so the sheet keeps reading "lifetime" from the
-           card and doesn't print "one payment" twice. */
-        .pr-plan .pr-price span::after { content: " \00b7  one payment"; }
-        .pr-price::after {
-            content: "";
-            display: block;
-            width: 58px;
-            height: 1px;
-            margin: 20px auto 0;
-            background: linear-gradient(90deg, transparent, rgba(226,207,181,.85), transparent);
-        }
-        .pr-saving { margin: 16px 0 0; font-size: .82rem; line-height: 1.45; color: #a9adb6; text-align: center; }
-        .pr-saving strong { display: block; font-size: 1.02rem; font-weight: 550; letter-spacing: -.01em; margin-bottom: 3px; }
-        .pr-cta { margin: 24px 0 26px; }
+        .pr-plan li + li { margin-top: 10px; }
+        .pr-plan li:first-child { color: var(--paper); font-weight: 500; }
+        .pr-plan a, .pr-faq a { color: var(--gold, var(--secondary-gold)); text-underline-offset: 3px; }
+        .pr-saving { order: 2; color: var(--muted); font-size: .78rem; line-height: 1.55; text-align: center; margin-top: 16px; }
+        .pr-saving strong { display: block; font-size: .86rem; font-weight: 500; color: var(--gold); }
         .pr-action {
             display: block;
             text-align: center;
             padding: 12px 14px;
             border-radius: 40px;
-            border: 1px solid #ffffff50;
             text-decoration: none;
-            color: var(--light-text);
             line-height: 1.4;
             font-weight: 550;
         }
-        /* The sheet's pay button, on the card: solid, dark text, one
-           confident action instead of a hollow pill and a footnote. */
-        .pr-plan .pr-action {
+        .pr-plan-cta {
             display: flex;
-            align-items: center;
             justify-content: center;
-            gap: 9px;
+            align-items: center;
+            gap: 8px;
             width: 100%;
-            height: 56px;
-            padding: 0 18px;
-            box-sizing: border-box;
-            border: 0;
-            border-radius: 999px;
-            background: #f8f7f4;
-            color: #080b0f;
+            min-height: 48px;
+            border: 1px solid #ffffff38;
+            color: var(--paper);
+            background: #ffffff06;
             font: inherit;
-            font-size: 1rem;
-            font-weight: 600;
+            font-weight: 550;
             cursor: pointer;
-            transition: background .18s, transform .12s, box-shadow .18s;
+            transition: background-color .18s, color .18s;
         }
-        .pr-plan .pr-action .pr-lock { flex: none; opacity: .65; }
-        .pr-plan .pr-action:hover { background: var(--secondary-gold); }
-        .pr-plan .pr-action:active { transform: scale(.985); }
-        #bundle .pr-action {
-            background: linear-gradient(180deg, #efdfc6, var(--secondary-gold));
-            box-shadow: 0 12px 32px -14px rgba(226,207,181,.55), inset 0 1px 0 rgba(255,255,255,.65);
-        }
-        #bundle .pr-action:hover { background: linear-gradient(180deg, #f6ead4, #e9d8be); }
-        .pr-breakdown .pr-action:hover { background: var(--secondary-gold); color: var(--dark-bg); }
-        .pr-plan ul {
-            list-style: none;
-            margin: 0;
-            border-top: var(--rule);
-            padding: 22px 2px 0;
-            color: #d0d3d9;
-            font-size: .9rem;
-            line-height: 1.45;
-        }
-        .pr-plan li { display: flex; gap: 11px; }
-        .pr-plan li + li { margin-top: 11px; }
-        .pr-plan li::before {
+        .pr-lock { opacity: .75; }
+        .pr-plan-cta:hover { background: #ffffff16; }
+        #bundle .pr-plan-cta, [data-design="b"] .pr-plan-cta { background: var(--gold); color: var(--dark-bg); }
+        #bundle .pr-plan-cta:hover, [data-design="b"] .pr-plan-cta:hover { background: var(--paper); }
+        .pr-jump { margin-top: 24px; display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+        .pr-jump a { text-decoration: none; font-size: .86rem; color: #c4c6cc; }
+        .pr-jump a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+        .pr-intro :focus-visible, .pr-review a:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+
+        /* A. Each membership gets its own engraving. */
+        [data-design="a"] .pr-plan::before {
             content: "";
-            width: 5px;
-            height: 10px;
-            flex: none;
-            border: solid var(--secondary-gold);
-            border-width: 0 1.5px 1.5px 0;
-            transform: translate(2px, 3px) rotate(45deg);
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--plate) right -46px top -48px / 232px auto no-repeat;
+            mask-image: linear-gradient(black 100px, transparent 202px);
+            filter: brightness(1.75) saturate(.7);
+            opacity: .82;
         }
-        .pr-jump { margin-top: 28px; text-align: center; }
-        .pr-jump a { font-size: .9rem; color: #d0d1d4; text-decoration: none; }
-        .pr-jump a:hover { text-decoration: underline; }
+        [data-design="a"] #single { --plate: url('/assets/images/ornaments/lily.webp'); }
+        [data-design="a"] #bundle { --plate: url('/assets/images/ornaments/anemone.webp'); background: #211e19; }
+        [data-design="a"] #bundle::before { filter: brightness(2.35) saturate(.85); }
+        [data-design="a"] #oculus { --plate: url('/assets/images/ornaments/chrysanthemum.webp'); }
+        [data-design="a"] .pr-plan { background: linear-gradient(180deg,#191b20,#101115 58%); }
+        [data-design="a"] .pr-intro::before {
+            content: ""; position: absolute; inset: 0 0 auto; height: 240px; z-index: -1;
+            background: url('/assets/images/ornaments/wrapped-flower-2-h.webp') center 52% / min(1200px,135%) auto no-repeat;
+            transform: scaleY(-1); opacity: .16; mask-image: linear-gradient(transparent 30%, black);
+        }
+
+        /* B. Only the picker changes the visible plan. The sheet reads the same article in every design. */
+        :is([data-design="b"],[data-design="c"]) .pr-heading-a { display: none; }
+        [data-design="b"] .pr-heading-b, [data-design="c"] .pr-heading-c { display: block; }
+        [data-design="b"] .pr-intro::before {
+            content: ""; position: absolute; inset: 0 0 auto; height: 680px; z-index: -1;
+            background: url('/assets/images/ornaments/checkout-moon-pool.webp') center top / cover;
+            mask-image: linear-gradient(black, transparent 98%); opacity: .46;
+        }
+        [data-design="b"] .pr-options {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            max-width: 990px;
+            background: #0c1018df;
+            border: 1px solid #ffffff26;
+            border-radius: 28px;
+            padding: 10px;
+        }
+        [data-design="b"] .pr-grid { grid-template-columns: minmax(0,1fr); }
+        [data-design="b"] .pr-picker { display: flex; flex-direction: column; justify-content: center; padding: 24px 32px 24px 24px; }
+        .pr-picker h2 { font: 400 2rem/1.15 var(--serif); letter-spacing: -.03em; }
+        .pr-picker-head { display: flex; justify-content: space-between; align-items: center; }
+        .pr-picker button, .pr-details {
+            background: transparent; color: var(--gold); font: inherit; font-size: .83rem;
+            border: 0; cursor: pointer; min-height: 44px;
+        }
+        .pr-tickers { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0; }
+        .pr-tickers button {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            min-height: 52px; border-radius: 12px; background: #ffffff05; border: 1px solid #ffffff1f;
+            color: #c5cad1; font-weight: 550; letter-spacing: .02em;
+        }
+        .pr-tickers img { width: 21px; height: 21px; object-fit: contain; }
+        .pr-tickers :is([data-symbol="AAPL"],[data-symbol="AMD"]) img { filter: invert(1); }
+        .pr-tickers [aria-pressed="true"] { background: #342e26; border-color: #b3a17d99; color: #f9ecda; }
+        .pr-tickers [data-symbol="TSLA"] img { filter: brightness(0) invert(1); }
+        .pr-tickers [aria-pressed="true"]::after {
+            content: ""; width: 4px; height: 8px; border: solid var(--gold);
+            border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg);
+        }
+        .pr-tickers button:hover { border-color: var(--gold); }
+        .pr-tickers button:last-child { color: var(--gold); font-weight: 450; }
+        .pr-picker p { font-size: .84rem; line-height: 1.55; color: var(--muted); }
+        [data-design="b"] .pr-plan { background: #1b202a; padding: 24px; }
+        [data-design="b"] .pr-descriptor { display: none; }
+        [data-design="b"] .pr-match { display: block; }
+        [data-design="b"] .pr-price { margin-top: 12px; }
+        [data-design="b"] .pr-plan ul { margin-top: 16px; padding-block: 16px 20px; }
+        [data-design="b"] .pr-plan li + li { margin-top: 6px; }
+        [data-design="b"] .pr-plan:not(.is-match) { display: none; }
+        [data-design="b"] .pr-grid:not(:has(.is-match)) .pr-empty { display: grid; place-content: center; text-align: center; padding: 24px; color: var(--muted); }
+        [data-design="b"] .pr-shortcuts { display: flex; margin: 16px auto 0; }
+        .pr-shortcuts { max-width: 480px; }
+        .pr-shortcuts a { flex: 1; text-align: center; font-size: .83rem; color: var(--muted); text-decoration: none; padding: 4px 0; }
+        .pr-shortcuts a + a { border-left: var(--rule); }
+        .pr-shortcuts strong { display: block; padding-bottom: 4px; margin-top: 4px; color: var(--light-text); font-size: 1rem; }
+        .pr-shortcuts a:hover, .pr-shortcuts a[aria-current], .pr-shortcuts a[aria-current] strong { color: var(--gold); }
+        .pr-shortcuts a[aria-current] { box-shadow: inset 0 -2px var(--gold); }
+
+        /* C. The exchange photograph and a ruled membership list. */
+        [data-design="c"] .pr-intro { padding-top: 152px; }
+        [data-design="c"] .pr-intro::before {
+            content: ""; position: absolute; inset: 0 0 auto; height: 460px; z-index: -1;
+            background: linear-gradient(90deg, #07080b 10%, #07080bde 26%, transparent 73%),
+                linear-gradient(0deg,#07080b, transparent 48%,#07080b77),
+                url('/assets/images/brief-heroes/bcs-morning-2026-12-10.jpg') center 42% / cover no-repeat;
+            opacity: .76;
+        }
+        [data-design="c"] .pr-kicker { justify-content: start; }
+        [data-design="c"] .pr-kicker::before { display: none; }
+        [data-design="c"] .pr-mast, [data-design="c"] .pr-mast h1 { text-align: left; }
+        [data-design="c"] .pr-mast h1 { font-size: clamp(4rem,6vw,5.4rem); line-height: .94; }
+        [data-design="c"] .pr-mast .pr-lead { color: #dfdfe1; }
+        [data-design="c"] .pr-grid { grid-template-columns: 1fr; gap: 0; border-bottom: var(--rule); }
+        [data-design="c"] .pr-plan {
+            display: grid; grid-template-columns: 5% 22% 1fr 18% 17%;
+            align-items: center; padding: 24px 0; background: transparent; border: 0; border-top: var(--rule); border-radius: 0;
+        }
+        [data-design="c"] .pr-index { display: block; font: italic 1rem var(--serif); color: var(--primary-gold); }
+        [data-design="c"] .pr-plan h2 { margin: 0; font-size: 2.75rem; }
+        [data-design="c"] .pr-descriptor { font-weight: 500; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--paper); }
+        [data-design="c"] .pr-details { display: block; min-height: 0; padding-block: 4px; }
+        .pr-details::after { content: " ＋"; }
+        .pr-details[aria-expanded="true"]::after { content: " −"; }
+        [data-design="c"] .pr-price { margin: 0; font-size: 1.7rem; }
+        [data-design="c"] .pr-price span { display: block; margin: 4px 0 0; }
+        [data-design="c"] .pr-plan:not(.is-open) :is(ul,.pr-saving) { display: none; }
+        [data-design="c"] .pr-plan ul { grid-column: 3 / 4; padding-bottom: 0; }
+        [data-design="c"] .pr-cta { grid-area: 1 / 5; }
+        [data-design="c"] .pr-saving { grid-column: 4 / -1; text-align: left; align-self: start; margin-top: 22px; padding-top: 20px; border-top: var(--rule); }
+
+        /* Review controls appear only on explicit design links. */
+        [data-review] .pr-review {
+            display: flex; position: absolute; z-index: 10; top: 28px; right: 24px;
+            padding: 4px; background: #101319eb; border: var(--rule); border-radius: 32px;
+        }
+        .pr-review a {
+            display: grid; place-items: center; color: var(--muted); text-decoration: none;
+            font-size: .84rem; width: 40px; height: 36px; border-radius: 24px;
+        }
+        .pr-review a[aria-current] { color: var(--dark-bg); background: var(--secondary-gold); }
+        @media (max-width: 1050px) {
+            .pr-grid { gap: 12px; }
+            .pr-plan { padding: 24px 20px; }
+            [data-design="a"] .pr-plan::before { background-size: 185px; background-position: right -48px top -34px; }
+            .pr-plan h2 { font-size: 2.7rem; }
+            [data-design="b"] .pr-picker { padding: 16px; }
+        }
+        @media (max-width: 900px) {
+            .pr-intro { padding: 112px 16px 0; }
+            .pr-mast { margin-bottom: 24px; }
+            .pr-mast h1 { font-size: clamp(2.65rem,7.7vw,3.65rem); text-wrap: balance; }
+            .pr-mast .pr-lead { font-size: .89rem; }
+            [data-design="a"] .pr-grid, [data-design="b"] .pr-options {
+                grid-template-columns: minmax(0,1fr); max-width: 520px; margin: auto;
+            }
+            [data-design="a"] .pr-shortcuts { display: flex; margin: 20px auto 0; }
+            [data-design="a"] .pr-plan::before { background-size: 220px; background-position: right -32px top -42px; }
+            .pr-plan { padding: 24px; }
+            .pr-price { margin-top: 24px; }
+            .pr-plan ul { margin-top: 16px; padding: 16px 0 20px; }
+            .pr-plan li + li { margin-top: 6px; }
+            .pr-jump { gap: 12px 20px; margin-top: 24px; }
+            [data-design="b"] .pr-options { padding: 6px; }
+            [data-design="b"] .pr-picker { padding: 4px 10px 16px; }
+            [data-design="b"] .pr-plan { padding: 20px; }
+            .pr-picker h2 { font-size: 1.6rem; }
+            .pr-tickers { margin: 4px 0 12px; gap: 6px; }
+            .pr-tickers button { min-height: 44px; gap: 6px; font-size: .78rem; }
+            .pr-tickers img { width: 16px; height: 16px; }
+            [data-design="b"] .pr-plan h2 { font-size: 2.1rem; margin-top: 12px; }
+            [data-design="b"] .pr-price { position: absolute; right: 20px; top: 38px; margin: 0; font-size: 1.55rem; }
+            [data-design="c"] .pr-plan { grid-template-columns: 5% 22% 1fr 17% 19%; }
+            [data-design="c"] .pr-plan h2 { font-size: 2.25rem; }
+            [data-design="c"] .pr-plan ul { grid-column: 2 / 4; }
+        }
+        @media (max-width: 700px) {
+            [data-review] .pr-review { position: relative; inset: auto; width: fit-content; margin: 0 auto 16px; }
+            .pr-review a { width: 52px; }
+            .pr-mast h1 { margin-top: 12px; }
+            .pr-mast h1 em { display: block; }
+            .pr-mast .pr-lead { margin-top: 12px; }
+            .pr-kicker, .pr-descriptor, .pr-match { font-size: .62rem; }
+            .pr-kicker { gap: 12px; }
+            .pr-kicker::before, .pr-kicker::after { width: 24px; }
+            [data-design="a"] .pr-plan::before { background-size: 188px; background-position: right -40px top -30px; }
+            [data-design="b"] .pr-price span { display: none; }
+            [data-design="b"] .pr-mast { margin-bottom: 16px; }
+            .pr-intro { padding-top: 80px; }
+            [data-design="c"] .pr-intro { padding-top: 96px; }
+            [data-design="c"] .pr-intro::before {
+                height: 350px; background-size: cover; background-position: center; opacity: .62;
+            }
+            [data-design="c"] .pr-mast h1 { font-size: clamp(3rem,12vw,4rem); }
+            [data-design="c"] .pr-mast .pr-lead { max-width: 290px; text-wrap: pretty; }
+            [data-design="c"] .pr-plan {
+                grid-template-columns: 1fr auto; gap: 8px 12px; padding: 18px 4px;
+            }
+            [data-design="c"] .pr-index { display: none; }
+            [data-design="c"] .pr-price { grid-area: 1 / 2; font-size: 1.5rem; text-align: right; }
+            [data-design="c"] .pr-price span { display: none; }
+            [data-design="c"] .pr-descriptor { font-size: .9rem; font-weight: 400; }
+            [data-design="c"] .pr-cta { grid-area: 2 / 2; }
+            [data-design="c"] .pr-plan-cta { min-height: 44px; padding: 8px 16px; font-size: .83rem; }
+            [data-design="c"] .pr-plan ul, [data-design="c"] .pr-saving { grid-column: 1 / -1; margin-top: 4px; }
+            [data-design="c"] .pr-saving { border: 0; padding-top: 4px; }
+            [data-design="c"] .pr-details { padding: 8px 0; }
+        }
+
+        @media (max-width: 370px) {
+            .pr-tickers button { font-size: .71rem; gap: 4px; }
+            .pr-tickers img { width: 14px; height: 14px; }
+            [data-design="a"] .pr-plan::before { background-size: 154px; }
+        }
 
         /* Replacement cost: four audited builds, one slider. */
         .pr-build { margin-top: 112px; }
@@ -349,6 +435,7 @@
         }
         .pr-breakdown .pr-action { background: #f8f7f4; color: var(--dark-bg); border: 0; width: fit-content; margin: 24px auto 0; padding-inline: 28px; font-size: .9rem; }
 
+        .pr-breakdown .pr-action:hover { background: var(--secondary-gold); }
         .pr-faq {
             display: grid;
             grid-template-columns: 1fr 1.65fr;
@@ -381,19 +468,7 @@
 
         @media (max-width: 900px) {
             .pr-inner { padding-inline: 16px; }
-            .pr-hero .pr-inner { padding-block: 108px 28px; }
-            .pr-grid, .pr-faq { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
-            .pr-plan { padding: 24px; }
-            .pr-shortcuts { display: flex; max-width: 480px; margin: 24px auto 0; }
-            .pr-shortcuts a {
-                flex: 1;
-                text-align: center;
-                font-size: .82rem;
-                color: var(--muted);
-                text-decoration: none;
-            }
-            .pr-shortcuts a + a { border-left: var(--rule); }
-            .pr-shortcuts strong { display: block; margin-top: 4px; color: var(--light-text); }
+            .pr-faq { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
             .pr-compare, .pr-faq { margin-block: 64px 36px; }
             .pr-breakdown { padding-block: 64px; }
         }
@@ -553,7 +628,7 @@
             .co-overlay.co-open .co-caustics { animation: co-drift 16s ease-in-out infinite alternate; }
             @keyframes co-drift {
                 from { transform: scale(1.12) translate3d(-1.6%, 0, 0); opacity: .34; }
-                to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .58; }
+                to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .46; }
             }
         }
         .co-summary { user-select: none; -webkit-user-select: none; }
@@ -791,73 +866,109 @@
 
         <main>
 
-            <!-- Hero -->
-            <section class="pr-hero">
-                <div class="pr-hero-floral" aria-hidden="true">
-                    <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
-                         alt="" width="1400" height="427" decoding="async" fetchpriority="low" loading="lazy">
+            <section class="pr-intro" aria-label="Founding memberships">
+                <div class="pr-review" role="group" aria-label="Preview pricing designs">
+                    <a href="?design=a" aria-label="A, Engravings">A</a>
+                    <a href="?design=b" aria-label="B, Ticker picker">B</a>
+                    <a href="?design=c" aria-label="C, Trading floor">C</a>
                 </div>
-                <div class="pr-inner">
-                    <h1 class="pr-headline">One payment.<br>Lifetime access.</h1>
-                    <p class="pr-lead">The first 100 members pay once. No annual renewal.</p>
+                <div class="pr-mast">
+                    <p class="pr-kicker">Founding membership</p>
+                    <h1 class="pr-headline">
+                        <span class="pr-heading-a">One payment. <em>Lifetime access.</em></span>
+                        <span class="pr-heading-b">Which tickers <em>do you trade?</em></span>
+                        <span class="pr-heading-c">Choose your<br><em>coverage.</em></span>
+                    </h1>
+                    <p class="pr-lead">
+                        <span class="pr-heading-a">Choose your coverage. The first 100 members never renew.</span>
+                        <span class="pr-heading-b">Pick your tickers. The first 100 members pay once for lifetime access.</span>
+                        <span class="pr-heading-c">One payment for lifetime access. Limited to the first 100 members.</span>
+                    </p>
                     <div class="pr-shortcuts">
-                        <a href="#single">1 engine <strong>$1,995</strong></a>
-                        <a href="#bundle">6 engines <strong>$4,995</strong></a>
-                        <a href="#oculus">11 live <strong>$7,995</strong></a>
+                        <a href="#single">Vigil <strong>$1,995</strong></a>
+                        <a href="#bundle">Signum <strong>$4,995</strong></a>
+                        <a href="#oculus">Oculus <strong>$7,995</strong></a>
                     </div>
+                </div>
+                <div class="pr-options">
+                    <div class="pr-picker">
+                        <div class="pr-picker-head">
+                            <h2 id="watch-title">Your watchlist</h2>
+                            <button type="button" class="pr-clear">Clear</button>
+                        </div>
+                        <div class="pr-tickers" role="group" aria-labelledby="watch-title">
+                            <button type="button">Select all</button>
+                        </div>
+                        <p class="pr-reason" role="status"></p>
+                    </div>
+                    <div class="pr-grid">
+                        <p class="pr-empty">Select a ticker or a plan above to see its coverage and price.</p>
+                        <article class="pr-plan" id="single">
+                            <span class="pr-index" aria-hidden="true">01</span>
+                            <span class="pr-match">Your coverage</span>
+                            <h2><span class="pr-plan-name">Vigil</span></h2>
+                            <div class="pr-scope">
+                                <p class="pr-descriptor">One ticker</p>
+                                <button type="button" class="pr-details" aria-controls="single-features single-saving" aria-expanded="false">View details</button>
+                            </div>
+                            <p class="pr-price">$1,995<span>lifetime</span></p>
+                            <ul id="single-features">
+                                <li>One Signal Engine for your ticker</li>
+                                <li><a href="contact.html">Confirm availability</a> before you buy</li>
+                                <li>Telegram alerts with entry, targets and stop</li>
+                                <li>Your playbook, dashboard and Market Read</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="single-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
+                        </article>
+                        <article class="pr-plan is-match" id="bundle">
+                            <span class="pr-index" aria-hidden="true">02</span>
+                            <span class="pr-match">Your coverage</span>
+                            <h2><span class="pr-plan-name">Signum</span></h2>
+                            <div class="pr-scope">
+                                <p class="pr-descriptor">Six tickers</p>
+                                <button type="button" class="pr-details" aria-controls="bundle-features bundle-saving" aria-expanded="false">View details</button>
+                            </div>
+                            <p class="pr-price">$4,995<span>lifetime</span></p>
+                            <ul id="bundle-features">
+                                <li>Six Signal Engines</li>
+                                <li>SPY, AAPL, TSLA, META, MSFT and AMZN</li>
+                                <li>All 13 playbooks and Telegram alerts</li>
+                                <li>Trade Desk with planner, journal and portfolio</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="bundle-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
+                        </article>
+                        <article class="pr-plan" id="oculus">
+                            <span class="pr-index" aria-hidden="true">03</span>
+                            <span class="pr-match">Your coverage</span>
+                            <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
+                            <div class="pr-scope">
+                                <p class="pr-descriptor">11 live engines</p>
+                                <button type="button" class="pr-details" aria-controls="oculus-features oculus-saving" aria-expanded="false">View details</button>
+                            </div>
+                            <p class="pr-price">$7,995<span>lifetime</span></p>
+                            <ul id="oculus-features">
+                                <li>Every live Signal Engine, 11 today</li>
+                                <li>Adds CRM, SPCX, GOOGL, TSM and AMD</li>
+                                <li>All Signum tools and Telegram alerts</li>
+                                <li>New live engines join automatically</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Oculus"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="oculus-saving"><strong>Save $13,950 · 64%</strong>vs. $21,945 for eleven engines alone</p>
+                        </article>
+                    </div>
+                </div>
+                <div class="pr-jump">
+                    <a href="#compare">Compare plans ↓</a>
+                    <a href="#build-it-yourself">Cost to build ↓</a>
+                    <a href="track-record.html">Track record ↗</a>
                 </div>
             </section>
 
             <div class="pr-inner">
-                <section class="pr-grid" aria-label="Membership options">
-                    <article class="pr-plan" id="single">
-                        <h2><span class="pr-plan-name">Vigil</span></h2>
-                        <p class="pr-descriptor">One ticker. Watched without blinking.</p>
-                        <p class="pr-price">$1,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>One Signal Engine, assigned to your ticker</li>
-                            <li>Alerts with the entry, targets, and stop</li>
-                            <li>The playbook for your ticker</li>
-                            <li>The dashboard, and every signal on record</li>
-                            <li>Every improvement, for life</li>
-                        </ul>
-                    </article>
-                    <article class="pr-plan" id="bundle">
-                        <h2><span class="pr-plan-name">Signum</span></h2>
-                        <p class="pr-descriptor">The six blue chips. Every member tool.</p>
-                        <p class="pr-price">$4,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>Six Signal Engines · $832.50 each</li>
-                            <li>Everything in Vigil</li>
-                            <li>All 13 ticker playbooks</li>
-                            <li>Trading Journal and Trade Planner</li>
-                            <li>Portfolio Overview</li>
-                        </ul>
-                    </article>
-                    <article class="pr-plan" id="oculus">
-                        <!-- #full rides the name because that was this card's id before Oculus went on sale. An empty anchor beside the card would take a grid cell. -->
-                        <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
-                        <p class="pr-descriptor">Every live engine. Nothing unwatched.</p>
-                        <p class="pr-price">$7,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $13,950 · 64%</strong>vs. $21,945 for eleven engines alone</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Oculus"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>Every live Signal Engine, 11 today · $726.82 each</li>
-                            <li>Everything in Signum</li>
-                            <li>Five more engines than Signum, for $3,000 more</li>
-                            <li>New engines join when they earn a live place</li>
-                            <li>The widest coverage we offer</li>
-                        </ul>
-                    </article>
-                </section>
-                <p class="pr-jump"><a href="#compare">Compare the three ↓</a> &nbsp; · &nbsp; <a href="track-record.html">The track record</a></p>
-
                 <section class="pr-compare" id="compare">
-                    <h2 class="pr-headline" id="compare-title">How much do you<br>want <em>watched?</em></h2>
+                    <h2 class="pr-headline" id="compare-title">Compare <em>memberships.</em></h2>
                     <table aria-labelledby="compare-title" aria-describedby="compare-note">
                         <thead>
                             <tr>
@@ -869,14 +980,16 @@
                         </thead>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Coverage</th></tr>
-                            <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>11, every live one</td></tr>
+                            <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>All 11 live</td></tr>
                             <tr><th scope="row">Alerts on Telegram</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Ticker playbooks</th><td>1</td><td>13</td><td>13</td></tr>
                         </tbody>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Member tools</th></tr>
-                            <tr><th scope="row">Dashboard</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">The full signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Dashboard and Market Read</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Sector Rotation</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Unusual Activity</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trading Journal</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trade Planner</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Early access to what's next</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
@@ -1075,6 +1188,108 @@
             </div>
         </section>
     </div>
+    <script type="module">
+        const root = document.documentElement;
+        const review = document.querySelector(`.pr-review a[href="?design=${root.dataset.design}"]`);
+        review?.setAttribute('aria-current', 'page');
+
+        if (root.dataset.design === 'c') {
+            for (const button of document.querySelectorAll('.pr-details')) {
+                button.addEventListener('click', () => {
+                    const expanded = button.closest('article').classList.toggle('is-open');
+                    button.setAttribute('aria-expanded', String(expanded));
+                    button.textContent = expanded ? 'Hide details' : 'View details';
+                });
+            }
+        }
+
+        if (root.dataset.design === 'b') {
+            try {
+                const { LIVE_TICKERS, SIGNUM_TICKERS } = await import('/assets/js/tickers.js');
+                setupPicker(LIVE_TICKERS, SIGNUM_TICKERS);
+            } catch {
+                // Keep every plan available if the roster fails to load.
+                root.dataset.design = 'a';
+                review?.removeAttribute('aria-current');
+                document.querySelector('.pr-review a').setAttribute('aria-current', 'page');
+            }
+        }
+
+        function setupPicker(live, signum) {
+            const grid = document.querySelector('.pr-tickers');
+            const selectAll = grid.querySelector('button');
+            const clear = document.querySelector('.pr-clear');
+            const shortcuts = document.querySelectorAll('.pr-shortcuts a');
+            const plans = document.querySelectorAll('.pr-plan');
+            const tickers = [...signum, ...live.filter(symbol => !signum.includes(symbol))];
+            const controls = tickers.map(symbol => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.symbol = symbol;
+                const logo = document.createElement('img');
+                const ext = ['SPY','AMZN','SPCX','AMD','TSM'].includes(symbol) ? 'png' : 'svg';
+                logo.src = `/assets/logos/${symbol}.${ext}`;
+                logo.alt = '';
+                logo.onerror = () => logo.remove();
+                button.append(logo, symbol);
+                grid.insertBefore(button, selectAll);
+                return button;
+            });
+
+            // A watchlist previews coverage only. Vigil availability is confirmed separately.
+            const selected = new Set();
+            function render() {
+                const count = selected.size;
+                const match = count === 0 ? '' : count === 1 ? 'single'
+                    : [...selected].every(symbol => signum.includes(symbol)) ? 'bundle' : 'oculus';
+                controls.forEach(button => button.setAttribute('aria-pressed', selected.has(button.dataset.symbol)));
+                clear.textContent = count ? `Clear (${count})` : 'Clear';
+                clear.disabled = !count;
+                if (!count) controls[0].focus({ preventScroll: true });
+                shortcuts.forEach(link => {
+                    if (link.hash === '#' + match) link.setAttribute('aria-current', 'true');
+                    else link.removeAttribute('aria-current');
+                });
+                plans.forEach(plan => plan.classList.toggle('is-match', plan.id === match));
+                document.querySelector('.pr-reason').textContent = !count ? 'Choose at least one ticker to see a plan.'
+                    : count === 1 ? `Vigil covers one ticker. Confirm ${[...selected][0]} availability before buying.`
+                    : match === 'bundle' ? `Signum covers all ${count} selected tickers.`
+                    : `Your list includes ${[...selected].filter(symbol => !signum.includes(symbol)).join(', ')}. Oculus covers all ${live.length} live engines.`;
+            }
+            function select(symbols) {
+                selected.clear();
+                symbols.forEach(symbol => selected.add(symbol));
+                render();
+            }
+            controls.forEach(button => button.addEventListener('click', () => {
+                const symbol = button.dataset.symbol;
+                if (!selected.delete(symbol)) selected.add(symbol);
+                render();
+            }));
+            clear.addEventListener('click', () => select([]));
+            selectAll.addEventListener('click', () => select(live));
+
+            // Resolve existing plan links even when their target article is currently hidden.
+            function showPlan(hash) {
+                if (hash === '#single' && selected.size !== 1) select([signum[0]]);
+                if (hash === '#bundle') select(signum);
+                if (hash === '#oculus' || hash === '#full') select(live);
+            }
+            document.querySelectorAll('.pr-shortcuts a, .pr-compare thead a').forEach(link => {
+                link.addEventListener('click', event => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    showPlan(link.hash);
+                });
+            });
+            window.addEventListener('hashchange', () => showPlan(location.hash));
+            select(signum);
+            showPlan(location.hash);
+            if (['#single','#bundle','#oculus','#full'].includes(location.hash)) {
+                document.getElementById(location.hash.slice(1)).scrollIntoView();
+            }
+        }
+    </script>
+
     <script>
     (function () {
         var overlay = document.getElementById('co-overlay');

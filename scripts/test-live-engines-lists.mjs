@@ -315,6 +315,12 @@ test('guards: pricing and bundle stay at six, nav points at the channel hub', ()
         // a buyer. Nothing planned or coming soon survives on a card
         // people can buy.
         const oculus = page.match(/<article[^>]*id="oculus"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        // The cards double as checkout summaries. Together their ticker
+        // lists must cover the live roster without selling a shadow name.
+        const symbols = card => (card.match(/<ul[^>]*>([\s\S]*?)<\/ul>/)[1].match(/\b[A-Z]{2,5}\b/g) || []).sort();
+        assert.deepEqual(symbols(bundle), [...SIGNUM_SIX].sort(), rel + ' Signum roster');
+        assert.deepEqual(symbols(oculus), LIVE_ELEVEN_ALL.filter(t => !SIGNUM_SIX.includes(t)).sort(),
+            rel + ' Oculus additions');
         assert.match(oculus, /Oculus/);
         assert.match(oculus, /Every live Signal Engine, 11 today/);
         assert.match(oculus, /\$7,995/);
