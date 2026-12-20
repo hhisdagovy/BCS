@@ -468,7 +468,12 @@
             max-width: 100%;
             white-space: normal;
             line-height: 1.5;
+            /* Centered in the rail at his pick, December 20th 2026,
+               approved live before it landed here. */
+            align-self: center;
+            text-align: center;
         }
+        .tr-rail-head .tr-flabel { align-self: center; text-align: center; }
         .tr-results b { color: var(--primary-gold); font-weight: 800; font-variant-numeric: tabular-nums; }
         .tr-results .tr-results-of { opacity: 0.6; }
 
