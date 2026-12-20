@@ -61,7 +61,7 @@
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261218-premium-roll"></script>
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261218-webcodecs" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261218-sizing"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261219-chartengraved2"></script>
     <style>
         body { background: #000; }
 
@@ -1556,6 +1556,49 @@
             backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
         }
         #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
+        /* The equity chart, December 19th, 2026. Engraved, picked from
+           three Levels finishes: banknote hairlines cut into the gold
+           silhouette, the five labelled levels strongest, ending
+           number in Playfair. The draw-in runs on arrival, on every
+           timeframe or ticker change, and from Replay, because a
+           chart that only moves once reads as a chart that never
+           moves. */
+        .sim-chart-tools { display: flex; justify-content: flex-end; margin: 2px 0 6px; }
+        #simReplay { appearance: none; cursor: pointer; font: inherit; display: flex; align-items: center; gap: 6px;
+            min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #d8c49a;
+            font-size: 13px; font-weight: 550; background: rgb(16 22 33 / 42%);
+            box-shadow: inset 0 0 0 1px rgb(227 192 122 / 22%), inset 1px 1px 1px rgb(255 248 230 / 25%);
+            transition: color 200ms ease, box-shadow 200ms ease, transform 160ms cubic-bezier(.23,1,.32,1); }
+        #simReplay:hover { color: #f6e3b8; box-shadow: inset 0 0 0 1px rgb(227 192 122 / 45%), inset 1px 1px 1px rgb(255 248 230 / 35%); }
+        #simReplay:active { transform: scale(.96); }
+        #simReplay:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
+        #simReplay svg { transition: transform 500ms cubic-bezier(.22,1,.36,1); }
+        #simReplay:hover svg { transform: rotate(-180deg); }
+        #simGlow { fill: none; stroke: rgb(227 192 122 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        #simFill { fill: url(#simFillEngraved); }
+        #simLevels line { stroke: rgb(240 216 162 / .38); stroke-width: 1; }
+        #simLevels line.engraved { stroke: rgb(240 216 162 / .15); }
+        #simLevels line.level { stroke: rgb(240 216 162 / .55); }
+        #simGrid .vline { stroke: rgb(228 207 180 / .06); stroke-width: 1; }
+        #simBeam { fill: url(#simBeamGrad); opacity: 0; transition: opacity 180ms ease-out; }
+        #simHalo { fill: rgb(240 208 138 / .16); stroke: rgb(240 208 138 / .35); stroke-width: 1; opacity: 0; }
+        #simRing { fill: none; stroke: rgb(240 208 138 / .8); stroke-width: 1.2; opacity: 0; pointer-events: none; }
+        #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #8b93a1; }
+        #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #ecd9ae; }
+        .chart-svg-wrap .eq-line { stroke: #ecd9ae; stroke-width: 1.2; }
+        .chart-svg-wrap .baseline { stroke: rgb(227 192 122 / .4); stroke-dasharray: 2 4; }
+        .chart-svg-wrap .cross { stroke: rgb(240 216 162 / .65); stroke-dasharray: 2 4; }
+        .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #f3dcab; stroke: #07080b; stroke-width: 1.4; }
+        .chart-tip { background: rgb(7 8 11 / .78); border-color: rgb(255 255 255 / .09); border-radius: 12px;
+            transition: opacity 160ms ease;
+            -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
+        @media (max-width: 760px) {
+            #simReplay { padding: 8px 11px; }
+            #simNotes .end-value.serif { font-size: 17px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #simReplay, #simBeam { transition: none; }
+        }
         .sim-slider-wrap { display: grid; grid-template-columns: minmax(258px, 1fr) 1.6fr; align-items: start;
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
@@ -2464,13 +2507,32 @@
             <div class="idx-sim-results">
                 <div class="chart-panel">
                     <div id="simStatus" role="status"></div>
+                    <div class="sim-chart-tools">
+                        <button type="button" id="simReplay" aria-label="Replay the chart animation">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.7 1.8v3h-3"/></svg>
+                            Replay
+                        </button>
+                    </div>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
-                            <defs><clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath></defs>
+                            <defs>
+                                <clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath>
+                                <clipPath id="simFillClip"><path id="simFillClipPath"/></clipPath>
+                                <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".17"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".07"/></linearGradient>
+                                <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e3c07a" stop-opacity="0"/><stop offset=".5" stop-color="#e3c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e3c07a" stop-opacity="0"/></linearGradient>
+                            </defs>
                             <g id="simGrid"></g>
+                            <rect id="simBeam" width="18" rx="9"></rect>
+                            <g clip-path="url(#simClip)">
+                                <path id="simFill"></path>
+                                <g id="simLevels" clip-path="url(#simFillClip)"></g>
+                                <path id="simGlow"></path>
+                                <path id="simLine" class="eq-line"></path>
+                            </g>
                             <line class="baseline" id="simBaseline"/>
-                            <path id="simLine" class="eq-line" clip-path="url(#simClip)"></path>
                             <g id="simNotes"></g>
+                            <circle id="simHalo" r="7"></circle>
+                            <circle id="simRing" r="7"></circle>
                             <circle class="eq-dot" id="simEndDot" r="3"></circle>
                             <line class="cross" id="simCross"></line>
                             <circle class="hover-dot" id="simHoverDot" r="5"></circle>
@@ -2490,8 +2552,8 @@
                             </div>
                             <div class="sim-slider">
                                 <div class="track"><div class="fill" id="simSliderFill"></div><div class="handle" id="simSliderHandle"></div></div>
-                                <div class="ends"><span>$1</span><span>$100k</span></div>
-                                <input type="range" min="0" max="1000" step="1" value="100" id="simRange" aria-label="Account size">
+                                <div class="ends"><span>$1k</span><span>$100k</span></div>
+                                <input type="range" min="1000" max="100000" step="1" value="10000" id="simRange" aria-label="Account size in dollars">
                             </div>
                             <div id="simCustomError" role="alert"></div>
                         </div>
