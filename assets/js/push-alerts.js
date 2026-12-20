@@ -445,7 +445,7 @@ function buildCard() {
 
     const example = el('div', 'bcs-push-example');
     const icon = document.createElement('img');
-    icon.src = '/assets/images/dashboard-icons/apple-touch-icon.png';
+    icon.src = '/assets/images/dashboard-icons/apple-touch-icon.png?v=20261220-fullbleed';
     icon.alt = '';
     const exampleText = el('div');
     const exampleTitle = el('strong');

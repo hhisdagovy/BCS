@@ -14,7 +14,7 @@
  * malformed payload can't send a member anywhere else.
  */
 
-var DEFAULT_ICON = '/assets/images/dashboard-icons/apple-touch-icon.png';
+var DEFAULT_ICON = '/assets/images/dashboard-icons/apple-touch-icon.png?v=20261220-fullbleed';
 var DEFAULT_URL = '/dashboard.html';
 
 function safeUrl(value) {
