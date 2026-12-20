@@ -8,6 +8,7 @@ import {
 } from "./stripe.ts";
 
 import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { LIVE_TICKERS } from "./tickers.ts";
 
 Deno.test("normalizeEmail lowercases and trims", () => {
   assertEquals(normalizeEmail("  User@Example.COM  "), "user@example.com");
@@ -75,4 +76,32 @@ Deno.test("mapEntitlements rejects unknown product key", () => {
     Error,
     "Unsupported product key",
   );
+});
+Deno.test("deriveProductKey knows oculus, and full never means Oculus", () => {
+  assertEquals(deriveProductKey({ metadata: { product_key: "oculus", plan_id: "oculus" } }), "oculus");
+  assertEquals(
+    deriveProductKey({ lineItems: [{ price: { metadata: { product_key: "oculus" } } }] }),
+    "oculus",
+  );
+  // full_bundle is Signum in Stripe and in checkout.ts. The stored
+  // entitlement value "full" is not a product key at all.
+  assertEquals(deriveProductKey({ metadata: { product_key: "full_bundle" } }), "full_bundle");
+  assertEquals(deriveProductKey({ metadata: { product_key: "full" } }), "");
+  assertEquals(deriveProductKey({ metadata: { plan: "full" } }), "");
+});
+
+Deno.test("mapEntitlements oculus grants the eleven live engines", () => {
+  const mapped = mapEntitlements({ productKey: PRODUCT_KEYS.OCULUS });
+  assertEquals(mapped.plan, "full");
+  assertEquals(mapped.allowedTicker, "");
+  assertEquals(mapped.allowedTickers, [...LIVE_TICKERS]);
+  assertEquals(mapped.allowedTickers.length, 11);
+  assertEquals(mapped.allowedTickers.includes("NVDA"), false);
+  assertEquals(mapped.fulfillmentStatus, ENTITLEMENT_STATUS.ACTIVE);
+  assertEquals(mapped.pendingChannelSelection, false);
+  // Metadata can't narrow it to one engine or add a shadow one.
+  assertEquals(mapEntitlements({ productKey: "oculus", ticker: "SPY" }).allowedTickers, [...LIVE_TICKERS]);
+  // Callers get their own copy, so one fulfillment can't edit the roster.
+  mapped.allowedTickers.push("NVDA");
+  assertEquals(mapEntitlements({ productKey: "oculus" }).allowedTickers.length, 11);
 });

@@ -87,11 +87,14 @@ test('view-as is staff only, and it only ever narrows', () => {
 test('a locked engine offers only what is actually for sale', () => {
     const bundle = dashboardAccess({ plan: 'bundle' });
     const offer = lockedEngineOffer('CRM', bundle);
-    assert.match(offer.line, /not on sale yet/, 'the five outside Signum get no buy button');
-    assert.equal(offer.href, '/contact.html');
+    // Oculus went on sale December 19th, 2026, so the five outside
+    // Signum point at its card now instead of a contact form.
+    assert.match(offer.line, /Oculus, every live Signal Engine/);
+    assert.equal(offer.href, 'https://pricing.bcs.ad/#oculus');
     const vigil = dashboardAccess({ plan: 'single', allowedTicker: 'SPY' });
-    assert.match(lockedEngineOffer('META', vigil).href, /pricing\.bcs\.ad/, 'an engine inside Signum is a real upgrade');
-    assert.equal(lockedEngineOffer('TSM', vigil).href, '/contact.html');
+    assert.match(lockedEngineOffer('META', vigil).href, /#bundle/, 'an engine inside Signum names the cheaper plan');
+    assert.equal(lockedEngineOffer('TSM', vigil).href, 'https://pricing.bcs.ad/#oculus');
+    assert.equal(lockedEngineOffer('TSM', dashboardAccess({})).href, '/contact.html', 'no plan, no upgrade pitch');
 });
 
 test('the feed and History consult the answer before they query', () => {

@@ -53,6 +53,8 @@ test('the server maps plans to secrets and fails closed', () => {
     assert.match(shared, /single_channel/);
     assert.match(shared, /STRIPE_PRICE_SINGLE_CHANNEL/);
     assert.match(shared, /STRIPE_PRICE_FULL_BUNDLE/);
+    assert.match(shared, /STRIPE_PRICE_OCULUS/);
+    assert.match(shared, /productKey: "oculus"/);
     assert.match(shared, /ui_mode: "embedded"/);
     assert.match(shared, /terms_accepted_at: now/);
     assert.match(shared, /Unexpected fields/);

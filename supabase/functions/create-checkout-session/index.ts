@@ -12,7 +12,7 @@ import {
 /**
  * The pricing sheet's server half.
  *
- *   POST { plan: "single" | "bundle", terms_accepted: true }
+ *   POST { plan: "single" | "bundle" | "oculus", terms_accepted: true }
  *     -> { clientSecret, publishableKey } for Stripe Embedded Checkout
  *   GET  ?session_id=cs_...
  *     -> { status, payment_status, plan } for the return landing
@@ -24,7 +24,8 @@ import {
  * session this function creates, exactly as it did for Payment Links.
  *
  * Required secrets: STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY,
- * STRIPE_PRICE_SINGLE_CHANNEL, STRIPE_PRICE_FULL_BUNDLE. A missing one is a
+ * STRIPE_PRICE_SINGLE_CHANNEL, STRIPE_PRICE_FULL_BUNDLE,
+ * STRIPE_PRICE_OCULUS. A missing one is a
  * 503 naming the secret (name only), checked before any session exists,
  * so a half-configured deploy fails closed and says why.
  *

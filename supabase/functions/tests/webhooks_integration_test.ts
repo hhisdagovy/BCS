@@ -389,6 +389,39 @@ Deno.test("stripe-lifecycle webhook integration", async (t) => {
       assertEquals(update.revocation_reason, "refunded");
     });
 
+    await t.step("refunding an old Signum charge leaves a later Oculus standing", async () => {
+      mock.reset();
+      mock.singleRows["bcs_entitlements"] = { ...ACTIVE_ENTITLEMENT, plan: "full", plan_key: "full", product_key: "oculus" };
+      mock.singleRows["bcs_orders"] = { plan_key: "bundle", product_key: "full_bundle", checkout_session_id: "cs_old_signum" };
+      const body = event("charge.refunded", {
+        customer: "cus_123",
+        payment_intent: "pi_old_signum",
+        amount: 499500,
+        amount_refunded: 499500,
+      });
+      const { status, json } = await post(body, await stripeSignature(body, LIFECYCLE_SECRET));
+      assertEquals(status, 200);
+      assertEquals(json.superseded, true);
+      // No revoke, no kick loop: the entitlement isn't touched at all.
+      assertEquals(mock.patches("bcs_entitlements").length, 0);
+    });
+
+    await t.step("refunding Oculus itself still revokes", async () => {
+      mock.reset();
+      mock.singleRows["bcs_entitlements"] = { ...ACTIVE_ENTITLEMENT, plan: "full", plan_key: "full", product_key: "oculus" };
+      mock.singleRows["bcs_orders"] = { plan_key: "full", product_key: "oculus", checkout_session_id: "cs_oculus" };
+      const body = event("charge.refunded", {
+        customer: "cus_123",
+        payment_intent: "pi_oculus",
+        amount: 799500,
+        amount_refunded: 799500,
+      });
+      const { status, json } = await post(body, await stripeSignature(body, LIFECYCLE_SECRET));
+      assertEquals(status, 200);
+      assertEquals(json.revoked, true);
+      assertEquals(mock.patches("bcs_entitlements").length, 1);
+    });
+
     await t.step("unhandled event types are acknowledged and ignored", async () => {
       mock.reset();
       const body = event("invoice.paid", {});
@@ -487,12 +520,14 @@ Deno.test("stripe-checkout-fulfillment webhook integration", async (t) => {
 
 Deno.test("create-checkout-session refuses everything it should, before Stripe", async (t) => {
   const child = await startFunction("create-checkout-session", {
-    // Empty on purpose: the fail-closed path is the one under test, and no
-    // test here may reach api.stripe.com.
-    STRIPE_SECRET_KEY: "",
-    STRIPE_PUBLISHABLE_KEY: "",
+    // Keys present, prices empty on purpose: the fail-closed path is the
+    // one under test, each plan names its own missing price secret, and
+    // no test here may reach api.stripe.com.
+    STRIPE_SECRET_KEY: "sk_test_dummy_never_called",
+    STRIPE_PUBLISHABLE_KEY: "pk_test_dummy",
     STRIPE_PRICE_SINGLE_CHANNEL: "",
     STRIPE_PRICE_FULL_BUNDLE: "",
+    STRIPE_PRICE_OCULUS: "",
   });
   const base = `http://127.0.0.1:${FUNC_PORT}/`;
   const postJson = async (body: unknown, origin = "https://bcs.ad") => {
@@ -525,7 +560,12 @@ Deno.test("create-checkout-session refuses everything it should, before Stripe",
           { plan: "single", terms_accepted: true, price: "price_1" },
           { plan: "single", terms_accepted: true, metadata: { product_key: "full_bundle" } },
           { plan: "single" },
-          { plan: "oculus", terms_accepted: true },
+          { plan: "oculus", terms_accepted: true, price: "price_1" },
+          { plan: "oculus" },
+          // full_bundle already means Signum, and "full" is a stored row
+          // value, not something a browser may buy.
+          { plan: "full", terms_accepted: true },
+          { plan: "full_bundle", terms_accepted: true },
         ]
       ) {
         const { status } = await postJson(body);
@@ -540,10 +580,16 @@ Deno.test("create-checkout-session refuses everything it should, before Stripe",
       await res.body?.cancel();
     });
 
-    await t.step("a valid request with no secrets fails closed, naming one", async () => {
+    await t.step("a valid request with no price secret fails closed, naming it", async () => {
       const { status, json } = await postJson({ plan: "bundle", terms_accepted: true });
       assertEquals(status, 503);
-      assertEquals(json.missing_secret, "STRIPE_SECRET_KEY");
+      assertEquals(json.missing_secret, "STRIPE_PRICE_FULL_BUNDLE");
+      // Oculus gets past validation now and stops at its own price secret,
+      // before Stripe hears anything. That 503 is the deploy order talking:
+      // the secret lands before the function does.
+      const oculus = await postJson({ plan: "oculus", terms_accepted: true });
+      assertEquals(oculus.status, 503);
+      assertEquals(oculus.json.missing_secret, "STRIPE_PRICE_OCULUS");
       // Name only. Nothing that looks like a value rides along.
       assertEquals(Object.keys(json).sort(), ["error", "missing_secret"]);
     });
