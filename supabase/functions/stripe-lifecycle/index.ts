@@ -3,6 +3,7 @@ import Stripe from "npm:stripe@18.0.0";
 
 import { ENTITLEMENT_STATUS, normalizeEmail } from "../_shared/stripe.ts";
 import { grantedTickers } from "../_shared/entitlements.ts";
+import { refundRevokesEntitlement } from "../_shared/checkout.ts";
 import { kickFromGrantedChannels } from "../_shared/telegram.ts";
 
 /**
@@ -155,6 +156,37 @@ async function kickGrantedChannels(
   });
 }
 
+/**
+ * The order a charge belongs to, by payment intent. Every checkout mints
+ * its own Stripe customer, so the customer alone can't say which purchase
+ * was refunded; the payment intent can.
+ */
+async function orderForPaymentIntent(supabase: Supa, paymentIntentId: string | null) {
+  if (!paymentIntentId) return null;
+  const { data } = await supabase
+    .from("bcs_orders")
+    .select("plan_key, product_key, checkout_session_id")
+    .eq("payment_intent_id", paymentIntentId)
+    .limit(1);
+  return Array.isArray(data) ? data[0] ?? null : null;
+}
+
+/**
+ * Refunding a purchase the member has upgraded past leaves the upgrade
+ * standing. Without this, refunding an old Signum charge after an Oculus
+ * purchase revoked Oculus and kicked eleven channels, because revoke
+ * only ever knew the member, not which order the money belonged to.
+ */
+async function supersededOrder(
+  supabase: Supa,
+  paymentIntentId: string | null,
+  target: ResolvedTarget,
+): Promise<boolean> {
+  const order = await orderForPaymentIntent(supabase, paymentIntentId);
+  if (!order) return false;
+  return !refundRevokesEntitlement(order, target.entitlement);
+}
+
 async function revokeAccess(
   supabase: Supa,
   target: ResolvedTarget,
@@ -288,6 +320,9 @@ Deno.serve(async (request) => {
         const customerId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id ?? null;
         const paymentIntentId = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id ?? null;
         const target = await resolveTarget(supabase, { customerId, paymentIntentId });
+        if (await supersededOrder(supabase, paymentIntentId, target)) {
+          return jsonResponse({ received: true, type: event.type, superseded: true, ignored: true });
+        }
         const result = await revokeAccess(supabase, target, "refunded", { customerId });
         return jsonResponse({ received: true, type: event.type, ...result });
       }
@@ -296,6 +331,9 @@ Deno.serve(async (request) => {
         const dispute = event.data.object as Stripe.Dispute;
         const paymentIntentId = typeof dispute.payment_intent === "string" ? dispute.payment_intent : dispute.payment_intent?.id ?? null;
         const target = await resolveTarget(supabase, { paymentIntentId });
+        if (await supersededOrder(supabase, paymentIntentId, target)) {
+          return jsonResponse({ received: true, type: event.type, superseded: true, ignored: true });
+        }
         const result = await revokeAccess(supabase, target, "chargeback", {});
         return jsonResponse({ received: true, type: event.type, ...result });
       }

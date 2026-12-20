@@ -127,7 +127,7 @@ try {
         single: 'https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N',
         bundle: 'https://www.paypal.com/ncp/payment/WQBC88N644RCU',
     };
-    for (const id of ['single', 'bundle']) {
+    for (const id of ['single', 'bundle', 'oculus']) {
         await page.locator(`#${id} .pr-plan-cta`).click();
         await page.waitForSelector('#co-overlay.co-open');
         await page.waitForTimeout(600); // sheet entrance
@@ -135,6 +135,10 @@ try {
         const inputs = await page.locator('#co-sheet input').count();
         if (inputs !== 1) throw new Error(`expected only the terms checkbox, found ${inputs} inputs`);
         if (!(await page.locator('#co-paypal').isDisabled())) throw new Error('PayPal live before terms');
+        // Oculus has no PayPal link, so the whole block stays out of its
+        // sheet. A dead button under a card form reads as broken.
+        const paypalHidden = await page.locator('#co-paypal-block').evaluate((el) => el.hidden);
+        if (paypalHidden !== (id === 'oculus')) throw new Error(`PayPal block hidden=${paypalHidden} for ${id}`);
         if (sessionPosts.some((b) => b.plan === id)) throw new Error('a session started before terms');
 
         await page.locator('#co-agree').check();
@@ -147,6 +151,7 @@ try {
         if (!stub || stub.clientSecret !== 'cs_stub_secret') throw new Error('Stripe.js never got the client secret');
         pass(`pricing: ${id} terms gate the session, plan id only, Stripe mounts`);
 
+        if (id !== 'oculus') {
         const [popup] = await Promise.all([
             context.waitForEvent('page', { timeout: 10000 }),
             page.locator('#co-paypal').click(),
@@ -157,6 +162,10 @@ try {
             throw new Error(`PayPal for ${id} went to ${paypalAttempts[paypalAttempts.length - 1]}`);
         }
         pass(`pricing: ${id} PayPal opens its real link (blocked, no payment)`);
+        } else {
+            if ((await page.locator('#co-amount').textContent()) !== '$7,995') throw new Error('Oculus sheet amount drifted from the card');
+            pass('pricing: oculus is card checkout only, no PayPal block, $7,995');
+        }
         await page.keyboard.press('Escape');
         await page.waitForSelector('#co-overlay[hidden]', { state: 'attached' });
         await page.waitForTimeout(500);
