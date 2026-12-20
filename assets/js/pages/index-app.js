@@ -151,7 +151,19 @@
         // One point per accepted signal. The x-axis follows entry order, not elapsed time.
         const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
         const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
+        const levels = simEl('simLevels'), stems = simEl('simStems'), markers = simEl('simMarkers');
+        const halo = simEl('simHalo'), beam = simEl('simBeam'), stemHi = simEl('simStemHi');
         const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
+        // Three directions on the same ledger, labelled A, B, C so the
+        // pick is by letter. Same points, same scale, same numbers in
+        // every variant. Only the drawing changes.
+        const VARIANT_NOTES = {
+            A: 'The dashboard chart, brought home. Every line inside the gold is a labelled level.',
+            B: 'The balance as a ledger. One step per accepted signal, nothing moves between signals.',
+            C: 'One stem per accepted signal, gold up and clay down, under the equity line.',
+        };
+        let variant = ['A', 'B', 'C'].includes(new URLSearchParams(location.search).get('chart'))
+            ? new URLSearchParams(location.search).get('chart') : 'A';
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const stage = simReceipt.parentElement;
         const fmtEntry = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
@@ -183,9 +195,15 @@
             const last = series.length - 1;
             grid.replaceChildren();
             notes.replaceChildren();
+            levels.replaceChildren();
+            stems.replaceChildren();
+            markers.replaceChildren();
             const endText = money(endingEquity);
-            const endLabel = mark(notes, 'text', { class: 'end-value', 'text-anchor': 'end' }, endText);
-            const rail = Math.max(small ? 58 : 78, Math.ceil(endLabel.getComputedTextLength()) + 14);
+            const endLabel = mark(notes, 'text', {
+                class: 'end-value' + (variant === 'B' ? ' big' : ''), 'text-anchor': 'end'
+            }, endText);
+            const rail = Math.max(small ? 58 : 78, variant === 'B' ? (small ? 76 : 104) : 0,
+                Math.ceil(endLabel.getComputedTextLength()) + 14);
             const left = 7, right = width - rail - 9;
             const top = 34, bottom = height - 56;
             // Reserve at least 10% of initial capital so a small move cannot fill the plot.
@@ -202,7 +220,15 @@
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
             endLabel.setAttribute('x', width - 5);
-            endLabel.setAttribute('y', endY + 4);
+            endLabel.setAttribute('y', endY + (variant === 'B' ? 7 : 4));
+            if (variant === 'B' && last) {
+                const ret = endingEquity / startingEquity - 1;
+                mark(notes, 'text', {
+                    class: 'end-return', x: width - 5, y: endY + 28, 'text-anchor': 'end'
+                }, (ret > 0 ? '+' : '') + pctLabel(ret) + ' total');
+            }
+            beam.setAttribute('y', top);
+            beam.setAttribute('height', bottom - top);
             if (last) {
                 const interval = extent / Math.max(4, Math.floor((bottom - top) / 38));
                 const unit = 10 ** Math.floor(Math.log10(interval));
@@ -211,10 +237,22 @@
                 const showStart = Math.abs(startY - endY) >= 25;
                 const axis = n => n >= 1e6 && step >= 10000 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
                     n >= 1000 && step >= 100 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
-                const axisLabel = (v, gy) => mark(grid, 'text', {
-                    x: width - 5, y: gy + 4, 'text-anchor': 'end'
-                }, axis(v));
-                if (showStart) axisLabel(startingEquity, startY);
+                if (variant === 'A') {
+                    // Five labelled levels, the dashboard rule: a line
+                    // inside the gold is a value on the axis. The level
+                    // lines themselves are drawn with the fill below.
+                    for (let i = 0; i < 5; i++) {
+                        const gy = top + (bottom - top) * i / 4;
+                        if (Math.abs(gy - endY) < 16) continue;
+                        mark(grid, 'text', {
+                            class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
+                        }, axis(ceiling - extent * i / 4));
+                    }
+                } else if (showStart) {
+                    mark(grid, 'text', {
+                        x: width - 5, y: startY + 4, 'text-anchor': 'end'
+                    }, axis(startingEquity));
+                }
             }
             // Tick positions use the first included signal each month (or day on short windows).
             const dates = series.slice(1).map(p => new Date(toEpochLocal(p.entry_at)));
@@ -231,6 +269,9 @@
             for (const [label, tx] of ticks) {
                 if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
                 const center = Math.max(gap / 2, tx);
+                if (variant === 'A') mark(grid, 'line', {
+                    class: 'vline', x1: tx, x2: tx, y1: top, y2: bottom
+                });
                 mark(grid, 'text', { x: center, y: height - 6, 'text-anchor': 'middle' }, label);
                 nextX = center + gap;
             }
@@ -238,7 +279,41 @@
                 const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
-            simEl('simLine').setAttribute('d', 'M' + points.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' L'));
+            // One point per accepted signal in every variant. B holds
+            // each balance flat until the next signal lands, which is
+            // what a ledger does. No variant interpolates a balance.
+            const line = points.map((p, i) => variant === 'B' && i
+                ? 'H' + p.x.toFixed(2) + 'V' + p.y.toFixed(2)
+                : (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('');
+            simEl('simLine').setAttribute('d', line);
+            simEl('simGlow').setAttribute('d', variant === 'A' ? line : '');
+            const fillShape = variant === 'A' && last
+                ? line + 'L' + right.toFixed(2) + ' ' + bottom + 'L' + left + ' ' + bottom + 'Z' : '';
+            simEl('simFill').setAttribute('d', fillShape);
+            simEl('simFillClipPath').setAttribute('d', fillShape);
+            if (variant === 'A' && last) {
+                for (let i = 0; i < 5; i++) {
+                    const gy = top + (bottom - top) * i / 4;
+                    mark(levels, 'line', { x1: left, x2: right, y1: gy, y2: gy });
+                }
+            }
+            if (variant === 'C' && last) {
+                const stemWidth = Math.max(1, Math.min(3, (right - left) / last * .55));
+                for (let i = 1; i <= last; i++) {
+                    if (series[i].equity === series[i - 1].equity) continue;
+                    mark(stems, 'line', {
+                        class: series[i].equity > series[i - 1].equity ? 'up' : 'down',
+                        x1: points[i].x, x2: points[i].x,
+                        y1: points[i - 1].y, y2: points[i].y,
+                        'stroke-width': stemWidth.toFixed(2),
+                    });
+                }
+            }
+            if (variant === 'B' && last) {
+                const stride = Math.max(1, Math.ceil(points.length / 90));
+                for (let i = 0; i < last; i += stride)
+                    mark(markers, 'circle', { cx: points[i].x, cy: points[i].y, r: 2 });
+            }
             // Peak and drawdown live in the numbers below. The chart just shows the line.
             inspect.max = last;
             inspect.disabled = !last;
@@ -251,8 +326,9 @@
             frame = 0;
             clip.setAttribute('width', '100%');
             notes.style.opacity = 1;
-            if (points.length) setPoint(dot, points.at(-1));
+            if (points.length) { setPoint(dot, points.at(-1)); setPoint(halo, points.at(-1)); }
             dot.style.opacity = points.length > 1 ? 1 : 0;
+            halo.style.opacity = variant === 'A' && points.length > 1 ? 1 : 0;
             stage.style.clipPath = '';
         }
 
@@ -273,6 +349,7 @@
                 const p = points[i];
                 clip.setAttribute('width', p.x);
                 setPoint(dot, p);
+                setPoint(halo, p);
                 let printing = false;
                 if (receiptHeight) {
                     const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
@@ -289,6 +366,8 @@
 
         function hideInspection() {
             tip.style.opacity = simEl('simCross').style.opacity = simEl('simHoverDot').style.opacity = 0;
+            beam.style.opacity = 0;
+            stemHi.style.opacity = 0;
         }
         function inspectPoint(i, show = true) {
             const point = points[i], sample = series[i];
@@ -307,10 +386,19 @@
             cross.setAttribute('x2', point.x);
             cross.setAttribute('y1', 32);
             cross.setAttribute('y2', height - 45);
+            beam.setAttribute('transform', 'translate(' + (point.x - 9).toFixed(2) + ' 0)');
+            beam.style.opacity = variant === 'A' ? 1 : 0;
+            if (variant === 'C' && i) {
+                stemHi.setAttribute('x1', point.x);
+                stemHi.setAttribute('x2', point.x);
+                stemHi.setAttribute('y1', points[i - 1].y);
+                stemHi.setAttribute('y2', point.y);
+                stemHi.style.opacity = 1;
+            } else stemHi.style.opacity = 0;
             setPoint(simEl('simHoverDot'), point);
             const eqEl = simEl('simTipEq');
             eqEl.textContent = value;
-            eqEl.style.color = !i ? '' : ret > 0 ? '#22c55e' : ret < 0 ? '#ef4444' : '';
+            eqEl.style.color = !i ? '' : ret > 0 ? '#74dca0' : ret < 0 ? '#f48b8b' : '';
             simEl('simTipI').textContent = label;
             tip.style.left = Math.max(0, Math.min(point.x - tip.offsetWidth / 2, width - tip.offsetWidth)) + 'px';
             tip.style.top = (point.y < 86 ? point.y + 14 : point.y - tip.offsetHeight - 14) + 'px';
@@ -336,6 +424,27 @@
         new ResizeObserver(() => {
             if (width !== chartWrap.clientWidth || height !== chartWrap.clientHeight) drawChart();
         }).observe(chartWrap);
+
+        function setVariant(next, animate = true) {
+            variant = next;
+            chartWrap.dataset.variant = next;
+            document.querySelectorAll('[data-sim-variant]').forEach(button =>
+                button.setAttribute('aria-pressed', String(button.dataset.simVariant === next)));
+            simEl('simVariantNote').textContent = VARIANT_NOTES[next];
+            try {
+                const url = new URL(location.href);
+                url.searchParams.set('chart', next);
+                history.replaceState(null, '', url);
+            } catch { /* the pick still works without the address */ }
+            hideInspection();
+            if (series.length) drawChart();
+            if (animate && !motion.matches) svgEl.animate(
+                [{ opacity: .25, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+        document.querySelectorAll('[data-sim-variant]').forEach(button =>
+            button.addEventListener('click', () => setVariant(button.dataset.simVariant)));
+        setVariant(variant, false);
 
         /* ---------------- account size ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle');
