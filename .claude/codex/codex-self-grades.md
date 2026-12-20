@@ -4164,3 +4164,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, pricing-smoke-selector, stacked-pricing-shortcuts, pricing-checkout-by-coverage.
 - What I did: Built engraved cards, a ticker picker and expandable trading floor rows from one set of plan articles. Verified 54 source tests, 14 smoke checks and Chromium plus WebKit interactions. Added a guard for the exact Signum six and the five additions in Oculus.
 - What cost the points: I tried an incompatible WebKit driver before matching the installed browser revision to the cached Playwright package. Check the revision first.
+
+### 2026-12-20 · Trading Floor pricing refinements
+- Task: Keep the Trading Floor masthead and present three treatments for the plans and build costs.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, pricing-checkout-by-coverage, pricing-smoke-selector.
+- What I did: Paired a ledger, certificates and plan selector with three estimates views. Switched the range to four named scenarios with totals from the displayed costs. Tested all four stops, checkout summaries, details, anchors and variant changes. Chromium mouse and WebKit touch checks passed, along with 54 source tests and 14 smoke checks.
+- What cost the points: Ten concurrent browser pages caused timeouts. Smaller batches finished cleanly. WebKit mouse coordinates fell outside the viewport. A direct event check isolated the driver offset, and touch hit the intended coordinates.

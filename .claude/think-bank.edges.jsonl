@@ -1397,3 +1397,5 @@
 {"from": "a-test-that-asserts-the-leak", "to": "delete-the-losing-variant-whole", "rel": "complements"}
 {"from": "a-deck-has-a-second-copy-in-its-pdf", "to": "a-test-that-asserts-the-leak", "rel": "complements"}
 {"from":"pricing-checkout-by-coverage","to":"client-service-need-first","rel":"example-of"}
+{"from":"pricing-scenario-range","to":"put-control-label-under-its-rail","rel":"complements"}
+{"from":"pricing-scenario-range","to":"client-service-need-first","rel":"example-of"}
