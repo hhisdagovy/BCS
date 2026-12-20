@@ -397,9 +397,15 @@
             tip.style.opacity = cross.style.opacity = simEl('simHoverDot').style.opacity = 1;
         }
         // The transparent native range supports arrow keys, touch and assistive technology.
+        // The wrap only moves on scroll or resize, so a scrub shouldn't
+        // read its rect on every pointermove, right after the tooltip
+        // wrote new text. That's a forced layout per move.
+        let wrapLeft = null;
+        addEventListener('scroll', () => { wrapLeft = null; }, { passive: true });
         function inspectPointer(e) {
             if (points.length < 2 || (frame && e.type === 'pointermove') || (e.pointerType === 'touch' && e.type === 'pointermove' && !e.buttons)) return;
-            const fraction = (e.clientX - chartWrap.getBoundingClientRect().left - points[0].x) / (points.at(-1).x - points[0].x);
+            if (wrapLeft === null) wrapLeft = chartWrap.getBoundingClientRect().left;
+            const fraction = (e.clientX - wrapLeft - points[0].x) / (points.at(-1).x - points[0].x);
             inspectPoint(Math.round(Math.min(1, Math.max(0, fraction)) * +inspect.max));
         }
         inspect.addEventListener('input', () => inspectPoint(+inspect.value));
@@ -414,6 +420,7 @@
         chartWrap.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideInspection(); });
         chartWrap.addEventListener('pointercancel', hideInspection);
         new ResizeObserver(() => {
+            wrapLeft = null;
             if (width !== chartWrap.clientWidth || height !== chartWrap.clientHeight) drawChart();
         }).observe(chartWrap);
 
