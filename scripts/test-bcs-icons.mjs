@@ -27,7 +27,9 @@ const EXPECTED_REMAINING = {
     'dashboard.html': [],
     'index.html': [],
     'pricing.html': [],
-    'login.html': ['google'],
+    // (2026-12-19) His login picks took the divider and social buttons
+    // out, Google included, so login.html carries no Font Awesome.
+    'login.html': [],
     // (2026-12-18) All twenty channel pages and the hub come from
     // scripts/signal-pages/generate.mjs. The engraved ticker is the mark,
     // so no company glyph survives anywhere. The one Font Awesome left
