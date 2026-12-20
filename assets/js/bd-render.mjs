@@ -172,7 +172,7 @@ function tickerChipHtml(t) {
                 const m = /^\*\*([A-Z0-9.\-]{1,12})\s+([▲▼▬])(?:\s+([✓✗½]))?\*\*$/.exec(row.text.trim());
                 if (!m || row.grade) return null;
                 cells.push({ label: row.label, ticker: m[1], dir: arrows[m[2]], arrow: m[2],
-                             grade: m[3] ? marks[m[3]] : '', mark: m[3] || '' });
+                             grade: m[3] ? marks[m[3]] : 'pending', mark: m[3] || '○' });
             }
             if (!cells.length) return null;
             let html = '<div class="bd-arc-strip" style="--bd-arc-cells:' + cells.length + '">\n';

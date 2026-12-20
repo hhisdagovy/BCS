@@ -351,6 +351,7 @@ a.bd-chip:focus-visible { outline: 2px solid var(--secondary-gold); outline-offs
 .bd-arc-flat { color: #8a8f98; font-size: 0.82rem; vertical-align: 3px; }
 .bd-arc-mark { font-size: 0.88rem; font-weight: 700; margin-left: 0.4rem; }
 .bd-arc-split { color: #d9a441; font-size: 0.95rem; }
+.bd-arc-pending { color: var(--bd-faint); font-size: 0.72rem; vertical-align: 2px; }
 .bd-arc-kicker { margin: 0 0 1.4rem; }
 .bd-arc-row {
     display: grid; grid-template-columns: 148px minmax(0, 1fr);
