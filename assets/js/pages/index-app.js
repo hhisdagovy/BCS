@@ -151,17 +151,18 @@
         // One point per accepted signal. The x-axis follows entry order, not elapsed time.
         const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
         const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
-        const levels = simEl('simLevels'), stems = simEl('simStems'), markers = simEl('simMarkers');
-        const halo = simEl('simHalo'), beam = simEl('simBeam'), stemHi = simEl('simStemHi');
+        const levels = simEl('simLevels');
+        const halo = simEl('simHalo'), beam = simEl('simBeam'), ring = simEl('simRing'), sweep = simEl('simSweep');
         const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
-        // Three directions on the same ledger, labelled A, B, C so the
+        // Round two: three finishes of Levels, labelled A, B, C so the
         // pick is by letter. Same points, same scale, same numbers in
-        // every variant. Only the drawing changes.
+        // every variant. Only the light and the type change.
         const VARIANT_NOTES = {
-            A: 'The dashboard chart, brought home. Every line inside the gold is a labelled level.',
-            B: 'The balance as a ledger. One step per accepted signal, nothing moves between signals.',
-            C: 'One stem per accepted signal, gold up and clay down, under the equity line.',
+            A: 'Levels exactly as you picked it, now with the full draw-in.',
+            B: 'The line is the light source. Gold melts into the black, then one sweep of light crosses it.',
+            C: 'Banknote hairlines cut into the gold, labelled levels strongest, ending number in Playfair.',
         };
+        let plot = { left: 7, right: 0, top: 34, bottom: 0 };
         let variant = ['A', 'B', 'C'].includes(new URLSearchParams(location.search).get('chart'))
             ? new URLSearchParams(location.search).get('chart') : 'A';
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -196,11 +197,10 @@
             grid.replaceChildren();
             notes.replaceChildren();
             levels.replaceChildren();
-            stems.replaceChildren();
-            markers.replaceChildren();
             const endText = money(endingEquity);
             const endLabel = mark(notes, 'text', {
-                class: 'end-value' + (variant === 'B' ? ' big' : ''), 'text-anchor': 'end'
+                class: 'end-value' + (variant === 'B' ? ' big' : variant === 'C' ? ' serif' : ''),
+                'text-anchor': 'end'
             }, endText);
             const rail = Math.max(small ? 58 : 78, variant === 'B' ? (small ? 76 : 104) : 0,
                 Math.ceil(endLabel.getComputedTextLength()) + 14);
@@ -220,7 +220,11 @@
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
             endLabel.setAttribute('x', width - 5);
-            endLabel.setAttribute('y', endY + (variant === 'B' ? 7 : 4));
+            endLabel.setAttribute('y', endY + (variant === 'A' ? 4 : 7));
+            plot = { left, right, top, bottom };
+            sweep.setAttribute('y', top);
+            sweep.setAttribute('height', bottom - top);
+            beam.setAttribute('width', variant === 'B' ? 28 : 18);
             if (variant === 'B' && last) {
                 const ret = endingEquity / startingEquity - 1;
                 mark(notes, 'text', {
@@ -233,25 +237,17 @@
                 const interval = extent / Math.max(4, Math.floor((bottom - top) / 38));
                 const unit = 10 ** Math.floor(Math.log10(interval));
                 const step = [1, 2, 2.5, 4, 5, 10].find(k => k * unit >= interval) * unit;
-                const startY = y(startingEquity);
-                const showStart = Math.abs(startY - endY) >= 25;
                 const axis = n => n >= 1e6 && step >= 10000 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
                     n >= 1000 && step >= 100 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
-                if (variant === 'A') {
-                    // Five labelled levels, the dashboard rule: a line
-                    // inside the gold is a value on the axis. The level
-                    // lines themselves are drawn with the fill below.
-                    for (let i = 0; i < 5; i++) {
-                        const gy = top + (bottom - top) * i / 4;
-                        if (Math.abs(gy - endY) < 16) continue;
-                        mark(grid, 'text', {
-                            class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
-                        }, axis(ceiling - extent * i / 4));
-                    }
-                } else if (showStart) {
+                // Five labelled levels, the dashboard rule: a strong
+                // line inside the gold is a value on the axis. The
+                // level lines themselves are drawn with the fill below.
+                for (let i = 0; i < 5; i++) {
+                    const gy = top + (bottom - top) * i / 4;
+                    if (Math.abs(gy - endY) < (variant === 'A' ? 16 : 22)) continue;
                     mark(grid, 'text', {
-                        x: width - 5, y: startY + 4, 'text-anchor': 'end'
-                    }, axis(startingEquity));
+                        class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
+                    }, axis(ceiling - extent * i / 4));
                 }
             }
             // Tick positions use the first included signal each month (or day on short windows).
@@ -269,7 +265,7 @@
             for (const [label, tx] of ticks) {
                 if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
                 const center = Math.max(gap / 2, tx);
-                if (variant === 'A') mark(grid, 'line', {
+                if (variant !== 'B') mark(grid, 'line', {
                     class: 'vline', x1: tx, x2: tx, y1: top, y2: bottom
                 });
                 mark(grid, 'text', { x: center, y: height - 6, 'text-anchor': 'middle' }, label);
@@ -279,40 +275,30 @@
                 const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
-            // One point per accepted signal in every variant. B holds
-            // each balance flat until the next signal lands, which is
-            // what a ledger does. No variant interpolates a balance.
-            const line = points.map((p, i) => variant === 'B' && i
-                ? 'H' + p.x.toFixed(2) + 'V' + p.y.toFixed(2)
-                : (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('');
+            // One point per accepted signal in every finish. The
+            // reveal only ever uncovers points that exist.
+            const line = points.map((p, i) =>
+                (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('');
             simEl('simLine').setAttribute('d', line);
-            simEl('simGlow').setAttribute('d', variant === 'A' ? line : '');
-            const fillShape = variant === 'A' && last
+            simEl('simGlow').setAttribute('d', line);
+            const fillShape = last
                 ? line + 'L' + right.toFixed(2) + ' ' + bottom + 'L' + left + ' ' + bottom + 'Z' : '';
             simEl('simFill').setAttribute('d', fillShape);
             simEl('simFillClipPath').setAttribute('d', fillShape);
-            if (variant === 'A' && last) {
+            if (last) {
+                if (variant === 'C') {
+                    // Engraved hairlines every 11px, bottom up so the
+                    // cascade rises, skipping the labelled levels.
+                    const labelled = [0, 1, 2, 3, 4].map(i => top + (bottom - top) * i / 4);
+                    for (let gy = bottom - 6; gy > top + 2; gy -= 11) {
+                        if (labelled.some(ly => Math.abs(ly - gy) < 4)) continue;
+                        mark(levels, 'line', { class: 'engraved', x1: left, x2: right, y1: gy, y2: gy });
+                    }
+                }
                 for (let i = 0; i < 5; i++) {
                     const gy = top + (bottom - top) * i / 4;
-                    mark(levels, 'line', { x1: left, x2: right, y1: gy, y2: gy });
+                    mark(levels, 'line', { class: 'level', x1: left, x2: right, y1: gy, y2: gy });
                 }
-            }
-            if (variant === 'C' && last) {
-                const stemWidth = Math.max(1, Math.min(3, (right - left) / last * .55));
-                for (let i = 1; i <= last; i++) {
-                    if (series[i].equity === series[i - 1].equity) continue;
-                    mark(stems, 'line', {
-                        class: series[i].equity > series[i - 1].equity ? 'up' : 'down',
-                        x1: points[i].x, x2: points[i].x,
-                        y1: points[i - 1].y, y2: points[i].y,
-                        'stroke-width': stemWidth.toFixed(2),
-                    });
-                }
-            }
-            if (variant === 'B' && last) {
-                const stride = Math.max(1, Math.ceil(points.length / 90));
-                for (let i = 0; i < last; i += stride)
-                    mark(markers, 'circle', { cx: points[i].x, cy: points[i].y, r: 2 });
             }
             // Peak and drawdown live in the numbers below. The chart just shows the line.
             inspect.max = last;
@@ -328,37 +314,84 @@
             notes.style.opacity = 1;
             if (points.length) { setPoint(dot, points.at(-1)); setPoint(halo, points.at(-1)); }
             dot.style.opacity = points.length > 1 ? 1 : 0;
-            halo.style.opacity = variant === 'A' && points.length > 1 ? 1 : 0;
+            halo.style.opacity = points.length > 1 ? 1 : 0;
+            ring.style.opacity = 0;
+            sweep.style.opacity = 0;
             stage.style.clipPath = '';
         }
 
-        // Reveal existing points, never interpolate a balance. Print the total at the last point.
+        // The draw-in. The axis settles first, then the line draws
+        // itself point by point with the gold following under it and
+        // the levels cascading in, and the ending number lands with
+        // one ring from the last point. B gets a single sweep of
+        // light across the fill after it lands. Existing points
+        // only, never an interpolated balance, and the easing is in
+        // the clock, not in the data.
         function replay() {
             if (points.length < 2 || motion.matches) return;
             finalState();
             hideInspection();
             const started = performance.now();
-            const duration = Math.min(1600, 650 + points.length * 3);
+            const duration = Math.min(1900, 950 + points.length * 4);
             const receiptHeight = simReceipt.offsetHeight;
             const cut = receiptHeight ? simReceipt.querySelector('.r-total').offsetTop / receiptHeight : 0;
             const header = receiptHeight ? (simReceipt.querySelector('.r-meta').offsetTop - 8) / receiptHeight : 0;
             notes.style.opacity = 0;
+            grid.animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: 650, easing: 'ease-out', fill: 'backwards' });
+            simEl('simBaseline').animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: 650, delay: 120, easing: 'ease-out', fill: 'backwards' });
+            [...levels.children].forEach((el, i) => el.animate(
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: 800, delay: 250 + i * (variant === 'C' ? 22 : 130), easing: 'ease-out', fill: 'backwards' }));
+            let landed = false;
+            function land() {
+                landed = true;
+                notes.style.opacity = 1;
+                notes.animate(
+                    [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'translateX(0)' }],
+                    { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+                const end = points.at(-1);
+                setPoint(ring, end);
+                ring.style.transformOrigin = end.x + 'px ' + end.y + 'px';
+                ring.animate(
+                    [{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }],
+                    { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });
+                if (variant === 'B') {
+                    sweep.animate([
+                        { transform: 'translateX(' + (plot.left - 190) + 'px)', opacity: 0 },
+                        { opacity: 1, offset: .15 },
+                        { opacity: 1, offset: .8 },
+                        { transform: 'translateX(' + plot.right + 'px)', opacity: 0 },
+                    ], { duration: 1250, delay: 150, easing: 'cubic-bezier(.4,0,.2,1)' });
+                }
+            }
             function step(now) {
                 const t = Math.max(0, (now - started) / duration);
-                const i = Math.floor(Math.min(t, 1) * (points.length - 1));
+                const c = Math.min(t, 1);
+                const e = c < .5 ? 4 * c * c * c : 1 - ((-2 * c + 2) ** 3) / 2;
+                const i = Math.floor(e * (points.length - 1));
                 const p = points[i];
-                clip.setAttribute('width', p.x);
+                clip.setAttribute('width', p.x + 2);
                 setPoint(dot, p);
                 setPoint(halo, p);
                 let printing = false;
                 if (receiptHeight) {
-                    const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
+                    const printed = t < 1 ? header + (cut - header) * e : cut + (1 - cut) * (t - 1) * duration / 380;
                     stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
                     printing = printed < 1;
                 }
-                if (t >= 1) notes.style.opacity = 1;
+                if (t >= 1 && !landed) land();
                 if (t < 1 || printing) frame = requestAnimationFrame(step);
-                else finalState();
+                else {
+                    // Keep the ring and sweep running: finalState would
+                    // cut them off in the frame they start.
+                    frame = 0;
+                    clip.setAttribute('width', '100%');
+                    setPoint(dot, points.at(-1));
+                    setPoint(halo, points.at(-1));
+                    stage.style.clipPath = '';
+                }
             }
             step(started);
         }
@@ -367,7 +400,6 @@
         function hideInspection() {
             tip.style.opacity = simEl('simCross').style.opacity = simEl('simHoverDot').style.opacity = 0;
             beam.style.opacity = 0;
-            stemHi.style.opacity = 0;
         }
         function inspectPoint(i, show = true) {
             const point = points[i], sample = series[i];
@@ -386,15 +418,8 @@
             cross.setAttribute('x2', point.x);
             cross.setAttribute('y1', 32);
             cross.setAttribute('y2', height - 45);
-            beam.setAttribute('transform', 'translate(' + (point.x - 9).toFixed(2) + ' 0)');
-            beam.style.opacity = variant === 'A' ? 1 : 0;
-            if (variant === 'C' && i) {
-                stemHi.setAttribute('x1', point.x);
-                stemHi.setAttribute('x2', point.x);
-                stemHi.setAttribute('y1', points[i - 1].y);
-                stemHi.setAttribute('y2', point.y);
-                stemHi.style.opacity = 1;
-            } else stemHi.style.opacity = 0;
+            beam.setAttribute('transform', 'translate(' + (point.x - (variant === 'B' ? 14 : 9)).toFixed(2) + ' 0)');
+            beam.style.opacity = 1;
             setPoint(simEl('simHoverDot'), point);
             const eqEl = simEl('simTipEq');
             eqEl.textContent = value;
@@ -438,12 +463,11 @@
             } catch { /* the pick still works without the address */ }
             hideInspection();
             if (series.length) drawChart();
-            if (animate && !motion.matches) svgEl.animate(
-                [{ opacity: .25, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
-                { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+            if (animate) replay();
         }
         document.querySelectorAll('[data-sim-variant]').forEach(button =>
             button.addEventListener('click', () => setVariant(button.dataset.simVariant)));
+        simEl('simReplay').addEventListener('click', replay);
         setVariant(variant, false);
 
         /* ---------------- account size ---------------- */
@@ -633,8 +657,10 @@
             chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
             renderReceipt(account, replaySummary);
             drawChart();
-            if (changed && !animate && !motion.matches && !sliderEl.classList.contains('is-dragging')) {
-                svgEl.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+            if (changed && !animate && !sliderEl.classList.contains('is-dragging')) {
+                // A new timeframe, ticker, or exit model draws itself
+                // in again. Dragging the account slider stays instant.
+                replay();
             }
             if (animate && count && !motion.matches) {
                 // Start the moment the chart itself is on screen. Waiting for
