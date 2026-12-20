@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { ENTITLEMENT_STATUS } from "../_shared/stripe.ts";
 import { LIVE_TICKERS, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
+import { assertSiteStaff } from "../_shared/staff.ts";
 
 function requireEnv(name: string) {
   const value = Deno.env.get(name);
@@ -28,28 +29,6 @@ function createJwtValidationClient(): ReturnType<typeof createClient> {
 
 function normalizeEmail(value: string) {
   return String(value || "").trim().toLowerCase();
-}
-
-async function assertSiteStaff(
-  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
-  userId: string,
-) {
-  const { data, error } = await supabaseAdmin
-    .from("bcs_site_staff")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!error && data?.user_id) return;
-
-  const { data: prof } = await supabaseAdmin
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-  const role = String(prof?.role || "").toLowerCase();
-  if (["admin", "staff", "owner", "super_admin", "superadmin"].includes(role)) return;
-
-  throw new Error("Forbidden: admin or site staff only.");
 }
 
 function jsonResponse(body: unknown, status: number) {
@@ -101,7 +80,9 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Vigil members require a Signal Engine." }, 400);
     }
 
-    const isActive = statusLabel.toLowerCase().includes("active");
+    // Exact labels only. "Inactive" contains "active", so the old substring
+    // check created every member active no matter what admin picked.
+    const isActive = ["active", "premium active"].includes(statusLabel.trim().toLowerCase());
     const entitlementStatus = isActive
       ? ENTITLEMENT_STATUS.ACTIVE
       : ENTITLEMENT_STATUS.REVOKED;

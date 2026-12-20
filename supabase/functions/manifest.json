@@ -4,19 +4,19 @@
   "functions": {
     "admin-create-employee": {
       "entrypoint": "supabase/functions/admin-create-employee/index.ts",
-      "sha256": "71c9e3945176c262485c88eaa808b9e269834e239b18d496d40661aa76b2f620"
+      "sha256": "ebafe6e9fa7ffdd29f624a81ec3aebdb0d77878ee5f06d9d9108295c1c6022c6"
     },
     "admin-create-member": {
       "entrypoint": "supabase/functions/admin-create-member/index.ts",
-      "sha256": "aa91708400698db3b715901010660fa83aed6f01699dd10734ba2beb9b24b433"
+      "sha256": "672fc49f84768f90c3e95501fe5ef5513b517f52a7150bafdae81c0816e71f6b"
     },
     "admin-delete-member": {
       "entrypoint": "supabase/functions/admin-delete-member/index.ts",
-      "sha256": "3849de647272e5f9b2018804362422457e24006aea8993691ccb53a301f9ef1c"
+      "sha256": "7651958c5280aafbcf606a39c87bd600a31f9da47fb1177732418928fe2e9069"
     },
     "briefing-desk-send": {
       "entrypoint": "supabase/functions/briefing-desk-send/index.ts",
-      "sha256": "efbfb89ee24af185e9f1ff4606368714f5f4ed4fed9ecb5bbeadc4f3708eae83"
+      "sha256": "70489d923918597e0ddb6db94f00763a9c0a6c37bd46fa7bda9a7fc178ca1592"
     },
     "briefing-desk-unsubscribe": {
       "entrypoint": "supabase/functions/briefing-desk-unsubscribe/index.ts",
@@ -48,7 +48,7 @@
     },
     "member-onboarding": {
       "entrypoint": "supabase/functions/member-onboarding/index.ts",
-      "sha256": "ec0183434be48f1a08e78093072801ff0d0be335b5a56d8d5b78686eab7ee518"
+      "sha256": "ed6818f306e911dc78082945c98d6ab6142eec1f375a54b9502198f5229f2b59"
     },
     "morning-brief-notify": {
       "entrypoint": "supabase/functions/morning-brief-notify/index.ts",
@@ -68,7 +68,7 @@
     },
     "send-test-welcome-email": {
       "entrypoint": "supabase/functions/send-test-welcome-email/index.ts",
-      "sha256": "a7e217b6190281f5f9061efefd1a86720d951aa877650956e24e7da064413eb5"
+      "sha256": "01dee24cd6701cdd3433b486b449756250c1bf9538748ea7a74be3d9d4281215"
     },
     "stripe-checkout-fulfillment": {
       "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
@@ -91,8 +91,9 @@
     "supabase/functions/_shared/checkout.ts": "9e6386f1ff8992feae85263ec8aac8696defd886daa74bf2e918fb90a5ca4fca",
     "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
     "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
-    "supabase/functions/_shared/entitlements.ts": "ef9fc5c2c16a4bf0e044ea4edd5f8bd987ae56802152174234639829636f4b31",
+    "supabase/functions/_shared/entitlements.ts": "f292e91940189fcff608b116bf6e856406c71c7d801fce6faf5b73eb6c4b6a5c",
     "supabase/functions/_shared/hygiene-score.ts": "d7cb19eb50260ee6c37f27a3782ce4892b21ad51eb2057e2dbaf75af7efa55b7",
+    "supabase/functions/_shared/staff.ts": "e04b1a4cebf8538f726679ac8568c082085029cabb0f9ce68f9b12bcc89f62a2",
     "supabase/functions/_shared/stripe.ts": "e5a7ddc6eb1031c3529d805315386dba4b01c187dccb142e0c953b4dc1b8861d",
     "supabase/functions/_shared/telegram.ts": "aa7634dbec70fbdbaccb8916d67dfa4bf627d448648ba8240ea8b6ceb8e9b66b",
     "supabase/functions/_shared/tickers.ts": "1551de78017dc424e178a5e124d7d312c3ac7e9d39ebdd577d8d388fc8cc30af",

@@ -43,6 +43,13 @@
 .ice-thesis em { font-style: normal; color: var(--ice-gold-2); }
 .ice-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: none; }
 .ice-lines line { stroke: rgba(179,161,125,.82); stroke-width: 1.25; }
+/* Light on the shot, in the ice's own gold. The glow sits under the
+   hairline, the glint rides its tip, and the ring blooms once where it
+   lands. Opacity and position come from the scroll clock in the script,
+   so at rest only the hairline and a whisper of glow remain. */
+.ice-lines .ice-line-glow { stroke: rgba(226,207,181,.34); stroke-width: 5; stroke-linecap: round; }
+.ice-lines .ice-tip-core { fill: #fff6e3; }
+.ice-lines .ice-line-bloom { fill: none; stroke: rgba(226,207,181,.85); stroke-width: 1; }
 /* Instrument markers, not decoration. The first dots were 9px of pale
    beige inside a faint halo, and on a real phone the one on the bright
    peak vanished into the ice while the underwater ones read as smudges.
@@ -71,10 +78,19 @@
 .ice-label p { margin: 0; font-size: 16px; line-height: 1.55; color: #b9c0ca; }
 
 /* Live, pinned version. Eight cards take turns on desktop, and a card
-   worth reading needs a hold, not just an arrival: about 35svh of
-   scroll a point, then the deck's next card slides over the finished
-   picture with every dot lit. */
-.iceberg-section.ice-live .ice-track { height: 380svh; position: relative; }
+   worth reading needs a hold, not just an arrival. 35svh of scroll a
+   point read as way too fast under a desktop wheel on December 19th,
+   and doubling it to 70svh still did, his verdict after reloading the
+   preview that same afternoon. 105svh a point still wasn't slow
+   enough for him, so he asked for another 25% off the speed, then
+   10% of it back once he'd felt that round. The scrub landed at
+   127svh a point, well past the phone's approved 96svh station
+   spacing because a wheel or trackpad flick covers ground a thumb
+   doesn't: a 1116svh track, the pinned screen leaving 1016svh of
+   scrub. Then the deck's next
+   card slides over the finished picture with every dot lit. Phones
+   keep their own station track below, untouched. */
+.iceberg-section.ice-live .ice-track { height: 1116svh; position: relative; }
 .iceberg-section.ice-live .ice-pin { position: sticky; top: 0; height: 100svh; overflow: clip;
     border-radius: var(--lip-depth, 0px) var(--lip-depth, 0px) 0 0; }
 .iceberg-section.ice-live .ice-stage { position: absolute; inset: 0; height: auto; min-height: 0; }
@@ -93,7 +109,7 @@
    The phone fix sat in the max-width block, so a desktop pin stayed a
    sticky nested in the deck's sticky, clipping ancestor and all. It
    mostly got away with it while the track ran 182svh. The scale cards
-   stretched the track to 380svh, and his December 18th Safari run
+   stretched the track past 380svh, and his December 18th Safari run
    showed what that bought: the shake back on desktop, clean the
    moment the section left the deck arrangement, still shaking with
    the wheel smoother and the settle switched off. Every rect read a
@@ -101,11 +117,11 @@
    in the compositor and the main thread never sees it.
 
    The geometry is the phone arrangement at desktop proportions. The
-   track carries one extra screen, 480svh, and the Numbers anchor
-   pulls the band up by exactly that screen, so Numbers sits where it
-   always sat and the page doesn't get longer. The scrub finishes
-   where it always finished, at the scroll position where Numbers
-   reaches the bottom, because the script reads --ice-cover and takes
+   track carries one extra screen, 1216svh, and the Numbers anchor
+   pulls the band up by exactly that screen, so the cover geometry is
+   unchanged and the page grows only by the added scrub. The scrub
+   finishes at the scroll position where Numbers reaches the bottom,
+   because the script reads --ice-cover and takes
    the cover screen out of the progress the way the phone's
    stationSpan already does. After that the picture rests with every
    dot lit while Numbers covers it, and the pin lets go at the precise
@@ -118,12 +134,12 @@
    This lives in the deck's own conditions, not just above the phone
    width. Below 560px tall the deck turns itself off and Numbers
    should follow the track in plain flow, so a short window keeps the
-   380svh track, no cover screen, and the script sees no cover to
+   1116svh track, no cover screen, and the script sees no cover to
    subtract. Reduced motion never reaches any of this, since the
    script doesn't add .ice-live at all. */
 @media (min-width: 821px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
     .iceberg-section.ice-live { --ice-cover: 1; }
-    .iceberg-section.ice-live .ice-track { height: 480svh; }
+    .iceberg-section.ice-live .ice-track { height: 1216svh; }
     .home-deck > .iceberg-section.ice-live { position: relative; top: auto; overflow: visible; }
     .home-deck:has(> .iceberg-section.ice-live) > .home-anchor:has(+ .numbers-sim-band) { margin-top: -100svh; }
 }

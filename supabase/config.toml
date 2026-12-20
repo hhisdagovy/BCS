@@ -207,9 +207,13 @@ verify_jwt = false
 [functions.morning-brief-notify]
 verify_jwt = true
 
-# Subscriber-facing Briefing Desk mailer. verify_jwt = false so both the admin
-# "Send" button (staff JWT) and a scheduler (service_role JWT) can invoke it; the
-# function validates the caller in-code (service_role OR site-staff).
+# Subscriber-facing Briefing Desk mailer. verify_jwt = false so the admin
+# "Send" button's browser preflight can get through; the function validates
+# the caller in-code. The scheduler path compares the bearer against the real
+# SUPABASE_SERVICE_ROLE_KEY (whatever format the platform injects here, so a
+# scheduler must send that exact key), and everyone else goes through getUser
+# plus the staff check. Never read a role claim out of an unverified token:
+# that was the December 19th, 2026 forged-token hole.
 [functions.briefing-desk-send]
 verify_jwt = false
 
