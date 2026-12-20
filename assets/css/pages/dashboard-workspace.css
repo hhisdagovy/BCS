@@ -240,7 +240,9 @@
 .dd-chart-zone { position:relative; margin-top:4px; }
 #db-market-svg { margin-top:0; }
 #db-chart-scrub { position:absolute; inset:0 auto 0 1%; width:88%; height:100%; opacity:0; margin:0; cursor:crosshair; touch-action:pan-y; }
-.dd-chart-zone:has(#db-chart-scrub:focus-visible) { outline:1px solid rgb(179 161 125 / .4); outline-offset:2px; border-radius:3px; }
+/* Keyboard focus rings the plot. A pointer press focuses the scrub
+   too, and that must not box the chart in a hard line. */
+.dd-chart-zone:has(#db-chart-scrub:focus-visible:not(.scrub-pointer-focus)) { outline:1px solid rgb(179 161 125 / .4); outline-offset:2px; border-radius:3px; }
 #db-market-svg { overflow:hidden; display:block; }
 #db-chart-readout { position:absolute; top:4px; left:9px; z-index:1; padding:4px 8px; border:1px solid #665b49; border-radius:3px; background:#11141c; color:var(--dd-flax); font-size:.7rem; font-variant-numeric:tabular-nums; pointer-events:none; }
 #db-chart-guide { stroke:#e4cfb4; stroke-dasharray:3 4; stroke-width:1px; }
@@ -1087,7 +1089,10 @@
     overflow:hidden; text-overflow:ellipsis;
 }
 #tv-spy-chart #db-chart-readout {
-    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    /* left:auto matters. The old in-plot readout set left:9px, and
+       with right:0 also set the pill stretched the full caption
+       row, its black ground covering the caption it floats over. */
+    position:absolute; left:auto; right:0; top:50%; transform:translateY(-50%);
     z-index:1;
 }
 .dd-chart-caption:has(#db-chart-readout:not([hidden])) #db-chart-caption { opacity:.45; }
