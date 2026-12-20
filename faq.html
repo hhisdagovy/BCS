@@ -439,7 +439,7 @@
                             <span class="faq-plus" aria-hidden="true"></span>
                         </div>
                         <div class="faq-answer"><div class="faq-answer-inner">
-                            <p>No. There's a free 30-minute demo instead, where you see the engines, a real alert, and the dashboard, and ask whatever you want before you decide. <a href="https://calendly.com/bluechipsignals/30min">It books right on this site</a>.</p>
+                            <p>Yes. Seven days with all eleven live Signal Engines on Telegram and the full dashboard, and no card is required, so the trial can't turn into a charge. When the seven days end, the channels and dashboard close on their own unless you've checked out for a founding plan. One trial per person, and it <a href="https://pricing.bcs.ad/?trial=1">starts on the pricing page</a>. If you'd rather see it with a person first, the free 30-minute demo still <a href="https://calendly.com/bluechipsignals/30min">books right on this site</a>.</p>
                         </div></div>
                     </div>
                     <div class="faq-item">
@@ -643,9 +643,21 @@
 
     </script>
 
-    <!-- Supabase FAQ loader -->
+    <!-- Supabase FAQ loader. On the public site the table wins: whenever
+         bcs_faq_items has rows, visitors read those rows and not the copy
+         written above, which is how the December 18th, 2026 reseed became
+         necessary. A preview used to inherit that same override, so a
+         preview could never show a copy change that hadn't shipped to the
+         table yet. Previews therefore read the page itself, and the public
+         hosts behave exactly as they did before. Add ?faq=db to check the
+         live rows from anywhere. -->
     <script type="module">
         import { getSupabase } from './src/lib/supabase-browser.js';
+
+        const FAQ_PUBLIC_HOSTS = ['bcs.ad', 'www.bcs.ad'];
+        const faqSource = new URLSearchParams(location.search).get('faq');
+        const faqReadsTable = faqSource === 'db'
+            || (faqSource !== 'static' && FAQ_PUBLIC_HOSTS.includes(location.hostname));
 
         const CATEGORY_TITLES = { general: 'General', signals: 'Signals', subscription: 'Membership', technical: 'Getting Started', duediligence: 'Risk & Due Diligence' };
 
@@ -727,7 +739,7 @@
             }
         }
 
-        loadFaqFromSupabase();
+        if (faqReadsTable) loadFaqFromSupabase();
     </script>
 </body>
 </html>

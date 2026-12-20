@@ -289,6 +289,8 @@ Deno.test("the Oculus fulfillment row is the admin grant row", () => {
     checkout_session_id: "cs_oculus",
     revoked_at: null,
     revocation_reason: null,
+    trial_started_at: null,
+    trial_ends_at: null,
     updated_at: "2026-12-19T00:00:00.000Z",
   });
   assertEquals(accessRow, {

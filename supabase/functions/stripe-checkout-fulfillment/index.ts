@@ -21,6 +21,78 @@ import {
   shouldKeepExistingEntitlement,
 } from "../_shared/checkout.ts";
 import { WELCOME_INVOICE_EMAIL_HTML } from "./welcome-invoice-email.ts";
+import { kickMemberChannels, notifyMemberOnTelegram } from "../_shared/kick-member.ts";
+import { channelsToClose } from "../_shared/trial.ts";
+import { mailApiUrl, sendBcsEmail, trialConvertedEmail } from "../_shared/trial-email.ts";
+
+/**
+ * A trial member who pays. The snapshot in bcs_trials is the only record
+ * of the eleven channels once the entitlement row changes shape, which
+ * is why conversion reads it rather than the row it just overwrote.
+ *
+ * Signum and Oculus settle here: the difference closes now, and the
+ * member hears about it by email and on Telegram. Vigil waits for the
+ * pick, because nobody knows which ten to close until they choose;
+ * complete_setup closes them, and the trial sweep covers a pick that
+ * never comes. An already-expired trial needs no kick at all. Those
+ * channels closed on day eight.
+ */
+async function convertTrial(params: {
+  // deno-lint-ignore no-explicit-any
+  supabase: any;
+  // deno-lint-ignore no-explicit-any
+  trial: Record<string, any>;
+  userId: string;
+  email: string;
+  plan: string;
+  planName: string;
+  keeping: string[];
+  pendingChannelSelection: boolean;
+  sessionId: string;
+  now: string;
+}) {
+  const { supabase, trial } = params;
+  const wasActive = trial.status === "active";
+  await supabase.from("bcs_trials").update({
+    status: "converted",
+    converted_at: params.now,
+    converted_plan: params.plan,
+    converted_session_id: params.sessionId,
+    updated_at: params.now,
+  }).eq("id", trial.id);
+
+  if (!wasActive || params.pendingChannelSelection) {
+    return { converted: true, closed: [] as string[] };
+  }
+  const granted: string[] = Array.isArray(trial.granted_tickers) ? trial.granted_tickers : [];
+  const closed = channelsToClose(granted, params.keeping);
+  const kick = await kickMemberChannels(supabase, {
+    userId: params.userId,
+    email: params.email,
+    tickers: closed,
+    reason: "trial_converted",
+  });
+  await supabase.from("bcs_trials").update({
+    kick_result: { reason: "trial_converted", at: params.now, granted, closed, ...kick },
+    updated_at: params.now,
+  }).eq("id", trial.id);
+  const firstName = String(trial.first_name || "").trim() || "there";
+  await sendBcsEmail(params.email, trialConvertedEmail({
+    firstName,
+    planName: params.planName,
+    keeping: params.keeping,
+    closed,
+  }));
+  await notifyMemberOnTelegram(
+    supabase,
+    params.userId,
+    params.email,
+    closed.length
+      ? `You're in on ${params.planName}, thank you. Your trial carried every live engine, so I've closed ${closed.join(", ")} here on purpose. ${params.keeping.join(", ")} stay exactly where you left them.`
+      : `You're in on ${params.planName}, thank you. Nothing closes and nothing moves. Every channel you had during the trial is still yours.`,
+  );
+  return { converted: true, closed };
+}
 
 function jsonResponse(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -58,8 +130,21 @@ function getSupabaseAdminClient() {
 }
 
 function getStripeClient() {
+  // STRIPE_API_BASE exists for the integration tests, which serve a local
+  // mock of the Stripe API (session retrieve) so the real webhook can run
+  // front to back. It is never set in production, same pattern as
+  // TELEGRAM_API_BASE.
+  const base = String(Deno.env.get("STRIPE_API_BASE") ?? "").trim();
+  const url = base ? new URL(base) : null;
   return new Stripe(requireEnv("STRIPE_SECRET_KEY"), {
     apiVersion: "2024-06-20",
+    ...(url
+      ? {
+        host: url.hostname,
+        port: url.port ? Number(url.port) : undefined,
+        protocol: url.protocol.replace(":", "") as "http" | "https",
+      }
+      : {}),
   });
 }
 
@@ -576,7 +661,7 @@ async function sendFulfillmentEmail({
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
 
   if (postmarkToken) {
-    const response = await fetch("https://api.postmarkapp.com/email", {
+    const response = await fetch(mailApiUrl("postmark"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -599,7 +684,7 @@ async function sendFulfillmentEmail({
   }
 
   if (resendApiKey) {
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch(mailApiUrl("resend"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${resendApiKey}`,
@@ -904,7 +989,7 @@ Deno.serve(async (request) => {
     // so nobody ends up with a second entitlement.
     const { data: existingEntitlement, error: existingEntitlementError } = await supabase
       .from("bcs_entitlements")
-      .select("plan, plan_key, product_key, entitlement_status, fulfillment_status, allowed_ticker, allowed_tickers")
+      .select("plan, plan_key, product_key, entitlement_status, fulfillment_status, allowed_ticker, allowed_tickers, trial_started_at, trial_ends_at")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -994,6 +1079,26 @@ Deno.serve(async (request) => {
       }
     }
 
+    // Conversion runs after the paid rows land and before the welcome
+    // email, so a redelivery that has to redo this finds the ledger
+    // already converted and closes nothing a second time.
+    const { data: trialRow } = await supabase.from("bcs_trials").select("*")
+      .eq("email", customerEmail).maybeSingle();
+    const trialConversion = trialRow && trialRow.status !== "converted" && !keepExisting
+      ? await convertTrial({
+        supabase,
+        trial: trialRow,
+        userId,
+        email: customerEmail,
+        plan: entitlement.plan,
+        planName: effectivePlanName,
+        keeping: entitlement.allowedTickers,
+        pendingChannelSelection: entitlement.pendingChannelSelection,
+        sessionId: session.id,
+        now,
+      })
+      : null;
+
     const eventRow = {
       stripe_event_id: stripeEventId,
       checkout_session_id: session.id,
@@ -1008,6 +1113,7 @@ Deno.serve(async (request) => {
         allowedTickers: effectiveTickers,
         pendingChannelSelection: keepExisting ? false : entitlement.pendingChannelSelection,
         keptExistingEntitlement: keepExisting,
+        trialConversion,
         paymentStatus: session.payment_status ?? null
       }
     }

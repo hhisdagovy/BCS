@@ -12,7 +12,9 @@ import {
 /**
  * The pricing sheet's server half.
  *
- *   POST { plan: "single" | "bundle" | "oculus", terms_accepted: true }
+ *   POST { plan: "single" | "bundle" | "oculus", terms_accepted: true,
+ *          email?: string }  (email only prefills Stripe, so a trial
+ *          member converts instead of becoming a second identity)
  *     -> { clientSecret, publishableKey } for Stripe Embedded Checkout
  *   GET  ?session_id=cs_...
  *     -> { status, payment_status, plan } for the return landing
@@ -115,6 +117,7 @@ async function createSession(request: Request, origin: string | null) {
       priceId: secret(plan.priceEnv),
       now: new Date().toISOString(),
       origin,
+      email: validated.email || undefined,
     }),
   );
 

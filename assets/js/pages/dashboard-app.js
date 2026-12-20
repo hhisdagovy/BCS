@@ -117,6 +117,122 @@
             }
         }
 
+
+        /* The trial, December 20th, 2026. A trial rides on plan 'full'
+           with trial dates beside it, so every access gate already lets
+           it through and only the labels have to learn the word Trial.
+
+           member-onboarding answers with one canonical object,
+           state.trial = { isTrial, startedAt, endsAt, daysLeft, expired },
+           and that object decides here, including the day count and
+           whether the trial is over. The server's clock is the one the
+           date gate runs on, so a member whose laptop clock is wrong
+           still reads the truth. The raw entitlement columns only get a
+           say when state.trial is absent entirely, which means an older
+           backend, because a trial object that says isTrial false is an
+           answer, not a gap to guess around. */
+        function trialInfo(state) {
+            const t = state?.trial;
+            let endsRaw = '', startedRaw = '', daysLeft = null, ended = null;
+            if (t && typeof t === 'object') {
+                if (!t.isTrial) return null;
+                endsRaw = t.endsAt || '';
+                startedRaw = t.startedAt || '';
+                if (Number.isFinite(Number(t.daysLeft))) daysLeft = Math.max(0, Number(t.daysLeft));
+                if (typeof t.expired === 'boolean') ended = t.expired;
+            } else {
+                const ent = state?.entitlement || {};
+                endsRaw = ent.trial_ends_at || state?.trial_ends_at || '';
+                startedRaw = ent.trial_started_at || state?.trial_started_at || '';
+            }
+            const ends = endsRaw ? new Date(endsRaw) : null;
+            if (!ends || Number.isNaN(ends.getTime())) return null;
+            const started = startedRaw ? new Date(startedRaw) : null;
+            const msLeft = ends.getTime() - Date.now();
+            return {
+                ends,
+                started: started && !Number.isNaN(started.getTime()) ? started : null,
+                daysLeft: daysLeft ?? Math.max(0, Math.ceil(msLeft / 86400000)),
+                ended: ended ?? (msLeft <= 0),
+            };
+        }
+        function formatTrialEnd(date) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York', weekday: 'long', month: 'long',
+                day: 'numeric', hour: 'numeric', minute: '2-digit',
+            }).formatToParts(date);
+            const get = (t) => parts.find((x) => x.type === t)?.value || '';
+            const day = Number(get('day'));
+            const suffix = day % 10 === 1 && day !== 11 ? 'st'
+                : day % 10 === 2 && day !== 12 ? 'nd'
+                : day % 10 === 3 && day !== 13 ? 'rd' : 'th';
+            return `${get('weekday')}, ${get('month')} ${day}${suffix} at ${get('hour')}:${get('minute')} ${get('dayPeriod')} Eastern`;
+        }
+        function pricingHref(state) {
+            const email = String(state?.profile?.email || '').trim().toLowerCase();
+            return 'https://pricing.bcs.ad/' + (email ? '?email=' + encodeURIComponent(email) : '');
+        }
+        function renderTrialRow(state) {
+            const row = document.getElementById('dd-trial-row');
+            const trial = trialInfo(state);
+            if (!row || !trial || trial.ended) { if (row) row.hidden = true; return trial; }
+            const total = trial.started
+                ? Math.max(1, trial.ends.getTime() - trial.started.getTime()) : 7 * 86400000;
+            const left = Math.max(0, Math.min(1, (trial.ends.getTime() - Date.now()) / total));
+            const lastDay = trial.daysLeft <= 1;
+            row.innerHTML = '';
+            const days = document.createElement('div');
+            days.className = 'dd-trial-days'; days.setAttribute('aria-hidden', 'true');
+            days.innerHTML = `<strong>${trial.daysLeft}</strong><span>${trial.daysLeft === 1 ? 'Day left' : 'Days left'}</span>`;
+            const copy = document.createElement('div');
+            copy.className = 'dd-trial-copy';
+            const h = document.createElement('h2');
+            h.textContent = lastDay
+                ? 'Your trial ends within a day.'
+                : `Trial · all eleven engines, ${trial.daysLeft} days left`;
+            const p = document.createElement('p');
+            p.textContent = `Free until ${formatTrialEnd(trial.ends)}. Nothing charges you. The channels and dashboard close then unless you check out.`;
+            const bar = document.createElement('div');
+            bar.className = 'dd-trial-bar'; bar.setAttribute('aria-hidden', 'true');
+            const fill = document.createElement('i');
+            fill.style.width = '100%';
+            bar.append(fill);
+            copy.append(h, p, bar);
+            const action = document.createElement('a');
+            action.className = 'dd-trial-action';
+            action.href = pricingHref(state);
+            action.textContent = 'Keep it · founding plans';
+            row.classList.toggle('is-last-day', lastDay);
+            row.append(days, copy, action);
+            row.hidden = false;
+            /* The liquid settles to what's really left, once, so the
+               member sees time rather than a static decoration. */
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                fill.style.width = `calc(${(left * 100).toFixed(1)}% - 2px)`;
+            }));
+            return trial;
+        }
+        function renderTrialEnded(state, trial) {
+            document.querySelector('.dd-deck')?.setAttribute('hidden', '');
+            const box = document.getElementById('dd-trial-ended');
+            if (!box) return;
+            box.innerHTML = '';
+            const h = document.createElement('h2');
+            h.textContent = 'Your seven days are up.';
+            const p = document.createElement('p');
+            p.textContent = `The trial ended ${formatTrialEnd(trial.ends)}, so the Telegram channels and this dashboard have closed. Nothing was charged, because we never had a card. Your account is still here, and checking out for a founding plan opens it right back up, with the bot walking you into your channels again.`;
+            const action = document.createElement('a');
+            action.className = 'dd-trial-action';
+            action.href = pricingHref(state);
+            action.textContent = 'See the founding plans';
+            const out = document.createElement('button');
+            out.type = 'button'; out.className = 'dd-ended-quiet';
+            out.textContent = 'Sign out';
+            out.addEventListener('click', () => performSupabaseLogout('login.html'));
+            box.append(h, p, action, out);
+            box.hidden = false;
+        }
+
         function updateDashboard(state, isStaff) {
             try {
                 const p = String(state?.plan || '').toLowerCase();
@@ -143,6 +259,8 @@
                 allowedTicker: state.allowedTicker,
                 viewAs: new URLSearchParams(location.search).get('view') || ''
             });
+            const trial = trialInfo(state);
+            if (trial && !trial.ended && !access.isStaff) access.label = 'Trial';
             window.bcsDashboardAccess = access;
             document.dispatchEvent(new CustomEvent('bcs:dashboard-access', { detail: access }));
 
@@ -154,7 +272,10 @@
                 planLabel = 'Vigil · Pending selection';
                 initBcsSignals({ supabase, tickerFilter: '__NO_ACCESS__', channelEnabled: chMap });
             } else if (access.entitled.length) {
-                planLabel = access.plan === 'single' ? `Vigil · ${access.entitled[0]}` : access.label;
+                planLabel = access.plan === 'single' ? `Vigil · ${access.entitled[0]}`
+                    : trial && !trial.ended && !access.isStaff
+                        ? `Trial · ${trial.daysLeft} ${trial.daysLeft === 1 ? 'day' : 'days'} left`
+                        : access.label;
                 initBcsSignals({
                     supabase,
                     tickerFilter: access.plan === 'single' ? access.entitled[0] : null,
@@ -215,51 +336,45 @@
         async function renderTelegramConnect(state = {}) {
             const row = document.getElementById('tgConnectRow');
             if (!row) return;
-
-            if (state.accessRevoked) {
-                row.classList.add('is-visible');
-                row.style.display = '';
-                row.innerHTML = '<span class="tg-status-chip tg-revoked"><img class="bcs-icon" src="/assets/icons/alert.svg" width="24" height="24" alt="" aria-hidden="true"> Access revoked — <a href="mailto:support@bcs.ad" style="color:inherit;text-decoration:underline;font-weight:700;">contact support</a></span>';
-                return;
-            }
-
-            if (state.pendingTickerSelection || !state.plan) {
-                row.classList.remove('is-visible');
-                row.style.display = 'none';
-                return;
-            }
-
+            const hide = () => { row.hidden = true; row.innerHTML = ''; };
+            if (state.accessRevoked || state.pendingTickerSelection || !state.plan) { hide(); return; }
             try {
                 const info = extractTelegramConnect(await invokeMember('get_telegram_link'));
-                if (!info) {
-                    row.classList.remove('is-visible');
-                    row.style.display = 'none';
-                    return;
+                if (!info || !info.deepLink) { hide(); return; }
+                if (info.linked && typeof window.sc2SetTelegramUser === 'function') {
+                    window.sc2SetTelegramUser(info.username);
                 }
-
+                const trial = trialInfo(state);
+                row.classList.toggle('is-linked', Boolean(info.linked));
+                row.innerHTML = '';
+                const mark = document.createElement('span');
+                mark.className = 'dd-tg-mark'; mark.setAttribute('aria-hidden', 'true');
+                mark.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M23.91 3.79 20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.53 1.73z"/></svg>';
+                const copy = document.createElement('div');
+                copy.className = 'dd-trial-copy';
+                const h = document.createElement('h2');
+                const p = document.createElement('p');
                 if (info.linked) {
-                    if (typeof window.sc2SetTelegramUser === 'function') {
-                        window.sc2SetTelegramUser(info.username);
-                    }
-                    row.classList.remove('is-visible');
-                    row.style.display = 'none';
-                    row.innerHTML = '';
-                    return;
+                    /* Linked used to mean hidden, which left a member who
+                       missed a channel, or came back after a trial, with
+                       no way back in. The bot is the way back in. */
+                    h.textContent = info.username ? `Telegram connected · @${String(info.username).replace(/^@/, '')}` : 'Telegram connected';
+                    p.textContent = 'Missed a channel, or need a fresh invite? Open the bot and it picks up where you left off, one channel at a time.';
+                } else {
+                    h.textContent = trial && !trial.ended
+                        ? 'Connect Telegram. That is where your eleven engines talk.'
+                        : 'Connect Telegram. That is where your alerts land.';
+                    p.textContent = 'The bot already knows your account. It walks you into each channel one at a time and checks you off as you join, so there is no pile of links to sort through.';
                 }
-
-                if (!info.deepLink) {
-                    row.classList.remove('is-visible');
-                    row.style.display = 'none';
-                    return;
-                }
-                row.classList.add('is-visible');
-                row.style.display = '';
-                row.innerHTML = '<div class="tg-connect-bar"><span class="tg-connect-bar-text"><i class="fab fa-telegram"></i>Connect Telegram to receive signals and manage your channel access.</span>'
-                    + '<a class="tg-connect-btn" href="' + info.deepLink + '" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Connect</a></div>';
-            } catch (_) {
-                row.classList.remove('is-visible');
-                row.style.display = 'none';
-            }
+                copy.append(h, p);
+                const action = document.createElement('a');
+                action.className = 'dd-tg-action';
+                action.href = info.deepLink;
+                action.target = '_blank'; action.rel = 'noopener';
+                action.textContent = info.linked ? 'Open the bot · rejoin channels' : 'Connect Telegram';
+                row.append(mark, copy, action);
+                row.hidden = false;
+            } catch (_) { hide(); }
         }
 
         function renderPortfolioStats(trades, plans) {
@@ -417,6 +532,27 @@
                 if (!state) throw new Error('Missing membership state.');
                 memberState = state;
 
+                const trialAtLoad = trialInfo(state);
+                /* The ended screen is only for a trial whose date has
+                   passed. The expiry job revokes after that same date, so
+                   expired covers both orders, while a trial revoked by
+                   hand mid-week falls through to the inactive account
+                   path below instead of being told its seven days are up
+                   on day three. */
+                if (!staff && trialAtLoad && trialAtLoad.ended) {
+                    /* An ended trial gets an explanation and the way back,
+                       not a silent logout to a login page that says
+                       nothing. No signal feed starts, and RLS has already
+                       closed the data either way. */
+                    const nameEl = document.getElementById('welcomeName');
+                    if (nameEl) nameEl.textContent = state.profile?.firstName || 'there';
+                    try { sessionStorage.setItem('bcs_nav_plan_label', 'Trial ended'); } catch (_) {}
+                    window.BCSUpdateMemberMenu?.({ plan: 'Trial ended' });
+                    document.querySelector('nav.nav-premium')?.removeAttribute('inert');
+                    document.documentElement.classList.remove('bcs-auth-pending');
+                    renderTrialEnded(state, trialAtLoad);
+                    return;
+                }
                 if (!staff && (state.accessRevoked || isEntitlementBlocked(state.entitlementStatus))) {
                     await redirectToInactiveAccount('login.html');
                     return;
@@ -449,6 +585,8 @@
                 }
                 window.__bcsSignalsChannelMap = sigRes && !sigRes.error ? sigRes.data?.data || null : null;
                 updateDashboard(state, staff);
+                if (!staff) renderTrialRow(state);
+                renderTelegramConnect(state);
             } catch (error) {
                 console.error('Unable to load dashboard:', error);
                 const root = document.documentElement;

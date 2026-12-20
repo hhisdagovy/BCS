@@ -24,7 +24,7 @@
     },
     "create-checkout-session": {
       "entrypoint": "supabase/functions/create-checkout-session/index.ts",
-      "sha256": "9a3c7f2c98ea6c6498c547c8fcdabb23ee762b58ec4e49795b0962ab57ebf2bb"
+      "sha256": "ecea4302ebcde1690e43832ffd9f8d9e8fafb9741723676636d1c1af61fbc809"
     },
     "crm-save-mailbox": {
       "entrypoint": "supabase/functions/crm-save-mailbox/index.ts",
@@ -48,7 +48,7 @@
     },
     "member-onboarding": {
       "entrypoint": "supabase/functions/member-onboarding/index.ts",
-      "sha256": "ed6818f306e911dc78082945c98d6ab6142eec1f375a54b9502198f5229f2b59"
+      "sha256": "f692ee7b896c0929f7d48e54b4113aec042f4f2b5268650f81888b8348ef5376"
     },
     "morning-brief-notify": {
       "entrypoint": "supabase/functions/morning-brief-notify/index.ts",
@@ -72,7 +72,7 @@
     },
     "stripe-checkout-fulfillment": {
       "entrypoint": "supabase/functions/stripe-checkout-fulfillment/index.ts",
-      "sha256": "e67f8574d9cfa0aa128f260917b2fc353e0e8ec395c7833b7ac4d5d4b4b54c48"
+      "sha256": "8b4b0ae6d56446f2c3aefe1a211b46814ee59170b2d6eb32180072755eb2a0ed"
     },
     "stripe-lifecycle": {
       "entrypoint": "supabase/functions/stripe-lifecycle/index.ts",
@@ -80,24 +80,36 @@
     },
     "telegram-bot": {
       "entrypoint": "supabase/functions/telegram-bot/index.ts",
-      "sha256": "ec0f7375abb1abdfcb6742138b28dc54cfb929fe8c9f7b4e2c467dd4d07e7eaa"
+      "sha256": "b9ea9e63d275f8792780b895cba742eaf3eff7bf88a9214a1702ba5dfa11eb21"
     },
     "trade-desk-mcp": {
       "entrypoint": "supabase/functions/trade-desk-mcp/index.ts",
       "sha256": "64c87b53201288463d83518dc594b801ddb22d8d571bb64f910baf8ea1217ad7"
+    },
+    "trial-lifecycle": {
+      "entrypoint": "supabase/functions/trial-lifecycle/index.ts",
+      "sha256": "ec74555efb733a06f433c9b949801212f6721d26e31c5686ba6f1bab54acdbb1"
+    },
+    "trial-signup": {
+      "entrypoint": "supabase/functions/trial-signup/index.ts",
+      "sha256": "139991011cbf63de94d0c4ccd1fed344134b2f5c6e7bfacddf6145a18336ae29"
     }
   },
   "shared": {
-    "supabase/functions/_shared/checkout.ts": "2970b855a6f597a4b998fef52c6cb5c4ed28b36f0741c4ff5653444631897a06",
+    "supabase/functions/_shared/checkout.ts": "8c382c36153fe159167959a5815e1dae36ed83957d7cca0df8b9d29b10c8e4a8",
     "supabase/functions/_shared/cors.ts": "7d9e76bb5116e3038995317f5b9edeb893e555611e5d29a6595ab4d76ca384f3",
     "supabase/functions/_shared/crm-email.ts": "3401fed15b5418d4db2a0e09fa282795cf55f8c490f4b2ac06419fa35c82e0f4",
-    "supabase/functions/_shared/entitlements.ts": "998154908345c695ecc896b052c9171918618d3983a7e38d713d7aedcbac2bbc",
+    "supabase/functions/_shared/entitlements.ts": "4c1a5553dd922f6c443ebe48416bc491b8acc4a97afa8b7b84a5b2d7d9be5815",
     "supabase/functions/_shared/hygiene-score.ts": "d7cb19eb50260ee6c37f27a3782ce4892b21ad51eb2057e2dbaf75af7efa55b7",
+    "supabase/functions/_shared/kick-member.ts": "cfe8de671be7df497687a3f112586158d2f641e562787878c30b705703e0e5da",
+    "supabase/functions/_shared/member-account.ts": "6e3f97e44c05d745abe5e6ed0275cdf2d95721aa773f38cb70eb458b3bd1387e",
     "supabase/functions/_shared/staff.ts": "e04b1a4cebf8538f726679ac8568c082085029cabb0f9ce68f9b12bcc89f62a2",
     "supabase/functions/_shared/stripe.ts": "0f28269570d0dbe085e8ea5a1db7a03deec4982084c1b1e74304bb5bc54149fd",
-    "supabase/functions/_shared/telegram.ts": "aa7634dbec70fbdbaccb8916d67dfa4bf627d448648ba8240ea8b6ceb8e9b66b",
+    "supabase/functions/_shared/telegram.ts": "f01907c73daeb137ef5e27840f3afca6655d062a1670474866e63c51ad15f226",
     "supabase/functions/_shared/tickers.ts": "1551de78017dc424e178a5e124d7d312c3ac7e9d39ebdd577d8d388fc8cc30af",
     "supabase/functions/_shared/trade-desk-alerts.ts": "d9465a27d41065679205c8be016958dcee8306b5ceb9d3f96ea407a9c694b5e5",
-    "supabase/functions/_shared/trade-desk-mcp.ts": "79f86ae8fc6f9a7d5a8f98b0ea2cf36468b1ba938c988d4eec8676d44414d8fc"
+    "supabase/functions/_shared/trade-desk-mcp.ts": "79f86ae8fc6f9a7d5a8f98b0ea2cf36468b1ba938c988d4eec8676d44414d8fc",
+    "supabase/functions/_shared/trial-email.ts": "c6ef65f3b86a56fa11667659830b75d9ecbd1471c3bb98607c337a929fea8869",
+    "supabase/functions/_shared/trial.ts": "24beeeae07a1c16a4324ad00502f9228de5bec578042f71bd28b18ce2428ff9b"
   }
 }

@@ -1,4 +1,5 @@
 import { CHANNEL_TICKERS, LIVE_TICKERS, normalizeChannelTicker, SIGNUM_TICKERS } from "./tickers.ts";
+import { trialExpired } from "./trial.ts";
 
 export const ENTITLEMENT_BLOCKED_STATUSES = [
   "revoked",
@@ -34,9 +35,16 @@ function storedTickers(entitlement: Record<string, unknown>, unionSingle = false
  *  "full" for Oculus, and the roster reads LIVE_TICKERS so a demoted
  *  engine leaves Oculus the
  *  same day it leaves the fleet. */
-export function entitledTickers(entitlement: Record<string, unknown> | null): string[] {
+export function entitledTickers(
+  entitlement: Record<string, unknown> | null,
+  now: Date = new Date(),
+): string[] {
   if (!entitlement) return [];
   if (isEntitlementBlocked(entitlement.entitlement_status)) return [];
+  // A trial is plan "full" with an end date, and the date decides here,
+  // not the expiry cron. A dead scheduler delays the Telegram kick; it
+  // never lets the bot mint fresh invites for a trial that already ended.
+  if (trialExpired(entitlement, now)) return [];
 
   // The plan decides the bundle, not the stored row, so a row written
   // before the MSFT swap cannot keep granting NVDA.

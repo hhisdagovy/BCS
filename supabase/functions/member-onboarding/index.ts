@@ -2,6 +2,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { corsHeaders, mergeCors } from "../_shared/cors.ts";
 import { isEntitlementBlocked, vigilSelectionDecision } from "../_shared/entitlements.ts";
 import { kickFromGrantedChannels } from "../_shared/telegram.ts";
+import { kickMemberChannels, notifyMemberOnTelegram } from "../_shared/kick-member.ts";
+import { channelsToClose, isTrialEntitlement, trialDaysLeft, trialExpired } from "../_shared/trial.ts";
+import { sendBcsEmail, trialConvertedEmail } from "../_shared/trial-email.ts";
 import { LIVE_TICKERS, normalizeChannelTicker, normalizeLiveTicker, SIGNUM_TICKERS } from "../_shared/tickers.ts";
 
 const ENTITLEMENT_STATUS = {
@@ -286,12 +289,41 @@ async function updateSingleChannelSelection(
       `Your Vigil seat is set to ${decision.previousTickers.join(", ")}. Contact support@bcs.ad if you want to switch engines.`,
     );
   }
-  if (decision.action === "noop") return;
+  if (decision.action === "noop") return null;
   await kickPreviousChannels(
     supabase,
     params.userId,
     decision.previousTickers.filter((t) => t !== ticker),
   );
+
+  // A trial member who bought Vigil still sits in eleven channels,
+  // because fulfillment couldn't know which ten to close before this
+  // pick. The ledger snapshot remembers them; the entitlement row,
+  // overwritten at purchase, doesn't. The ten close before the pick
+  // sticks, and a failed kick aborts the same way a staff-reset switch
+  // does, so one seat never quietly keeps the fleet.
+  const { data: trial } = await supabase.from("bcs_trials").select("*")
+    .eq("email", normalizeEmail(params.email)).maybeSingle();
+  const trialOpen = trial && trial.status === "converted" &&
+    trial.converted_plan === "single" && !trial.kick_result;
+  const trialGranted: string[] = trialOpen && Array.isArray(trial.granted_tickers)
+    ? trial.granted_tickers
+    : [];
+  const trialClosed = channelsToClose(trialGranted, [ticker]);
+  let trialKick = null;
+  if (trialClosed.length) {
+    trialKick = await kickMemberChannels(supabase, {
+      userId: params.userId,
+      email: params.email,
+      tickers: trialClosed,
+      reason: "trial_vigil_pick",
+    });
+    if (trialKick.failures.length) {
+      throw new Error(
+        "We couldn't close your trial channels, so nothing changed yet. Contact support@bcs.ad and we'll finish it.",
+      );
+    }
+  }
 
   const now = new Date().toISOString();
   const allowedTickers = [ticker];
@@ -343,6 +375,39 @@ async function updateSingleChannelSelection(
   if (accessError) {
     throw new Error(accessError.message || "Unable to update channel access.");
   }
+
+  if (!trialOpen) return null;
+  await supabase.from("bcs_trials").update({
+    kick_result: {
+      reason: "trial_vigil_pick",
+      at: now,
+      granted: trialGranted,
+      closed: trialClosed,
+      ...(trialKick ?? { kicked: [], failures: [] }),
+    },
+    updated_at: now,
+  }).eq("id", trial.id);
+  const firstName = String(trial.first_name || "").trim() || "there";
+  // The pick has stuck by now. A mail failure must not tell the member
+  // it didn't, so these two notes are best-effort and the dashboard
+  // response below carries the same news.
+  try {
+    await sendBcsEmail(params.email, trialConvertedEmail({
+      firstName,
+      planName: "Vigil",
+      keeping: [ticker],
+      closed: trialClosed,
+    }));
+  } catch (error) {
+    console.error("trial vigil email failed", error);
+  }
+  await notifyMemberOnTelegram(
+    supabase,
+    params.userId,
+    params.email,
+    `${ticker} it is. Your trial carried every live engine and Vigil carries one, so I've closed the other ten here on purpose: ${trialClosed.join(", ")}. Message me any time and I'll walk you into ${ticker} if you aren't already in.`,
+  );
+  return { keeping: ticker, closed: trialClosed };
 }
 
 function buildStateResponse({
@@ -372,6 +437,19 @@ function buildStateResponse({
   }
 
   const accessRevoked = isEntitlementBlocked(entitlementStatus);
+  // A trial is plan "full" with dates. The dashboard labels it Trial,
+  // never Oculus, and an ended trial hands out no channels even if the
+  // expiry job hasn't run yet.
+  const trial = isTrialEntitlement(entitlement)
+    ? {
+      isTrial: true,
+      startedAt: entitlement!.trial_started_at ?? null,
+      endsAt: entitlement!.trial_ends_at,
+      daysLeft: trialDaysLeft(entitlement),
+      expired: trialExpired(entitlement),
+    }
+    : { isTrial: false, startedAt: null, endsAt: null, daysLeft: 0, expired: false };
+  if (trial.expired) allowedTickers = [];
 
   // A revoked member keeps their plan record for history but loses all channel
   // access: no Telegram invite links are handed out by the dashboard.
@@ -396,6 +474,13 @@ function buildStateResponse({
     pendingTickerSelection,
     setupCompleted: metadataProfile.setupCompleted,
     telegramChannels,
+    // The canonical trial shape. The dashboard and the account page
+    // read this object, not columns off the raw entitlement row, so a
+    // schema rename can't silently turn a trial into Oculus again.
+    trial,
+    // Cheap aliases for anything older that already asks by column name.
+    trial_started_at: trial.startedAt,
+    trial_ends_at: trial.endsAt,
   };
 }
 
@@ -437,8 +522,9 @@ async function handleAction(
       throw new Error(updateError.message || "Unable to save profile.");
     }
 
+    let trialConversion = null;
     if (body.selectedTicker && (entitlement?.plan === "single" || entitlement?.plan_key === "single")) {
-      await updateSingleChannelSelection(supabase, {
+      trialConversion = await updateSingleChannelSelection(supabase, {
         userId: authUser.id,
         email: authUser.email || "",
         selectedTicker: body.selectedTicker,
@@ -448,10 +534,15 @@ async function handleAction(
 
     const refreshedEntitlement = await loadEntitlementState(supabase, authUser.id, authUser.email || "");
 
-    return buildStateResponse({
-      authUser: { ...authUser, user_metadata: metadata },
-      entitlement: refreshedEntitlement,
-    });
+    return {
+      ...buildStateResponse({
+        authUser: { ...authUser, user_metadata: metadata },
+        entitlement: refreshedEntitlement,
+      }),
+      // So the dashboard can say it plainly: ten trial channels closed,
+      // on purpose, because Vigil is one engine.
+      trialConversion,
+    };
   }
 
   if (action === "get_telegram_link") {

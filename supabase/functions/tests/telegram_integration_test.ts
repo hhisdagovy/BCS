@@ -145,18 +145,23 @@ Deno.test("telegram-bot invites follow the purchase", async (t) => {
       assertEquals(dm.includes("SPY"), false);
     });
 
-    await t.step("Signum gets today's six, MSFT in and stale NVDA out", async () => {
+    await t.step("Signum walks today's six one at a time, no stale NVDA", async () => {
       supa.reset(); tg.reset(); linked();
       supa.singleRows["bcs_entitlements"] = { user_id: "user_1", plan: "bundle", entitlement_status: "active", allowed_tickers: ["SPY", "TSLA", "META", "AAPL", "NVDA", "AMZN"] };
       await start();
-      assertEquals(tg.of("createChatInviteLink").map((c) => TICKER_BY_CHAT[String(c.body.chat_id)]),
-        ["SPY", "TSLA", "META", "AAPL", "MSFT", "AMZN"]);
+      // The walkthrough mints one link at a time instead of dumping six.
+      // The full six, MSFT in and NVDA out, is walked end to end in
+      // telegram_trial_walkthrough_test.ts against a stateful mock.
+      assertEquals(tg.of("createChatInviteLink").map((c) => TICKER_BY_CHAT[String(c.body.chat_id)]), ["SPY"]);
+      const dm = tg.of("sendMessage")[0].body.text as string;
+      assertStringIncludes(dm, "0 of 6 in");
+      assertEquals(dm.includes("NVDA"), false);
     });
 
     await t.step("a channel the bot cannot invite into fails loudly, no static fallback", async () => {
       supa.reset(); tg.reset(); linked();
       tg.forbidden.add(CHAT_IDS.MSFT);
-      supa.singleRows["bcs_entitlements"] = { user_id: "user_1", plan: "bundle", entitlement_status: "active" };
+      supa.singleRows["bcs_entitlements"] = { user_id: "user_1", plan: "single", entitlement_status: "active", allowed_tickers: ["MSFT"] };
       await start();
       const dm = tg.of("sendMessage")[0].body.text as string;
       assertStringIncludes(dm, "couldn't create your MSFT link");

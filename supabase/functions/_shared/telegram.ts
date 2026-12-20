@@ -120,12 +120,17 @@ export async function declineJoinRequest(chatId: string, telegramUserId: number)
   return tgApi("declineChatJoinRequest", { chat_id: chatId, user_id: telegramUserId });
 }
 
-export async function sendMessage(chatId: number | string, text: string) {
-  return tgApi("sendMessage", {
+export async function sendMessage(
+  chatId: number | string,
+  text: string,
+  replyMarkup?: InlineKeyboard,
+) {
+  return tgApi<{ message_id?: number }>("sendMessage", {
     chat_id: chatId,
     text,
     parse_mode: "HTML",
     disable_web_page_preview: true,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
 }
 
@@ -235,4 +240,89 @@ export async function kickFromGrantedChannels(
     await onResult(result);
   }
   return { kicked, failures };
+}
+
+/**
+ * Inline keyboards and message editing, for the bot's channel walkthrough.
+ * Eleven invite links dumped in one message was the old connect flow, and
+ * nobody taps through eleven links with no sense of where they are. The bot
+ * now keeps one message and edits it as the member moves channel to
+ * channel, so the buttons under their thumb are always the next step.
+ */
+
+export interface InlineButton {
+  text: string;
+  url?: string;
+  callback_data?: string;
+}
+
+export interface InlineKeyboard {
+  inline_keyboard: InlineButton[][];
+}
+
+/** Rewrite a message the bot already sent, buttons included. Telegram
+ *  refuses an edit that changes nothing, and a message older than 48 hours
+ *  can't be edited at all, so callers check ok and fall back to a fresh
+ *  message rather than leaving the member staring at a dead button. */
+export async function editMessageText(
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  replyMarkup?: InlineKeyboard,
+) {
+  return tgApi("editMessageText", {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    // An empty keyboard clears the old buttons. Leaving reply_markup out
+    // entirely keeps them, which is how a finished walkthrough would still
+    // offer "I've joined" for a channel the member is already in.
+    reply_markup: replyMarkup ?? { inline_keyboard: [] },
+  });
+}
+
+/** Stop the spinner on a tapped button, with an optional short toast. */
+export async function answerCallbackQuery(
+  callbackQueryId: string,
+  text?: string,
+  showAlert = false,
+) {
+  return tgApi("answerCallbackQuery", {
+    callback_query_id: callbackQueryId,
+    ...(text ? { text, show_alert: showAlert } : {}),
+  });
+}
+
+/**
+ * Whether this Telegram account is really in this channel right now.
+ *
+ * This is the check that makes "I've joined" mean something. The invite
+ * links carry member_limit 1, and Telegram won't let a link do that and
+ * also create a join request, so no join event ever reaches the webhook.
+ * Asking Telegram directly works because the bot is an admin in every
+ * channel, and it verifies the actual seat instead of trusting the tap.
+ *
+ * A non-member isn't one answer: Telegram says "left" for someone it knows
+ * about and errors with "user not found" for someone it doesn't. Both read
+ * as not in, and so does any other failure, because guessing yes would
+ * check off a channel the member never got into.
+ */
+export async function getChatMember(
+  chatId: string,
+  telegramUserId: number,
+): Promise<{ ok: boolean; status?: string; inChannel: boolean; description?: string }> {
+  if (!chatId) return { ok: false, inChannel: false, description: "missing chat id" };
+  const result = await tgApi<{ status?: string }>("getChatMember", {
+    chat_id: chatId,
+    user_id: telegramUserId,
+  });
+  const status = String(result.result?.status ?? "").trim().toLowerCase();
+  return {
+    ok: result.ok,
+    status: status || undefined,
+    inChannel: result.ok && ["member", "administrator", "creator"].includes(status),
+    description: result.description,
+  };
 }

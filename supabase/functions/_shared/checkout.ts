@@ -11,6 +11,7 @@
  */
 
 import { LIVE_TICKERS, SIGNUM_TICKERS } from "./tickers.ts";
+import { isPlausibleEmail, isTrialEntitlement, normalizeEmail } from "./trial.ts";
 
 export const CHECKOUT_PLANS = {
   single: {
@@ -82,7 +83,7 @@ export function planIdForProductKey(productKey: unknown): CheckoutPlanId | "" {
 }
 
 export type CreateCheckoutValidation =
-  | { ok: true; plan: (typeof CHECKOUT_PLANS)[CheckoutPlanId] }
+  | { ok: true; plan: (typeof CHECKOUT_PLANS)[CheckoutPlanId]; email: string }
   | { ok: false; status: number; error: string };
 
 /**
@@ -97,13 +98,13 @@ export function validateCreateCheckoutBody(body: unknown): CreateCheckoutValidat
   }
   const record = body as Record<string, unknown>;
   const unknown = Object.keys(record).filter(
-    (key) => key !== "plan" && key !== "terms_accepted",
+    (key) => key !== "plan" && key !== "terms_accepted" && key !== "email",
   );
   if (unknown.length) {
     return {
       ok: false,
       status: 400,
-      error: `Unexpected fields: ${unknown.join(", ")}. Send only plan and terms_accepted.`,
+      error: `Unexpected fields: ${unknown.join(", ")}. Send only plan, terms_accepted, and optionally email.`,
     };
   }
   const planId = String(record.plan ?? "").trim();
@@ -117,7 +118,16 @@ export function validateCreateCheckoutBody(body: unknown): CreateCheckoutValidat
       error: "Terms must be accepted before checkout can start.",
     };
   }
-  return { ok: true, plan: CHECKOUT_PLANS[planId as CheckoutPlanId] };
+  // Optional, and only ever a prefill. A trial member who checks out
+  // under a different address would become a second identity instead of
+  // a conversion, with the trial still running beside the purchase, so
+  // the dashboard and pricing pass the address they already know. Stripe
+  // still collects and confirms it; fulfillment trusts the session.
+  const email = record.email === undefined ? "" : normalizeEmail(record.email);
+  if (email && !isPlausibleEmail(email)) {
+    return { ok: false, status: 400, error: "That email address doesn't look right." };
+  }
+  return { ok: true, plan: CHECKOUT_PLANS[planId as CheckoutPlanId], email };
 }
 
 /**
@@ -139,11 +149,13 @@ export function buildCheckoutSessionParams({
   priceId,
   now,
   origin,
+  email,
 }: {
   planId: CheckoutPlanId;
   priceId: string;
   now: string;
   origin?: string | null;
+  email?: string;
 }) {
   const plan = CHECKOUT_PLANS[planId];
   const metadata = {
@@ -161,6 +173,7 @@ export function buildCheckoutSessionParams({
     // A Customer on every purchase, so refunds and the lifecycle webhook
     // always have someone to point at. One-time payments otherwise skip it.
     customer_creation: "always" as const,
+    ...(email ? { customer_email: email } : {}),
     phone_number_collection: { enabled: true },
     // Mirror the live Payment Links, verified December 18th, 2026. Both
     // links calculate tax automatically on tax-inclusive prices, create an
@@ -217,6 +230,8 @@ export interface ExistingEntitlement {
   fulfillment_status?: unknown;
   allowed_ticker?: unknown;
   allowed_tickers?: unknown;
+  trial_started_at?: unknown;
+  trial_ends_at?: unknown;
 }
 
 /**
@@ -264,6 +279,11 @@ export function shouldKeepExistingEntitlement(
     existing.entitlement_status ?? existing.fulfillment_status ?? "",
   ).trim().toLowerCase();
   if (existingStatus !== "active") return false;
+  // A trial never outranks a purchase. It reads as active plan "full",
+  // rank 3, so without this line a Vigil buyer would keep eleven engines
+  // and the expiry job would later kick somebody who paid. The purchase
+  // always replaces the trial, and fulfillment closes the difference.
+  if (isTrialEntitlement(existing as Record<string, unknown>)) return false;
 
   const existingRank = entitlementPlanRank(existing);
   const incomingRank = entitlementPlanRank({ plan: incoming.plan });
@@ -355,6 +375,12 @@ export function purchaseRows({
       // and the stamp shouldn't keep saying they are.
       revoked_at: null,
       revocation_reason: null,
+      // A paid row is never a trial. Clearing the dates is what makes
+      // the expiry job structurally unable to kick a converted member.
+      // Deploy order matters: the trial migration adds these columns,
+      // so it runs before this function ships.
+      trial_started_at: null,
+      trial_ends_at: null,
       updated_at: now,
     },
     accessRow: {

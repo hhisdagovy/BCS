@@ -780,6 +780,85 @@
         .co-sheet .co-terms input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; padding: 0; accent-color: #cbb894; cursor: pointer; }
         .co-terms a { color: var(--secondary-gold); }
         .co-pay[disabled] { opacity: .45; cursor: not-allowed; }
+
+        /* The trial, December 20th, 2026. One glass bar above the cards,
+           in the cards' own material, because the trial isn't a fourth
+           plan. It's the same eleven engines for seven days, so it sits
+           across the whole row and the numbers do the talking. No badge,
+           no countdown theater: 7, 11, and no card. */
+        .pr-trial {
+            display: flex; align-items: center; gap: 28px;
+            margin-bottom: 14px; padding: 24px 28px;
+            background:
+                radial-gradient(ellipse 46% 160% at 8% 0, rgba(226,207,181,.15), transparent 70%),
+                radial-gradient(ellipse 38% 140% at 100% 100%, rgba(206,222,239,.07), transparent 70%),
+                linear-gradient(165deg, #1c1a16, #101216 52%, #0c0e11);
+            border: 1px solid rgba(226,207,181,.26);
+            border-radius: 20px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 50px -34px rgba(226,207,181,.4);
+            color: var(--muted);
+        }
+        .pr-trial-days { flex: none; text-align: center; padding-right: 28px;
+            border-right: 1px solid rgba(226,207,181,.16); }
+        .pr-trial-days strong { display: block; font-size: 3.1rem; font-weight: 450;
+            line-height: .95; letter-spacing: -.055em; color: #fdfcf9;
+            font-variant-numeric: tabular-nums; }
+        .pr-trial-days span { display: block; margin-top: 7px; font-size: .66rem;
+            letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; color: #a9adb6; }
+        .pr-trial-copy { flex: 1; min-width: 0; }
+        .pr-trial-copy h2 { font: 400 1.55rem/1.15 "Times New Roman", Times, serif;
+            letter-spacing: -.03em; color: #faf9f6; text-wrap: balance; }
+        .pr-trial-copy p { margin-top: 7px; font-size: .88rem; line-height: 1.55;
+            color: #adb0b6; text-wrap: pretty; max-width: 58ch; }
+        .pr-trial-action { flex: none; text-align: center; }
+        .pr-trial-action button {
+            height: 56px; padding: 0 30px; border: 0; border-radius: 999px;
+            background: linear-gradient(180deg, #efdfc6, var(--secondary-gold));
+            box-shadow: 0 12px 32px -14px rgba(226,207,181,.55), inset 0 1px 0 rgba(255,255,255,.65);
+            color: #080b0f; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background .18s, transform .12s;
+        }
+        .pr-trial-action button:hover { background: linear-gradient(180deg, #f6ead4, #e9d8be); }
+        .pr-trial-action button:active { transform: scale(.985); }
+        .pr-trial-action small { display: block; margin-top: 9px; font-size: .76rem; color: #8f939c; }
+        @media (max-width: 900px) {
+            .pr-trial { max-width: 520px; margin-inline: auto; margin-bottom: 14px; }
+        }
+        @media (max-width: 640px) {
+            .pr-trial { flex-direction: column; text-align: center; gap: 16px; padding: 26px 22px; }
+            .pr-trial-days { padding-right: 0; border-right: 0; }
+            .pr-trial-days::after { content: ""; display: block; width: 58px; height: 1px;
+                margin: 16px auto 0;
+                background: linear-gradient(90deg, transparent, rgba(226,207,181,.85), transparent); }
+            .pr-trial-copy p { margin-inline: auto; }
+            .pr-trial-action { width: 100%; }
+            .pr-trial-action button { width: 100%; }
+        }
+        /* Trial signup fields, inside the checkout sheet. Dark glass
+           insets in the sheet's own language; 16px type so iOS doesn't
+           zoom the sheet out from under the member's thumb. */
+        .co-field { display: block; margin-top: 14px; }
+        .co-field span { display: block; margin-bottom: 7px; font-size: .8rem; color: #adb0b6; }
+        .co-field input {
+            width: 100%; box-sizing: border-box; height: 54px; padding: 0 16px;
+            border: 1px solid rgba(255,255,255,.12); border-radius: 14px;
+            background: linear-gradient(165deg, rgba(18,21,27,.85), rgba(9,11,15,.9));
+            box-shadow: inset 0 1px 0 rgba(220,232,250,.06);
+            color: #faf9f6; font: inherit; font-size: 16px; outline: none;
+            transition: border-color .18s, box-shadow .18s;
+        }
+        .co-field input:focus { border-color: rgba(226,207,181,.6);
+            box-shadow: inset 0 1px 0 rgba(220,232,250,.06), 0 0 0 3px rgba(226,207,181,.14); }
+        .co-field input[aria-invalid="true"] { border-color: rgba(224,160,140,.65); }
+        .co-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 420px) { .co-name-row { grid-template-columns: 1fr; gap: 0; } }
+        #co-trial-submit { display: flex; align-items: center; justify-content: center; gap: 11px; }
+        .co-btn-spinner { width: 18px; height: 18px; flex: none; border-radius: 50%;
+            border: 2px solid rgba(8,11,15,.25); border-top-color: #080b0f;
+            animation: co-spin .8s linear infinite; }
+        .co-trial-error { margin-top: 14px; }
+        /* On a phone the trial form is the job, and the bar they just tapped already sold the seven days, so the included list rests and the fields arrive in reach. */
+        @media (max-width: 859px) { .co-sheet.co-trial-mode .co-included { display: none; } }
     </style>
 </head>
 <body>
@@ -809,6 +888,17 @@
             </section>
 
             <div class="pr-inner">
+                <section class="pr-trial" aria-labelledby="pr-trial-title">
+                    <div class="pr-trial-days" aria-hidden="true"><strong>7</strong><span>Days</span></div>
+                    <div class="pr-trial-copy">
+                        <h2 id="pr-trial-title">Start with seven days free. All eleven engines.</h2>
+                        <p>Every live Signal Engine on Telegram, and the full dashboard, with no card required. The trial ends on its own after seven days, so nothing can charge you. Check out below whenever you're ready to keep it.</p>
+                    </div>
+                    <div class="pr-trial-action">
+                        <button type="button" id="pr-trial-open">Start free trial</button>
+                        <small>No card · one trial per person</small>
+                    </div>
+                </section>
                 <section class="pr-grid" aria-label="Membership options">
                     <article class="pr-plan" id="single">
                         <h2><span class="pr-plan-name">Vigil</span></h2>
@@ -954,6 +1044,10 @@
                     </div>
                     <div>
                         <details name="pricing">
+                            <summary>How does the free trial work?</summary>
+                            <p>Seven days with all eleven live Signal Engines on Telegram and the full dashboard. No card is required, so the trial can't turn into a charge. When the seven days end, the channels and dashboard close on their own unless you've checked out for a founding plan. One trial per person.</p>
+                        </details>
+                        <details name="pricing">
                             <summary>What does lifetime access cover?</summary>
                             <p>One payment covers your membership and every improvement, for the life of the service. Founding members never renew.</p>
                         </details>
@@ -1060,6 +1154,30 @@
                             <p class="co-after"><strong>One payment, no renewal.</strong><br>Your welcome email follows once your payment settles, then you connect Telegram from the dashboard.</p>
                             <p class="co-legal">Educational market ideas, not personalized investment advice. Options trading involves substantial risk. By paying you agree to the <a href="/terms">Terms</a> and <a href="/disclaimer">Risk Disclaimer</a>.</p>
                         </div>
+                        <div id="co-view-trial" hidden>
+                            <h3 class="co-section">Start your free trial</h3>
+                            <p class="co-trial-lead" style="font-size:.9rem;line-height:1.6;color:#adb0b6">Your name and email are all we need. The welcome email carries your password link and the Telegram bot, and it names the exact day your trial ends.</p>
+                            <form id="co-trial-form" novalidate>
+                                <div class="co-name-row">
+                                    <label class="co-field"><span>First name</span>
+                                        <input id="co-trial-first" name="first_name" autocomplete="given-name" maxlength="60" required></label>
+                                    <label class="co-field"><span>Last name</span>
+                                        <input id="co-trial-last" name="last_name" autocomplete="family-name" maxlength="60" required></label>
+                                </div>
+                                <label class="co-field"><span>Email</span>
+                                    <input id="co-trial-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
+                                <label class="co-terms" style="margin-top:18px">
+                                    <input type="checkbox" id="co-trial-agree">
+                                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
+                                </label>
+                                <div class="co-error-box co-trial-error" id="co-trial-error" role="alert" hidden>
+                                    <p id="co-trial-error-text"></p>
+                                </div>
+                                <button class="co-pay" id="co-trial-submit" type="submit" disabled><span id="co-trial-submit-text">Start 7 free days</span></button>
+                            </form>
+                            <p class="co-after"><strong>No card, so nothing charges.</strong><br>After seven days the channels and dashboard close unless you check out. One trial per person.</p>
+                            <p class="co-legal">Educational market ideas, not personalized investment advice. Options trading involves substantial risk, including the possible loss of your entire invested capital. Read the <a href="/disclaimer">Risk Disclaimer</a>.</p>
+                        </div>
                         <div id="co-view-status" hidden>
                             <div class="co-state">
                                 <div id="co-status-icon" aria-hidden="true"></div>
@@ -1080,7 +1198,7 @@
         var overlay = document.getElementById('co-overlay');
         var sheet = document.getElementById('co-sheet');
         var scroll = document.getElementById('co-scroll');
-        var views = { form: 'co-view-form', status: 'co-view-status' };
+        var views = { form: 'co-view-form', trial: 'co-view-trial', status: 'co-view-status' };
         var backdrop = overlay.querySelector('.co-backdrop');
         var plan = null, lastFocus = null;
         var reduced = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -1157,7 +1275,7 @@
             loadStripe().catch(function () {});
             fillSummary(document.getElementById(id));
             syncPayPal();
-            sheet.classList.remove('co-no-summary');
+            sheet.classList.remove('co-no-summary', 'co-trial-mode');
             agree.checked = false;
             resetCheckout();
             show('form');
@@ -1429,7 +1547,9 @@
                 var res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ plan: planId, terms_accepted: true })
+                    body: JSON.stringify(knownEmail
+                        ? { plan: planId, terms_accepted: true, email: knownEmail }
+                        : { plan: planId, terms_accepted: true })
                 });
                 var data = await res.json().catch(function () { return {}; });
                 if (!res.ok || !data.clientSecret || !data.publishableKey) {
@@ -1555,6 +1675,124 @@
                 showReturnStatus(null);
             }
         }
+
+
+        /* The trial. A member arriving from the dashboard carries their
+           email in the query, so checkout converts the account they
+           already have instead of minting a second one. The address
+           leaves the URL the moment it's read, because an email sitting
+           in history and referers helps nobody. */
+        var knownEmail = '';
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var email = String(params.get('email') || '').trim().toLowerCase();
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) knownEmail = email;
+            if (params.has('email')) {
+                params.delete('email');
+                var query = params.toString();
+                history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+            }
+        })();
+
+        function openTrial() {
+            plan = null;
+            document.getElementById('co-plan').textContent = 'Trial';
+            document.getElementById('co-amount').textContent = '7 days';
+            document.getElementById('co-per').textContent = 'free · no card required';
+            document.getElementById('co-saving-strong').textContent = 'All eleven live engines';
+            document.getElementById('co-saving-rest').textContent =
+                'then check out for Vigil, Signum, or Oculus to keep it';
+            var list = document.getElementById('co-included-list'); list.innerHTML = '';
+            ['Every live Signal Engine on Telegram',
+             'Alerts with the entry, targets, and stop',
+             'The full dashboard, and every signal on record',
+             'Ends on its own. Nothing charges you'].forEach(function (item) {
+                var li = document.createElement('li'); li.textContent = item; list.append(li);
+            });
+            sheet.classList.remove('co-no-summary');
+            sheet.classList.add('co-trial-mode');
+            trialError('');
+            show('trial');
+            present();
+        }
+        var trialForm = document.getElementById('co-trial-form');
+        var trialAgree = document.getElementById('co-trial-agree');
+        var trialSubmit = document.getElementById('co-trial-submit');
+        var trialBusy = false;
+        function trialError(message) {
+            var box = document.getElementById('co-trial-error');
+            box.hidden = !message;
+            if (message) document.getElementById('co-trial-error-text').textContent = message;
+        }
+        function trialField(id, ok) {
+            var el = document.getElementById(id);
+            el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+            return ok ? el.value.trim() : null;
+        }
+        trialAgree.addEventListener('change', function () {
+            trialSubmit.disabled = !trialAgree.checked || trialBusy;
+        });
+        trialForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (trialBusy || !trialAgree.checked) return;
+            var first = trialField('co-trial-first', !!document.getElementById('co-trial-first').value.trim());
+            var last = trialField('co-trial-last', !!document.getElementById('co-trial-last').value.trim());
+            var emailEl = document.getElementById('co-trial-email');
+            var email = trialField('co-trial-email',
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim()));
+            if (!first || !last || !email) {
+                trialError('We need your name and a working email. That email is where your access lands.');
+                (document.querySelector('#co-view-trial [aria-invalid="true"]') || emailEl).focus();
+                return;
+            }
+            trialError('');
+            trialBusy = true;
+            trialSubmit.disabled = true;
+            trialSubmit.innerHTML = '<span class="co-btn-spinner" aria-hidden="true"></span><span>Starting your trial…</span>';
+            try {
+                var endpoint = (await checkoutEndpoint())
+                    .replace(/create-checkout-session$/, 'trial-signup');
+                var res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ first_name: first, last_name: last,
+                        email: email.toLowerCase(), terms_accepted: true })
+                });
+                var data = await res.json().catch(function () { return {}; });
+                if (!res.ok) {
+                    var err = new Error('trial-failed');
+                    err.status = res.status;
+                    err.server = typeof data.error === 'string' && data.error.length < 180 ? data.error : '';
+                    throw err;
+                }
+                knownEmail = email.toLowerCase();
+                /* One success screen for every accepted request. Whether
+                   an address is new or already had its trial is the
+                   inbox's business, never this page's. */
+                statusView({
+                    icon: 'co-check', title: 'Check your email.',
+                    line: 'Your welcome email is on its way to ' + knownEmail + '. It names the exact day your seven days end.',
+                    next: [
+                        '<strong>Set your password</strong> from the link in the email. Check spam if it isn\'t there in a few minutes.',
+                        '<strong>Open the Telegram bot</strong> from that same email. It walks you into all eleven channels, one at a time.',
+                        '<strong>Watch for seven days.</strong> No card is on file, so the trial simply closes unless you check out here to keep it.'
+                    ],
+                    action: 'Done', onAction: close
+                });
+            } catch (err) {
+                trialError(err && err.status === 429
+                    ? 'Too many trial requests from this connection. Wait a little while and try again.'
+                    : err && err.status === 400 && err.server
+                        ? err.server
+                        : 'Your trial didn\'t start just now, and nothing was created halfway. Try again, or email support@bcs.ad and we\'ll sort it out.');
+            } finally {
+                trialBusy = false;
+                trialSubmit.disabled = !trialAgree.checked;
+                trialSubmit.innerHTML = '<span id="co-trial-submit-text">Start 7 free days</span>';
+            }
+        });
+        document.getElementById('pr-trial-open').addEventListener('click', openTrial);
+        if (new URLSearchParams(window.location.search).get('trial') === '1') openTrial();
 
         ['single', 'bundle', 'oculus'].forEach(function (id) {
             var card = document.getElementById(id);

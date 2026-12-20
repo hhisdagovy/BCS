@@ -385,6 +385,35 @@ export function startAccountPage(root, {embedded=false}={}) {
                 issue.textContent = hasAccountIssue ? ACCOUNT_ISSUE_MESSAGE : '';
             }
 
+            /* member-onboarding's canonical object decides:
+               state.trial = { isTrial, startedAt, endsAt, daysLeft,
+               expired }, counted on the server's clock. The raw
+               entitlement column only speaks when that object is absent
+               entirely, an older backend, because isTrial false is an
+               answer rather than a gap. */
+            const trial = (() => {
+                const t = state?.trial;
+                if (t && typeof t === 'object') {
+                    if (!t.isTrial || !t.endsAt) return null;
+                    const ends = new Date(t.endsAt);
+                    if (Number.isNaN(ends.getTime())) return null;
+                    return {
+                        daysLeft: Number.isFinite(Number(t.daysLeft))
+                            ? Math.max(0, Number(t.daysLeft))
+                            : Math.max(0, Math.ceil((ends.getTime() - Date.now()) / 86400000)),
+                        expired: typeof t.expired === 'boolean' ? t.expired : ends.getTime() <= Date.now(),
+                    };
+                }
+                const endsRaw = ent.trial_ends_at || state?.trial_ends_at;
+                if (!endsRaw) return null;
+                const ends = new Date(endsRaw);
+                if (Number.isNaN(ends.getTime())) return null;
+                return {
+                    daysLeft: Math.max(0, Math.ceil((ends.getTime() - Date.now()) / 86400000)),
+                    expired: ends.getTime() <= Date.now(),
+                };
+            })();
+
             let planText;
             if (hasAccountIssue) {
                 planText = 'Membership details unavailable';
@@ -392,6 +421,11 @@ export function startAccountPage(root, {embedded=false}={}) {
                 planText = 'Signum · Six Signal Engines';
             } else if (plan === 'single' && allowedTicker) {
                 planText = 'Vigil · ' + allowedTicker;
+            } else if (trial) {
+                // A trial rides on the full plan, but it is never Oculus.
+                planText = !trial.expired
+                    ? 'Trial · All eleven engines · ' + trial.daysLeft + (trial.daysLeft === 1 ? ' day left' : ' days left')
+                    : 'Trial ended';
             } else if (plan === 'full' || plan === 'oculus') {
                 planText = 'Oculus · Every live Signal Engine';
             } else if (plan === 'single' && pendingSingle) {
@@ -403,18 +437,30 @@ export function startAccountPage(root, {embedded=false}={}) {
             const subPlanEl = byId('subPlan');
             if (subPlanEl) subPlanEl.textContent = planText;
 
+            /* Plan full alone doesn't mean active any more. An ended
+               trial keeps plan full and its dates on purpose, so the
+               dashboard can say why the door closed, and this pill has
+               to read the date and the status instead of calling a
+               closed account Active. */
+            const closed = Boolean(trial?.expired) || state?.accessRevoked === true
+                || entitlementStatus === 'revoked';
             const statusRaw = hasAccountIssue
                 ? 'needs review'
-                : (plan === 'bundle' || plan === 'full' || plan === 'oculus')
-                  ? 'active'
-                  : entitlementStatus || 'pending review';
+                : closed
+                  ? 'closed'
+                  : (plan === 'bundle' || plan === 'full' || plan === 'oculus')
+                    ? 'active'
+                    : entitlementStatus || 'pending review';
             const isActive =
-                !hasAccountIssue &&
+                !hasAccountIssue && !closed &&
                 (statusRaw === 'active' || (plan === 'bundle' && !statusRaw.includes('fail')));
 
             const statusPill = byId('statusPill');
             const statusText = byId('statusText');
-            const statusLabel = hasAccountIssue ? 'Needs review' : isActive ? 'Active' : 'Pending review';
+            const statusLabel = hasAccountIssue ? 'Needs review'
+                : trial?.expired ? 'Trial ended'
+                : closed ? 'Closed'
+                : isActive ? 'Active' : 'Pending review';
             const statusIcon = hasAccountIssue ? 'fa-triangle-exclamation' : isActive ? 'fa-check-circle' : 'fa-hourglass-half';
 
             if (statusText) statusText.textContent = statusLabel;

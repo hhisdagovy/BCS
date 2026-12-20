@@ -1900,6 +1900,12 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Seeding…';
 
+            /* Plain text, because the FAQ loader escapes HTML. This seed only
+               ever runs on an empty table, and it inserts rather than replaces,
+               so it isn't the way to change live copy. The trial answer matches
+               faq.html as of December 20th, 2026. The plan and lifetime answers
+               below still predate Oculus going on sale, so read the whole list
+               before seeding anything. */
             const defaults = [
                 { category: 'general', order: 0, question: 'What is Blue Chip Signals?', answer: 'A signal service for large-cap options. Each Signal Engine watches one ticker through the trading day and sends an alert when its setup appears. Signum covers SPY, AAPL, TSLA, META, MSFT, and AMZN.' },
                 { category: 'general', order: 1, question: 'How does Blue Chip Signals work?', answer: 'The engines read live market data all session: price action, volume, momentum, and the chart around them. Most scans end in nothing, on purpose. When a setup clears the engine\'s own rules, the alert goes out with the entry, the targets, and the stop.' },
@@ -1910,7 +1916,7 @@
                 { category: 'signals', order: 6, question: 'Where can I see the results?', answer: 'On the track record. Every closed signal stays there, wins and losses, from the same ledger the dashboard reads. We don\'t publish a win rate here because a single number hides more than it shows.' },
                 { category: 'subscription', order: 7, question: 'What plans are available?', answer: 'Vigil is one Signal Engine for $1,995. Signum is the six blue chips with every member tool for $4,995. Oculus, twelve engines, is planned and not for sale yet. The pricing page lays out exactly what\'s in each.' },
                 { category: 'subscription', order: 8, question: 'What does lifetime access cover?', answer: 'The first 100 memberships pay once and never renew. One payment covers your membership and every improvement, for the life of the service. After the founding 100, Vigil becomes $2,995 a year and Signum $9,995 a year.' },
-                { category: 'subscription', order: 9, question: 'Is there a free trial?', answer: 'No. There\'s a free 30-minute demo instead, where you see the engines, a real alert, and the dashboard, and ask whatever you want before you decide. It books right on this site.' },
+                { category: 'subscription', order: 9, question: 'Is there a free trial?', answer: 'Yes. Seven days with all eleven live Signal Engines on Telegram and the full dashboard, and no card is required, so the trial can\'t turn into a charge. When the seven days end, the channels and dashboard close on their own unless you\'ve checked out for a founding plan. One trial per person, and it starts on the pricing page. If you\'d rather see it with a person first, the free 30-minute demo still books right on this site.' },
                 { category: 'subscription', order: 10, question: 'Can I cancel?', answer: 'Founding memberships don\'t renew, so there\'s nothing to cancel. If you\'re on an annual plan, email support@bcs.ad at least 72 hours before the billing date and the renewal stops. Access runs to the end of the term you paid for.' },
                 { category: 'subscription', order: 11, question: 'What about refunds?', answer: 'Payments are final once access is provisioned, and refund requests get reviewed case by case rather than promised. That\'s exactly why the demo exists: see the whole thing first, then decide.' },
                 { category: 'technical', order: 12, question: 'Do I need any trading experience?', answer: 'You need to understand options well enough to place an order and size it, because an option can go to zero. The alerts themselves are written plainly, with the entry and the stop stated, and the demo walks through one end to end.' },

@@ -168,6 +168,19 @@ verify_jwt = false
 [functions.create-checkout-session]
 verify_jwt = false
 
+# Public trial signup. Same posture as checkout: the browser has no
+# session, the function validates the whole body itself, and durable
+# attempt limits live in bcs_trial_signup_attempts.
+[functions.trial-signup]
+verify_jwt = false
+
+# The trial clock, called by VPS cron every fifteen minutes. The
+# function compares the bearer against the exact SUPABASE_SERVICE_ROLE_KEY
+# the platform injects, so the cron script must send that same key. The
+# optional now override for proof runs sits behind that same check.
+[functions.trial-lifecycle]
+verify_jwt = false
+
 # Stripe subscription lifecycle webhook. Stripe sends no Supabase JWT; auth is the
 # Stripe signature checked inside the function.
 [functions.stripe-lifecycle]
