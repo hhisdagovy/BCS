@@ -255,17 +255,21 @@ function renderEngines() {
 }
 
 function renderDetail() {
-    const level = state.prefs?.detail_level === 'full' ? 'full' : 'minimal';
+    const level = state.prefs?.detail_level === 'minimal' ? 'minimal' : 'full';
     parts.detail.dataset.level = level;
     for (const button of parts.detail.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.level === level));
     }
-    const symbol = state.prefs?.engines?.[0]?.symbol || 'SPY';
+    /* The full example is a real banner, word for word: the META
+       entry the owner approved on his phone on December 20th, 2026.
+       A made-up strike under the member's own first engine would
+       look current and be wrong, so the example stays META and says
+       Example beside it. */
     parts.exampleTitle.textContent = level === 'minimal'
-        ? `New ${symbol} alert` : `${symbol} Call`;
+        ? 'New META alert' : '🚨 625 Call • META 🚨';
     parts.exampleBody.textContent = level === 'minimal'
         ? 'Open the dashboard to see it.'
-        : 'Expires, premium, price, and stop, in the alert itself.';
+        : 'Premium $15.55 · Entry 627.40\nExpires Fri, Dec 4 · Stop 624.20';
 }
 
 function renderNotice() {
@@ -372,7 +376,9 @@ function queueSave(revert) {
 async function reloadPrefs() {
     state.prefs = await api('/api/push/preferences');
     state.prefs.engines = Array.isArray(state.prefs.engines) ? state.prefs.engines : [];
-    state.prefs.detail_level = state.prefs.detail_level === 'full' ? 'full' : 'minimal';
+    /* Full is the default, matching the backend. Only an explicit
+       minimal choice reads as minimal. */
+    state.prefs.detail_level = state.prefs.detail_level === 'minimal' ? 'minimal' : 'full';
 }
 
 function buildCard() {

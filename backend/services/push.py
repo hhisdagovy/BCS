@@ -11,8 +11,8 @@ still resolves to NVDA).
 
 The alert source is a trigger-fed outbox, copied from the MCP webhook
 pilot (20261208115754) rather than invented as polling. An insert
-trigger queues fresh entries, an update trigger queues the transition
-into Closed, and trailing-stop housekeeping queues nothing. The
+trigger queues fresh entries, update triggers queue TP1, TP2, and the
+transition into Closed, and trailing-stop housekeeping queues nothing. The
 dispatcher is a separate process, so Telegram can't be slowed by any of
 this even in principle: the engine's send lives in another repo, and
 the most this adds to the signal write is one indexed insert.
@@ -21,7 +21,9 @@ the most this adds to the signal write is one indexed insert.
 import hashlib
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
+from zoneinfo import ZoneInfo
 
 from services import webpush
 
@@ -42,11 +44,11 @@ ENGINE_NAMES = {
     "AMD": "Advanced Micro Devices",
 }
 
-# A member who never chose gets the quiet lock screen. Full puts a paid
-# contract on a screen anyone can pick up, so it should be a choice the
-# member makes, not the one we make for them. (Taste call, flagged for
-# review: full is also what makes push feel worth installing.)
-DEFAULT_DETAIL = "minimal"
+# Full is the default. The owner designed and approved the full set on
+# his own phone on December 20th, 2026, and it is what makes push feel
+# worth installing. Minimal stays one tap away for a member who does
+# not want a contract on a lock screen anyone can pick up.
+DEFAULT_DETAIL = "full"
 DETAIL_LEVELS = ("full", "minimal")
 
 MAX_SUBSCRIPTIONS_PER_USER = 5
@@ -188,9 +190,41 @@ def _strike(value):
     return ("%.2f" % n).rstrip("0").rstrip(".")
 
 
-def _money(value):
+def _dec(value):
     n = _num(value)
-    return None if n is None else "$%.2f" % n
+    return None if n is None else Decimal(str(n))
+
+
+def _fmt2(value):
+    """Two decimals, half up, so 13.075 reads 13.08 the way a person
+    rounding a premium expects, not 13.07 the way binary floats do."""
+    d = _dec(value)
+    return None if d is None else str(d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _money(value):
+    v = _fmt2(value)
+    return None if v is None else "$" + v
+
+
+def _price(value):
+    return _fmt2(value)
+
+
+def _dollar_diff(entry_premium, later_premium):
+    """Per-contract dollar difference, or None when a leg is missing.
+
+    Options trade in hundreds, so the premium move times 100 is the
+    figure the dashboard shows as P&L. Whole dollars drop the cents
+    (+$720); anything with cents keeps both (+$132.50)."""
+    a, b = _dec(entry_premium), _dec(later_premium)
+    if a is None or b is None:
+        return None
+    diff = ((b - a) * 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    sign = "+" if diff >= 0 else "−"
+    amount = abs(diff)
+    text = str(int(amount)) if amount == int(amount) else str(amount)
+    return "%s$%s" % (sign, text)
 
 
 def alert_url(signal_id, symbol=None):
@@ -211,17 +245,104 @@ def alert_url(signal_id, symbol=None):
     return url
 
 
+def _signal_date_et(signal):
+    raw = str(signal.get("timestamp") or signal.get("created_at") or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(ZoneInfo("America/New_York")).date()
+
+
+def _expiration_text(signal):
+    raw = str(signal.get("expiration") or "").strip()[:10]
+    if not raw:
+        return None
+    try:
+        exp = date.fromisoformat(raw)
+    except ValueError:
+        return "Expires %s" % raw
+    if _signal_date_et(signal) == exp:
+        return "Expires today"
+    return "Expires %s" % exp.strftime("%a, %b %-d")
+
+
+def _contract(signal):
+    contract = str(signal.get("contract_type") or "").strip()
+    return {"call": "Call", "put": "Put"}.get(contract.lower(), contract)
+
+
+def _entry_premium(signal):
+    return signal.get("entry_premium_real") if _num(signal.get("entry_premium_real")) is not None else signal.get("premium")
+
+
+def _premium_line(signal, later_premium):
+    """Line 1 for targets and closes: both premiums and the dollars
+    when the row carries them, a clean fallback when it does not. Old
+    force-close records have no exit premium, and this never invents
+    one or a dollar figure to go with it."""
+    entry = _entry_premium(signal)
+    entry_m, later_m = _money(entry), _money(later_premium)
+    if entry_m and later_m:
+        return "%s → %s · %s" % (entry_m, later_m, _dollar_diff(entry, later_premium))
+    strike, contract = _strike(signal.get("strike")), _contract(signal)
+    head = " ".join(x for x in (strike, contract) if x)
+    if entry_m:
+        return " · ".join(x for x in (head, "%s entry" % entry_m) if x)
+    if later_m:
+        return " · ".join(x for x in (head, "%s exit" % later_m) if x)
+    return head or None
+
+
+def _close_copy(signal, symbol):
+    """Short title tag and the reason line for a close.
+
+    TP3 is the only close that celebrates. Everything else gets the
+    stop sign and a tag short enough to fit a banner, with the fuller
+    reason on line 2 where it has room."""
+    reason = str(signal.get("exit_reason") or "").strip()
+    key = reason.lower()
+    price = _price(signal.get("exit_price"))
+    after = " after TP2" if signal.get("tp2_at") else " after TP1" if signal.get("tp1_at") else ""
+    def at(text, suffix=""):
+        return "Closed · %s at %s%s" % (text, price, suffix) if price else "Closed · %s%s" % (text, suffix)
+    if "tp3" in key or "final target" in key:
+        return "💰 %s • TP3 💰" % symbol, at("Final target") if price else "Closed · Final target hit"
+    if "trailing" in key:
+        # No "after TP1" here. The approved banner kept this line short,
+        # and the TP banners already told that part of the story.
+        return "🛑 %s • Trailing 🛑" % symbol, at("Trailing stop")
+    if "thursday" in key:
+        line = "Closed at %s%s" % (price, after) if price else "Closed Thursday%s" % after
+        return "🛑 %s • Thursday 🛑" % symbol, line
+    if "friday" in key or "end of day" in key or "eod" in key:
+        return "🛑 %s • Friday 🛑" % symbol, at("End of day")
+    if "continuation" in key or "next" in key:
+        return "🛑 %s • Next day 🛑" % symbol, at("Continuation failed")
+    if "stop" in key:
+        return "🛑 %s • Stop 🛑" % symbol, at("Initial stop") if price else "Closed · Initial stop hit"
+    if reason:
+        return "🛑 %s • Closed 🛑" % symbol, at(reason)
+    return ("🛑 %s • Closed 🛑" % symbol,
+            "Closed at %s" % price if price else "Closed")
+
+
 def alert_note(signal, kind, detail_level):
     """The notification a member sees, built only from fields the row carries.
 
-    Full mode degrades by dropping missing fields, never by printing a
-    blank or inventing a level. No dollar P&L in either mode: modeled
-    trades keep realized_pnl null on purpose, and a lock screen is the
-    wrong place to compute a figure the row doesn't carry. No timing
-    claims either; that wording is Canon's.
+    The owner approved this set on his real iPhone on December 20th,
+    2026: emoji on both sides of a short title, the premium move and
+    its per-contract dollars on line 1, the reason on line 2. Full
+    mode degrades by dropping missing fields, never by printing a
+    blank or inventing a level or a premium. No timing claims either;
+    that wording is Canon's.
     """
     symbol = str(signal.get("stock") or "").strip().upper()
-    closed = kind == "close"
+    kind = kind if kind in ("entry", "tp1", "tp2", "close") else "entry"
     note = {
         "kind": kind,
         "symbol": symbol,
@@ -230,54 +351,56 @@ def alert_note(signal, kind, detail_level):
         "tag": "bcs-%s-%s" % (kind, signal.get("id") or symbol),
     }
     if detail_level != "full":
-        note["title"] = "%s alert closed" % symbol if closed else "New %s alert" % symbol
+        note["title"] = {"entry": "New %s alert" % symbol,
+                         "close": "%s alert closed" % symbol}.get(
+                             kind, "%s alert update" % symbol)
         note["body"] = "Open the dashboard to see it."
         return note
 
-    contract = str(signal.get("contract_type") or "").strip()
-    contract = {"call": "Call", "put": "Put"}.get(contract.lower(), contract)
-    strike = _strike(signal.get("strike"))
-    head = [symbol]
-    if contract:
-        head.append(contract)
-    if strike:
-        head.append("$" + strike)
-    note["title"] = " ".join(head) + (" closed" if closed else "")
+    if kind == "entry":
+        contract, strike = _contract(signal), _strike(signal.get("strike"))
+        head = " ".join(x for x in (strike, contract) if x)
+        note["title"] = ("🚨 %s • %s 🚨" % (head, symbol) if head
+                         else "🚨 %s 🚨" % symbol)
+        first = []
+        if _money(_entry_premium(signal)):
+            first.append("Premium %s" % _money(_entry_premium(signal)))
+        if _price(signal.get("price")):
+            first.append("Entry %s" % _price(signal.get("price")))
+        second = []
+        if _expiration_text(signal):
+            second.append(_expiration_text(signal))
+        if _price(signal.get("play_stop")):
+            second.append("Stop %s" % _price(signal.get("play_stop")))
+        lines = [" · ".join(x) for x in (first, second) if x]
+        note["body"] = "\n".join(lines) or "Open the dashboard to see it."
+        return note
 
-    parts = []
-    if closed:
-        reason = str(signal.get("exit_reason") or "").strip()
-        if reason:
-            parts.append(reason)
-        exit_premium = _money(signal.get("exit_premium"))
-        if exit_premium:
-            parts.append("Exit premium %s" % exit_premium)
-        exit_price = _money(signal.get("exit_price"))
-        if exit_price:
-            parts.append("%s %s" % (symbol, exit_price))
-    else:
-        expiration = str(signal.get("expiration") or "").strip()
-        if expiration:
-            parts.append("Expires %s" % expiration)
-        premium = _money(signal.get("premium"))
-        if premium:
-            parts.append("Premium %s" % premium)
-        price = _money(signal.get("price"))
-        if price:
-            parts.append("%s %s" % (symbol, price))
-        stop = _money(signal.get("play_stop"))
-        if stop:
-            parts.append("Stop %s" % stop)
-    note["body"] = " · ".join(parts) or "Open the dashboard to see it."
+    if kind in ("tp1", "tp2"):
+        n = kind[-1]
+        note["title"] = "💸 %s • TP%s 💸" % (symbol, n)
+        price = _price(signal.get("tp%s_price" % n))
+        which = "First" if n == "1" else "Second"
+        line2 = ("%s target at %s · Still open" % (which, price) if price
+                 else "%s target hit · Still open" % which)
+        line1 = _premium_line(signal, signal.get("tp%s_premium" % n))
+        note["body"] = "\n".join(x for x in (line1, line2) if x)
+        return note
+
+    note["title"], line2 = _close_copy(signal, symbol)
+    exit_premium = (signal.get("exit_premium_real")
+                    if _num(signal.get("exit_premium_real")) is not None
+                    else signal.get("exit_premium"))
+    line1 = _premium_line(signal, exit_premium)
+    note["body"] = "\n".join(x for x in (line1, line2) if x)
     return note
-
 
 TEST_NOTE = {
     "kind": "test",
     "symbol": None,
     "signal_id": None,
-    "title": "Push alerts work on this device",
-    "body": "That's the whole chain: your account, the push service, and this phone.",
+    "title": "Test alert",
+    "body": "Push works on this phone.",
     "url": "/dashboard.html",
     "tag": "bcs-push-test",
 }
@@ -320,6 +443,18 @@ def dispatch_event(supabase, event, sender=None):
         _finish_event(supabase, event["event_id"])
         return counts
 
+    kind = event.get("event_kind") or "entry"
+    # A target banner says "Still open", so it must never land after
+    # the trade stopped being open. One update can set tp2_at and close
+    # the row together; the close banner carries the whole story, and
+    # the queued target finishes unsent. Same for a TP1 that only
+    # reaches the dispatcher after TP2 already happened.
+    if kind in ("tp1", "tp2") and (
+            str(signal.get("status") or "").strip().lower() == "closed"
+            or (kind == "tp1" and signal.get("tp2_at"))):
+        _finish_event(supabase, event["event_id"])
+        return counts
+
     deliveries = {d["endpoint_hash"]: d for d in _rows(
         supabase.table("bcs_push_deliveries").select("*")
         .eq("event_id", event["event_id"]).execute())}
@@ -347,7 +482,7 @@ def dispatch_event(supabase, event, sender=None):
             counts["skipped"] += len(user_subs)
             continue
         detail = clean_detail((prefs or {}).get("detail_level"))
-        note = alert_note(signal, event.get("event_kind") or "entry", detail)
+        note = alert_note(signal, kind, detail)
         for row in user_subs:
             h = endpoint_hash(row["endpoint"])
             prior = deliveries.get(h)

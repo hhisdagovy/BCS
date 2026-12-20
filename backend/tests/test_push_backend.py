@@ -97,13 +97,14 @@ def test_real_push_hosts_pass():
 
 SIGNAL = {"id": "sig-1", "stock": "SPY", "contract_type": "Call", "strike": 685.0,
           "expiration": "2026-12-23", "premium": 2.4, "price": 685.12,
-          "play_stop": 680.5, "status": "Open"}
+          "play_stop": 680.5, "status": "Open",
+          "timestamp": "2026-12-20T15:30:00+00:00"}
 
 
 def test_full_payload_carries_only_real_fields():
     note = P.alert_note(SIGNAL, "entry", "full")
-    assert note["title"] == "SPY Call $685"
-    assert note["body"] == "Expires 2026-12-23 · Premium $2.40 · SPY $685.12 · Stop $680.50"
+    assert note["title"] == "🚨 685 Call • SPY 🚨"
+    assert note["body"] == "Premium $2.40 · Entry 685.12\nExpires Wed, Dec 23 · Stop 680.50"
     assert note["url"] == "/dashboard.html?alert=sig-1&symbol=SPY"
 
 
@@ -117,20 +118,123 @@ def test_minimal_payload_leaks_nothing():
 def test_missing_play_levels_drop_out_instead_of_printing_blanks():
     sparse = {"id": "s2", "stock": "AMD", "contract_type": "Put", "strike": 150.5}
     note = P.alert_note(sparse, "entry", "full")
-    assert note["title"] == "AMD Put $150.5"
+    assert note["title"] == "🚨 150.5 Put • AMD 🚨"
     assert "None" not in note["body"] and "$" not in note["body"]
 
 
-def test_close_payload_never_invents_pnl():
+def test_close_payload_shows_the_premium_move_and_dollars():
     closed = dict(SIGNAL, status="Closed", exit_reason="Initial Stop Hit",
-                  exit_premium=1.1, exit_price=680.4, realized_pnl=None,
-                  premium_modeled=True)
+                  exit_premium=1.1, exit_price=680.4, realized_pnl=None)
     note = P.alert_note(closed, "close", "full")
-    assert note["title"] == "SPY Call $685 closed"
-    assert "Initial Stop Hit" in note["body"] and "Exit premium $1.10" in note["body"]
-    assert "P&L" not in note["body"] and "-$" not in note["body"]
+    assert note["title"] == "🛑 SPY • Stop 🛑"
+    assert note["body"] == "$2.40 → $1.10 · −$130\nClosed · Initial stop at 680.40"
     assert P.alert_note(closed, "close", "minimal")["title"] == "SPY alert closed"
 
+
+# The set the owner approved on his real iPhone on December 20th, 2026,
+# with the exact numbers he saw. Entry through TP3 are one real META
+# trade (625 Call, $15.55 to $22.75); the other closes are separate
+# real META trades, because one trade can't end four ways. These
+# tests pin the banners word for word so a refactor can't quietly
+# redesign them.
+META = {"id": "meta-1", "stock": "META", "contract_type": "Call", "strike": 625.0,
+        "expiration": "2026-12-04", "premium": 15.55, "price": 627.40,
+        "play_stop": 624.20, "status": "Open",
+        "timestamp": "2026-11-30T15:20:27+00:00",
+        "tp1_at": "2026-11-30T16:00:00+00:00", "tp1_price": 630.955,
+        "tp1_premium": 16.875, "tp2_price": 634.60, "tp2_premium": 18.925}
+
+
+@pytest.mark.parametrize("kind,title,body", [
+    ("entry", "🚨 625 Call • META 🚨",
+     "Premium $15.55 · Entry 627.40\nExpires Fri, Dec 4 · Stop 624.20"),
+    ("tp1", "💸 META • TP1 💸",
+     "$15.55 → $16.88 · +$132.50\nFirst target at 630.96 · Still open"),
+    ("tp2", "💸 META • TP2 💸",
+     "$15.55 → $18.93 · +$337.50\nSecond target at 634.60 · Still open"),
+])
+def test_approved_meta_lifecycle(kind, title, body):
+    note = P.alert_note(META, kind, "full")
+    assert (note["title"], note["body"]) == (title, body)
+    assert "BCS" not in note["title"] + note["body"]
+
+
+@pytest.mark.parametrize("reason,extra,title,body", [
+    ("TP3 Final Target", {"exit_premium": 22.75, "exit_price": 642.40},
+     "💰 META • TP3 💰", "$15.55 → $22.75 · +$720\nClosed · Final target at 642.40"),
+    ("Trailing Stop Hit",
+     {"premium": 13.075, "exit_premium": 6.70, "exit_price": 638.79},
+     "🛑 META • Trailing 🛑", "$13.08 → $6.70 · −$637.50\nClosed · Trailing stop at 638.79"),
+    ("Initial Stop Hit",
+     {"premium": 13.70, "exit_premium": 11.40, "exit_price": 672.78},
+     "🛑 META • Stop 🛑", "$13.70 → $11.40 · −$230\nClosed · Initial stop at 672.78"),
+    ("Friday Force Close",
+     {"strike": 765.0, "premium": 12.55, "exit_premium": 5.10, "exit_price": 752.05},
+     "🛑 META • Friday 🛑", "$12.55 → $5.10 · −$745\nClosed · End of day at 752.05"),
+    ("Thursday Force Close",
+     {"strike": 615.0, "premium": 7.00, "exit_premium": 6.25, "exit_price": 617.22},
+     "🛑 META • Thursday 🛑", "$7.00 → $6.25 · −$75\nClosed at 617.22 after TP1"),
+    ("Next-Day Continuation Failed",
+     {"strike": 647.5, "premium": 6.76, "exit_premium": 4.90, "exit_price": 646.92},
+     "🛑 META • Next day 🛑", "$6.76 → $4.90 · −$186\nClosed · Continuation failed at 646.92"),
+])
+def test_approved_meta_closes(reason, extra, title, body):
+    note = P.alert_note(dict(META, status="Closed", exit_reason=reason, **extra),
+                        "close", "full")
+    assert (note["title"], note["body"]) == (title, body)
+
+
+def test_missing_exit_premium_falls_back_without_inventing_dollars():
+    # Old force-close records really look like this: a close with no
+    # exit premium saved. The banner shows the contract and the entry,
+    # and no dollar figure appears from nowhere.
+    closed = dict(META, status="Closed", exit_reason="Friday Force Close",
+                  strike=765.0, premium=12.55, exit_premium=None, exit_price=752.05)
+    note = P.alert_note(closed, "close", "full")
+    assert note["title"] == "🛑 META • Friday 🛑"
+    assert note["body"] == "765 Call · $12.55 entry\nClosed · End of day at 752.05"
+    assert "→" not in note["body"] and "+$" not in note["body"] and "−$" not in note["body"]
+
+
+def test_missing_target_premium_keeps_the_target_line():
+    note = P.alert_note(dict(META, tp1_premium=None), "tp1", "full")
+    assert note["body"] == "625 Call · $15.55 entry\nFirst target at 630.96 · Still open"
+
+
+def test_unknown_exit_reason_gets_a_short_title_and_the_real_reason():
+    closed = dict(META, status="Closed", exit_reason="Engine Halted",
+                  exit_premium=3.0, exit_price=600.0)
+    note = P.alert_note(closed, "close", "full")
+    assert note["title"] == "🛑 META • Closed 🛑"
+    assert note["body"] == "$15.55 → $3.00 · −$1255\nClosed · Engine Halted at 600.00"
+    bare = P.alert_note(dict(META, status="Closed", exit_reason=None,
+                             exit_premium=None, exit_price=None), "close", "full")
+    assert bare["title"] == "🛑 META • Closed 🛑" and bare["body"].endswith("Closed")
+
+
+def test_expiration_today_uses_the_signal_date_in_eastern():
+    # 2026-11-30T15:20Z is November 30th in New York. A same-day
+    # expiration says today; the SPY case above pins the future form.
+    note = P.alert_note(dict(META, expiration="2026-11-30"), "entry", "full")
+    assert "Expires today · Stop 624.20" in note["body"]
+    # 01:30Z is still the previous evening in New York, so a UTC-date
+    # shortcut would get this one wrong.
+    late = dict(META, timestamp="2026-12-01T01:30:00+00:00", expiration="2026-11-30")
+    assert "Expires today" in P.alert_note(late, "entry", "full")["body"]
+
+
+def test_minimal_targets_leak_no_contract():
+    for kind in ("tp1", "tp2"):
+        note = P.alert_note(META, kind, "minimal")
+        assert note["title"] == "META alert update"
+        for leaked in ("625", "Call", "15.55", "132", "630"):
+            assert leaked not in note["title"] + note["body"]
+
+
+def test_test_note_stays_short_and_honest():
+    assert P.TEST_NOTE["title"] == "Test alert"
+    assert P.TEST_NOTE["body"] == "Push works on this phone."
+    assert "BCS" not in P.TEST_NOTE["title"] + P.TEST_NOTE["body"]
 
 # ---------- routes ----------
 
@@ -160,7 +264,7 @@ def test_preferences_list_entitled_live_only(client, member):
     assert [e["symbol"] for e in body["engines"]] == \
         [t for t in P.LIVE_TICKERS if t in SIGNUM]
     assert all(e["enabled"] and e["entitled"] for e in body["engines"])
-    assert body["detail_level"] == "minimal"
+    assert body["detail_level"] == "full"
     assert body["has_subscription"] is False
 
 
@@ -265,7 +369,7 @@ def test_dispatch_sends_once_and_dedupes(fake_supabase):
     calls = []
     sender = lambda sub, note, ttl=900: (calls.append(note), (201, ""))[1]
     assert P.dispatch_event(fake_supabase, event, sender=sender)["sent"] == 1
-    assert calls[0]["title"] == "New SPY alert"
+    assert calls[0]["title"] == "🚨 685 Call • SPY 🚨"  # full by default
     assert event["finished_at"] or \
         fake_supabase._store["bcs_push_outbox"][0]["finished_at"]
     # A retry of the same event finds the delivery row and stays quiet.
@@ -333,6 +437,58 @@ def test_dispatcher_flag_defaults_off(monkeypatch):
     monkeypatch.setenv("BCS_PUSH_DISPATCHER_ENABLED", "1")
     assert P.dispatcher_enabled() is True
 
+
+def test_dispatch_sends_tp1_and_tp2(fake_supabase):
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state)
+    calls = []
+    sender = lambda s, n, ttl=900: (calls.append(n), (201, ""))[1]
+    tp1 = _queue(fake_supabase, dict(META), kind="tp1", event_id="ev-tp1")
+    assert P.dispatch_event(fake_supabase, tp1, sender=sender)["sent"] == 1
+    # TP2 lands on the same row later, still open.
+    fake_supabase._store["bcs_signals"][0]["tp2_at"] = "2026-11-30T17:00:00+00:00"
+    tp2 = {"event_id": "ev-tp2", "signal_id": "meta-1", "event_kind": "tp2",
+           "stock": "META", "attempts": 1, "finished_at": None,
+           "created_at": datetime.now(timezone.utc).isoformat()}
+    fake_supabase._store["bcs_push_outbox"].append(tp2)
+    assert P.dispatch_event(fake_supabase, tp2, sender=sender)["sent"] == 1
+    assert [c["title"] for c in calls] == ["💸 META • TP1 💸", "💸 META • TP2 💸"]
+
+
+def test_a_target_that_closed_in_the_same_update_stays_quiet(fake_supabase):
+    # One engine update can stamp tp2_at and close the row together.
+    # "Still open" after that would be a lie, so the target finishes
+    # unsent and the close banner carries the story.
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state)
+    closed = dict(META, status="Closed", tp2_at="2026-11-30T17:00:00+00:00",
+                  exit_reason="TP3 Final Target", exit_premium=22.75, exit_price=642.40)
+    tp2 = _queue(fake_supabase, closed, kind="tp2", event_id="ev-tp2")
+    calls = []
+    sender = lambda s, n, ttl=900: (calls.append(n), (201, ""))[1]
+    assert P.dispatch_event(fake_supabase, tp2, sender=sender)["sent"] == 0
+    assert not calls and fake_supabase._store["bcs_push_outbox"][0]["finished_at"]
+    # A TP1 that only reaches the dispatcher after TP2 is superseded too.
+    fake_supabase._store["bcs_signals"][0]["status"] = "Open"
+    tp1 = {"event_id": "ev-tp1", "signal_id": "meta-1", "event_kind": "tp1",
+           "stock": "META", "attempts": 1, "finished_at": None,
+           "created_at": datetime.now(timezone.utc).isoformat()}
+    fake_supabase._store["bcs_push_outbox"].append(tp1)
+    assert P.dispatch_event(fake_supabase, tp1, sender=sender)["sent"] == 0
+    assert not calls
+
+
+def test_tp_migration_keeps_the_freshness_guard():
+    sql = (ROOT / "supabase/migrations/20261220190000_push_tp_events.sql").read_text()
+    assert "'entry', 'tp1', 'tp2', 'close'" in sql
+    for col in ("tp1_at", "tp2_at"):
+        assert "old.%s is null" % col in sql
+        assert "new.%s between statement_timestamp() - interval '15 minutes'" % col in sql
+    assert sql.count("on conflict (signal_id, event_kind) do nothing") == 2
+    assert "set default 'full'" in sql
+    # Existing choices aren't overruled by a default change.
+    assert "update public.bcs_push_preferences" not in sql
+    assert "create policy" not in sql.lower()
 
 # ---------- drift ----------
 
