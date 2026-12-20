@@ -107,3 +107,500 @@
 @media(max-width:700px) {
   .settings-account .bs-settings-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* ================================================================
+   Glass. December 19th, 2026.
+
+   The approved dashboard's material, applied to a form. The tokens
+   are dashboard-glass.css verbatim, mapped onto this page's own
+   colours, and the rule travels with them: in-flow controls get the
+   glass recipe without the filter, because backdrop blur over flat
+   black blurs nothing. Nothing on this page floats over scrolling
+   content, so nothing here earns a blur at all. That also removes
+   one the page never asked for, since the global bare-nav frost was
+   landing on the settings tabs at phone width.
+
+   This file is read two ways. Standalone /account links it, and the
+   dashboard shell fetches it and inlines it under @scope. An inlined
+   relative url() would resolve against the dashboard instead of this
+   file, so the flower below uses an absolute path. The shell's own
+   stylesheet suppresses that flower when embedded, because the
+   sticky greeting directly above already carries it.
+   ================================================================ */
+
+.settings-account {
+    --bs-ease:cubic-bezier(.22,1,.36,1);
+    --bs-serif:'Newsreader',Georgia,'Times New Roman',serif;
+    --bs-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --bs-glass:
+        radial-gradient(ellipse 38% 90% at 0 0, #ffe9bf1c, transparent),
+        radial-gradient(ellipse 35% 78% at 100% 100%, #cedeef16, transparent),
+        linear-gradient(#c8dff519, #8093aa06 19%, transparent 75%, #cde3ff10);
+    --bs-rim:
+        inset 1px 1px 1px #fff8e670, inset -1px -1px 1px #c3d6ee30,
+        inset 0 0 0 1px #d5e5fa1a, inset 2px 3px 6px -3px #fff3d633,
+        inset -2px -3px 6px -3px #b9d2f21a;
+    --bs-track:
+        linear-gradient(180deg, #ffffff0d, #ffffff04 45%, #00000038);
+    --bs-track-shadow:
+        inset 0 1px 1px #d5e5fa1f, inset 0 -1px 1px #ffffff0d,
+        inset 0 2px 5px -2px rgb(0 0 0 / .65);
+    overflow-x:clip;
+}
+
+/* One flower monument, and it costs no height. It hangs behind the
+   title the way it hangs behind the dashboard greeting, masked out
+   at every edge, so the form starts exactly where it started. */
+.bs-settings { position:relative; isolation:isolate; }
+.bs-settings::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    left:50%; top:0; width:min(980px,150%); aspect-ratio:1400/427;
+    transform:translate(-50%,-34%) scaleY(-1);
+    background:url("/assets/images/ornaments/wrapped-flower-2-h.webp") center/100% 100% no-repeat;
+    opacity:.5;
+    -webkit-mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+    mask-image:radial-gradient(ellipse 62% 100% at 50% 42%, black 30%, transparent 78%);
+}
+@media(min-width:701px){ .bs-settings::before { opacity:.32; transform:translate(-50%,-42%) scaleY(-1); } }
+.bs-settings-header :is(h1,h2) {
+    font-family:var(--bs-serif); font-weight:500;
+    font-size:clamp(1.9rem,4.5vw,2.4rem); letter-spacing:-.014em; line-height:1.08;
+    text-shadow:0 1px 14px rgb(3 5 10 / .6);
+}
+.bs-panel-title h2 {
+    font-family:var(--bs-serif); font-weight:500;
+    font-size:1.42rem; line-height:1.12; letter-spacing:-.012em;
+}
+
+/* The tabs become the dashboard's glass channel. On a phone that's
+   the same 2 by 2 grid at the same 44px targets, with the current
+   section sitting in glass instead of underlined; on desktop the
+   channel turns upright and the sidebar's hard border becomes a
+   hairline that fades before it ends. */
+.settings-account .bs-settings-nav {
+    gap:2px; padding:3px; border-radius:18px;
+    background:var(--bs-track); box-shadow:var(--bs-track-shadow);
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.bs-settings-nav a { border-radius:14px; transition:color 220ms var(--bs-ease); }
+.bs-settings-nav a:hover { background:rgba(255,255,255,.035); color:var(--settings-text); }
+.bs-settings-nav a[aria-current="page"] {
+    color:var(--settings-text);
+    background:var(--bs-glass), rgb(22 27 38 / .72);
+    box-shadow:var(--bs-rim);
+}
+.bs-settings-nav a[aria-current="page"] :is(.fas,.bs-settings-icon) { color:var(--settings-gold); }
+@media(min-width:701px){
+    /* The sidebar keeps the panel's full height so its hairline runs
+       the whole sheet, and the nav centers down that height instead
+       of pinning to the top beside a tall profile form. */
+    .bs-settings-sidebar { border-inline-end:0; position:relative; display:grid; align-content:center; }
+    .bs-settings-sidebar::after {
+        content:""; position:absolute; inset:6px 0 6px auto; width:1px;
+        background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 18%,rgba(255,255,255,.13) 82%,transparent);
+    }
+}
+@media(max-width:700px){
+    /* The hard border was 2px of the old height; the target isn't. */
+    .bs-settings input:not([type=file],[type=checkbox],[type=range]) { min-height:44px; }
+    .bs-settings-sidebar { border-bottom:0; }
+    .bs-settings-layout { gap:10px; }
+    .bs-settings-nav a { border-bottom:0; border-radius:14px; }
+    .bs-settings-nav a[aria-current="page"] { border-bottom:0; }
+}
+
+/* Rows keep their heights. The only change is the edge: hairlines
+   fade at both sides instead of stopping dead, same as the
+   dashboard's alert rows. */
+.bs-setting-row,.bs-form-actions { border-top:0; position:relative; }
+.bs-property-list div { border-bottom:0; position:relative; }
+:is(.bs-setting-row,.bs-form-actions)::before,.bs-property-list div::after {
+    content:""; position:absolute; inset:0 0 auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(255,255,255,.11) 8%,rgba(255,255,255,.11) 92%,transparent);
+}
+.bs-property-list div::after { inset:auto 0 0; }
+#bse-password { border-block:0; position:relative; }
+#bse-password::before,#bse-password::after {
+    content:""; position:absolute; inset:0 0 auto; height:1px; pointer-events:none;
+    background:linear-gradient(to right,transparent,rgba(255,255,255,.11) 8%,rgba(255,255,255,.11) 92%,transparent);
+}
+#bse-password::after { inset:auto 0 0; }
+
+/* Inputs are what a member touches here, so they get the sunken
+   channel: light along the bottom lip, shadow at the floor, no hard
+   border. Focus lights the channel from inside with gold, and the
+   keyboard outline stays exactly as it was. A readonly field is
+   shallower than an editable one, because it isn't a control. */
+.bs-settings input:not([type=file],[type=checkbox],[type=range]) {
+    border:0; border-radius:13px; padding:8px 13px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bs-track), rgb(10 13 19 / .6);
+    box-shadow:var(--bs-track-shadow), inset 0 0 0 1px rgba(255,255,255,.05);
+    transition:box-shadow 240ms var(--bs-ease);
+}
+.bs-settings input:not([type=file],[type=checkbox],[type=range]):focus {
+    background:
+        radial-gradient(ellipse 60% 120% at 12% 0, #ffe9bf1a, transparent 70%),
+        var(--bs-track), rgb(13 17 25 / .8);
+    box-shadow:var(--bs-track-shadow),
+        inset 0 0 0 1px rgba(226,207,181,.55),
+        inset 0 1px 1px #fff8e64d,
+        0 0 0 4px rgba(179,161,125,.12);
+}
+.bs-settings input[readonly]:not(:focus) {
+    background:rgba(255,255,255,.02);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.bs-settings input::placeholder { color:#7c7a75; }
+.bs-field-pair label,.bs-crop label {
+    font-family:var(--bs-mono); font-size:.66rem;
+    letter-spacing:.07em; text-transform:uppercase;
+}
+#memberSince,#desk-agent-key,#desk-agent-setup code { font-family:var(--bs-mono); font-size:.8rem; }
+
+/* Buttons in glass, same pills as the dashboard's own controls. The
+   primary action takes the locked engine's gold glass, and a
+   disabled save goes quiet instead of pretending to be gold. */
+.bs-btn {
+    border:0; border-radius:999px; padding:0 16px; color:var(--settings-text);
+    background:var(--bs-glass), rgb(16 22 33 / .48); box-shadow:var(--bs-rim);
+    transition:color 220ms var(--bs-ease);
+}
+.bs-btn:hover { background:var(--bs-glass), rgb(24 30 43 / .62); }
+.bs-btn-primary {
+    background:var(--bs-glass), rgb(225 202 165 / .92);
+    box-shadow:var(--bs-rim); color:#241c10; font-weight:680;
+}
+.bs-btn-primary:hover { background:#f1dfc5; color:#241c10; }
+.bs-btn-primary:disabled {
+    background:var(--bs-track); box-shadow:var(--bs-track-shadow);
+    color:#8d887c;
+}
+.bs-text-btn { color:var(--settings-gold); }
+.bs-avatar {
+    border:0;
+    background:var(--bs-glass), rgb(22 27 38 / .72);
+    box-shadow:var(--bs-rim);
+}
+.bs-password-field .eye-btn { color:var(--settings-muted); border-radius:13px; }
+.bs-password-field .eye-btn:hover { color:var(--settings-text); }
+
+/* Danger stays danger. Glass doesn't get to soften the one signal a
+   member has to read correctly the first time, so disconnecting a
+   key and every error keep their red, their contrast, and a plain
+   surface. Removing a photo is reversible, so it only warms up. */
+#desk-agent-disconnect {
+    color:#ffb3ab; background:rgb(58 24 24 / .55);
+    box-shadow:inset 0 0 0 1px rgba(255,138,128,.45), inset 0 1px 1px rgba(255,200,194,.18);
+}
+#desk-agent-disconnect:hover { background:rgb(76 29 29 / .65); color:#ffc4bd; }
+#avatarRemoveBtn { color:#e8a49c; }
+.bs-account-issue,.bs-settings .alert-error {
+    border:0; border-radius:13px;
+    box-shadow:inset 0 0 0 1px rgba(255,138,128,.4);
+}
+.bs-settings .alert-success {
+    border:0; border-radius:13px;
+    box-shadow:inset 0 0 0 1px rgba(116,220,160,.32);
+}
+
+/* The plan stops being a hard-bordered box and becomes a sheet of
+   glass with the light at its top edge. The status inside it is a
+   pill a member can scan without reading: green dot and word when
+   active, amber when something needs attention. Connection state
+   gets the same pill, so linked or not reads at a glance. */
+.bs-subscription-heading {
+    border:0; border-radius:18px; padding:16px 18px;
+    background:
+        radial-gradient(ellipse 55% 130px at 12% 0, #ffe9bf14, transparent 70%),
+        var(--bs-glass), rgb(13 16 22 / .55);
+    box-shadow:var(--bs-rim);
+}
+.bs-subscription-heading small {
+    font-family:var(--bs-mono); font-size:.66rem;
+    letter-spacing:.09em; text-transform:uppercase;
+}
+.bs-subscription-heading strong {
+    font-family:var(--bs-serif); font-weight:500;
+    font-size:1.5rem; letter-spacing:-.012em; line-height:1.1;
+}
+.bs-status {
+    display:inline-flex; align-items:center; gap:7px; flex:none;
+    min-height:32px; padding:0 13px; border-radius:999px;
+    font-family:var(--bs-mono); font-size:.72rem; letter-spacing:.04em;
+    color:#96deb0; background:rgb(18 38 28 / .55);
+    box-shadow:inset 0 0 0 1px rgba(116,220,160,.35), inset 0 1px 1px rgba(200,255,220,.14);
+}
+.bs-status .fas { font-size:.45rem; }
+.bs-status.status-inactive {
+    color:#f2c18d; background:rgb(46 33 18 / .55);
+    box-shadow:inset 0 0 0 1px rgba(242,193,141,.4), inset 0 1px 1px rgba(255,230,200,.14);
+}
+#desk-agent-status {
+    justify-self:start; display:inline-flex; align-items:center;
+    min-height:32px; padding:0 13px; border-radius:999px;
+    font-family:var(--bs-mono); font-size:.74rem; font-weight:500; letter-spacing:.03em;
+    color:var(--settings-gold);
+    background:var(--bs-glass), rgb(16 22 33 / .48); box-shadow:var(--bs-rim);
+}
+
+/* The alerts toggle is a glass channel with the dashboard's gold
+   bead inside it, and the crop slider rides the same bead. The
+   checkbox was an 18px target; the switch and its label row aren't. */
+.bs-agent-alerts label { min-height:44px; gap:11px; cursor:pointer; }
+.bs-agent-alerts input[type=checkbox] {
+    appearance:none; -webkit-appearance:none; position:relative; flex:none;
+    width:50px; height:30px; margin:0; border:0; border-radius:999px; cursor:pointer;
+    background:var(--bs-track); box-shadow:var(--bs-track-shadow);
+}
+.bs-agent-alerts input[type=checkbox]::after {
+    content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+    background:radial-gradient(circle at 34% 26%, #f4f6fa, #b9c2d0 45%, #7d8898);
+    box-shadow:inset 0 -2px 3px -1px rgb(20 26 38 / .6), 0 1px 4px rgb(0 0 0 / .5);
+    transition:transform 340ms var(--bs-ease);
+}
+.bs-agent-alerts input[type=checkbox]:checked {
+    background:linear-gradient(180deg,#8f7340,#a98a52 45%,#6d5626);
+    box-shadow:inset 0 2px 5px -2px rgb(0 0 0 / .65), inset 0 -1px 1px #ffe9bf40;
+}
+.bs-agent-alerts input[type=checkbox]:checked::after {
+    transform:translateX(20px);
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:inset 0 -2px 3px -1px #6d5626b3, 0 0 9px #d7b88773, 0 1px 3px rgb(0 0 0 / .5);
+}
+.bs-settings input[type=range] {
+    appearance:none; -webkit-appearance:none; height:6px; min-height:6px;
+    border-radius:999px; background:var(--bs-track);
+    box-shadow:inset 0 1px 1px #d5e5fa26, inset 0 -1px 1px #ffffff10,
+               inset 0 2px 3px -1px rgb(0 0 0 / .6);
+    margin-block:12px;
+}
+.bs-settings input[type=range]::-webkit-slider-thumb {
+    appearance:none; -webkit-appearance:none; width:22px; height:22px; border-radius:50%; border:0;
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:inset 0 -2px 3px -1px #6d5626b3, 0 0 9px #d7b88773, 0 1px 3px rgb(0 0 0 / .5);
+}
+.bs-settings input[type=range]::-moz-range-thumb {
+    width:22px; height:22px; border-radius:50%; border:0;
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:inset 0 -2px 3px -1px #6d5626b3, 0 0 9px #d7b88773, 0 1px 3px rgb(0 0 0 / .5);
+}
+
+/* One inevitable move per element, then rest. A section arrives
+   once when it's picked, a press settles the control it touched,
+   and reduced motion turns all of it off. */
+@media(prefers-reduced-motion:no-preference){
+    .acc-panel:not([hidden]) { animation:bs-panel-in 340ms var(--bs-ease) both; }
+    @keyframes bs-panel-in { from { opacity:0; transform:translateY(7px); } }
+    .bs-settings-nav a,.bs-btn { transition:color 220ms var(--bs-ease), transform 180ms var(--bs-ease); }
+    .bs-settings-nav a:active,.bs-btn:active { transform:scale(.97); }
+}
+@media(prefers-reduced-motion:reduce){
+    .bs-settings *, .bs-settings *::after { transition:none !important; animation:none !important; }
+}
+
+/* ================================================================
+   Profile, rebuilt. December 19th, 2026.
+
+   The shared recipe is written down in trade-desk-glass.css; this
+   panel was breaking all seven points of it. No surface at all, a
+   generic two-column admin form floating on black, duplicate
+   labels saying Name over First name, a 45px avatar lost in a
+   row, and a disabled save ghosting in the bottom right corner.
+   It looked unfinished because nothing in it was composed.
+
+   Now it is one sheet with the identity as the monument: the
+   photo large and centered under a centered serif title, a gold
+   rule fading under it, controls as centered glass pills, then
+   the fields in one centered column at a readable width. The
+   row labels that duplicated the field labels step back to
+   screen readers, the field labels take the mono gold voice, and
+   Save centers as the one primary action. Every field, id, save
+   behavior and validation is untouched; this is presentation.
+   The other panels keep their list shape on purpose: a list of
+   settings is a list, and only the identity panel earns the
+   monument. Subscription already carries its own glass sheet.
+   ================================================================ */
+
+#panel-profile {
+    border-radius:18px; padding:24px 34px 20px;
+    background:
+        radial-gradient(ellipse 55% 160px at 50% 0, #ffe9bf14, transparent 70%),
+        linear-gradient(180deg,#101116,#08090c 220px);
+    box-shadow:
+        inset 0 1px 1px #fff8e652, inset 1px 0 1px #d5e5fa1a,
+        inset -1px 0 1px #c3d6ee14, inset 0 -1px 1px #ffffff08;
+}
+#panel-profile .bs-panel-title { margin:0 0 4px; text-align:center; }
+#panel-profile .bs-panel-title h2 { font-size:1.65rem; line-height:1.1; }
+#panel-profile .bs-panel-title::after {
+    content:""; display:block; height:1px; margin:14px auto 6px; max-width:420px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+#panel-profile .bs-setting-row {
+    grid-template-columns:minmax(0,1fr); justify-items:center;
+    gap:6px; padding:11px 0 2px; text-align:center;
+}
+#panel-profile .bs-setting-row::before { display:none; }
+#panel-profile .bs-photo-row > div:first-child strong,
+#panel-profile .bs-setting-row > strong {
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap;
+}
+#panel-profile .bs-photo-row { position:relative; padding-top:10px; }
+#panel-profile .bs-photo-controls {
+    flex-direction:row; flex-wrap:wrap; justify-content:center;
+    align-items:center; gap:10px 12px; max-width:420px;
+}
+#panel-profile .bs-photo-controls .bs-avatar { flex:0 0 auto; margin-inline:calc(50% - 56px); }
+#panel-profile .bs-avatar {
+    width:112px; height:112px; font-size:1.8rem;
+    user-select:none; -webkit-user-select:none;
+    box-shadow:var(--bs-rim), 0 0 0 1px rgba(179,161,125,.35), 0 14px 34px -12px rgb(0 0 0 / .8);
+}
+#panel-profile .bs-avatar img { -webkit-user-drag:none; }
+#panel-profile .bs-avatar.is-draggable { cursor:grab; touch-action:none; }
+#panel-profile .bs-avatar.is-dragging { cursor:grabbing; }
+#panel-profile .bs-avatar:focus-visible {
+    outline:2px solid rgba(201,176,55,.75); outline-offset:3px;
+}
+#panel-profile .bs-photo-controls .bs-btn { min-height:44px; padding:0 20px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; letter-spacing:0; text-transform:none; }
+#panel-profile .bs-text-btn {
+    min-height:44px; padding:0 10px;
+    font-size:.76rem; color:#e8a49c;
+}
+#panel-profile .bs-avatar-status { grid-column:1/-1; text-align:center; }
+#panel-profile .bs-field-pair {
+    width:min(520px,100%); gap:12px; text-align:left;
+}
+#panel-profile .bs-setting-row > :is(input) { width:min(520px,100%); }
+#panel-profile .bs-setting-row > div:has(> label),
+#panel-profile .bs-setting-row > label {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+}
+#panel-profile .bs-setting-row small {
+    margin-top:5px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:.74rem; letter-spacing:0; text-transform:none;
+}
+#panel-profile .bs-setting-row small a { color:var(--settings-gold); }
+#panel-profile input:not([type=file],[type=checkbox],[type=range]) {
+    min-height:48px; border-radius:14px; text-align:center; font-size:.95rem;
+}
+#panel-profile .bs-field-pair input { text-align:center; }
+#panel-profile .bs-form-actions {
+    flex-direction:column; justify-content:center; gap:12px;
+    border-top:0; padding:16px 0 2px; min-height:0; text-align:center;
+}
+#panel-profile .bs-form-actions::before {
+    inset:0 12% auto;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.45) 50%,transparent);
+}
+#panel-profile .bs-btn-primary {
+    min-height:48px; min-width:min(240px,100%); padding:0 28px; font-size:.88rem;
+}
+#panel-profile .alert { text-align:center; }
+@media(max-width:700px){
+    #panel-profile { border-radius:16px; padding:24px 18px 20px; }
+    #panel-profile .bs-panel-title h2 { font-size:1.6rem; }
+    #panel-profile .bs-avatar { width:96px; height:96px; margin-inline:calc(50% - 48px); }
+    #panel-profile .bs-setting-row.bs-photo-row {
+        grid-template-columns:minmax(0,1fr); gap:8px;
+    }
+    #panel-profile .bs-photo-controls { justify-content:center; }
+    #panel-profile .bs-field-pair { gap:10px; }
+}
+
+/* Composition pass, December 19th, 2026. He centered this page
+   piece by piece, sidebar down the panel, profile sheet, photo,
+   so the rest gets audited in one pass against the shared recipe
+   instead of waiting for the next pick. The header centers as
+   the page monument with the profile title's fading gold rule.
+   Every panel title takes the same centered serif and rule, so
+   Profile stops being the only composed section. Subscription
+   keeps its plan sheet and centers its support action, with
+   mono gold labels over the property rows. Security's form
+   centers as one column with mono gold labels instead of
+   hugging the left of a wide panel. Connections centers its
+   status instrument, while the key setup stays left-aligned
+   where code has to be read. Targets reach 44px on desktop
+   too, not only on the phone. Fields, save, validation and
+   account logic are untouched. */
+.bs-settings-header {
+    flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+}
+.bs-settings-header::after {
+    content:""; display:block; height:1px; width:min(420px,80%);
+    margin:14px auto 2px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.55) 50%,transparent);
+}
+.bs-panel-title { text-align:center; }
+.bs-panel-title::after {
+    content:""; display:block; height:1px; margin:12px auto 2px; max-width:420px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.45) 50%,transparent);
+}
+.bs-settings-nav a,.bs-btn { min-height:44px; }
+.bs-property-list { max-width:640px; margin-inline:auto; }
+.bs-property-list dt {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+    align-self:center;
+}
+.bs-property-list dd { text-align:right; align-self:center; }
+#panel-subscription .bs-form-actions { justify-content:center; }
+#passwordForm { margin-inline:auto; width:min(440px,100%); }
+#passwordForm > label {
+    font-family:var(--bs-mono); font-size:.66rem; font-weight:400;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--settings-gold);
+    text-align:center;
+}
+#passwordForm > small { text-align:center; }
+.bs-settings #passwordForm input:not([type=file],[type=checkbox],[type=range]) { min-height:44px; }
+#panel-security .bs-form-actions { justify-content:center; }
+#panel-connections .bs-agent-row {
+    grid-template-columns:minmax(0,1fr); justify-items:center;
+    text-align:center; gap:10px;
+}
+#panel-connections .bs-agent-controls { justify-items:center; text-align:center; width:min(560px,100%); }
+#panel-connections .desk-agent-actions { justify-content:center; }
+#desk-agent-setup { text-align:left; width:min(520px,100%); }
+@media(max-width:700px){
+    .bs-property-list dd { text-align:right; }
+}
+#panel-connections #desk-agent-status { justify-self:center; }
+
+/* Settings tabs join the sliding language: the bead travels the
+   channel, a finger can drag it, and the current section stops
+   painting its own glass once the bead is placed. */
+.bs-settings-nav[data-sliding-bead] { position:relative; touch-action:pan-y; }
+/* Same split as the ticker tape if the tabs ever outgrow a phone:
+   the channel scrolls natively, the bead keeps its drag. */
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] { touch-action:pan-x pan-y; overscroll-behavior-x:contain; }
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] > a[aria-current="page"] { touch-action:pan-y; }
+/* Same child rule as the tape: the finger lands on the label
+   inside the tab, so the tab itself stays the target. */
+.bs-settings-nav[data-sliding-bead] > a * { pointer-events:none; }
+.bs-settings-nav[data-sliding-bead][data-glass-scrollable] > a[aria-current="page"] * { touch-action:pan-y; }
+.bs-settings-nav[data-sliding-bead] > a { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+.bs-settings-nav[data-sliding-bead] > a { position:relative; z-index:1; }
+.bs-settings-nav .dd-glass-bead {
+    position:absolute; z-index:0; top:0; left:0; border-radius:14px;
+    pointer-events:none; opacity:0; transform-origin:0 0;
+    will-change:transform;
+    background:var(--bs-glass), rgb(31 37 52 / .88);
+    box-shadow:var(--bs-rim), 0 2px 8px rgb(0 0 0 / .5);
+}
+.bs-settings-nav[data-glass] > a[aria-current="page"] {
+    background:none; box-shadow:none;
+}
+.bs-settings-nav[data-glass] .dd-glass-bead { opacity:1; }
+@media(prefers-reduced-motion:no-preference){
+    .bs-settings-nav .dd-glass-bead { transition:transform 460ms var(--bs-ease), opacity 200ms; }
+    .bs-settings-nav[data-glass-instant] .dd-glass-bead,
+    .bs-settings-nav[data-glass-dragging] .dd-glass-bead { transition:none; }
+    .bs-settings-nav a:active { transform:none; }
+}
+@media(prefers-reduced-motion:reduce){
+    .bs-settings-nav .dd-glass-bead { transition:none; }
+}

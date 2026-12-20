@@ -21,7 +21,7 @@ test('All Settings tabs are deep-linkable with one heading each',()=>{
   assert.match(ui,/aria-current/);
 });
 test('Account forms keep authenticated handlers, a read-only email, and real billing support',()=>{
-  for(const id of ['profileForm','profileSaveBtn','avatarFile','avatarPosY','avatarRemoveBtn','passwordForm','passwordSaveBtn']) {
+  for(const id of ['profileForm','profileSaveBtn','avatarFile','avatarRemoveBtn','passwordForm','passwordSaveBtn']) {
     assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
   }
   assert.match(html,/id="email"[^>]*readonly/);
@@ -31,6 +31,15 @@ test('Account forms keep authenticated handlers, a read-only email, and real bil
   assert.match(app,/first_name: firstName/);
   assert.match(app,/storage\.from\(AVATAR_BUCKET\)\.upload/);
   assert.match(ui,/bcs:account-profile-loaded/);
+});
+
+test('Photo position is dragged on the preview, with no slider row',()=>{
+  assert.ok(!html.includes('avatarPositionWrap'));
+  assert.ok(!html.includes('id="avatarPosY"'));
+  assert.match(html,/id="avatarPreview" role="slider"[^>]*aria-label="Photo position\. Drag to reposition\."/);
+  assert.match(app,/addEventListener\('pointerdown'/);
+  assert.match(app,/setPointerCapture/);
+  assert.match(app,/schedulePosSave\(y\)/);
 });
 
 test('The workspace mounts the canonical Settings controller after its member gate',()=>{

@@ -30,6 +30,7 @@ import {
   hasTopMoverTrend,
   summaryLeader,
 } from '/assets/js/pages/dark-pool-render.js?v=20261201-buysell-label';
+import { loadingGate, loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
 
 const FLASK_BASE = 'https://api.bluechipsignals.online';
 
@@ -74,13 +75,35 @@ function setStatus(kind) {
   el('dp-summary').hidden = kind !== 'ok' || !state.entries.length;
   el('dp-table-card').hidden = kind !== 'ok';
   el('dp-empty').hidden = true;
-  if (kind !== 'ok') { el('dp-weekly-card').hidden = true; el('dp-weekly-note').hidden = false; el('dp-weekly-count').textContent = 'Snapshot unavailable'; }
-  el('dp-count').textContent = kind === 'loading' ? 'Loading snapshot' : kind === 'error' ? 'Snapshot unavailable' : '';
+  // While the snapshot is out, the weekly panel says nothing at all. It
+  // used to show its "history is not available yet" note during the
+  // load, which is a claim about five sessions nobody had checked.
+  if (kind !== 'ok') {
+    el('dp-weekly-card').hidden = true;
+    el('dp-weekly-note').hidden = kind === 'loading';
+    el('dp-weekly-count').textContent = kind === 'loading' ? '' : 'Snapshot unavailable';
+  }
+  el('dp-count').textContent = kind === 'error' ? 'Snapshot unavailable' : '';
+  if (kind === 'error') {
+    const box = el('dp-error');
+    box.className = '';
+    box.innerHTML = loadingError('Unusual activity is unavailable right now.', {
+      detail: 'The latest snapshot could not be loaded.',
+      retry: 'Try again',
+    });
+    box.querySelector('[data-bcs-retry]')
+      ?.addEventListener('click', () => { void loadData(); }, { once: true });
+  }
   if (kind === 'ok') renderBody();
 }
 
 function renderHead() {
-  el('dp-head-row').innerHTML = COLUMNS.map(function (c) {
+  // The plan action owns the last column, after Dark Volume, so the
+  // ticker cell reads clean. It exists only where planning does.
+  const columns = state.onPlan
+    ? [...COLUMNS, { key: 'plan', label: 'Plan', sortable: false }]
+    : COLUMNS;
+  el('dp-head-row').innerHTML = columns.map(function (c) {
     const active = state.sortKey === c.key;
     const arrow = active ? '<span class="dp-sort-arrow" aria-hidden="true">' + (state.sortDir === 'asc' ? '↑' : '↓') + '</span>' : '';
     const cls = ['dp-col-' + c.key];
@@ -102,12 +125,14 @@ function renderBody() {
   if (state.onPlan) {
     [...el('dp-body').rows].forEach((row,index) => {
       const symbol = info.rows[index]?.symbol;
-      if (!row.cells[0] || !/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol || '')) return;
+      const cell = row.insertCell(-1);
+      cell.className = 'dp-plan-cell';
+      if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol || '')) return;
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'desk-activity-plan'; button.dataset.deskPlan = symbol;
       button.textContent = 'Plan';
       button.setAttribute('aria-label','Start a plan for ' + symbol);
-      row.cells[0].append(button);
+      cell.append(button);
     });
   }
   el('dp-count').textContent = pageRangeText(info);
@@ -164,10 +189,17 @@ function renderWeekly() {
     el('dp-date-card').hidden = true;
     el('dp-date-empty').hidden = true;
     el('dp-date-pager').hidden = true;
-    el('dp-weekly-note').hidden = false;
-    el('dp-weekly-note').querySelector('h2').textContent = 'History could not be loaded.';
-    el('dp-weekly-note').querySelector('p').textContent = 'The history file could not be loaded. Try the tab again shortly.';
+    el('dp-weekly-note').hidden = true;
     el('dp-weekly-count').textContent = 'History unavailable';
+    const box = el('dp-weekly-loading');
+    box.innerHTML = loadingError('Weekly history could not load.', {
+      detail: 'The daily rankings still work.',
+      retry: 'Try again',
+    });
+    box.querySelector('[data-bcs-retry]')?.addEventListener('click', () => {
+      state.historyError = false;
+      void loadHistory();
+    }, { once: true });
     return;
   }
   if (state.historyLoading) {
@@ -176,10 +208,11 @@ function renderWeekly() {
     el('dp-date-empty').hidden = true;
     el('dp-date-pager').hidden = true;
     el('dp-weekly-note').hidden = true;
-    el('dp-weekly-count').textContent = 'Loading history';
+    el('dp-weekly-count').textContent = '';
     return;
   }
   if (!state.historyLoaded) return;
+  el('dp-weekly-loading').innerHTML = '';
   if (state.selectedDate) {
     el('dp-weekly-card').hidden = true;
     el('dp-weekly-note').hidden = true;
@@ -197,7 +230,11 @@ function renderWeekly() {
 async function loadHistory() {
   if (state.historyLoaded || state.historyLoading) return;
   state.historyLoading = true;
+  el('dp-weekly-loading').innerHTML = '';
   renderWeekly();
+  const gate = loadingGate(() => {
+    el('dp-weekly-loading').innerHTML = loadingMarkup('rows', { note: 'Weekly history' });
+  });
   try {
     const res = await fetch(FLASK_BASE + '/api/darkpool/sweep-history', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -214,10 +251,10 @@ async function loadHistory() {
   } catch (err) {
     console.error('[DarkPool] history load failed', err);
     state.historyError = true;
-  } finally {
-    state.historyLoading = false;
-    renderWeekly();
   }
+  await gate.done();
+  state.historyLoading = false;
+  renderWeekly();
 }
 
 function wireHistory() {
@@ -364,8 +401,17 @@ async function mergeBuySell() {
 }
 
 async function loadData() {
+  // The desk holds the whole panel for the first mount, so this skeleton
+  // is mostly the retry's. Either way the table waits as a table now,
+  // not as a sentence. There is no quiet refresh here to protect: the
+  // snapshot loads once per mount, and a retry only runs after a failure
+  // left nothing on screen.
+  el('dp-loading').innerHTML = '';
   setStatus('loading');
   el('dp-trend').hidden = true;
+  const gate = loadingGate(() => {
+    el('dp-loading').innerHTML = loadingMarkup('rows', { note: 'Unusual activity' });
+  });
   try {
     const res = await fetch(FLASK_BASE + '/api/darkpool/sweep', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -386,11 +432,13 @@ async function loadData() {
       : 'Estimated from public trade prints. Venue attribution is unavailable. Buy share is a tick-rule estimate of the buy/sell lean in dark prints. It shows a lean, not proof of accumulation or distribution.';
     renderSummary();
     renderTrend(payload);
+    await gate.done();
     setStatus('ok');
     if (state.tab === 'weekly') loadHistory();
   } catch (err) {
     console.error('[DarkPool] load failed', err);
     el('dp-asof').textContent = 'Snapshot unavailable';
+    await gate.done();
     setStatus('error');
   }
 }

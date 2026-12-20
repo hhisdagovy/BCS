@@ -6,7 +6,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Dashboard | Blue Chip Signals</title>
 <!-- dashboard preload start -->
-<link rel="preload" as="style" href="/assets/css/global.css?v=floral-light1">
+<link rel="preload" as="style" href="/assets/css/global.css?v=20261219-loading2">
 <link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,11 @@
 <link rel="modulepreload" href="/assets/js/pages/dashboard-app.js?v=20261219-locked">
 <link rel="preload" as="script" href="/assets/js/nav-component.js?v=workspace-expanded">
 <!-- dashboard preload end -->
-<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=brand-lockup1"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=20261219-lockedcard3">
+<link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=brand-lockup1"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=20261219-scrub2">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=native-card-handoff">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-history-workspace.css?v=embedded-settings">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-glass.css?v=20261219-tape2">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-shell-glass.css?v=20261219-shellglass1">
 
 
     <style id="bcs-auth-gate-style">
@@ -28,8 +30,17 @@
     #dd-auth-shell{display:none}
     html.bcs-auth-pending #dd-auth-shell{
         display:block;visibility:visible;position:absolute;inset:0 0 auto;
-        min-height:100vh;background:#050810;
+        min-height:100vh;background:#07080b;
     }
+    /* A load that failed after the gate opened shows the banner in the
+       overview, and panels that never landed shouldn't keep breathing
+       under it as if help were on the way. Panels that do land replace
+       their own placeholder, so stilling the motion costs them nothing. */
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton,
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton::after{
+        animation:none!important;
+    }
+    #dd-overview-workspace:has(> #dd-member-error:not([hidden])) .bcs-skeleton{opacity:.55}
     html.bcs-auth-pending nav.nav-premium:not([data-nav-preparing]){visibility:visible}
     html.bcs-auth-pending nav.nav-premium .nav-container > :not(.logo,.nav-links,.hamburger-menu){visibility:hidden!important}
     html.bcs-auth-pending nav.nav-workspace .nav-container > .nav-member-menu{visibility:inherit!important}
@@ -38,7 +49,7 @@
     </style>
     <script>document.documentElement.classList.add('bcs-auth-pending');</script>
 </head><body class="dash-desk">
-<div id="dd-auth-shell">
+<div id="dd-auth-shell" class="bcs-load">
  <div class="dd-welcome dmc-greeting">
   <div class="dmc-greeting-inner">
    <div class="dmc-greeting-top">
@@ -66,6 +77,7 @@
 <script>document.querySelector('nav.nav-premium')?.setAttribute('inert','');</script>
 <main id="main">
  <header class="dd-welcome dmc-greeting" aria-label="Member dashboard">
+  <span class="dmc-flower-light" aria-hidden="true"></span>
   <div class="dmc-greeting-inner">
    <div class="dmc-greeting-top">
     <div class="dmc-greeting-left">
@@ -97,7 +109,7 @@
  <section id="market-read" class="dd-dispatch" aria-labelledby="dashboard-market-title">
   <div class="dd-dispatch-story">
    <div class="dd-dispatch-top">
-    <p class="dd-label"><a href="/briefings" class="dd-market-archive">Market Read</a> <time class="dd-dispatch-time" id="dashboard-market-time"></time></p>
+    <p class="dd-label"><a href="/briefings" class="dd-market-archive">Market Read</a></p>
     <button type="button" id="dashboard-market-spy" class="dd-market-quote">
      <span>SPY</span> <strong>—</strong> <span aria-hidden="true">↗</span>
     </button>
@@ -110,6 +122,7 @@
      </div>
      <h2 id="dashboard-market-title" hidden>Market read</h2>
      <p class="dd-dispatch-summary" id="dashboard-market-summary"></p>
+     <time class="dd-dispatch-time dd-dispatch-dateline" id="dashboard-market-time"></time>
      <div role="navigation" class="dd-dispatch-sources" id="dashboard-market-sources" aria-label="Briefing and supporting sources"></div>
     </div>
     <div class="dd-briefing-controls" id="dashboard-market-controls" hidden>
@@ -214,10 +227,11 @@
 
  <div class="dd-pair" id="dd-market-pair">
   <section class="dd-panel dd-pulse" id="tv-spy-chart" aria-labelledby="db-chart-title">
-   <div class="dd-panel-head"><div><h2 id="db-chart-title">SPY <span>·</span> S&amp;P 500 ETF</h2></div><div id="dd-range" class="dd-switch" role="group" aria-label="Chart range"><button type="button" data-db-chart-range="day" aria-pressed="true">1D</button><button type="button" data-db-chart-range="week" aria-pressed="false">1W</button></div></div>
+   <div class="dd-panel-head"><div><h2 id="db-chart-title"><span id="db-chart-logo" aria-hidden="true"></span><span id="db-chart-title-text">SPY <span>·</span> S&amp;P 500 ETF</span></h2></div></div>
    <div class="dd-quote"><strong id="db-chart-price" class="bcs-skeleton dd-sk-quote"></strong><span id="db-chart-move" class="bcs-skeleton dd-sk-move"></span></div>
    <div class="dd-chart-caption"><span id="db-chart-caption">Regular session · ET</span><output id="db-chart-readout" hidden></output></div>
-   <div class="dd-chart-frame" id="db-chart-frame" hidden><div class="dd-chart-zone"><svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart"><defs><linearGradient id="dd-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b3a17d" stop-opacity=".19"/><stop offset="1" stop-color="#b3a17d" stop-opacity="0"/></linearGradient></defs><g id="db-chart-grid"></g><path id="db-chart-fill" fill="url(#dd-fill)"/><path id="db-chart-line" fill="none" stroke="var(--dd-gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="4"/></g><circle id="db-chart-point" r="4" fill="var(--dd-gold)"/></svg><input id="db-chart-scrub" type="range" min="0" max="55" value="55" aria-label="Inspect chart price by time"></div>
+   <div id="dd-range" class="dd-switch dd-timeframes" role="group" aria-label="Chart timeframe"><button type="button" data-db-chart-range="1m" aria-pressed="true">1m</button><button type="button" data-db-chart-range="5m" aria-pressed="false">5m</button><button type="button" data-db-chart-range="15m" aria-pressed="false">15m</button><button type="button" data-db-chart-range="30m" aria-pressed="false">30m</button><button type="button" data-db-chart-range="1h" aria-pressed="false">1h</button></div>
+   <div class="dd-chart-frame" id="db-chart-frame" hidden><div class="dd-chart-zone"><svg id="db-market-svg" viewBox="0 0 578 200" preserveAspectRatio="none" role="img" aria-label="Regular-session price chart"><defs><linearGradient id="dd-fill-levels" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".34"/><stop offset=".55" stop-color="#8a6f3c" stop-opacity=".2"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".13"/></linearGradient><linearGradient id="dd-beam-light" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e3c07a" stop-opacity="0"/><stop offset=".5" stop-color="#e3c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e3c07a" stop-opacity="0"/></linearGradient><clipPath id="dd-chart-clip"><path id="db-chart-clip-path"/></clipPath></defs><g id="db-chart-grid"></g><rect id="db-chart-beam" width="18" rx="9" aria-hidden="true"/><path id="db-chart-fill" fill="url(#dd-fill-levels)"/><g id="db-chart-levels" clip-path="url(#dd-chart-clip)" aria-hidden="true"></g><path id="db-chart-glow" fill="none" aria-hidden="true"/><path id="db-chart-line" fill="none" stroke="var(--dd-gold)" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="db-chart-crosshair" visibility="hidden" aria-hidden="true"><line id="db-chart-guide" y1="18" y2="184"/><circle id="db-chart-cursor" r="3.5"/></g><circle id="db-chart-halo" r="7" aria-hidden="true"/><circle id="db-chart-point" r="2.75" fill="var(--dd-gold)"/></svg><input id="db-chart-scrub" type="range" min="0" max="55" value="55" aria-label="Inspect chart price by time"></div>
    <div id="db-price-axis" aria-hidden="true"></div>
    <div class="dd-axis" id="db-time-axis" aria-hidden="true"></div></div>
    <div class="dd-chart-frame dd-chart-skeleton" id="db-chart-skeleton" aria-hidden="true">
@@ -280,11 +294,12 @@
  </section>
 </main>
 
-    <script src="assets/js/lazy-widget-loader.js?v=20261219-dashboard" defer></script>
+    <script src="assets/js/lazy-widget-loader.js?v=20261219-levels1" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=20261219-locked"></script>
-    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=member-loading"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=20261219-lockedcard3"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=20261219-dateline1"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=20261219-levels1"></script>
     <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
-    <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=alert-slide-return"></script>
+    <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=loading-placeholders"></script>
+    <script type="module" src="/assets/js/pages/dashboard-glass.mjs?v=20261219-tape2"></script>
 </body>
 </html>

@@ -2,6 +2,8 @@
 import { redirectToLogin, performSupabaseLogout } from '/assets/js/supabase-auth-check.js';
         import { parseFunctionsHttpError } from '/src/lib/parse-functions-http-error.js';
         import { unwrapMemberPayload } from '/src/lib/member-state-unwrap.js';
+        import { loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
+        import { holdRegion } from '/assets/js/member-loading-region.mjs';
 
 export function startAccountPage(root, {embedded=false}={}) {
         const byId = id => root.querySelector('#'+id);
@@ -16,6 +18,11 @@ export function startAccountPage(root, {embedded=false}={}) {
         let sessionUser = null;
         let memberState = null;
         let canSaveProfile = true;
+        // The first read holds the whole layout, and later reads don't.
+        // Saving a profile re-reads the account, and a member who just
+        // typed their name shouldn't watch it turn back into a skeleton.
+        let accountLoaded = false;
+        let accountHold = null;
         let currentAvatarUrl = '';
         /** 0 = top of image, 100 = bottom. Default 35 favors faces. */
         let currentAvatarPosY = 35;
@@ -74,8 +81,7 @@ export function startAccountPage(root, {embedded=false}={}) {
             const letterEl = byId('avatarPreviewLetter');
             const imgEl = byId('avatarPreviewImg');
             const removeBtn = byId('avatarRemoveBtn');
-            const posWrap = byId('avatarPositionWrap');
-            const posInput = byId('avatarPosY');
+            const previewEl = byId('avatarPreview');
             const y = clampPosY(posY != null ? posY : currentAvatarPosY);
             currentAvatarPosY = y;
 
@@ -97,10 +103,10 @@ export function startAccountPage(root, {embedded=false}={}) {
                 }
             }
             if (removeBtn) removeBtn.hidden = !url;
-            if (posWrap) posWrap.hidden = !url;
-            if (posInput) {
-                posInput.value = String(y);
-                posInput.setAttribute('aria-valuenow', String(y));
+            if (previewEl) {
+                previewEl.classList.toggle('is-draggable', Boolean(url));
+                previewEl.tabIndex = url ? 0 : -1;
+                previewEl.setAttribute('aria-valuenow', String(y));
             }
             currentAvatarUrl = url || '';
             syncAvatarMenu(firstName, email, url, y);
@@ -222,7 +228,7 @@ export function startAccountPage(root, {embedded=false}={}) {
                 const url = await uploadAvatarFile(file);
                 const first = byId('firstName')?.value || '';
                 renderAvatarPreview(url, first, sessionUser.email || '', currentAvatarPosY);
-                setAvatarStatus('Photo updated. Adjust position if needed.', 'ok');
+                setAvatarStatus('Photo updated. Drag the photo to reposition it.', 'ok');
                 setTimeout(() => setAvatarStatus(''), 4000);
             } catch (err) {
                 console.error('Avatar upload failed:', err);
@@ -246,16 +252,64 @@ export function startAccountPage(root, {embedded=false}={}) {
             }
         });
 
-        byId('avatarPosY')?.addEventListener('input', function (e) {
-            const y = clampPosY(e.target.value);
+        /* The preview itself is the position control: drag the photo
+           up or down, or focus it and use the arrow keys. It writes
+           the same 0 to 100 value the old slider did, through the
+           same debounced save. */
+        function setAvatarPosY(value) {
+            const y = clampPosY(value);
+            if (y === currentAvatarPosY) return;
             currentAvatarPosY = y;
-            e.target.setAttribute('aria-valuenow', String(y));
-            const imgEl = byId('avatarPreviewImg');
-            applyAvatarObjectPosition(imgEl, y);
+            byId('avatarPreview')?.setAttribute('aria-valuenow', String(y));
+            applyAvatarObjectPosition(byId('avatarPreviewImg'), y);
             const first = byId('firstName')?.value || '';
             syncAvatarMenu(first, sessionUser?.email || '', currentAvatarUrl, y);
             schedulePosSave(y);
-        });
+        }
+
+        const avatarPreviewEl = byId('avatarPreview');
+        if (avatarPreviewEl) {
+            let drag = null;
+            avatarPreviewEl.addEventListener('pointerdown', function (e) {
+                if (!currentAvatarUrl || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                drag = {
+                    id: e.pointerId,
+                    startY: e.clientY,
+                    startPos: currentAvatarPosY,
+                    height: avatarPreviewEl.getBoundingClientRect().height || 1
+                };
+                avatarPreviewEl.setPointerCapture(e.pointerId);
+                avatarPreviewEl.classList.add('is-dragging');
+                e.preventDefault();
+            });
+            avatarPreviewEl.addEventListener('pointermove', function (e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                /* Dragging the photo down reveals its top, so the
+                   saved position moves toward 0. */
+                setAvatarPosY(drag.startPos - ((e.clientY - drag.startY) / drag.height) * 100);
+            });
+            const endDrag = function (e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                drag = null;
+                avatarPreviewEl.classList.remove('is-dragging');
+            };
+            avatarPreviewEl.addEventListener('pointerup', endDrag);
+            avatarPreviewEl.addEventListener('pointercancel', endDrag);
+            avatarPreviewEl.addEventListener('keydown', function (e) {
+                if (!currentAvatarUrl) return;
+                const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[e.key];
+                if (step != null) {
+                    setAvatarPosY(currentAvatarPosY + step);
+                    e.preventDefault();
+                } else if (e.key === 'Home') {
+                    setAvatarPosY(0);
+                    e.preventDefault();
+                } else if (e.key === 'End') {
+                    setAvatarPosY(100);
+                    e.preventDefault();
+                }
+            });
+        }
 
         function showAlert(id, msg) {
             const el = byId(id);
@@ -393,6 +447,21 @@ export function startAccountPage(root, {embedded=false}={}) {
         });
 
         async function initAccountPage() {
+            // The layout goes away before the first await, not after it.
+            // Embedded in the dashboard the markup is already on screen by
+            // the time this runs, and standalone the auth gate used to
+            // lift before the fetch, so both routes showed a profile with
+            // a "Loading" email, a plan that wasn't a plan yet, and an
+            // avatar letter belonging to nobody.
+            if (!accountLoaded) {
+                if (accountHold) accountHold.again();
+                else accountHold = holdRegion(
+                    [root.querySelector('.bs-settings-header'), root.querySelector('.bs-settings-layout')],
+                    loadingMarkup('settings', { note: 'Your account' }));
+            }
+            // A skeleton carries no account, so the auth gate can lift
+            // over it. Waiting for the session first left a blank page.
+            releaseGate();
             try {
                 if (!await ensureSession()) return false;
 
@@ -408,13 +477,29 @@ export function startAccountPage(root, {embedded=false}={}) {
 
                 canSaveProfile = true;
                 if (!hasAccountIssue) hideAlert('profileError');
+                accountLoaded = true;
+                const hold = accountHold;
+                accountHold = null;
+                await hold?.release();
                 return true;
             } catch (err) {
                 releaseGate();
                 console.error('Error loading account:', err);
-                const issue = byId('accountIssue');
-                if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
-                showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
+                // A refresh that misses keeps the account that's on screen
+                // and says so in the form. A first read that misses has
+                // nothing honest underneath, so the card takes the layout.
+                // Embedded, the shell still gets its false and owns what
+                // happens to the slot from there.
+                if (accountLoaded) {
+                    const issue = byId('accountIssue');
+                    if (issue) { issue.textContent = ACCOUNT_ISSUE_MESSAGE; issue.hidden = false; }
+                    showAlert('profileError', err.message || ACCOUNT_ISSUE_MESSAGE);
+                } else {
+                    await accountHold?.fail(loadingError('Your account could not load.', {
+                        detail: ACCOUNT_ISSUE_MESSAGE,
+                        retry: 'Try again',
+                    }), () => { void initAccountPage(); });
+                }
                 return false;
             }
         }

@@ -1,5 +1,6 @@
 import {getSupabase} from '/src/lib/supabase-browser.js';
 import {composeBriefingHtml, fetchRelated} from '../bd-render.mjs';
+import {loadingGate, loadingMarkup, loadingError} from '../member-loading.mjs';
 
 const validSlug = /^[a-z0-9][a-z0-9-]{0,100}$/;
 let readerStyle, archivePromise;
@@ -81,40 +82,67 @@ function prepareArchive() {
     }).catch(error=>{archivePromise=null;throw error;});
 }
 
+// The wait takes the width of the thing it's standing in for: the
+// archive's column under its toolbar, the article's narrower measure.
+// A failure settles into the same sheet, with a retry that runs the
+// whole load again (the archive and reader-style caches clear
+// themselves on failure, and an article still tries the database
+// first and the published page second) and the public page kept
+// beside it. No skeleton gets to breathe forever.
+function briefingError(root, width, message, fallbackLabel, fallbackHref, retry) {
+    const wrap = node('div');
+    wrap.style.cssText = `width:${width};margin-inline:auto`;
+    wrap.innerHTML = loadingError(message,
+        {detail: retry ? 'Nothing is lost. Try again here, or read it on the public Briefing Desk.'
+                       : 'The public Briefing Desk has every issue.',
+         retry: retry ? 'Try again' : ''});
+    const fallback = node('a','dd-link',fallbackLabel);
+    fallback.href = fallbackHref;
+    fallback.dataset.briefingFallback = '';
+    wrap.querySelector('.bcs-load-error').append(fallback);
+    if (retry) wrap.querySelector('[data-bcs-retry]')?.addEventListener('click', retry, {once:true});
+    root.replaceChildren(wrap);
+}
+
 export async function renderWorkspaceBriefing(root, slug, isCurrent) {
-    if (!slug) {
-        const progress = node('p','bcs-load-status','Loading the Briefing Desk…');
-        progress.setAttribute('role','status');
-        root.replaceChildren(progress);
-        try {
-            const archive = await prepareArchive();
-            if (isCurrent()) root.replaceChildren(archive);
-        } catch {
-            if (!isCurrent()) return;
-            progress.textContent = 'The archive couldn’t load here. ';
-            const fallback = node('a','dd-link','Open the public archive');
-            fallback.href = '/briefings';
-            fallback.dataset.briefingFallback = '';
-            progress.append(fallback);
-        }
+    const archive = !slug;
+    const width = archive ? 'min(var(--briefing-width),100%)' : 'min(720px,100%)';
+    if (slug && !validSlug.test(slug)) {
+        // A mangled issue link used to leave the previous briefing
+        // sitting there as if it were the one asked for.
+        if (isCurrent()) briefingError(root, width, 'This briefing link isn’t valid.',
+            'Open the public archive', '/briefings', null);
         return;
     }
-    if (!validSlug.test(slug)) return;
-    const progress=node('p','bcs-load-status','Loading briefing…');
-    progress.setAttribute('role','status');
-    root.replaceChildren(progress);
+    root.replaceChildren();
+    const gate = loadingGate(() => {
+        if (!isCurrent()) return;
+        const wrap = node('div');
+        wrap.style.cssText = `width:${width};margin-inline:auto`;
+        wrap.innerHTML = loadingMarkup(archive ? 'briefing' : 'article',
+            {note: archive ? 'Loading the Briefing Desk…' : 'Loading briefing…'});
+        root.replaceChildren(wrap);
+    });
+    let content;
     try {
-        const [,article]=await Promise.all([prepareReaderStyle(),loadArticle(slug)]);
-        if (!isCurrent()) return;
-        article.querySelector('.bd-back')?.remove();
-        article.querySelectorAll('.bd-reveal,.bd-reveal-child').forEach(el=>el.classList.add('bd-visible'));
-        root.replaceChildren(article);
+        if (archive) {
+            content = await prepareArchive();
+        } else {
+            const [,article] = await Promise.all([prepareReaderStyle(),loadArticle(slug)]);
+            article.querySelector('.bd-back')?.remove();
+            article.querySelectorAll('.bd-reveal,.bd-reveal-child').forEach(el=>el.classList.add('bd-visible'));
+            content = article;
+        }
     } catch {
+        await gate.done();
         if (!isCurrent()) return;
-        progress.textContent='This briefing couldn’t load here. ';
-        const fallback=node('a','dd-link','Open full briefing ↗');
-        fallback.href='/briefings/'+encodeURIComponent(slug)+'/';
-        fallback.dataset.briefingFallback='';
-        progress.append(fallback);
+        briefingError(root, width,
+            archive ? 'The archive couldn’t load here.' : 'This briefing couldn’t load here.',
+            archive ? 'Open the public archive' : 'Open full briefing ↗',
+            archive ? '/briefings' : '/briefings/'+encodeURIComponent(slug)+'/',
+            () => { if (isCurrent()) void renderWorkspaceBriefing(root, slug, isCurrent); });
+        return;
     }
+    await gate.done();
+    if (isCurrent()) root.replaceChildren(content);
 }

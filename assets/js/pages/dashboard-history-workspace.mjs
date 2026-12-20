@@ -1,6 +1,7 @@
 import {layerDeskSections} from './dashboard-desk-deck.mjs?v=trade-desk-research-only';
 import {mountWorkspaceSettings, settingsSection} from './dashboard-settings-workspace.mjs?v=1';
-import {briefingDestination, renderWorkspaceBriefing} from './dashboard-briefing-workspace.mjs?v=full-archive';
+import {briefingDestination, renderWorkspaceBriefing} from './dashboard-briefing-workspace.mjs?v=loading-placeholders';
+import {loadingGate, loadingMarkup, loadingError} from '../member-loading.mjs';
 const main = document.getElementById('main');
 const dashboard = document.getElementById('dd-overview-workspace');
 const historyView = document.getElementById('dd-history-workspace');
@@ -36,6 +37,26 @@ const deckChanged = () => document.dispatchEvent(new Event('bcs:workspace-deck-c
 const surfaces = [dashboard,historyView,briefingView,settingsView];
 const visibleSurface = () => surfaces.find(el=>!el.hidden);
 const showOnly = destination => surfaces.forEach(el=>{el.hidden=el!==destination;});
+
+// Loading placeholders sit beside the real slot, never inside it. The
+// mounts replace their slot's children and unhide it on their own
+// schedule, so a skeleton in there would get swapped for half-started
+// markup. Beside the slot, the gate owns the whole wait: nothing for a
+// fast mount, the settled sheet for a slow one, and an honest error
+// with a working retry when the mount fails.
+const placeholders = new Map();
+function placeholderFor(slotEl) {
+    let el = placeholders.get(slotEl);
+    if (!el) {
+        el = document.createElement('div');
+        slotEl.before(el);
+        placeholders.set(slotEl, el);
+    }
+    return el;
+}
+function wireRetry(holder, retry) {
+    holder.querySelector('[data-bcs-retry]')?.addEventListener('click', retry, {once:true});
+}
 
 async function changeSurface(destination, apply) {
     const token = ++motionSequence;
@@ -125,12 +146,19 @@ function mount() {
         surface.append(deskContent,modal);
         layerDeskSections(surface);
         slot.replaceChildren(surface);
-        const app = await import('./trade-desk-journal.js?v=20261219-locked');
+        const app = await import('./trade-desk-journal.js?v=20261219-loading');
         await app.startEmbeddedDesk();
         slot.hidden = false;
         deckChanged();
         return app;
-    }).catch(error => { mounted = null; throw error; });
+    }).catch(error => {
+        // Mounting moves the fetched markup's children into the slot, so
+        // a failure after that point leaves the cached assets empty.
+        // Drop them too, or a retry would mount an empty Desk.
+        mounted = null;
+        assets = null;
+        throw error;
+    });
     return mounted;
 }
 
@@ -182,19 +210,49 @@ function showDesk(restoreY=0) {
         showOnly(historyView);
         window.scrollTo({top:0, behavior:'instant'});
         if (returnFocus?.matches(':focus-visible')) back.focus({preventScroll:true});
-        status.textContent = slot.hidden ? 'Loading Trade Desk…' : '';
-        if(deskFallback)deskFallback.hidden=true;
-        mount().then(app => {
+        status.textContent = '';
+        if (deskFallback) deskFallback.href = '/trade-desk.html#' + target;
+        const holder = placeholderFor(slot);
+        const attempt = async () => {
+            holder.replaceChildren();
+            if (deskFallback) deskFallback.hidden = true;
+            // The member waits in the room they asked for: the Desk's own
+            // tabs with the target lit, a chart sheet for Overview and
+            // rows for the rest. Plan and Analytics aren't tabs in the
+            // shared markup, so those two show the tabs with none lit.
+            const gate = loadingGate(() => {
+                if (epoch === current && slot.hidden) {
+                    holder.innerHTML = loadingMarkup(target === 'overview' ? 'deskChart' : 'desk',
+                        {note:'Loading Trade Desk…', active:target});
+                }
+            });
+            let app;
+            try {
+                app = await mount();
+            } catch {
+                await gate.done();
+                if (epoch !== current) return;
+                slot.hidden = true;
+                holder.innerHTML = loadingError('Trade Desk couldn’t load here.',
+                    {detail:'Try again, or open the standalone Trade Desk to continue.', retry:'Try again'});
+                wireRetry(holder, () => { if (epoch === current) void attempt(); });
+                if (deskFallback) deskFallback.hidden = false;
+                return;
+            }
+            // The mount unhid the slot, but nothing has painted yet. Hold
+            // the skeleton for the gate's remainder, pick the tab while
+            // it's still covered, then swap once.
+            if (gate.shown) slot.hidden = true;
+            if (epoch === current) app.selectEmbeddedDeskView(target);
+            await gate.done();
             if (epoch !== current) return;
-            app.selectEmbeddedDeskView(target);
+            holder.replaceChildren();
+            slot.hidden = false;
             status.textContent = '';
             deckChanged();
             if (restoreY) window.scrollTo({top:restoreY,behavior:'instant'});
-        }).catch(() => {
-            if (epoch !== current) return;
-            status.textContent = 'Trade Desk couldn’t load here. Open the standalone Trade Desk to continue.';
-            if(deskFallback)deskFallback.hidden=false;
-        });
+        };
+        void attempt();
     });
 }
 
@@ -274,23 +332,49 @@ function showSettings() {
         window.scrollTo({top:0,behavior:'instant'});
         settingsBack.focus({preventScroll:true});
         settingsFallback.href = '/account#'+section;
-        settingsFallback.hidden = true;
-        settingsStatus.textContent = settingsMount ? '' : 'Loading Settings…';
-        settingsMount ||= mountWorkspaceSettings(settingsSlot,selectSettings).catch(error=>{
-            settingsMount = null;
-            throw error;
-        });
-        settingsMount.then(controller=>{
+        settingsStatus.textContent = '';
+        const holder = placeholderFor(settingsSlot);
+        const attempt = async () => {
+            holder.replaceChildren();
+            settingsFallback.hidden = true;
+            const gate = loadingGate(() => {
+                if (epoch !== current || !settingsSlot.hidden) return;
+                holder.innerHTML = loadingMarkup('settings', {note:'Loading Settings…'});
+                // The shared sheet lights Profile. Light the section the
+                // member actually asked for.
+                const nav = [...holder.querySelectorAll('.bcs-load-nav span')];
+                nav.forEach(el => el.removeAttribute('data-on'));
+                nav[['profile','subscription','security','connections'].indexOf(section)]
+                    ?.setAttribute('data-on', '');
+            });
+            let controller;
+            try {
+                settingsMount ||= mountWorkspaceSettings(settingsSlot,selectSettings).catch(error=>{
+                    settingsMount = null;
+                    throw error;
+                });
+                controller = await settingsMount;
+            } catch {
+                await gate.done();
+                if (epoch !== current) return;
+                settingsSlot.hidden = true;
+                holder.innerHTML = loadingError('Settings couldn’t load here.',
+                    {detail:'Try again, or open the standalone Settings to continue.', retry:'Try again'});
+                wireRetry(holder, () => { if (epoch === current) void attempt(); });
+                settingsFallback.hidden = false;
+                return;
+            }
             settingsController = controller;
-            if (epoch!==current) return;
-            controller.selectSection(settingsSection(new URL(location.href).searchParams.get('section')));
+            if (epoch === current) {
+                controller.selectSection(settingsSection(new URL(location.href).searchParams.get('section')));
+            }
+            await gate.done();
+            if (epoch !== current) return;
+            holder.replaceChildren();
             settingsSlot.hidden = false;
             settingsStatus.textContent = '';
-        }).catch(()=>{
-            if (epoch!==current) return;
-            settingsStatus.textContent = 'Settings couldn’t load here.';
-            settingsFallback.hidden = false;
-        });
+        };
+        void attempt();
     });
 }
 function openSettings(link, target) {

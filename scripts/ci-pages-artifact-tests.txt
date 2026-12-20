@@ -39,3 +39,4 @@ scripts/test-sales-deck.mjs
 scripts/test-unpublished-decks.mjs
 
 scripts/test-channel-access.mjs
+scripts/test-alert-outcome-levels.mjs

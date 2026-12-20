@@ -730,7 +730,7 @@ check('render versions its core import', ASSET_VERSION_RE.test(
         .match(/import \* as core from '[^']+'/) || [''])[0]));
 check('app reads the rollup views for the long window',
     appJs.includes("from('sector_flow_daily')") && appJs.includes("from('sector_flow_edge_daily')"));
-check('app degrades when the rollup is missing', appJs.includes('Two-week view needs the rollup views'));
+check('app degrades when the rollup is missing', appJs.includes('The two-week view is not ready yet.'));
 check('atlas signal fetch never blocks the tape', appJs.includes('/* context only */'));
 
 const rollupMigration = readFileSync(join(repoRoot, 'supabase/migrations/20260729000001_sector_flow_rollups.sql'), 'utf8');

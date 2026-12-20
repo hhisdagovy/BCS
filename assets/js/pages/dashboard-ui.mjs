@@ -9,7 +9,7 @@ export const TICKER_LOGOS=Object.freeze({
 
 export function tickerLogo(symbol){
     const badge=document.createElement('span');
-    badge.className='dd-logo';badge.setAttribute('aria-hidden','true');
+    badge.className='dd-logo';badge.setAttribute('aria-hidden','true');badge.dataset.symbol=String(symbol||'').toUpperCase();
     const ticker=String(symbol||'').toUpperCase();
     badge.textContent=ticker==='ALL'?'◎':ticker.slice(0,2);
     const file=Object.hasOwn(TICKER_LOGOS,ticker)?TICKER_LOGOS[ticker]:null;
@@ -31,7 +31,7 @@ export function playDashboardMotion(node){
     if(!node)return;
     const active=running.get(node);
     if(reduced.matches||!node.animate){active?.cancel();return;}
-    const from=active&&active.playState==='running'?Number(getComputedStyle(node).opacity):.82;
+    const from=active&&active.playState==='running'?Number(getComputedStyle(node).opacity):.96;
     active?.cancel();
     const next=node.animate([{opacity:from},{opacity:1}],{duration:150,easing:'ease-out'});
     running.set(node,next);

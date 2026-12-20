@@ -8,6 +8,85 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
             writeMemberHint
         } from '/assets/js/supabase-auth-check.js';
 
+        // The button carries every wait on this page. The form itself
+        // never collapses or trades places with a placeholder, because
+        // the member already filled it in and the composition holding
+        // still is what says their sign-in is being handled. Working
+        // means disabled, aria-busy, the loading mark the reset button
+        // already uses, and one quiet pass of light in login.css.
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = loginForm.querySelector('.login-button');
+        const loginButtonRest = loginButton.innerHTML;
+        const loginFields = [document.getElementById('email'), document.getElementById('password')];
+        let loginBusy = false;
+
+        function setLoginWorking(label, lockFields) {
+            loginBusy = true;
+            loginButton.disabled = true;
+            loginButton.setAttribute('aria-busy', 'true');
+            loginForm.setAttribute('aria-busy', 'true');
+            loginButton.innerHTML = '<img class="bcs-icon bcs-icon-spin" src="/assets/icons/loading.svg" width="16" height="16" alt="" aria-hidden="true"> ' + label;
+            if (lockFields) loginFields.forEach(field => { field.readOnly = true; });
+        }
+
+        function clearLoginWorking() {
+            loginBusy = false;
+            loginButton.disabled = false;
+            loginButton.removeAttribute('aria-busy');
+            loginForm.removeAttribute('aria-busy');
+            loginButton.innerHTML = loginButtonRest;
+            loginFields.forEach(field => { field.readOnly = false; });
+        }
+
+        // A member with a live session shouldn't get a usable form for a
+        // second and then get jumped to the Dashboard. The stored token
+        // is the tell, and it's readable right now: no token means
+        // signed out, so the form is simply the form and nobody waits on
+        // a check that can't change anything. A token holds the button
+        // while the check runs, the fields stay typeable in case the
+        // token turns out stale, and the button comes back the moment
+        // the session doesn't. A real session always navigates away,
+        // to the destination or to the inactive notice, so the hold
+        // stays up until the page leaves, with a failsafe in case that
+        // check hangs on the network.
+        function holdForSessionCheck() {
+            let stored = false;
+            try {
+                stored = [localStorage, sessionStorage].some(store => {
+                    for (let i = 0; i < store.length; i += 1) {
+                        const key = store.key(i);
+                        if (key && key.indexOf('sb-') === 0 && key.indexOf('auth-token') !== -1) return true;
+                    }
+                    return false;
+                });
+            } catch (_e) {}
+            if (!stored) {
+                clearLoginWorking();
+                return;
+            }
+            setLoginWorking('Checking your session…', false);
+            const failsafe = setTimeout(clearLoginWorking, 12000);
+            getSupabase()
+                .then(supabase => supabase.auth.getSession())
+                .then(({ data }) => {
+                    if (!data?.session) {
+                        clearTimeout(failsafe);
+                        clearLoginWorking();
+                    }
+                })
+                .catch(() => {
+                    clearTimeout(failsafe);
+                    clearLoginWorking();
+                });
+        }
+        holdForSessionCheck();
+        // Coming back through the browser cache reruns the redirect
+        // check, so the button has to be honest again too, not stuck on
+        // whatever it said when the member left.
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) holdForSessionCheck();
+        });
+
         // Real Supabase session: leave login. Stale bluechip_* flags alone stay
         // on this page until redirectIfLoggedIn clears them (no session path).
         // A gate sent this browser here with a next path, so an existing
@@ -27,9 +106,9 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
             }
         });
 
-        const loginForm = document.getElementById('loginForm');
         const errorMessage = document.getElementById('errorMessage');
         const successMessage = document.getElementById('successMessage');
+        errorMessage.setAttribute('role', 'alert');
         const fpBackdrop = document.getElementById('fpBackdrop');
         const fpClose = document.getElementById('fpClose');
         const fpSubmit = document.getElementById('fpSubmit');
@@ -45,11 +124,6 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
         function showError(message) {
             errorMessage.textContent = message;
             errorMessage.style.display = 'block';
-        }
-
-        function showSuccess(message) {
-            successMessage.textContent = message;
-            successMessage.style.display = 'block';
         }
 
         function clearStoredLoginState() {
@@ -140,7 +214,7 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                 if (reason === INACTIVE_ACCOUNT_REASON) {
                     showError('This account is inactive. Contact support@bcs.ad if you need help.');
                 } else if (reason === 'session') {
-                    showError('Your session ended. Feel free to sign back in.');
+                    showError('Your Session Ended');
                 }
             } catch (_e) {
                 // Ignore malformed query strings.
@@ -150,10 +224,14 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
+            // One sign-in at a time. Enter during the session hold or a
+            // double tap shouldn't stack attempts.
+            if (loginBusy) return;
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const rememberMe = document.getElementById('remember').checked;
             hideMessages();
+            setLoginWorking('Signing you in…', true);
 
             try {
                 setSupabaseRememberPreference(rememberMe);
@@ -185,14 +263,16 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                     await supabase.auth.signOut();
                     clearStoredLoginState();
                     writeMemberHint('0');
+                    clearLoginWorking();
                     showError('This account is inactive. Contact support@bcs.ad if you need help.');
                     return;
                 }
-                showSuccess('Welcome back! Redirecting...');
-
-                setTimeout(() => {
-                    window.location.href = destination;
-                }, 900);
+                // The destination check is done, so the page goes now.
+                // The old success banner plus a 900ms timer made a
+                // finished sign-in feel like another wait, and the
+                // banner shoved the form down right before leaving.
+                setLoginWorking('Welcome back', true);
+                window.location.href = destination;
             } catch (error) {
                 const msg = String(error?.message || '').toLowerCase();
                 let errorMsg = 'Invalid email or password. Please try again.';
@@ -205,6 +285,7 @@ import { getSupabase, setSupabaseRememberPreference } from '/src/lib/supabase-br
                     errorMsg = 'Too many attempts. Please wait and try again.';
                 }
 
+                clearLoginWorking();
                 showError(errorMsg);
                 console.error('Supabase login error:', error);
             }

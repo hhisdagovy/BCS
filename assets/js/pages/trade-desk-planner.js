@@ -1,9 +1,17 @@
 import { getSupabase } from '/src/lib/supabase-browser.js';
 import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-source.mjs';
+import { loadingMarkup, loadingError } from '/assets/js/member-loading.mjs';
+import { holdRegion } from '/assets/js/member-loading-region.mjs';
 
 
         const escapePlanNote = (value) => { const span = document.createElement('span'); span.textContent = value; return span.innerHTML; };
         let plans = [];
+        // Until a load lands, the planner knows nothing, and its renderers
+        // stay quiet. They used to run on DOMContentLoaded and again when
+        // the journal announced its trades, so "No active plans yet" was
+        // printed twice before anyone had asked for the plans.
+        let plansLoaded = false;
+        let plansHold = null;
         let editingPlanId = null;
         let planSignalSource = null;
         let currentUserId = null;
@@ -14,12 +22,6 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
             AAPL: 'aapl', NVDA: 'nvda', AMZN: 'amzn',
             CRM: 'crm', SPCX: 'spcx', MSFT: 'msft', GOOGL: 'googl'
         };
-
-        document.addEventListener('DOMContentLoaded', function () {
-            renderAllPlans();
-            updateStats();
-
-        });
 
         export function prefillDeskPlanFromSignal() {
             var params = new URLSearchParams(window.location.search);
@@ -267,8 +269,19 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
             }
         }
 
+        // The planner holds only itself. Overview is already open by the
+        // time this read starts, and the trades list under it is real.
+        function holdPlanner() {
+            if (plansHold) { plansHold.again(); return; }
+            const root = document.getElementById('desk-planner');
+            plansHold = holdRegion(
+                [...root.querySelectorAll(':scope > .tp-stat-grid, :scope > .desk-plan-tab-bar-row, :scope > .desk-plan-tab-panel')],
+                loadingMarkup('statsRows', { note: 'Your plans' }));
+        }
+
         async function loadPlans() {
             if (!currentUserId) return;
+            holdPlanner();
             try {
                 const supabase = await getSupabase();
                 const { data, error } = await supabase
@@ -286,10 +299,26 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
                 }
             } catch (err) {
                 console.error('Error loading plans:', err);
-                plans = readCachedPlans();
+                // Same rule as the journal. Cached plans open the planner,
+                // and no cache at all means an error card, not an empty
+                // planner the member never had.
+                let cached = [];
+                try { cached = readCachedPlans(); } catch (_) {}
+                if (!cached.length) {
+                    await plansHold?.fail(loadingError('Your plans could not load.', {
+                        detail: 'Nothing is lost. The desk just could not read them this time.',
+                        retry: 'Try again',
+                    }), () => { void loadPlans(); });
+                    return;
+                }
+                plans = cached;
             }
+            plansLoaded = true;
             renderAllPlans();
             updateStats();
+            const hold = plansHold;
+            plansHold = null;
+            await hold?.release();
         }
 
         /* ---- Form Helpers ---- */
@@ -414,6 +443,7 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
         /* ---- Render Plans ---- */
         window.addEventListener('trade-desk-trades-changed', renderAllPlans);
         function renderAllPlans() {
+            if (!plansLoaded) return;
             renderPlansByStatus('Active',   'activePlansContainer',   true);
             renderPlansByStatus('Watching', 'watchingPlansContainer', false);
             renderPlansByStatus('Closed',   'closedPlansContainer',   true);
@@ -531,6 +561,7 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
 
         /* ---- Stats ---- */
         function updateStats() {
+            if (!plansLoaded) return;
             const total    = plans.length;
             const active   = plans.filter(p => p.status === 'Active').length;
             const closed   = plans.filter(p => p.status === 'Closed');
@@ -555,6 +586,7 @@ import { captureSignalSource, signalHistoryHref } from './trade-desk-signal-sour
             demoPlanner = user.user_metadata?.is_demo === true;
             if (demoPlanner) {
                 plans = window.BCS_DEMO.PLANS.slice();
+                plansLoaded = true;
                 renderAllPlans();
                 updateStats();
             } else {

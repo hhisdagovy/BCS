@@ -180,7 +180,7 @@
 .dd-dispatch-metrics .dd-breadth-bar { display:block; height:2px; margin-top:6px; width:min(70px,95%); background:linear-gradient(to right,#79b696 var(--up),#9d5959 var(--up)); }
 .dd-breadth-detail { grid-column:1/-1; display:grid; grid-template-columns:1.55fr 1fr; gap:12px; padding:10px 0 13px; border-top:1px solid var(--dd-rule); }
 .dd-breadth-detail[hidden],.dd-sector-detail[hidden],.dd-flow-row[hidden] { display:none; }
-.dd-unusual { background:#0b1018; border-color:#3a3b40; padding-top:0; overflow:hidden; }
+.dd-unusual { background:none; padding-top:0; overflow:hidden; }
 .dd-unusual > .dd-panel-head { margin-inline:-18px; padding:15px 18px 13px; border-bottom:1px solid #36353a; background:#161921; align-items:center; }
 .dd-unusual h2,.dd-context h2 { font-size:clamp(1.15rem,2.15vw,1.38rem); font-weight:740; letter-spacing:-.025em; }
 .dd-activity-buckets { margin-top:9px; }
@@ -240,13 +240,14 @@
 .dd-chart-zone { position:relative; margin-top:4px; }
 #db-market-svg { margin-top:0; }
 #db-chart-scrub { position:absolute; inset:0 auto 0 1%; width:88%; height:100%; opacity:0; margin:0; cursor:crosshair; touch-action:pan-y; }
-.dd-chart-zone:has(#db-chart-scrub:focus-visible) { outline:2px solid var(--dd-flax); outline-offset:2px; border-radius:3px; }
+.dd-chart-zone:has(#db-chart-scrub:focus-visible) { outline:1px solid rgb(179 161 125 / .4); outline-offset:2px; border-radius:3px; }
+#db-market-svg { overflow:hidden; display:block; }
 #db-chart-readout { position:absolute; top:4px; left:9px; z-index:1; padding:4px 8px; border:1px solid #665b49; border-radius:3px; background:#11141c; color:var(--dd-flax); font-size:.7rem; font-variant-numeric:tabular-nums; pointer-events:none; }
 #db-chart-guide { stroke:#e4cfb4; stroke-dasharray:3 4; stroke-width:1px; }
 #db-chart-cursor { fill:#e4cfb4; stroke:#0c1018; stroke-width:1.5px; }
-.dd-pulse { background:#0b131e; }
-.dd-alerts { background:#10151a; }
-.dd-alert-trigger:hover { background:#1b2227; }
+.dd-pulse { background:none; }
+.dd-alerts { background:none; }
+.dd-alert-trigger:hover { background:rgba(255,255,255,.04); }
 @media(max-width:850px) { .dd-unusual > .dd-panel-head { margin-inline:-13px; padding-inline:13px; } }
 @media(max-width:700px) {
  .dd-dispatch-story { padding-right:0; }
@@ -637,8 +638,23 @@
  .dd-watch { padding-top:10px; }
 }
 
-.dd-phone-desk { display:none; }
-@media(max-width:700px) { .dd-channel-heading { align-items:center; } .dd-phone-desk { display:inline-flex; align-items:center; min-height:44px; gap:4px; } }
+/* The Trade Desk link sits at the top right of the Signal Engines
+   heading at every width, placed explicitly in the first row.
+   Auto-placement was the bug he kept seeing: on a phone the access
+   note spans the full width, so the link after it in the markup
+   landed in a third row under the note, bottom right instead of
+   top right, but only when the note had text. With an empty note
+   it measured flush, which is how it passed twice. Every cell is
+   named now, so the note can say anything and the link stays put. */
+.dd-channel-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
+.dd-channel-heading h2 { grid-column:1; grid-row:1; }
+.dd-channel-heading .dd-access-note { grid-column:2; grid-row:1; }
+.dd-phone-desk { display:inline-flex; align-items:center; justify-self:end; grid-column:3; grid-row:1; min-height:44px; gap:4px; }
+@media(max-width:700px) {
+ .dd-channel-heading { grid-template-columns:minmax(0,1fr) auto; align-items:start; }
+ .dd-channel-heading .dd-access-note { grid-column:1/-1; grid-row:2; margin-inline-end:0; }
+ .dd-phone-desk { grid-column:2; grid-row:1; }
+}
 
 #dash-darkpool { scroll-margin-top:90px; }
 .dd-cap-picker { position:relative; }
@@ -1006,3 +1022,113 @@
 .dd-alerts:has(.dd-locked-engine) .dd-alert-summary { flex:1; display:flex; flex-direction:column; }
 .dd-alerts:has(.dd-locked-engine) #dd-alert-list { flex:1; display:grid; place-items:center; padding-block:18px; }
 .dd-alerts:has(.dd-locked-engine) .dd-locked-engine { margin-top:0; width:100%; }
+
+/* S1, Levels, settled December 19th, 2026, after three rounds of
+   variants. The only lines inside the fill are the five labelled
+   axis prices, clipped to the silhouette, and the vertical rules
+   are the labelled times. A line you can see is a price or a time
+   you can read. The price line is light rather than mass: a fine
+   bright core over a soft falloff, because a 2.75px marker ate the
+   detail between minutes on a phone. */
+/* No random hues: the chart sits on the same flat black as every
+   other panel. The gold line and its fill carry the light, and
+   nothing boxes the plot in. */
+#tv-spy-chart { background:none; }
+#db-chart-fill { fill:url(#dd-fill-levels); }
+#db-chart-glow { stroke:rgb(227 192 122 / .13); stroke-width:3.75px; stroke-linejoin:round; stroke-linecap:round; }
+#db-chart-line { stroke:#f6e3b8; stroke-width:1.35px; stroke-linejoin:round; stroke-linecap:round; shape-rendering:geometricPrecision; }
+#db-chart-beam { fill:url(#dd-beam-light); opacity:0; transition:opacity 180ms ease-out; }
+#db-chart-guide { stroke:rgb(240 216 162 / .65); stroke-dasharray:2 4; stroke-width:1px; }
+#db-chart-cursor { fill:#f3dcab; stroke:#07080b; stroke-width:1.5px; }
+#db-chart-point { fill:#f3dcab; stroke:#07080b; stroke-width:1.25px; }
+#db-chart-halo { fill:rgb(240 208 138 / .16); stroke:rgb(240 208 138 / .35); stroke-width:1px; }
+#db-chart-grid .dd-grid-v { stroke:rgb(228 207 180 / .09); }
+#db-chart-grid .dd-grid-h { display:none; }
+#db-chart-levels line { stroke:rgb(240 216 162 / .4); stroke-width:1px; }
+#tv-spy-chart #db-price-axis span { padding:2px 7px; background:none; border:0; color:var(--dd-muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.63rem; font-weight:550; }
+#tv-spy-chart #db-chart-readout { padding:3px 10px; border:0; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.68rem; background:#07080b; color:var(--dd-flax); font-weight:650; }
+@media (max-width:470px) {
+ #db-chart-line { stroke-width:1.1px; }
+ #db-chart-glow { stroke-width:3px; }
+}
+/* The timeframe picker gets its own recessed channel across the
+   panel, equal shares, the bead travelling inside it. Five grains
+   never crowd a phone this way, and every target stays honest. */
+.dd-timeframes { display:flex; margin:2px 0 8px; }
+.dd-timeframes button { flex:1; min-height:36px; padding:0 4px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.72rem; letter-spacing:.02em; }
+/* While another timeframe loads the current chart stays, quieter,
+   instead of strobing into a skeleton it may not need. */
+#db-chart-frame { transition:opacity 220ms ease-out; }
+#db-chart-frame[aria-busy=true] { opacity:.55; }
+@media (prefers-reduced-motion: reduce) {
+ #db-chart-beam,#db-chart-frame { transition:none; }
+}
+
+/* The readout never wraps inside its pill, and the pill price
+   labels get a wider axis column so they stay clear of the plot.
+   The column never changes with the timeframe, so switching
+   never moves the plot sideways. */
+#db-chart-caption { flex:1; min-width:0; }
+#db-chart-readout { flex:none; white-space:nowrap; }
+#tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 66px; }
+@media (max-width:470px) {
+ #tv-spy-chart .dd-chart-frame { grid-template-columns:minmax(0,1fr) 62px; }
+}
+
+/* Picker round, December 19th, 2026. The chart caption used to grow
+   when the scrub readout appeared, wrapping the freshness text and
+   shoving the plot down 11px, or 35px with a longer timeframe
+   caption, in a single frame. The row now holds one fixed height,
+   the freshness line truncates instead of wrapping, and the readout
+   floats over its right end. Nothing under it can move. */
+.dd-chart-caption { position:relative; height:24px; min-height:24px; }
+#db-chart-caption {
+    flex:1; min-width:0; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+}
+#tv-spy-chart #db-chart-readout {
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    z-index:1;
+}
+.dd-chart-caption:has(#db-chart-readout:not([hidden])) #db-chart-caption { opacity:.45; }
+/* A timeframe load no longer dims the whole plot while the morph
+   runs. Two animations fighting over the same pixels read as a
+   glitch; the state pill alone says loading. */
+#db-chart-frame { transition:none; }
+#db-chart-frame[aria-busy=true] { opacity:1; }
+
+/* The company mark sits beside the chart title, sized to the type,
+   in a fixed box so a logo arriving late cannot move the panel.
+   SpaceX carries its white X in a wider box, never an S and P mark. */
+#db-chart-title { display:flex; align-items:center; gap:9px; min-height:32px; }
+#db-chart-logo { display:inline-flex; flex:none; }
+#db-chart-logo .dd-logo { width:28px; height:28px; border-radius:8px; }
+#db-chart-logo .dd-logo img { width:21px; height:21px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] { width:46px; }
+#db-chart-logo .dd-logo[data-symbol="SPCX"] img { width:40px; height:21px; }
+
+/* Signal Engines lines up with the Trade Desk link beside it. The
+   title is 25px of type in a 44px row, so centering both in the row
+   is the move down he asked for, at phone and desktop alike. */
+.dd-channel-heading { align-items:center; }
+.dd-channel-heading h2 { align-self:center; }
+
+/* The market time is a dateline under the paragraph it belongs to,
+   centered, mono, with the fading gold rule over it. It reads as
+   part of the story rather than a stray timestamp in the label row. */
+.dd-dispatch-dateline {
+    display:block; width:max-content; max-width:100%;
+    margin:10px auto 2px; padding-top:8px; text-align:center;
+    font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.06em;
+    color:var(--dd-muted); white-space:nowrap;
+    background-image:linear-gradient(to right,transparent,rgba(179,161,125,.5),transparent);
+    background-size:100% 1px; background-position:top; background-repeat:no-repeat;
+}
+.dd-dispatch-dateline:empty { display:none; }
+
+/* The chart title and quote sit centered as one block, logo riding
+   with the title, so the panel reads as a monument over the plot
+   rather than a label in the corner. */
+#tv-spy-chart .dd-panel-head { justify-content:center; }
+#db-chart-title { justify-content:center; }
+#tv-spy-chart .dd-quote { justify-content:center; }

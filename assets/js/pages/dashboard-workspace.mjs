@@ -23,10 +23,23 @@ const endpoint='https://api.bcs.ad/api/replay/bars';
 const svgNS='http://www.w3.org/2000/svg';
 let plotWidth=0, plotHeight=0;
 const cache=new Map();
-let choice='all', chartRange='day', shown=[], rendered=[], displayedRange='day', status='all', requestId=0, started=false;
+// The endpoint serves one-minute bars one session at a time, about
+// sixty days back, today refreshed at most once a minute. Larger
+// bars are aggregated here from those minutes, anchored at the
+// 9:30 open, so every timeframe is the same real data at a
+// different grain. Sessions widen with the grain so the plot stays
+// readable, and nothing beyond ten sessions is offered, because a
+// daily chart would mean dozens of per-day fetches for history the
+// endpoint only keeps for about sixty days.
+const TIMEFRAMES={'1m':{minutes:1,sessions:1,label:'1m bars'},'5m':{minutes:5,sessions:1,label:'5m bars'},'15m':{minutes:15,sessions:5,label:'15m bars'},'30m':{minutes:30,sessions:5,label:'30m bars'},'1h':{minutes:60,sessions:10,label:'1h bars'}};
+let choice='all', chartRange='1m', shown=[], rendered=[], displayedRange='1m', status='all', requestId=0, started=false;
+try{const saved=localStorage.getItem('bcs-chart-timeframe');if(TIMEFRAMES[saved])chartRange=saved;}catch{}
+const chartStill=matchMedia('(prefers-reduced-motion: reduce)');
+let plotAnim=0,cursorAnim=0,cursorAt=null,chartPainted=false,chartSignature='';
 let sectorCapture=window.bcsDashboardSectorCapture||null, sectorRange='session', weekly=[];
 let weekFetch=null, sectorChoice='', sectorRequest=0, alerts=null, alertSignature='', alertPnlRefresh=[], sentiment=[];
 let alertPaint=0, sentimentRequest=null;
+let chartTimer=null, chartFailures=0, chartLastBar=0, chartCaptionBase='';
 
 function make(tag,text){
     const el=document.createElement(tag);if(text)el.textContent=text;return el;
@@ -47,18 +60,19 @@ export function tradableBars(rows,day){
     const map=new Map();
     for(const row of rows){
         if(!Array.isArray(row)||row.length<5||typeof row[0]!=='number'||typeof row[4]!=='number'||!Number.isFinite(row[0])||!Number.isFinite(row[4])||row[4]<=0)continue;
+        const real=n=>typeof n==='number'&&Number.isFinite(n)&&n>0?n:row[4];
         const d=new Date(row[0]);
         if(!Number.isFinite(d.valueOf())||etDate.format(d)!==day)continue;
         const t=etTime.format(d);
         if(t<'09:30'||t>='16:00')continue;
-        map.set(row[0],{time:row[0],price:row[4],day});
+        map.set(row[0],{time:row[0],price:row[4],open:real(row[1]),high:real(row[2]),low:real(row[3]),day});
     }
     return [...map.values()].sort((a,b)=>a.time-b.time);
 }
-async function readDay(symbol,day){
+async function readDay(symbol,day,force=false){
     const key=symbol+':'+day;
     const saved=cache.get(key);
-    if(saved&&Date.now()-saved.at<(day===dates(1)[0]?60000:30*60000))return saved.promise;
+    if(!force&&saved&&Date.now()-saved.at<(day===dates(1)[0]?60000:30*60000))return saved.promise;
     const promise=(async()=>{
         const response=await fetch(endpoint+'?'+new URLSearchParams({symbol,date:day}),{signal:AbortSignal.timeout(14000)});
         if(!response.ok)throw Error('Price bars unavailable');
@@ -68,19 +82,50 @@ async function readDay(symbol,day){
     cache.set(key,{at:Date.now(),promise});
     try{return await promise;}catch(error){cache.delete(key);throw error;}
 }
+function aggregateBars(bars,minutes){
+    if(minutes===1)return bars;
+    const buckets=new Map();
+    for(const b of bars){
+        const [h,m]=etTime.format(b.time).split(':').map(Number);
+        const key=b.day+':'+Math.floor((h*60+m-570)/minutes);
+        const open=buckets.get(key);
+        if(!open)buckets.set(key,{...b,endTime:b.time});
+        else{open.high=Math.max(open.high,b.high);open.low=Math.min(open.low,b.low);open.price=b.price;open.endTime=b.time;}
+    }
+    return [...buckets.values()];
+}
 function svg(tag,attrs){
     const el=document.createElementNS(svgNS,tag);
     Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));return el;
 }
-function readPoint(index,visible){
+function readPoint(index,visible,instant=false){
     const point=shown[index],xy=rendered[index];if(!point||!xy)return;
-    const text=(displayedRange==='week'?etShort.format(point.time)+' · ':'')+etClock.format(point.time)+' ET · '+currency.format(point.price);
+    const text=(TIMEFRAMES[displayedRange].sessions>1?etShort.format(point.time)+' · ':'')+etClock.format(point.time)+' ET · '+currency.format(point.price);
     const output=$('db-chart-readout');output.textContent=text;output.hidden=!visible;
     const scrub=$('db-chart-scrub');scrub.value=String(index);scrub.setAttribute('aria-valuetext',text);
     $('db-chart-crosshair').setAttribute('visibility',visible?'visible':'hidden');
-    const [x,y]=xy;
-    $('db-chart-guide').setAttribute('x1',x);$('db-chart-guide').setAttribute('x2',x);
-    $('db-chart-cursor').setAttribute('cx',x);$('db-chart-cursor').setAttribute('cy',y);
+    $('db-chart-beam').style.opacity=visible?'1':'0';
+    // The readout answers at once. The beam and cursor follow with a
+    // little weight, a short exponential settle, so scrubbing feels
+    // held rather than teleported. No layout reads, and reduced
+    // motion snaps.
+    const place=([x,y])=>{
+        // Transform only. Writing geometry attributes every frame
+        // repainted the whole SVG on a phone; the guide and cursor
+        // sit at the origin and the group carries them.
+        $('db-chart-crosshair').setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
+        $('db-chart-beam').setAttribute('transform','translate('+(x-9).toFixed(2)+' 0)');
+    };
+    cancelAnimationFrame(cursorAnim);
+    if(instant||chartStill.matches||!cursorAt||!visible){cursorAt=xy.slice();place(cursorAt);return;}
+    let last=performance.now();
+    const step=now=>{
+        const k=1-Math.exp(-(now-last)/55);last=now;
+        cursorAt=cursorAt.map((v,i)=>v+(xy[i]-v)*k);place(cursorAt);
+        if(Math.hypot(xy[0]-cursorAt[0],xy[1]-cursorAt[1])>.15)cursorAnim=requestAnimationFrame(step);
+        else{cursorAt=xy.slice();place(cursorAt);}
+    };
+    cursorAnim=requestAnimationFrame(step);
 }
 function releaseChartSkeleton(){
     $('db-chart-skeleton').hidden=true;
@@ -90,7 +135,7 @@ function releaseChartSkeleton(){
         element.classList.remove('bcs-skeleton','dd-sk-quote','dd-sk-move');
     }
 }
-function drawPlot(bars, requested, force=false) {
+function drawPlot(bars, requested, force=false, motion='none') {
     // Measure the actual plot, not the viewport. One SVG unit stays one
     // CSS pixel so the price markers and pointer never stretch.
     const {width,height}=widget.getBoundingClientRect();
@@ -99,57 +144,192 @@ function drawPlot(bars, requested, force=false) {
     plotHeight=height;
     const dims={left:8,right:width-8,top:16,bottom:height-16,width,height};
     widget.setAttribute('viewBox','0 0 '+width+' '+height);
-    $('db-chart-guide').setAttribute('y1',dims.top);
-    $('db-chart-guide').setAttribute('y2',dims.bottom);
+    // The crosshair group carries the cursor by transform, so the
+    // guide spans past both edges from the cursor's own origin.
+    $('db-chart-guide').setAttribute('y1',-dims.height);
+    $('db-chart-guide').setAttribute('y2',dims.height);
     const first=bars[0],last=bars.at(-1);
-    const min=Math.min(...bars.map(b=>b.price)),max=Math.max(...bars.map(b=>b.price));
+    const min=Math.min(...bars.map(b=>b.low??b.price)),max=Math.max(...bars.map(b=>b.high??b.price));
     const pad=Math.max((max-min)*.12,last.price*.0003),lo=min-pad,hi=max+pad;
     const daySpan=last.time-first.time||1;
-    const pos=(b,i)=>requested==='day'?(b.time-first.time)/daySpan:i/(bars.length-1);
+    const single=TIMEFRAMES[requested].sessions===1;
+    const pos=(b,i)=>single?(b.time-first.time)/daySpan:i/(bars.length-1);
+    const previous=rendered;
     rendered=bars.map((b,i)=>[
         dims.left+pos(b,i)*(dims.right-dims.left),
         dims.bottom-(b.price-lo)/(hi-lo)*(dims.bottom-dims.top)
     ]);
-    const line=rendered.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
-    $('db-chart-line').setAttribute('d',line);
-    const [lastX,lastY]=rendered.at(-1);
-    $('db-chart-point').setAttribute('cx',lastX);$('db-chart-point').setAttribute('cy',lastY);
-    $('db-chart-fill').setAttribute('d',line+' L'+dims.right+' '+dims.bottom+' L'+dims.left+' '+dims.bottom+' Z');
+    // S1, Levels, settled as the chart. The line is a fine bright
+    // core over a soft falloff, light rather than mass, so minute
+    // detail survives at phone width. One render path serves every
+    // moment: first paint, a timeframe morph, and a new bar
+    // settling in all draw the same exact bars.
+    const beam=$('db-chart-beam');
+    beam.setAttribute('y',dims.top);beam.setAttribute('height',dims.bottom-dims.top);
+    const lineEl=$('db-chart-line'),glowEl=$('db-chart-glow'),fillEl=$('db-chart-fill'),
+        clipEl=$('db-chart-clip-path'),pointEl=$('db-chart-point'),haloEl=$('db-chart-halo');
+    const paintPoints=points=>{
+        // One decimal is under a device pixel at phone scale, and the
+        // shorter path strings are half the per-frame string work.
+        let line='';
+        for(let i=0;i<points.length;i++)
+            line+=(i?'L':'M')+points[i][0].toFixed(1)+' '+points[i][1].toFixed(1);
+        lineEl.setAttribute('d',line);
+        glowEl.setAttribute('d',line);
+        const fillShape=line+'L'+points.at(-1)[0].toFixed(1)+' '+dims.bottom+'L'+points[0][0].toFixed(1)+' '+dims.bottom+'Z';
+        fillEl.setAttribute('d',fillShape);
+        clipEl.setAttribute('d',fillShape);
+        const [lastX,lastY]=points.at(-1);
+        pointEl.setAttribute('cx',lastX);pointEl.setAttribute('cy',lastY);
+        haloEl.setAttribute('cx',lastX);haloEl.setAttribute('cy',lastY);
+    };
+    cancelAnimationFrame(plotAnim);
+    const morphing=motion==='morph'&&previous.length>1&&!chartStill.matches;
+    if(morphing){
+        // The chart eases between shapes instead of cutting. Each new
+        // point starts where the old line sat at the same share of
+        // the plot, which also lets the scale adjust gently when a
+        // new minute lands. Points only, never a layout read.
+        // Mid-morph frames draw a sampled line, about one point per
+        // two plot pixels, and the final frame paints every bar.
+        // Rebuilding four full paths of 390 points a frame was the
+        // phone's frame budget gone before paint even started.
+        const at=f=>{const p=f*(previous.length-1),i=Math.min(previous.length-2,Math.floor(p)),k=p-i;
+            return previous[i].map((v,j)=>v+(previous[i+1][j]-v)*k);};
+        const stride=Math.max(1,Math.ceil(rendered.length/Math.min(180,Math.max(90,dims.width/2))));
+        const sample=[];
+        for(let i=0;i<rendered.length;i+=stride)sample.push(i);
+        if(sample.at(-1)!==rendered.length-1)sample.push(rendered.length-1);
+        const from=sample.map(i=>at(rendered.length>1?i/(rendered.length-1):0));
+        const delta=sample.map((idx,i)=>[rendered[idx][0]-from[i][0],rendered[idx][1]-from[i][1]]);
+        const frame=from.map(p=>p.slice()),t0=performance.now(),dur=520;
+        const step=now=>{
+            // Ease in and out. The old quintic ease-out spent most of
+            // its travel in the first frames, which read as a jump
+            // followed by a crawl on a phone.
+            const t=Math.min(1,(now-t0)/dur);
+            const e=t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+            for(let i=0;i<frame.length;i++){
+                frame[i][0]=from[i][0]+delta[i][0]*e;
+                frame[i][1]=from[i][1]+delta[i][1]*e;
+            }
+            if(t<1){paintPoints(frame);plotAnim=requestAnimationFrame(step);}
+            else{paintPoints(rendered);paintAxes();}
+        };
+        paintPoints(from);plotAnim=requestAnimationFrame(step);
+    }else{
+        paintPoints(rendered);
+        if(motion==='draw'&&!chartStill.matches){
+            // First data draws itself in once, left to right, with the
+            // fill and levels arriving under it. Then it rests.
+            lineEl.setAttribute('pathLength','1');
+            lineEl.animate([{strokeDasharray:'1',strokeDashoffset:'1'},{strokeDasharray:'1',strokeDashoffset:'0'}],
+                {duration:760,easing:'cubic-bezier(.22,1,.36,1)'});
+            for(const id of ['db-chart-glow','db-chart-fill','db-chart-levels','db-chart-point','db-chart-halo'])
+                $(id).animate([{opacity:0},{opacity:1}],{duration:560,delay:180,easing:'ease-out',fill:'backwards'});
+        }
+    }
+    // Axes rebuild after a morph settles, not on its first frame.
+    // Replacing grid and label nodes mid-animation forced layout
+    // into the same frames the line needed for paint.
+    function paintAxes(){
+    let indices;
+    if(single)indices=[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1];
+    else{
+        const starts=[0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day?i:null).filter(i=>i!=null)];
+        const step=Math.max(1,Math.ceil(starts.length/5));
+        indices=starts.filter((_,i)=>i%step===0);
+    }
     const grid=[],prices=[];
+    for(const index of new Set(indices)){
+        const v=svg('line',{x1:rendered[index][0],x2:rendered[index][0],y1:dims.top,y2:dims.bottom});
+        v.setAttribute('class','dd-grid-v');grid.push(v);
+    }
     for(let i=0;i<5;i++){
         const y=dims.top+(dims.bottom-dims.top)*i/4;
-        grid.push(svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y}));
+        const h=svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y});h.setAttribute('class','dd-grid-h');grid.push(h);
         const tick=make('span',currency.format(hi-(hi-lo)*i/4));
         tick.style.top=(y/dims.height*100)+'%';prices.push(tick);
     }
     $('db-chart-grid').replaceChildren(...grid);$('db-price-axis').replaceChildren(...prices);
-    const indices=requested==='day'?[0,...[.25,.5,.75].map(part=>Math.round((bars.length-1)*part)),bars.length-1]
-        :[...new Set([0,...bars.map((b,i)=>i&&b.day!==bars[i-1].day ? i : null).filter(i=>i!=null).slice(0,-1),bars.length-1])];
+    // The same five labelled price levels inside the
+    // silhouette, so every interior line is a price on the axis.
+    $('db-chart-levels').replaceChildren(...[0,1,2,3,4].map(i=>{
+        const y=dims.top+(dims.bottom-dims.top)*i/4;
+        return svg('line',{x1:dims.left,x2:dims.right,y1:y,y2:y});
+    }));
     $('db-time-axis').replaceChildren(...[...new Set(indices)].map((index,i,items)=>{
-        const tick=make('span',requested==='day'?etClock.format(bars[index].time):etWeekday.format(bars[index].time));
+        const tick=make('span',single?etClock.format(bars[index].time):etShort.format(bars[index].time));
         tick.className=i===0?'edge-start':i===items.length-1?'edge-end':i===Math.floor(items.length/2)?'':'minor-tick';
         tick.style.left=(rendered[index][0]/dims.width*100)+'%';return tick;
     }));
+    }
+    if(!morphing)paintAxes();
     return true;
 }
-function paintChart(bars,motion,requested,symbol){
+
+// The bars are one-minute bars and the backend refreshes today at most
+// once a minute, so a minute is the honest live cadence. The caption
+// names the newest bar on screen and only claims live while bars are
+// actually arriving inside that cadence.
+function marketClock(now=new Date()){
+    const [hours,mins]=etTime.format(now).split(':').map(Number);
+    return {stamp:hours*60+mins,weekend:['Sat','Sun'].includes(etWeekday.format(now)),today:etDate.format(now)};
+}
+function paintChartFreshness(){
+    const caption=$('db-chart-caption');
+    if(!caption||!chartLastBar)return;
+    const now=new Date(), {stamp,weekend,today}=marketClock(now);
+    const open=!weekend&&stamp>=570&&stamp<960;
+    const age=now-chartLastBar;
+    const lastDay=etDate.format(new Date(chartLastBar));
+    const at=etClock.format(chartLastBar)+' ET';
+    let state,label;
+    if(open&&lastDay===today&&age<=150000){state='live';label='Live · updated '+at;}
+    else if(open&&lastDay===today){state='stale';label='Delayed · '+at;}
+    else if(open){state='stale';label='Waiting · last '+etShort.format(chartLastBar)+' '+at;}
+    else{state='closed';label='Closed · '+etShort.format(chartLastBar)+' '+at;}
+    caption.dataset.state=state;
+    caption.textContent=(chartCaptionBase?chartCaptionBase+' · ':'')+label;
+}
+function scheduleChartRefresh(){
+    clearTimeout(chartTimer);
+    if(!started||document.hidden)return;
+    const {stamp,weekend}=marketClock();
+    const open=!weekend&&stamp>=570&&stamp<960;
+    const nearOpen=!weekend&&stamp>=560&&stamp<570;
+    let delay=open||nearOpen?60000:300000;
+    if(chartFailures)delay=Math.min(300000,60000*2**chartFailures);
+    chartTimer=setTimeout(()=>loadChart(false,{silent:true}),delay);
+}
+function paintChart(bars,motion,requested,symbol,silent=false){
     shown=bars;displayedRange=requested;
-    $('db-chart-title').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
+    $('db-chart-title-text').textContent=symbol==='SPY'?'SPY · S&P 500 ETF':symbol;
+    const logoSlot=$('db-chart-logo');
+    if(logoSlot.dataset.symbol!==symbol){
+        logoSlot.dataset.symbol=symbol;
+        logoSlot.replaceChildren(tickerLogo(symbol));
+    }
     const first=bars[0],last=bars.at(-1);
     releaseChartSkeleton();
     $('db-chart-frame').hidden=false;$('db-chart-state').hidden=true;
-    drawPlot(bars,requested,true);
+    drawPlot(bars,requested,true,!chartPainted?'draw':'morph');
+    chartPainted=true;
     $('db-chart-price').textContent=currency.format(last.price);
     const move=(last.price/first.price-1)*100;
     $('db-chart-move').textContent=fmtPct(move);$('db-chart-move').dataset.tone=priceTone(move);
     $('db-chart-move').title='Change from the first plotted price';
     const days=[...new Set(bars.map(b=>b.day))].length;
-    $('db-chart-caption').textContent=(requested==='week'?days+' available sessions':etShort.format(last.time))+' · regular session ET';
-    $('db-chart-scrub').max=String(bars.length-1);
-    readPoint(bars.length-1,false);
-    if(motion)playDashboardMotion($('db-chart-frame'));
+    chartCaptionBase=TIMEFRAMES[requested].label+(days>1?' · '+days+' sessions':'');
+    chartLastBar=last.endTime??last.time;
+    paintChartFreshness();
+    const scrub=$('db-chart-scrub');
+    const inspecting=!motion&&Number(scrub.value)<Number(scrub.max);
+    const keepIndex=inspecting?Math.min(Number(scrub.value),bars.length-1):bars.length-1;
+    scrub.max=String(bars.length-1);
+    readPoint(keepIndex,inspecting&&!$('db-chart-readout').hidden);
 }
-async function loadChart(motion=false){
+async function loadChart(motion=false,{silent=false}={}){
     if(!started)return;
     const symbol=choice==='all'?'SPY':choice, id=++requestId;
     const requested=chartRange;
@@ -157,12 +337,14 @@ async function loadChart(motion=false){
     const keepChart=!frame.hidden;
     external.hidden=true;
     external.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);
-    $('db-chart-readout').hidden=true;
-    frame.setAttribute('aria-busy','true');
-    state.hidden=false;
-    state.classList.add('dd-chart-overlay');
-    $('db-chart-skeleton').hidden=keepChart;
-    state.textContent='Loading '+symbol+' '+(requested==='week'?'1W':'1D')+'…';
+    if(!silent){
+        $('db-chart-readout').hidden=true;
+        frame.setAttribute('aria-busy','true');
+        state.hidden=false;
+        state.classList.add('dd-chart-overlay');
+        $('db-chart-skeleton').hidden=keepChart;
+        state.textContent='Loading '+symbol+' '+requested+'…';
+    }
     const unavailable=(message)=>{
         releaseChartSkeleton();
         state.classList.toggle('dd-chart-overlay',keepChart);
@@ -175,21 +357,37 @@ async function loadChart(motion=false){
     };
     try{
         const result=[];
-        const target=requested==='week'?5:1;
-        for(const day of dates(requested==='week'?8:4)){
+        const target=TIMEFRAMES[requested].sessions;
+        const candidates=dates(target+5),today=dates(1)[0];
+        // Sessions load four at a time instead of one after another.
+        // A ten-session timeframe used to spend its first second
+        // waiting on sequential fetches while the bead had already
+        // landed, which read as the animation stalling.
+        for(let i=0;i<candidates.length&&result.length<target;i+=4){
             if(id!==requestId)return;
-            const bars=await readDay(symbol,day);
-            if(bars.length)result.unshift(bars);
-            if(result.length===target)break;
+            const batch=await Promise.all(candidates.slice(i,i+4).map(day=>
+                readDay(symbol,day,silent&&day===today)));
+            for(const bars of batch){
+                if(bars.length&&result.length<target)result.unshift(bars);
+            }
         }
         if(id!==requestId)return;
-        const bars=result.flat();
-        if(bars.length<2){unavailable('Not enough '+symbol+' bars.');return;}
-        paintChart(bars,motion,requested,symbol);
+        const bars=aggregateBars(result.flat(),TIMEFRAMES[requested].minutes);
+        if(bars.length<2){if(!silent)unavailable('Not enough '+symbol+' bars.');return;}
+        chartFailures=0;
+        const signature=symbol+requested+bars.length+':'+(bars.at(-1).endTime??bars.at(-1).time)+':'+bars.at(-1).price+':'+Math.min(...bars.map(b=>b.low))+':'+Math.max(...bars.map(b=>b.high));
+        // A refresh that changes nothing moves nothing. The caption
+        // still ages honestly.
+        if(silent&&signature===chartSignature){paintChartFreshness();return;}
+        chartSignature=signature;
+        paintChart(bars,motion,requested,symbol,silent);
     }catch{
-        if(id===requestId)unavailable(symbol+' price bars unavailable.');
+        if(id===requestId){
+            chartFailures++;
+            if(silent)paintChartFreshness();else unavailable(symbol+' price bars unavailable.');
+        }
     }finally{
-        if(id===requestId)frame.removeAttribute('aria-busy');
+        if(id===requestId){frame.removeAttribute('aria-busy');scheduleChartRefresh();}
     }
 }
 
@@ -227,7 +425,7 @@ function changeAlertPane(open,focus,{instant=false}={}){
     alertStage.removeAttribute('data-alert-instant');
     if(animated&&alertStage.animate&&Math.abs(from-to)>.5){
         alertHeightMotion=alertStage.animate([{height:from+'px'},{height:to+'px'}],
-            {duration:260,easing:'cubic-bezier(.22,.72,.24,1)'});
+            {duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
     }
     const finish=()=>{
         stopAlertSettle?.();
@@ -247,7 +445,7 @@ function changeAlertPane(open,focus,{instant=false}={}){
         alertTrack.getBoundingClientRect();
         alertStage.removeAttribute('data-alert-instant');
         finish();
-    },340);
+    },500);
     stopAlertSettle=()=>{
         clearTimeout(fallback);
         alertTrack.removeEventListener('transitionend',onEnd);
@@ -394,16 +592,49 @@ function filterAlerts(motion=false){
         identity.append(titleEl);
         if(row.label)identity.append(make('span',row.label));
         const targets=make('div');targets.className='dd-alert-targets';
+        // Every column keeps a mark row under its number, filled
+        // or not, so the four numbers share one baseline and
+        // nothing moves when a target lands. A check means the
+        // target was reached. The stop turns red only when it
+        // actually fired. A red cross under the stop means TP3
+        // finished the trade and the stop never will fire, so
+        // the stop number itself stays white. A trade that
+        // reached TP1 and then stopped keeps its check and its
+        // red stop, because both really happened, while a time
+        // close earns no mark and no red it did not earn.
+        const outcomeMark=kind=>{
+            const mark=make('i');mark.className='dd-alert-mark';mark.setAttribute('aria-hidden','true');
+            if(kind)mark.dataset.mark=kind;
+            if(kind==='check')mark.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+            if(kind==='cross')mark.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+            return mark;
+        };
         const stop=make('span');stop.className='dd-alert-target dd-alert-stop';
-        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)));
-        if(row.stop?.live)stop.title='Live trailing stop';
+        const stopHit=!!row.stop?.hit;
+        const finalHit=!!row.levels[2]?.hit;
+        stop.dataset.hit=String(stopHit);
+        if(finalHit&&!stopHit)stop.dataset.settled='tp3';
+        stop.append(make('span','Stop loss'),make('b',row.stop?.level==null?'—':currency.format(row.stop.level)),
+            outcomeMark(finalHit&&!stopHit?'cross':null));
+        if(stopHit)stop.title='Stop loss hit';
+        else if(finalHit)stop.title='TP3 reached, stop never hit';
+        else if(row.stop?.live)stop.title='Live trailing stop';
+        if(stopHit||finalHit){
+            const spoken=make('span',stopHit?'stop loss hit':'TP3 reached, stop never hit');
+            spoken.className='dd-visually-hidden';stop.append(spoken);
+        }
         targets.append(stop);
         row.levels.forEach(({level,hit},i)=>{
             const label='TP'+(i+1);
             const target=make('span');target.className='dd-alert-target dd-alert-tp'+(i+1);
             target.dataset.hit=String(hit);
-            target.append(make('span',label),make('b',(level==null?'—':currency.format(level))+(hit?' ✓':'')));
-            if(hit)target.title=label+' reached';
+            target.append(make('span',label),make('b',level==null?'—':currency.format(level)),
+                outcomeMark(hit?'check':null));
+            if(hit){
+                target.title=label+' reached';
+                const spoken=make('span',label+' reached');
+                spoken.className='dd-visually-hidden';target.append(spoken);
+            }
             targets.append(target);
         });
         const badge=make('span');badge.className='dd-alert-pnl';
@@ -671,27 +902,102 @@ if(widget&&tape){
     observer.observe(chartRegion);
     document.getElementById('dashboard-market-spy')?.addEventListener('click',()=>selectSymbol('SPY',true));
     document.addEventListener('bcs:dashboard-symbol',event=>selectSymbol(event.detail?.symbol,event.detail?.scroll));
-    document.querySelectorAll('[data-db-chart-range]').forEach(btn=>btn.addEventListener('click',()=>{
-        if(chartRange===btn.dataset.dbChartRange)return;chartRange=btn.dataset.dbChartRange;
-        document.querySelectorAll('[data-db-chart-range]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
-        loadChart(true);
-    }));
+    document.querySelectorAll('[data-db-chart-range]').forEach(btn=>{
+        btn.setAttribute('aria-pressed',String(btn.dataset.dbChartRange===chartRange));
+        btn.addEventListener('click',()=>{
+            if(chartRange===btn.dataset.dbChartRange)return;chartRange=btn.dataset.dbChartRange;
+            try{localStorage.setItem('bcs-chart-timeframe',chartRange);}catch{}
+            document.querySelectorAll('[data-db-chart-range]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+            loadChart(true);
+        });
+    });
     const scrub=$('db-chart-scrub');
+    let resizeFrame=0;
     new ResizeObserver(()=>{
-        if (shown.length && drawPlot(shown,displayedRange)) {
-            readPoint(Number(scrub.value),!$('db-chart-readout').hidden);
-        }
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame=requestAnimationFrame(()=>{
+            if (shown.length && drawPlot(shown,displayedRange)) {
+                readPoint(Number(scrub.value),!$('db-chart-readout').hidden,true);
+            }
+        });
     }).observe(widget);
-    scrub.addEventListener('input',()=>readPoint(Number(scrub.value),true));
+    // The scrub is a range input for the keyboard, but a native
+    // range only drags by its thumb, and this thumb is invisible
+    // and parked at the last bar. On a phone that meant touching
+    // the chart did nothing unless the finger found that one spot.
+    // Pointer handling owns the gesture instead: wherever the
+    // finger lands is where the beam goes, measured once per
+    // gesture, nearest bar by binary search, placed instantly so
+    // the beam sits under the finger. touch-action stays pan-y,
+    // so a vertical swipe still scrolls the page and cancels the
+    // scrub rather than fighting it.
+    let scrubbing=false,scrubRect=null,scrubX=0,scrubStart=null,scrubValue=0;
+    const scrubIndex=clientX=>{
+        const x=clientX-scrubRect.left;
+        let lo=0,hi=rendered.length-1;
+        while(lo<hi){
+            const mid=(lo+hi)>>1;
+            if(rendered[mid][0]<x)lo=mid+1;else hi=mid;
+        }
+        if(lo>0&&Math.abs(rendered[lo-1][0]-x)<Math.abs(rendered[lo][0]-x))lo--;
+        return lo;
+    };
+    scrub.addEventListener('pointerdown',event=>{
+        if(!rendered.length)return;
+        scrubRect=widget.getBoundingClientRect();
+        scrubX=event.clientX;
+        scrubStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+        scrubValue=scrub.value;
+        // A mouse claims at once. A finger waits for direction:
+        // horizontal belongs to the scrub, vertical scrolls the
+        // page, and a tap still lands on the bar it touched.
+        if(event.pointerType==='mouse'){
+            event.preventDefault();
+            scrubbing=true;
+            try{scrub.setPointerCapture(event.pointerId);}catch{}
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+        }
+    });
+    scrub.addEventListener('pointermove',event=>{
+        if(!rendered.length)return;
+        if(scrubbing){scrubX=event.clientX;readPoint(scrubIndex(scrubX),true,true);return;}
+        if(scrubStart&&event.pointerId===scrubStart.id){
+            const dx=event.clientX-scrubStart.x,dy=event.clientY-scrubStart.y;
+            if(Math.hypot(dx,dy)<6)return;
+            if(Math.abs(dy)>Math.abs(dx)){scrubStart=null;return;}
+            scrubbing=true;
+            scrubX=event.clientX;
+            try{scrub.setPointerCapture(event.pointerId);}catch{}
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+            return;
+        }
+        if(event.pointerType!=='mouse'||event.buttons)return;
+        scrubRect=widget.getBoundingClientRect();
+        readPoint(scrubIndex(event.clientX),true);
+    });
+    const endScrub=event=>{
+        if(scrubStart&&event?.pointerId===scrubStart.id&&!scrubbing){
+            scrubX=event.clientX;
+            scrub.focus({preventScroll:true});
+            readPoint(scrubIndex(scrubX),true,true);
+        }
+        scrubbing=false;scrubStart=null;
+    };
+    scrub.addEventListener('pointerup',endScrub);
+    scrub.addEventListener('pointercancel',()=>{scrubbing=false;scrubStart=null;});
+    // The native thumb mapping still fires input during a gesture
+    // and would overwrite the finger's index with its own offset
+    // one. While scrubbing, the finger wins; the keyboard path
+    // through input stays untouched.
+    scrub.addEventListener('input',()=>{
+        if(scrubbing)readPoint(scrubIndex(scrubX),true,true);
+        else if(scrubStart)scrub.value=scrubValue;
+        else readPoint(Number(scrub.value),true);
+    });
     scrub.addEventListener('focus',()=>readPoint(Number(scrub.value),true));
     scrub.addEventListener('blur',()=>readPoint(Number(scrub.value),false));
-    scrub.addEventListener('pointermove',event=>{
-        if(event.pointerType!=='mouse'||event.buttons||!rendered.length)return;
-        const matrix=widget.getScreenCTM();if(!matrix)return;
-        const x=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()).x;
-        const closest=rendered.reduce((best,point,i)=>Math.abs(point[0]-x)<Math.abs(rendered[best][0]-x)?i:best,0);
-        readPoint(closest,true);
-    });
     scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
     document.querySelectorAll('[data-db-alert]').forEach(btn=>btn.addEventListener('click',()=>{
         if(status===btn.dataset.dbAlert)return;
@@ -743,6 +1049,11 @@ if(widget&&tape){
     if (document.documentElement.classList.contains('bcs-auth-pending')) document.addEventListener('bcs:dashboard-ready',onReady,{once:true});
     else if ($('dd-member-error').hidden) onReady();
     paintSession();setInterval(paintSession,60000);
+    setInterval(paintChartFreshness,30000);
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){clearTimeout(chartTimer);return;}
+        if(started)loadChart(false,{silent:true});
+    });
     if(sectorCapture)renderSectors();
     renderBreadth();
 }
