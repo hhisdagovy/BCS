@@ -146,14 +146,17 @@ test('settings, admin, and the upgrade page speak Vigil and Signum', () => {
     const admin = read('admin.html');
     assert.equal((admin.match(/value="bundle">Signum/g) || []).length, 2, 'add and edit both offer Signum');
     assert.equal((admin.match(/value="single">Vigil/g) || []).length, 2, 'add and edit both offer Vigil');
-    // (2026-12-19, his call) Oculus is grantable in admin at the eleven
-    // live engines. Checkout keeps its own narrower list, so granting it
-    // here does not put it on sale.
+    // (2026-12-19, his calls) Oculus is grantable in admin at the eleven
+    // live engines, and later that evening it went on sale at $7,995
+    // founding lifetime. Checkout sells exactly three plans by name;
+    // the admin row value "full" is not a plan the browser can ask for.
     assert.equal((admin.match(/value="full">Oculus/g) || []).length, 2, 'add and edit both offer Oculus');
     assert.match(read('supabase/functions/admin-create-member/index.ts'),
         /plan !== "bundle" && plan !== "single" && plan !== "full"/);
-    assert.match(read('supabase/functions/_shared/checkout.ts'),
-        /planId !== "single" && planId !== "bundle"/, 'checkout still sells two plans');
+    const checkout = read('supabase/functions/_shared/checkout.ts');
+    assert.match(checkout, /!\(planId in CHECKOUT_PLANS\)/, 'checkout only sells its named plans');
+    assert.match(checkout, /Plan must be "single", "bundle", or "oculus"\./, 'checkout sells Vigil, Signum, and Oculus');
+    assert.doesNotMatch(checkout, /^  full: \{/m, '"full" is an entitlement row value, never a checkout plan');
     assert.match(read('supabase/functions/_shared/entitlements.ts'),
         /plan === "full" \|\| plan === "oculus"\) return \[\.\.\.LIVE_TICKERS\]/);
     assert.match(read('assets/js/supabase-member-access.js'),
