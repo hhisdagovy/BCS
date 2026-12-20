@@ -488,6 +488,21 @@ let near=true, scrolled=true;
 const deckLayer=$("wt-panel")?.closest(".signal-journey");
 const covered=()=>Boolean(deckLayer?.hasAttribute("data-covered"));
 deckLayer?.addEventListener("deckvisibility",()=>{ scrolled=true; });
+/* The handoff screen is the expensive one: this phone decoding and
+   uploading textures while the iceberg redraws water under its blur
+   card, both at full rate, measured at 96% rendering on December 19th.
+   His call that night was to pause the phone, so once the iceberg
+   reaches the middle of the screen the decoder (or the fallback video)
+   stops and the water keeps its full rate. The phone's pose still
+   tracks scroll, it's only the clip that rests, and scrolling back up
+   resumes it where it left off. An observer on the top half of the
+   viewport says when, so the scroll path still reads no layout. */
+let icebergHalf=false; const yieldWatchers=[];
+const iceberg=$("underneath");
+if(iceberg) new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting===icebergHalf) return;
+    icebergHalf=e.isIntersecting; yieldWatchers.forEach(f=>f());
+  }),{rootMargin:"0px 0px -50% 0px"}).observe(iceberg);
 addEventListener("scroll",()=>{scrolled=true;},{passive:true});
 new IntersectionObserver(es=>es.forEach(e=>{ near=e.isIntersecting; if(near) draw(current,true); }),
   {rootMargin:"35% 0px"}).observe($("wt-panel"));
@@ -546,7 +561,8 @@ function startVideoElement(){
   video.preload="auto";
   if(video.readyState<3) video.load();
   let videoNear=false;
-  const syncVideo=()=>{ videoNear && !covered() ? video.play().catch(()=>{}) : video.pause(); };
+  const syncVideo=()=>{ videoNear && !covered() && !icebergHalf ? video.play().catch(()=>{}) : video.pause(); };
+  yieldWatchers.push(syncVideo);
   new IntersectionObserver(es=>es.forEach(e=>{ videoNear=e.isIntersecting; syncVideo(); }),
     {rootMargin:"60% 0px 60% 0px"}).observe($("wt-panel"));
   deckLayer?.addEventListener("deckvisibility",syncVideo);
@@ -663,7 +679,7 @@ if(params.has("t")){
     // Plate failure can move us to the DOM layer after decoding started.
     if(screenMode!=="gl"){ wcFallback(new Error("DOM fallback took over")); return; }
     wcFeedMore();
-    const want=wcSeen && near && !covered() && !document.hidden && !wcUserPaused;
+    const want=wcSeen && near && !covered() && !icebergHalf && !document.hidden && !wcUserPaused;
     if(want && !wcStarted && wcFrames.length){
       wcStarted=true; wcTimeUs=Math.max(wcTimeUs,wcFrames[0].timestamp);
     }

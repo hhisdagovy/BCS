@@ -60,8 +60,8 @@
     <script src="assets/js/pages/index-botanical.js?v=20261218-smooth" defer></script>
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261218-premium-roll"></script>
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
-    <script src="assets/js/pages/iphone-scroll.js?v=20261219-lazy1" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261219-chartengraved2"></script>
+    <script src="assets/js/pages/iphone-scroll.js?v=20261219-lazy2" defer></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261219-smooth1"></script>
     <style>
         body { background: #000; }
 
@@ -2104,6 +2104,12 @@
             }
             /* Preserve sticky geometry and keyboard focus while a later card covers this one. */
             .home-deck > .home-layer[data-covered] { opacity: 0; }
+            /* A covered layer is invisible, so its clocks stop too. The
+               leaves, pulsing dots, and reveals kept animating under the
+               covering panel for nobody. */
+            .home-deck > .home-layer[data-covered] *,
+            .home-deck > .home-layer[data-covered] *::before,
+            .home-deck > .home-layer[data-covered] *::after { animation-play-state: paused !important; }
             /* Reserve the original 1px border. Only the rounded lip can sample
                the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {

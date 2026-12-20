@@ -86,9 +86,13 @@
         function ensureChartLibs() {
             if (_chartLibsPromise) return _chartLibsPromise;
             _chartLibsPromise = (async () => {
-                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js');
-                await loadScriptOnce('https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns');
-                await loadScriptOnce('https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js');
+                // The adapter needs Chart.js first, but lightweight-charts
+                // needs neither, so it shouldn't wait behind both.
+                await Promise.all([
+                    loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js')
+                        .then(() => loadScriptOnce('https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns')),
+                    loadScriptOnce('https://unpkg.com/lightweight-charts@5.2.0/dist/lightweight-charts.standalone.production.js'),
+                ]);
             })();
             return _chartLibsPromise;
         }
