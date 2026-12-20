@@ -584,7 +584,21 @@ function filterAlerts(motion=false){
     progress.textContent='';
     if(inspectedAlertKey!==null&&!rows.some(row=>row.key===inspectedAlertKey))exitAlert();
     $('dd-alert-count').textContent=rows.length+' recent alerts';
-    if(!rows.length){root.replaceChildren(make('p',alerts.unavailable?'Alerts are temporarily unavailable. Check back in a few minutes.':noAlertsMessage()));root.firstChild.className='dd-alert-empty';if(motion)playDashboardMotion(root);return;}
+    if(!rows.length){
+        // An empty alert list is a state of the session, not a stray
+        // sentence. The first line says where the market is, the
+        // second says when signals return, and the mark only lights
+        // while the engines are actually watching.
+        const message=alerts.unavailable?'Alerts are temporarily unavailable. Check back in a few minutes.':noAlertsMessage();
+        const cut=message.indexOf('. ');
+        const empty=make('div');empty.className='dd-alert-empty';
+        empty.dataset.state=alerts.unavailable?'unavailable':message.startsWith('No signals yet')?'watching':'closed';
+        const mark=make('span');mark.className='dd-empty-mark';mark.setAttribute('aria-hidden','true');
+        empty.append(mark,make('strong',cut>0?message.slice(0,cut+1):message));
+        if(cut>0)empty.append(make('span',message.slice(cut+2)));
+        empty.lastChild.className=cut>0?'dd-empty-next':'';
+        root.replaceChildren(empty);if(motion)playDashboardMotion(root);return;
+    }
     root.replaceChildren(...rows.map(row=>{
         const item=make('div');item.className='dd-alert';item.dataset.alertKey=row.key;
         const summary=make('button');summary.type='button';summary.className='dd-alert-trigger';

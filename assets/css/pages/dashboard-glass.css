@@ -762,3 +762,79 @@
 @media(max-width:760px){
     .dd-alert-target > span:first-child { text-indent:.12em; }
 }
+
+/* The Market Read card wears the story. December 19th, 2026, his
+   words: the card was "just like a black screen or like a black
+   canvas," and of the three materials he compared, he picked the
+   photograph. It's the edition's own image, the same one the
+   Briefing Desk carries for that slug, so swiping to an older
+   headline changes the picture with the story and the card looks
+   different every morning. The story itself never moved. Same
+   headline, same summary, same height, because the dashboard's
+   density isn't the price of the picture.
+
+   The photo gets pulled toward the site's black and gold rather
+   than left at news-photo brightness, and the scrim deepens toward
+   the words. That's what keeps a white cleanroom readable under a
+   white headline. A missing hero leaves the dark card, never a
+   broken frame. */
+#market-read { position:relative; isolation:isolate; }
+.dd-read-art {
+    position:absolute; z-index:-1; pointer-events:none; overflow:clip;
+    inset:calc(-1 * var(--dd-deck-card-padding,0px));
+    border-radius:16px;
+}
+@media(min-width:701px){ .dd-read-art { border-radius:18px; } }
+.dd-read-photo {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:50% 32%; opacity:0;
+    filter:saturate(.5) sepia(.14) brightness(.57) contrast(1.07);
+    transition:opacity 520ms var(--dd-ease);
+}
+.dd-read-photo.is-ready { opacity:1; }
+.dd-read-art::after {
+    content:""; position:absolute; inset:0;
+    background:
+        linear-gradient(180deg, rgb(5 6 9 / .60), rgb(5 6 9 / .62) 34%, rgb(5 6 9 / .86) 68%, rgb(5 6 9 / .96)),
+        radial-gradient(ellipse 90% 70% at 50% 62%, rgb(5 6 9 / .55), transparent 72%);
+}
+/* Words over a picture need their own light. The summary steps up
+   from muted grey and the headline takes the greeting's shadow. */
+#market-read h2 { text-shadow:0 1px 18px rgb(3 5 10 / .85), 0 1px 3px rgb(3 5 10 / .7); }
+#market-read .dd-dispatch-summary { color:#d9d6ce; text-shadow:0 1px 10px rgb(3 5 10 / .9); }
+#market-read .dd-dispatch-dateline { color:#b9bcc2; }
+@media(prefers-reduced-motion:reduce){ .dd-read-photo { transition:none; } }
+
+/* The empty alert list, December 19th. It was one grey sentence
+   under a hard line, which read as a broken panel on exactly the
+   days a member opens the dashboard and finds nothing. Now it's a
+   session state: a small mark, the market's position in the serif,
+   and when signals return underneath in quiet mono. The mark is
+   hollow while the market is closed and only fills with gold while
+   the engines are actually watching, so the light means something. */
+.dd-alert-empty {
+    display:grid; justify-items:center; text-align:center; gap:5px;
+    padding:26px 16px 24px; border-top:0; position:relative;
+    color:var(--dd-muted);
+}
+.dd-alert-empty::before {
+    content:""; position:absolute; inset:0 8% auto; height:1px;
+    background:linear-gradient(to right,transparent,rgba(179,161,125,.4),transparent);
+}
+.dd-empty-mark {
+    width:9px; height:9px; border-radius:50%; margin-bottom:7px;
+    box-shadow:inset 0 0 0 1px rgba(201,168,106,.55);
+}
+.dd-alert-empty[data-state=watching] .dd-empty-mark {
+    background:radial-gradient(circle at 34% 26%, #fffbeee6, #f0d9a8 34%, #c9a86a 68%, #8f7340);
+    box-shadow:0 0 10px #d7b88773;
+}
+.dd-alert-empty strong {
+    font-family:var(--dd-serif); font-weight:500; font-size:1.22rem;
+    line-height:1.25; letter-spacing:-.01em; color:var(--dd-text);
+    text-wrap:balance;
+}
+.dd-alert-empty .dd-empty-next {
+    font-family:var(--dd-mono); font-size:.68rem; letter-spacing:.05em;
+    line-height:1.55; color:var(--dd-muted); max-width:46ch; text-wrap:pretty;
+}

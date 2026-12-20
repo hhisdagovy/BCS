@@ -54,6 +54,21 @@ async function marketRead() {
         function paint(interactive=false) {
             const issue=issues[current];
             title.textContent=issue.headline;
+            // The card wears the edition's own photograph, the same
+            // image the Briefing Desk carries for this slug, so the
+            // card changes with the story instead of decorating it.
+            // A missing hero leaves the dark card, never a broken frame.
+            const photo=document.getElementById('dashboard-market-photo');
+            if (photo) {
+                const src='/assets/images/brief-heroes/'+encodeURIComponent(issue.slug)+'.jpg';
+                if (photo.dataset.src!==src) {
+                    photo.dataset.src=src;
+                    photo.classList.remove('is-ready');
+                    photo.onload=()=>photo.classList.add('is-ready');
+                    photo.onerror=()=>photo.removeAttribute('src');
+                    photo.src=src;
+                }
+            }
             summary.textContent=stripMarkup(issue.dek);
             time.dateTime=issue.date.toISOString();
             time.textContent=briefingDate.format(issue.date);
@@ -137,6 +152,7 @@ function renderSpy(quote) {
         {timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(quote.asOf*1000));
     else marketQuote.removeAttribute('title');
 }
+
 document.addEventListener('bcs:spy-quote',event=>renderSpy(event.detail));
 renderSpy(window.bcsDashboardSpyQuote);
 marketRead();
