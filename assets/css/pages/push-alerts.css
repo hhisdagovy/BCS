@@ -161,7 +161,7 @@
 .bcs-push-example img{width:38px;height:38px;border-radius:10px;flex:none}
 .bcs-push-example div{min-width:0;flex:1}
 .bcs-push-example strong{display:block;font-size:.88rem;font-weight:700;line-height:1.25}
-.bcs-push-example span{display:block;color:var(--push-muted);font-size:.8rem;line-height:1.35;margin-top:1px}
+.bcs-push-example span{display:block;color:var(--push-muted);font-size:.8rem;line-height:1.35;margin-top:1px;white-space:pre-line}
 .bcs-push-example small{
   flex:none;align-self:flex-start;color:#7c7a75;
   font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.62rem;
