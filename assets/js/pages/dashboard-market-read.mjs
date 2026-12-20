@@ -54,6 +54,21 @@ async function marketRead() {
         function paint(interactive=false) {
             const issue=issues[current];
             title.textContent=issue.headline;
+            // Variant A wears the edition's own photograph, the same
+            // image the Briefing Desk carries for this slug, so the
+            // card changes with the story instead of decorating it.
+            // A missing hero leaves the dark card, never a broken frame.
+            const photo=document.getElementById('dashboard-market-photo');
+            if (photo) {
+                const src='/assets/images/brief-heroes/'+encodeURIComponent(issue.slug)+'.jpg';
+                if (photo.dataset.src!==src) {
+                    photo.dataset.src=src;
+                    photo.classList.remove('is-ready');
+                    photo.onload=()=>photo.classList.add('is-ready');
+                    photo.onerror=()=>photo.removeAttribute('src');
+                    photo.src=src;
+                }
+            }
             summary.textContent=stripMarkup(issue.dek);
             time.dateTime=issue.date.toISOString();
             time.textContent=briefingDate.format(issue.date);
@@ -136,7 +151,47 @@ function renderSpy(quote) {
     if (hasValue) marketQuote.title='SPY quote as of '+new Intl.DateTimeFormat('en-US',
         {timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(quote.asOf*1000));
     else marketQuote.removeAttribute('title');
+    const ghost=document.getElementById('dashboard-market-ghost');
+    if (ghost) ghost.textContent=hasValue ? value.textContent : '';
 }
+
+// Three variants for the card, December 19th. A is the edition's
+// photograph, B is light on water, C is the session itself. The
+// switcher only flips one attribute, so the story, the swipe, and
+// the controls never move between variants, and the choice sticks
+// for the next visit while he decides.
+const readCard=document.getElementById('market-read');
+const variantButtons=[...document.querySelectorAll('[data-read-pick]')];
+function setReadVariant(variant) {
+    if (!readCard || !['a','b','c'].includes(variant)) return;
+    readCard.dataset.readVariant=variant;
+    for (const button of variantButtons) button.setAttribute('aria-pressed',String(button.dataset.readPick===variant));
+    try { localStorage.setItem('bcs-market-read-variant',variant); } catch {}
+}
+for (const button of variantButtons) button.addEventListener('click',()=>setReadVariant(button.dataset.readPick));
+try {
+    const asked=new URLSearchParams(location.search).get('read');
+    setReadVariant(asked || localStorage.getItem('bcs-market-read-variant') || 'a');
+} catch { setReadVariant('a'); }
+
+// Variant C draws the real SPY session, copied from the chart below
+// once that chart has its data. The copy only happens while the
+// chart is showing SPY, so switching the chart to another engine
+// never relabels this line, and an empty session draws nothing
+// rather than inventing a shape.
+function copySpySession() {
+    const title=document.getElementById('db-chart-title-text')?.textContent || '';
+    if (!/^\s*SPY\b/.test(title)) return;
+    const line=document.getElementById('db-chart-line')?.getAttribute('d');
+    const fill=document.getElementById('db-chart-fill')?.getAttribute('d');
+    if (!line) return;
+    document.getElementById('dashboard-market-line')?.setAttribute('d',line);
+    if (fill) document.getElementById('dashboard-market-line-fill')?.setAttribute('d',fill);
+    readCard?.classList.add('has-session-line');
+}
+const chartLine=document.getElementById('db-chart-line');
+if (chartLine) new MutationObserver(copySpySession).observe(chartLine,{attributes:true,attributeFilter:['d']});
+copySpySession();
 document.addEventListener('bcs:spy-quote',event=>renderSpy(event.detail));
 renderSpy(window.bcsDashboardSpyQuote);
 marketRead();

@@ -106,3 +106,32 @@
         transform:scale(.96);
     }
 }
+
+/* Control scale, December 19th, 2026. He picked three oversized
+   controls in four minutes, this back pill first, which means the
+   scale was wrong as a system rather than three buttons being
+   unlucky. One rule now governs chrome everywhere: the glass sits
+   at 30px on a desktop and 28px on a phone, the type stays legible
+   inside it, and a pseudo-element keeps the tap target at 44px
+   even though the glass no longer claims that much room. The SPY
+   quote earned this treatment earlier today. The rest of the
+   chrome catches up. */
+.dd-workspace-back,#dd-return-dashboard,
+:is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link {
+    position:relative; min-height:30px; padding:0 12px;
+    font-size:.76rem; font-weight:620;
+}
+:is(.dd-workspace-back,#dd-return-dashboard)::after,
+:is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link::after {
+    content:""; position:absolute; inset:-7px 0;
+}
+@media(max-width:760px){
+    .dd-workspace-back,#dd-return-dashboard,
+    :is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link {
+        min-height:28px; padding:0 11px; font-size:.74rem;
+    }
+    :is(.dd-workspace-back,#dd-return-dashboard)::after,
+    :is(.dd-history-toolbar,.dd-briefing-toolbar,.dd-settings-toolbar) .dd-link::after {
+        inset:-8px 0;
+    }
+}

@@ -21,8 +21,8 @@
 <link rel="icon" href="/assets/images/favicon.ico"><link rel="stylesheet" href="/assets/css/signal-style.css?v=brand-lockup1"><link rel="stylesheet" href="/assets/css/pages/dashboard-workspace.css?v=20261219-scrub3">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-deck.css?v=native-card-handoff">
 <link rel="stylesheet" href="/assets/css/pages/dashboard-history-workspace.css?v=embedded-settings">
-<link rel="stylesheet" href="/assets/css/pages/dashboard-glass.css?v=20261219-align1">
-<link rel="stylesheet" href="/assets/css/pages/dashboard-shell-glass.css?v=20261219-shellglass1">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-glass.css?v=20261219-readvariants1">
+<link rel="stylesheet" href="/assets/css/pages/dashboard-shell-glass.css?v=20261219-controlscale1">
 
 
     <style id="bcs-auth-gate-style">
@@ -102,11 +102,25 @@
  <div class="dd-main" id="dd-overview-workspace">
     <div id="announcement-banner" style="display:none" role="status" aria-live="polite"><span id="announcement-banner-text"></span><button type="button" class="ann-close" id="announcement-banner-close" aria-label="Dismiss announcement">&times;</button></div>
     <p id="dd-member-error" class="dd-state" role="alert" hidden></p>
+ <div class="dd-read-variants" role="group" aria-label="Market Read card, three variants to compare">
+  <span aria-hidden="true">Compare</span>
+  <div class="dd-read-variant-track">
+   <button type="button" data-read-pick="a" aria-pressed="true"><b>A</b> Photo</button>
+   <button type="button" data-read-pick="b" aria-pressed="false"><b>B</b> Water</button>
+   <button type="button" data-read-pick="c" aria-pressed="false"><b>C</b> Line</button>
+  </div>
+ </div>
  <div class="dd-deck" data-dashboard-deck>
  <div class="dd-deck-track">
  <div class="dd-deck-anchor" aria-hidden="true"></div>
  <div class="dd-deck-card">
- <section id="market-read" class="dd-dispatch" aria-labelledby="dashboard-market-title">
+ <section id="market-read" class="dd-dispatch" data-read-variant="a" aria-labelledby="dashboard-market-title">
+  <div class="dd-read-art" aria-hidden="true">
+   <img class="dd-read-photo" id="dashboard-market-photo" alt="" decoding="async">
+   <div class="dd-read-water"></div>
+   <span class="dd-read-ghost" id="dashboard-market-ghost"></span>
+   <svg class="dd-read-line" viewBox="0 0 578 200" preserveAspectRatio="none"><defs><linearGradient id="dd-read-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".30"/><stop offset=".6" stop-color="#8a6f3c" stop-opacity=".12"/><stop offset="1" stop-color="#5d4a28" stop-opacity="0"/></linearGradient></defs><path id="dashboard-market-line-fill" fill="url(#dd-read-fill)"/><path id="dashboard-market-line" fill="none"/></svg>
+  </div>
   <div class="dd-dispatch-story">
    <div class="dd-dispatch-top">
     <p class="dd-label"><a href="/briefings" class="dd-market-archive">Market Read</a></p>
@@ -296,8 +310,8 @@
 
     <script src="assets/js/lazy-widget-loader.js?v=20261219-smooth1" defer></script>
     <script type="module" src="/assets/js/pages/dashboard-app.js?v=20261219-locked"></script>
-    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=20261219-dateline1"></script>
-    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=20261219-scrub3"></script>
+    <script type="module" src="/assets/js/pages/dashboard-market-read.mjs?v=20261219-readvariants1"></script>
+    <script type="module" src="/assets/js/pages/dashboard-workspace.mjs?v=20261219-emptystate1"></script>
     <script type="module" src="/assets/js/pages/dashboard-deck.mjs?v=native-card-handoff"></script>
     <script type="module" src="/assets/js/pages/dashboard-history-workspace.mjs?v=loading-placeholders"></script>
     <script type="module" src="/assets/js/pages/dashboard-glass.mjs?v=20261219-tape2"></script>
