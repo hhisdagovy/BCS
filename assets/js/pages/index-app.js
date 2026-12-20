@@ -75,7 +75,7 @@
             }
         }
 
-        const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
+        const RMIN = 1000, RMAX = 100000, CUSTOM_CAP = 10000000;
         let _simTrades = null;
         let _exitMode  = 'actual';
         let _timeframe = '1M';
@@ -425,10 +425,9 @@
         const cInput = simEl('simCustomInput'), error = simEl('simCustomError');
         let _customAccount = null;
 
-        // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
-        // increment so the readout always reads like money (never $43,217).
-        function niceRound(d) { const s = d < 500 ? 10 : d < 5000 ? 100 : d < 25000 ? 250 : 1000; return Math.max(RMIN, Math.round(d / s) * s); }
-        function posToDollars(pos) { return niceRound(RMIN + (pos / RSTEPS) * (RMAX - RMIN)); }
+        // By the dollar, $1,000 to $100,000 on a straight line, the same
+        // scale as the track record slider. Typing, stepping, and
+        // sliding all land on the same dollar.
 
 
         /* Split-flap account size. A flap falls under gravity, so the top
@@ -519,7 +518,7 @@
         }
 
         function paintSlider(immediate = false) {
-            const pos = +range.value, pct = pos / RSTEPS * 100;
+            const pct = (Math.min(RMAX, Math.max(RMIN, +range.value)) - RMIN) / (RMAX - RMIN) * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
             const acct = money(selectedAccount());
             cInput.value = acct;
@@ -532,7 +531,7 @@
             const raw = cInput.value.trim().replace(/^\$/, '');
             const n = Number(raw.replaceAll(',', ''));
             if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) || n < RMIN || n > CUSTOM_CAP) {
-                error.textContent = 'Enter whole dollars from $1 to $10,000,000.';
+                error.textContent = 'Enter whole dollars from $1,000 to $10,000,000.';
                 return false;
             }
             if (n === selectedAccount()) {
@@ -540,14 +539,14 @@
                 return true;
             }
             _customAccount = n;
-            range.value = Math.round(Math.min(n, RMAX) / RMAX * RSTEPS);
+            range.value = Math.min(RMAX, Math.max(RMIN, n));
             paintSlider(true);
             recomputeSim();
             return true;
         }
 
         /* ---------------- recompute ---------------- */
-        function selectedAccount() { return _customAccount != null ? _customAccount : posToDollars(+range.value); }
+        function selectedAccount() { return _customAccount != null ? _customAccount : +range.value; }
 
         let initialReplay = null;
         function recomputeSim(animate = false, changed = true) {
@@ -650,7 +649,7 @@
                 // The bead tracks the finger exactly. Only its light leans
                 // with direction, and it drifts back to center at rest.
                 const v = Number(range.value);
-                shandle.style.setProperty('--lean', Math.max(-1, Math.min(1, (v - lastVal) / 18)));
+                shandle.style.setProperty('--lean', Math.max(-1, Math.min(1, (v - lastVal) / 1800)));
                 lastVal = v;
                 clearTimeout(leanTimer);
                 leanTimer = setTimeout(() => shandle.style.setProperty('--lean', 0), 140);
@@ -687,6 +686,14 @@
                 if (event.key === 'Escape') {
                     paintSlider(true);
                     cInput.blur();
+                } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                    // Stepping moves by the dollar, shift for hundreds.
+                    event.preventDefault();
+                    const step = (event.shiftKey ? 100 : 1) * (event.key === 'ArrowUp' ? 1 : -1);
+                    const typed = Number(cInput.value.trim().replace(/^\$/, '').replaceAll(',', ''));
+                    const base = Number.isFinite(typed) && typed >= RMIN ? typed : selectedAccount();
+                    cInput.value = money(Math.min(CUSTOM_CAP, Math.max(RMIN, base + step)));
+                    commitCustom();
                 } else if (event.key === 'Enter') {
                     event.preventDefault();
                     if (commitCustom()) cInput.blur();
