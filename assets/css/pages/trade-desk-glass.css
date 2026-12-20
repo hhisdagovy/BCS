@@ -1474,3 +1474,75 @@
 @media(prefers-reduced-motion:reduce){
     .dd-glass-bead { transition:none; }
 }
+
+/* One compact pill scale (December 19th, 2026, his picks). The back
+   button, Log Trade and New Plan, and Export and Clear were three
+   different sizes, all too big: 44px phone minimums in the mobile
+   sheet painted glass by this file, plus a 5.125rem floor on the
+   masthead pills. What you see is 30px everywhere now, .75rem type,
+   11px sides. The button elements keep their taller hit area, so
+   nothing got harder to tap. */
+.jn-ledger .jn-masthead .jn-add-btn.desk-masthead-action span {
+    min-height:30px; min-inline-size:0; padding:0 11px;
+    font-size:.75rem; line-height:1;
+}
+.jn-ledger .trades-actions { gap:6px; align-items:center; }
+.jn-ledger .trades-actions .btn {
+    position:relative; display:inline-flex; align-items:center; gap:5px;
+    min-height:30px; padding:0 11px; font-size:.75rem; font-weight:650;
+    line-height:1;
+}
+.jn-ledger .trades-actions .btn::after { content:""; position:absolute; inset:-7px 0; }
+.jn-ledger .trades-actions .btn i { font-size:.62rem; }
+@media(max-width:760px){
+    /* Two actions can't share a 402px row with a page-centered
+       title. The right column is about 130px and the pills need
+       more, so they were reaching into the title. Title keeps the
+       center, actions sit centered under it as one group. One
+       action still rides the title row. */
+    .jn-ledger .jn-masthead:has(#desk-new-plan:not([hidden])) {
+        grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+        row-gap:2px; margin-bottom:6px;
+    }
+    .jn-ledger .jn-masthead:has(#desk-new-plan:not([hidden])) h1 { font-size:1.7rem; }
+    .jn-ledger .jn-masthead:has(#desk-new-plan:not([hidden])) .jn-masthead-actions {
+        grid-column:1/-1; grid-row:2; justify-self:center; gap:6px;
+    }
+    .jn-ledger .jn-masthead .jn-add-btn { min-height:38px; }
+}
+
+/* History detail: Lifecycle centered over its timeline (his pick).
+   Entry Details stays left with its grid. */
+#tab-history .sig-detail-history .sig-detail-lifecycle .sig-detail-section h4 {
+    text-align:center;
+}
+
+/* Outcome reads as a result, not a word in a box. Mono caps with a
+   dot, colour only in the dot and a faint tint, matching the
+   direction pill across the panel. The old serif italic caps in
+   bright green fought everything around it. */
+#tab-history .sig-detail-history .sig-play-outcome {
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--dd-mono); font-style:normal; font-weight:500;
+    font-size:.64rem; letter-spacing:.16em; text-transform:uppercase;
+    padding:6px 12px 6px 10px; line-height:1;
+}
+#tab-history .sig-detail-history .sig-play-outcome::before {
+    content:""; width:6px; height:6px; border-radius:50%;
+    background:currentColor; box-shadow:0 0 6px currentColor;
+}
+#tab-history .sig-detail-history .sig-play-outcome.win {
+    color:#8fd6a8;
+    background:linear-gradient(180deg,rgb(74 222 128 / .12),rgb(74 222 128 / .05));
+    box-shadow:inset 0 0 0 1px rgb(143 214 168 / .22), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+#tab-history .sig-detail-history .sig-play-outcome.loss {
+    color:var(--ledger-down);
+    background:linear-gradient(180deg,rgb(244 139 139 / .12),rgb(244 139 139 / .05));
+    box-shadow:inset 0 0 0 1px rgb(244 139 139 / .22), inset 0 1px 0 rgb(255 255 255 / .08);
+}
+#tab-history .sig-detail-history .sig-play-outcome.open {
+    color:var(--dd-gold);
+    background:linear-gradient(180deg,rgb(179 161 125 / .14),rgb(179 161 125 / .06));
+    box-shadow:inset 0 0 0 1px rgb(179 161 125 / .26), inset 0 1px 0 rgb(255 255 255 / .08);
+}
