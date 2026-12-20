@@ -75,7 +75,7 @@
             }
         }
 
-        const RMIN = 1, RMAX = 100000, RSTEPS = 1000, CUSTOM_CAP = 10000000;
+        const RMIN = 1000, RMAX = 100000, CUSTOM_CAP = 10000000;
         let _simTrades = null;
         let _exitMode  = 'actual';
         let _timeframe = '1M';
@@ -151,6 +151,8 @@
         // One point per accepted signal. The x-axis follows entry order, not elapsed time.
         const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
         const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
+        const levels = simEl('simLevels');
+        const halo = simEl('simHalo'), beam = simEl('simBeam'), ring = simEl('simRing');
         const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const stage = simReceipt.parentElement;
@@ -183,9 +185,14 @@
             const last = series.length - 1;
             grid.replaceChildren();
             notes.replaceChildren();
+            levels.replaceChildren();
             const endText = money(endingEquity);
-            const endLabel = mark(notes, 'text', { class: 'end-value', 'text-anchor': 'end' }, endText);
-            const rail = Math.max(small ? 58 : 78, Math.ceil(endLabel.getComputedTextLength()) + 14);
+            const endLabel = mark(notes, 'text', {
+                class: 'end-value serif',
+                'text-anchor': 'end'
+            }, endText);
+            const rail = Math.max(small ? 58 : 78,
+                Math.ceil(endLabel.getComputedTextLength()) + 14);
             const left = 7, right = width - rail - 9;
             const top = 34, bottom = height - 56;
             // Reserve at least 10% of initial capital so a small move cannot fill the plot.
@@ -202,19 +209,25 @@
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
             endLabel.setAttribute('x', width - 5);
-            endLabel.setAttribute('y', endY + 4);
+            endLabel.setAttribute('y', endY + 7);
+            beam.setAttribute('y', top);
+            beam.setAttribute('height', bottom - top);
             if (last) {
                 const interval = extent / Math.max(4, Math.floor((bottom - top) / 38));
                 const unit = 10 ** Math.floor(Math.log10(interval));
                 const step = [1, 2, 2.5, 4, 5, 10].find(k => k * unit >= interval) * unit;
-                const startY = y(startingEquity);
-                const showStart = Math.abs(startY - endY) >= 25;
                 const axis = n => n >= 1e6 && step >= 10000 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
                     n >= 1000 && step >= 100 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
-                const axisLabel = (v, gy) => mark(grid, 'text', {
-                    x: width - 5, y: gy + 4, 'text-anchor': 'end'
-                }, axis(v));
-                if (showStart) axisLabel(startingEquity, startY);
+                // Five labelled levels, the dashboard rule: a strong
+                // line inside the gold is a value on the axis. The
+                // level lines themselves are drawn with the fill below.
+                for (let i = 0; i < 5; i++) {
+                    const gy = top + (bottom - top) * i / 4;
+                    if (Math.abs(gy - endY) < 22) continue;
+                    mark(grid, 'text', {
+                        class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
+                    }, axis(ceiling - extent * i / 4));
+                }
             }
             // Tick positions use the first included signal each month (or day on short windows).
             const dates = series.slice(1).map(p => new Date(toEpochLocal(p.entry_at)));
@@ -231,6 +244,9 @@
             for (const [label, tx] of ticks) {
                 if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
                 const center = Math.max(gap / 2, tx);
+                mark(grid, 'line', {
+                    class: 'vline', x1: tx, x2: tx, y1: top, y2: bottom
+                });
                 mark(grid, 'text', { x: center, y: height - 6, 'text-anchor': 'middle' }, label);
                 nextX = center + gap;
             }
@@ -238,7 +254,29 @@
                 const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
-            simEl('simLine').setAttribute('d', 'M' + points.map(p => p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join(' L'));
+            // One point per accepted signal. The reveal only ever
+            // uncovers points that exist.
+            const line = points.map((p, i) =>
+                (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('');
+            simEl('simLine').setAttribute('d', line);
+            simEl('simGlow').setAttribute('d', line);
+            const fillShape = last
+                ? line + 'L' + right.toFixed(2) + ' ' + bottom + 'L' + left + ' ' + bottom + 'Z' : '';
+            simEl('simFill').setAttribute('d', fillShape);
+            simEl('simFillClipPath').setAttribute('d', fillShape);
+            if (last) {
+                // Engraved hairlines every 11px, bottom up so the
+                // cascade rises, skipping the labelled levels.
+                const labelled = [0, 1, 2, 3, 4].map(i => top + (bottom - top) * i / 4);
+                for (let gy = bottom - 6; gy > top + 2; gy -= 11) {
+                    if (labelled.some(ly => Math.abs(ly - gy) < 4)) continue;
+                    mark(levels, 'line', { class: 'engraved', x1: left, x2: right, y1: gy, y2: gy });
+                }
+                for (let i = 0; i < 5; i++) {
+                    const gy = top + (bottom - top) * i / 4;
+                    mark(levels, 'line', { class: 'level', x1: left, x2: right, y1: gy, y2: gy });
+                }
+            }
             // Peak and drawdown live in the numbers below. The chart just shows the line.
             inspect.max = last;
             inspect.disabled = !last;
@@ -251,37 +289,76 @@
             frame = 0;
             clip.setAttribute('width', '100%');
             notes.style.opacity = 1;
-            if (points.length) setPoint(dot, points.at(-1));
+            if (points.length) { setPoint(dot, points.at(-1)); setPoint(halo, points.at(-1)); }
             dot.style.opacity = points.length > 1 ? 1 : 0;
-            stage.style.clipPath = '';
+            halo.style.opacity = points.length > 1 ? 1 : 0;
+            ring.style.opacity = 0;
+                        stage.style.clipPath = '';
         }
 
-        // Reveal existing points, never interpolate a balance. Print the total at the last point.
+        // The draw-in. The axis settles first, then the line draws
+        // itself point by point with the gold following under it and
+        // the levels cascading in, and the ending number lands with
+        // one ring from the last point. Existing points
+        // only, never an interpolated balance, and the easing is in
+        // the clock, not in the data.
         function replay() {
             if (points.length < 2 || motion.matches) return;
             finalState();
             hideInspection();
             const started = performance.now();
-            const duration = Math.min(1600, 650 + points.length * 3);
+            const duration = Math.min(1900, 950 + points.length * 4);
             const receiptHeight = simReceipt.offsetHeight;
             const cut = receiptHeight ? simReceipt.querySelector('.r-total').offsetTop / receiptHeight : 0;
             const header = receiptHeight ? (simReceipt.querySelector('.r-meta').offsetTop - 8) / receiptHeight : 0;
             notes.style.opacity = 0;
+            grid.animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: 650, easing: 'ease-out', fill: 'backwards' });
+            simEl('simBaseline').animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: 650, delay: 120, easing: 'ease-out', fill: 'backwards' });
+            [...levels.children].forEach((el, i) => el.animate(
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: 800, delay: 250 + i * 22, easing: 'ease-out', fill: 'backwards' }));
+            let landed = false;
+            function land() {
+                landed = true;
+                notes.style.opacity = 1;
+                notes.animate(
+                    [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'translateX(0)' }],
+                    { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });
+                const end = points.at(-1);
+                setPoint(ring, end);
+                ring.style.transformOrigin = end.x + 'px ' + end.y + 'px';
+                ring.animate(
+                    [{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }],
+                    { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });
+            }
             function step(now) {
                 const t = Math.max(0, (now - started) / duration);
-                const i = Math.floor(Math.min(t, 1) * (points.length - 1));
+                const c = Math.min(t, 1);
+                const e = c < .5 ? 4 * c * c * c : 1 - ((-2 * c + 2) ** 3) / 2;
+                const i = Math.floor(e * (points.length - 1));
                 const p = points[i];
-                clip.setAttribute('width', p.x);
+                clip.setAttribute('width', p.x + 2);
                 setPoint(dot, p);
+                setPoint(halo, p);
                 let printing = false;
                 if (receiptHeight) {
-                    const printed = t < 1 ? header + (cut - header) * t : cut + (1 - cut) * (t - 1) * duration / 380;
+                    const printed = t < 1 ? header + (cut - header) * e : cut + (1 - cut) * (t - 1) * duration / 380;
                     stage.style.clipPath = 'inset(0 0 ' + Math.max(0, (1 - printed) * 100) + '% 0)';
                     printing = printed < 1;
                 }
-                if (t >= 1) notes.style.opacity = 1;
+                if (t >= 1 && !landed) land();
                 if (t < 1 || printing) frame = requestAnimationFrame(step);
-                else finalState();
+                else {
+                    // Keep the ring running: finalState would cut it
+                    // off in the frame it starts.
+                    frame = 0;
+                    clip.setAttribute('width', '100%');
+                    setPoint(dot, points.at(-1));
+                    setPoint(halo, points.at(-1));
+                    stage.style.clipPath = '';
+                }
             }
             step(started);
         }
@@ -289,6 +366,7 @@
 
         function hideInspection() {
             tip.style.opacity = simEl('simCross').style.opacity = simEl('simHoverDot').style.opacity = 0;
+            beam.style.opacity = 0;
         }
         function inspectPoint(i, show = true) {
             const point = points[i], sample = series[i];
@@ -307,10 +385,12 @@
             cross.setAttribute('x2', point.x);
             cross.setAttribute('y1', 32);
             cross.setAttribute('y2', height - 45);
+            beam.setAttribute('transform', 'translate(' + (point.x - 9).toFixed(2) + ' 0)');
+            beam.style.opacity = 1;
             setPoint(simEl('simHoverDot'), point);
             const eqEl = simEl('simTipEq');
             eqEl.textContent = value;
-            eqEl.style.color = !i ? '' : ret > 0 ? '#22c55e' : ret < 0 ? '#ef4444' : '';
+            eqEl.style.color = !i ? '' : ret > 0 ? '#74dca0' : ret < 0 ? '#f48b8b' : '';
             simEl('simTipI').textContent = label;
             tip.style.left = Math.max(0, Math.min(point.x - tip.offsetWidth / 2, width - tip.offsetWidth)) + 'px';
             tip.style.top = (point.y < 86 ? point.y + 14 : point.y - tip.offsetHeight - 14) + 'px';
@@ -337,16 +417,17 @@
             if (width !== chartWrap.clientWidth || height !== chartWrap.clientHeight) drawChart();
         }).observe(chartWrap);
 
+        simEl('simReplay').addEventListener('click', replay);
+
         /* ---------------- account size ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle');
         const sliderEl = range.closest('.sim-slider');
         const cInput = simEl('simCustomInput'), error = simEl('simCustomError');
         let _customAccount = null;
 
-        // Linear $1..$100k across RSTEPS handle positions, snapped to a clean
-        // increment so the readout always reads like money (never $43,217).
-        function niceRound(d) { const s = d < 500 ? 10 : d < 5000 ? 100 : d < 25000 ? 250 : 1000; return Math.max(RMIN, Math.round(d / s) * s); }
-        function posToDollars(pos) { return niceRound(RMIN + (pos / RSTEPS) * (RMAX - RMIN)); }
+        // By the dollar, $1,000 to $100,000 on a straight line, the same
+        // scale as the track record slider. Typing, stepping, and
+        // sliding all land on the same dollar.
 
 
         /* Split-flap account size. A flap falls under gravity, so the top
@@ -437,7 +518,7 @@
         }
 
         function paintSlider(immediate = false) {
-            const pos = +range.value, pct = pos / RSTEPS * 100;
+            const pct = (Math.min(RMAX, Math.max(RMIN, +range.value)) - RMIN) / (RMAX - RMIN) * 100;
             sfill.style.width = pct + '%'; shandle.style.left = pct + '%';
             const acct = money(selectedAccount());
             cInput.value = acct;
@@ -450,7 +531,7 @@
             const raw = cInput.value.trim().replace(/^\$/, '');
             const n = Number(raw.replaceAll(',', ''));
             if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) || n < RMIN || n > CUSTOM_CAP) {
-                error.textContent = 'Enter whole dollars from $1 to $10,000,000.';
+                error.textContent = 'Enter whole dollars from $1,000 to $10,000,000.';
                 return false;
             }
             if (n === selectedAccount()) {
@@ -458,14 +539,14 @@
                 return true;
             }
             _customAccount = n;
-            range.value = Math.round(Math.min(n, RMAX) / RMAX * RSTEPS);
+            range.value = Math.min(RMAX, Math.max(RMIN, n));
             paintSlider(true);
             recomputeSim();
             return true;
         }
 
         /* ---------------- recompute ---------------- */
-        function selectedAccount() { return _customAccount != null ? _customAccount : posToDollars(+range.value); }
+        function selectedAccount() { return _customAccount != null ? _customAccount : +range.value; }
 
         let initialReplay = null;
         function recomputeSim(animate = false, changed = true) {
@@ -524,8 +605,10 @@
             chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
             renderReceipt(account, replaySummary);
             drawChart();
-            if (changed && !animate && !motion.matches && !sliderEl.classList.contains('is-dragging')) {
-                svgEl.animate([{ opacity: .7 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+            if (changed && !animate && !sliderEl.classList.contains('is-dragging')) {
+                // A new timeframe, ticker, or exit model draws itself
+                // in again. Dragging the account slider stays instant.
+                replay();
             }
             if (animate && count && !motion.matches) {
                 // Start the moment the chart itself is on screen. Waiting for
@@ -566,7 +649,7 @@
                 // The bead tracks the finger exactly. Only its light leans
                 // with direction, and it drifts back to center at rest.
                 const v = Number(range.value);
-                shandle.style.setProperty('--lean', Math.max(-1, Math.min(1, (v - lastVal) / 18)));
+                shandle.style.setProperty('--lean', Math.max(-1, Math.min(1, (v - lastVal) / 1800)));
                 lastVal = v;
                 clearTimeout(leanTimer);
                 leanTimer = setTimeout(() => shandle.style.setProperty('--lean', 0), 140);
@@ -603,6 +686,14 @@
                 if (event.key === 'Escape') {
                     paintSlider(true);
                     cInput.blur();
+                } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                    // Stepping moves by the dollar, shift for hundreds.
+                    event.preventDefault();
+                    const step = (event.shiftKey ? 100 : 1) * (event.key === 'ArrowUp' ? 1 : -1);
+                    const typed = Number(cInput.value.trim().replace(/^\$/, '').replaceAll(',', ''));
+                    const base = Number.isFinite(typed) && typed >= RMIN ? typed : selectedAccount();
+                    cInput.value = money(Math.min(CUSTOM_CAP, Math.max(RMIN, base + step)));
+                    commitCustom();
                 } else if (event.key === 'Enter') {
                     event.preventDefault();
                     if (commitCustom()) cInput.blur();
