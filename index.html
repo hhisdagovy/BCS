@@ -61,7 +61,7 @@
     <script type="module" src="assets/js/pages/index-opening.mjs?v=20261218-premium-roll"></script>
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261218-webcodecs" defer></script>
-    <script type="module" src="assets/js/pages/index-app.js?v=20261219-chartlevels2"></script>
+    <script type="module" src="assets/js/pages/index-app.js?v=20261219-chartengraved"></script>
     <style>
         body { background: #000; }
 
@@ -1556,30 +1556,14 @@
             backdrop-filter: blur(8px); font-variant-numeric: tabular-nums;
         }
         #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
-        /* Chart variants, December 19th, 2026. Round one settled on
-           Levels, the dashboard chart brought home. These are three
-           finishes of it: A Silk keeps the dashboard gold exactly,
-           B Lightfall lets the fill melt into the black under a
-           brighter line, C Engraved cuts banknote hairlines into the
-           silhouette. Same ledger, same numbers, and the draw-in
-           runs on arrival, on every switch, and from Replay, because
-           a chart that only moves once reads as a chart that never
-           moves. The switcher is preview furniture. */
-        .sim-variant-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 2px 0 10px; }
-        .sim-variant-seg { display: flex; flex: none; padding: 3px; border-radius: 999px;
-            background: rgb(16 22 33 / 42%); box-shadow: inset 0 0 0 1px rgb(213 229 250 / 13%), inset 1px 1px 1px rgb(255 248 230 / 35%);
-            -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%); }
-        .sim-variant-seg button { appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
-            display: flex; align-items: baseline; gap: 7px; min-height: 38px; padding: 8px 16px; border-radius: 999px;
-            color: #9aa3b2; font-size: 13px; font-weight: 550; letter-spacing: .01em;
-            transition: color 220ms ease, background-color 220ms ease, box-shadow 220ms ease; }
-        .sim-variant-seg button span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: var(--secondary-gold); }
-        .sim-variant-seg button:hover { color: #f1ede6; }
-        .sim-variant-seg button[aria-pressed="true"] { color: #f6e3b8; background: rgb(201 164 92 / 16%);
-            box-shadow: inset 0 0 0 1px rgb(227 192 122 / 35%), inset 0 1px 0 rgb(255 246 222 / 18%); }
-        .sim-variant-seg button:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
-        #simVariantNote { margin: 0; max-width: 520px; text-align: right; text-wrap: pretty; font-size: 13px; line-height: 1.5; color: #9aa3b2; }
-        .sim-variant-tools { display: flex; align-items: center; gap: 10px; flex: none; }
+        /* The equity chart, December 19th, 2026. Engraved, picked from
+           three Levels finishes: banknote hairlines cut into the gold
+           silhouette, the five labelled levels strongest, ending
+           number in Playfair. The draw-in runs on arrival, on every
+           timeframe or ticker change, and from Replay, because a
+           chart that only moves once reads as a chart that never
+           moves. */
+        .sim-chart-tools { display: flex; justify-content: flex-end; margin: 2px 0 6px; }
         #simReplay { appearance: none; cursor: pointer; font: inherit; display: flex; align-items: center; gap: 6px;
             min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #d8c49a;
             font-size: 13px; font-weight: 550; background: rgb(16 22 33 / 42%);
@@ -1590,54 +1574,30 @@
         #simReplay:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
         #simReplay svg { transition: transform 500ms cubic-bezier(.22,1,.36,1); }
         #simReplay:hover svg { transform: rotate(-180deg); }
-        #simGlow { fill: none; stroke: rgb(227 192 122 / .13); stroke-width: 3.75; stroke-linecap: round; stroke-linejoin: round; }
-        #simFill { fill: url(#simFillGrad); }
+        #simGlow { fill: none; stroke: rgb(227 192 122 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        #simFill { fill: url(#simFillEngraved); }
         #simLevels line { stroke: rgb(240 216 162 / .38); stroke-width: 1; }
         #simLevels line.engraved { stroke: rgb(240 216 162 / .15); }
-        #simGrid .vline { stroke: rgb(228 207 180 / .09); stroke-width: 1; }
+        #simLevels line.level { stroke: rgb(240 216 162 / .55); }
+        #simGrid .vline { stroke: rgb(228 207 180 / .06); stroke-width: 1; }
         #simBeam { fill: url(#simBeamGrad); opacity: 0; transition: opacity 180ms ease-out; }
-        #simSweep { fill: url(#simSweepGrad); opacity: 0; pointer-events: none; }
         #simHalo { fill: rgb(240 208 138 / .16); stroke: rgb(240 208 138 / .35); stroke-width: 1; opacity: 0; }
         #simRing { fill: none; stroke: rgb(240 208 138 / .8); stroke-width: 1.2; opacity: 0; pointer-events: none; }
         #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #8b93a1; }
-        #simNotes .end-value.big { font-size: 21px; font-weight: 650; fill: #f1ede6; letter-spacing: -.01em; }
         #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #ecd9ae; }
-        #simNotes .end-return { fill: var(--secondary-gold); stroke: none; font-size: 12px; font-weight: 600; }
-        .chart-svg-wrap .eq-line { stroke: #f6e3b8; stroke-width: 1.35; }
+        .chart-svg-wrap .eq-line { stroke: #ecd9ae; stroke-width: 1.2; }
         .chart-svg-wrap .baseline { stroke: rgb(227 192 122 / .4); stroke-dasharray: 2 4; }
         .chart-svg-wrap .cross { stroke: rgb(240 216 162 / .65); stroke-dasharray: 2 4; }
-        /* B Lightfall: the line is the light source. A wider, softer
-           falloff, fill that melts to black before the floor, levels
-           barely there, no verticals to interrupt it. */
-        .chart-svg-wrap[data-variant="B"] #simFill { fill: url(#simFillLight); }
-        .chart-svg-wrap[data-variant="B"] #simGlow { stroke: rgb(240 208 138 / .16); stroke-width: 9; }
-        .chart-svg-wrap[data-variant="B"] .eq-line { stroke: #fff3da; stroke-width: 1.5; }
-        .chart-svg-wrap[data-variant="B"] #simLevels line { stroke: rgb(240 216 162 / .2); }
-        .chart-svg-wrap[data-variant="B"] .baseline { stroke: rgb(227 192 122 / .25); }
-        /* C Engraved: quieter fill so the cut hairlines carry it. */
-        .chart-svg-wrap[data-variant="C"] #simFill { fill: url(#simFillEngraved); }
-        .chart-svg-wrap[data-variant="C"] #simGlow { stroke: rgb(227 192 122 / .09); stroke-width: 3; }
-        .chart-svg-wrap[data-variant="C"] .eq-line { stroke: #ecd9ae; stroke-width: 1.2; }
-        .chart-svg-wrap[data-variant="C"] #simLevels line.level { stroke: rgb(240 216 162 / .55); }
-        .chart-svg-wrap[data-variant="C"] #simGrid .vline { stroke: rgb(228 207 180 / .06); }
         .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #f3dcab; stroke: #07080b; stroke-width: 1.4; }
         .chart-tip { background: rgb(7 8 11 / .78); border-color: rgb(255 255 255 / .09); border-radius: 12px;
             transition: opacity 160ms ease;
             -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
         @media (max-width: 760px) {
-            .sim-variant-bar { flex-direction: column; align-items: stretch; gap: 8px; }
-            .sim-variant-tools { width: 100%; }
-            .sim-variant-seg { flex: 1; }
-            .sim-variant-seg button { flex: 1; justify-content: center; padding: 8px 4px; gap: 5px; font-size: 12.5px; }
             #simReplay { padding: 8px 11px; }
-            #simVariantNote { text-align: center; max-width: none; font-size: 12.5px; }
-            #simNotes .end-value.big { font-size: 17px; }
             #simNotes .end-value.serif { font-size: 17px; }
-            .chart-svg-wrap[data-variant="B"] #simGlow { stroke-width: 5; }
-            .chart-svg-wrap[data-variant="B"] .eq-line { stroke-width: 1.3; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .sim-variant-seg button, #simBeam { transition: none; }
+            #simReplay, #simBeam { transition: none; }
         }
         .sim-slider-wrap { display: grid; grid-template-columns: minmax(258px, 1fr) 1.6fr; align-items: start;
             border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
@@ -2547,37 +2507,25 @@
             <div class="idx-sim-results">
                 <div class="chart-panel">
                     <div id="simStatus" role="status"></div>
-                    <div class="sim-variant-bar">
-                        <div class="sim-variant-tools">
-                            <div class="sim-variant-seg" role="group" aria-label="Chart design variants">
-                                <button type="button" data-sim-variant="A" aria-pressed="true"><span>A</span>Silk</button>
-                                <button type="button" data-sim-variant="B" aria-pressed="false"><span>B</span>Lightfall</button>
-                                <button type="button" data-sim-variant="C" aria-pressed="false"><span>C</span>Engraved</button>
-                            </div>
-                            <button type="button" id="simReplay" aria-label="Replay the chart animation">
-                                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.7 1.8v3h-3"/></svg>
-                                Replay
-                            </button>
-                        </div>
-                        <p id="simVariantNote">Levels exactly as you picked it, now with the full draw-in.</p>
+                    <div class="sim-chart-tools">
+                        <button type="button" id="simReplay" aria-label="Replay the chart animation">
+                            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.7 1.8v3h-3"/></svg>
+                            Replay
+                        </button>
                     </div>
-                    <div class="chart-svg-wrap" id="simChartWrap" role="group" data-variant="A">
+                    <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
                             <defs>
                                 <clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath>
                                 <clipPath id="simFillClip"><path id="simFillClipPath"/></clipPath>
-                                <linearGradient id="simFillGrad" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".34"/><stop offset=".55" stop-color="#8a6f3c" stop-opacity=".2"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".13"/></linearGradient>
-                                <linearGradient id="simFillLight" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#e3c07a" stop-opacity=".5"/><stop offset=".35" stop-color="#c9a45c" stop-opacity=".26"/><stop offset=".75" stop-color="#8a6f3c" stop-opacity=".07"/><stop offset="1" stop-color="#5d4a28" stop-opacity="0"/></linearGradient>
                                 <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".17"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".07"/></linearGradient>
                                 <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e3c07a" stop-opacity="0"/><stop offset=".5" stop-color="#e3c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e3c07a" stop-opacity="0"/></linearGradient>
-                                <linearGradient id="simSweepGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#ffe9bf" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9bf" stop-opacity=".28"/><stop offset="1" stop-color="#ffe9bf" stop-opacity="0"/></linearGradient>
                             </defs>
                             <g id="simGrid"></g>
                             <rect id="simBeam" width="18" rx="9"></rect>
                             <g clip-path="url(#simClip)">
                                 <path id="simFill"></path>
                                 <g id="simLevels" clip-path="url(#simFillClip)"></g>
-                                <rect id="simSweep" width="190" clip-path="url(#simFillClip)"></rect>
                                 <path id="simGlow"></path>
                                 <path id="simLine" class="eq-line"></path>
                             </g>

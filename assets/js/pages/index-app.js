@@ -152,19 +152,8 @@
         const chartWrap = simEl('simChartWrap'), svgEl = simEl('simChart');
         const grid = simEl('simGrid'), notes = simEl('simNotes'), dot = simEl('simEndDot');
         const levels = simEl('simLevels');
-        const halo = simEl('simHalo'), beam = simEl('simBeam'), ring = simEl('simRing'), sweep = simEl('simSweep');
+        const halo = simEl('simHalo'), beam = simEl('simBeam'), ring = simEl('simRing');
         const clip = simEl('simReveal'), inspect = simEl('simInspect'), tip = simEl('simTip');
-        // Round two: three finishes of Levels, labelled A, B, C so the
-        // pick is by letter. Same points, same scale, same numbers in
-        // every variant. Only the light and the type change.
-        const VARIANT_NOTES = {
-            A: 'Levels exactly as you picked it, now with the full draw-in.',
-            B: 'The line is the light source. Gold melts into the black, then one sweep of light crosses it.',
-            C: 'Banknote hairlines cut into the gold, labelled levels strongest, ending number in Playfair.',
-        };
-        let plot = { left: 7, right: 0, top: 34, bottom: 0 };
-        let variant = ['A', 'B', 'C'].includes(new URLSearchParams(location.search).get('chart'))
-            ? new URLSearchParams(location.search).get('chart') : 'A';
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const stage = simReceipt.parentElement;
         const fmtEntry = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
@@ -199,10 +188,10 @@
             levels.replaceChildren();
             const endText = money(endingEquity);
             const endLabel = mark(notes, 'text', {
-                class: 'end-value' + (variant === 'B' ? ' big' : variant === 'C' ? ' serif' : ''),
+                class: 'end-value serif',
                 'text-anchor': 'end'
             }, endText);
-            const rail = Math.max(small ? 58 : 78, variant === 'B' ? (small ? 76 : 104) : 0,
+            const rail = Math.max(small ? 58 : 78,
                 Math.ceil(endLabel.getComputedTextLength()) + 14);
             const left = 7, right = width - rail - 9;
             const top = 34, bottom = height - 56;
@@ -220,17 +209,7 @@
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
             endLabel.setAttribute('x', width - 5);
-            endLabel.setAttribute('y', endY + (variant === 'A' ? 4 : 7));
-            plot = { left, right, top, bottom };
-            sweep.setAttribute('y', top);
-            sweep.setAttribute('height', bottom - top);
-            beam.setAttribute('width', variant === 'B' ? 28 : 18);
-            if (variant === 'B' && last) {
-                const ret = endingEquity / startingEquity - 1;
-                mark(notes, 'text', {
-                    class: 'end-return', x: width - 5, y: endY + 28, 'text-anchor': 'end'
-                }, (ret > 0 ? '+' : '') + pctLabel(ret) + ' total');
-            }
+            endLabel.setAttribute('y', endY + 7);
             beam.setAttribute('y', top);
             beam.setAttribute('height', bottom - top);
             if (last) {
@@ -244,7 +223,7 @@
                 // level lines themselves are drawn with the fill below.
                 for (let i = 0; i < 5; i++) {
                     const gy = top + (bottom - top) * i / 4;
-                    if (Math.abs(gy - endY) < (variant === 'A' ? 16 : 22)) continue;
+                    if (Math.abs(gy - endY) < 22) continue;
                     mark(grid, 'text', {
                         class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
                     }, axis(ceiling - extent * i / 4));
@@ -265,7 +244,7 @@
             for (const [label, tx] of ticks) {
                 if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
                 const center = Math.max(gap / 2, tx);
-                if (variant !== 'B') mark(grid, 'line', {
+                mark(grid, 'line', {
                     class: 'vline', x1: tx, x2: tx, y1: top, y2: bottom
                 });
                 mark(grid, 'text', { x: center, y: height - 6, 'text-anchor': 'middle' }, label);
@@ -275,8 +254,8 @@
                 const reason = replaySummary.blocked ? 'No signals fit this account and period.' : 'No priced signals in this period.';
                 mark(grid, 'text', { x: width / 2, y: endY - 24, 'text-anchor': 'middle' }, reason);
             }
-            // One point per accepted signal in every finish. The
-            // reveal only ever uncovers points that exist.
+            // One point per accepted signal. The reveal only ever
+            // uncovers points that exist.
             const line = points.map((p, i) =>
                 (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2)).join('');
             simEl('simLine').setAttribute('d', line);
@@ -286,14 +265,12 @@
             simEl('simFill').setAttribute('d', fillShape);
             simEl('simFillClipPath').setAttribute('d', fillShape);
             if (last) {
-                if (variant === 'C') {
-                    // Engraved hairlines every 11px, bottom up so the
-                    // cascade rises, skipping the labelled levels.
-                    const labelled = [0, 1, 2, 3, 4].map(i => top + (bottom - top) * i / 4);
-                    for (let gy = bottom - 6; gy > top + 2; gy -= 11) {
-                        if (labelled.some(ly => Math.abs(ly - gy) < 4)) continue;
-                        mark(levels, 'line', { class: 'engraved', x1: left, x2: right, y1: gy, y2: gy });
-                    }
+                // Engraved hairlines every 11px, bottom up so the
+                // cascade rises, skipping the labelled levels.
+                const labelled = [0, 1, 2, 3, 4].map(i => top + (bottom - top) * i / 4);
+                for (let gy = bottom - 6; gy > top + 2; gy -= 11) {
+                    if (labelled.some(ly => Math.abs(ly - gy) < 4)) continue;
+                    mark(levels, 'line', { class: 'engraved', x1: left, x2: right, y1: gy, y2: gy });
                 }
                 for (let i = 0; i < 5; i++) {
                     const gy = top + (bottom - top) * i / 4;
@@ -316,15 +293,13 @@
             dot.style.opacity = points.length > 1 ? 1 : 0;
             halo.style.opacity = points.length > 1 ? 1 : 0;
             ring.style.opacity = 0;
-            sweep.style.opacity = 0;
-            stage.style.clipPath = '';
+                        stage.style.clipPath = '';
         }
 
         // The draw-in. The axis settles first, then the line draws
         // itself point by point with the gold following under it and
         // the levels cascading in, and the ending number lands with
-        // one ring from the last point. B gets a single sweep of
-        // light across the fill after it lands. Existing points
+        // one ring from the last point. Existing points
         // only, never an interpolated balance, and the easing is in
         // the clock, not in the data.
         function replay() {
@@ -343,7 +318,7 @@
                 { duration: 650, delay: 120, easing: 'ease-out', fill: 'backwards' });
             [...levels.children].forEach((el, i) => el.animate(
                 [{ opacity: 0 }, { opacity: 1 }],
-                { duration: 800, delay: 250 + i * (variant === 'C' ? 22 : 130), easing: 'ease-out', fill: 'backwards' }));
+                { duration: 800, delay: 250 + i * 22, easing: 'ease-out', fill: 'backwards' }));
             let landed = false;
             function land() {
                 landed = true;
@@ -357,14 +332,6 @@
                 ring.animate(
                     [{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(2.6)', opacity: 0 }],
                     { duration: 850, easing: 'cubic-bezier(.22,1,.36,1)' });
-                if (variant === 'B') {
-                    sweep.animate([
-                        { transform: 'translateX(' + (plot.left - 190) + 'px)', opacity: 0 },
-                        { opacity: 1, offset: .15 },
-                        { opacity: 1, offset: .8 },
-                        { transform: 'translateX(' + plot.right + 'px)', opacity: 0 },
-                    ], { duration: 1250, delay: 150, easing: 'cubic-bezier(.4,0,.2,1)' });
-                }
             }
             function step(now) {
                 const t = Math.max(0, (now - started) / duration);
@@ -384,8 +351,8 @@
                 if (t >= 1 && !landed) land();
                 if (t < 1 || printing) frame = requestAnimationFrame(step);
                 else {
-                    // Keep the ring and sweep running: finalState would
-                    // cut them off in the frame they start.
+                    // Keep the ring running: finalState would cut it
+                    // off in the frame it starts.
                     frame = 0;
                     clip.setAttribute('width', '100%');
                     setPoint(dot, points.at(-1));
@@ -418,7 +385,7 @@
             cross.setAttribute('x2', point.x);
             cross.setAttribute('y1', 32);
             cross.setAttribute('y2', height - 45);
-            beam.setAttribute('transform', 'translate(' + (point.x - (variant === 'B' ? 14 : 9)).toFixed(2) + ' 0)');
+            beam.setAttribute('transform', 'translate(' + (point.x - 9).toFixed(2) + ' 0)');
             beam.style.opacity = 1;
             setPoint(simEl('simHoverDot'), point);
             const eqEl = simEl('simTipEq');
@@ -450,25 +417,7 @@
             if (width !== chartWrap.clientWidth || height !== chartWrap.clientHeight) drawChart();
         }).observe(chartWrap);
 
-        function setVariant(next, animate = true) {
-            variant = next;
-            chartWrap.dataset.variant = next;
-            document.querySelectorAll('[data-sim-variant]').forEach(button =>
-                button.setAttribute('aria-pressed', String(button.dataset.simVariant === next)));
-            simEl('simVariantNote').textContent = VARIANT_NOTES[next];
-            try {
-                const url = new URL(location.href);
-                url.searchParams.set('chart', next);
-                history.replaceState(null, '', url);
-            } catch { /* the pick still works without the address */ }
-            hideInspection();
-            if (series.length) drawChart();
-            if (animate) replay();
-        }
-        document.querySelectorAll('[data-sim-variant]').forEach(button =>
-            button.addEventListener('click', () => setVariant(button.dataset.simVariant)));
         simEl('simReplay').addEventListener('click', replay);
-        setVariant(variant, false);
 
         /* ---------------- account size ---------------- */
         const range = simEl('simRange'), sfill = simEl('simSliderFill'), shandle = simEl('simSliderHandle');
