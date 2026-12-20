@@ -104,23 +104,31 @@ function readPoint(index,visible,instant=false){
     const output=$('db-chart-readout');output.textContent=text;output.hidden=!visible;
     const scrub=$('db-chart-scrub');scrub.value=String(index);scrub.setAttribute('aria-valuetext',text);
     $('db-chart-crosshair').setAttribute('visibility',visible?'visible':'hidden');
+    $('db-chart-guide').setAttribute('visibility',visible?'visible':'hidden');
     $('db-chart-beam').style.opacity=visible?'1':'0';
-    // The readout answers at once. The beam and cursor follow with a
-    // little weight, a short exponential settle, so scrubbing feels
-    // held rather than teleported. No layout reads, and reduced
+    // The readout answers at once. Pointer scrubbing places the
+    // beam instantly under the pointer; keyboard steps keep a
+    // short exponential settle. No layout reads, and reduced
     // motion snaps.
     const place=([x,y])=>{
         // Transform only. Writing geometry attributes every frame
-        // repainted the whole SVG on a phone; the guide and cursor
-        // sit at the origin and the group carries them.
+        // repainted the whole SVG on a phone; the cursor group,
+        // guide, and beam each carry their own transform.
         $('db-chart-crosshair').setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
+        $('db-chart-guide').setAttribute('transform','translate('+x.toFixed(2)+' 0)');
         $('db-chart-beam').setAttribute('transform','translate('+(x-9).toFixed(2)+' 0)');
     };
     cancelAnimationFrame(cursorAnim);
     if(instant||chartStill.matches||!cursorAt||!visible){cursorAt=xy.slice();place(cursorAt);return;}
     let last=performance.now();
-    const step=now=>{
-        const k=1-Math.exp(-(now-last)/55);last=now;
+    const step=()=>{
+        // The frame timestamp can predate the pointer event that
+        // scheduled this step when the main thread is busy. A
+        // negative step extrapolates the cursor off the plot, so
+        // the settle clock is clamped to real elapsed time.
+        const now=performance.now();
+        const dt=Math.min(50,Math.max(0,now-last));last=now;
+        const k=1-Math.exp(-dt/55);
         cursorAt=cursorAt.map((v,i)=>v+(xy[i]-v)*k);place(cursorAt);
         if(Math.hypot(xy[0]-cursorAt[0],xy[1]-cursorAt[1])>.15)cursorAnim=requestAnimationFrame(step);
         else{cursorAt=xy.slice();place(cursorAt);}
@@ -144,10 +152,11 @@ function drawPlot(bars, requested, force=false, motion='none') {
     plotHeight=height;
     const dims={left:8,right:width-8,top:16,bottom:height-16,width,height};
     widget.setAttribute('viewBox','0 0 '+width+' '+height);
-    // The crosshair group carries the cursor by transform, so the
-    // guide spans past both edges from the cursor's own origin.
-    $('db-chart-guide').setAttribute('y1',-dims.height);
-    $('db-chart-guide').setAttribute('y2',dims.height);
+    // The guide stands on its own transform, so it spans the plot
+    // exactly, the same height as the beam, instead of running
+    // through the timeframe row and the time axis.
+    $('db-chart-guide').setAttribute('y1',dims.top);
+    $('db-chart-guide').setAttribute('y2',dims.bottom);
     const first=bars[0],last=bars.at(-1);
     const min=Math.min(...bars.map(b=>b.low??b.price)),max=Math.max(...bars.map(b=>b.high??b.price));
     const pad=Math.max((max-min)*.12,last.price*.0003),lo=min-pad,hi=max+pad;
@@ -207,7 +216,7 @@ function drawPlot(bars, requested, force=false, motion='none') {
             // Ease in and out. The old quintic ease-out spent most of
             // its travel in the first frames, which read as a jump
             // followed by a crawl on a phone.
-            const t=Math.min(1,(now-t0)/dur);
+            const t=Math.max(0,Math.min(1,(now-t0)/dur));
             const e=t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
             for(let i=0;i<frame.length;i++){
                 frame[i][0]=from[i][0]+delta[i][0]*e;
@@ -931,7 +940,8 @@ if(widget&&tape){
     // the beam sits under the finger. touch-action stays pan-y,
     // so a vertical swipe still scrolls the page and cancels the
     // scrub rather than fighting it.
-    let scrubbing=false,scrubRect=null,scrubX=0,scrubStart=null,scrubValue=0;
+    let scrubbing=false,scrubRect=null,scrubX=0,scrubStart=null,scrubValue=0,scrubPointerFocus=false;
+    const setScrubPointerFocus=value=>{scrubPointerFocus=value;scrub.classList.toggle('scrub-pointer-focus',value);};
     const scrubIndex=clientX=>{
         const x=clientX-scrubRect.left;
         let lo=0,hi=rendered.length-1;
@@ -947,7 +957,7 @@ if(widget&&tape){
         scrubRect=widget.getBoundingClientRect();
         scrubX=event.clientX;
         scrubStart={x:event.clientX,y:event.clientY,id:event.pointerId};
-        scrubValue=scrub.value;
+        scrubValue=scrub.value;setScrubPointerFocus(true);
         // A mouse claims at once. A finger waits for direction:
         // horizontal belongs to the scrub, vertical scrolls the
         // page, and a tap still lands on the bar it touched.
@@ -975,7 +985,10 @@ if(widget&&tape){
         }
         if(event.pointerType!=='mouse'||event.buttons)return;
         scrubRect=widget.getBoundingClientRect();
-        readPoint(scrubIndex(event.clientX),true);
+        // A mouse reads the bar under it. The readout already
+        // answers instantly, so the beam lands instantly too,
+        // instead of trailing dozens of bars behind the pointer.
+        readPoint(scrubIndex(event.clientX),true,true);
     });
     const endScrub=event=>{
         if(scrubStart&&event?.pointerId===scrubStart.id&&!scrubbing){
@@ -996,9 +1009,18 @@ if(widget&&tape){
         else if(scrubStart)scrub.value=scrubValue;
         else readPoint(Number(scrub.value),true);
     });
+    scrub.addEventListener('keydown',()=>setScrubPointerFocus(false));
     scrub.addEventListener('focus',()=>readPoint(Number(scrub.value),true));
-    scrub.addEventListener('blur',()=>readPoint(Number(scrub.value),false));
-    scrub.addEventListener('pointerleave',()=>{if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);});
+    scrub.addEventListener('blur',()=>{setScrubPointerFocus(false);readPoint(Number(scrub.value),false);});
+    scrub.addEventListener('pointerleave',event=>{
+        if(scrubbing)return;
+        // A mouse click focuses the scrub as an implementation
+        // detail, so leaving the chart still clears the readout.
+        // Keyboard focus and a touch tap keep their point pinned.
+        const keyboardPinned=document.activeElement===scrub&&!scrubPointerFocus;
+        if(event.pointerType==='mouse'&&!keyboardPinned)readPoint(Number(scrub.value),false);
+        else if(document.activeElement!==scrub)readPoint(Number(scrub.value),false);
+    });
     document.querySelectorAll('[data-db-alert]').forEach(btn=>btn.addEventListener('click',()=>{
         if(status===btn.dataset.dbAlert)return;
         status=btn.dataset.dbAlert;document.querySelectorAll('[data-db-alert]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
