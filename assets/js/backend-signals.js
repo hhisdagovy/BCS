@@ -2189,7 +2189,13 @@
     function listenSupabase() {
         pullSupabaseSignals();
         if (_interval) clearInterval(_interval);
-        _interval = setInterval(pullSupabaseSignals, 30000);
+        // A hidden tab doesn't need a fresh alert list every 30 seconds,
+        // and it definitely doesn't need the list rebuilt under it.
+        _interval = setInterval(() => { if (!document.hidden) pullSupabaseSignals(); }, 30000);
+        if (!listenSupabase._vis) {
+            listenSupabase._vis = true;
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) pullSupabaseSignals(); });
+        }
     }
 
     /* ── Public API ── */

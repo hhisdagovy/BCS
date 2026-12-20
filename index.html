@@ -2104,6 +2104,12 @@
             }
             /* Preserve sticky geometry and keyboard focus while a later card covers this one. */
             .home-deck > .home-layer[data-covered] { opacity: 0; }
+            /* A covered layer is invisible, so its clocks stop too. The
+               leaves, pulsing dots, and reveals kept animating under the
+               covering panel for nobody. */
+            .home-deck > .home-layer[data-covered] *,
+            .home-deck > .home-layer[data-covered] *::before,
+            .home-deck > .home-layer[data-covered] *::after { animation-play-state: paused !important; }
             /* Reserve the original 1px border. Only the rounded lip can sample
                the preceding panel. The rest of the surface stays opaque. */
             .home-deck > .home-layer:not(.opening) {

@@ -1116,9 +1116,9 @@
         .tr-modeled-amt.loss { color: #e89a9a; }
         .tr-modeled-cap { color: #8b8f97; }
         .tr-modeled-disclosure {
+            /* 92% opaque, so a backdrop blur here was invisible and still
+               got sampled. Same call #890 made on the checkout sheet. */
             background: rgba(18,20,24,.92);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            backdrop-filter: blur(18px) saturate(160%);
             border: 1px solid rgba(255,255,255,.12);
             border-radius: 16px;
             padding: 1.15rem;
