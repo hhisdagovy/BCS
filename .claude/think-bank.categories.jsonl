@@ -23,3 +23,28 @@
 {"id":"perf","name":"Performance Ops","color":"#06b6d4"}
 {"id":"data-integrity","name":"Data Integrity","color":"#f59e0b"}
 {"id":"briefing","name":"Briefing Desk","color":"#a78bfa"}
+{"id": "design", "name": "How it looks", "color": "#c9b037", "updated": "2026-12-20"}
+{"id": "copy", "name": "Words on the page", "color": "#E2CFB5", "updated": "2026-12-20"}
+{"id": "process", "name": "How the work gets done", "color": "#4ade80", "updated": "2026-12-20"}
+{"id": "comms", "name": "Working together", "color": "#f59e0b", "updated": "2026-12-20"}
+{"id": "product", "name": "What we're building and why", "color": "#f87171", "updated": "2026-12-20"}
+{"id": "legal", "name": "Legal wording", "color": "#f472b6", "updated": "2026-12-20"}
+{"id": "security", "name": "Security", "color": "#38bdf8", "updated": "2026-12-20"}
+{"id": "meta", "name": "Memory itself", "color": "#a78bfa", "updated": "2026-12-20"}
+{"id": "goal", "name": "Goals and direction", "color": "#60a5fa", "updated": "2026-12-20"}
+{"id": "architecture", "name": "How the system fits together", "color": "#34d399", "updated": "2026-12-20"}
+{"id": "history", "name": "How a feature got here", "color": "#fb923c", "updated": "2026-12-20"}
+{"id": "ops", "name": "Running it day to day", "color": "#e879f9", "updated": "2026-12-20"}
+{"id": "performance", "name": "Page speed", "color": "#22d3ee", "updated": "2026-12-20"}
+{"id": "js", "name": "Page behavior code", "color": "#fbbf24", "updated": "2026-12-20"}
+{"id": "css", "name": "Page styling code", "color": "#818cf8", "updated": "2026-12-20"}
+{"id": "workflow", "name": "Branches, reviews, and shipping", "color": "#a3e635", "updated": "2026-12-20"}
+{"id": "operator", "name": "How he likes to work", "color": "#facc15", "updated": "2026-12-20"}
+{"id": "backend", "name": "Server code and data", "color": "#10b981", "updated": "2026-12-20"}
+{"id": "bug", "name": "Bugs and finding them", "color": "#ef4444", "updated": "2026-12-20"}
+{"id": "crm", "name": "The lead and member list", "color": "#14b8a6", "updated": "2026-12-20"}
+{"id": "frontend", "name": "Pages people see", "color": "#60a5fa", "updated": "2026-12-20"}
+{"id": "hygiene", "name": "Cleaning up old code", "color": "#84cc16", "updated": "2026-12-20"}
+{"id": "perf", "name": "Speed checks and their receipts", "color": "#06b6d4", "updated": "2026-12-20"}
+{"id": "data-integrity", "name": "Keeping the numbers true", "color": "#f59e0b", "updated": "2026-12-20"}
+{"id": "briefing", "name": "The daily brief", "color": "#a78bfa", "updated": "2026-12-20"}
