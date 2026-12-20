@@ -169,3 +169,20 @@ before you walk away.
 `create-checkout-session` doesn't need a rollback plan of its own. Take the
 pricing sheet off the page and nothing calls it. It also fails closed with a
 503 that names the missing secret if the project is ever half-configured.
+
+## December 19th, 2026: Oculus
+
+Oculus went on sale at $7,995 founding lifetime for every live engine. The
+order that worked: STRIPE_PRICE_OCULUS first, then migration
+20261219210000 alone in one transaction, then the deploy script, then
+server proof, then the site. Section 1 of the migration found the one real
+gap, bcs_orders.product_key only allowed single_channel and full_bundle,
+so shipping the functions first would have made the first paid Oculus
+webhook throw after Stripe took the money.
+
+The server proof created a live Oculus session through the deployed
+backend at 799500 USD, a $0 session with the 100% promotion code on the
+Oculus price, and 400s for full, full_bundle, and hacked price and amount
+fields. No session was completed. The $0 promo purchase on the real site
+is still the only end-to-end proof, and a real card charge, a decline, 3D
+Secure, and bank settlement stay unproven.
