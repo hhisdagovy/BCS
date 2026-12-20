@@ -763,61 +763,21 @@
     .dd-alert-target > span:first-child { text-indent:.12em; }
 }
 
-/* The Market Read card, three ways. December 19th, 2026, his words:
-   the card was "just like a black screen or like a black canvas," and
-   he wanted three variants of what could actually live there, enough
-   to feel premium. The story never moves between them. Same headline,
-   same summary, same swipe and controls, same height, because the
-   dashboard's density isn't the price of the picture. Only the
-   material behind the words changes, and one attribute flips it.
-
-   A, Photo. The edition's own photograph, the same image the
+/* The Market Read card wears the story. December 19th, 2026, his
+   words: the card was "just like a black screen or like a black
+   canvas," and of the three materials he compared, he picked the
+   photograph. It's the edition's own image, the same one the
    Briefing Desk carries for that slug, so swiping to an older
-   headline changes the picture with the story. It's pulled toward
-   the site's black and gold rather than left at news-photo
-   brightness, and the scrim deepens toward the words, which is what
-   keeps a white cleanroom readable under a white headline.
-   B, Water. Silver flowers under dark water, the checkout's moon
-   pool, abstract and still. Nothing in it claims to be data.
-   C, Line. The real SPY session copied from the chart below, drawn
-   as one gold thread over fading hairlines, with the real move
-   engraved large behind the headline. No session, no line. The
-   card never invents a shape to look finished. */
-.dd-read-variants {
-    display:flex; align-items:center; justify-content:flex-end; gap:10px;
-    margin:0 2px 8px;
-}
-.dd-read-variants > span {
-    font-family:var(--dd-mono); font-size:.62rem; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--dd-muted);
-}
-.dd-read-variant-track {
-    display:flex; gap:2px; padding:3px; border-radius:999px;
-    background:var(--dd-track); box-shadow:var(--dd-track-shadow);
-}
-.dd-read-variant-track button {
-    position:relative; display:inline-flex; align-items:center; gap:5px;
-    min-height:28px; padding:0 11px; border:0; border-radius:999px;
-    background:none; color:var(--dd-muted); cursor:pointer;
-    font:inherit; font-size:.74rem; font-weight:600; white-space:nowrap;
-    transition:color 220ms var(--dd-ease), background-color 220ms var(--dd-ease);
-}
-.dd-read-variant-track button::after { content:""; position:absolute; inset:-8px 0; }
-.dd-read-variant-track button b {
-    font-family:var(--dd-mono); font-size:.66rem; font-weight:500;
-    letter-spacing:.06em; color:var(--dd-gold);
-}
-.dd-read-variant-track button[aria-pressed=true] {
-    color:var(--dd-text);
-    background:var(--dd-glass), rgb(31 37 52 / .88);
-    box-shadow:var(--dd-rim), 0 2px 8px rgb(0 0 0 / .5);
-}
-.dd-read-variant-track button:active { transform:scale(.97); }
-@media(max-width:420px){
-    .dd-read-variants { justify-content:space-between; }
-    .dd-read-variant-track button { padding:0 9px; font-size:.72rem; }
-}
+   headline changes the picture with the story and the card looks
+   different every morning. The story itself never moved. Same
+   headline, same summary, same height, because the dashboard's
+   density isn't the price of the picture.
 
+   The photo gets pulled toward the site's black and gold rather
+   than left at news-photo brightness, and the scrim deepens toward
+   the words. That's what keeps a white cleanroom readable under a
+   white headline. A missing hero leaves the dark card, never a
+   broken frame. */
 #market-read { position:relative; isolation:isolate; }
 .dd-read-art {
     position:absolute; z-index:-1; pointer-events:none; overflow:clip;
@@ -825,70 +785,25 @@
     border-radius:16px;
 }
 @media(min-width:701px){ .dd-read-art { border-radius:18px; } }
-.dd-read-art > * { position:absolute; opacity:0; transition:opacity 520ms var(--dd-ease); }
-.dd-read-art::after {
-    content:""; position:absolute; inset:0;
+.dd-read-photo {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:50% 32%; opacity:0;
+    filter:saturate(.5) sepia(.14) brightness(.57) contrast(1.07);
     transition:opacity 520ms var(--dd-ease);
 }
-.dd-read-photo,.dd-read-water { inset:0; width:100%; height:100%; }
-.dd-read-photo {
-    object-fit:cover; object-position:50% 32%;
-    filter:saturate(.5) sepia(.14) brightness(.57) contrast(1.07);
-}
-.dd-read-water {
-    background:url("../../images/ornaments/checkout-moon-pool.webp") 50% 0/cover no-repeat;
-    filter:saturate(.72) brightness(.86);
-}
-#market-read[data-read-variant=a] .dd-read-photo.is-ready { opacity:1; }
-#market-read[data-read-variant=a] .dd-read-art::after {
+.dd-read-photo.is-ready { opacity:1; }
+.dd-read-art::after {
+    content:""; position:absolute; inset:0;
     background:
         linear-gradient(180deg, rgb(5 6 9 / .60), rgb(5 6 9 / .62) 34%, rgb(5 6 9 / .86) 68%, rgb(5 6 9 / .96)),
         radial-gradient(ellipse 90% 70% at 50% 62%, rgb(5 6 9 / .55), transparent 72%);
 }
-#market-read[data-read-variant=b] .dd-read-water { opacity:1; }
-#market-read[data-read-variant=b] .dd-read-art::after {
-    background:linear-gradient(180deg, rgb(5 6 9 / .18), rgb(5 6 9 / .34) 38%, rgb(5 6 9 / .78) 74%, rgb(5 6 9 / .94));
-}
 /* Words over a picture need their own light. The summary steps up
-   from muted grey and the headline takes the greeting's shadow,
-   only on the two variants that put an image behind them. */
-#market-read:is([data-read-variant=a],[data-read-variant=b]) h2 { text-shadow:0 1px 18px rgb(3 5 10 / .85), 0 1px 3px rgb(3 5 10 / .7); }
-#market-read:is([data-read-variant=a],[data-read-variant=b]) .dd-dispatch-summary { color:#d9d6ce; text-shadow:0 1px 10px rgb(3 5 10 / .9); }
-#market-read:is([data-read-variant=a],[data-read-variant=b]) .dd-dispatch-dateline { color:#b9bcc2; }
-
-/* C keeps the black and earns it. Hairlines fade before they reach
-   an edge, the session sits low where the card was emptiest, and
-   the engraved move stays behind the headline rather than beside
-   it, so the number a member reads is still the SPY pill. */
-#market-read[data-read-variant=c] .dd-read-art::after {
-    background:
-        repeating-linear-gradient(180deg, transparent 0 47px, rgba(255,255,255,.055) 47px 48px),
-        radial-gradient(ellipse 65% 150px at 14% 0, #ffe9bf1a, transparent 70%);
-    -webkit-mask-image:radial-gradient(ellipse 96% 92% at 50% 58%, black 55%, transparent 100%);
-    mask-image:radial-gradient(ellipse 96% 92% at 50% 58%, black 55%, transparent 100%);
-}
-.dd-read-line { left:0; right:0; bottom:-2px; width:100%; height:50%; }
-#market-read[data-read-variant=c].has-session-line .dd-read-line { opacity:1; }
-#dashboard-market-line {
-    stroke:var(--dd-gold); stroke-width:2; vector-effect:non-scaling-stroke;
-    stroke-linejoin:round; stroke-linecap:round;
-    filter:drop-shadow(0 0 6px rgba(201,164,92,.45));
-}
-.dd-read-ghost {
-    left:18px; bottom:14px; line-height:1; white-space:nowrap;
-    font-family:var(--dd-serif); font-style:italic; font-weight:400;
-    font-size:clamp(2.4rem,6vw,3.6rem); letter-spacing:-.03em;
-    color:transparent;
-    -webkit-text-stroke:1px rgba(201,168,106,.26);
-}
-#market-read[data-read-variant=c] .dd-read-ghost { opacity:1; }
-@media(max-width:700px){
-    .dd-read-ghost { left:14px; bottom:12px; font-size:2.5rem; }
-    .dd-read-line { height:43%; }
-}
-@media(prefers-reduced-motion:reduce){
-    .dd-read-art > *,.dd-read-art::after { transition:none; }
-}
+   from muted grey and the headline takes the greeting's shadow. */
+#market-read h2 { text-shadow:0 1px 18px rgb(3 5 10 / .85), 0 1px 3px rgb(3 5 10 / .7); }
+#market-read .dd-dispatch-summary { color:#d9d6ce; text-shadow:0 1px 10px rgb(3 5 10 / .9); }
+#market-read .dd-dispatch-dateline { color:#b9bcc2; }
+@media(prefers-reduced-motion:reduce){ .dd-read-photo { transition:none; } }
 
 /* The empty alert list, December 19th. It was one grey sentence
    under a hard line, which read as a broken panel on exactly the
