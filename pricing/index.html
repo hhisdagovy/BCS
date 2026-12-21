@@ -70,6 +70,7 @@
         .pr-price { margin-top: 18px; font-size: 1.65rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
         .pr-price span { margin: 4px 0 0 6px; color: var(--muted); font-size: .8rem; letter-spacing: 0; font-weight: 400; }
         .pr-plan ul {
+            text-align: center;
             list-style: none; color: #c9cbd1; margin: 16px 0; padding: 16px 0 0;
             border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem;
         }
@@ -106,7 +107,7 @@
             border-top: 1px dashed #ffffff36; background: #0002; text-align: center;
             color: var(--muted); font-size: .79rem; line-height: 1.5;
         }
-        .pr-saving strong { color: var(--gold); font-weight: 500; font-size: .85rem; margin-right: 5px; }
+        .pr-saving strong { color: var(--gold); font-weight: 500; font-size: .85rem; display: block; }
         .pr-saving::before, .pr-saving::after {
             content: ""; position: absolute; width: 16px; height: 16px; top: -9px;
             border-radius: 50%; background: #07080b;
@@ -149,7 +150,7 @@
         /* Build it yourself */
         .pr-build {
             margin: 112px auto 0; width: calc(100% - 48px); scroll-margin-top: 100px;
-            --line-0: #97adbf; --line-1: #edeae3; --line-3: #d4b78b; --line-4: #918193;
+            --line-0: #97adbf; --line-1: #edeae3; --line-2: #81aa99; --line-5: #ad9386; --line-6: #8990b4; --line-3: #d4b78b; --line-4: #918193;
         }
         .rc-layout {
             display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 36px 52px;
@@ -198,7 +199,18 @@
         #rc-name { font: italic 1.65rem/1 var(--serif); color: var(--gold); letter-spacing: -.025em; }
         .rc-row { border-bottom: var(--rule); padding: 16px 0; gap: 12px; font-size: .92rem; }
         .rc-row small { color: var(--muted); display: block; margin-top: 5px; line-height: 1.4; font-size: .8rem; }
-        .rc-row b { margin-left: auto; }
+        .rc-mark {
+            display: flex; align-items: center; justify-content: center;
+            flex: 0 0 36px; min-width: 0; height: 36px;
+        }
+        .rc-mark .rc-icon { width: 48px; height: 48px; flex: none; }
+        .rc-icon:is([src$="broadcast.svg"], [src$="user.svg"]) { width: 36px; height: 36px; }
+        .rc-brand { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
+        .rc-brand[alt="Alpaca"] { background: #f4ce67; padding: 2px; }
+        .rc-brand[alt="OPRA"] { background: #e2e5ea; padding: 4px; }
+        .rc-brand:not(:only-child) { width: 21px; height: 21px; border-radius: 50%; }
+        .rc-brand + .rc-brand { margin-left: -6px; box-shadow: 0 0 0 2px #101216; }
+        .rc-row b { margin-left: auto; flex: none; }
         .rc-explain { grid-area: explain; padding-top: 20px; border-top: var(--rule); }
         .pr-build h3 { font: 400 1.55rem/1.1 var(--serif); letter-spacing: -.025em; color: var(--gold); }
         .rc-explain p { margin-top: 8px; font-size: .87rem; }
@@ -218,20 +230,31 @@
         .rc-notes li a { white-space: nowrap; display: inline-block; margin-left: 8px; }
         .rc-notes dd { color: var(--gold); }
 
-        .rc-period {
+        #build-it-yourself [hidden] { display: none; }
+        .rc-switch {
             display: flex; border-radius: 32px; border: var(--rule); padding: 4px;
             background: #17191e; width: fit-content; margin: 0 auto;
         }
-        .rc-period button {
+        .rc-switch button {
             border: 0; color: #c9cbd1; background: transparent; border-radius: 28px;
             min-height: 36px; padding: 0 18px; font: inherit; font-size: .83rem; font-weight: 500; cursor: pointer;
         }
-        .rc-period button[aria-pressed="true"] { color: #161412; background: var(--gold); }
+        .rc-switch button[aria-pressed="true"] { color: #161412; background: var(--gold); }
+        .rc-picker .rc-switch { margin-bottom: 14px; }
+        .rc-switch button:focus-visible, #rc-stops button:focus-visible, #rc-range:focus-visible {
+            outline: 2px solid var(--gold); outline-offset: 3px;
+        }
+        .rc-options { text-align: center; font-size: .84rem; color: #c9cbd1; }
+        .rc-options p { line-height: 1.5; max-width: 46ch; margin: auto; text-wrap: pretty; }
+        .rc-options label { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; cursor: pointer; }
+        .rc-options input { width: 17px; height: 17px; accent-color: var(--gold); flex: none; }
+        #rc-audience { text-align: center; color: var(--muted); font-size: .8rem; }
+        #rc-exclusions { color: var(--muted); font-size: .78rem; margin-top: 8px; }
+        .rc-notes p a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
         .rc-intro h2 em { display: block; }
         .rc-dial { width: min(100%,268px); aspect-ratio: 1; position: relative; display: grid; place-items: center; text-align: center; }
         .rc-chart { display: block; position: absolute; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7.5; }
         .rc-facts { border-left: 0; padding: 0; display: flex; gap: 36px; text-align: center; }
-        .rc-row::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--key, transparent); }
         .rc-row:last-child { border: 0; padding-bottom: 0; }
         .rc-explain { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; gap: 24px; }
         .rc-explain p { margin: 0; }
@@ -248,11 +271,11 @@
             .rc-intro h2 { font-size: clamp(2.4rem,10vw,3.35rem); }
             .rc-lead { font-size: .89rem; }
             .rc-picker { padding: 0; }
-            .rc-period button { min-height: 40px; padding-inline: 14px; }
+            .rc-switch button { min-height: 40px; padding-inline: 14px; }
             .rc-quote { justify-content: space-around; }
             .rc-label { font-size: .6rem; }
             #rc-stops button { font-size: clamp(.66rem,2.95vw,.82rem); }
-            #rc-stops span { font-size: .82rem; }
+            #rc-stops span { font-size: clamp(.71rem,3.35vw,.82rem); }
             .rc-facts { font-size: .92rem; }
             .rc-facts span { font-size: .72rem; }
             .rc-bill { padding: 20px 16px; }
@@ -780,7 +803,7 @@
                                 <li>Your playbook, dashboard and Market Read</li>
                             </ul>
                             <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                            <p class="pr-saving" id="single-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
+                            <p class="pr-saving" id="single-saving"><strong>Save $1,000 · 33%</strong> vs. one year at the future $2,995 rate</p>
                         </div>
                     </article>
                     <article class="pr-plan" id="bundle" data-plan="bundle">
@@ -798,7 +821,7 @@
                                 <li>Trade Desk with planner, journal and portfolio</li>
                             </ul>
                             <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                            <p class="pr-saving" id="bundle-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
+                            <p class="pr-saving" id="bundle-saving"><strong>Save $5,000 · 50%</strong> vs. one year at the future $9,995 rate</p>
                         </div>
                     </article>
                     <article class="pr-plan" id="oculus" data-plan="oculus">
@@ -816,7 +839,7 @@
                                 <li>New live engines join automatically</li>
                             </ul>
                             <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Oculus"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                            <p class="pr-saving" id="oculus-saving"><strong>Save $13,950 · 64%</strong>vs. $21,945 for eleven engines alone</p>
+                            <p class="pr-saving" id="oculus-saving"><strong>Save $12,000 · 60%</strong> vs. one year at the future $19,995 rate</p>
                         </div>
                     </article>
                 </div>
@@ -832,14 +855,32 @@
                     <div class="rc-intro">
                         <p class="pr-kicker">Build it yourself</p>
                         <h2 class="pr-headline" id="rc-title">The code is the <em>cheap part.</em></h2>
-                        <p class="rc-lead">Sending an alert takes a few lines of code. The work is testing each ticker, tracking every exit and keeping the feed running.</p>
+                        <p class="rc-lead" data-use="commercial" hidden>Compare the cost of sending alerts with selling live options quotes. These examples use public prices and illustrative assumptions. They do not describe BCS expenses or suppliers. Brokerage execution is excluded.</p>
+                        <p class="rc-lead" data-use="personal">Sending an alert takes a few lines of code. The work is testing each ticker, tracking every exit and keeping the feed running.</p>
                     </div>
                     <div class="rc-picker">
+                        <div class="rc-switch rc-use" role="group" aria-label="Data use">
+                            <button type="button" aria-pressed="true">Personal</button>
+                            <button type="button" aria-pressed="false">Commercial</button>
+                        </div>
+                        <div class="rc-options" data-use="commercial" hidden>
+                            <div class="rc-switch" id="rc-service" role="group" aria-label="Commercial service">
+                                <button type="button" aria-pressed="false">Signals only</button>
+                                <button type="button" aria-pressed="true">Live quotes</button>
+                            </div>
+                            <div id="rc-feed" class="rc-switch" role="group" aria-label="Options data for internal analysis" hidden>
+                                <button type="button" aria-pressed="false">Fair market value</button>
+                                <button type="button" aria-pressed="true">Full OPRA</button>
+                            </div>
+                            <p id="rc-scope"></p>
+                            <label><input type="checkbox" id="rc-category" checked>Include separate OPRA Category 2 fee</label>
+                        </div>
+                        <p id="rc-audience" hidden>Nonprofessional subscribers</p>
                         <input id="rc-range" type="range" min="0" max="3" step="1" value="3" aria-label="Build scenario">
                         <div id="rc-stops" role="group" aria-label="Compare first-year estimates"></div>
                     </div>
                     <div class="rc-quote" aria-live="polite" aria-atomic="true">
-                        <div class="rc-period" role="group" aria-label="Cost period">
+                        <div class="rc-switch rc-period" role="group" aria-label="Cost period">
                             <button type="button" aria-pressed="true">First year</button>
                             <button type="button" aria-pressed="false">Each year after</button>
                         </div>
@@ -848,6 +889,7 @@
                             <div>
                                 <p class="rc-label" id="rc-period-label">First-year estimate</p>
                                 <p id="rc-total"></p>
+                                <p id="rc-exclusions" data-use="commercial" hidden>Excludes custom fees</p>
                             </div>
                         </div>
                         <div class="rc-facts">
@@ -864,9 +906,23 @@
                         <p id="rc-detail"></p>
                     </div>
                 </div>
-                <p class="rc-note">Estimates in USD for a personal build. The full system tracks 20 tickers, with 11 live and 9 in testing. DIY totals exclude the value of your time.</p>
+                <p class="rc-note" data-use="commercial" hidden>Illustrative USD subtotals for 12 months, not vendor quotes or verified operating costs. Confirm redistribution rights and any extra charges with the vendor and OPRA before selling access.</p>
+                <p class="rc-note" data-use="personal">Personal use only. These USD estimates exclude resale rights. The full personal example assumes 20 tickers. DIY totals exclude the value of your time.</p>
                 <div class="rc-notes">
-                    <details>
+                    <details data-use="commercial" hidden>
+                        <summary>Commercial rates and sources</summary>
+                        <p>Public monthly rates checked December 21, 2026. Both examples use stock data internally. Only the live dashboard sells access to streaming US options quotes. Neither example covers raw feed resale or a downstream API.</p>
+                        <p><a href="https://massive.com/business">Massive Stocks Business</a> lists $2,499 a month for stock data including fair market values. <a href="https://massive.com/business-options">Options Business</a> lists $1,999 a month, plus $1,999 for the Full Market expansion with real-time OPRA trades and quotes. Real-time fair market value is a valuation, not the full exchange feed. The two base subscriptions total $4,498 per month. Full OPRA adds $1,999, bringing that to $6,497. Confirm which uses the license covers.</p>
+                        <p>The <a href="https://cdn.opraplan.com/documents/OPRA_Fee_Schedule.pdf">OPRA fee schedule</a> lists $1,500 a month for redistribution with automatic updates and $1.25 per qualifying nonprofessional subscriber per month in the first tier. We assume a constant subscriber count and flat monthly billing. Professional users and usage billing follow different rates.</p>
+                        <p>Category 2 covers qualifying non-display use of OPRA data on behalf of clients. The checkbox adds $2,000 per month ($24,000 annually) if billed separately. Display alone does not establish this fee. Confirm whether the specific inputs and analysis qualify, including any underlying OPRA use with fair market values. Leaving it out assumes no separate charge and does not establish an exemption.</p>
+                    </details>
+                    <details data-use="commercial" hidden>
+                        <summary>Build assumptions and excluded costs</summary>
+                        <p>Both examples assume 1,000 development hours and 20 hours a month for maintenance and support. Both use the personal model’s $65.38 hourly rate, rounded to whole dollars per line. Hosting and backups are a planning allowance of $300 a month for either service, held constant as the audience changes.</p>
+                        <p><a href="https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data">Massive’s licensing guidance</a> distinguishes personal access from redistribution. Signals may count as redistribution depending on what prices they reveal. The signals example assumes no redistribution or per-user charge. If rights are required, get a product-specific quote before relying on the subtotal. <a href="https://www.opraplan.com/">OPRA’s vendor terms</a> require a vendor agreement, an Exhibit A describing the service and subscriber assent for current data.</p>
+                        <p>The subtotal excludes negotiated license adjustments, additional exchange or access fees, legal review, payment processing and extra capacity. Confirm which charges the provider already collects to avoid counting them twice.</p>
+                    </details>
+                    <details data-use="personal">
                         <summary>How we estimated the costs</summary>
                         <p>These are replacement costs for a personal project. They exclude commercial data licenses. The estimates use public prices checked on December 20, 2026. The hired build uses $65.38 per hour for development and upkeep. Annual costs include data, hosting and paid upkeep where applicable.</p>
                         <p>We estimate 800 hours for a full build. That works out to about 18 months of evenings. It takes additional calendar time to observe each engine in live market conditions.</p>
@@ -878,20 +934,18 @@
                             <div><dt>Backtesting and records</dt><dd>80 h</dd></div>
                             <div><dt>Alerts and dashboard</dt><dd>50 h</dd></div>
                             <div><dt>Monitoring</dt><dd>30 h</dd></div>
-                            <div><dt>Shadow review</dt><dd>60 h</dd></div>
+                            <div><dt>Testing</dt><dd>60 h</dd></div>
                             <div><dt>Live market fixes</dt><dd>80 h</dd></div>
                         </dl>
-                        <p>Our founder estimates he has spent about 2,300 hours on Blue Chip Signals. The model only counts the work needed to recreate the system. Even a single engine needs research, market data and infrastructure. We estimate about $36,000 to hire a developer for one.</p>
                     </details>
-                    <details>
+                    <details data-use="personal">
                         <summary>What changes when you join BCS?</summary>
                         <div class="rc-vs">
                             <div><h3>Build your own</h3><p>You own the code and can change every rule. You also manage data, hosting, tuning and outages. Your signal record starts on the day your system goes live.</p></div>
-                            <div><h3>Join BCS</h3><p>Founding members pay $1,995 to $7,995 once for access to their plan’s engines. BCS covers the data and maintenance. You can review the <a href="/track-record">signal record</a> before joining. You cannot edit the engines or take ownership of the code.</p></div>
+                            <div><h3>Join BCS</h3><p>Founding members pay $1,995 to $7,995 once for access to their plan’s engines. You can review the <a href="/track-record">signal record</a> before joining. You cannot edit the engines or take ownership of the code.</p></div>
                         </div>
-                        <p>One founder runs BCS.</p>
                     </details>
-                    <details class="rc-tools">
+                    <details class="rc-tools" data-use="personal">
                         <summary>Check the sources</summary>
                         <ul>
                             <li><span>Free data or live quotes at $99 a month</span><a href="https://docs.alpaca.markets/us/v1.4.2/docs/about-market-data-api" target="_blank" rel="noopener">Alpaca ↗</a></li>
@@ -1555,7 +1609,7 @@
     <script>
     (() => {
         // Annual data, hosting, one-time development and recurring upkeep are in USD.
-        const builds = [
+        const personalBuilds = [
             {
                 name: 'Basic script', hours: 180, costs: [0, 84, 0, 0, 0],
                 data: 'One exchange, indicative options quotes', upkeep: '2 hours a month, your time',
@@ -1583,19 +1637,66 @@
         ];
         const $ = id => document.getElementById(id);
         const money = n => '$' + n.toLocaleString('en-US');
+        // Paid dashboard, constant nonprofessional audience, 12 months per period.
+        // The notes below the calculator document the list rates and assumptions.
+        function companyBuild(count, fullFeed, category) {
+            const audience = count?.toLocaleString('en-US');
+            const hours = 800 + 200;
+            const rate = 65.38;
+            return {
+                name: audience ? audience + ' subscribers' : 'Signals only', stop: audience, hours,
+                costs: [
+                    (2499 + 1999 + (fullFeed ? 1999 : 0)) * 12, // stocks, options and live OPRA expansion
+                    audience ? 1500 * 12 : 0, audience ? count * 1.25 * 12 : 0,
+                    Math.round(hours * rate), Math.round(20 * 12 * rate),
+                    category ? 2000 * 12 : 0, 300 * 12
+                ],
+                title: !audience ? 'What does the alert reveal?' : 'Each subscriber adds $15 a year.',
+                detail: !audience ? 'This example uses market data internally and assumes no redistribution or subscriber fees. If alerts reveal underlying prices, the provider may require additional rights and fees. Confirm the terms before selling alerts.' : 'OPRA charges $1.25 a month per qualifying subscriber under this model. A personal plan does not cover resale. The company must arrange its own redistribution rights.'
+            };
+        }
         // Development is the only nonrecurring expense. In DIY scenarios
         // the estimate assigns no cash cost to the member's own time.
         const development = 3;
         const total = (build, annual = false) => build.costs.reduce((sum, cost, i) =>
             annual && i === development ? sum : sum + cost, 0);
         let annual = false;
+        const params = new URLSearchParams(location.search);
+        let commercial = params.get('use') === 'commercial';
+        let signals = params.get('service') === 'signals';
+        let full = true;
+        const category = $('rc-category');
+        const fees = { quotes: true, full: true, fmv: false };
+        const feeKey = () => !signals ? 'quotes' : full ? 'full' : 'fmv';
+        const range = $('rc-range');
+        function bindSwitch(id, select) {
+            const buttons = $(id).querySelectorAll('button');
+            buttons.forEach((button, i) => button.addEventListener('click', () => {
+                select(i);
+                renderBuild();
+            }));
+            return active => buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === active));
+        }
+        const showService = bindSwitch('rc-service', i => signals = i === 0);
+        const showFeed = bindSwitch('rc-feed', i => full = i === 1);
+        category.addEventListener('change', () => {
+            fees[feeKey()] = category.checked;
+            renderBuild();
+        });
+        const useButtons = document.querySelectorAll('.rc-use button');
+        const selections = { personal: 3, commercial: 0 };
+        const selectedStop = () => commercial ? selections.commercial : selections.personal;
+        useButtons.forEach((button, index) => button.addEventListener('click', () => {
+            commercial = index === 1;
+            range.value = selectedStop();
+            renderBuild();
+        }));
         const periodButtons = document.querySelectorAll('.rc-period button');
         periodButtons.forEach((button, index) => button.addEventListener('click', () => {
             annual = index === 1;
             renderBuild();
         }));
-        const range = $('rc-range');
-        const stops = builds.map((build, index) => {
+        const stops = personalBuilds.map((build, index) => {
             const button = document.createElement('button');
             button.type = 'button';
             button.append(build.name, document.createElement('span'));
@@ -1606,21 +1707,71 @@
             $('rc-stops').append(button);
             return button;
         });
+        function costMark(mark) {
+            const slot = document.createElement('span');
+            slot.className = 'rc-mark';
+            if (Array.isArray(mark)) {
+                for (const name of mark) {
+                    const logo = new Image();
+                    logo.className = 'rc-brand';
+                    logo.src = '/assets/images/benchmarks/' + name.toLowerCase() + (name === 'Alpaca' ? '.svg' : '.png');
+                    logo.alt = name;
+                    logo.title = name + ' public benchmark';
+                    slot.append(logo);
+                }
+            } else {
+                const icon = new Image();
+                icon.className = 'rc-icon';
+                icon.src = '/assets/icons/' + mark + '.svg';
+                icon.alt = '';
+                slot.append(icon);
+            }
+            return slot;
+        }
         function renderBuild() {
             const index = range.valueAsNumber;
-            const build = builds[index];
+            const alerts = commercial && signals;
+            showService(signals ? 0 : 1);
+            showFeed(full ? 1 : 0);
+            category.checked = fees[feeKey()];
+            $('rc-feed').hidden = !alerts;
+            $('rc-audience').hidden = !commercial || alerts;
+            range.hidden = $('rc-stops').hidden = alerts;
+            $('rc-scope').textContent = !alerts
+                ? 'Live OPRA trades and quotes for paying users. The estimate includes redistribution and subscriber fees.'
+                : full ? 'Analyze live OPRA trades and quotes internally. Only alerts reach customers. Licensing depends on what they reveal.'
+                : 'Analyze real-time fair market values internally. These are estimates, not full exchange quotes. Confirm signal rights separately.';
+            const builds = commercial ? [100, 500, 1000, 2500].map(count =>
+                companyBuild(count, true, category.checked)) : personalBuilds;
+            const build = alerts ? companyBuild(null, full, category.checked) : builds[index];
+            const use = commercial ? 'commercial' : 'personal';
+            selections[use] = index;
+            useButtons.forEach((button, i) => button.setAttribute('aria-pressed', (i === 1) === commercial));
+            document.querySelectorAll('.pr-build [data-use]').forEach(el => {
+                el.hidden = el.dataset.use !== use;
+            });
+            range.setAttribute('aria-label', commercial ? 'Nonprofessional subscribers' : 'Build scenario');
             const amount = total(build, annual);
             const period = annual ? 'each year after' : 'first year';
             $('rc-stops').setAttribute('aria-label', 'Compare estimates for the ' + (annual ? 'following years' : 'first year'));
             periodButtons.forEach((button, i) => button.setAttribute('aria-pressed', (i === 1) === annual));
-            $('rc-period-label').textContent = annual ? 'Annual estimate' : 'First-year estimate';
+            $('rc-period-label').textContent = (annual ? 'Annual' : 'First-year') + (commercial ? ' subtotal' : ' estimate');
             $('rc-year').textContent = annual ? 'Each year after' : 'Year one';
             $('rc-other-period').textContent = annual ? 'First year' : 'Each year after';
-            const labels = ['Market data', 'Hosting and backups', 'Alert delivery', 'Development', 'Upkeep'];
-            const notes = [build.data, '12 months of hosting', 'Telegram or Discord',
+            const labels = commercial ? [
+                'Business data feeds', 'OPRA redistribution', 'OPRA subscriber fees',
+                'Development', 'Upkeep and support', 'OPRA non-display', 'Hosting and backups'
+            ] : ['Market data', 'Hosting and backups', 'Alert delivery', 'Development', 'Upkeep'];
+            const notes = commercial ? [
+                'Massive list prices, ' + money(build.costs[0] / 12) + '/mo', 'Published rate, $1,500/mo',
+                build.name + ' at $1.25/mo each', 'Estimated 1,000 hours at $65.38/hr',
+                'Estimated 20 hours/mo at $65.38/hr', category.checked ? 'Assumes Category 2 at $2,000/mo' : 'Separate Category 2 fee excluded',
+                'Estimated $300/mo'
+            ] : [build.data, '12 months of hosting', 'Telegram or Discord',
                 build.hours + ' hours' + (build.costs[development] ? ' at $65.38/hr' : ', your time'), build.upkeep];
-            stops.forEach((button, i) => {
+            if (!alerts) stops.forEach((button, i) => {
                 button.setAttribute('aria-pressed', i === index);
+                button.firstChild.textContent = builds[i].stop || builds[i].name;
                 button.lastElementChild.textContent = money(total(builds[i], annual));
             });
             range.setAttribute('aria-valuetext', build.name + ', ' + money(amount) + ' ' + period);
@@ -1628,21 +1779,27 @@
             $('rc-name').textContent = build.name;
             $('rc-total').textContent = money(amount);
             $('rc-later').textContent = money(total(build, !annual));
-            $('rc-hours').textContent = build.hours + ' hrs';
+            $('rc-hours').textContent = build.hours.toLocaleString('en-US') + ' hrs';
             $('rc-tradeoff').textContent = build.title;
             $('rc-detail').textContent = build.detail;
             $('rc-rows').replaceChildren();
             const chart = document.querySelector('.rc-chart');
             chart.replaceChildren();
             let offset = 0;
+            // Identify benchmark providers once, using category icons for the other charges.
+            const marks = commercial
+                ? [['Massive'], 'broadcast', 'user', 'code', 'tuning', ['OPRA'], 'cloud']
+                : [[index < 2 ? 'Alpaca' : 'Massive'], ['Hetzner'], ['Telegram', 'Discord'], 'code', 'tuning'];
             build.costs.forEach((cost, i) => {
+                if (alerts && (i === 1 || i === 2)) return;
                 if (annual && i === development) {
                     cost = 0;
                     notes[i] = build.costs[i] ? 'Paid in the first year' : 'Your time in the first year';
                 }
                 const row = document.createElement('div');
                 row.className = 'rc-row';
-                row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + money(cost) + '</b>';
+                row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + (commercial && i === 5 && !category.checked ? 'Excluded' : money(cost)) + '</b>';
+                row.prepend(costMark(marks[i]));
                 $('rc-rows').append(row);
                 if (!cost) return;
                 const share = 100 * cost / amount;
@@ -1654,15 +1811,15 @@
                 circle.setAttribute('stroke-dasharray', share + ' 100');
                 circle.setAttribute('stroke-dashoffset', -offset);
                 circle.style.stroke = 'var(--line-' + i + ')';
-                row.style.setProperty('--key', 'var(--line-' + i + ')');
                 chart.append(circle);
                 offset += share;
             });
         }
-        const savedEstimate = new URLSearchParams(location.search).get('estimate');
+        const savedEstimate = params.get('estimate');
         if (/^[0-3]$/.test(savedEstimate)) {
-            range.value = savedEstimate;
+            selections.personal = Number(savedEstimate);
         }
+        range.value = selectedStop();
         range.addEventListener('input', renderBuild);
         renderBuild();
     })();

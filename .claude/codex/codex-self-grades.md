@@ -4234,9 +4234,72 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-replay-art, sim-chart-plot-insets.
 - What I did: Neutralized the plot, engraving and surround. Verified replay, keyboard and timeframe in Chromium and WebKit at two widths and passed 39 homepage checks.
 - What cost the points: The prior parchment pass kept warmth across a broad surface.
+
+### 2026-12-21 · Commercial comparison and simulator surround
+- Task: Model commercial quote resale next to personal builds and remove the simulator background seam.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, deck-lip-fade, sim-chart-plot-insets.
+- What I did: Kept personal costs, added a paid dashboard with OPRA and Massive sources and tested all stops and periods at four widths in Chromium and WebKit. Removed a fixed overlay and compared chart pixels with both neighboring surfaces at 390, 1280 and 1440 pixels.
+- What cost the points: Started smoke checks on newer Chromium, then verified on the CI version after a navigation transition error.
+
+### 2026-12-21 · Annual savings parity
+- Task: Correct membership card savings and percentages.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
+- What I did: Matched all cards and checkout to one future year per plan. Tested 320, 390 and 1252px, 21 contract and mirror checks and 18 smoke checks.
+- What cost the points: The earlier review checked purchase prices but missed the inconsistent savings basis. Added a calculated assertion.
+
+### 2026-12-21 · Center plan features
+- Task: Center all three pricing feature lists.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: membership-art-placement.
+- What I did: Scoped alignment to plan lists and verified all nine lines at 320, 517 and 1440px.
+- What cost the points: Initial search included unrelated generated navigation.
+
+### 2026-12-21 · Two illustrative commercial services
+- Task: Separate signal delivery and live quote redistribution with conditional fees.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, pricing-comparison-bases.
+- What I did: Verified public sources, added feed and separate fee controls, removed founder-specific notes and tested both periods across four widths in Chromium and WebKit.
+- What cost the points: Browser tests caught an ID selector overriding hidden. Updated the regression suite to check visibility and handle excluded charges.
+
+### 2026-12-21 · Benchmark logos
+- Task: Identify public calculator sources beside their rows.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: commercial-scenario-boundaries.
+- What I did: Matched local logos to named benchmarks and checked loading at 320, 390 and 1297px.
+- What cost the points: The dark OPRA mark needed a contrast backing.
+
+### 2026-12-21 · Cost icons and founder reflection
+- Task: Replace cost dots and fix the simulator reflection in the founder edge.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: benchmark-logo-scope, bcs-icons-wire-as-individual-files, sim-section-glass-surface.
+- What I did: Matched logos and category art, measured text alignment, reproduced the glass bug four pixels before pricing pins, and checked the same pixels in both engines after extending the backing. The pricing link still refracts. Passed 18 smoke checks.
+- What cost the points: Padded icons widened the initial flex slot. Added a zero minimum width and measured again.
+
+### 2026-12-21 · Remove founder reflection
+- Task: Eliminate reflections along the founder edge.
+- Self-grade: **8/10**. Solve 10, conventions 9, restraint 9, efficiency 6.
+- Applied prior lessons: sim-section-glass-surface, deck-lip-refraction-test.
+- What I did: Disabled the founder lens and made the surface opaque. Compared 48 captures across Chromium and WebKit. Sampled edge pixels stayed identical at each width across scroll positions. Passed 39 homepage checks and the wheel test.
+- What cost the points: I had preserved the pricing reflection in the prior pass and missed the intended removal.
+
+### 2026-12-21 · Restore founder distortion and widen equity chart
+- Task: Keep real optical distortion, prevent phantom reflections and center a full-width mobile chart.
+- Self-grade: **8/10**. Solve 10, conventions 10, restraint 9, efficiency 6.
+- Applied prior lessons: sim-chart-plot-insets, deck-lip-refraction-test.
+- What I did: Restored the founder lens over the backed pricing panel. Verified the empty rim before pinning and distorted pricing content after. Moved ending equity into the header and checked all five timeframes and both endpoints in Chromium and WebKit at 320, 398 and 1297px.
+- What cost the points: I previously removed the desired distortion. The acceptance check must cover real content moving through the lens as well as the empty state.
 ### 2026-12-21 · Push duplicate suppression across dashboard and app
 - Task: Keep push subscribable on both surfaces but buzz one subscription per member per event, newest wins, before the dispatcher flip.
 - Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
 - Applied prior lessons: telegram-signal-delivery, grading after the push still trips the gate.
 - What I did: The dispatcher ranks a member's subscriptions newest first by updated_at and sends one per event. A pruned or exhausted newest falls through to the next surface, a transient failure holds the rest for the retry so a maybe-delivered 503 cannot double-buzz, and suppressed rows count as skipped. Three new tests cover both surfaces, dead newest, and transient hold; push suite 56 passed, full backend 175 passed.
 - What cost the point: Newest-wins is a proxy, not device identity. A member with a phone and a desktop subscribed gets one banner, on whichever surface subscribed last, and the test button still sends to every surface by design. Real per-device grouping needs an origin and device label captured at subscribe time.
+
+### 2026-12-21 · Pricing merge preparation
+- Task: Integrate the approved pricing and simulator draft with current main.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
+- What I did: Checked the 15-file diff against current main, retained the updated pricing copy and verified 54 tests and mirror generation.
+- What cost the points: The sync range included upstream production changes that triggered the local memory gate.
