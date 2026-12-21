@@ -1728,3 +1728,4 @@
 {"from":"homepage-checkout-parity","to":"pricing-smoke-selector","rel":"complements"}
 {"from":"membership-art-placement","to":"homepage-checkout-parity","rel":"complements"}
 {"from":"membership-art-placement","to":"dark-luxury-aesthetic","rel":"example-of"}
+{"from":"membership-art-placement","to":"stacked-pricing-shortcuts","rel":"complements"}

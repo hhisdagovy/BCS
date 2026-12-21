@@ -4192,3 +4192,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: dark-luxury-aesthetic, homepage-checkout-parity, pricing-checkout-by-coverage.
 - What I did: Kept the trading floor masthead. Generated three original engravings, used the same compressed files on both pages, and removed the old seal renderer. Extended checkout smoke checks to compare artwork. Verified 320 to 1440 widths, mouse and touch, 55 tests, 39 homepage checks and 17 smoke checks.
 - What cost the points: The original right-aligned scope labels sat over the artwork. Moving them under the names and testing the narrowest three-column layout solved it. Design against the smallest card width from the start.
+
+### 2026-12-20 · Muted membership palette
+- Task: Bring the three illustrations into the site's charcoal and muted gold palette.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: dark-luxury-aesthetic, membership-art-placement, homepage-checkout-parity.
+- What I did: Reduced saturation and blended illustrations into darker card surfaces on both pages. Dimmed the larger pale area of the lotus separately. Checked the desktop and mobile renders, 21 checkout and mirror tests, Chromium and WebKit.
+- What cost the points: The first Chromium run reported an image decode failure. Tested eager loading then repeated the original lazy-load checks successfully.
