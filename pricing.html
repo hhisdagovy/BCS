@@ -268,36 +268,41 @@
 
         .pr-compare { margin-top: 112px; scroll-margin-top: 104px; }
         .pr-compare h2, .pr-faq h2, .pr-breakdown h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+        .pr-compare h2 { text-align: left; }
         .pr-compare table {
-            width: 100%; table-layout: fixed; border-spacing: 0; margin-top: 32px;
+            table-layout: fixed; margin: 32px -10px 0;
+            width: calc(100% + 20px); border-spacing: 10px 0;
             font-size: .91rem; line-height: 1.4; text-align: center;
-            border: var(--rule); border-radius: 16px; overflow: clip;
-            background: #101216; font-variant-numeric: tabular-nums;
+            font-variant-numeric: tabular-nums;
         }
         .pr-compare th { font-weight: 450; }
-        .pr-compare th:first-child { width: 31%; text-align: left; padding-left: 24px; }
-        .pr-compare thead th { background: #171a20; color: var(--gold); }
+        .pr-compare th:first-child { width: 30%; text-align: left; padding-left: 0; }
+        .pr-compare thead th { border-radius: 16px 16px 0 0; color: var(--gold); }
+        .pr-compare thead th:first-child { vertical-align: bottom; padding-bottom: 20px; font-weight: 500; }
+        .pr-compare tr > :not(:first-child) { background: #121519; }
+        .pr-compare tr > :nth-child(3) { background: #1e1c19; }
+        .pr-compare tbody tr:last-child td { border-radius: 0 0 16px 16px; }
         .pr-compare thead a {
-            display: flex; flex-direction: column; align-items: center; padding: 14px 0 20px;
-            text-decoration: none; color: var(--paper); gap: 6px;
+            display: flex; flex-direction: column; text-decoration: none; color: var(--paper);
+            position: relative; isolation: isolate; overflow: hidden; border-radius: inherit;
+            padding: 30px 0 22px 18px; align-items: start; gap: 10px;
         }
         .pr-compare thead a:hover { background: #ffffff09; }
         .pr-compare thead img {
-            width: 78px; height: 78px; object-fit: cover; object-position: right center;
+            position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+            object-fit: cover; object-position: 66% center;
             mix-blend-mode: screen; filter: saturate(.45); opacity: .68;
-            mask-image: radial-gradient(ellipse closest-side, black 64%, transparent);
+            mask-image: linear-gradient(90deg,transparent 14%,black 73%);
         }
         .pr-compare thead th:nth-child(3) img { opacity: .49; }
         .pr-compare-plan { font: 400 1.85rem/1 var(--serif); letter-spacing: -.035em; }
-        .pr-compare thead small { color: var(--gold); font-size: .95rem; }
+        .pr-compare thead small { color: var(--gold); font-size: 1.1rem; }
         .pr-compare tbody :is(th,td) { border-top: var(--rule); padding: 13px 4px; }
         .pr-compare tbody th { color: #c4c8ce; }
-        .pr-compare tr > :nth-child(3) { background: #d8bb840a; }
-        .pr-compare thead th:nth-child(3) { background: #24211c; }
         .pr-compare td span { color: var(--secondary-gold); font-size: 1rem; }
         .pr-compare td [aria-label="Not included"] { color: #82868c; }
         .pr-compare .pr-lead { font-size: .84rem; margin-top: 12px; }
-        .pr-shared { margin: 22px auto 0; line-height: 1.6; color: #c4c8ce; font-size: .91rem; }
+        .pr-shared { margin: 22px auto 0; line-height: 1.6; color: #c4c8ce; font-size: .875rem; }
         .pr-shared + .pr-shared { margin-top: 4px; }
         .pr-shared strong { color: var(--gold); font-weight: 500; }
         .pr-breakdown {
@@ -344,14 +349,20 @@
             .pr-compare, .pr-faq { margin-block: 64px 36px; }
             .pr-breakdown { padding-block: 64px; }
         }
+        @media (max-width: 800px) {
+            .pr-compare h2 { text-align: center; }
+            .pr-compare table { border-spacing: 3px 0; margin-inline: -3px; width: calc(100% + 6px); }
+            .pr-compare thead a { align-items: center; padding: 8px 0 12px; gap: 4px; }
+            .pr-compare thead img {
+                position: static; width: 54px; height: 54px; object-position: right;
+                mask-image: radial-gradient(ellipse closest-side, black 60%, transparent);
+            }
+            .pr-compare thead small { font-size: .8rem; }
+        }
         @media (max-width: 640px) {
             .pr-compare { scroll-margin-top: 76px; }
             .pr-compare table { font-size: clamp(.72rem, 3.2vw, .86rem); margin-top: 22px; }
-            .pr-compare th:first-child { width: 32%; padding-left: 10px; }
-            .pr-compare thead a { padding: 10px 0 14px; }
-            .pr-compare thead img { width: 52px; height: 52px; }
             .pr-compare-plan { font-size: clamp(1rem, 4.6vw, 1.35rem); }
-            .pr-compare thead small { font-size: inherit; }
             .pr-compare tbody :is(th,td) { padding: 11px 1px; }
             .pr-shared { font-size: .85rem; }
             .pr-compare .pr-lead { font-size: .78rem; }
@@ -732,18 +743,6 @@
         .co-terms a { color: var(--secondary-gold); }
         .co-pay[disabled] { opacity: .45; cursor: not-allowed; }
     </style>
-    <script>
-        (() => {
-            const variant = new URLSearchParams(location.search).get('variant');
-            if (!['a', 'b', 'c'].includes(variant)) return;
-            const styles = document.createElement('link');
-            styles.rel = 'stylesheet';
-            styles.href = '/assets/css/section-preview.css';
-            document.head.append(styles);
-            const module = import('/assets/js/section-preview.js');
-            document.addEventListener('DOMContentLoaded', async () => (await module).preview(variant), { once: true });
-        })();
-    </script>
 </head>
 <body>
 

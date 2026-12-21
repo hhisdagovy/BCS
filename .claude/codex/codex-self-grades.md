@@ -4220,3 +4220,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-replay-art, sim-chart-plot-insets, homepage-checkout-parity.
 - What I did: Added opt-in in-place switches for Exchange, Ledger and Observatory. Reused the chart and inputs, derived the ledger from the table and tested all three plan pairings. Checked Chromium and WebKit from 320 to 1224 pixels, 55 tests and 39 homepage checks.
 - What cost the points: The initial Ledger comparison was too structurally close to Exchange. I changed it to one statement row per plan before review.
+
+### 2026-12-20 · Exchange membership and toned Ledger
+- Task: Finalize membership A and soften chart B against the dark homepage.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets, dark-luxury-aesthetic.
+- What I did: Removed preview controls, retained the illustrated comparison, muted the paper and deepened chart ink. Checked Chromium and WebKit, all three plan links, 55 tests, 39 homepage checks and 17 smoke checks.
+- What cost the points: The first pass left dates close to the dark strip. Added 12px and checked both widths again.
