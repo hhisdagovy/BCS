@@ -43,6 +43,26 @@ function tickerChipHtml(t) {
             } catch (_) { return ''; }
         }
 
+        /* Inline link rules, shared by every surface that renders a payload.
+           Signal pages live at lowercase paths and GitHub Pages is case
+           sensitive, so a past payload carrying NVDA-signal 404s while
+           nvda-signal returns 200. Scribe fixed future briefs at the
+           writer; normalizing here repairs the payloads already saved,
+           on the dynamic page and on every static regeneration alike.
+           Internal links stay in the same tab, because sending a reader
+           to a new tab for our own signal page loses the briefing. */
+        function normalizeInlineUrl(url) {
+            return String(url || '').replace(
+                /(https?:\/\/(?:www\.)?bcs\.ad\/pages\/signals\/|\/pages\/signals\/)([A-Za-z0-9]+)(-signal\b)/i,
+                (m, pre, ticker, suf) => pre + ticker.toLowerCase() + suf.toLowerCase());
+        }
+        function isInternalUrl(url) {
+            return /^https?:\/\/(?:www\.)?bcs\.ad(?:[/?#]|$)/i.test(url) || /^\/(?!\/)/.test(url);
+        }
+        function linkAttrs(url) {
+            return isInternalUrl(url) ? '' : ' target="_blank" rel="noopener noreferrer"';
+        }
+
         /* ── Safe inline markdown (bold, italic, links) ── */
         function formatInline(raw) {
             if (!raw) return '';
@@ -54,8 +74,8 @@ function tickerChipHtml(t) {
             while ((m = re.exec(s)) !== null) {
                 if (m.index > last) tokens.push({ t: 'text', v: s.slice(last, m.index) });
                 if (m[1] !== undefined) {
-                    const url = m[2].trim();
-                    if (/^https?:\/\//i.test(url)) tokens.push({ t: 'link', text: m[1], url });
+                    const url = normalizeInlineUrl(m[2].trim());
+                    if (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) tokens.push({ t: 'link', text: m[1], url });
                     else tokens.push({ t: 'text', v: m[0] });
                 } else if (m[3]) tokens.push({ t: 'strong', v: m[3] });
                 else if (m[4]) tokens.push({ t: 'em', v: m[4] });
@@ -67,7 +87,7 @@ function tickerChipHtml(t) {
                 if (tok.t === 'strong') return '<strong>' + esc(tok.v) + '</strong>';
                 if (tok.t === 'em') return '<em>' + esc(tok.v) + '</em>';
                 if (tok.t === 'link') {
-                    return '<a href="' + esc(tok.url) + '" target="_blank" rel="noopener noreferrer">'
+                    return '<a href="' + esc(tok.url) + '"' + linkAttrs(tok.url) + '>'
                         + esc(tok.text) + '</a>';
                 }
                 return '';
@@ -624,7 +644,7 @@ function tickerChipHtml(t) {
             const links = sources.map(src => {
                 const when = src.date
                     ? '<span class="bd-src-when">' + esc(src.date) + '</span>' : '';
-                return '<li><a href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer"'
+                return '<li><a href="' + esc(normalizeInlineUrl(src.url)) + '"' + linkAttrs(src.url)
                     + (src.supports ? ' title="' + esc(src.supports) + '"' : '') + '>'
                     + esc(src.name) + when + '</a></li>';
             }).join('');

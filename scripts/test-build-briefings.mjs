@@ -146,3 +146,12 @@ test('CLI fails closed when Supabase is unreachable', () => {
     });
     assert.notEqual(code, 0, 'unreachable Supabase must exit non-zero');
 });
+
+test('inline links: signal paths lowercase, internal stays in tab, external opens a new one', () => {
+    const body = '**The Session**\n\n[Nvidia](https://bcs.ad/pages/signals/NVDA-signal) fell, the [S&P 500](/pages/signals/SPY-signal) rose, and [Reuters reports](https://example.com/story) the rest.\n\n**Sources & Context:**\n- Reuters (Dec 18) — Story — https://example.com/story';
+    const html = composeBriefingHtml({ ...POSTMARKET, body }, []);
+    assert.ok(html.includes('<a href="https://bcs.ad/pages/signals/nvda-signal">Nvidia</a>'), 'uppercase signal URL normalized, same tab');
+    assert.ok(html.includes('<a href="/pages/signals/spy-signal">S&amp;P 500</a>'), 'root-relative internal link renders and normalizes');
+    assert.ok(html.includes('<a href="https://example.com/story" target="_blank" rel="noopener noreferrer">Reuters reports</a>'), 'external keeps the new tab');
+    assert.ok(!/pages\/signals\/[A-Z]/.test(html), 'no uppercase signal path survives');
+});
