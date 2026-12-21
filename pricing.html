@@ -219,7 +219,7 @@
         .rc-notes li a { white-space: nowrap; display: inline-block; margin-left: 8px; }
         .rc-notes dd { color: var(--gold); }
 
-        .pr-build [hidden] { display: none; }
+        #build-it-yourself [hidden] { display: none; }
         .rc-switch {
             display: flex; border-radius: 32px; border: var(--rule); padding: 4px;
             background: #17191e; width: fit-content; margin: 0 auto;
@@ -233,6 +233,10 @@
         .rc-switch button:focus-visible, #rc-stops button:focus-visible, #rc-range:focus-visible {
             outline: 2px solid var(--gold); outline-offset: 3px;
         }
+        .rc-options { text-align: center; font-size: .84rem; color: #c9cbd1; }
+        .rc-options p { line-height: 1.5; max-width: 46ch; margin: auto; text-wrap: pretty; }
+        .rc-options label { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; cursor: pointer; }
+        .rc-options input { width: 17px; height: 17px; accent-color: var(--gold); flex: none; }
         #rc-audience { text-align: center; color: var(--muted); font-size: .8rem; }
         #rc-exclusions { color: var(--muted); font-size: .78rem; margin-top: 8px; }
         .rc-notes p a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
@@ -841,7 +845,7 @@
                     <div class="rc-intro">
                         <p class="pr-kicker">Build it yourself</p>
                         <h2 class="pr-headline" id="rc-title">The code is the <em>cheap part.</em></h2>
-                        <p class="rc-lead" data-use="commercial" hidden>What would it cost to sell live options quotes and signals through a paid dashboard? Compare annual costs by subscriber count.</p>
+                        <p class="rc-lead" data-use="commercial" hidden>Compare the cost of sending alerts with selling live options quotes. These examples use public prices and illustrative assumptions. They do not describe BCS expenses or suppliers. Brokerage execution is excluded.</p>
                         <p class="rc-lead" data-use="personal">Sending an alert takes a few lines of code. The work is testing each ticker, tracking every exit and keeping the feed running.</p>
                     </div>
                     <div class="rc-picker">
@@ -849,7 +853,19 @@
                             <button type="button" aria-pressed="true">Personal</button>
                             <button type="button" aria-pressed="false">Commercial</button>
                         </div>
-                        <p id="rc-audience" data-use="commercial" hidden>Nonprofessional subscribers</p>
+                        <div class="rc-options" data-use="commercial" hidden>
+                            <div class="rc-switch" id="rc-service" role="group" aria-label="Commercial service">
+                                <button type="button" aria-pressed="false">Signals only</button>
+                                <button type="button" aria-pressed="true">Live quotes</button>
+                            </div>
+                            <div id="rc-feed" class="rc-switch" role="group" aria-label="Options data for internal analysis" hidden>
+                                <button type="button" aria-pressed="false">Fair market value</button>
+                                <button type="button" aria-pressed="true">Full OPRA</button>
+                            </div>
+                            <p id="rc-scope"></p>
+                            <label><input type="checkbox" id="rc-category" checked>Include separate OPRA Category 2 fee</label>
+                        </div>
+                        <p id="rc-audience" hidden>Nonprofessional subscribers</p>
                         <input id="rc-range" type="range" min="0" max="3" step="1" value="3" aria-label="Build scenario">
                         <div id="rc-stops" role="group" aria-label="Compare first-year estimates"></div>
                     </div>
@@ -880,20 +896,20 @@
                         <p id="rc-detail"></p>
                     </div>
                 </div>
-                <p class="rc-note" data-use="commercial" hidden>Estimated USD subtotals for 12 months of service. Confirm redistribution rights and any extra charges with the vendor and OPRA before selling access.</p>
-                <p class="rc-note" data-use="personal">Personal use only. These USD estimates exclude resale rights. The full system tracks 20 tickers, with 11 live and 9 in testing. DIY totals exclude the value of your time.</p>
+                <p class="rc-note" data-use="commercial" hidden>Illustrative USD subtotals for 12 months, not vendor quotes or verified operating costs. Confirm redistribution rights and any extra charges with the vendor and OPRA before selling access.</p>
+                <p class="rc-note" data-use="personal">Personal use only. These USD estimates exclude resale rights. The full personal example assumes 20 tickers. DIY totals exclude the value of your time.</p>
                 <div class="rc-notes">
                     <details data-use="commercial" hidden>
                         <summary>Commercial rates and sources</summary>
-                        <p>Public monthly rates checked December 21, 2026. This example sells live US options quotes to paying dashboard users. The company uses stock data for analysis. It does not resell a raw stock feed or offer a downstream API.</p>
-                        <p><a href="https://massive.com/business">Massive Stocks Business</a> lists $2,499 a month for stock data including fair market values. <a href="https://massive.com/business-options">Options Business</a> lists $1,999 a month, plus $1,999 for the Full Market expansion with real-time OPRA trades and quotes. We assume monthly billing and separate exchange fees.</p>
+                        <p>Public monthly rates checked December 21, 2026. Both examples use stock data internally. Only the live dashboard sells access to streaming US options quotes. Neither example covers raw feed resale or a downstream API.</p>
+                        <p><a href="https://massive.com/business">Massive Stocks Business</a> lists $2,499 a month for stock data including fair market values. <a href="https://massive.com/business-options">Options Business</a> lists $1,999 a month, plus $1,999 for the Full Market expansion with real-time OPRA trades and quotes. Real-time fair market value is a valuation, not the full exchange feed. The two base subscriptions total $4,498 per month. Full OPRA adds $1,999, bringing that to $6,497. Confirm which uses the license covers.</p>
                         <p>The <a href="https://cdn.opraplan.com/documents/OPRA_Fee_Schedule.pdf">OPRA fee schedule</a> lists $1,500 a month for redistribution with automatic updates and $1.25 per qualifying nonprofessional subscriber per month in the first tier. We assume a constant subscriber count and flat monthly billing. Professional users and usage billing follow different rates.</p>
-                        <p>We budget $2,000 a month for one OPRA Category 2 non-display use because the service analyzes live options data for clients. Confirm the classification. Display alone does not establish this fee. If it does not apply, subtract $24,000 a year.</p>
+                        <p>Category 2 covers qualifying non-display use of OPRA data on behalf of clients. The checkbox adds $2,000 per month ($24,000 annually) if billed separately. Display alone does not establish this fee. Confirm whether the specific inputs and analysis qualify, including any underlying OPRA use with fair market values. Leaving it out assumes no separate charge and does not establish an exemption.</p>
                     </details>
                     <details data-use="commercial" hidden>
                         <summary>Build assumptions and excluded costs</summary>
-                        <p>We estimate 800 hours for the core system and 200 more for subscriber accounts, billing, access controls and reporting. We allow 20 hours a month for maintenance and subscriber support. Both use the personal model’s $65.38 hourly rate, rounded to whole dollars per line. Hosting and backups are a planning allowance of $300 a month across all four sizes.</p>
-                        <p><a href="https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data">Massive’s licensing guidance</a> distinguishes personal access from redistribution. Ask for a quote covering the exact product, including derived signals. <a href="https://www.opraplan.com/">OPRA’s vendor terms</a> require a vendor agreement, an Exhibit A describing the service and subscriber assent for current data.</p>
+                        <p>Both examples assume 1,000 development hours and 20 hours a month for maintenance and support. Both use the personal model’s $65.38 hourly rate, rounded to whole dollars per line. Hosting and backups are a planning allowance of $300 a month for either service, held constant as the audience changes.</p>
+                        <p><a href="https://massive.com/knowledge-base/article/how-can-i-redistribute-massives-market-data">Massive’s licensing guidance</a> distinguishes personal access from redistribution. Signals may count as redistribution depending on what prices they reveal. The signals example assumes no redistribution or per-user charge. If rights are required, get a product-specific quote before relying on the subtotal. <a href="https://www.opraplan.com/">OPRA’s vendor terms</a> require a vendor agreement, an Exhibit A describing the service and subscriber assent for current data.</p>
                         <p>The subtotal excludes negotiated license adjustments, additional exchange or access fees, legal review, payment processing and extra capacity. Confirm which charges the provider already collects to avoid counting them twice.</p>
                     </details>
                     <details data-use="personal">
@@ -908,18 +924,16 @@
                             <div><dt>Backtesting and records</dt><dd>80 h</dd></div>
                             <div><dt>Alerts and dashboard</dt><dd>50 h</dd></div>
                             <div><dt>Monitoring</dt><dd>30 h</dd></div>
-                            <div><dt>Shadow review</dt><dd>60 h</dd></div>
+                            <div><dt>Testing</dt><dd>60 h</dd></div>
                             <div><dt>Live market fixes</dt><dd>80 h</dd></div>
                         </dl>
-                        <p>Our founder estimates he has spent about 2,300 hours on Blue Chip Signals. The model only counts the work needed to recreate the system. Even a single engine needs research, market data and infrastructure. We estimate about $36,000 to hire a developer for one.</p>
                     </details>
                     <details data-use="personal">
                         <summary>What changes when you join BCS?</summary>
                         <div class="rc-vs">
                             <div><h3>Build your own</h3><p>You own the code and can change every rule. You also manage data, hosting, tuning and outages. Your signal record starts on the day your system goes live.</p></div>
-                            <div><h3>Join BCS</h3><p>Founding members pay $1,995 to $7,995 once for access to their plan’s engines. BCS covers the data and maintenance. You can review the <a href="track-record.html">signal record</a> before joining. You cannot edit the engines or take ownership of the code.</p></div>
+                            <div><h3>Join BCS</h3><p>Founding members pay $1,995 to $7,995 once for access to their plan’s engines. You can review the <a href="track-record.html">signal record</a> before joining. You cannot edit the engines or take ownership of the code.</p></div>
                         </div>
-                        <p>One founder runs BCS.</p>
                     </details>
                     <details class="rc-tools" data-use="personal">
                         <summary>Check the sources</summary>
@@ -1614,22 +1628,22 @@
         const money = n => '$' + n.toLocaleString('en-US');
         // Paid dashboard, constant nonprofessional audience, 12 months per period.
         // The notes below the calculator document the list rates and assumptions.
-        const companyBuilds = [100, 500, 1000, 2500].map(count => {
-            const audience = count.toLocaleString('en-US');
+        function companyBuild(count, fullFeed, category) {
+            const audience = count?.toLocaleString('en-US');
             const hours = 800 + 200;
             const rate = 65.38;
             return {
-                name: audience + ' subscribers', stop: audience, hours,
+                name: audience ? audience + ' subscribers' : 'Signals only', stop: audience, hours,
                 costs: [
-                    (2499 + 1999 + 1999) * 12, // stocks, options and live OPRA expansion
-                    1500 * 12, count * 1.25 * 12,
+                    (2499 + 1999 + (fullFeed ? 1999 : 0)) * 12, // stocks, options and live OPRA expansion
+                    audience ? 1500 * 12 : 0, audience ? count * 1.25 * 12 : 0,
                     Math.round(hours * rate), Math.round(20 * 12 * rate),
-                    2000 * 12, 300 * 12
+                    category ? 2000 * 12 : 0, 300 * 12
                 ],
-                title: 'Each subscriber adds $15 a year.',
-                detail: 'OPRA charges $1.25 a month per qualifying subscriber under this model. A personal plan does not cover resale. The company must arrange its own redistribution rights.'
+                title: !audience ? 'What does the alert reveal?' : 'Each subscriber adds $15 a year.',
+                detail: !audience ? 'This example uses market data internally and assumes no redistribution or subscriber fees. If alerts reveal underlying prices, the provider may require additional rights and fees. Confirm the terms before selling alerts.' : 'OPRA charges $1.25 a month per qualifying subscriber under this model. A personal plan does not cover resale. The company must arrange its own redistribution rights.'
             };
-        });
+        }
         // Development is the only nonrecurring expense. In DIY scenarios
         // the estimate assigns no cash cost to the member's own time.
         const development = 3;
@@ -1638,7 +1652,26 @@
         let annual = false;
         const params = new URLSearchParams(location.search);
         let commercial = params.get('use') === 'commercial';
+        let signals = params.get('service') === 'signals';
+        let full = true;
+        const category = $('rc-category');
+        const fees = { quotes: true, full: true, fmv: false };
+        const feeKey = () => !signals ? 'quotes' : full ? 'full' : 'fmv';
         const range = $('rc-range');
+        function bindSwitch(id, select) {
+            const buttons = $(id).querySelectorAll('button');
+            buttons.forEach((button, i) => button.addEventListener('click', () => {
+                select(i);
+                renderBuild();
+            }));
+            return active => buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === active));
+        }
+        const showService = bindSwitch('rc-service', i => signals = i === 0);
+        const showFeed = bindSwitch('rc-feed', i => full = i === 1);
+        category.addEventListener('change', () => {
+            fees[feeKey()] = category.checked;
+            renderBuild();
+        });
         const useButtons = document.querySelectorAll('.rc-use button');
         const selections = { personal: 3, commercial: 0 };
         const selectedStop = () => commercial ? selections.commercial : selections.personal;
@@ -1665,8 +1698,20 @@
         });
         function renderBuild() {
             const index = range.valueAsNumber;
-            const builds = commercial ? companyBuilds : personalBuilds;
-            const build = builds[index];
+            const alerts = commercial && signals;
+            showService(signals ? 0 : 1);
+            showFeed(full ? 1 : 0);
+            category.checked = fees[feeKey()];
+            $('rc-feed').hidden = !alerts;
+            $('rc-audience').hidden = !commercial || alerts;
+            range.hidden = $('rc-stops').hidden = alerts;
+            $('rc-scope').textContent = !alerts
+                ? 'Live OPRA trades and quotes for paying users. The estimate includes redistribution and subscriber fees.'
+                : full ? 'Analyze live OPRA trades and quotes internally. Only alerts reach customers. Licensing depends on what they reveal.'
+                : 'Analyze real-time fair market values internally. These are estimates, not full exchange quotes. Confirm signal rights separately.';
+            const builds = commercial ? [100, 500, 1000, 2500].map(count =>
+                companyBuild(count, true, category.checked)) : personalBuilds;
+            const build = alerts ? companyBuild(null, full, category.checked) : builds[index];
             const use = commercial ? 'commercial' : 'personal';
             selections[use] = index;
             useButtons.forEach((button, i) => button.setAttribute('aria-pressed', (i === 1) === commercial));
@@ -1688,11 +1733,11 @@
             const notes = commercial ? [
                 'Massive list prices, ' + money(build.costs[0] / 12) + '/mo', 'Published rate, $1,500/mo',
                 build.name + ' at $1.25/mo each', 'Estimated 1,000 hours at $65.38/hr',
-                'Estimated 20 hours/mo at $65.38/hr', 'Assumes Category 2 at $2,000/mo',
+                'Estimated 20 hours/mo at $65.38/hr', category.checked ? 'Assumes Category 2 at $2,000/mo' : 'Separate Category 2 fee excluded',
                 'Estimated $300/mo'
             ] : [build.data, '12 months of hosting', 'Telegram or Discord',
                 build.hours + ' hours' + (build.costs[development] ? ' at $65.38/hr' : ', your time'), build.upkeep];
-            stops.forEach((button, i) => {
+            if (!alerts) stops.forEach((button, i) => {
                 button.setAttribute('aria-pressed', i === index);
                 button.firstChild.textContent = builds[i].stop || builds[i].name;
                 button.lastElementChild.textContent = money(total(builds[i], annual));
@@ -1710,13 +1755,14 @@
             chart.replaceChildren();
             let offset = 0;
             build.costs.forEach((cost, i) => {
+                if (alerts && (i === 1 || i === 2)) return;
                 if (annual && i === development) {
                     cost = 0;
                     notes[i] = build.costs[i] ? 'Paid in the first year' : 'Your time in the first year';
                 }
                 const row = document.createElement('div');
                 row.className = 'rc-row';
-                row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + money(cost) + '</b>';
+                row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + (commercial && i === 5 && !category.checked ? 'Excluded' : money(cost)) + '</b>';
                 $('rc-rows').append(row);
                 if (!cost) return;
                 const share = 100 * cost / amount;

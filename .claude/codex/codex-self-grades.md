@@ -4255,3 +4255,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: membership-art-placement.
 - What I did: Scoped alignment to plan lists and verified all nine lines at 320, 517 and 1440px.
 - What cost the points: Initial search included unrelated generated navigation.
+
+### 2026-12-21 · Two illustrative commercial services
+- Task: Separate signal delivery and live quote redistribution with conditional fees.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, pricing-comparison-bases.
+- What I did: Verified public sources, added feed and separate fee controls, removed founder-specific notes and tested both periods across four widths in Chromium and WebKit.
+- What cost the points: Browser tests caught an ID selector overriding hidden. Updated the regression suite to check visibility and handle excluded charges.

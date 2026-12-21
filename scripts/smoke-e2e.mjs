@@ -138,15 +138,18 @@ try {
     const choose = name => calculator.getByRole('button', { name, exact: true }).click();
     async function checkEstimate(first, later, recurring = false) {
         const values = await calculator.evaluate(section => {
-            const dollars = el => Number(el.textContent.replace(/[$,]/g, ''));
+            const dollars = el => el.textContent === 'Excluded' ? 0 : Number(el.textContent.replace(/[$,]/g, ''));
             const value = selector => dollars(section.querySelector(selector));
             return [
-                value('#rc-total'), value('#rc-later'), value('#rc-stops [aria-pressed=true] span'),
+                value('#rc-total'), value('#rc-later'),
+                ...[...section.querySelectorAll('#rc-stops:not([hidden]) [aria-pressed=true] span')].map(dollars),
                 [...section.querySelectorAll('.rc-row b')].reduce((sum, el) => sum + dollars(el), 0)
             ];
         });
         const [shown, other] = recurring ? [later, first] : [first, later];
-        if (values.join() !== [shown, other, shown, shown].join()) {
+        const signals = await calculator.locator('#rc-feed').isVisible();
+        const expected = signals ? [shown, other, shown] : [shown, other, shown, shown];
+        if (values.join() !== expected.join()) {
             throw new Error(`Expected build costs ${shown} and ${other}, got ${values}`);
         }
     }
@@ -155,6 +158,20 @@ try {
     await checkEstimate(61291, 8987, true);
     await choose('Commercial');
     await checkEstimate(206135, 140755, true);
+    await choose('Signals only');
+    if (await calculator.locator('#rc-range').isVisible()) throw new Error('Signals should hide subscriber counts');
+    await checkEstimate(186635, 121255, true);
+    await choose('First year');
+    await checkEstimate(186635, 121255);
+    await calculator.locator('#rc-category').uncheck();
+    await checkEstimate(162635, 97255);
+    await choose('Fair market value');
+    await checkEstimate(138647, 73267);
+    await calculator.locator('#rc-category').check();
+    await checkEstimate(162647, 97267);
+    await choose('Live quotes');
+    await checkEstimate(206135, 140755);
+    await choose('Each year after');
     await calculator.locator('#rc-range').press('End');
     await choose('First year');
     await checkEstimate(242135, 176755);
