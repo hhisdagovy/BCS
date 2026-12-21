@@ -326,6 +326,32 @@ a.bd-chip:focus-visible { outline: 2px solid var(--secondary-gold); outline-offs
  * its grade read in a column beside it, and a fading hairline opens each
  * row. The grade stays muted so the call itself reads first. */
 .bd-arc-box { margin: 3rem 0 2.6rem; padding: 0; }
+
+/* The simple strip, matching the email: horizon over ticker and arrow,
+   hairlines between cells. Arrow and mark colors are the brief's snapshot
+   green, red, muted, and gold, so up means the same thing everywhere.
+   Glyph sizes are optical, like the email's: the flat bar sits on the
+   baseline so it gets lifted, and the half reads small beside a check. */
+.bd-arc-strip {
+    display: grid; grid-template-columns: repeat(var(--bd-arc-cells, 3), minmax(0, 1fr));
+    border-block: 1px solid var(--bd-hair);
+}
+.bd-arc-cell { padding: 1rem 0.5rem 1.1rem; text-align: center; }
+.bd-arc-cell + .bd-arc-cell { border-left: 1px solid var(--bd-hair-soft); }
+.bd-arc-cell-label {
+    font-family: var(--bd-mono); font-size: 0.64rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--bd-faint);
+    white-space: nowrap;
+}
+.bd-arc-cell-call { margin-top: 0.45rem; white-space: nowrap; line-height: 1.2; }
+.bd-arc-ticker { font-size: 1.06rem; font-weight: 700; color: var(--bd-ink); letter-spacing: 0.02em; }
+.bd-arc-arrow { font-size: 1.12rem; margin-left: 0.4rem; }
+.bd-arc-up, .bd-arc-confirmed { color: #4ade80; }
+.bd-arc-down, .bd-arc-broken { color: #e5484d; }
+.bd-arc-flat { color: #8a8f98; font-size: 0.82rem; vertical-align: 3px; }
+.bd-arc-mark { font-size: 0.88rem; font-weight: 700; margin-left: 0.4rem; }
+.bd-arc-split { color: #d9a441; font-size: 0.95rem; }
+.bd-arc-pending { color: var(--bd-faint); font-size: 0.72rem; vertical-align: 2px; }
 .bd-arc-kicker { margin: 0 0 1.4rem; }
 .bd-arc-row {
     display: grid; grid-template-columns: 148px minmax(0, 1fr);
@@ -353,6 +379,16 @@ a.bd-chip:focus-visible { outline: 2px solid var(--secondary-gold); outline-offs
 @media (max-width: 600px) {
     .bd-arc-row { grid-template-columns: 1fr; row-gap: 0.4rem; }
     .bd-arc-label { grid-row: auto; padding-top: 0; }
+    /* Four horizons still hold one row on a phone, but only just:
+       "THIS MONTH" at the desktop tracking is wider than its cell,
+       and a nowrap label would quietly spill over the hairline. The
+       label tracking and cell padding give first, the ticker and
+       arrow stay readable. */
+    .bd-arc-strip--wide .bd-arc-cell { padding: 0.9rem 0.2rem 1rem; }
+    .bd-arc-strip--wide .bd-arc-cell-label { font-size: 0.58rem; letter-spacing: 0.07em; }
+    .bd-arc-strip--wide .bd-arc-ticker { font-size: 1rem; }
+    .bd-arc-strip--wide .bd-arc-arrow,
+    .bd-arc-strip--wide .bd-arc-mark { margin-left: 0.3rem; }
 }
 
 /* ---------- ticker bias ----------

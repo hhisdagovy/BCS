@@ -176,9 +176,45 @@ function tickerChipHtml(t) {
             return rows.length ? rows : null;
         }
 
+        /* The simple Arc (2026-12-20, "just a simple ticker and arrow"):
+           publish_brief.py emits "Today: **SPY ▼**" with the grade mark
+           (✓ ✗ ½) riding inside the bold text after the arrow. When every
+           row matches that pattern, the Desk renders the same strip the
+           email does: horizon label over ticker and colored arrow, cells
+           split by hairlines. Colors live in briefing.css and match the
+           email's snapshot green, red, muted, and gold. A legacy row with
+           sentences keeps the inscription layout below. */
+        function renderArcStrip(rows) {
+            const arrows = { '▲': 'up', '▼': 'down', '▬': 'flat' };
+            const marks = { '✓': 'confirmed', '✗': 'broken', '½': 'split' };
+            const cells = [];
+            for (const row of rows) {
+                const m = /^\*\*([A-Z0-9.\-]{1,12})\s+([▲▼▬])(?:\s+([✓✗½]))?\*\*$/.exec(row.text.trim());
+                if (!m || row.grade) return null;
+                cells.push({ label: row.label, ticker: m[1], dir: arrows[m[2]], arrow: m[2],
+                             grade: m[3] ? marks[m[3]] : 'pending', mark: m[3] || '○' });
+            }
+            if (!cells.length) return null;
+            let html = '<div class="bd-arc-strip' + (cells.length >= 4 ? ' bd-arc-strip--wide' : '') + '" style="--bd-arc-cells:' + cells.length + '">\n';
+            for (const c of cells) {
+                html += '<div class="bd-arc-cell">'
+                    + '<div class="bd-arc-cell-label">' + esc(c.label) + '</div>'
+                    + '<div class="bd-arc-cell-call"><span class="bd-arc-ticker">' + esc(c.ticker) + '</span>'
+                    + '<span class="bd-arc-arrow bd-arc-' + c.dir + '" aria-label="' + c.dir + '">' + c.arrow + '</span>'
+                    + (c.mark ? '<span class="bd-arc-mark bd-arc-' + c.grade + '">' + c.mark + '</span>' : '')
+                    + '</div></div>\n';
+            }
+            return html + '</div>\n';
+        }
+
         function renderArcBoxSection(body) {
             const rows = parseArcRows(body);
             if (!rows) return renderSegment(body);
+            const strip = renderArcStrip(rows);
+            if (strip) {
+                return '<section class="bd-arc-box bd-reveal" aria-label="The arc">\n'
+                    + '<div class="bd-arc-kicker">The Arc</div>\n' + strip + '</section>\n';
+            }
             let html = '<section class="bd-arc-box bd-reveal" aria-label="The arc">\n'
                 + '<div class="bd-arc-kicker">The Arc</div>\n';
             for (const row of rows) {
