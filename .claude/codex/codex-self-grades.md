@@ -4241,3 +4241,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-scenario-range, deck-lip-fade, sim-chart-plot-insets.
 - What I did: Kept personal costs, added a paid dashboard with OPRA and Massive sources and tested all stops and periods at four widths in Chromium and WebKit. Removed a fixed overlay and compared chart pixels with both neighboring surfaces at 390, 1280 and 1440 pixels.
 - What cost the points: Started smoke checks on newer Chromium, then verified on the CI version after a navigation transition error.
+
+### 2026-12-21 · Annual savings parity
+- Task: Correct membership card savings and percentages.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
+- What I did: Matched all cards and checkout to one future year per plan. Tested 320, 390 and 1252px, 21 contract and mirror checks and 18 smoke checks.
+- What cost the points: The earlier review checked purchase prices but missed the inconsistent savings basis. Added a calculated assertion.

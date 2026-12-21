@@ -1739,3 +1739,4 @@
 {"from":"sim-section-glass-surface","to":"deck-lip-fade","rel":"complements"}
 {"from":"sim-section-glass-surface","to":"sim-replay-art","rel":"complements"}
 {"from":"pricing-scenario-range","to":"homepage-checkout-parity","rel":"complements"}
+{"from":"pricing-comparison-bases","to":"homepage-checkout-parity","rel":"complements"}

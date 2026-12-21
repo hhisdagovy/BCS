@@ -177,6 +177,17 @@ try {
             quote.price !== amount + 'lifetime' || !/^lifetime/i.test(await page.textContent('#co-per'))) {
             throw new Error(`Homepage quote differs from pricing or checkout for ${id}`);
         }
+        const column = ['single', 'bundle', 'oculus'].indexOf(id);
+        const rate = await page.locator('.pr-compare tr').filter({ hasText: 'Future annual rate' }).locator('td').nth(column).innerText();
+        const dollars = value => Number(value.replace(/[$,]/g, ''));
+        const saved = dollars(rate) - dollars(amount);
+        const saving = 'Save $' + saved.toLocaleString('en-US') + ' · ' + Math.round(100 * saved / dollars(rate)) + '%';
+        const comparison = 'vs. one year at the future ' + rate + ' rate';
+        if (await page.textContent('#co-saving-strong') !== saving ||
+            await page.textContent('#co-saving-rest') !== comparison ||
+            await page.textContent(`#${id}-saving`) !== saving + ' ' + comparison) {
+            throw new Error('Annual savings mismatch for ' + id);
+        }
         if (quote.artwork !== await page.getAttribute(`#${id} .pr-photo`, 'src')) {
             throw new Error(`Mismatched homepage and pricing artwork for ${id}`);
         }
