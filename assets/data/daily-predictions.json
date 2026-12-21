@@ -1,6 +1,7 @@
 {
   "date": "2026-12-21",
   "thesis": "The expectation is that the S&P 500 closes Monday higher, though only modestly so, on the basis that futures are higher, the largest technology names are mostly higher before the open, and no scheduled release stands in the way.",
+  "thesis_grade": "confirmed",
   "predictions": [
     {
       "symbol": "SPY",
