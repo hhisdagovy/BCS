@@ -4234,3 +4234,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-replay-art, sim-chart-plot-insets.
 - What I did: Neutralized the plot, engraving and surround. Verified replay, keyboard and timeframe in Chromium and WebKit at two widths and passed 39 homepage checks.
 - What cost the points: The prior parchment pass kept warmth across a broad surface.
+
+### 2026-12-21 · Commercial comparison and simulator surround
+- Task: Model commercial quote resale next to personal builds and remove the simulator background seam.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, deck-lip-fade, sim-chart-plot-insets.
+- What I did: Kept personal costs, added a paid dashboard with OPRA and Massive sources and tested all stops and periods at four widths in Chromium and WebKit. Removed a fixed overlay and compared chart pixels with both neighboring surfaces at 390, 1280 and 1440 pixels.
+- What cost the points: Started smoke checks on newer Chromium, then verified on the CI version after a navigation transition error.

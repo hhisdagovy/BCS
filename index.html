@@ -1347,21 +1347,13 @@
            RISK SIMULATOR — index page version
         ================================================================ */
         .idx-sim-section {
-            background: transparent;
+            /* Match both neighbors when sticky glass is off. The deck supplies the lip. */
+            background: var(--darker-bg);
             padding: 100px 2rem 3rem;
             position: relative;
             overflow: clip;
         }
         /* The engraved border stays above the plotted series and clear of the deck lip. */
-        .idx-sim-section::before {
-            content: "";
-            position: absolute;
-            inset: 50px 0 auto;
-            height: 700px;
-            pointer-events: none;
-            background: #111319;
-            mask-image: linear-gradient(transparent, black 18%);
-        }
         .sim-engraving {
             position: absolute; top: 55px; left: 0; width: 100%; height: 200px;
             color: #bac0ca; opacity: .2; pointer-events: none;
@@ -2201,7 +2193,7 @@
             }
             /* Before a short panel pins, back the next lip with its surface
                so it cannot sample the chart two layers below. Allow 1px for rounding. */
-            .home-deck > :is(.signal-journey, .numbers-sim-band) {
+            .home-deck > :is(.signal-journey, .numbers-sim-band, .idx-sim-section) {
                 box-shadow: 0 calc(var(--lip-depth) + 1px) 0 var(--darker-bg);
             }
             .home-deck .bcs-florals {
