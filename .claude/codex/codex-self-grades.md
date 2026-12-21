@@ -4240,3 +4240,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: telegram-signal-delivery, grading after the push still trips the gate.
 - What I did: The dispatcher ranks a member's subscriptions newest first by updated_at and sends one per event. A pruned or exhausted newest falls through to the next surface, a transient failure holds the rest for the retry so a maybe-delivered 503 cannot double-buzz, and suppressed rows count as skipped. Three new tests cover both surfaces, dead newest, and transient hold; push suite 56 passed, full backend 175 passed.
 - What cost the point: Newest-wins is a proxy, not device identity. A member with a phone and a desktop subscribed gets one banner, on whichever surface subscribed last, and the test button still sends to every surface by design. Real per-device grouping needs an origin and device label captured at subscribe time.
+
+### 2026-12-21 · Homepage Numbers refresh
+- Task: Bring The Numbers in line with the updated homepage.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: numbers-glass-over-engraving, mobile-is-a-different-composition-not-a-shrink, sg-homepage-credibility-counts-20261212.
+- What I did: Matched the simulator typography and engraved lines, added brief definitions, labeled modeled edge and linked closed signals. Checked live stats, replay, footnotes and navigation in Chromium and WebKit. One desktop transition canceled while the destination loaded. The repeat ran cleanly.
+- What cost the point: The first browser test returned to a covered sticky panel. Target its preceding home anchor on the first pass and verify that the controls receive clicks.

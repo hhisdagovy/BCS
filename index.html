@@ -466,9 +466,7 @@
             z-index: 1;
             pointer-events: none;
         }
-        /* ================================================================
-           NUMBERS SECTION — editorial scoreboard
-        ================================================================ */
+        /* The Numbers */
         .numbers-section button.numbers-eyebrow {
             font-family: inherit;
             line-height: inherit;
@@ -517,95 +515,123 @@
             }
         }
         .numbers-section {
-            padding: 6.25rem 2rem 4rem;
+            padding: 100px 2rem 2rem;
             position: relative;
-        }
-        .numbers-section::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.07) 1px, transparent 1px);
-            background-size: 38px 38px;
-            pointer-events: none;
-            opacity: 0.45;
         }
         .numbers-inner {
             position: relative;
             z-index: 2;
-            max-width: 1100px;
-            margin: 0 auto;
+            max-width: 980px;
+            margin-inline: auto;
             text-align: center;
         }
-        .numbers-hero { margin-bottom: 2.6rem; }
-        .nh-value {
-            font-size: clamp(6.25rem, 17.5vw, 13.75rem);
-            font-weight: 900;
-            line-height: 0.92;
-            letter-spacing: -0.06em;
-            font-variant-numeric: tabular-nums;
-            background: linear-gradient(135deg, var(--primary-gold) 25%, var(--secondary-gold) 75%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.7rem;
+        .numbers-inner .numbers-eyebrow { margin-bottom: 1rem; }
+        .numbers-hero {
+            margin: 0 0 2.25rem;
+            font: 400 clamp(7rem, 14vw, 12rem)/.98 "Times New Roman", Times, serif;
+            letter-spacing: -.035em;
         }
+        .nh-count {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .12em;
+            margin-bottom: .08em;
+            color: var(--secondary-gold);
+        }
+        .nh-engraving {
+            min-width: 0;
+            width: 1.1em;
+            height: .7em;
+            opacity: .64;
+            mask-image: linear-gradient(90deg, transparent, black 70%);
+        }
+        .nh-engraving:last-child { transform: scaleX(-1); }
         .nh-label {
-            font-size: 1.19rem;
-            color: rgba(255,255,255,0.5);
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            font-weight: 600;
+            display: block;
+            color: #f8f5ef;
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            letter-spacing: -.045em;
+            line-height: 1.1;
         }
-        .nh-label strong {
-            color: var(--light-text);
-            font-weight: 800;
+        .nh-label em { color: var(--secondary-gold); }
+        .numbers-section .note-ref::after { inset: -9px; }
+        .numbers-section .note-ref {
+            font: 600 .69rem/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin-left: .35rem;
         }
         .numbers-row {
-            position: relative;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            margin: 0 auto;
-            max-width: 980px;
-            padding: clamp(1.5rem, 2.2vw, 2rem) 0;
+            padding-block: 1.75rem;
             border-radius: 20px;
         }
         .nr-stat {
-            position: relative;
+            display: grid;
+            align-content: start;
+            gap: .5rem;
             min-width: 0;
-            padding: 0 clamp(0.75rem, 1.75vw, 1.5rem);
+            padding-inline: .75rem;
         }
-        .nr-stat + .nr-stat::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 5%; bottom: 5%;
-            width: 1px;
-            background: rgba(226,207,181,0.24);
+        .nr-stat + .nr-stat { border-left: 1px solid rgb(226 207 181 / .24); }
+        .nr-label {
+            color: var(--secondary-gold);
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
         }
         .nr-value {
-            font-size: clamp(1.85rem, 3.6vw, 2.8rem);
-            font-weight: 900;
-            line-height: 1;
-            letter-spacing: -0.03em;
+            font-size: clamp(2.25rem, 4vw, 3.25rem);
+            font-weight: 500;
+            line-height: 1.1;
+            letter-spacing: -.045em;
             font-variant-numeric: tabular-nums;
             color: var(--light-text);
-            margin-bottom: 0.55rem;
         }
-        .nr-value.gold { color: var(--primary-gold); }
-        .nr-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.74);
+        .nr-caption {
+            color: #bdc2cc;
+            font-size: clamp(.78rem, 1.45vw, .875rem);
+            line-height: 1.45;
+            text-wrap: balance;
         }
-        @media (max-width: 720px) {
-            .numbers-section { padding: 78px 1rem 1.5rem; }
-            .numbers-hero { margin-bottom: 1.8rem; }
+        .numbers-record {
+            display: inline-flex;
+            align-items: center;
+            gap: .75rem;
+            margin-top: 1rem;
+            padding: .75rem;
+            color: var(--secondary-gold);
+            font-size: .9rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .numbers-record span { font-size: 1.25rem; line-height: 1; }
+        .numbers-record:hover, .numbers-record:focus-visible { color: var(--light-text); text-decoration: underline; text-underline-offset: .3em; }
+        @media (max-width: 767px) {
+            .numbers-section { padding: 78px 1rem 1.25rem; }
+            .numbers-hero { font-size: clamp(4.75rem, 24vw, 7rem); margin-bottom: 1.5rem; }
             .numbers-bloom-top { width: min(106%, 580px); top: 2.3rem; left: -10%; }
-            .numbers-bloom-base { width: min(85%, 435px); right: -8%; bottom: -20%; opacity: 0.21; }
-            .numbers-row { padding: 1.25rem 0; border-radius: 16px; }
+            .numbers-bloom-base { width: min(85%, 435px); right: -8%; bottom: -10%; opacity: 0.21; }
+            .numbers-row {
+                grid-template-columns: 1fr;
+                padding: .25rem clamp(.875rem, 4.5vw, 1.5rem);
+                max-width: 480px;
+                margin-inline: auto;
+                border-radius: 16px;
+            }
+            .nr-stat {
+                grid-template-columns: 1fr auto;
+                align-items: center;
+                text-align: left;
+                gap: .125rem .5rem;
+                padding: 1rem 0;
+            }
+            .nr-stat + .nr-stat { border-left: 0; border-top: 1px solid rgb(226 207 181 / .24); }
+            .nr-label { font-size: .68rem; letter-spacing: .1em; }
+            .nr-value { grid-area: 1 / 2 / 3; font-size: clamp(1.5rem, 7.5vw, 2rem); }
+            .nr-caption { font-size: .75rem; }
+            .numbers-record { margin-top: .5rem; font-size: .84rem; }
         }
 
         /* ================================================================
@@ -1321,14 +1347,6 @@
             .anatomy-title { font-size: 1.6rem; }
             .founder-head { margin-bottom: 1.8rem; }
             .stats-tiles-section { padding: 2.5rem 1rem 3rem; }
-        }
-
-        /* Keep the 3-stat row on one line at every width; tighten padding and let
-           the value's own clamp() do the shrinking instead of wrapping to a 2nd row. */
-        @media (max-width: 640px) {
-            .nr-stat { padding: 0 0.45rem; }
-            .nr-value { font-size: clamp(1.2rem, 6.6vw, 1.85rem); }
-            .nr-label { font-size: 0.625rem; letter-spacing: 0.035em; text-wrap: balance; }
         }
 
         @media (max-width: 480px) {
@@ -2526,35 +2544,57 @@
     <!-- The Numbers -->
     <div class="numbers-sim-band" id="numbers">
         <div class="bcs-florals" aria-hidden="true"></div>
-    <section class="numbers-section">
-        <div class="numbers-inner">
-            <button type="button" class="numbers-eyebrow botanical-glass glass-pill ix-reveal" style="--ix-delay:0.05s" disabled>
-                <span class="numbers-dot"></span>
-                The Numbers
-            </button>
-
-
-            <div class="numbers-hero ix-reveal" style="--ix-delay:0.1s">
-                <div class="nh-value" id="numHero">&mdash;</div>
-                <div class="nh-label"><strong>Signals Delivered<a class="note-ref" href="#performance-note-1" aria-label="Signals Delivered footnote 1">1</a></strong></div>
+        <section class="numbers-section" aria-labelledby="numbers-title">
+            <div class="numbers-inner">
+                <button type="button" class="numbers-eyebrow botanical-glass glass-pill ix-reveal" style="--ix-delay:0.05s" disabled>
+                    <span class="numbers-dot" aria-hidden="true"></span>
+                    The Numbers
+                </button>
+                <h2 class="numbers-hero ix-reveal" id="numbers-title" style="--ix-delay:0.1s">
+                    <span class="nh-count">
+                        <svg class="nh-engraving" viewBox="0 -10 210 154" aria-hidden="true">
+                            <defs>
+                                <path id="nhThread" d="M-20 64 C68 153 102 -14 204 67"/>
+                                <g id="nhThreads">
+                                    <use href="#nhThread" transform="rotate(-4 204 67)"/>
+                                    <use href="#nhThread" transform="rotate(-2 204 67)"/>
+                                    <use href="#nhThread"/>
+                                    <use href="#nhThread" transform="rotate(2 204 67)"/>
+                                    <use href="#nhThread" transform="rotate(4 204 67)"/>
+                                </g>
+                                <g id="nhFan" fill="none" stroke="currentColor" stroke-width=".95">
+                                    <use href="#nhThreads" transform="rotate(-10 204 67)"/>
+                                    <use href="#nhThreads"/>
+                                    <use href="#nhThreads" transform="rotate(10 204 67)"/>
+                                </g>
+                            </defs>
+                            <use href="#nhFan"/>
+                        </svg>
+                        <span id="numHero">&mdash;</span>
+                        <svg class="nh-engraving" viewBox="0 -10 210 154" aria-hidden="true"><use href="#nhFan"/></svg>
+                    </span>
+                    <span class="nh-label">Signals <em>delivered</em><a class="note-ref" href="#performance-note-1" aria-label="Signals delivered footnote 1">1</a></span>
+                </h2>
+                <div class="numbers-row botanical-glass ix-reveal" style="--ix-delay:0.2s">
+                    <div class="nr-stat">
+                        <div class="nr-label">Profit factor<a class="note-ref" href="#performance-note-2" aria-label="Profit factor footnote 2">2</a></div>
+                        <div class="nr-value" id="numPF">&mdash;</div>
+                        <div class="nr-caption">Total stock gains ÷ total losses</div>
+                    </div>
+                    <div class="nr-stat">
+                        <div class="nr-label">Win / loss ratio<a class="note-ref" href="#performance-note-3" aria-label="Win / loss ratio footnote 3">3</a></div>
+                        <div class="nr-value" id="numWlRatio">&mdash;</div>
+                        <div class="nr-caption">Avg. stock gain ÷ avg. loss</div>
+                    </div>
+                    <div class="nr-stat">
+                        <div class="nr-label">Modeled edge<a class="note-ref" href="#performance-note-4" aria-label="Modeled edge footnote 4">4</a></div>
+                        <div class="nr-value" id="numEdge">&mdash;</div>
+                        <div class="nr-caption">Avg. contract return</div>
+                    </div>
+                </div>
+                <a class="numbers-record" href="track-record">View the latest closed signals <span aria-hidden="true">→</span></a>
             </div>
-
-            <div class="numbers-row botanical-glass ix-reveal" style="--ix-delay:0.2s">
-                <div class="nr-stat">
-                    <div class="nr-value gold" id="numPF">&mdash;</div>
-                    <div class="nr-label">Profit Factor<a class="note-ref" href="#performance-note-2" aria-label="Profit Factor footnote 2">2</a></div>
-                </div>
-                <div class="nr-stat">
-                    <div class="nr-value" id="numWlRatio">&mdash;</div>
-                    <div class="nr-label">Win / Loss Ratio<a class="note-ref" href="#performance-note-3" aria-label="Win / Loss Ratio footnote 3">3</a></div>
-                </div>
-                <div class="nr-stat">
-                    <div class="nr-value" id="numEdge">&mdash;</div>
-                    <div class="nr-label">Edge<a class="note-ref" href="#performance-note-4" aria-label="Edge footnote 4">4</a></div>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
     </div><!-- /.numbers-sim-band -->
 
     <!-- ================================================================
