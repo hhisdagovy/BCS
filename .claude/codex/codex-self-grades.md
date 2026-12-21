@@ -4262,3 +4262,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-scenario-range, pricing-comparison-bases.
 - What I did: Verified public sources, added feed and separate fee controls, removed founder-specific notes and tested both periods across four widths in Chromium and WebKit.
 - What cost the points: Browser tests caught an ID selector overriding hidden. Updated the regression suite to check visibility and handle excluded charges.
+
+### 2026-12-21 · Benchmark logos
+- Task: Identify public calculator sources beside their rows.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: commercial-scenario-boundaries.
+- What I did: Matched local logos to named benchmarks and checked loading at 320, 390 and 1297px.
+- What cost the points: The dark OPRA mark needed a contrast backing.

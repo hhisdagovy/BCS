@@ -1742,3 +1742,4 @@
 {"from":"pricing-comparison-bases","to":"homepage-checkout-parity","rel":"complements"}
 {"from":"pricing-card-feature-alignment","to":"membership-art-placement","rel":"complements"}
 {"from":"commercial-scenario-boundaries","to":"pricing-scenario-range","rel":"complements"}
+{"from":"benchmark-logo-scope","to":"commercial-scenario-boundaries","rel":"complements"}

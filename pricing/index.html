@@ -199,6 +199,12 @@
         #rc-name { font: italic 1.65rem/1 var(--serif); color: var(--gold); letter-spacing: -.025em; }
         .rc-row { border-bottom: var(--rule); padding: 16px 0; gap: 12px; font-size: .92rem; }
         .rc-row small { color: var(--muted); display: block; margin-top: 5px; line-height: 1.4; font-size: .8rem; }
+        .rc-brand {
+            display: inline-block; width: 18px; height: 18px; margin-right: 7px;
+            vertical-align: -4px; object-fit: contain; border-radius: 4px;
+        }
+        .rc-brand[alt="Alpaca"] { background: #f4ce67; padding: 2px; }
+        .rc-brand[alt="OPRA"] { background: #e2e5ea; padding: 2px; }
         .rc-row b { margin-left: auto; }
         .rc-explain { grid-area: explain; padding-top: 20px; border-top: var(--rule); }
         .pr-build h3 { font: 400 1.55rem/1.1 var(--serif); letter-spacing: -.025em; color: var(--gold); }
@@ -1754,6 +1760,10 @@
             const chart = document.querySelector('.rc-chart');
             chart.replaceChildren();
             let offset = 0;
+            // Public benchmark sources only. Leave generic labor and hosting assumptions unbranded.
+            const sources = commercial
+                ? [['Massive'], ['OPRA'], ['OPRA'], [], [], ['OPRA']]
+                : [[index < 2 ? 'Alpaca' : 'Massive'], ['Hetzner'], ['Telegram', 'Discord']];
             build.costs.forEach((cost, i) => {
                 if (alerts && (i === 1 || i === 2)) return;
                 if (annual && i === development) {
@@ -1763,6 +1773,15 @@
                 const row = document.createElement('div');
                 row.className = 'rc-row';
                 row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + (commercial && i === 5 && !category.checked ? 'Excluded' : money(cost)) + '</b>';
+                const logos = (sources[i] || []).map(name => {
+                    const logo = new Image(18, 18);
+                    logo.className = 'rc-brand';
+                    logo.src = '/assets/images/benchmarks/' + name.toLowerCase() + (name === 'Alpaca' ? '.svg' : '.png');
+                    logo.alt = name;
+                    logo.title = name + ' public benchmark';
+                    return logo;
+                });
+                row.firstElementChild.prepend(...logos);
                 $('rc-rows').append(row);
                 if (!cost) return;
                 const share = 100 * cost / amount;
