@@ -1716,3 +1716,7 @@
 {"from": "branch-isolation-posture", "to": "routine-pr-automerge-lane", "rel": "sibling", "updated": "2026-12-20"}
 {"from": "operator-second-ask-is-final-not-a-reprompt", "to": "branch-isolation-posture", "rel": "sibling", "updated": "2026-12-20"}
 {"from": "verify-briefing-notify-subject-by-type", "to": "edge-functions-never-auto", "rel": "sibling", "updated": "2026-12-20"}
+{"from":"a-clip-cant-catch-art-anchored-to-the-viewport","to":"hygiene-cycle2-complete-overflow-chart","rel":"relates-to","updated":"2026-12-20"}
+{"from":"a-config-fill-cant-tell-code-from-prose","to":"placeholder-token-system","rel":"relates-to","updated":"2026-12-20"}
+{"from":"ios-owns-the-from-line-and-the-install-icon","to":"fontawesome-subset-check-before-icons","rel":"relates-to","updated":"2026-12-20"}
+{"from":"one-bad-row-should-not-eat-the-whole-refresh","to":"module-imports-need-their-own-cache-bust","rel":"relates-to","updated":"2026-12-20"}

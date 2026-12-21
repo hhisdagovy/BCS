@@ -1,4 +1,8 @@
-        body { overflow-x: clip; background: var(--darker-bg); }
+        /* position: relative is load-bearing. The top flower sits directly
+           under body and is wider than the window, and an unpositioned body
+           lets it anchor to the viewport, so the clip never applies and the
+           page scrolls sideways (60px at 1280, more as the window narrows). */
+        body { position: relative; overflow-x: clip; background: var(--darker-bg); }
         body::before,
         body::after { content: none; }
 
