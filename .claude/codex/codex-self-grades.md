@@ -4269,3 +4269,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: commercial-scenario-boundaries.
 - What I did: Matched local logos to named benchmarks and checked loading at 320, 390 and 1297px.
 - What cost the points: The dark OPRA mark needed a contrast backing.
+
+### 2026-12-21 · Cost icons and founder reflection
+- Task: Replace cost dots and fix the simulator reflection in the founder edge.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: benchmark-logo-scope, bcs-icons-wire-as-individual-files, sim-section-glass-surface.
+- What I did: Matched logos and category art, measured text alignment, reproduced the glass bug four pixels before pricing pins, and checked the same pixels in both engines after extending the backing. The pricing link still refracts. Passed 18 smoke checks.
+- What cost the points: Padded icons widened the initial flex slot. Added a zero minimum width and measured again.
