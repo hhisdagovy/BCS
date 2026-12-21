@@ -133,6 +133,52 @@ try {
     if (await page.locator('a[href^="https://buy.stripe.com/"]').count()) {
         throw new Error('a Payment Link anchor survived on pricing');
     }
+    // Build comparison. Switch use without resetting the period or either slider choice.
+    const calculator = page.locator('#build-it-yourself');
+    const choose = name => calculator.getByRole('button', { name, exact: true }).click();
+    async function checkEstimate(first, later, recurring = false) {
+        const values = await calculator.evaluate(section => {
+            const dollars = el => el.textContent === 'Excluded' ? 0 : Number(el.textContent.replace(/[$,]/g, ''));
+            const value = selector => dollars(section.querySelector(selector));
+            return [
+                value('#rc-total'), value('#rc-later'),
+                ...[...section.querySelectorAll('#rc-stops:not([hidden]) [aria-pressed=true] span')].map(dollars),
+                [...section.querySelectorAll('.rc-row b')].reduce((sum, el) => sum + dollars(el), 0)
+            ];
+        });
+        const [shown, other] = recurring ? [later, first] : [first, later];
+        const signals = await calculator.locator('#rc-feed').isVisible();
+        const expected = signals ? [shown, other, shown] : [shown, other, shown, shown];
+        if (values.join() !== expected.join()) {
+            throw new Error(`Expected build costs ${shown} and ${other}, got ${values}`);
+        }
+    }
+    await checkEstimate(61291, 8987);
+    await choose('Each year after');
+    await checkEstimate(61291, 8987, true);
+    await choose('Commercial');
+    await checkEstimate(206135, 140755, true);
+    await choose('Signals only');
+    if (await calculator.locator('#rc-range').isVisible()) throw new Error('Signals should hide subscriber counts');
+    await checkEstimate(186635, 121255, true);
+    await choose('First year');
+    await checkEstimate(186635, 121255);
+    await calculator.locator('#rc-category').uncheck();
+    await checkEstimate(162635, 97255);
+    await choose('Fair market value');
+    await checkEstimate(138647, 73267);
+    await calculator.locator('#rc-category').check();
+    await checkEstimate(162647, 97267);
+    await choose('Live quotes');
+    await checkEstimate(206135, 140755);
+    await choose('Each year after');
+    await calculator.locator('#rc-range').press('End');
+    await choose('First year');
+    await checkEstimate(242135, 176755);
+    await choose('Personal');
+    await checkEstimate(61291, 8987);
+    pass('pricing: personal and commercial build costs reconcile across periods');
+
     const PAYPAL = {
         single: 'https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N',
         bundle: 'https://www.paypal.com/ncp/payment/WQBC88N644RCU',
@@ -147,6 +193,17 @@ try {
             quote.scope !== await page.textContent(`#${id} .pr-descriptor`) ||
             quote.price !== amount + 'lifetime' || !/^lifetime/i.test(await page.textContent('#co-per'))) {
             throw new Error(`Homepage quote differs from pricing or checkout for ${id}`);
+        }
+        const column = ['single', 'bundle', 'oculus'].indexOf(id);
+        const rate = await page.locator('.pr-compare tr').filter({ hasText: 'Future annual rate' }).locator('td').nth(column).innerText();
+        const dollars = value => Number(value.replace(/[$,]/g, ''));
+        const saved = dollars(rate) - dollars(amount);
+        const saving = 'Save $' + saved.toLocaleString('en-US') + ' · ' + Math.round(100 * saved / dollars(rate)) + '%';
+        const comparison = 'vs. one year at the future ' + rate + ' rate';
+        if (await page.textContent('#co-saving-strong') !== saving ||
+            await page.textContent('#co-saving-rest') !== comparison ||
+            await page.textContent(`#${id}-saving`) !== saving + ' ' + comparison) {
+            throw new Error('Annual savings mismatch for ' + id);
         }
         if (quote.artwork !== await page.getAttribute(`#${id} .pr-photo`, 'src')) {
             throw new Error(`Mismatched homepage and pricing artwork for ${id}`);
