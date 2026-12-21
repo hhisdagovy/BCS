@@ -444,11 +444,11 @@ function renderMailboxSignatureBuilder({ mailboxKind = 'personal', sender = null
                                 </label>
                                 <label class="crm-settings-field">
                                     <span class="form-label">Email</span>
-                                    <input class="crm-input" name="signatureEmail" value="${escapeHtml(resolvedTemplate.email || senderEmail)}" placeholder="you@bluechipsignals.online">
+                                    <input class="crm-input" name="signatureEmail" value="${escapeHtml(resolvedTemplate.email || senderEmail)}" placeholder="you@bcs.ad">
                                 </label>
                                 <label class="crm-settings-field crm-settings-field-full">
                                     <span class="form-label">Website URL</span>
-                                    <input class="crm-input" name="signatureWebsiteUrl" value="${escapeHtml(resolvedTemplate.websiteUrl)}" placeholder="https://bluechipsignals.online">
+                                    <input class="crm-input" name="signatureWebsiteUrl" value="${escapeHtml(resolvedTemplate.websiteUrl)}" placeholder="https://bcs.ad">
                                 </label>
                             </div>
                         </section>
@@ -512,7 +512,7 @@ function renderMailboxSignatureBuilder({ mailboxKind = 'personal', sender = null
                                 </label>
                                 <label class="crm-settings-field">
                                     <span class="form-label">CTA link</span>
-                                    <input class="crm-input" name="signatureCtaUrl" value="${escapeHtml(resolvedTemplate.ctaUrl)}" placeholder="https://bluechipsignals.online/book">
+                                    <input class="crm-input" name="signatureCtaUrl" value="${escapeHtml(resolvedTemplate.ctaUrl)}" placeholder="https://bcs.ad/book">
                                 </label>
                                 <label class="crm-settings-field crm-settings-field-full">
                                     <span class="form-label">CTA subtext</span>

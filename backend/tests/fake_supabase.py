@@ -52,6 +52,11 @@ class FakeQuery:
         self._limit = n
         return self
 
+    def insert(self, payload):
+        self._upsert_rows = payload if isinstance(payload, list) else [payload]
+        self._on_conflict = None
+        return self
+
     def upsert(self, payload, on_conflict=None):
         self._upsert_rows = payload if isinstance(payload, list) else [payload]
         self._on_conflict = on_conflict
@@ -87,11 +92,11 @@ class FakeQuery:
                 row = copy.deepcopy(incoming)
                 if "id" not in row or not row["id"]:
                     row["id"] = str(uuid.uuid4())
-                key = self._on_conflict
+                keys = [k.strip() for k in (self._on_conflict or "").split(",") if k.strip()]
                 replaced = False
-                if key and key in row:
+                if keys and all(k in row for k in keys):
                     for i, existing in enumerate(rows):
-                        if existing.get(key) == row[key]:
+                        if all(existing.get(k) == row[k] for k in keys):
                             merged = {**existing, **row}
                             rows[i] = merged
                             replaced = True
@@ -129,9 +134,46 @@ class FakeQuery:
         return FakeResponse(data=matched)
 
 
+class _FakeAuth:
+    """Token to user, seeded by tests. Unknown tokens raise, like Supabase."""
+
+    def __init__(self, users):
+        self._users = users
+
+    def get_user(self, token):
+        if token not in self._users:
+            raise ValueError("invalid token")
+        uid, email = self._users[token]
+        user = type("U", (), {"id": uid, "email": email})()
+        return type("R", (), {"user": user})()
+
+
+class _FakeRpc:
+    def __init__(self, fn):
+        self._fn = fn
+
+    def execute(self):
+        return FakeResponse(data=self._fn())
+
+
 class FakeSupabase:
     def __init__(self):
         self._store: dict[str, list[dict]] = {}
+        self._users: dict[str, tuple] = {}
+        self._rpcs: dict[str, object] = {}
+        self.auth = _FakeAuth(self._users)
+
+    def add_user(self, token, user_id, email=None):
+        self._users[token] = (user_id, email)
+
+    def on_rpc(self, name, fn):
+        self._rpcs[name] = fn
+
+    def rpc(self, name, params=None):
+        if name not in self._rpcs:
+            raise KeyError("no fake rpc " + name)
+        fn = self._rpcs[name]
+        return _FakeRpc(lambda: fn(params or {}))
 
     def table(self, name: str) -> FakeQuery:
         return FakeQuery(self._store, name)

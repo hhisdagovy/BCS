@@ -137,6 +137,14 @@ from routes.scans import scans_total  # noqa: E402,F401
 from routes.iceberg import iceberg_stats  # noqa: E402,F401
 from routes.shadow_latest import shadow_latest_trades  # noqa: E402,F401
 from routes.replay import replay_bars  # noqa: E402,F401
+from routes.push import (  # noqa: E402,F401
+    push_config,
+    push_preferences,
+    push_preferences_save,
+    push_subscribe,
+    push_test,
+    push_unsubscribe,
+)
 from routes.public_snapshot import public_snapshot  # noqa: E402,F401
 from routes.agents import home, run_production_ready  # noqa: E402,F401
 

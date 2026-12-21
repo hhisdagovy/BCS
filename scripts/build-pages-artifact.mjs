@@ -29,6 +29,10 @@ const ROOT_FILES = [
   '8038b4365a8fcdc5af7eb4e66fa6d1f8.txt',
   'BCS_Quarterly_Review.pdf',
   '.nojekyll',
+  // Installable dashboard. The worker has to sit at the root or its
+  // scope can't cover the dashboard, and the manifest travels with it.
+  'dashboard-sw.js',
+  'dashboard-manifest.json',
 ];
 
 const PUBLIC_EXTENSIONS = new Set([
@@ -69,6 +73,8 @@ const REQUIRED_FILES = [
   'agents/thought-web/index.html',
   'think-bank.html',
   'pages/signals/spy-signal.html',
+  'dashboard-sw.js',
+  'dashboard-manifest.json',
 ];
 
 const DEPLOY_PLACEHOLDERS = {

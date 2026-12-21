@@ -1,4 +1,8 @@
-        body { overflow-x: clip; background: var(--darker-bg); }
+        /* position: relative is load-bearing. The top flower sits directly
+           under body and is wider than the window, and an unpositioned body
+           lets it anchor to the viewport, so the clip never applies and the
+           page scrolls sideways (60px at 1280, more as the window narrows). */
+        body { position: relative; overflow-x: clip; background: var(--darker-bg); }
         body::before,
         body::after { content: none; }
 
@@ -1816,7 +1820,10 @@
             .tr-rail { display: contents; }
             .tr-ledger { order: 5; }
             .tr-rail-panel:first-child { display: contents; }
-            .tr-rail-head { order: 1; margin: 0 4px 14px; gap: 6px; }
+            .tr-rail-head { order: 1; margin: 0 4px 14px; gap: 6px; align-items: center; }
+            /* Counter centered on phones, approved live December 20th, 2026. */
+            #trCounter { width: 100%; text-align: center; }
+            #trCounter > b { display: block; margin: 0; text-align: center; }
             .tr-rail-head .tr-flabel { display: none; }
             .tr-results { font-size: .95rem; }
             .tr-results b { font-size: 1.55rem; }
@@ -1845,19 +1852,25 @@
             .tr-select { text-align: left; text-align-last: left; padding: 2px 16px 2px 0; font-size: 1.05rem; }
             .tr-rail-return {
                 order: 3; margin: 0 0 18px; padding: 20px 22px 21px;
+                display: flex; flex-direction: column;
                 border-radius: 24px; border: 1px solid rgba(255,255,255,.12);
                 background: linear-gradient(165deg, rgba(34,38,45,.72), rgba(13,15,19,.82) 60%);
                 -webkit-backdrop-filter: blur(14px) saturate(160%);
                 backdrop-filter: blur(14px) saturate(160%);
                 box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 24px 60px -34px rgba(0,0,0,.9);
             }
-            .tr-slider { margin-top: 2px; }
+            /* The figure leads and the slider sits under it, his pick
+               December 20th, 2026, approved live before it landed. */
+            .tr-slider { order: 2; margin-top: 18px; }
             .tr-ret-sub { font-size: .64rem; letter-spacing: .14em; white-space: nowrap; }
             .tr-slider-val { font-size: 1.12rem; }
             .tr-slider-track { margin-top: 17px; }
             .tr-slider-ends { margin-top: 9px; font-size: .68rem; }
             .tr-slider input[type=range] { top: 31px; }
-            .tr-modeled-readout { margin-top: 16px; padding-top: 16px; }
+            .tr-modeled-readout {
+                order: 1; margin-top: 0; padding-top: 2px; border-top: 0;
+                padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.08);
+            }
             .tr-modeled-flag { font-size: .62rem; padding: 5px 12px 4px; }
             .tr-modeled-amt { font-size: 2.15rem; margin-top: 11px; }
             .tr-modeled-amt::after { margin-top: 15px; }

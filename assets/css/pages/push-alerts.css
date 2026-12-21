@@ -1,0 +1,189 @@
+/* Alert notifications, inside Settings, Connections.
+   December 20th, 2026.
+
+   The card borrows the settings glass tokens when they're in reach
+   (--bs-glass, --bs-rim, --bs-track) and carries the same values as
+   fallbacks, because this file loads with the dashboard while the
+   settings sheet arrives scoped and later. No hard lines anywhere:
+   hairlines fade at both ends, switches are the dashboard's gold bead
+   in a sunken channel, and the lock-screen choice slides its thumb
+   instead of blinking between states. */
+
+.bcs-push{
+  --push-glass:var(--bs-glass,
+    radial-gradient(ellipse 38% 90% at 0 0,#ffe9bf1c,transparent),
+    radial-gradient(ellipse 35% 78% at 100% 100%,#cedeef16,transparent),
+    linear-gradient(#c8dff519,#8093aa06 19%,transparent 75%,#cde3ff10));
+  --push-rim:var(--bs-rim,
+    inset 1px 1px 1px #fff8e670,inset -1px -1px 1px #c3d6ee30,
+    inset 0 0 0 1px #d5e5fa1a,inset 2px 3px 6px -3px #fff3d633,
+    inset -2px -3px 6px -3px #b9d2f21a);
+  --push-track:var(--bs-track,linear-gradient(180deg,#ffffff0d,#ffffff04 45%,#00000038));
+  --push-track-shadow:var(--bs-track-shadow,
+    inset 0 1px 1px #d5e5fa1f,inset 0 -1px 1px #ffffff0d,
+    inset 0 2px 5px -2px rgb(0 0 0/.65));
+  --push-ease:cubic-bezier(.22,1,.36,1);
+  --push-gold:#e2cfb5;
+  --push-muted:#a8a8a7;
+  margin:4px 0 22px;padding:20px 20px 16px;border-radius:22px;
+  background:var(--push-glass),rgb(16 22 33/.55);
+  box-shadow:var(--push-rim),0 18px 44px -24px rgb(0 0 0/.8);
+  color:#f2f0eb;min-width:0;
+}
+.bcs-push [hidden]{display:none!important}
+.bcs-push-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.bcs-push-head h3{
+  margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;
+  font-size:1.34rem;line-height:1.12;letter-spacing:-.012em;
+}
+.bcs-push-head p{margin:5px 0 0;color:var(--push-muted);font-size:.83rem;line-height:1.45;max-width:46ch}
+.bcs-push-status{
+  margin:13px 0 0;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  font-size:.72rem;letter-spacing:.04em;color:var(--push-muted);
+  display:flex;align-items:center;gap:8px;
+}
+.bcs-push-status::before{
+  content:"";width:7px;height:7px;border-radius:50%;flex:none;
+  background:#5c6068;transition:background 300ms var(--push-ease),box-shadow 300ms var(--push-ease);
+}
+.bcs-push-status[data-on="true"]{color:var(--push-gold)}
+.bcs-push-status[data-on="true"]::before{background:#84d6a1;box-shadow:0 0 9px #84d6a199}
+
+.bcs-push-notice{
+  margin-top:15px;padding:15px 16px;border-radius:16px;
+  background:var(--push-track),rgb(10 13 19/.55);
+  box-shadow:var(--push-track-shadow),inset 0 0 0 1px rgb(255 255 255/.05);
+}
+.bcs-push-notice strong{font-size:.9rem;font-weight:650;color:var(--push-gold)}
+.bcs-push-notice p{margin:5px 0 0;color:var(--push-muted);font-size:.82rem;line-height:1.5}
+.bcs-push-steps{margin:12px 0 2px;padding:0;list-style:none;counter-reset:push-step;display:grid;gap:9px}
+.bcs-push-steps li{
+  counter-increment:push-step;display:flex;align-items:center;gap:11px;
+  font-size:.86rem;line-height:1.35;
+}
+.bcs-push-steps li::before{
+  content:counter(push-step);flex:none;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#241c10;
+  background:radial-gradient(circle at 34% 26%,#fffbeee6,#f0d9a8 34%,#c9a86a 68%,#8f7340);
+  box-shadow:inset 0 -2px 3px -1px #6d5626b3,0 1px 3px rgb(0 0 0/.5);
+}
+.bcs-push-install-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.bcs-push-install-row span{color:var(--push-muted);font-size:.82rem;line-height:1.45;flex:1 1 220px}
+
+.bcs-push-label{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin:20px 2px 6px;
+}
+.bcs-push-label strong{
+  font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.68rem;
+  font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--push-muted);
+}
+.bcs-push-count{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.72rem;color:var(--push-gold);font-variant-numeric:tabular-nums}
+.bcs-push-note{margin:8px 2px;color:var(--push-muted);font-size:.84rem;line-height:1.5}
+
+.bcs-push-engines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.bcs-push-engine{
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;min-height:54px;padding:6px 2px;
+}
+.bcs-push-engine::before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+  background:linear-gradient(to right,transparent,rgb(255 255 255/.1) 8%,rgb(255 255 255/.1) 92%,transparent);
+}
+.bcs-push-engine-name{display:flex;align-items:baseline;gap:8px;min-width:0}
+.bcs-push-engine-name strong{font-size:.95rem;font-weight:700;letter-spacing:.01em}
+.bcs-push-engine-name span{
+  color:var(--push-muted);font-size:.76rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.bcs-push-engine[data-on="false"] .bcs-push-engine-name{opacity:.52}
+.bcs-push-engine .bcs-push-engine-name{transition:opacity 260ms var(--push-ease)}
+
+/* The settings switch, same bead and channel as the agent toggle. */
+.bcs-push-switch{display:inline-flex;flex:none;cursor:pointer;padding:7px 0}
+.bcs-push-switch input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;position:relative;flex:none;
+  width:50px;height:30px;margin:0;border:0;border-radius:999px;cursor:pointer;
+  background:var(--push-track);box-shadow:var(--push-track-shadow);
+  transition:opacity 200ms var(--push-ease);
+}
+.bcs-push-switch input[type=checkbox]::after{
+  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#f4f6fa,#b9c2d0 45%,#7d8898);
+  box-shadow:inset 0 -2px 3px -1px rgb(20 26 38/.6),0 1px 4px rgb(0 0 0/.5);
+  transition:transform 340ms var(--push-ease);
+}
+.bcs-push-switch input[type=checkbox]:checked{
+  background:linear-gradient(180deg,#8f7340,#a98a52 45%,#6d5626);
+  box-shadow:inset 0 2px 5px -2px rgb(0 0 0/.65),inset 0 -1px 1px #ffe9bf40;
+}
+.bcs-push-switch input[type=checkbox]:checked::after{
+  transform:translateX(20px);
+  background:radial-gradient(circle at 34% 26%,#fffbeee6,#f0d9a8 34%,#c9a86a 68%,#8f7340);
+  box-shadow:inset 0 -2px 3px -1px #6d5626b3,0 0 9px #d7b88773,0 1px 3px rgb(0 0 0/.5);
+}
+.bcs-push-switch input[type=checkbox]:disabled{opacity:.38;cursor:default}
+.bcs-push-switch input[type=checkbox]:focus-visible{outline:2px solid var(--push-gold);outline-offset:3px}
+.bcs-push-head .bcs-push-switch{margin-top:2px}
+
+/* One channel, one thumb that actually travels. */
+.bcs-push-detail{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  padding:4px;border-radius:999px;max-width:430px;
+  background:var(--push-track),rgb(10 13 19/.6);
+  box-shadow:var(--push-track-shadow),inset 0 0 0 1px rgb(255 255 255/.05);
+}
+.bcs-push-thumb{
+  position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+  border-radius:999px;pointer-events:none;
+  background:var(--push-glass),rgb(225 202 165/.92);
+  box-shadow:var(--push-rim),0 2px 8px rgb(0 0 0/.45);
+  transition:transform 380ms var(--push-ease);
+}
+.bcs-push-detail[data-level="minimal"] .bcs-push-thumb{transform:translateX(100%)}
+.bcs-push-detail button{
+  position:relative;z-index:1;border:0;background:none;cursor:pointer;
+  min-height:40px;padding:0 10px;border-radius:999px;
+  font:inherit;font-size:.83rem;font-weight:650;color:var(--push-muted);
+  transition:color 260ms var(--push-ease),transform 160ms var(--push-ease);
+}
+.bcs-push-detail button[aria-pressed="true"]{color:#241c10}
+.bcs-push-detail button:active{transform:scale(.97)}
+.bcs-push-detail button:focus-visible{outline:2px solid var(--push-gold);outline-offset:3px}
+
+/* What the lock screen actually gets, shown instead of described. */
+.bcs-push-example{
+  display:flex;align-items:center;gap:12px;margin-top:12px;max-width:430px;
+  padding:12px 14px;border-radius:20px;
+  background:var(--push-glass),rgb(28 34 47/.72);
+  box-shadow:var(--push-rim),0 12px 28px -16px rgb(0 0 0/.85);
+}
+.bcs-push-example img{width:38px;height:38px;border-radius:10px;flex:none}
+.bcs-push-example div{min-width:0;flex:1}
+.bcs-push-example strong{display:block;font-size:.88rem;font-weight:700;line-height:1.25}
+.bcs-push-example span{display:block;color:var(--push-muted);font-size:.8rem;line-height:1.35;margin-top:1px;white-space:pre-line}
+.bcs-push-example small{
+  flex:none;align-self:flex-start;color:#7c7a75;
+  font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.62rem;
+  letter-spacing:.07em;text-transform:uppercase;
+}
+
+.bcs-push-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
+.bcs-push-actions .bs-btn{min-height:42px}
+.bcs-push-actions .bs-btn:disabled{opacity:.42;cursor:default}
+.bcs-push-actions .bs-btn[data-sending="true"]{opacity:.75}
+.bcs-push-feedback{margin:0;color:var(--push-gold);font-size:.82rem;line-height:1.4;flex:1 1 200px;min-height:1.2em}
+.bcs-push-feedback[data-tone="error"]{color:#ffada6}
+.bcs-push-fine{margin:14px 2px 0;color:#8b8a86;font-size:.76rem;line-height:1.55;max-width:62ch}
+
+@media(max-width:700px){
+  .bcs-push{padding:18px 16px 14px;border-radius:20px}
+  .bcs-push-engines{grid-template-columns:minmax(0,1fr)}
+  .bcs-push-detail,.bcs-push-example{max-width:none}
+  .bcs-push-detail button{min-height:44px}
+  .bcs-push-actions .bs-btn{min-height:44px}
+  .bcs-push-head{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bcs-push *,.bcs-push *::after{transition:none!important;animation:none!important}
+}
