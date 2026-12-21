@@ -4283,3 +4283,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-section-glass-surface, deck-lip-refraction-test.
 - What I did: Disabled the founder lens and made the surface opaque. Compared 48 captures across Chromium and WebKit. Sampled edge pixels stayed identical at each width across scroll positions. Passed 39 homepage checks and the wheel test.
 - What cost the points: I had preserved the pricing reflection in the prior pass and missed the intended removal.
+
+### 2026-12-21 · Restore founder distortion and widen equity chart
+- Task: Keep real optical distortion, prevent phantom reflections and center a full-width mobile chart.
+- Self-grade: **8/10**. Solve 10, conventions 10, restraint 9, efficiency 6.
+- Applied prior lessons: sim-chart-plot-insets, deck-lip-refraction-test.
+- What I did: Restored the founder lens over the backed pricing panel. Verified the empty rim before pinning and distorted pricing content after. Moved ending equity into the header and checked all five timeframes and both endpoints in Chromium and WebKit at 320, 398 and 1297px.
+- What cost the points: I previously removed the desired distortion. The acceptance check must cover real content moving through the lens as well as the empty state.

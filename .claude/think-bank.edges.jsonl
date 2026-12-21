@@ -1746,3 +1746,4 @@
 {"from":"benchmark-logo-scope","to":"bcs-icons-wire-as-individual-files","rel":"complements"}
 {"from":"sim-section-glass-surface","to":"deck-lip-refraction-test","rel":"complements"}
 {"from":"sim-section-glass-surface","to":"dark-luxury-aesthetic","rel":"example-of"}
+{"from":"sim-section-glass-surface","to":"sim-chart-plot-insets","rel":"complements"}
