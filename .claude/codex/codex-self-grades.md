@@ -4248,3 +4248,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
 - What I did: Matched all cards and checkout to one future year per plan. Tested 320, 390 and 1252px, 21 contract and mirror checks and 18 smoke checks.
 - What cost the points: The earlier review checked purchase prices but missed the inconsistent savings basis. Added a calculated assertion.
+
+### 2026-12-21 · Center plan features
+- Task: Center all three pricing feature lists.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: membership-art-placement.
+- What I did: Scoped alignment to plan lists and verified all nine lines at 320, 517 and 1440px.
+- What cost the points: Initial search included unrelated generated navigation.
