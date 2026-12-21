@@ -787,10 +787,20 @@ function tickerChipHtml(t) {
         }
 
         function composeBriefingHtml(b, related = []) {
-            const tickers = (b.tickers || []);
             const parsed = parseBody(b.body);
+            /* A chip promises a card. Older payloads sometimes list a
+               ticker the Names section never wrote up (December 17th,
+               2026: SPY chip, no SPY card), and nobody invents the
+               missing note, so the chip goes instead. Pages with no
+               card section at all keep their chips: there the chip is
+               the coverage list, not a promise the page breaks. */
+            const cardTickers = [...parsed.html.matchAll(/bd-bias-ticker">([^<]+)<\/div>/g)]
+                .map(m => m[1].trim().toUpperCase());
+            const tickers = cardTickers.length
+                ? (b.tickers || []).filter(t => cardTickers.includes(String(t).trim().toUpperCase()))
+                : (b.tickers || []);
             const fullMeta = { ...parsed.meta, ...extractMeta(b.body, parsed.sources) };
-            const chrome = planBriefingChrome(b, fullMeta);
+            const chrome = planBriefingChrome({ ...b, tickers }, fullMeta);
 
             return '<a class="bd-back" href="/briefings"><i class="fas fa-arrow-left"></i> The Briefing Desk</a>'
                 + chrome.mastheadHtml

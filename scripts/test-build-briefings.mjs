@@ -166,3 +166,12 @@ test('Names cards keep their note text, long links included, and the guard catch
     assert.deepEqual(emptyBiasCards('<div class="bd-bias-ticker">AMZN</div>\n  <div class="bd-bias-note"></div>'), ['AMZN'], 'empty note is caught');
     assert.deepEqual(emptyBiasCards('<div class="bd-bias-ticker">TSLA</div>\n</div>'), ['TSLA'], 'missing note is caught');
 });
+
+test('a chip needs a card behind it when the page has a Names section', () => {
+    const close = { ...POSTMARKET, tickers: ['SPY','AAPL','AMZN','META'], body: '**The Session**\n\nStocks rose.\n\n**The Names**\n\n- AAPL: Apple closed up.\n- AMZN: Amazon closed up.\n- META: Meta closed up.\n\n**Tomorrow**\n\n- Watch.' };
+    const html = composeBriefingHtml(close, []);
+    assert.ok(!html.includes('spy-signal'), 'cardless SPY chip is gone');
+    assert.ok(html.includes('3 covered'), 'coverage count matches the cards');
+    const morning = composeBriefingHtml({ ...POSTMARKET, tickers: ['SPY','AAPL'] }, []);
+    assert.ok(morning.includes('spy-signal'), 'a page with no card section keeps its coverage chips');
+});
