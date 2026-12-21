@@ -147,6 +147,15 @@ test('CLI fails closed when Supabase is unreachable', () => {
     assert.notEqual(code, 0, 'unreachable Supabase must exit non-zero');
 });
 
+test('inline links: signal paths lowercase, internal stays in tab, external opens a new one', () => {
+    const body = '**The Session**\n\n[Nvidia](https://bcs.ad/pages/signals/NVDA-signal) fell, the [S&P 500](/pages/signals/SPY-signal) rose, and [Reuters reports](https://example.com/story) the rest.\n\n**Sources & Context:**\n- Reuters (Dec 18) — Story — https://example.com/story';
+    const html = composeBriefingHtml({ ...POSTMARKET, body }, []);
+    assert.ok(html.includes('<a href="https://bcs.ad/pages/signals/nvda-signal">Nvidia</a>'), 'uppercase signal URL normalized, same tab');
+    assert.ok(html.includes('<a href="/pages/signals/spy-signal">S&amp;P 500</a>'), 'root-relative internal link renders and normalizes');
+    assert.ok(html.includes('<a href="https://example.com/story" target="_blank" rel="noopener noreferrer">Reuters reports</a>'), 'external keeps the new tab');
+    assert.ok(!/pages\/signals\/[A-Z]/.test(html), 'no uppercase signal path survives');
+});
+
 test('Names cards keep their note text, long links included, and the guard catches a bare card', () => {
     const close = { ...POSTMARKET, body: '**The Session**\n\nStocks rose.\n\n**The Names**\n\n- AAPL: Apple closed up. It was the laggard.\n- AMZN: Amazon closed up. It rose even as [New York City passed a bill Amazon said will push its delivery operations out of the city](https://example.com/amzn-bill).\n- META: Meta closed up. [Stocktwits reported](https://example.com/meta) that a product is coming.\n- TSLA: [Tesla](https://bcs.ad/pages/signals/tsla-signal) closed up, the biggest gain of the group: [Benzinga reported a rival bet as robotaxis threaten ride-hailing](https://example.com/tsla-robotaxis).\n\n**Tomorrow**\n\n- Watch the open.' };
     const html = composeBriefingHtml(close, []);
