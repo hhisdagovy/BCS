@@ -13,18 +13,20 @@
     <link rel="preload" as="style" href="assets/css/nav-premium.css?v=dashboard-chip1">
     <link rel="stylesheet" href="assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="assets/css/signal-style.css">
+    <link rel="stylesheet" href="/assets/css/membership-cards.css?v=20261220-muted">
     <style>
         body { overflow-x: clip; }
 
         main {
             --rule: 1px solid rgba(255,255,255,.1);
             --muted: #adb0b6;
+            --serif: "Times New Roman", Times, serif;
+            --gold: var(--secondary-gold);
+            --paper: #f8f6f1;
             background: #07080b;
             color: var(--light-text);
         }
         .pr-inner { max-width: 1080px; margin: auto; padding-inline: 24px; }
-        .pr-hero { position: relative; text-align: center; }
-        .pr-hero .pr-inner { position: relative; z-index: 1; padding-block: 126px 44px; }
         .pr-headline {
             font: 400 clamp(2.8rem, 5.4vw, 4.8rem)/.99 "Times New Roman", Times, serif;
             letter-spacing: -.055em;
@@ -35,269 +37,235 @@
         .pr-lead { margin-top: 20px; color: var(--muted); line-height: 1.5; text-wrap: balance; }
         .pr-inner a { text-underline-offset: 4px; }
 
-        /* Top floral — same art + treatment as the index hero / footer ornament */
-        .pr-hero-floral {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 0;
-            height: clamp(160px, 24vh, 280px);
-            pointer-events: none;
-            user-select: none;
-            overflow-x: clip;
-            overflow-y: clip;
+        /* Trading Floor masthead */
+        .pr-intro { padding: 152px 24px 0; position: relative; isolation: isolate; }
+        .pr-intro::before {
+            content: ""; position: absolute; inset: 0 0 auto; height: 460px; z-index: -1;
+            background: linear-gradient(90deg, #07080b 10%, #07080bde 26%, transparent 73%),
+                linear-gradient(0deg,#07080b, transparent 48%,#07080b77),
+                url('/assets/images/brief-heroes/bcs-morning-2026-12-10.jpg') center 42% / cover no-repeat;
+            opacity: .76;
         }
-
-        .pr-hero-floral img {
-            position: absolute;
-            left: 50%;
-            top: 0;
-            display: block;
-            width: min(1400px, 160%);
-            height: auto;
-            max-width: none;
-            transform: translate(-50%, -48%) scaleY(-1);
-            opacity: 0.21;
+        .pr-mast, .pr-grid, .pr-jump, .pr-build { max-width: 1120px; margin-inline: auto; }
+        .pr-mast { margin-bottom: 32px; }
+        .pr-kicker, .rc-label {
+            font: 550 .68rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--gold); text-transform: uppercase; letter-spacing: .16em;
         }
-
-        @media (max-width: 768px) {
-            /* The flower belongs on phones too, just quieter and cropped
-               tighter so it frames the nav instead of crowding the title. */
-            .pr-hero-floral { height: 190px; -webkit-mask-image: linear-gradient(black 55%, transparent); mask-image: linear-gradient(black 55%, transparent); }
-            .pr-hero-floral img { width: 200%; opacity: .17; }
-            /* The gold light rides the same crop as the engraving. */
-            .pr-hero .pr-hero-floral::after { width: 200%; }
-        }
-
-        .pr-shortcuts { display: none; }
-        .pr-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-        }
-        /* The cards and the checkout sheet are one product, so the
-           card header uses the sheet summary's composition: the plan
-           in serif, the price alone on its line so nothing drags it
-           off center, lifetime quiet beneath it, a short gold rule,
-           then the saving with the amount in gold and the comparison
-           muted. One checkout button carries the action, since the
-           sheet already holds every payment method. It sits under
-           the saving and above the features, so it's in reach on a
-           phone without scrolling past the list, and the desktop
-           subgrid keeps all three buttons on one line. */
+        .pr-kicker { display: flex; align-items: center; gap: 16px; }
+        .pr-kicker::after { content: ""; width: 40px; border-top: 1px solid #b3a17d80; }
+        .pr-mast h1 { text-align: left; font-size: clamp(4rem,6vw,5.4rem); line-height: .94; margin-top: 16px; }
+        .pr-mast .pr-lead { color: #dfdfe1; margin-top: 16px; font-size: .98rem; }
+        .pr-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; scroll-margin-top: 100px; }
         .pr-plan {
-            padding: 30px clamp(22px, 2vw, 30px) 30px;
-            background:
-                radial-gradient(ellipse 120% 220px at 50% 0, rgba(226,207,181,.07), transparent 70%),
-                linear-gradient(165deg, #1a1d22, #101216 46%, #0c0e11);
-            border: 1px solid rgba(255,255,255,.09);
-            border-radius: 20px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-            color: var(--muted);
-            font-size: .875rem;
-            line-height: 1.5;
-            scroll-margin-top: 92px;
+            scroll-margin-top: 108px; font-size: .89rem; line-height: 1.5;
+            display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto 1fr;
         }
-        #full { scroll-margin-top: 122px; }
-        /* The bundle earns its emphasis with light, not badges: a
-           warmer crown, a gold-tinted edge, and the gold button. */
-        #bundle {
-            background:
-                radial-gradient(ellipse 130% 260px at 50% 0, rgba(226,207,181,.16), rgba(226,207,181,.04) 55%, transparent 78%),
-                linear-gradient(165deg, #201d18, #131216 48%, #0d0e11);
-            border-color: rgba(226,207,181,.32);
-            box-shadow: inset 0 1px 0 rgba(226,207,181,.18), 0 18px 50px -30px rgba(226,207,181,.35);
-        }
-        @media (min-width: 901px) {
-            .pr-plan {
-                display: grid;
-                grid-row: span 6;
-                grid-template-rows: subgrid;
-                row-gap: 0;
-            }
-        }
+        .pr-tile, .pr-panel { display: contents; }
         .pr-plan h2 {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            text-align: center;
-            color: #faf9f6;
-            font: 400 1.9rem/1.1 "Times New Roman", Times, serif;
+            font: 400 2.8rem/1 var(--serif); color: var(--paper); letter-spacing: -.045em;
+            margin: 0 0 4px;
         }
-        /* Display titles only: tracked serif capitals, engraved rather
-           than shouted. The underlying text stays Vigil, Signum, and
-           Oculus for screen readers, sheet data, and running copy.
-           The negative margin removes trailing tracking from centering. */
-        .pr-plan-name {
-            text-transform: uppercase;
-            letter-spacing: .17em;
-            margin-right: -.17em;
-        }
-        #bundle h2, .pr-saving strong, .pr-faq a { color: var(--secondary-gold); }
-        /* Bare names: one serif word carries the card, and the
-           descriptor under it does the counting. */
-        .pr-descriptor {
-            margin: 10px auto 0;
-            text-wrap: balance;
-            text-align: center;
-            font-size: .80rem;
-            line-height: 1.45;
-            color: #b7bbc3;
-        }
-        .pr-price {
-            font-size: clamp(2.7rem, 3.55vw, 3.3rem);
-            color: #fdfcf9;
-            font-weight: 450;
-            line-height: 1;
-            letter-spacing: -.055em;
-            font-variant-numeric: tabular-nums;
-            margin: 16px 0 0;
-            text-align: center;
-        }
-        .pr-price span {
-            display: block;
-            margin-top: 12px;
-            color: #a9adb6;
-            font-size: .7rem;
-            font-weight: 400;
-            letter-spacing: .2em;
-            text-indent: .2em;
-            text-transform: uppercase;
-        }
-        /* Visual only, so the sheet keeps reading "lifetime" from the
-           card and doesn't print "one payment" twice. */
-        .pr-plan .pr-price span::after { content: " \00b7  one payment"; }
-        .pr-price::after {
-            content: "";
-            display: block;
-            width: 58px;
-            height: 1px;
-            margin: 20px auto 0;
-            background: linear-gradient(90deg, transparent, rgba(226,207,181,.85), transparent);
-        }
-        .pr-saving { margin: 16px 0 0; font-size: .82rem; line-height: 1.45; color: #a9adb6; text-align: center; }
-        .pr-saving strong { display: block; font-size: 1.02rem; font-weight: 550; letter-spacing: -.01em; margin-bottom: 3px; }
-        .pr-cta { margin: 24px 0 26px; }
-        .pr-action {
-            display: block;
-            text-align: center;
-            padding: 12px 14px;
-            border-radius: 40px;
-            border: 1px solid #ffffff50;
-            text-decoration: none;
-            color: var(--light-text);
-            line-height: 1.4;
-            font-weight: 550;
-        }
-        /* The sheet's pay button, on the card: solid, dark text, one
-           confident action instead of a hollow pill and a footnote. */
-        .pr-plan .pr-action {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            width: 100%;
-            height: 56px;
-            padding: 0 18px;
-            box-sizing: border-box;
-            border: 0;
-            border-radius: 999px;
-            background: #f8f7f4;
-            color: #080b0f;
-            font: inherit;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .18s, transform .12s, box-shadow .18s;
-        }
-        .pr-plan .pr-action .pr-lock { flex: none; opacity: .65; }
-        .pr-plan .pr-action:hover { background: var(--secondary-gold); }
-        .pr-plan .pr-action:active { transform: scale(.985); }
-        #bundle .pr-action {
-            background: linear-gradient(180deg, #efdfc6, var(--secondary-gold));
-            box-shadow: 0 12px 32px -14px rgba(226,207,181,.55), inset 0 1px 0 rgba(255,255,255,.65);
-        }
-        #bundle .pr-action:hover { background: linear-gradient(180deg, #f6ead4, #e9d8be); }
-        .pr-breakdown .pr-action:hover { background: var(--secondary-gold); color: var(--dark-bg); }
+        #full { scroll-margin-top: 160px; }
+        .pr-price { margin-top: 18px; font-size: 1.65rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
+        .pr-price span { margin: 4px 0 0 6px; color: var(--muted); font-size: .8rem; letter-spacing: 0; font-weight: 400; }
         .pr-plan ul {
-            list-style: none;
-            margin: 0;
-            border-top: var(--rule);
-            padding: 22px 2px 0;
-            color: #d0d3d9;
-            font-size: .9rem;
-            line-height: 1.45;
+            list-style: none; color: #c9cbd1; margin: 16px 0; padding: 16px 0 0;
+            border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem;
         }
-        .pr-plan li { display: flex; gap: 11px; }
-        .pr-plan li + li { margin-top: 11px; }
-        .pr-plan li::before {
-            content: "";
-            width: 5px;
-            height: 10px;
-            flex: none;
-            border: solid var(--secondary-gold);
-            border-width: 0 1.5px 1.5px 0;
-            transform: translate(2px, 3px) rotate(45deg);
+        .pr-plan li + li { margin-top: 8px; }
+        .pr-plan a, .pr-faq a, .pr-build a { color: var(--gold); text-underline-offset: 3px; }
+        .pr-action {
+            display: block; text-align: center; padding: 12px 14px; border-radius: 40px;
+            text-decoration: none; line-height: 1.4; font-weight: 550;
         }
-        .pr-jump { margin-top: 28px; text-align: center; }
-        .pr-jump a { font-size: .9rem; color: #d0d1d4; text-decoration: none; }
-        .pr-jump a:hover { text-decoration: underline; }
+        .pr-plan-cta {
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            width: 100%; min-height: 46px; border: 1px solid #ffffff38; color: var(--paper);
+            background: #ffffff06; font: inherit; font-weight: 550; cursor: pointer;
+        }
+        .pr-lock { opacity: .75; }
+        .pr-plan-cta:hover { background: #ffffff16; transition: background-color .18s; }
+        /* Follow the visitor's choice when they arrive from a homepage card. */
+        .pr-grid:not(:has(.pr-plan:target)) #bundle .pr-plan-cta,
+        .pr-plan:target .pr-plan-cta { background: var(--gold); color: var(--dark-bg); }
+        .pr-grid:not(:has(.pr-plan:target)) #bundle .pr-plan-cta:hover,
+        .pr-plan:target .pr-plan-cta:hover { background: var(--paper); }
+        .pr-jump { margin-top: 24px; display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+        .pr-jump a { text-decoration: none; font-size: .86rem; color: #c4c6cc; }
+        .pr-jump a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+        main :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+        .pr-descriptor { font-size: .9rem; color: var(--gold); }
+        .pr-plan li:first-child { display: none; }
+        @media (min-width: 901px) {
+            .pr-plan { grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; }
+        }
+        .pr-cta { grid-row: 5; align-self: center; grid-column: 1 / -1; }
+        .pr-saving {
+            position: relative; grid-column: 1 / -1; margin: 18px -24px -24px; padding: 12px 24px 16px;
+            border-top: 1px dashed #ffffff36; background: #0002; text-align: center;
+            color: var(--muted); font-size: .79rem; line-height: 1.5;
+        }
+        .pr-saving strong { color: var(--gold); font-weight: 500; font-size: .85rem; margin-right: 5px; }
+        .pr-saving::before, .pr-saving::after {
+            content: ""; position: absolute; width: 16px; height: 16px; top: -9px;
+            border-radius: 50%; background: #07080b;
+        }
+        .pr-saving::before { left: -8px; }
+        .pr-saving::after { right: -8px; }
 
-        /* Replacement cost: four audited builds, one slider. */
-        .pr-build { margin-top: 112px; }
-        .pr-build h2 { font-size: clamp(2.4rem,4vw,3.6rem); }
-        .pr-build .pr-lead { text-align:center; max-width:620px; margin-inline:auto; }
-        .rc-card { margin-top:38px; padding:30px clamp(18px,4vw,40px) 26px; border-radius:28px;
-          background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
-          border:1px solid rgba(255,255,255,.11); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
-          box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 70px -40px rgba(0,0,0,.8); }
-        .rc-hl { background:linear-gradient(180deg,rgba(226,207,181,.28),rgba(226,207,181,.18)); color:#fdf6e9; padding:.08em .28em; margin:0 -.05em; border-radius:6px; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
-        .rc-lead { line-height:1.9; }
-        .rc-drag { text-align:center; color:#7f838c; font-size:.8rem; margin-top:10px; }
-        .rc-scope { text-align:center; color:#8f939c; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; margin-bottom:14px; }
-        .rc-name { text-align:center; font:400 1.55rem/1.1 "Times New Roman",Times,serif; color:var(--secondary-gold); min-height:1.2em; }
-        .rc-total { text-align:center; font-size:clamp(3rem,9vw,5.2rem); font-weight:450; letter-spacing:-.055em; line-height:1; color:#fdfcf9; font-variant-numeric:tabular-nums; margin-top:10px; }
-        .rc-sub { text-align:center; color:#a9adb6; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; margin-top:12px; font-variant-numeric:tabular-nums; }
-        .rc-slider { position:relative; margin:34px 6px 0; height:44px; }
-        .rc-track { position:absolute; left:0; right:0; top:20px; height:4px; border-radius:99px; background:rgba(255,255,255,.14); }
-        .rc-fill { position:absolute; left:0; top:20px; height:4px; border-radius:99px; background:linear-gradient(90deg,rgba(226,207,181,.45),var(--secondary-gold)); width:0; }
-        .rc-dot { position:absolute; top:22px; width:7px; height:7px; border-radius:50%; background:#07080b; border:1.5px solid rgba(226,207,181,.75); transform:translate(-50%,-50%); pointer-events:none; }
-        .rc-range { position:absolute; inset:0; width:100%; height:44px; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:grab; touch-action:pan-y; }
-        .rc-range:active { cursor:grabbing; }
-        .rc-range::-webkit-slider-thumb { -webkit-appearance:none; width:30px; height:30px; border-radius:50%; background:#f8f7f4; border:1px solid rgba(0,0,0,.2); box-shadow:0 4px 16px rgba(0,0,0,.5),inset 0 1px 0 #fff; }
-        .rc-range::-moz-range-thumb { width:30px; height:30px; border-radius:50%; background:#f8f7f4; border:1px solid rgba(0,0,0,.2); box-shadow:0 4px 16px rgba(0,0,0,.5); }
-        .rc-ends { display:flex; justify-content:space-between; color:#8f939c; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
-        .rc-rows { margin-top:26px; border-top:var(--rule); }
-        .rc-row { display:flex; justify-content:space-between; gap:18px; padding:13px 2px; border-bottom:var(--rule); font-size:.92rem; }
-        .rc-row span { color:#c6c9cf; } .rc-row small { display:block; color:#8f939c; font-size:.78rem; margin-top:2px; line-height:1.4; }
-        .rc-row b { font-weight:550; color:#faf9f6; font-variant-numeric:tabular-nums; white-space:nowrap; }
-        .rc-give-title { text-align:center; margin-top:26px; color:#8f939c; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; }
-        .rc-give { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-        .rc-give div { padding:14px 15px; border-radius:16px; border:1px solid rgba(255,255,255,.09); background:rgba(0,0,0,.28); color:#d6d9de; font-size:.88rem; line-height:1.45; text-align:center; display:flex; flex-direction:column; justify-content:center; }
-        .rc-give div b { display:block; color:#faf9f6; font-weight:600; margin-bottom:3px; }
-        .rc-give strong { color:#faf9f6; font-weight:550; }
-        .rc-method { margin-top:16px; color:#7f838c; font-size:.76rem; line-height:1.55; }
-        .rc-vs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
-        .rc-vs article { padding:24px 22px; border-radius:24px; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.03); }
-        .rc-vs h3 { font:400 1.35rem/1.15 "Times New Roman",Times,serif; color:#faf9f6; margin:0 0 14px; }
-        .rc-vs ul { list-style:none; margin:0; padding:0; font-size:.88rem; line-height:1.5; color:#c6c9cf; }
-        .rc-vs li { display:flex; gap:10px; } .rc-vs li+li { margin-top:9px; }
-        .rc-vs li::before { content:"+"; color:var(--secondary-gold); flex:none; }
-        .rc-vs li.minus::before { content:"\2212"; color:#8f939c; }
-        .rc-actual { text-align:center; padding:34px 20px 6px; }
-        .rc-actual b { display:block; font-size:clamp(2.4rem,7vw,3.8rem); font-weight:450; letter-spacing:-.05em; color:#fdfcf9; line-height:1; }
-        .rc-actual span { display:block; margin:12px auto 0; max-width:560px; color:#adb0b6; font-size:.92rem; line-height:1.55; }
-        .rc-tools { margin-top:14px; padding:26px clamp(18px,4vw,34px); border-radius:24px; border:1px solid rgba(226,207,181,.22); background:linear-gradient(180deg,rgba(226,207,181,.07),rgba(255,255,255,.025)); }
-        .rc-tools h3 { font:400 1.7rem/1.15 "Times New Roman",Times,serif; color:#faf9f6; margin:0; }
-        .rc-tools > p { color:#adb0b6; font-size:.9rem; line-height:1.55; margin-top:8px; max-width:640px; }
-        .rc-tools ul { list-style:none; margin:18px 0 0; padding:0; }
-        .rc-tools li { display:flex; justify-content:space-between; gap:16px; padding:12px 2px; border-top:var(--rule); font-size:.9rem; color:#c6c9cf; }
-        .rc-tools li small { display:block; color:#8f939c; margin-top:2px; line-height:1.4; }
-        .rc-tools a { color:var(--secondary-gold); white-space:nowrap; text-decoration:none; }
-        .rc-tools a:hover { text-decoration:underline; }
-        @media (max-width:640px){ .rc-vs{grid-template-columns:1fr} .rc-give{grid-template-columns:1fr} .pr-build{margin-top:80px} }
+        .pr-shortcuts { display: none; max-width: 480px; margin: 24px auto 0; }
+        .pr-shortcuts a { flex: 1; text-align: center; font-size: .83rem; color: var(--muted); text-decoration: none; padding: 4px 0; }
+        .pr-shortcuts a + a { border-left: var(--rule); }
+        .pr-shortcuts strong { display: block; margin-top: 4px; color: var(--light-text); font-size: 1rem; }
+
+        @media (max-width: 1040px) {
+            .pr-grid { gap: 12px; }
+            .pr-plan-cta { padding-inline: 14px; }
+        }
+        @media (max-width: 900px) {
+            .pr-intro { padding-inline: 16px; }
+            .pr-mast { margin-bottom: 24px; }
+            .pr-mast .pr-lead { font-size: .89rem; }
+            .pr-jump { gap: 12px 20px; }
+            .pr-grid { grid-template-columns: minmax(0,1fr); max-width: 520px; }
+            .pr-shortcuts { display: flex; }
+        }
+        @media (max-width: 700px) {
+            .pr-intro { padding-top: 96px; }
+            .pr-intro::before { height: 350px; background-size: cover; background-position: center; opacity: .62; }
+            .pr-mast h1 { font-size: clamp(3rem,12vw,4rem); margin-top: 12px; }
+            .pr-mast .pr-lead { max-width: 290px; text-wrap: pretty; margin-top: 12px; }
+            .pr-kicker { font-size: .62rem; gap: 12px; }
+            .pr-kicker::after { width: 24px; }
+            .pr-plan-cta { min-height: 44px; padding: 8px 14px; font-size: .84rem; }
+            .pr-grid { gap: 10px; }
+        }
+
+        @media (min-width:901px) and (max-width:1060px), (max-width: 360px) {
+            .pr-plan h2 { font-size: 2.25rem; }
+        }
+
+        /* Build it yourself */
+        .pr-build {
+            margin: 112px auto 0; width: calc(100% - 48px); scroll-margin-top: 100px;
+            --line-0: #97adbf; --line-1: #edeae3; --line-3: #d4b78b; --line-4: #918193;
+        }
+        .rc-layout {
+            display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 36px 52px;
+            grid-template-areas: "intro picker" "bill quote" "explain explain";
+        }
+        .rc-intro { grid-area: intro; }
+        .rc-intro h2 { font-size: clamp(3rem,4.4vw,4.25rem); text-align: left; margin: 14px 0 16px; text-wrap: balance; }
+        .rc-lead, .rc-explain p, .rc-notes p, .rc-note {
+            color: #bcbfc5; font-size: .94rem; line-height: 1.55; text-wrap: pretty;
+        }
+        .rc-picker { grid-area: picker; width: 100%; padding-block: 14px; }
+        #rc-range {
+            --progress: 100%; appearance: none; display: block; width: calc(75% + 20px); margin: 0 auto;
+            height: 36px; cursor: grab; background: linear-gradient(90deg,var(--gold) var(--progress),#404249 var(--progress)) center / calc(100% - 20px) 2px no-repeat;
+        }
+        #rc-range::-webkit-slider-thumb {
+            appearance: none; width: 20px; height: 20px; background: var(--gold); border: 4px solid #302920;
+            border-radius: 50%; box-shadow: 0 0 0 1px var(--gold);
+        }
+        #rc-range::-moz-range-thumb { width: 12px; height: 12px; background: var(--gold); border: 4px solid #302920; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold); }
+        #rc-stops { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+        #rc-stops button {
+            position: relative; background: transparent; color: var(--muted); border: 0;
+            font: inherit; font-size: .82rem; letter-spacing: -.01em; cursor: pointer; padding: 4px 0;
+        }
+        #rc-stops button::before {
+            content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; left: 50%; top: -18px;
+            transform: translate(-50%, -50%); background: #64666c; pointer-events: none;
+        }
+        #rc-stops button:has(~ [aria-pressed="true"])::before { background: var(--gold); }
+        #rc-stops button[aria-pressed="true"]::before { display: none; }
+        #rc-stops button:hover, #rc-stops button[aria-pressed="true"] { color: var(--gold); }
+        #rc-stops span { display: block; margin-top: 4px; font-size: .96rem; font-weight: 550; }
+        .rc-quote { grid-area: quote; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+        #rc-total {
+            font: 450 3rem/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            letter-spacing: -.065em; margin-top: 8px;
+        }
+        .rc-facts b, .rc-row b { font-weight: 500; font-variant-numeric: tabular-nums; }
+        .rc-facts span { display: block; color: var(--muted); margin-top: 2px; font-size: .78rem; }
+        .rc-bill { grid-area: bill; padding: 22px 28px; border-radius: 20px; background: #101216; border: var(--rule); }
+        .rc-bill-head, .rc-row, .rc-notes li, .rc-notes dl div, .rc-notes summary {
+            display: flex; justify-content: space-between; gap: 16px; align-items: center;
+        }
+        .rc-bill-head { padding-bottom: 20px; border-bottom: 1px solid #ffffff40; }
+        #rc-name { font: italic 1.65rem/1 var(--serif); color: var(--gold); letter-spacing: -.025em; }
+        .rc-row { border-bottom: var(--rule); padding: 16px 0; gap: 12px; font-size: .92rem; }
+        .rc-row small { color: var(--muted); display: block; margin-top: 5px; line-height: 1.4; font-size: .8rem; }
+        .rc-row b { margin-left: auto; }
+        .rc-explain { grid-area: explain; padding-top: 20px; border-top: var(--rule); }
+        .pr-build h3 { font: 400 1.55rem/1.1 var(--serif); letter-spacing: -.025em; color: var(--gold); }
+        .rc-explain p { margin-top: 8px; font-size: .87rem; }
+        .rc-note { font-size: .8rem; color: var(--muted); margin: 28px 0; }
+        .rc-notes { border-bottom: var(--rule); }
+        .rc-notes details { border-top: var(--rule); }
+        .rc-notes details[open] { padding-bottom: 24px; }
+        .rc-notes summary { cursor: pointer; padding-block: 18px; font-size: .95rem; }
+        .rc-notes summary::-webkit-details-marker { display: none; }
+        .rc-notes summary::after { content: "+"; color: var(--gold); font-size: 1.25rem; }
+        .rc-notes details[open] summary::after { content: "−"; }
+        .rc-notes p { max-width: 84ch; font-size: .88rem; margin-top: 12px; }
+        .rc-notes dl, .rc-vs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; }
+        .rc-notes dl { margin: 16px 0; }
+        .rc-notes dl div, .rc-notes li { font-size: .87rem; padding-block: 12px; border-bottom: var(--rule); }
+        .rc-notes li > :last-child { text-align: right; }
+        .rc-notes li a { white-space: nowrap; display: inline-block; margin-left: 8px; }
+        .rc-notes dd { color: var(--gold); }
+
+        .rc-period {
+            display: flex; border-radius: 32px; border: var(--rule); padding: 4px;
+            background: #17191e; width: fit-content; margin: 0 auto;
+        }
+        .rc-period button {
+            border: 0; color: #c9cbd1; background: transparent; border-radius: 28px;
+            min-height: 36px; padding: 0 18px; font: inherit; font-size: .83rem; font-weight: 500; cursor: pointer;
+        }
+        .rc-period button[aria-pressed="true"] { color: #161412; background: var(--gold); }
+        .rc-intro h2 em { display: block; }
+        .rc-dial { width: min(100%,268px); aspect-ratio: 1; position: relative; display: grid; place-items: center; text-align: center; }
+        .rc-chart { display: block; position: absolute; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7.5; }
+        .rc-facts { border-left: 0; padding: 0; display: flex; gap: 36px; text-align: center; }
+        .rc-row::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--key, transparent); }
+        .rc-row:last-child { border: 0; padding-bottom: 0; }
+        .rc-explain { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; gap: 24px; }
+        .rc-explain p { margin: 0; }
+        @media(max-width: 1000px) {
+            .rc-layout { gap: 24px; }
+            #rc-stops button { font-size: .76rem; }
+        }
+        @media(max-width: 800px) {
+            .pr-build { width: calc(100% - 32px); max-width: 560px; margin-top: 88px; scroll-margin-top: 76px; }
+            .rc-layout {
+                grid-template-columns: minmax(0,1fr);
+                grid-template-areas: "intro" "picker" "quote" "bill" "explain";
+            }
+            .rc-intro h2 { font-size: clamp(2.4rem,10vw,3.35rem); }
+            .rc-lead { font-size: .89rem; }
+            .rc-picker { padding: 0; }
+            .rc-period button { min-height: 40px; padding-inline: 14px; }
+            .rc-quote { justify-content: space-around; }
+            .rc-label { font-size: .6rem; }
+            #rc-stops button { font-size: clamp(.66rem,2.95vw,.82rem); }
+            #rc-stops span { font-size: .82rem; }
+            .rc-facts { font-size: .92rem; }
+            .rc-facts span { font-size: .72rem; }
+            .rc-bill { padding: 20px 16px; }
+            .rc-row { font-size: .85rem; gap: 8px; padding-block: 12px; }
+            .rc-row small { font-size: .74rem; }
+            .rc-notes dl, .rc-vs { grid-template-columns: 1fr; }
+            .rc-vs { gap: 16px; }
+            .rc-explain { display: block; }
+            .rc-explain p { margin-top: 8px; }
+            .rc-dial { width: 232px; }
+            #rc-total { font-size: 2.5rem; }
+        }
+
         .pr-compare { margin-top: 112px; scroll-margin-top: 104px; }
         .pr-compare h2, .pr-faq h2, .pr-breakdown h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
         .pr-compare h2 { position: relative; z-index: 6; }
@@ -349,6 +317,7 @@
         }
         .pr-breakdown .pr-action { background: #f8f7f4; color: var(--dark-bg); border: 0; width: fit-content; margin: 24px auto 0; padding-inline: 28px; font-size: .9rem; }
 
+        .pr-breakdown .pr-action:hover { background: var(--secondary-gold); }
         .pr-faq {
             display: grid;
             grid-template-columns: 1fr 1.65fr;
@@ -381,19 +350,7 @@
 
         @media (max-width: 900px) {
             .pr-inner { padding-inline: 16px; }
-            .pr-hero .pr-inner { padding-block: 108px 28px; }
-            .pr-grid, .pr-faq { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
-            .pr-plan { padding: 24px; }
-            .pr-shortcuts { display: flex; max-width: 480px; margin: 24px auto 0; }
-            .pr-shortcuts a {
-                flex: 1;
-                text-align: center;
-                font-size: .82rem;
-                color: var(--muted);
-                text-decoration: none;
-            }
-            .pr-shortcuts a + a { border-left: var(--rule); }
-            .pr-shortcuts strong { display: block; margin-top: 4px; color: var(--light-text); }
+            .pr-faq { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
             .pr-compare, .pr-faq { margin-block: 64px 36px; }
             .pr-breakdown { padding-block: 64px; }
         }
@@ -553,7 +510,7 @@
             .co-overlay.co-open .co-caustics { animation: co-drift 16s ease-in-out infinite alternate; }
             @keyframes co-drift {
                 from { transform: scale(1.12) translate3d(-1.6%, 0, 0); opacity: .34; }
-                to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .58; }
+                to { transform: scale(1.12) translate3d(1.6%, 1.2%, 0); opacity: .46; }
             }
         }
         .co-summary { user-select: none; -webkit-user-select: none; }
@@ -791,73 +748,160 @@
 
         <main>
 
-            <!-- Hero -->
-            <section class="pr-hero">
-                <div class="pr-hero-floral" aria-hidden="true">
-                    <img src="assets/images/ornaments/wrapped-flower-2-h.webp"
-                         alt="" width="1400" height="427" decoding="async" fetchpriority="low" loading="lazy">
-                </div>
-                <div class="pr-inner">
-                    <h1 class="pr-headline">One payment.<br>Lifetime access.</h1>
-                    <p class="pr-lead">The first 100 members pay once. No annual renewal.</p>
+            <section class="pr-intro" aria-label="Founding memberships">
+                <div class="pr-mast">
+                    <p class="pr-kicker">Founding membership</p>
+                    <h1 class="pr-headline">Choose your<br><em>coverage.</em></h1>
+                    <p class="pr-lead">One payment for lifetime access. Limited to the first 100 members.</p>
                     <div class="pr-shortcuts">
-                        <a href="#single">1 engine <strong>$1,995</strong></a>
-                        <a href="#bundle">6 engines <strong>$4,995</strong></a>
-                        <a href="#oculus">11 live <strong>$7,995</strong></a>
+                        <a href="#single">Vigil <strong>$1,995</strong></a>
+                        <a href="#bundle">Signum <strong>$4,995</strong></a>
+                        <a href="#oculus">Oculus <strong>$7,995</strong></a>
                     </div>
+                </div>
+                <div class="pr-grid" id="memberships">
+                    <article class="pr-plan" id="single" data-plan="single">
+                        <img class="pr-photo" src="/assets/images/memberships/vigil.webp?v=flame" width="1024" height="512" alt="" loading="lazy">
+                        <div class="pr-tile">
+                            <h2><span class="pr-plan-name">Vigil</span></h2>
+                            <p class="pr-descriptor">One ticker</p>
+                            <p class="pr-price">$1,995<span>lifetime</span></p>
+                        </div>
+                        <div class="pr-panel" id="single-panel">
+                            <ul id="single-features">
+                                <li>One Signal Engine for your ticker</li>
+                                <li><a href="contact.html">Confirm availability</a> before you buy</li>
+                                <li>Telegram alerts with entry, targets and stop</li>
+                                <li>Your playbook, dashboard and Market Read</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="single-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
+                        </div>
+                    </article>
+                    <article class="pr-plan" id="bundle" data-plan="bundle">
+                        <img class="pr-photo" src="/assets/images/memberships/signum.webp" width="1024" height="512" alt="" loading="lazy">
+                        <div class="pr-tile">
+                            <h2><span class="pr-plan-name">Signum</span></h2>
+                            <p class="pr-descriptor">Six tickers</p>
+                            <p class="pr-price">$4,995<span>lifetime</span></p>
+                        </div>
+                        <div class="pr-panel" id="bundle-panel">
+                            <ul id="bundle-features">
+                                <li>Six Signal Engines</li>
+                                <li>SPY, AAPL, TSLA, META, MSFT and AMZN</li>
+                                <li>All 13 playbooks and Telegram alerts</li>
+                                <li>Trade Desk with planner, journal and portfolio</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="bundle-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
+                        </div>
+                    </article>
+                    <article class="pr-plan" id="oculus" data-plan="oculus">
+                        <img class="pr-photo" src="/assets/images/memberships/oculus.webp" width="1024" height="512" alt="" loading="lazy">
+                        <div class="pr-tile">
+                            <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
+                            <p class="pr-descriptor">11 live engines</p>
+                            <p class="pr-price">$7,995<span>lifetime</span></p>
+                        </div>
+                        <div class="pr-panel" id="oculus-panel">
+                            <ul id="oculus-features">
+                                <li>Every live Signal Engine, 11 today</li>
+                                <li>Signum + CRM, SPCX, GOOGL, TSM, AMD</li>
+                                <li>All Signum tools and Telegram alerts</li>
+                                <li>New live engines join automatically</li>
+                            </ul>
+                            <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Oculus"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
+                            <p class="pr-saving" id="oculus-saving"><strong>Save $13,950 · 64%</strong>vs. $21,945 for eleven engines alone</p>
+                        </div>
+                    </article>
+                </div>
+                <div class="pr-jump">
+                    <a href="#build-it-yourself">Cost to build ↓</a>
+                    <a href="#compare">Compare plans ↓</a>
+                    <a href="track-record.html">Track record ↗</a>
+                </div>
+            </section>
+
+            <section class="pr-build" id="build-it-yourself" aria-labelledby="rc-title">
+                <div class="rc-layout">
+                    <div class="rc-intro">
+                        <p class="pr-kicker">Build it yourself</p>
+                        <h2 class="pr-headline" id="rc-title">The code is the <em>cheap part.</em></h2>
+                        <p class="rc-lead">Sending an alert takes a few lines of code. The work is testing each ticker, tracking every exit and keeping the feed running.</p>
+                    </div>
+                    <div class="rc-picker">
+                        <input id="rc-range" type="range" min="0" max="3" step="1" value="3" aria-label="Build scenario">
+                        <div id="rc-stops" role="group" aria-label="Compare first-year estimates"></div>
+                    </div>
+                    <div class="rc-quote" aria-live="polite" aria-atomic="true">
+                        <div class="rc-period" role="group" aria-label="Cost period">
+                            <button type="button" aria-pressed="true">First year</button>
+                            <button type="button" aria-pressed="false">Each year after</button>
+                        </div>
+                        <div class="rc-dial">
+                            <svg class="rc-chart" viewBox="0 0 120 120" aria-hidden="true"></svg>
+                            <div>
+                                <p class="rc-label" id="rc-period-label">First-year estimate</p>
+                                <p id="rc-total"></p>
+                            </div>
+                        </div>
+                        <div class="rc-facts">
+                            <div><b id="rc-later"></b><span id="rc-other-period">Each year after</span></div>
+                            <div><b id="rc-hours"></b><span>Build time</span></div>
+                        </div>
+                    </div>
+                    <div class="rc-bill">
+                        <div class="rc-bill-head"><span class="rc-label" id="rc-year">Year one</span><span id="rc-name"></span></div>
+                        <div id="rc-rows"></div>
+                    </div>
+                    <div class="rc-explain">
+                        <h3 id="rc-tradeoff"></h3>
+                        <p id="rc-detail"></p>
+                    </div>
+                </div>
+                <p class="rc-note">Estimates in USD for a personal build. The full system tracks 20 tickers, with 11 live and 9 in testing. DIY totals exclude the value of your time.</p>
+                <div class="rc-notes">
+                    <details>
+                        <summary>How we estimated the costs</summary>
+                        <p>These are replacement costs for a personal project. They exclude commercial data licenses. The estimates use public prices checked on December 20, 2026. The hired build uses $65.38 per hour for development and upkeep. Annual costs include data, hosting and paid upkeep where applicable.</p>
+                        <p>We estimate 800 hours for a full build. That works out to about 18 months of evenings. It takes additional calendar time to observe each engine in live market conditions.</p>
+                        <dl>
+                            <div><dt>Market data</dt><dd>50 h</dd></div>
+                            <div><dt>Engine and exits</dt><dd>90 h</dd></div>
+                            <div><dt>Research</dt><dd>120 h</dd></div>
+                            <div><dt>Tuning 20 tickers</dt><dd>240 h</dd></div>
+                            <div><dt>Backtesting and records</dt><dd>80 h</dd></div>
+                            <div><dt>Alerts and dashboard</dt><dd>50 h</dd></div>
+                            <div><dt>Monitoring</dt><dd>30 h</dd></div>
+                            <div><dt>Shadow review</dt><dd>60 h</dd></div>
+                            <div><dt>Live market fixes</dt><dd>80 h</dd></div>
+                        </dl>
+                        <p>Our founder estimates he has spent about 2,300 hours on Blue Chip Signals. The model only counts the work needed to recreate the system. Even a single engine needs research, market data and infrastructure. We estimate about $36,000 to hire a developer for one.</p>
+                    </details>
+                    <details>
+                        <summary>What changes when you join BCS?</summary>
+                        <div class="rc-vs">
+                            <div><h3>Build your own</h3><p>You own the code and can change every rule. You also manage data, hosting, tuning and outages. Your signal record starts on the day your system goes live.</p></div>
+                            <div><h3>Join BCS</h3><p>Founding members pay $1,995 to $7,995 once for access to their plan’s engines. BCS covers the data and maintenance. You can review the <a href="track-record.html">signal record</a> before joining. You cannot edit the engines or take ownership of the code.</p></div>
+                        </div>
+                        <p>One founder runs BCS.</p>
+                    </details>
+                    <details class="rc-tools">
+                        <summary>Check the sources</summary>
+                        <ul>
+                            <li><span>Free data or live quotes at $99 a month</span><a href="https://docs.alpaca.markets/us/v1.4.2/docs/about-market-data-api" target="_blank" rel="noopener">Alpaca ↗</a></li>
+                            <li><span>Stocks and options with history at $199 per feed each month</span><a href="https://massive.com/pricing" target="_blank" rel="noopener">Massive ↗</a></li>
+                            <li><span>Hosting from about $7 a month</span><a href="https://www.hetzner.com/cloud/" target="_blank" rel="noopener">Hetzner ↗</a></li>
+                            <li><span>Alert delivery at no charge</span><span><a href="https://core.telegram.org/bots/faq" target="_blank" rel="noopener">Telegram ↗</a> <a href="https://discord.com/developers/docs/resources/webhook" target="_blank" rel="noopener">Discord ↗</a></span></li>
+                            <li><span>Developer rates and median US wage</span><span><a href="https://www.upwork.com/freelance-jobs/apply/Algorithmic-trading-developer-Python-backtesting-for-ongoing-strategy-builds_~022130160312178796812/" target="_blank" rel="noopener">Upwork ↗</a> <a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank" rel="noopener">BLS ↗</a></span></li>
+                        </ul>
+                    </details>
                 </div>
             </section>
 
             <div class="pr-inner">
-                <section class="pr-grid" aria-label="Membership options">
-                    <article class="pr-plan" id="single">
-                        <h2><span class="pr-plan-name">Vigil</span></h2>
-                        <p class="pr-descriptor">One ticker. Watched without blinking.</p>
-                        <p class="pr-price">$1,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Vigil"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>One Signal Engine, assigned to your ticker</li>
-                            <li>Alerts with the entry, targets, and stop</li>
-                            <li>The playbook for your ticker</li>
-                            <li>The dashboard, and every signal on record</li>
-                            <li>Every improvement, for life</li>
-                        </ul>
-                    </article>
-                    <article class="pr-plan" id="bundle">
-                        <h2><span class="pr-plan-name">Signum</span></h2>
-                        <p class="pr-descriptor">The six blue chips. Every member tool.</p>
-                        <p class="pr-price">$4,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Signum"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>Six Signal Engines · $832.50 each</li>
-                            <li>Everything in Vigil</li>
-                            <li>All 13 ticker playbooks</li>
-                            <li>Trading Journal and Trade Planner</li>
-                            <li>Portfolio Overview</li>
-                        </ul>
-                    </article>
-                    <article class="pr-plan" id="oculus">
-                        <!-- #full rides the name because that was this card's id before Oculus went on sale. An empty anchor beside the card would take a grid cell. -->
-                        <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
-                        <p class="pr-descriptor">Every live engine. Nothing unwatched.</p>
-                        <p class="pr-price">$7,995<span>lifetime</span></p>
-                        <p class="pr-saving"><strong>Save $13,950 · 64%</strong>vs. $21,945 for eleven engines alone</p>
-                        <div class="pr-cta"><button class="pr-action pr-plan-cta" type="button" aria-label="Checkout, Oculus"><svg class="pr-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Checkout</button></div>
-                        <ul>
-                            <li>Every live Signal Engine, 11 today · $726.82 each</li>
-                            <li>Everything in Signum</li>
-                            <li>Five more engines than Signum, for $3,000 more</li>
-                            <li>New engines join when they earn a live place</li>
-                            <li>The widest coverage we offer</li>
-                        </ul>
-                    </article>
-                </section>
-                <p class="pr-jump"><a href="#compare">Compare the three ↓</a> &nbsp; · &nbsp; <a href="track-record.html">The track record</a></p>
-
                 <section class="pr-compare" id="compare">
-                    <h2 class="pr-headline" id="compare-title">How much do you<br>want <em>watched?</em></h2>
+                    <h2 class="pr-headline" id="compare-title">Compare <em>memberships.</em></h2>
                     <table aria-labelledby="compare-title" aria-describedby="compare-note">
                         <thead>
                             <tr>
@@ -869,14 +913,16 @@
                         </thead>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Coverage</th></tr>
-                            <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>11, every live one</td></tr>
+                            <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>All 11 live</td></tr>
                             <tr><th scope="row">Alerts on Telegram</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Ticker playbooks</th><td>1</td><td>13</td><td>13</td></tr>
                         </tbody>
                         <tbody>
                             <tr><th colspan="4" scope="rowgroup">Member tools</th></tr>
-                            <tr><th scope="row">Dashboard</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">The full signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Dashboard and Market Read</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Sector Rotation</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Unusual Activity</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trading Journal</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Trade Planner</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Early access to what's next</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
@@ -892,60 +938,6 @@
                     <p class="pr-lead" id="compare-note">* After 100 founding memberships, annual rates apply. Prices in USD.</p>
                 </section>
 
-
-                <section class="pr-build" id="build-it-yourself" aria-labelledby="rc-title">
-                    <h2 class="pr-headline" id="rc-title">The code is the <em>cheap part.</em></h2>
-                    <p class="pr-lead rc-lead">Anyone can write a script that sends alerts.<br><mark class="rc-hl">Finding rules that survive real money is the expensive part.</mark></p>
-                    <div class="rc-card">
-                        <p class="rc-scope">The whole fleet · 20 symbols · 11 live, 9 in shadow</p>
-                        <p class="rc-name" id="rc-name"></p>
-                        <p class="rc-total" id="rc-total"></p>
-                        <p class="rc-sub" id="rc-sub"></p>
-                        <p class="rc-drag">Drag left and watch what falls away.</p>
-                        <div class="rc-slider">
-                            <div class="rc-track"></div><div class="rc-fill" id="rc-fill"></div>
-                            <i class="rc-dot" style="left:0"></i><i class="rc-dot" style="left:33.33%"></i><i class="rc-dot" style="left:66.66%"></i><i class="rc-dot" style="left:100%"></i>
-                            <input class="rc-range" id="rc-range" type="range" min="0" max="300" step="1" value="300" aria-label="How properly you build it">
-                        </div>
-                        <div class="rc-ends"><span>Your evenings</span><span>Hired, properly</span></div>
-                        <p class="rc-give-title">What you give up at this level</p><div class="rc-give" id="rc-give"></div>
-                        <div class="rc-rows" id="rc-rows"></div>
-                        <p class="rc-method">Method, so you can audit it. Data and servers are public list prices checked December 20th, 2026, cheapest credible plan first. Alert delivery is $0 at every level, and commercial data licensing is left out because a personal build doesn't need it. Build hours are a labelled estimate, and they assume nobody hands you the blueprint, because nobody does: live data 50, engine and exits 90, research and dead ends 120, tuning 20 symbols one at a time 240, backtest and ledger 80, alerts and dashboard 50, monitoring 30, shadow review 60, live-market fixes 80. That is 800 hours done properly, about 18 months of evenings, and the shadow calendar runs on top of it. Hired time uses the median US software developer wage, $65.38 an hour, so the top end is conservative. One engine alone still runs roughly $36,000 hired, because the first engine carries the research, the data, and the platform. These are replacement costs, not what we pay.</p>
-                    </div>
-                    <div class="rc-actual"><b>About 2,300 hours</b><span>That's what our founder has actually put into Blue Chip Signals, roughly 30 hours a week for a year and a half. The slider above doesn't bill you for that. It counts only 800 focused build hours, because we'd rather show you a floor you can't argue with.</span></div>
-                    <div class="rc-vs">
-                        <article>
-                            <h3>Building wins when</h3>
-                            <ul>
-                                <li>You own the code and tune every rule yourself.</li>
-                                <li>Cash can be near zero, if a year and a half of evenings counts as free.</li>
-                                <li class="minus">You start with an empty ledger. No plan buys a track record, only time in the market does.</li>
-                                <li class="minus">You're the support desk, including the morning an engine goes silent.</li>
-                            </ul>
-                        </article>
-                        <article>
-                            <h3>BCS wins when</h3>
-                            <ul>
-                                <li>The research is already done: 20 symbols tuned one at a time, 11 live, 9 still in shadow because they have not earned it.</li><li>Alerts start now, from engines with a public record behind them, not an empty ledger.</li>
-                                <li>One payment, $1,995 to $7,995. No data bill, no server, no tuning.</li>
-                                <li class="minus">You don't own the code, and you can't tune the engines.</li>
-                                <li class="minus">One founder runs it.</li>
-                            </ul>
-                        </article>
-                    </div>
-                    <div class="rc-tools">
-                        <h3>Don't believe us? Good. Build it.</h3>
-                        <p>Here is the shopping list, at the same public prices the slider uses. These aren't our tools and this isn't our recipe. They're the honest public way to buy each piece, so you can check every number yourself before you spend a dollar with anyone.</p>
-                        <ul>
-                            <li><span>Free data, then real data for $99 a month<small>Free is one exchange with indicative options. The $99 plan adds every US exchange and live options.</small></span><a href="https://docs.alpaca.markets/us/v1.4.2/docs/about-market-data-api" target="_blank" rel="noopener">Alpaca ↗</a></li>
-                            <li><span>Deep history, $199 + $199 a month<small>Real-time stocks and options, trades and quotes, years of intraday history to backtest against.</small></span><a href="https://massive.com/pricing" target="_blank" rel="noopener">Massive ↗</a></li>
-                            <li><span>A server that never sleeps, about $7 a month and up<small>Backups add 20 percent. Your laptop closing shouldn't end your trading day.</small></span><a href="https://www.hetzner.com/cloud/" target="_blank" rel="noopener">Hetzner ↗</a></li>
-                            <li><span>Alerts to Telegram, free<small>Make a bot in minutes. Discord webhooks are free too, if that's where you live.</small></span><span><a href="https://core.telegram.org/bots/faq" target="_blank" rel="noopener">Telegram ↗</a><br><a href="https://discord.com/developers/docs/resources/webhook" target="_blank" rel="noopener">Discord ↗</a></span></li>
-                            <li><span>A developer, $50 to $90 an hour<small>That's what expert algorithmic trading postings ask right now. We priced the slider at $65.38, the Bureau of Labor Statistics median, so nobody can say we padded it.</small></span><span><a href="https://www.upwork.com/freelance-jobs/apply/Algorithmic-trading-developer-Python-backtesting-for-ongoing-strategy-builds_~022130160312178796812/" target="_blank" rel="noopener">Upwork ↗</a><br><a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank" rel="noopener">BLS ↗</a></span></li>
-                        </ul>
-                        <p style="margin-top:18px">That buys you every ingredient except the two that matter: rules that have survived real money, and the months the market needs to grade them. If you enjoy that work, honestly, build it. If you'd rather trade, that's what the membership is.</p>
-                    </div>
-                </section>
 
                 <section class="pr-faq" aria-labelledby="pr-questions">
                     <div>
@@ -1568,51 +1560,117 @@
 
     <script>
     (() => {
-      const B = [
-        {name:"A script. Not these engines.", total:84, later:84, hours:180,
-         rows:[["Market data","One exchange, indicative options quotes",0],["Server and backups","Smallest credible cloud server",84],["Alert delivery","Messaging is free",0],["The build","180 hours, about 4 months of evenings",0],["First year upkeep","2 hours a month, yours",0]],
-         give:"<strong>What you give up.</strong> Premiums you can't trust, the last 15 minutes missing from history, one generic rule set instead of tuning per symbol, and nobody watching for a silent engine but you. You will have alerts. You will have no reason to trust a single one of them, and the first silent failure will look exactly like a quiet market."},
-        {name:"Real data, still you", total:1368, later:1368, hours:350,
-         rows:[["Market data","All US exchanges plus live options, $99 a month",1188],["Server and backups","Bigger server, backups on",180],["Alert delivery","Messaging is free",0],["The build","350 hours, about 8 months of evenings",0],["First year upkeep","4 hours a month, yours",0]],
-         give:"<strong>What you give up.</strong> Options history only reaches back to early 2024 on the cheap real feed, so your backtests see one market mood. The data also rides on a brokerage account, and tuning 20 symbols properly doesn't fit in the hours."},
-        {name:"Done properly, by you", total:5064, later:5064, hours:800,
-         rows:[["Market data","Real-time stocks and options with deep history, $199 + $199 a month",4776],["Server and backups","Room to replay history, backups on",288],["Alert delivery","Messaging is free",0],["The build","800 hours, about 18 months of evenings",0],["First year upkeep","5 hours a month of tuning and monitoring",0]],
-         give:"<strong>What you give up.</strong> A year and a half of evenings, and then the calendar. The engines still open with no live record, because shadow time can't be compressed. Cash alone passes a founding Signum in year one."},
-        {name:"Hired, done properly", total:61291, later:8987, hours:800,
-         rows:[["Market data","Real-time stocks and options with deep history, $199 + $199 a month",4776],["Server and backups","Room to replay history, backups on",288],["Alert delivery","Messaging is free",0],["The build","800 hours at $65.38, the median US developer wage",52304],["First year upkeep","60 hours of tuning and monitoring",3923]],
-         give:"<strong>What you give up.</strong> You own the code, and you also own the developer, the decisions, and the empty ledger. A developer builds what you specify, and the specification is the whole problem. The data bill and the upkeep don't stop after year one. They run $8,987 a year."}
-      ];
-
-      const GIVES=[
-        [["Premiums you can trust","Indicative options quotes, not live prices"],["A real backtest","The last 15 minutes are missing from history"],["Tuning per symbol","One generic rule set for everything"],["Anyone watching","A silent failure looks like a quiet market"]],
-        [["Deep options history","It only reaches back to early 2024, one market mood"],["Full tuning","350 hours doesn't tune 20 symbols properly"],["Independence","The data rides on a brokerage account"],["A track record","You still open with an empty ledger"]],
-        [["A year and a half","800 hours of evenings, then the shadow calendar"],["Compressed time","Shadow months can't be bought or hurried"],["Your evenings","You're the builder, tuner, and support desk"],["Certainty","Cash alone passes a founding Signum in year one"]],
-        [["The specification","A developer builds what you describe. Describing it is the whole problem"],["A finished product","$61,291 buys a first version with no live record"],["An ending","$8,987 a year in data and upkeep, forever"],["Your attention","You manage the developer and every decision"]]];
-      const r=document.getElementById('rc-range'), $=id=>document.getElementById(id);
-      const money=n=>'$'+Math.round(n).toLocaleString('en-US');
-      let shown=-1;
-      function render(v){
-        const i=Math.min(2,Math.floor(v/100)), t=(v-i*100)/100, a=B[i], b=B[Math.min(3,i+1)];
-        const mix=(x,y)=>x+(y-x)*(v>=300?0:t);
-        const cur=v>=300?B[3]:a, nxt=v>=300?B[3]:b, tt=v>=300?0:t;
-        $('rc-total').textContent=money(cur.total+(nxt.total-cur.total)*tt);
-        $('rc-sub').textContent='First year · then '+money(cur.later+(nxt.later-cur.later)*tt)+' a year · '+Math.round(cur.hours+(nxt.hours-cur.hours)*tt)+' build hours';
-        $('rc-fill').style.width=(v/3)+'%';
-        const near=Math.round(v/100);
-        if(near!==shown){ shown=near; const c=B[near];
-          $('rc-name').textContent=c.name; $('rc-give').innerHTML=GIVES[near].map(g=>`<div><b>${g[0]}</b>${g[1]}</div>`).join('');
-          $('rc-rows').innerHTML=c.rows.map((x,j)=>`<div class="rc-row"><span>${x[0]}<small>${x[1]}</small></span><b data-row="${j}"></b></div>`).join('');
+        // Annual data, hosting, one-time development and recurring upkeep are in USD.
+        const builds = [
+            {
+                name: 'Basic script', hours: 180, costs: [0, 84, 0, 0, 0],
+                data: 'One exchange, indicative options quotes', upkeep: '2 hours a month, your time',
+                title: 'One rule for every ticker.',
+                detail: 'A basic script can send alerts. You get limited quotes, no per-ticker tuning and no automatic warning if the feed stops.'
+            },
+            {
+                name: 'Live data', hours: 350, costs: [1188, 180, 0, 0, 0],
+                data: 'US exchanges and live options at $99/mo', upkeep: '4 hours a month, your time',
+                title: 'Better quotes, shorter history.',
+                detail: 'You get live options data through a brokerage account. History starts in early 2024, and the estimate leaves little time to tune all 20 tickers.'
+            },
+            {
+                name: 'Full DIY', hours: 800, costs: [4776, 288, 0, 0, 0],
+                data: 'Stocks and options at $199/mo each', upkeep: '5 hours a month, your time',
+                title: 'About 18 months of evenings.',
+                detail: 'You build, backtest and monitor each engine yourself. Even with deep historical data, you still need time to establish a live record.'
+            },
+            {
+                name: 'Hired build', hours: 800, costs: [4776, 288, 0, 52304, 3923],
+                data: 'Stocks and options at $199/mo each', upkeep: '60 hours of maintenance at $65.38/hr',
+                title: 'The developer needs your rules.',
+                detail: 'You own the code and define the strategy. The live record starts from zero. Data, hosting and maintenance continue after launch.'
+            }
+        ];
+        const $ = id => document.getElementById(id);
+        const money = n => '$' + n.toLocaleString('en-US');
+        // Development is the only nonrecurring expense. In DIY scenarios
+        // the estimate assigns no cash cost to the member's own time.
+        const development = 3;
+        const total = (build, annual = false) => build.costs.reduce((sum, cost, i) =>
+            annual && i === development ? sum : sum + cost, 0);
+        let annual = false;
+        const periodButtons = document.querySelectorAll('.rc-period button');
+        periodButtons.forEach((button, index) => button.addEventListener('click', () => {
+            annual = index === 1;
+            renderBuild();
+        }));
+        const range = $('rc-range');
+        const stops = builds.map((build, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.append(build.name, document.createElement('span'));
+            button.addEventListener('click', () => {
+                range.value = index;
+                range.dispatchEvent(new Event('input'));
+            });
+            $('rc-stops').append(button);
+            return button;
+        });
+        function renderBuild() {
+            const index = range.valueAsNumber;
+            const build = builds[index];
+            const amount = total(build, annual);
+            const period = annual ? 'each year after' : 'first year';
+            $('rc-stops').setAttribute('aria-label', 'Compare estimates for the ' + (annual ? 'following years' : 'first year'));
+            periodButtons.forEach((button, i) => button.setAttribute('aria-pressed', (i === 1) === annual));
+            $('rc-period-label').textContent = annual ? 'Annual estimate' : 'First-year estimate';
+            $('rc-year').textContent = annual ? 'Each year after' : 'Year one';
+            $('rc-other-period').textContent = annual ? 'First year' : 'Each year after';
+            const labels = ['Market data', 'Hosting and backups', 'Alert delivery', 'Development', 'Upkeep'];
+            const notes = [build.data, '12 months of hosting', 'Telegram or Discord',
+                build.hours + ' hours' + (build.costs[development] ? ' at $65.38/hr' : ', your time'), build.upkeep];
+            stops.forEach((button, i) => {
+                button.setAttribute('aria-pressed', i === index);
+                button.lastElementChild.textContent = money(total(builds[i], annual));
+            });
+            range.setAttribute('aria-valuetext', build.name + ', ' + money(amount) + ' ' + period);
+            range.style.setProperty('--progress', (index / (builds.length - 1) * 100) + '%');
+            $('rc-name').textContent = build.name;
+            $('rc-total').textContent = money(amount);
+            $('rc-later').textContent = money(total(build, !annual));
+            $('rc-hours').textContent = build.hours + ' hrs';
+            $('rc-tradeoff').textContent = build.title;
+            $('rc-detail').textContent = build.detail;
+            $('rc-rows').replaceChildren();
+            const chart = document.querySelector('.rc-chart');
+            chart.replaceChildren();
+            let offset = 0;
+            build.costs.forEach((cost, i) => {
+                if (annual && i === development) {
+                    cost = 0;
+                    notes[i] = build.costs[i] ? 'Paid in the first year' : 'Your time in the first year';
+                }
+                const row = document.createElement('div');
+                row.className = 'rc-row';
+                row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + money(cost) + '</b>';
+                $('rc-rows').append(row);
+                if (!cost) return;
+                const share = 100 * cost / amount;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', 60);
+                circle.setAttribute('cy', 60);
+                circle.setAttribute('r', 56);
+                circle.setAttribute('pathLength', 100);
+                circle.setAttribute('stroke-dasharray', share + ' 100');
+                circle.setAttribute('stroke-dashoffset', -offset);
+                circle.style.stroke = 'var(--line-' + i + ')';
+                row.style.setProperty('--key', 'var(--line-' + i + ')');
+                chart.append(circle);
+                offset += share;
+            });
         }
-        document.querySelectorAll('[data-row]').forEach(el=>{const j=+el.dataset.row;
-          el.textContent=money(cur.rows[j][2]+(nxt.rows[j][2]-cur.rows[j][2])*tt);});
-        r.setAttribute('aria-valuetext', B[near].name+', '+money(B[near].total)+' first year');
-      }
-      r.addEventListener('input',()=>render(+r.value));
-      function settle(){ const target=Math.round(+r.value/100)*100, from=+r.value, t0=performance.now();
-        (function step(now){ const k=Math.min(1,(now-t0)/260), e=1-Math.pow(1-k,3);
-          r.value=from+(target-from)*e; render(+r.value); if(k<1) requestAnimationFrame(step); })(t0); }
-      r.addEventListener('change',settle);
-      render(300);
+        const savedEstimate = new URLSearchParams(location.search).get('estimate');
+        if (/^[0-3]$/.test(savedEstimate)) {
+            range.value = savedEstimate;
+        }
+        range.addEventListener('input', renderBuild);
+        renderBuild();
     })();
     </script>
 </body>

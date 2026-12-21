@@ -4157,3 +4157,52 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: a test that asserts the leak, generated mirrors change at the source, a merge is not a deploy.
 - What I did: Six files carried their own copy of the old six, and that one list did three jobs, which is how the code sold a shadow engine while refusing every newer live symbol for Vigil. The roster lives in one shared module now with three lists: Signum's six, the eleven live engines a purchase may name, and the twelve channels a kick must remember. The plan decides the bundle over a stale stored row, invite links read the member's own tickers instead of a fixed six that had no MSFT key to read, and the setup and admin dropdowns offer the live fleet. Stripe needed no edit, since no product, price, or payment link names a ticker. Deno shared and webhook suites, the 316-test pages list, mirrors, legal, secrets, and the edge manifest all passed, and the pricing preview served the new six on the tailnet.
 - What cost the point: The branch cannot finish the job alone. Supabase still holds invite and chat-id secrets for the old six only, so an MSFT member gets one link fewer until somebody sets them, and the dashboard still clears nine live channels for bundle members, which is neither six nor eleven and needs his call rather than my guess. The nav also still names NVDA, correctly for now, because it lists signal pages and MSFT has none.
+
+### 2026-12-20 · Three pricing directions
+- Task: Redesign pricing in three BCS styles with the latest membership features.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, pricing-smoke-selector, stacked-pricing-shortcuts, pricing-checkout-by-coverage.
+- What I did: Built engraved cards, a ticker picker and expandable trading floor rows from one set of plan articles. Verified 54 source tests, 14 smoke checks and Chromium plus WebKit interactions. Added a guard for the exact Signum six and the five additions in Oculus.
+- What cost the points: I tried an incompatible WebKit driver before matching the installed browser revision to the cached Playwright package. Check the revision first.
+
+### 2026-12-20 · Trading Floor pricing refinements
+- Task: Keep the Trading Floor masthead and present three treatments for the plans and build costs.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, pricing-checkout-by-coverage, pricing-smoke-selector.
+- What I did: Paired a ledger, certificates and plan selector with three estimates views. Switched the range to four named scenarios with totals from the displayed costs. Tested all four stops, checkout summaries, details, anchors and variant changes. Chromium mouse and WebKit touch checks passed, along with 54 source tests and 14 smoke checks.
+- What cost the points: Ten concurrent browser pages caused timeouts. Smaller batches finished cleanly. WebKit mouse coordinates fell outside the viewport. A direct event check isolated the driver offset, and touch hit the intended coordinates.
+
+### 2026-12-20 · Combine approved pricing sections
+- Task: Give the Trading Floor certificate cards and the interactive cost chart three joint treatments.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, pricing-checkout-by-coverage, client-service-need-first.
+- What I did: Kept one exact pairing, then varied the certificate hierarchy and cost controls. Tested the first and later years against each itemized total. Checked widths from 320 to 1440, Chromium mouse, WebKit touch, 54 source tests and 14 smoke checks.
+- What cost the points: The first centered seal clipped at the card edge and touched the heading. I sized it to the space above the title and checked it again on mobile.
+
+### 2026-12-20 · Exchange pricing and homepage quotes
+- Task: Finalize C and preview all three lifetime prices on the homepage.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: member-journey-funnel, pricing-checkout-by-coverage, pricing-scenario-range, stacked-pricing-shortcuts.
+- What I did: Removed the preview controls and alternate styles. Shared the photographs and seals with a compact homepage section after the replay. Wired plan links to the matching cards and added three homepage to checkout checks. Checked 320 through 1440 pixels, Chromium mouse and WebKit touch, 55 tests, 39 homepage assertions and 17 smoke checks.
+- What cost the points: I read the page styles in multiple passes before identifying the homepage layer registry. Check that registry first for new sections.
+
+### 2026-12-20 · Membership illustrations
+- Task: Give Vigil, Signum and Oculus individual artwork on both public pricing surfaces.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: dark-luxury-aesthetic, homepage-checkout-parity, pricing-checkout-by-coverage.
+- What I did: Kept the trading floor masthead. Generated three original engravings, used the same compressed files on both pages, and removed the old seal renderer. Extended checkout smoke checks to compare artwork. Verified 320 to 1440 widths, mouse and touch, 55 tests, 39 homepage checks and 17 smoke checks.
+- What cost the points: The original right-aligned scope labels sat over the artwork. Moving them under the names and testing the narrowest three-column layout solved it. Design against the smallest card width from the start.
+
+### 2026-12-20 · Muted membership palette
+- Task: Bring the three illustrations into the site's charcoal and muted gold palette.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 9.
+- Applied prior lessons: dark-luxury-aesthetic, membership-art-placement, homepage-checkout-parity.
+- What I did: Reduced saturation and blended illustrations into darker card surfaces on both pages. Dimmed the larger pale area of the lotus separately. Checked the desktop and mobile renders, 21 checkout and mirror tests, Chromium and WebKit.
+- What cost the points: The first Chromium run reported an image decode failure. Tested eager loading then repeated the original lazy-load checks successfully.
+
+### 2026-12-20 · Vigil flame
+- Task: Replace the warrior with a symbol that fits Signum and Oculus.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: membership-art-placement, dark-luxury-aesthetic.
+- What I did: Replaced the warrior with an engraved flame in a laurel bowl. Preserved the palette and crops, refreshed both image references and the mirror, checked both pages at 390 and 1440, and passed 21 source tests.
+- What cost the points: No deduction. One asset change left the other plans intact.

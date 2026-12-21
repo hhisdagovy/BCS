@@ -1,0 +1,29 @@
+/* Each illustration leaves its left half open for the plan name. */
+.pr-plan {
+    min-width: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: 16px;
+    border: 1px solid #ffffff1c;
+    padding: 24px;
+    background: #101216;
+}
+.pr-plan[data-plan="bundle"] { background: #181817; }
+.pr-photo {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: min(100%, 356px);
+    height: auto;
+    pointer-events: none;
+    filter: saturate(.48);
+    mix-blend-mode: screen;
+    opacity: .54;
+    mask-image: linear-gradient(to right, transparent, black 46%),
+                linear-gradient(black 54%, transparent var(--art-fade, 98%));
+    mask-composite: intersect;
+}
+/* The lotus has a larger area of pale petals than the other engravings. */
+.pr-plan[data-plan="bundle"] .pr-photo { opacity: .39; }

@@ -24,7 +24,7 @@ if (performanceNotes) document.querySelector('.bcs-footer .ff-inner')?.prepend(p
         if (openingActions.style.clipPath !== clip) openingActions.style.clipPath = clip;
     }
     const layers = [...deck.children].filter(el => el.matches(
-        '.opening, .signal-journey, .iceberg-section, .numbers-sim-band, .idx-sim-section, .founder-section, .bcs-footer'
+        '.opening, .signal-journey, .iceberg-section, .numbers-sim-band, .idx-sim-section, .home-pricing, .founder-section, .bcs-footer'
     ));
     const anchors = layers.map(layer => {
         const anchor = document.createElement('div');

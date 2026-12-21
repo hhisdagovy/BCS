@@ -1396,6 +1396,9 @@
 {"from": "a-variant-attribute-carries-specificity", "to": "delete-the-losing-variant-whole", "rel": "complements"}
 {"from": "a-test-that-asserts-the-leak", "to": "delete-the-losing-variant-whole", "rel": "complements"}
 {"from": "a-deck-has-a-second-copy-in-its-pdf", "to": "a-test-that-asserts-the-leak", "rel": "complements"}
+{"from":"pricing-checkout-by-coverage","to":"client-service-need-first","rel":"example-of"}
+{"from":"pricing-scenario-range","to":"put-control-label-under-its-rail","rel":"complements"}
+{"from":"pricing-scenario-range","to":"client-service-need-first","rel":"example-of"}
 {"from": "verify-in-a-real-browser", "to": "lead-with-the-bold-solution", "rel": "complements", "active": false, "updated": "2026-12-20", "reason": "An endpoint retired or never existed in the December 20th, 2026 organizing pass; a remapped link follows where the lesson survived."}
 {"from": "verify-in-a-real-browser", "to": "operator-reach-on-first-pass", "rel": "complements", "updated": "2026-12-20"}
 {"from": "always-bank-every-self-grade", "to": "persist-self-grades", "rel": "refines", "active": false, "updated": "2026-12-20", "reason": "An endpoint retired or never existed in the December 20th, 2026 organizing pass; a remapped link follows where the lesson survived."}
@@ -1720,3 +1723,10 @@
 {"from":"a-config-fill-cant-tell-code-from-prose","to":"placeholder-token-system","rel":"relates-to","updated":"2026-12-20"}
 {"from":"ios-owns-the-from-line-and-the-install-icon","to":"fontawesome-subset-check-before-icons","rel":"relates-to","updated":"2026-12-20"}
 {"from":"one-bad-row-should-not-eat-the-whole-refresh","to":"module-imports-need-their-own-cache-bust","rel":"relates-to","updated":"2026-12-20"}
+{"from":"pricing-scenario-range","to":"pricing-comparison-bases","rel":"complements"}
+{"from":"homepage-checkout-parity","to":"pricing-checkout-by-coverage","rel":"complements"}
+{"from":"homepage-checkout-parity","to":"pricing-smoke-selector","rel":"complements"}
+{"from":"membership-art-placement","to":"homepage-checkout-parity","rel":"complements"}
+{"from":"membership-art-placement","to":"dark-luxury-aesthetic","rel":"example-of"}
+{"from":"membership-art-placement","to":"stacked-pricing-shortcuts","rel":"complements"}
+{"from":"membership-art-placement","to":"client-service-need-first","rel":"example-of"}
