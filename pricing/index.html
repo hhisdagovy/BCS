@@ -199,13 +199,18 @@
         #rc-name { font: italic 1.65rem/1 var(--serif); color: var(--gold); letter-spacing: -.025em; }
         .rc-row { border-bottom: var(--rule); padding: 16px 0; gap: 12px; font-size: .92rem; }
         .rc-row small { color: var(--muted); display: block; margin-top: 5px; line-height: 1.4; font-size: .8rem; }
-        .rc-brand {
-            display: inline-block; width: 18px; height: 18px; margin-right: 7px;
-            vertical-align: -4px; object-fit: contain; border-radius: 4px;
+        .rc-mark {
+            display: flex; align-items: center; justify-content: center;
+            flex: 0 0 36px; min-width: 0; height: 36px;
         }
+        .rc-mark .rc-icon { width: 48px; height: 48px; flex: none; }
+        .rc-icon:is([src$="broadcast.svg"], [src$="user.svg"]) { width: 36px; height: 36px; }
+        .rc-brand { width: 26px; height: 26px; object-fit: contain; border-radius: 6px; }
         .rc-brand[alt="Alpaca"] { background: #f4ce67; padding: 2px; }
-        .rc-brand[alt="OPRA"] { background: #e2e5ea; padding: 2px; }
-        .rc-row b { margin-left: auto; }
+        .rc-brand[alt="OPRA"] { background: #e2e5ea; padding: 4px; }
+        .rc-brand:not(:only-child) { width: 21px; height: 21px; border-radius: 50%; }
+        .rc-brand + .rc-brand { margin-left: -6px; box-shadow: 0 0 0 2px #101216; }
+        .rc-row b { margin-left: auto; flex: none; }
         .rc-explain { grid-area: explain; padding-top: 20px; border-top: var(--rule); }
         .pr-build h3 { font: 400 1.55rem/1.1 var(--serif); letter-spacing: -.025em; color: var(--gold); }
         .rc-explain p { margin-top: 8px; font-size: .87rem; }
@@ -250,7 +255,6 @@
         .rc-dial { width: min(100%,268px); aspect-ratio: 1; position: relative; display: grid; place-items: center; text-align: center; }
         .rc-chart { display: block; position: absolute; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7.5; }
         .rc-facts { border-left: 0; padding: 0; display: flex; gap: 36px; text-align: center; }
-        .rc-row::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--key, transparent); }
         .rc-row:last-child { border: 0; padding-bottom: 0; }
         .rc-explain { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; gap: 24px; }
         .rc-explain p { margin: 0; }
@@ -1702,6 +1706,27 @@
             $('rc-stops').append(button);
             return button;
         });
+        function costMark(mark) {
+            const slot = document.createElement('span');
+            slot.className = 'rc-mark';
+            if (Array.isArray(mark)) {
+                for (const name of mark) {
+                    const logo = new Image();
+                    logo.className = 'rc-brand';
+                    logo.src = '/assets/images/benchmarks/' + name.toLowerCase() + (name === 'Alpaca' ? '.svg' : '.png');
+                    logo.alt = name;
+                    logo.title = name + ' public benchmark';
+                    slot.append(logo);
+                }
+            } else {
+                const icon = new Image();
+                icon.className = 'rc-icon';
+                icon.src = '/assets/icons/' + mark + '.svg';
+                icon.alt = '';
+                slot.append(icon);
+            }
+            return slot;
+        }
         function renderBuild() {
             const index = range.valueAsNumber;
             const alerts = commercial && signals;
@@ -1760,10 +1785,10 @@
             const chart = document.querySelector('.rc-chart');
             chart.replaceChildren();
             let offset = 0;
-            // Public benchmark sources only. Leave generic labor and hosting assumptions unbranded.
-            const sources = commercial
-                ? [['Massive'], ['OPRA'], ['OPRA'], [], [], ['OPRA']]
-                : [[index < 2 ? 'Alpaca' : 'Massive'], ['Hetzner'], ['Telegram', 'Discord']];
+            // Identify benchmark providers once, using category icons for the other charges.
+            const marks = commercial
+                ? [['Massive'], 'broadcast', 'user', 'code', 'tuning', ['OPRA'], 'cloud']
+                : [[index < 2 ? 'Alpaca' : 'Massive'], ['Hetzner'], ['Telegram', 'Discord'], 'code', 'tuning'];
             build.costs.forEach((cost, i) => {
                 if (alerts && (i === 1 || i === 2)) return;
                 if (annual && i === development) {
@@ -1773,15 +1798,7 @@
                 const row = document.createElement('div');
                 row.className = 'rc-row';
                 row.innerHTML = '<span>' + labels[i] + '<small>' + notes[i] + '</small></span><b>' + (commercial && i === 5 && !category.checked ? 'Excluded' : money(cost)) + '</b>';
-                const logos = (sources[i] || []).map(name => {
-                    const logo = new Image(18, 18);
-                    logo.className = 'rc-brand';
-                    logo.src = '/assets/images/benchmarks/' + name.toLowerCase() + (name === 'Alpaca' ? '.svg' : '.png');
-                    logo.alt = name;
-                    logo.title = name + ' public benchmark';
-                    return logo;
-                });
-                row.firstElementChild.prepend(...logos);
+                row.prepend(costMark(marks[i]));
                 $('rc-rows').append(row);
                 if (!cost) return;
                 const share = 100 * cost / amount;
@@ -1793,7 +1810,6 @@
                 circle.setAttribute('stroke-dasharray', share + ' 100');
                 circle.setAttribute('stroke-dashoffset', -offset);
                 circle.style.stroke = 'var(--line-' + i + ')';
-                row.style.setProperty('--key', 'var(--line-' + i + ')');
                 chart.append(circle);
                 offset += share;
             });
