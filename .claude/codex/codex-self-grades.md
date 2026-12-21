@@ -4185,3 +4185,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: member-journey-funnel, pricing-checkout-by-coverage, pricing-scenario-range, stacked-pricing-shortcuts.
 - What I did: Removed the preview controls and alternate styles. Shared the photographs and seals with a compact homepage section after the replay. Wired plan links to the matching cards and added three homepage to checkout checks. Checked 320 through 1440 pixels, Chromium mouse and WebKit touch, 55 tests, 39 homepage assertions and 17 smoke checks.
 - What cost the points: I read the page styles in multiple passes before identifying the homepage layer registry. Check that registry first for new sections.
+
+### 2026-12-20 · Membership illustrations
+- Task: Give Vigil, Signum and Oculus individual artwork on both public pricing surfaces.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: dark-luxury-aesthetic, homepage-checkout-parity, pricing-checkout-by-coverage.
+- What I did: Kept the trading floor masthead. Generated three original engravings, used the same compressed files on both pages, and removed the old seal renderer. Extended checkout smoke checks to compare artwork. Verified 320 to 1440 widths, mouse and touch, 55 tests, 39 homepage checks and 17 smoke checks.
+- What cost the points: The original right-aligned scope labels sat over the artwork. Moving them under the names and testing the narrowest three-column layout solved it. Design against the smallest card width from the start.

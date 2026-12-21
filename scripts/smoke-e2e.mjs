@@ -123,6 +123,7 @@ try {
         href: card.getAttribute('href'),
         name: card.querySelector('h3').textContent,
         scope: card.querySelector('.home-scope').textContent,
+        artwork: card.querySelector('.pr-photo').getAttribute('src'),
         price: card.querySelector('.home-price').textContent,
     })));
     if (quotes.length !== 3) throw new Error('Expected three homepage membership prices');
@@ -147,7 +148,10 @@ try {
             quote.price !== amount + 'lifetime' || !/^lifetime/i.test(await page.textContent('#co-per'))) {
             throw new Error(`Homepage quote differs from pricing or checkout for ${id}`);
         }
-        pass(`home: ${id} link, coverage and lifetime price match checkout`);
+        if (quote.artwork !== await page.getAttribute(`#${id} .pr-photo`, 'src')) {
+            throw new Error(`Mismatched homepage and pricing artwork for ${id}`);
+        }
+        pass(`home: ${id} link, artwork, coverage and price match pricing and checkout`);
         // The terms checkbox is the only input we own. Card fields are Stripe's.
         const inputs = await page.locator('#co-sheet input').count();
         if (inputs !== 1) throw new Error(`expected only the terms checkbox, found ${inputs} inputs`);

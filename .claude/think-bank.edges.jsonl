@@ -1726,3 +1726,5 @@
 {"from":"pricing-scenario-range","to":"pricing-comparison-bases","rel":"complements"}
 {"from":"homepage-checkout-parity","to":"pricing-checkout-by-coverage","rel":"complements"}
 {"from":"homepage-checkout-parity","to":"pricing-smoke-selector","rel":"complements"}
+{"from":"membership-art-placement","to":"homepage-checkout-parity","rel":"complements"}
+{"from":"membership-art-placement","to":"dark-luxury-aesthetic","rel":"example-of"}

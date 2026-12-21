@@ -1,4 +1,4 @@
-/* Exchange photographs and engraved seals on the two membership surfaces. */
+/* Each illustration leaves its left half open for the plan name. */
 .pr-plan {
     min-width: 0;
     position: relative;
@@ -10,35 +10,15 @@
     background: #121418;
 }
 .pr-plan[data-plan="bundle"] { background: #201e19; }
-.pr-photo, .pr-plan::after {
-    position: absolute;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 174px;
-    pointer-events: none;
-}
 .pr-photo {
-    z-index: -2;
-    object-fit: cover;
-    object-position: center 47%;
-    filter: grayscale(1);
-    mask-image: linear-gradient(#0009, transparent 93%);
-}
-.pr-plan::after {
-    content: "";
-    z-index: -1;
-    background: linear-gradient(90deg,#07080be0,transparent 86%);
-    mask-image: linear-gradient(black, transparent 98%);
-}
-.pr-etch {
     position: absolute;
     z-index: -1;
-    top: 16px;
-    right: 16px;
-    width: 92px;
-    height: 92px;
-    color: #f4d8a9;
-    opacity: .95;
-    background: #13110dd6;
-    border-radius: 50%;
+    top: 0;
+    right: 0;
+    width: min(100%, 356px);
+    height: auto;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, black 46%),
+                linear-gradient(black 54%, transparent var(--art-fade, 98%));
+    mask-composite: intersect;
 }

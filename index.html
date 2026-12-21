@@ -62,8 +62,7 @@
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261219-lazy2" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261219-smooth1"></script>
-    <link rel="stylesheet" href="/assets/css/membership-cards.css">
-    <script type="module" src="/assets/js/membership-seals.js"></script>
+    <link rel="stylesheet" href="/assets/css/membership-cards.css?v=20261220-art">
     <style>
         body { background: #000; }
 
@@ -2303,7 +2302,11 @@
         @media (max-width: 1000px) {
             .home-plans { gap: 10px; }
             .home-pricing h3 { font-size: 2.2rem; }
-            .home-pricing .pr-etch { width: 72px; height: 72px; }
+        }
+        @media (min-width: 768px) and (max-width: 900px) {
+            .home-pricing .pr-plan { padding: 18px 16px; }
+            .home-pricing h3 { font-size: 1.95rem; }
+            .home-details { margin: 0 -16px -18px; padding-inline: 16px; }
         }
         @media (max-width: 767px) {
             .home-pricing { padding: 84px 16px 40px; }
@@ -2314,8 +2317,7 @@
             .home-plans { grid-template-columns: 1fr; margin: 22px 0 16px; }
             .home-pricing .pr-plan { padding: 16px 18px; }
             .home-pricing h3 { margin: 0 0 2px; font-size: 2rem; }
-            .home-pricing .pr-etch { width: 60px; height: 60px; top: 12px; }
-            .home-pricing .pr-photo, .home-pricing .pr-plan::after { height: 104px; }
+            .home-pricing .pr-photo { width: min(100%, 248px); --art-fade: 78%; }
             .home-scope { font-size: .82rem; }
             .home-price { margin: 12px 0 0; font-size: 1.55rem; }
             .home-details {
@@ -2736,33 +2738,21 @@
             <p class="home-terms">One payment for lifetime access. Limited to the first 100 members.</p>
             <div class="home-plans">
                 <a class="pr-plan" href="/pricing#single" data-plan="single">
-                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-09.jpg" alt="" loading="lazy">
-                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                        <circle r="35"/><circle r="32"/><circle r="98"/>
-                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                    </svg>
+                    <img class="pr-photo" src="/assets/images/memberships/vigil.webp" width="1024" height="512" alt="" loading="lazy">
                     <h3>Vigil</h3>
                     <span class="home-scope">One ticker</span>
                     <span class="home-price">$1,995<small>lifetime</small></span>
                     <span class="home-details">View plan <span aria-hidden="true">→</span></span>
                 </a>
                 <a class="pr-plan" href="/pricing#bundle" data-plan="bundle">
-                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-postmarket-2026-12-09.jpg" alt="" loading="lazy">
-                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                        <circle r="35"/><circle r="32"/><circle r="98"/>
-                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                    </svg>
+                    <img class="pr-photo" src="/assets/images/memberships/signum.webp" width="1024" height="512" alt="" loading="lazy">
                     <h3>Signum</h3>
                     <span class="home-scope">Six tickers</span>
                     <span class="home-price">$4,995<small>lifetime</small></span>
                     <span class="home-details">View plan <span aria-hidden="true">→</span></span>
                 </a>
                 <a class="pr-plan" href="/pricing#oculus" data-plan="oculus">
-                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-07.jpg" alt="" loading="lazy">
-                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                        <circle r="35"/><circle r="32"/><circle r="98"/>
-                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                    </svg>
+                    <img class="pr-photo" src="/assets/images/memberships/oculus.webp" width="1024" height="512" alt="" loading="lazy">
                     <h3>Oculus</h3>
                     <span class="home-scope">11 live engines</span>
                     <span class="home-price">$7,995<small>lifetime</small></span>

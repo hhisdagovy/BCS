@@ -13,8 +13,7 @@
     <link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
     <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="/assets/css/signal-style.css">
-    <link rel="stylesheet" href="/assets/css/membership-cards.css">
-    <script type="module" src="/assets/js/membership-seals.js"></script>
+    <link rel="stylesheet" href="/assets/css/membership-cards.css?v=20261220-art">
     <style>
         body { overflow-x: clip; }
 
@@ -49,7 +48,7 @@
         }
         .pr-mast, .pr-grid, .pr-jump, .pr-build { max-width: 1120px; margin-inline: auto; }
         .pr-mast { margin-bottom: 32px; }
-        .pr-kicker, .rc-label, .pr-index {
+        .pr-kicker, .rc-label {
             font: 550 .68rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: var(--gold); text-transform: uppercase; letter-spacing: .16em;
         }
@@ -60,15 +59,15 @@
         .pr-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; scroll-margin-top: 100px; }
         .pr-plan {
             scroll-margin-top: 108px; font-size: .89rem; line-height: 1.5;
-            display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto 1fr;
+            display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto 1fr;
         }
         .pr-tile, .pr-panel { display: contents; }
         .pr-plan h2 {
             font: 400 2.8rem/1 var(--serif); color: var(--paper); letter-spacing: -.045em;
-            margin: 12px 0 14px; grid-column: 1 / -1;
+            margin: 0 0 4px;
         }
         #full { scroll-margin-top: 160px; }
-        .pr-price { grid-area: 3 / 1; align-self: center; font-size: 1.65rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
+        .pr-price { margin-top: 18px; font-size: 1.65rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
         .pr-price span { margin: 4px 0 0 6px; color: var(--muted); font-size: .8rem; letter-spacing: 0; font-weight: 400; }
         .pr-plan ul {
             list-style: none; color: #c9cbd1; margin: 16px 0; padding: 16px 0 0;
@@ -96,8 +95,7 @@
         .pr-jump a { text-decoration: none; font-size: .86rem; color: #c4c6cc; }
         .pr-jump a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
         main :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-        .pr-index::before { content: "No. "; }
-        .pr-scope { grid-area: 3 / 2; align-self: center; text-align: right; font-size: .83rem; color: var(--gold); }
+        .pr-descriptor { font-size: .9rem; color: var(--gold); }
         .pr-plan li:first-child { display: none; }
         @media (min-width: 901px) {
             .pr-plan { grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; }
@@ -145,9 +143,7 @@
         }
 
         @media (min-width:901px) and (max-width:1060px), (max-width: 360px) {
-            .pr-price span { display: block; margin-left: 0; }
             .pr-plan h2 { font-size: 2.25rem; }
-            .pr-etch { width: 74px; height: 74px; }
         }
 
         /* Build it yourself */
@@ -765,17 +761,10 @@
                 </div>
                 <div class="pr-grid" id="memberships">
                     <article class="pr-plan" id="single" data-plan="single">
-                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-09.jpg" alt="" loading="lazy">
+                        <img class="pr-photo" src="/assets/images/memberships/vigil.webp" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                                <circle r="35"/><circle r="32"/><circle r="98"/>
-                                <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                            </svg>
-                            <span class="pr-index" aria-hidden="true">01</span>
                             <h2><span class="pr-plan-name">Vigil</span></h2>
-                            <div class="pr-scope">
-                                <p class="pr-descriptor">One ticker</p>
-                            </div>
+                            <p class="pr-descriptor">One ticker</p>
                             <p class="pr-price">$1,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="single-panel">
@@ -790,17 +779,10 @@
                         </div>
                     </article>
                     <article class="pr-plan" id="bundle" data-plan="bundle">
-                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-postmarket-2026-12-09.jpg" alt="" loading="lazy">
+                        <img class="pr-photo" src="/assets/images/memberships/signum.webp" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                                <circle r="35"/><circle r="32"/><circle r="98"/>
-                                <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                            </svg>
-                            <span class="pr-index" aria-hidden="true">02</span>
                             <h2><span class="pr-plan-name">Signum</span></h2>
-                            <div class="pr-scope">
-                                <p class="pr-descriptor">Six tickers</p>
-                            </div>
+                            <p class="pr-descriptor">Six tickers</p>
                             <p class="pr-price">$4,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="bundle-panel">
@@ -815,17 +797,10 @@
                         </div>
                     </article>
                     <article class="pr-plan" id="oculus" data-plan="oculus">
-                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-07.jpg" alt="" loading="lazy">
+                        <img class="pr-photo" src="/assets/images/memberships/oculus.webp" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
-                                <circle r="35"/><circle r="32"/><circle r="98"/>
-                                <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
-                            </svg>
-                            <span class="pr-index" aria-hidden="true">03</span>
                             <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
-                            <div class="pr-scope">
-                                <p class="pr-descriptor">11 live engines</p>
-                            </div>
+                            <p class="pr-descriptor">11 live engines</p>
                             <p class="pr-price">$7,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="oculus-panel">
