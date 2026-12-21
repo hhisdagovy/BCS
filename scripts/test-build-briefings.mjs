@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { pageHtml, buildSitemapXml, checkRows } from './build-briefings.mjs';
+import { pageHtml, buildSitemapXml, checkRows, emptyBiasCards } from './build-briefings.mjs';
 import { composeBriefingHtml } from '../assets/js/bd-render.mjs';
 import { initialArchiveHtml, frontHtml, archiveRowsHtml, moreButtonProps } from '../assets/js/bd-archive.mjs';
 
@@ -145,4 +145,15 @@ test('CLI fails closed when Supabase is unreachable', () => {
         SUPABASE_PUBLISHABLE_KEY: 'test-key'
     });
     assert.notEqual(code, 0, 'unreachable Supabase must exit non-zero');
+});
+
+test('Names cards keep their note text, long links included, and the guard catches a bare card', () => {
+    const close = { ...POSTMARKET, body: '**The Session**\n\nStocks rose.\n\n**The Names**\n\n- AAPL: Apple closed up. It was the laggard.\n- AMZN: Amazon closed up. It rose even as [New York City passed a bill Amazon said will push its delivery operations out of the city](https://example.com/amzn-bill).\n- META: Meta closed up. [Stocktwits reported](https://example.com/meta) that a product is coming.\n- TSLA: [Tesla](https://bcs.ad/pages/signals/tsla-signal) closed up, the biggest gain of the group: [Benzinga reported a rival bet as robotaxis threaten ride-hailing](https://example.com/tsla-robotaxis).\n\n**Tomorrow**\n\n- Watch the open.' };
+    const html = composeBriefingHtml(close, []);
+    for (const needle of ['Amazon closed up', 'push its delivery operations', 'Tesla', 'robotaxis threaten ride-hailing']) {
+        assert.ok(html.includes(needle), `note text renders: ${needle}`);
+    }
+    assert.deepEqual(emptyBiasCards(html), [], 'no bare cards in a healthy render');
+    assert.deepEqual(emptyBiasCards('<div class="bd-bias-ticker">AMZN</div>\n  <div class="bd-bias-note"></div>'), ['AMZN'], 'empty note is caught');
+    assert.deepEqual(emptyBiasCards('<div class="bd-bias-ticker">TSLA</div>\n</div>'), ['TSLA'], 'missing note is caught');
 });
