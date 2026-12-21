@@ -4206,3 +4206,31 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: membership-art-placement, dark-luxury-aesthetic.
 - What I did: Replaced the warrior with an engraved flame in a laurel bowl. Preserved the palette and crops, refreshed both image references and the mirror, checked both pages at 390 and 1440, and passed 21 source tests.
 - What cost the points: No deduction. One asset change left the other plans intact.
+
+### 2026-12-20 · Simulator and comparison refinement
+- Task: Merge the explicitly approved pricing PR, then refine the equity replay and membership comparison in a separate draft.
+- Self-grade: **8/10**. Solve 9, conventions 10, restraint 8, efficiency 7.
+- Applied prior lessons: dark-luxury-aesthetic, sim-chart-plot-insets, membership-art-placement.
+- What I did: Merged #912 after verifying its head and checks. Confirmed Pages deployment. Replaced the rejected skyline with a slate surface and engraved lines outside the plot. Reduced the comparison to seven differences and listed shared tools once. Checked both pages in Chromium and WebKit, 55 tests and 39 homepage assertions.
+- What cost the points: The initial skyline competed with the replay controls. A decorative border and restrained surface color fit the existing chart better.
+
+### 2026-12-20 · Six live section previews
+- Task: Offer three different approaches for the equity simulator and the membership comparison.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets, homepage-checkout-parity.
+- What I did: Added opt-in in-place switches for Exchange, Ledger and Observatory. Reused the chart and inputs, derived the ledger from the table and tested all three plan pairings. Checked Chromium and WebKit from 320 to 1224 pixels, 55 tests and 39 homepage checks.
+- What cost the points: The initial Ledger comparison was too structurally close to Exchange. I changed it to one statement row per plan before review.
+
+### 2026-12-20 · Exchange membership and toned Ledger
+- Task: Finalize membership A and soften chart B against the dark homepage.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets, dark-luxury-aesthetic.
+- What I did: Removed preview controls, retained the illustrated comparison, muted the paper and deepened chart ink. Checked Chromium and WebKit, all three plan links, 55 tests, 39 homepage checks and 17 smoke checks.
+- What cost the points: The first pass left dates close to the dark strip. Added 12px and checked both widths again.
+
+### 2026-12-20 · Neutral Ledger
+- Task: Remove the gold cast from the selected chart and merge the selected pair.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets.
+- What I did: Neutralized the plot, engraving and surround. Verified replay, keyboard and timeframe in Chromium and WebKit at two widths and passed 39 homepage checks.
+- What cost the points: The prior parchment pass kept warmth across a broad surface.

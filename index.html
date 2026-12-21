@@ -1108,7 +1108,6 @@
         }
         .founder-head { position: relative; text-align: center; margin: 0 0 2.2rem; }
         .numbers-eyebrow,
-        .idx-sim-title,
         .founder-eyebrow {
             display: inline-flex;
             align-items: center;
@@ -1353,63 +1352,36 @@
             position: relative;
             overflow: clip;
         }
+        /* The engraved border stays above the plotted series and clear of the deck lip. */
         .idx-sim-section::before {
-            content: '';
+            content: "";
             position: absolute;
-            inset: 0;
-            z-index: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.06) 1px, transparent 1px);
-            background-size: 34px 34px;
+            inset: 50px 0 auto;
+            height: 700px;
             pointer-events: none;
-            opacity: 0.5;
+            background: #111319;
+            mask-image: linear-gradient(transparent, black 18%);
         }
-        .idx-sim-inner {
-            position: relative;
-            z-index: 2;
-            max-width: 1440px;
-            margin: 0 auto;
+        .sim-engraving {
+            position: absolute; top: 55px; left: 0; width: 100%; height: 200px;
+            color: #bac0ca; opacity: .2; pointer-events: none;
+            mask-image: linear-gradient(transparent, black 32%, transparent 96%),
+                        linear-gradient(90deg, black 10%, transparent 39% 61%, black 90%);
+            mask-composite: intersect;
         }
-        .idx-sim-head {
-            position: relative;
-            width: fit-content;
-            text-align: center;
-            max-width: 800px;
-            margin: 0 auto 16px;
+        @media (max-width: 767px) {
+            .sim-engraving { height: 156px; width: 136%; left: -18%; opacity: .23; }
         }
-        .sim-garden {
-            position: absolute; inset: 0; pointer-events: none;
-            color: color-mix(in srgb, var(--secondary-gold) 65%, #080a10);
-        }
-        .sim-branch {
-            --branch-width: clamp(135px, calc(50vw - 222px), 252px);
-            position: absolute;
-            /* The stem starts 80 units down a 300-unit-wide drawing. */
-            top: calc(50% - var(--branch-width) * 80 / 300);
-            width: var(--branch-width);
-        }
-        .sim-branch.left { right: calc(100% - 58px); }
-        .sim-branch.right { left: calc(100% - 58px); }
-        @media (prefers-reduced-motion: no-preference) {
-            :is(.sim-garden, .founder-crest):not(.growing) { visibility: hidden; }
-            .sim-garden.growing .sim-leaf {
-                animation: sim-leaf-turn 4.5s ease-in-out calc(1.5s + var(--delay)) infinite alternate;
-            }
-            .sim-garden.growing .right .sim-leaf { animation-duration: 5.3s; }
-            @keyframes sim-leaf-turn { to { transform: rotate(5deg); } }
-        }
-        @media (max-width: 740px) {
-            .sim-branch { width: 51%; top: auto; bottom: calc(100% - 32px); overflow: visible; }
-            .sim-shoot { transform-origin: 0 80px; transform: rotate(-10deg); }
-            .sim-branch.left { right: 49%; }
-            .sim-branch.right { left: 49%; }
-        }
+        .idx-sim-inner { position: relative; z-index: 2; max-width: 1190px; margin: auto; }
+        .idx-sim-head { text-align: center; margin-bottom: 24px; }
         .idx-sim-title {
-            position: relative;
-            margin: 0;
-            line-height: inherit;
-            color: #f1ede6;
+            margin: 0; font: 400 clamp(2.6rem,4.7vw,4rem)/1 "Times New Roman", Times, serif;
+            letter-spacing: -.053em; color: #f8f5ef;
         }
-        .idx-sim-title svg { width: 1.65em; height: 1em; color: var(--secondary-gold); }
+        .idx-sim-title em { color: #dcc39b; }
+        @media (prefers-reduced-motion: no-preference) {
+            .founder-crest:not(.growing) { visibility: hidden; }
+        }
         .idx-sim-section {
             --paper:#f4f1e8;--ink:#2b2926;--ink-soft:#6b675d;--ink-line:#bdb7a8;--ink-green:#2f6b41;--ink-red:#b23a2f;
         }
@@ -1439,7 +1411,6 @@
 
         @media (max-width:560px) {
             .numbers-eyebrow,
-            .idx-sim-title,
             .founder-eyebrow { font-size: 0.72rem; padding: 0.6rem 1.2rem; gap: 0.5rem; }
             .numbers-eyebrow .numbers-dot,
             .founder-eyebrow .founder-dot { width: 6px; height: 6px; }
@@ -1526,20 +1497,27 @@
             grid-template-columns: minmax(0,1fr);
             gap: clamp(32px, 5vw, 88px);
         }
-        .chart-panel { position: relative; min-width: 0; font-variant-numeric: tabular-nums; }
+        .chart-panel {
+            --ledger-paper: #aeb1b5;
+            --plot: clamp(310px,25vw,360px);
+            --date-gap: 12px;
+            position: relative; min-width: 0; font-variant-numeric: tabular-nums;
+            border-radius: 16px; padding: 0 24px 18px;
+            background: linear-gradient(var(--ledger-paper) 0 calc(var(--plot) + 60px + var(--date-gap)), #181a1e 0);
+        }
         .sim-slider-wrap label {
             color: var(--secondary-gold); font-size: 11px; font-weight: 650;
             text-transform: uppercase; letter-spacing: .13em;
         }
         #simModeNote:empty { display: none; }
         #simAxCount, #simModeNote { margin: 14px 0 0; text-wrap: pretty; font-size: 13px; color: #bac0ca; line-height: 1.5; }
-        .chart-svg-wrap { width: 100%; position: relative; height: clamp(315px,26vw,400px); margin: 2px 0 18px; }
+        .chart-svg-wrap { width: 100%; position: relative; height: var(--plot); margin: 0 0 var(--date-gap); }
         .chart-svg-wrap svg, #simInspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
         #simInspect { opacity: 0; pointer-events: none; }
         .chart-svg-wrap:has(#simInspect:enabled) { cursor: crosshair; touch-action: pan-y pinch-zoom; }
-        .chart-svg-wrap:has(:focus-visible) { outline: 1px solid var(--primary-gold); outline-offset: 3px; }
+        .chart-svg-wrap:has(:focus-visible) { outline: 2px solid #25282d; outline-offset: 3px; }
         #simGrid line { stroke: #222631; stroke-width: 1; }
-        #simGrid text { font-size: 11px; fill: #7d8694; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+        #simGrid text { font-size: 11px; fill: #25282d; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
         #simNotes text { font-size: 11px; fill: #9a8a68; font-weight: 500; letter-spacing: .04em; paint-order: stroke; stroke: var(--darker-bg); stroke-width: 4px; }
         #simNotes .end-tag { fill: var(--secondary-gold); }
         #simNotes .end-value { fill: #e8d2a6; stroke: none; font-weight: 600; font-size: 13px; }
@@ -1558,38 +1536,53 @@
         }
         #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
         /* The equity chart, December 19th, 2026. Engraved, picked from
-           three Levels finishes: banknote hairlines cut into the gold
+           three Levels finishes: banknote hairlines cut into the gray
            silhouette, the five labelled levels strongest, ending
            number in Playfair. The draw-in runs on arrival, on every
            timeframe or ticker change, and from Replay, because a
            chart that only moves once reads as a chart that never
            moves. */
-        .sim-chart-tools { display: flex; justify-content: flex-end; margin: 2px 0 6px; }
+        .sim-chart-tools {
+            display: flex; height: 60px; color: #383b40; border-bottom: 1px solid #33394350;
+            align-items: center; justify-content: space-between;
+        }
+        .sim-chart-tools::before {
+            content: "Blue Chip Signals"; padding-left: 38px; font: 500 .76rem/30px "Times New Roman", Times, serif;
+            text-transform: uppercase; letter-spacing: .18em;
+            background: url('/assets/images/crest-logo.webp') left center / 29px auto no-repeat;
+            filter: brightness(.52);
+        }
+        #simChartWrap::before {
+            content: ""; position: absolute; inset: 12% 0 24%; pointer-events: none;
+            background: url('/assets/images/crest-logo.webp') center / contain no-repeat;
+            opacity: .12; filter: grayscale(1) brightness(.5);
+        }
+        #simStatus:not(:empty) { color: #68251c; position: absolute; top: 64px; }
         #simReplay { appearance: none; cursor: pointer; font: inherit; display: flex; align-items: center; gap: 6px;
-            min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #d8c49a;
-            font-size: 13px; font-weight: 550; background: rgb(16 22 33 / 42%);
-            box-shadow: inset 0 0 0 1px rgb(227 192 122 / 22%), inset 1px 1px 1px rgb(255 248 230 / 25%);
+            min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #f4f5f6;
+            font-size: 13px; font-weight: 550; background: #25282c;
+            box-shadow: inset 0 0 0 1px rgb(197 202 210 / 22%), inset 1px 1px 1px rgb(255 255 255 / 25%);
             transition: color 200ms ease, box-shadow 200ms ease, transform 160ms cubic-bezier(.23,1,.32,1); }
-        #simReplay:hover { color: #f6e3b8; box-shadow: inset 0 0 0 1px rgb(227 192 122 / 45%), inset 1px 1px 1px rgb(255 248 230 / 35%); }
+        #simReplay:hover { color: #ffffff; box-shadow: inset 0 0 0 1px rgb(197 202 210 / 45%), inset 1px 1px 1px rgb(255 255 255 / 35%); }
         #simReplay:active { transform: scale(.96); }
-        #simReplay:focus-visible { outline: 2px solid var(--primary-gold); outline-offset: 2px; }
+        #simReplay:focus-visible { outline: 2px solid #25282d; outline-offset: 2px; }
         #simReplay svg { transition: transform 500ms cubic-bezier(.22,1,.36,1); }
         #simReplay:hover svg { transform: rotate(-180deg); }
-        #simGlow { fill: none; stroke: rgb(227 192 122 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        #simGlow { fill: none; stroke: rgb(197 202 210 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
         #simFill { fill: url(#simFillEngraved); }
-        #simLevels line { stroke: rgb(240 216 162 / .38); stroke-width: 1; }
-        #simLevels line.engraved { stroke: rgb(240 216 162 / .15); }
-        #simLevels line.level { stroke: rgb(240 216 162 / .55); }
-        #simGrid .vline { stroke: rgb(228 207 180 / .06); stroke-width: 1; }
+        #simLevels line { stroke: #42495052; stroke-width: 1; }
+        #simLevels line.engraved { stroke: #42495040; }
+        #simLevels line.level { stroke: #42495085; }
+        #simGrid .vline { stroke: #39414930; stroke-width: 1; }
         #simBeam { fill: url(#simBeamGrad); opacity: 0; transition: opacity 180ms ease-out; }
-        #simHalo { fill: rgb(240 208 138 / .16); stroke: rgb(240 208 138 / .35); stroke-width: 1; opacity: 0; }
-        #simRing { fill: none; stroke: rgb(240 208 138 / .8); stroke-width: 1.2; opacity: 0; pointer-events: none; }
-        #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #8b93a1; }
-        #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #ecd9ae; }
-        .chart-svg-wrap .eq-line { stroke: #ecd9ae; stroke-width: 1.2; }
-        .chart-svg-wrap .baseline { stroke: rgb(227 192 122 / .4); stroke-dasharray: 2 4; }
-        .chart-svg-wrap .cross { stroke: rgb(240 216 162 / .65); stroke-dasharray: 2 4; }
-        .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #f3dcab; stroke: #07080b; stroke-width: 1.4; }
+        #simHalo { fill: rgb(70 75 81 / .16); stroke: rgb(70 75 81 / .35); stroke-width: 1; opacity: 0; }
+        #simRing { fill: none; stroke: #353a41; stroke-width: 1.2; opacity: 0; pointer-events: none; }
+        #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #25282d; }
+        #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #202327; }
+        .chart-svg-wrap .eq-line { stroke: #202327; stroke-width: 1.2; }
+        .chart-svg-wrap .baseline { stroke: #34383c; stroke-dasharray: 2 4; }
+        .chart-svg-wrap .cross { stroke: #31363b; stroke-dasharray: 2 4; }
+        .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #24282e; stroke: var(--ledger-paper); stroke-width: 1.4; }
         .chart-tip { background: rgb(7 8 11 / .78); border-color: rgb(255 255 255 / .09); border-radius: 12px;
             transition: opacity 160ms ease;
             -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
@@ -1601,7 +1594,7 @@
             #simReplay, #simBeam { transition: none; }
         }
         .sim-slider-wrap { display: grid; grid-template-columns: minmax(258px, 1fr) 1.6fr; align-items: start;
-            border-top: 1px solid #30333b; padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
+            padding-top: 20px; gap: clamp(28px, 4vw, 74px); }
         .sim-slider-row { position: relative; padding: 0 10px; }
         .sim-slider-wrap label { display: block; line-height: 16px; font-size: 10px; margin-bottom: 8px; }
         .sim-seg-label { text-align: center; }
@@ -1685,28 +1678,26 @@
         @media (max-width: 930px) {
             .idx-sim-results { grid-template-columns: minmax(0,1fr); max-width: 730px; margin: auto; }
             .idx-sim-section { padding: 100px 5vw 38px; }
-            .idx-sim-head { margin-bottom: 8px; }
+
             .idx-sim-receipt-col { display: none; }
         }
-        @media (max-width: 740px) {
-            .idx-sim-head { margin-top: 68px; }
+        @media (max-width: 800px) {
+            .idx-sim-head { margin-bottom: 14px; }
+            .idx-sim-title { font-size: clamp(2.2rem,9.4vw,3rem); }
+            .chart-panel { --plot: 260px; padding-inline: 12px; }
+            .sim-chart-tools::before { font-size: .63rem; letter-spacing: .1em; padding-left: 30px; background-size: 24px; }
         }
         @media (max-width: 620px) {
             .idx-sim-section { padding: 80px 16px 36px; }
-            .chart-svg-wrap { height: clamp(270px, 75vw, 330px); margin: 0 0 16px; }
             .chart-svg-wrap .eq-line { stroke-width: 1.55; }
             #simGrid text, #simNotes text { font-size: 11px; }
             .sim-slider-wrap { padding-top: 15px; gap: 12px; }
-            .sim-controls { gap: 7px; }
+            .sim-controls { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
             .sim-select { padding: 0 18px 0 8px; font-size: 12px; height: 44px; }
             .sim-select-wrap::after { right: 9px; width: 5px; height: 5px; }
             .sim-slider-wrap label { letter-spacing: .09em; }
         }
-        @media (max-width: 560px) {
-            .idx-sim-head { margin-top: 38px; }
-        }
         @media (max-width: 359px) {
-            .idx-sim-title { letter-spacing: .14em; }
             .sim-select { font-size: 11px; padding-left: 6px; }
         }
         @media (prefers-reduced-motion:reduce) {
@@ -2570,16 +2561,30 @@
          RISK SIMULATOR — modeled replay, right under The Numbers
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
+        <svg class="sim-engraving" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8">
+            <defs>
+                <path id="simRibbon" d="M-30 50 C110 280 200 -62 410 102 S710 110 770 90"/>
+                <g id="simThreads">
+                    <use href="#simRibbon"/>
+                    <use href="#simRibbon" transform="rotate(1 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(2 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(3 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(4 260 68)"/>
+                </g>
+                <g id="simBorder">
+                    <use href="#simThreads" transform="rotate(-10 260 68)"/>
+                    <use href="#simThreads" transform="rotate(-5 260 68)"/>
+                    <use href="#simThreads"/>
+                    <use href="#simThreads" transform="rotate(5 260 68)"/>
+                    <use href="#simThreads" transform="rotate(10 260 68)"/>
+                </g>
+            </defs>
+            <use href="#simBorder"/>
+            <use href="#simBorder" transform="translate(1440 0) scale(-1 1)"/>
+        </svg>
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
-                <span class="sim-garden" aria-hidden="true"></span>
-                <h2 class="idx-sim-title botanical-glass glass-pill">
-                    <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M2 18l6-7 5 4 6-11 5 9 5-5"/>
-                        <circle cx="29" cy="8" r="1.5" fill="currentColor"/>
-                    </svg>
-                    Equity Curve Simulator
-                </h2>
+                <h2 class="idx-sim-title">Equity curve <em>simulator.</em></h2>
             </div>
 
             <!-- Modeled equity and corresponding printout -->
@@ -2597,8 +2602,8 @@
                             <defs>
                                 <clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath>
                                 <clipPath id="simFillClip"><path id="simFillClipPath"/></clipPath>
-                                <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".17"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".07"/></linearGradient>
-                                <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e3c07a" stop-opacity="0"/><stop offset=".5" stop-color="#e3c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e3c07a" stop-opacity="0"/></linearGradient>
+                                <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#545c65" stop-opacity=".17"/><stop offset="1" stop-color="#363a40" stop-opacity=".07"/></linearGradient>
+                                <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
                             </defs>
                             <g id="simGrid"></g>
                             <rect id="simBeam" width="18" rx="9"></rect>

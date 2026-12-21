@@ -39,7 +39,7 @@ ok('numbers reconciliation present', index.includes('Why the counts differ.') &&
 ok('simulator explanation present', index.includes('id="simExplain"') && app.includes('largest peak-to-trough fall'));
 ok('simulator count reconciles sized vs priced', app.includes("' signals fit.'") && app.includes("blockedExposureCaps"));
 ok('recent tape is retired', !index.includes('closed-tape-section') && !app.includes('renderTapeStrip') && !page.includes('.home-tape'));
-ok('chart-first glass heading', index.includes('idx-sim-title botanical-glass') && !index.includes('sim-metrics'));
+ok('chart-first ledger heading', index.includes('<h2 class="idx-sim-title">Equity curve <em>simulator.</em></h2>') && !index.includes('sim-metrics'));
 for (const ticker of ['GOOGL','CRM','MSFT','TSM','AMD','SPCX']) {
   ok('track filter includes ' + ticker, track.includes(`<option value="${ticker}">`));
 }
