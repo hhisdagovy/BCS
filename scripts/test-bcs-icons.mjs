@@ -1,4 +1,4 @@
-// BCS icon system (2026-11-27): the 82 flat FigCraft marks under assets/icons/
+// BCS icon system (2026-11-27): the 83 flat FigCraft marks (82 at launch, code.svg added 2026-12-21 for the pricing build comparison) under assets/icons/
 // replace FontAwesome glyphs page by page. This suite guards the wiring:
 // every SVG is a well-formed 160x160 mark with namespaced ids, semantic
 // colors hold, FIRE and ROCKET keep all three flame layers, every converted
@@ -69,8 +69,8 @@ function remainingFa(src) {
     return [...found].sort();
 }
 
-test('icons: all 82 SVGs present, 160x160, namespaced ids, refs resolve in-file', () => {
-    assert.equal(svgFiles.length, 82, '82 icon files in assets/icons/');
+test('icons: all 83 SVGs present, 160x160, namespaced ids, refs resolve in-file', () => {
+    assert.equal(svgFiles.length, 83, '83 icon files in assets/icons/');
     for (const file of svgFiles) {
         const slug = file.replace(/\.svg$/, '');
         const src = read('assets/icons/' + file);
