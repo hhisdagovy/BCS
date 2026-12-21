@@ -4199,3 +4199,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: dark-luxury-aesthetic, membership-art-placement, homepage-checkout-parity.
 - What I did: Reduced saturation and blended illustrations into darker card surfaces on both pages. Dimmed the larger pale area of the lotus separately. Checked the desktop and mobile renders, 21 checkout and mirror tests, Chromium and WebKit.
 - What cost the points: The first Chromium run reported an image decode failure. Tested eager loading then repeated the original lazy-load checks successfully.
+
+### 2026-12-20 · Vigil flame
+- Task: Replace the warrior with a symbol that fits Signum and Oculus.
+- Self-grade: **10/10**. Solve 10, conventions 10, restraint 10, efficiency 10.
+- Applied prior lessons: membership-art-placement, dark-luxury-aesthetic.
+- What I did: Replaced the warrior with an engraved flame in a laurel bowl. Preserved the palette and crops, refreshed both image references and the mirror, checked both pages at 390 and 1440, and passed 21 source tests.
+- What cost the points: No deduction. One asset change left the other plans intact.
