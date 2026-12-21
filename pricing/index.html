@@ -13,14 +13,8 @@
     <link rel="preload" as="style" href="/assets/css/nav-premium.css?v=dashboard-chip1">
     <link rel="stylesheet" href="/assets/css/fontawesome-subset.css">
     <link rel="stylesheet" href="/assets/css/signal-style.css">
-    <script>
-        (() => {
-            const design = new URLSearchParams(location.search).get('design');
-            const review = ['a','b','c'].includes(design);
-            document.documentElement.dataset.design = review ? design : 'a';
-            if (review) document.documentElement.dataset.review = '';
-        })();
-    </script>
+    <link rel="stylesheet" href="/assets/css/membership-cards.css">
+    <script type="module" src="/assets/js/membership-seals.js"></script>
     <style>
         body { overflow-x: clip; }
 
@@ -44,7 +38,7 @@
         .pr-lead { margin-top: 20px; color: var(--muted); line-height: 1.5; text-wrap: balance; }
         .pr-inner a { text-underline-offset: 4px; }
 
-        /* The exchange photograph and masthead stay fixed across the three treatments. */
+        /* Trading Floor masthead */
         .pr-intro { padding: 152px 24px 0; position: relative; isolation: isolate; }
         .pr-intro::before {
             content: ""; position: absolute; inset: 0 0 auto; height: 460px; z-index: -1;
@@ -65,26 +59,23 @@
         .pr-mast .pr-lead { color: #dfdfe1; margin-top: 16px; font-size: .98rem; }
         .pr-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; scroll-margin-top: 100px; }
         .pr-plan {
-            min-width: 0; scroll-margin-top: 108px; position: relative; isolation: isolate;
-            border-radius: 18px; border: 1px solid #ffffff1c;
-            font-size: .89rem; line-height: 1.5;
+            scroll-margin-top: 108px; font-size: .89rem; line-height: 1.5;
             display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto 1fr;
-            padding: 24px; background: linear-gradient(135deg,#21262b,#111519 55%);
-            overflow: clip;
         }
         .pr-tile, .pr-panel { display: contents; }
         .pr-plan h2 {
-            font: 400 3rem/1 var(--serif); color: var(--paper); letter-spacing: -.045em;
-            margin: 10px 0 6px; grid-column: 1 / -1;
+            font: 400 2.8rem/1 var(--serif); color: var(--paper); letter-spacing: -.045em;
+            margin: 12px 0 14px; grid-column: 1 / -1;
         }
         #full { scroll-margin-top: 160px; }
-        .pr-price { font-size: 1.7rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
-        .pr-price span { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; letter-spacing: 0; font-weight: 400; }
-        .pr-plan ul { list-style: none; color: #c9cbd1; padding: 0; }
+        .pr-price { grid-area: 3 / 1; align-self: center; font-size: 1.65rem; line-height: 1.12; font-weight: 500; letter-spacing: -.04em; }
+        .pr-price span { margin: 4px 0 0 6px; color: var(--muted); font-size: .8rem; letter-spacing: 0; font-weight: 400; }
+        .pr-plan ul {
+            list-style: none; color: #c9cbd1; margin: 16px 0; padding: 16px 0 0;
+            border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem;
+        }
         .pr-plan li + li { margin-top: 8px; }
         .pr-plan a, .pr-faq a, .pr-build a { color: var(--gold); text-underline-offset: 3px; }
-        .pr-saving { color: var(--muted); font-size: .79rem; line-height: 1.5; }
-        .pr-saving strong { display: block; color: var(--gold); font-weight: 500; font-size: .93rem; }
         .pr-action {
             display: block; text-align: center; padding: 12px 14px; border-radius: 40px;
             text-decoration: none; line-height: 1.4; font-weight: 550;
@@ -93,42 +84,31 @@
             display: flex; justify-content: center; align-items: center; gap: 8px;
             width: 100%; min-height: 46px; border: 1px solid #ffffff38; color: var(--paper);
             background: #ffffff06; font: inherit; font-weight: 550; cursor: pointer;
-            transition: background-color .18s, color .18s;
         }
         .pr-lock { opacity: .75; }
-        .pr-plan-cta:hover { background: #ffffff16; }
-        #bundle .pr-plan-cta { background: var(--gold); color: var(--dark-bg); }
-        #bundle .pr-plan-cta:hover { background: var(--paper); }
+        .pr-plan-cta:hover { background: #ffffff16; transition: background-color .18s; }
+        /* Follow the visitor's choice when they arrive from a homepage card. */
+        .pr-grid:not(:has(.pr-plan:target)) #bundle .pr-plan-cta,
+        .pr-plan:target .pr-plan-cta { background: var(--gold); color: var(--dark-bg); }
+        .pr-grid:not(:has(.pr-plan:target)) #bundle .pr-plan-cta:hover,
+        .pr-plan:target .pr-plan-cta:hover { background: var(--paper); }
         .pr-jump { margin-top: 24px; display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
         .pr-jump a { text-decoration: none; font-size: .86rem; color: #c4c6cc; }
         .pr-jump a:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
         main :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-        .pr-shortcuts, .pr-review { display: none; }
-
-        /* A. The original certificate with its perforated savings strip. */
-        #bundle { background: linear-gradient(135deg,#41382d,#211e19 60%); }
-        #oculus { background: linear-gradient(135deg,#252832,#13141a 60%); }
-        .pr-etch {
-            display: block; position: absolute; z-index: -1; width: 220px; height: 220px;
-            right: -42px; top: -48px; color: #dad6c4; opacity: .45;
-        }
-        #bundle .pr-etch { color: #f0cf93; opacity: .72; }
         .pr-index::before { content: "No. "; }
-        .pr-scope { grid-column: 1 / -1; color: var(--gold); }
-        .pr-plan ul { margin: 20px 0; padding-top: 16px; border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem; }
+        .pr-scope { grid-area: 3 / 2; align-self: center; text-align: right; font-size: .83rem; color: var(--gold); }
         .pr-plan li:first-child { display: none; }
         @media (min-width: 901px) {
             .pr-plan { grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; }
         }
-        .pr-price, .pr-cta { grid-row: 5; align-self: center; }
-        .pr-price { grid-column: 1; }
-        .pr-cta { grid-column: 2; }
-        .pr-plan-cta { padding-inline: 22px; }
+        .pr-cta { grid-row: 5; align-self: center; grid-column: 1 / -1; }
         .pr-saving {
-            position: relative; grid-column: 1 / -1; margin: 18px -24px -24px; padding: 14px 24px 18px;
-            border-top: 1px dashed #ffffff36; background: #0002;
+            position: relative; grid-column: 1 / -1; margin: 18px -24px -24px; padding: 12px 24px 16px;
+            border-top: 1px dashed #ffffff36; background: #0002; text-align: center;
+            color: var(--muted); font-size: .79rem; line-height: 1.5;
         }
-        .pr-saving strong { margin-bottom: 2px; font-size: .85rem; }
+        .pr-saving strong { color: var(--gold); font-weight: 500; font-size: .85rem; margin-right: 5px; }
         .pr-saving::before, .pr-saving::after {
             content: ""; position: absolute; width: 16px; height: 16px; top: -9px;
             border-radius: 50%; background: #07080b;
@@ -136,27 +116,13 @@
         .pr-saving::before { left: -8px; }
         .pr-saving::after { right: -8px; }
 
-        .pr-shortcuts { max-width: 480px; margin: 24px auto 0; }
+        .pr-shortcuts { display: none; max-width: 480px; margin: 24px auto 0; }
         .pr-shortcuts a { flex: 1; text-align: center; font-size: .83rem; color: var(--muted); text-decoration: none; padding: 4px 0; }
         .pr-shortcuts a + a { border-left: var(--rule); }
         .pr-shortcuts strong { display: block; margin-top: 4px; color: var(--light-text); font-size: 1rem; }
 
-        /* The same review links sit by each decision so a comparison keeps its place. */
-        [data-review] .pr-review {
-            display: flex; padding: 4px; width: fit-content; background: #101319eb;
-            border: var(--rule); border-radius: 32px;
-        }
-        .pr-intro .pr-review { position: absolute; z-index: 10; top: 28px; right: 24px; }
-        .pr-build .pr-review { margin: 0 auto 24px; }
-        .pr-review a {
-            display: grid; place-items: center; color: var(--muted); text-decoration: none;
-            font-size: .84rem; width: 40px; height: 36px; border-radius: 24px;
-        }
-        .pr-review a[aria-current] { color: var(--dark-bg); background: var(--gold); }
         @media (max-width: 1040px) {
             .pr-grid { gap: 12px; }
-            .pr-etch { width: 166px; height: 166px; right: -38px; top: -28px; }
-            .pr-plan h2 { font-size: 2.5rem; }
             .pr-plan-cta { padding-inline: 14px; }
         }
         @media (max-width: 900px) {
@@ -166,118 +132,39 @@
             .pr-jump { gap: 12px 20px; }
             .pr-grid { grid-template-columns: minmax(0,1fr); max-width: 520px; }
             .pr-shortcuts { display: flex; }
-            .pr-etch { width: 210px; height: 210px; }
         }
         @media (max-width: 700px) {
             .pr-intro { padding-top: 96px; }
             .pr-intro::before { height: 350px; background-size: cover; background-position: center; opacity: .62; }
-            .pr-intro .pr-review { position: relative; inset: auto; margin: 0 auto 16px; }
-            .pr-review a { width: 52px; }
             .pr-mast h1 { font-size: clamp(3rem,12vw,4rem); margin-top: 12px; }
             .pr-mast .pr-lead { max-width: 290px; text-wrap: pretty; margin-top: 12px; }
             .pr-kicker { font-size: .62rem; gap: 12px; }
             .pr-kicker::after { width: 24px; }
             .pr-plan-cta { min-height: 44px; padding: 8px 14px; font-size: .84rem; }
             .pr-grid { gap: 10px; }
-            .pr-etch { width: 180px; height: 180px; }
         }
 
-        /* B. Centered certificates with the price above the feature list. */
-        [data-design="b"] .pr-plan {
-            text-align: center; color: var(--paper); border-radius: 12px;
-            background: linear-gradient(150deg, #242527, #131416 64%);
-            grid-template-columns: 1fr;
-        }
-        [data-design="b"] #bundle {
-            --gold: #604522; --paper: #241d13; --muted: #594935;
-            --rule: 1px solid #47341c40;
-            background: linear-gradient(130deg, #f3e6cc, #d9c3a0);
-        }
-        [data-design="b"] .pr-etch {
-            width: 80px; height: 80px; top: 12px; right: 50%;
-            transform: translateX(50%); color: var(--gold); opacity: .95; stroke-width: .9;
-        }
-        [data-design="b"] #bundle .pr-etch { color: var(--gold); opacity: .92; }
-        [data-design="b"] #bundle .pr-etch image { filter: brightness(.33); }
-        [data-design="b"] .pr-index {
-            grid-row: 1; display: flex; align-items: center; height: 64px; margin: -4px 0 12px;
-            font-size: .6rem; gap: 6px;
-        }
-        [data-design="b"] .pr-index::after {
-            content: ""; height: 4px; border-block: 1px solid currentColor; flex: 1;
-            opacity: .4; mask-image: linear-gradient(to left,black 44px,transparent 72px);
-        }
-        [data-design="b"] .pr-plan h2 { grid-row: 2; margin: 0; font-size: 2.6rem; letter-spacing: -.035em; }
-        [data-design="b"] .pr-scope { grid-row: 3; font-size: .82rem; margin-top: 4px; }
-        [data-design="b"] .pr-price { grid-row: 4; margin-top: 14px; font-size: 2rem; }
-        [data-design="b"] .pr-price span { display: inline; margin-left: 6px; }
-        [data-design="b"] .pr-plan ul { grid-row: 5; margin: 16px 0; padding-top: 12px; text-wrap: balance; }
-        [data-design="b"] .pr-plan li + li { margin-top: 4px; }
-        [data-design="b"] #bundle ul { color: #463722; }
-        [data-design="b"] .pr-cta { grid-area: 6 / 1; }
-        [data-design="b"] #bundle .pr-plan-cta { background: #241f18; color: #faf3e8; border-color: transparent; }
-        [data-design="b"] #bundle .pr-plan-cta:hover { background: #413629; }
-        [data-design="b"] .pr-saving {
-            grid-row: 7; margin-top: 14px; padding-block: 12px 16px; border-color: #9995;
-        }
-        [data-design="b"] #bundle .pr-saving { background: #46310e09; border-color: #49351c55; }
-        @media (min-width: 901px) {
-            [data-design="b"] .pr-plan { grid-row: span 7; }
-        }
-
-        /* C. A photographic strip behind each seal and a full-width action. */
-        [data-design="c"] .pr-plan {
-            border-radius: 16px; background: #121418;
-            --photo: url('/assets/images/brief-heroes/bcs-morning-2026-12-09.jpg');
-        }
-        [data-design="c"] #bundle {
-            --photo: url('/assets/images/brief-heroes/bcs-postmarket-2026-12-09.jpg');
-            background: #201e19;
-        }
-        [data-design="c"] #oculus { --photo: url('/assets/images/brief-heroes/bcs-morning-2026-12-07.jpg'); }
-        [data-design="c"] .pr-plan::before {
-            content: ""; z-index: -2; position: absolute; inset: 0 0 auto; height: 174px;
-            background: var(--photo) center 47% / cover; filter: grayscale(1);
-            mask-image: linear-gradient(#0009, transparent 93%);
-        }
-        [data-design="c"] .pr-plan::after {
-            content: ""; z-index: -1; position: absolute; inset: 0 0 auto; height: 174px;
-            background: linear-gradient(90deg,#07080be0,transparent 86%);
-            mask-image: linear-gradient(black, transparent 98%);
-        }
-        [data-design="c"] .pr-etch, [data-design="c"] #bundle .pr-etch {
-            top: 16px; right: 16px; width: 92px; height: 92px; color: #f4d8a9; opacity: .95;
-            background: #13110dd6; border-radius: 50%; stroke-width: .9;
-        }
-        [data-design="c"] .pr-plan h2 { margin-block: 12px 14px; font-size: 2.8rem; }
-        [data-design="c"] .pr-scope { grid-area: 3 / 2; align-self: center; text-align: right; font-size: .83rem; }
-        [data-design="c"] .pr-price { grid-area: 3 / 1; font-size: 1.65rem; }
-        [data-design="c"] .pr-price span { display: inline; margin-left: 6px; }
-        [data-design="c"] .pr-plan ul { margin: 16px 0; }
-        [data-design="c"] .pr-cta { grid-column: 1 / -1; }
-        [data-design="c"] .pr-saving { padding-block: 12px 16px; text-align: center; }
-        [data-design="c"] .pr-saving strong { display: inline; margin-right: 5px; }
         @media (min-width:901px) and (max-width:1060px), (max-width: 360px) {
-            [data-design="c"] .pr-price span { display: block; }
-            [data-design="c"] .pr-plan h2 { font-size: 2.25rem; }
-            [data-design="c"] .pr-etch, [data-design="c"] #bundle .pr-etch { width: 74px; height: 74px; }
+            .pr-price span { display: block; margin-left: 0; }
+            .pr-plan h2 { font-size: 2.25rem; }
+            .pr-etch { width: 74px; height: 74px; }
         }
 
-        /* One set of estimates, three arrangements. */
+        /* Build it yourself */
         .pr-build {
             margin: 112px auto 0; width: calc(100% - 48px); scroll-margin-top: 100px;
             --line-0: #97adbf; --line-1: #edeae3; --line-3: #d4b78b; --line-4: #918193;
         }
         .rc-layout {
-            display: grid; grid-template-columns: 1fr 1.3fr; align-items: center; gap: 24px 40px;
-            grid-template-areas: "intro intro" "picker picker" "quote bill" "explain explain";
+            display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 36px 52px;
+            grid-template-areas: "intro picker" "bill quote" "explain explain";
         }
         .rc-intro { grid-area: intro; }
-        .rc-intro h2 { font-size: clamp(3rem,4.75vw,4.4rem); text-align: left; margin: 14px 0 16px; text-wrap: balance; }
+        .rc-intro h2 { font-size: clamp(3rem,4.4vw,4.25rem); text-align: left; margin: 14px 0 16px; text-wrap: balance; }
         .rc-lead, .rc-explain p, .rc-notes p, .rc-note {
             color: #bcbfc5; font-size: .94rem; line-height: 1.55; text-wrap: pretty;
         }
-        .rc-picker { grid-area: picker; }
+        .rc-picker { grid-area: picker; width: 100%; padding-block: 14px; }
         #rc-range {
             --progress: 100%; appearance: none; display: block; width: calc(75% + 20px); margin: 0 auto;
             height: 36px; cursor: grab; background: linear-gradient(90deg,var(--gold) var(--progress),#404249 var(--progress)) center / calc(100% - 20px) 2px no-repeat;
@@ -300,20 +187,20 @@
         #rc-stops button[aria-pressed="true"]::before { display: none; }
         #rc-stops button:hover, #rc-stops button[aria-pressed="true"] { color: var(--gold); }
         #rc-stops span { display: block; margin-top: 4px; font-size: .96rem; font-weight: 550; }
-        .rc-quote { grid-area: quote; display: flex; align-items: center; gap: 32px; }
+        .rc-quote { grid-area: quote; display: flex; flex-direction: column; align-items: center; gap: 24px; }
         #rc-total {
             font: 450 3rem/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             letter-spacing: -.065em; margin-top: 8px;
         }
         .rc-facts b, .rc-row b { font-weight: 500; font-variant-numeric: tabular-nums; }
         .rc-facts span { display: block; color: var(--muted); margin-top: 2px; font-size: .78rem; }
-        .rc-bill { grid-area: bill; padding: 24px 32px; border-radius: 20px; background: #131518; border: var(--rule); }
+        .rc-bill { grid-area: bill; padding: 22px 28px; border-radius: 20px; background: #101216; border: var(--rule); }
         .rc-bill-head, .rc-row, .rc-notes li, .rc-notes dl div, .rc-notes summary {
             display: flex; justify-content: space-between; gap: 16px; align-items: center;
         }
         .rc-bill-head { padding-bottom: 20px; border-bottom: 1px solid #ffffff40; }
         #rc-name { font: italic 1.65rem/1 var(--serif); color: var(--gold); letter-spacing: -.025em; }
-        .rc-row { border-bottom: var(--rule); padding: 18px 0; font-size: .92rem; }
+        .rc-row { border-bottom: var(--rule); padding: 16px 0; gap: 12px; font-size: .92rem; }
         .rc-row small { color: var(--muted); display: block; margin-top: 5px; line-height: 1.4; font-size: .8rem; }
         .rc-row b { margin-left: auto; }
         .rc-explain { grid-area: explain; padding-top: 20px; border-top: var(--rule); }
@@ -335,38 +222,37 @@
         .rc-notes li a { white-space: nowrap; display: inline-block; margin-left: 8px; }
         .rc-notes dd { color: var(--gold); }
 
-        /* The dial and ledger share one expense list. */
-        .rc-intro { text-align: center; }
-        .rc-intro h2 { text-align: center; }
-        .rc-intro h2 em { display: inline; }
-        .rc-intro .pr-kicker { justify-content: center; }
-        .rc-intro .pr-kicker::before { content: ""; width: 40px; border-top: 1px solid #b3a17d80; }
-        .rc-lead { max-width: 57ch; margin: auto; text-wrap: balance; }
-        .rc-picker { max-width: 760px; width: 100%; margin: auto; }
-        .rc-quote { flex-direction: column; gap: 20px; }
-        .rc-dial { width: min(100%,280px); aspect-ratio: 1; position: relative; display: grid; place-items: center; text-align: center; }
-        .rc-chart { display: block; position: absolute; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 6; }
+        .rc-period {
+            display: flex; border-radius: 32px; border: var(--rule); padding: 4px;
+            background: #17191e; width: fit-content; margin: 0 auto;
+        }
+        .rc-period button {
+            border: 0; color: #c9cbd1; background: transparent; border-radius: 28px;
+            min-height: 36px; padding: 0 18px; font: inherit; font-size: .83rem; font-weight: 500; cursor: pointer;
+        }
+        .rc-period button[aria-pressed="true"] { color: #161412; background: var(--gold); }
+        .rc-intro h2 em { display: block; }
+        .rc-dial { width: min(100%,268px); aspect-ratio: 1; position: relative; display: grid; place-items: center; text-align: center; }
+        .rc-chart { display: block; position: absolute; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7.5; }
         .rc-facts { border-left: 0; padding: 0; display: flex; gap: 36px; text-align: center; }
-        .rc-row { padding: 12px 0; gap: 12px; }
         .rc-row::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--key, transparent); }
-        .rc-bill { padding: 22px 28px; }
         .rc-row:last-child { border: 0; padding-bottom: 0; }
         .rc-explain { display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; gap: 24px; }
         .rc-explain p { margin: 0; }
         @media(max-width: 1000px) {
-            .rc-layout { gap: 22px; }
-            .rc-quote { gap: 20px; }
+            .rc-layout { gap: 24px; }
             #rc-stops button { font-size: .76rem; }
         }
         @media(max-width: 800px) {
             .pr-build { width: calc(100% - 32px); max-width: 560px; margin-top: 88px; scroll-margin-top: 76px; }
             .rc-layout {
-                grid-template-columns: minmax(0,1fr); gap: 22px;
+                grid-template-columns: minmax(0,1fr);
                 grid-template-areas: "intro" "picker" "quote" "bill" "explain";
             }
-            .rc-intro h2 { font-size: clamp(2.45rem,10vw,3.35rem); }
+            .rc-intro h2 { font-size: clamp(2.4rem,10vw,3.35rem); }
             .rc-lead { font-size: .89rem; }
-            .rc-intro h2 em { display: block; }
+            .rc-picker { padding: 0; }
+            .rc-period button { min-height: 40px; padding-inline: 14px; }
             .rc-quote { justify-content: space-around; }
             .rc-label { font-size: .6rem; }
             #rc-stops button { font-size: clamp(.66rem,2.95vw,.82rem); }
@@ -382,77 +268,6 @@
             .rc-explain p { margin-top: 8px; }
             .rc-dial { width: 232px; }
             #rc-total { font-size: 2.5rem; }
-        }
-
-        /* B. A graduated dial and ledger set into the same dark paper. */
-        [data-design="b"] .rc-layout {
-            --line-0: #9daeb5; --line-1: #eee4d0; --line-3: #d4b27f; --line-4: #8e8374;
-            background: linear-gradient(125deg,#1c1c1b,#101114 70%);
-            padding: clamp(24px, 3.5vw, 48px); border-radius: 16px; border: var(--rule);
-            gap: 24px 56px; grid-template-columns: 1fr 1.2fr;
-            grid-template-areas: "intro intro" "quote bill" "picker picker" "explain explain";
-        }
-        [data-design="b"] .rc-intro h2 { font-size: clamp(2.8rem,4vw,3.8rem); }
-        [data-design="b"] .rc-intro .rc-lead { max-width: 64ch; }
-        [data-design="b"] .rc-bill { background: transparent; border: 0; padding: 0; }
-        [data-design="b"] .rc-dial { width: min(100%,246px); margin: 22px; }
-        [data-design="b"] .rc-dial::before, [data-design="b"] .rc-dial::after {
-            content: ""; position: absolute; inset: -16px; border-radius: 50%; pointer-events: none;
-        }
-        [data-design="b"] .rc-dial::before {
-            background: repeating-conic-gradient(#dfc5998c 0deg .5deg,transparent .5deg 3deg);
-            mask-image: radial-gradient(closest-side, transparent 92%, black 93%);
-        }
-        [data-design="b"] .rc-dial::after { border: 1px solid #d8c09842; inset: -22px; }
-        [data-design="b"] .rc-chart { stroke-width: 4; }
-        [data-design="b"] .rc-facts { margin-top: 6px; }
-        [data-design="b"] #rc-stops button[aria-pressed="true"] { background: #dec29512; border-radius: 8px; }
-        [data-design="b"] .rc-picker { max-width: 840px; }
-        [data-design="b"] .rc-explain { grid-template-columns: 1fr 1.6fr; }
-
-        /* C. Keep the period choice beside the chart it controls. */
-        .rc-period { display: none; }
-        [data-design="c"] .rc-period {
-            display: flex; border-radius: 32px; border: var(--rule); padding: 4px;
-            background: #17191e; width: fit-content; margin: 0 auto;
-        }
-        .rc-period button {
-            border: 0; color: #c9cbd1; background: transparent; border-radius: 28px;
-            min-height: 36px; padding: 0 18px; font: inherit; font-size: .83rem; font-weight: 500; cursor: pointer;
-        }
-        .rc-period button[aria-pressed="true"] { color: #161412; background: var(--gold); }
-        [data-design="c"] .rc-layout {
-            grid-template-areas: "intro picker" "bill quote" "explain explain";
-            grid-template-columns: 1.08fr 1fr;
-            gap: 36px 52px;
-        }
-        [data-design="c"] .rc-intro, [data-design="c"] .rc-intro h2 { text-align: left; }
-        [data-design="c"] .rc-intro h2 { font-size: clamp(3rem,4.4vw,4.25rem); }
-        [data-design="c"] .rc-intro h2 em { display: block; }
-        [data-design="c"] .rc-intro .pr-kicker { justify-content: flex-start; }
-        [data-design="c"] .rc-intro .pr-kicker::before { display: none; }
-        [data-design="c"] .rc-lead { margin: 0; text-wrap: pretty; }
-        [data-design="c"] .rc-picker { padding-block: 14px; }
-        [data-design="c"] .rc-quote { gap: 24px; }
-        [data-design="c"] .rc-dial { width: min(100%,268px); }
-        [data-design="c"] .rc-chart { stroke-width: 7.5; }
-        [data-design="c"] .rc-bill { background: #101216; }
-        [data-design="c"] .rc-row { padding-block: 16px; }
-        @media (max-width: 980px) {
-            [data-design="b"] .rc-layout, [data-design="c"] .rc-layout { gap: 24px; }
-        }
-        @media (max-width: 800px) {
-            [data-design="b"] .rc-layout, [data-design="c"] .rc-layout {
-                grid-template-columns: minmax(0,1fr); grid-template-areas: "intro" "picker" "quote" "bill" "explain";
-            }
-            [data-design="b"] .rc-layout { padding: 24px 14px; }
-            [data-design="b"] .rc-intro h2, [data-design="c"] .rc-intro h2 { font-size: clamp(2.4rem,10vw,3.35rem); }
-            [data-design="b"] .rc-dial { width: min(212px,calc(100% - 48px)); }
-            [data-design="b"] .rc-bill { padding-inline: 4px; }
-            [data-design="c"] .rc-picker { padding: 0; }
-            [data-design="c"] .rc-row { padding-block: 12px; }
-            [data-design="c"] .rc-dial { width: 232px; }
-            .rc-period button { min-height: 40px; padding-inline: 14px; }
         }
 
         .pr-compare { margin-top: 112px; scroll-margin-top: 104px; }
@@ -938,11 +753,6 @@
         <main>
 
             <section class="pr-intro" aria-label="Founding memberships">
-                <div class="pr-review" role="group" aria-label="Preview pricing designs">
-                    <a href="?design=a" aria-label="A, Classic">A</a>
-                    <a href="?design=b" aria-label="B, Mint">B</a>
-                    <a href="?design=c" aria-label="C, Exchange">C</a>
-                </div>
                 <div class="pr-mast">
                     <p class="pr-kicker">Founding membership</p>
                     <h1 class="pr-headline">Choose your<br><em>coverage.</em></h1>
@@ -954,9 +764,10 @@
                     </div>
                 </div>
                 <div class="pr-grid" id="memberships">
-                    <article class="pr-plan" id="single">
+                    <article class="pr-plan" id="single" data-plan="single">
+                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-09.jpg" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".44" aria-hidden="true">
+                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
                                 <circle r="35"/><circle r="32"/><circle r="98"/>
                                 <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
                             </svg>
@@ -978,9 +789,10 @@
                             <p class="pr-saving" id="single-saving"><strong>Save $1,000</strong>vs. one year at the future $2,995 rate</p>
                         </div>
                     </article>
-                    <article class="pr-plan" id="bundle">
+                    <article class="pr-plan" id="bundle" data-plan="bundle">
+                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-postmarket-2026-12-09.jpg" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".44" aria-hidden="true">
+                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
                                 <circle r="35"/><circle r="32"/><circle r="98"/>
                                 <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
                             </svg>
@@ -1002,9 +814,10 @@
                             <p class="pr-saving" id="bundle-saving"><strong>Save $6,975 · 58%</strong>vs. $11,970 for six engines alone</p>
                         </div>
                     </article>
-                    <article class="pr-plan" id="oculus">
+                    <article class="pr-plan" id="oculus" data-plan="oculus">
+                        <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-07.jpg" alt="" loading="lazy">
                         <div class="pr-tile">
-                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".44" aria-hidden="true">
+                            <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
                                 <circle r="35"/><circle r="32"/><circle r="98"/>
                                 <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
                             </svg>
@@ -1279,48 +1092,6 @@
             </div>
         </section>
     </div>
-    <script type="module">
-        const root = document.documentElement;
-        const design = root.dataset.design;
-
-        if (root.hasAttribute('data-review')) {
-            const links = document.querySelector('.pr-review');
-            links.querySelector('[href="?design=' + design + '"]').setAttribute('aria-current', 'page');
-            const costLinks = links.cloneNode(true);
-            costLinks.setAttribute('aria-label', 'Preview build estimates');
-            const estimate = document.getElementById('rc-range');
-            const syncReviewLinks = () => {
-                for (const link of costLinks.querySelectorAll('a')) {
-                    const url = new URL(link.href);
-                    url.searchParams.set('estimate', estimate.value);
-                    url.hash = 'build-it-yourself';
-                    link.href = url.href;
-                }
-            };
-            estimate.addEventListener('input', syncReviewLinks);
-            syncReviewLinks();
-            document.querySelector('.pr-build').prepend(costLinks);
-        }
-
-        // The fine lines form one path per seal.
-        document.querySelectorAll('.pr-etch').forEach((svg, i) => {
-            const petals = [8, 12, 16][i];
-            const path = document.createElementNS(svg.namespaceURI, 'path');
-            let lines = '';
-            for (let j = 0; j < 32; j++) {
-                const points = [];
-                for (let k = 0; k < 360; k += 2) {
-                    const a = k * Math.PI / 180;
-                    const radius = 57 + j * .78 + 15 * Math.sin(petals * a + j * .18);
-                    points.push((radius * Math.cos(a)).toFixed(1) + ',' + (radius * Math.sin(a)).toFixed(1));
-                }
-                lines += 'M' + points.join(' ') + 'Z';
-            }
-            path.setAttribute('d', lines);
-            svg.append(path);
-        });
-    </script>
-
     <script>
     (function () {
         var overlay = document.getElementById('co-overlay');
@@ -1920,7 +1691,7 @@
             });
         }
         const savedEstimate = new URLSearchParams(location.search).get('estimate');
-        if (document.documentElement.hasAttribute('data-review') && /^[0-3]$/.test(savedEstimate)) {
+        if (/^[0-3]$/.test(savedEstimate)) {
             range.value = savedEstimate;
         }
         range.addEventListener('input', renderBuild);

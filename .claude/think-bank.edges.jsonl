@@ -1724,3 +1724,5 @@
 {"from":"ios-owns-the-from-line-and-the-install-icon","to":"fontawesome-subset-check-before-icons","rel":"relates-to","updated":"2026-12-20"}
 {"from":"one-bad-row-should-not-eat-the-whole-refresh","to":"module-imports-need-their-own-cache-bust","rel":"relates-to","updated":"2026-12-20"}
 {"from":"pricing-scenario-range","to":"pricing-comparison-bases","rel":"complements"}
+{"from":"homepage-checkout-parity","to":"pricing-checkout-by-coverage","rel":"complements"}
+{"from":"homepage-checkout-parity","to":"pricing-smoke-selector","rel":"complements"}

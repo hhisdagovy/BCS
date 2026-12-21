@@ -4178,3 +4178,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-scenario-range, pricing-checkout-by-coverage, client-service-need-first.
 - What I did: Kept one exact pairing, then varied the certificate hierarchy and cost controls. Tested the first and later years against each itemized total. Checked widths from 320 to 1440, Chromium mouse, WebKit touch, 54 source tests and 14 smoke checks.
 - What cost the points: The first centered seal clipped at the card edge and touched the heading. I sized it to the space above the title and checked it again on mobile.
+
+### 2026-12-20 · Exchange pricing and homepage quotes
+- Task: Finalize C and preview all three lifetime prices on the homepage.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: member-journey-funnel, pricing-checkout-by-coverage, pricing-scenario-range, stacked-pricing-shortcuts.
+- What I did: Removed the preview controls and alternate styles. Shared the photographs and seals with a compact homepage section after the replay. Wired plan links to the matching cards and added three homepage to checkout checks. Checked 320 through 1440 pixels, Chromium mouse and WebKit touch, 55 tests, 39 homepage assertions and 17 smoke checks.
+- What cost the points: I read the page styles in multiple passes before identifying the homepage layer registry. Check that registry first for new sections.

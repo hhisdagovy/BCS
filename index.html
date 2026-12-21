@@ -62,6 +62,8 @@
     <script src="assets/js/pages/index-journey.js?v=20261218-smooth" defer></script>
     <script src="assets/js/pages/iphone-scroll.js?v=20261219-lazy2" defer></script>
     <script type="module" src="assets/js/pages/index-app.js?v=20261219-smooth1"></script>
+    <link rel="stylesheet" href="/assets/css/membership-cards.css">
+    <script type="module" src="/assets/js/membership-seals.js"></script>
     <style>
         body { background: #000; }
 
@@ -2252,6 +2254,75 @@
                 .home-deck .numbers-section, .home-deck .bcs-footer .ff-inner { padding-top: 78px; }
             }
         }
+
+        /* Lifetime memberships */
+        .home-pricing {
+            position: relative; padding: 110px 24px 76px; background: var(--darker-bg);
+            color: #faf9f6; overflow: clip; text-align: center;
+        }
+        .home-pricing-inner { max-width: 1120px; margin-inline: auto; }
+        .home-founding {
+            display: flex; justify-content: center; align-items: center; gap: 16px;
+            color: var(--secondary-gold); text-transform: uppercase;
+            font-size: .68rem; font-weight: 550; letter-spacing: .16em;
+        }
+        .home-founding::before, .home-founding::after {
+            content: ""; width: 40px; border-top: 1px solid #b3a17d80;
+        }
+        .home-pricing h2, .home-pricing h3 {
+            font: 400 clamp(3rem,5.4vw,4.8rem)/1 "Times New Roman", Times, serif;
+            letter-spacing: -.055em; color: inherit; margin: 16px 0;
+        }
+        .home-pricing h2 em { color: var(--secondary-gold); }
+        .home-terms { color: #c9cbd1; font-size: .98rem; line-height: 1.5; text-wrap: balance; }
+        .home-plans { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin: 36px 0 24px; }
+        .home-pricing .pr-plan {
+            display: block; text-align: left; color: inherit; text-decoration: none;
+            transition: border-color .18s;
+        }
+        .home-pricing .pr-plan:hover { border-color: #ffffff59; }
+        .home-pricing h3 { margin: 4px 0 6px; font-size: 2.8rem; letter-spacing: -.045em; }
+        .home-scope { font-size: .9rem; color: var(--secondary-gold); }
+        .home-price {
+            display: block; margin: 28px 0 20px; font-size: 2rem; line-height: 1.1;
+            letter-spacing: -.045em; font-weight: 500;
+        }
+        .home-price small { margin-left: 8px; font-size: .82rem; font-weight: 400; color: #bec0c7; letter-spacing: 0; }
+        .home-details {
+            display: flex; justify-content: space-between; align-items: center;
+            margin: 0 -24px -24px; padding: 14px 24px; background: #0002; border-top: 1px dashed #ffffff36;
+            font-size: .9rem; font-weight: 500;
+        }
+        .home-details span, .home-compare span { font-size: 1.25rem; line-height: 1; color: var(--secondary-gold); }
+        .home-compare {
+            display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border: 1px solid #ffffff40;
+            color: inherit; border-radius: 32px; text-decoration: none; font-size: .9rem; font-weight: 500;
+        }
+        .home-compare:hover { background: #ffffff0f; }
+        .home-pricing a:focus-visible { outline: 2px solid var(--secondary-gold); outline-offset: 3px; }
+        @media (max-width: 1000px) {
+            .home-plans { gap: 10px; }
+            .home-pricing h3 { font-size: 2.2rem; }
+            .home-pricing .pr-etch { width: 72px; height: 72px; }
+        }
+        @media (max-width: 767px) {
+            .home-pricing { padding: 84px 16px 40px; }
+            .home-pricing-inner { max-width: 480px; }
+            .home-founding { font-size: .62rem; }
+            .home-pricing h2 { font-size: 2.8rem; margin: 12px 0; text-wrap: balance; }
+            .home-terms { font-size: .88rem; }
+            .home-plans { grid-template-columns: 1fr; margin: 22px 0 16px; }
+            .home-pricing .pr-plan { padding: 16px 18px; }
+            .home-pricing h3 { margin: 0 0 2px; font-size: 2rem; }
+            .home-pricing .pr-etch { width: 60px; height: 60px; top: 12px; }
+            .home-pricing .pr-photo, .home-pricing .pr-plan::after { height: 104px; }
+            .home-scope { font-size: .82rem; }
+            .home-price { margin: 12px 0 0; font-size: 1.55rem; }
+            .home-details {
+                position: absolute; bottom: 18px; right: 18px; gap: 6px;
+                margin: 0; padding: 0; border: none; background: none; font-size: .8rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2658,6 +2729,50 @@
         </div>
     </section>
 
+    <section class="home-pricing" id="pricing" aria-labelledby="home-pricing-title">
+        <div class="home-pricing-inner">
+            <p class="home-founding">Founding membership</p>
+            <h2 id="home-pricing-title">Choose your <em>coverage.</em></h2>
+            <p class="home-terms">One payment for lifetime access. Limited to the first 100 members.</p>
+            <div class="home-plans">
+                <a class="pr-plan" href="/pricing#single" data-plan="single">
+                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-09.jpg" alt="" loading="lazy">
+                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+                        <circle r="35"/><circle r="32"/><circle r="98"/>
+                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
+                    </svg>
+                    <h3>Vigil</h3>
+                    <span class="home-scope">One ticker</span>
+                    <span class="home-price">$1,995<small>lifetime</small></span>
+                    <span class="home-details">View plan <span aria-hidden="true">→</span></span>
+                </a>
+                <a class="pr-plan" href="/pricing#bundle" data-plan="bundle">
+                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-postmarket-2026-12-09.jpg" alt="" loading="lazy">
+                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+                        <circle r="35"/><circle r="32"/><circle r="98"/>
+                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
+                    </svg>
+                    <h3>Signum</h3>
+                    <span class="home-scope">Six tickers</span>
+                    <span class="home-price">$4,995<small>lifetime</small></span>
+                    <span class="home-details">View plan <span aria-hidden="true">→</span></span>
+                </a>
+                <a class="pr-plan" href="/pricing#oculus" data-plan="oculus">
+                    <img class="pr-photo" src="/assets/images/brief-heroes/bcs-morning-2026-12-07.jpg" alt="" loading="lazy">
+                    <svg class="pr-etch" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+                        <circle r="35"/><circle r="32"/><circle r="98"/>
+                        <image href="/assets/images/crest-logo.webp" x="-23" y="-23" width="46" height="46"/>
+                    </svg>
+                    <h3>Oculus</h3>
+                    <span class="home-scope">11 live engines</span>
+                    <span class="home-price">$7,995<small>lifetime</small></span>
+                    <span class="home-details">View plan <span aria-hidden="true">→</span></span>
+                </a>
+            </div>
+            <a class="home-compare" href="/pricing#compare">Compare all plans <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
     <!-- ================================================================
          COMPANY AND FOUNDER
          ================================================================ -->
@@ -2742,7 +2857,7 @@
     <!-- ================================================================
          Page interaction logic
          ================================================================ -->
-    <script src="assets/js/pages/index.js?v=20261218-smooth"></script>
+    <script src="assets/js/pages/index.js?v=20261220-plans"></script>
     <script src="assets/js/pages/index-iceberg.js?v=20261219-iceline5" defer></script>
     <script src="assets/js/iceberg-stats.js?v=20261218-roll2" defer></script>
     <!-- Supabase: redirect signed-in users to dashboard, update login button -->

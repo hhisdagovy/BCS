@@ -118,6 +118,15 @@ try {
     if (!dropdownVisible) throw new Error('Company dropdown did not open');
     pass('home: Company dropdown opens');
 
+    // Carry the landing page quotes through the actual checkout summary.
+    const quotes = await page.locator('.home-plans a').evaluateAll(cards => cards.map(card => ({
+        href: card.getAttribute('href'),
+        name: card.querySelector('h3').textContent,
+        scope: card.querySelector('.home-scope').textContent,
+        price: card.querySelector('.home-price').textContent,
+    })));
+    if (quotes.length !== 3) throw new Error('Expected three homepage membership prices');
+
     // ── 2. pricing + the checkout sheet ──
     await page.goto(`${BASE}/pricing.html`, { waitUntil: 'domcontentloaded' });
     if (await page.locator('a[href^="https://buy.stripe.com/"]').count()) {
@@ -131,6 +140,14 @@ try {
         await page.locator(`#${id} .pr-plan-cta`).click();
         await page.waitForSelector('#co-overlay.co-open');
         await page.waitForTimeout(600); // sheet entrance
+        const quote = quotes.find(item => item.href === '/pricing#' + id);
+        const amount = await page.textContent('#co-amount');
+        if (!quote || quote.name !== await page.textContent('#co-plan') ||
+            quote.scope !== await page.textContent(`#${id} .pr-descriptor`) ||
+            quote.price !== amount + 'lifetime' || !/^lifetime/i.test(await page.textContent('#co-per'))) {
+            throw new Error(`Homepage quote differs from pricing or checkout for ${id}`);
+        }
+        pass(`home: ${id} link, coverage and lifetime price match checkout`);
         // The terms checkbox is the only input we own. Card fields are Stripe's.
         const inputs = await page.locator('#co-sheet input').count();
         if (inputs !== 1) throw new Error(`expected only the terms checkbox, found ${inputs} inputs`);
