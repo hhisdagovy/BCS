@@ -180,20 +180,13 @@
             width = chartWrap.clientWidth;
             height = chartWrap.clientHeight;
             svgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-            const small = width < 560;
-            const { startingEquity, peakEquity, lowestEquity, maxDrawdown, endingEquity } = replaySummary;
+            const { startingEquity, peakEquity, lowestEquity, endingEquity } = replaySummary;
             const last = series.length - 1;
             grid.replaceChildren();
-            notes.replaceChildren();
+            notes.textContent = money(endingEquity);
             levels.replaceChildren();
-            const endText = money(endingEquity);
-            const endLabel = mark(notes, 'text', {
-                class: 'end-value serif',
-                'text-anchor': 'end'
-            }, endText);
-            const rail = Math.max(small ? 58 : 78,
-                Math.ceil(endLabel.getComputedTextLength()) + 14);
-            const left = 7, right = width - rail - 9;
+            // Equal insets keep the endpoint halos inside the SVG at any balance.
+            const left = 8, right = width - left;
             const top = 34, bottom = height - 56;
             // Reserve at least 10% of initial capital so a small move cannot fill the plot.
             const span = peakEquity - lowestEquity;
@@ -208,8 +201,6 @@
             baseline.setAttribute('y1', y(startingEquity));
             baseline.setAttribute('y2', y(startingEquity));
             const endY = y(endingEquity);
-            endLabel.setAttribute('x', width - 5);
-            endLabel.setAttribute('y', endY + 7);
             beam.setAttribute('y', top);
             beam.setAttribute('height', bottom - top);
             if (last) {
@@ -218,14 +209,16 @@
                 const step = [1, 2, 2.5, 4, 5, 10].find(k => k * unit >= interval) * unit;
                 const axis = n => n >= 1e6 && step >= 10000 ? '$' + +(n / 1e6).toFixed(2) + 'M' :
                     n >= 1000 && step >= 100 ? '$' + +(n / 1000).toFixed(1) + 'k' : money(n);
-                // Five labelled levels, the dashboard rule: a strong
-                // line inside the gold is a value on the axis. The
-                // level lines themselves are drawn with the fill below.
+                // Keep the extremes outside the line. Omit intermediate labels
+                // where a segment crosses the space needed for the amount.
+                const labelWidth = 64; // Room for a compact USD amount and the endpoint halo.
+                const tail = points.slice(Math.floor(last * (1 - labelWidth / (right - left))));
                 for (let i = 0; i < 5; i++) {
                     const gy = top + (bottom - top) * i / 4;
-                    if (Math.abs(gy - endY) < 22) continue;
+                    if (i > 0 && i < 4 && tail.some(p => p.y < gy + 12) && tail.some(p => p.y > gy - 12)) continue;
                     mark(grid, 'text', {
-                        class: 'axis-value', x: width - 5, y: gy + 4, 'text-anchor': 'end'
+                        class: 'axis-value', x: right, y: i === 0 ? top - 13 : i === 4 ? bottom + 22 : gy + 4,
+                        'text-anchor': 'end'
                     }, axis(ceiling - extent * i / 4));
                 }
             }
@@ -240,10 +233,11 @@
             });
             const gap = fmt === fmtMonth ? 72 : 96;
             let nextX = left;
+            const tickCenter = tx => Math.min(right - 23, Math.max(left + 23, tx));
             const lastTick = [...ticks.values()].at(-1);
             for (const [label, tx] of ticks) {
-                if (tx < nextX || (tx !== lastTick && tx > lastTick - gap)) continue;
-                const center = Math.max(gap / 2, tx);
+                const center = tickCenter(tx);
+                if (center < nextX || (tx !== lastTick && center > tickCenter(lastTick) - gap)) continue;
                 mark(grid, 'line', {
                     class: 'vline', x1: tx, x2: tx, y1: top, y2: bottom
                 });
