@@ -4171,3 +4171,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: client-service-need-first, no-gold-outline-panel-borders, pricing-checkout-by-coverage, pricing-smoke-selector.
 - What I did: Paired a ledger, certificates and plan selector with three estimates views. Switched the range to four named scenarios with totals from the displayed costs. Tested all four stops, checkout summaries, details, anchors and variant changes. Chromium mouse and WebKit touch checks passed, along with 54 source tests and 14 smoke checks.
 - What cost the points: Ten concurrent browser pages caused timeouts. Smaller batches finished cleanly. WebKit mouse coordinates fell outside the viewport. A direct event check isolated the driver offset, and touch hit the intended coordinates.
+
+### 2026-12-20 · Combine approved pricing sections
+- Task: Give the Trading Floor certificate cards and the interactive cost chart three joint treatments.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-scenario-range, pricing-checkout-by-coverage, client-service-need-first.
+- What I did: Kept one exact pairing, then varied the certificate hierarchy and cost controls. Tested the first and later years against each itemized total. Checked widths from 320 to 1440, Chromium mouse, WebKit touch, 54 source tests and 14 smoke checks.
+- What cost the points: The first centered seal clipped at the card edge and touched the heading. I sized it to the space above the title and checked it again on mobile.
