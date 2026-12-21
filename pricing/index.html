@@ -268,48 +268,38 @@
 
         .pr-compare { margin-top: 112px; scroll-margin-top: 104px; }
         .pr-compare h2, .pr-faq h2, .pr-breakdown h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
-        .pr-compare h2 { position: relative; z-index: 6; }
         .pr-compare table {
-            width: 100%;
-            table-layout: fixed;
-            border-spacing: 0;
-            margin-top: 36px;
-            text-align: left;
-            font-size: .9rem;
-            line-height: 1.4;
+            width: 100%; table-layout: fixed; border-spacing: 0; margin-top: 32px;
+            font-size: .91rem; line-height: 1.4; text-align: center;
+            border: var(--rule); border-radius: 16px; overflow: clip;
+            background: #101216; font-variant-numeric: tabular-nums;
         }
         .pr-compare th { font-weight: 450; }
-        .pr-compare th:first-child { width: 34%; }
-        .pr-compare thead th {
-            position: sticky;
-            z-index: 5;
-            top: 80px;
-            background: #07080b;
-            padding: 16px 0;
-            font-size: 1rem;
-            border-bottom: var(--rule);
+        .pr-compare th:first-child { width: 31%; text-align: left; padding-left: 24px; }
+        .pr-compare thead th { background: #171a20; color: var(--gold); }
+        .pr-compare thead a {
+            display: flex; flex-direction: column; align-items: center; padding: 14px 0 20px;
+            text-decoration: none; color: var(--paper); gap: 6px;
         }
-        /* Rows must not peek through the strip between the nav and the
-           pinned header, or the header reads as if it isn't holding. */
-        .pr-compare thead th::before {
-            content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
-            height: 90px; background: #07080b;
+        .pr-compare thead a:hover { background: #ffffff09; }
+        .pr-compare thead img {
+            width: 78px; height: 78px; object-fit: cover; object-position: right center;
+            mix-blend-mode: screen; filter: saturate(.45); opacity: .68;
+            mask-image: radial-gradient(ellipse closest-side, black 64%, transparent);
         }
-        .pr-compare thead a { color: var(--light-text); text-decoration: none; }
-        .pr-compare thead a:hover { text-decoration: underline; }
-        .pr-compare-plan {
-            font-family: "Times New Roman", Times, serif;
-            font-size: .94em;
-            text-transform: uppercase;
-            letter-spacing: .13em;
-            margin-right: -.13em;
-        }
-        .pr-compare thead small { display: block; color: var(--muted); font-size: .84rem; margin-top: 4px; }
-        .pr-compare tbody :is(th,td) { border-bottom: var(--rule); padding: 14px 6px 14px 0; }
-        .pr-compare tbody th[scope="rowgroup"] { font-size: 1.12rem; font-weight: 550; padding-top: 40px; }
-        .pr-compare td { color: #c2c5ca; font-variant-numeric: tabular-nums; }
-        .pr-compare td span { color: var(--secondary-gold); }
-        .pr-compare .pr-lead { font-size: .85rem; }
+        .pr-compare thead th:nth-child(3) img { opacity: .49; }
+        .pr-compare-plan { font: 400 1.85rem/1 var(--serif); letter-spacing: -.035em; }
+        .pr-compare thead small { color: var(--gold); font-size: .95rem; }
+        .pr-compare tbody :is(th,td) { border-top: var(--rule); padding: 13px 4px; }
+        .pr-compare tbody th { color: #c4c8ce; }
+        .pr-compare tr > :nth-child(3) { background: #d8bb840a; }
+        .pr-compare thead th:nth-child(3) { background: #24211c; }
+        .pr-compare td span { color: var(--secondary-gold); font-size: 1rem; }
+        .pr-compare td [aria-label="Not included"] { color: #82868c; }
+        .pr-compare .pr-lead { font-size: .84rem; margin-top: 12px; }
+        .pr-shared { margin: 22px auto 0; line-height: 1.6; color: #c4c8ce; font-size: .91rem; }
+        .pr-shared + .pr-shared { margin-top: 4px; }
+        .pr-shared strong { color: var(--gold); font-weight: 500; }
         .pr-breakdown {
             padding: 88px 16px;
             background: linear-gradient(180deg, #07080b, #201e1c 52%, var(--darker-bg) 98%);
@@ -355,12 +345,16 @@
             .pr-breakdown { padding-block: 64px; }
         }
         @media (max-width: 640px) {
-            .pr-compare table, .pr-compare thead th, .pr-compare thead small { font-size: clamp(.7rem, 3.15vw, .86rem); }
-            .pr-compare thead th { top: 64px; }
-            .pr-compare tbody :is(th,td) { padding-right: 2px; }
-            .pr-compare tbody th[scope="rowgroup"] { font-size: 1rem; }
-            .pr-compare th:first-child { width: 32%; }
-            .pr-compare td, .pr-compare thead th { text-align: center; }
+            .pr-compare { scroll-margin-top: 76px; }
+            .pr-compare table { font-size: clamp(.72rem, 3.2vw, .86rem); margin-top: 22px; }
+            .pr-compare th:first-child { width: 32%; padding-left: 10px; }
+            .pr-compare thead a { padding: 10px 0 14px; }
+            .pr-compare thead img { width: 52px; height: 52px; }
+            .pr-compare-plan { font-size: clamp(1rem, 4.6vw, 1.35rem); }
+            .pr-compare thead small { font-size: inherit; }
+            .pr-compare tbody :is(th,td) { padding: 11px 1px; }
+            .pr-shared { font-size: .85rem; }
+            .pr-compare .pr-lead { font-size: .78rem; }
         }
 
         /* The checkout sheet. The client never leaves pricing: the
@@ -905,37 +899,25 @@
                     <table aria-labelledby="compare-title" aria-describedby="compare-note">
                         <thead>
                             <tr>
-                                <th scope="col">Membership</th>
-                                <th scope="col"><a href="#single"><span class="pr-compare-plan">Vigil</span><small>$1,995</small></a></th>
-                                <th scope="col"><a href="#bundle"><span class="pr-compare-plan">Signum</span><small>$4,995</small></a></th>
-                                <th scope="col"><a href="#oculus"><span class="pr-compare-plan">Oculus</span><small>$7,995</small></a></th>
+                                <th scope="col">Lifetime access</th>
+                                <th scope="col"><a href="#single"><img src="/assets/images/memberships/vigil.webp?v=flame" alt="" loading="lazy"><span class="pr-compare-plan">Vigil</span><small>$1,995</small></a></th>
+                                <th scope="col"><a href="#bundle"><img src="/assets/images/memberships/signum.webp" alt="" loading="lazy"><span class="pr-compare-plan">Signum</span><small>$4,995</small></a></th>
+                                <th scope="col"><a href="#oculus"><img src="/assets/images/memberships/oculus.webp" alt="" loading="lazy"><span class="pr-compare-plan">Oculus</span><small>$7,995</small></a></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><th colspan="4" scope="rowgroup">Coverage</th></tr>
                             <tr><th scope="row">Signal Engines</th><td>1</td><td>6</td><td>All 11 live</td></tr>
-                            <tr><th scope="row">Alerts on Telegram</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
                             <tr><th scope="row">Ticker playbooks</th><td>1</td><td>13</td><td>13</td></tr>
-                        </tbody>
-                        <tbody>
-                            <tr><th colspan="4" scope="rowgroup">Member tools</th></tr>
-                            <tr><th scope="row">Dashboard and Market Read</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Sector Rotation</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Unusual Activity</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Signal record</th><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Trading Journal</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Trade Planner</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Early access to what's next</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                            <tr><th scope="row">Portfolio Overview</th><td>No</td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
-                        </tbody>
-                        <tbody>
-                            <tr><th colspan="4" scope="rowgroup">Lifetime pricing</th></tr>
-                            <tr><th scope="row">One-time price</th><td>$1,995</td><td>$4,995</td><td>$7,995</td></tr>
-                            <tr><th scope="row">Per engine</th><td>$1,995</td><td>$832.50</td><td>$726.82</td></tr>
+                            <tr><th scope="row">Automatic engine additions</th><td><span role="img" aria-label="Not included">–</span></td><td><span role="img" aria-label="Not included">–</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Trade Desk</th><td><span role="img" aria-label="Not included">–</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Early feature access</th><td><span role="img" aria-label="Not included">–</span></td><td><span role="img" aria-label="Included">✓</span></td><td><span role="img" aria-label="Included">✓</span></td></tr>
+                            <tr><th scope="row">Price per engine</th><td>$1,995</td><td>$832.50</td><td>$726.82</td></tr>
                             <tr><th scope="row">Future annual rate*</th><td>$2,995</td><td>$9,995</td><td>$19,995</td></tr>
                         </tbody>
                     </table>
-                    <p class="pr-lead" id="compare-note">* After 100 founding memberships, annual rates apply. Prices in USD.</p>
+                    <p class="pr-shared"><strong>All plans include</strong> Telegram alerts, the dashboard, Market Read, Sector Rotation, Unusual Activity and the signal record.</p>
+                    <p class="pr-shared"><strong>Trade Desk includes</strong> the Trading Journal, Trade Planner and Portfolio Overview.</p>
+                    <p class="pr-lead" id="compare-note">* The first 100 members pay once for lifetime access. Annual rates apply to new members after that. Prices in USD.</p>
                 </section>
 
 

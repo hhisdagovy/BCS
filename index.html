@@ -1353,15 +1353,25 @@
             position: relative;
             overflow: clip;
         }
+        /* The engraved border stays above the plotted series and clear of the deck lip. */
         .idx-sim-section::before {
-            content: '';
+            content: "";
             position: absolute;
-            inset: 0;
-            z-index: 0;
-            background-image: radial-gradient(circle, rgba(201,176,55,0.06) 1px, transparent 1px);
-            background-size: 34px 34px;
+            inset: 50px 0 auto;
+            height: 700px;
             pointer-events: none;
-            opacity: 0.5;
+            background: linear-gradient(180deg, #1b2535, #0d1420 60%, transparent);
+            mask-image: linear-gradient(transparent, black 18%);
+        }
+        .sim-engraving {
+            position: absolute; top: 55px; left: 0; width: 100%; height: 200px;
+            color: #d5c4a4; opacity: .29; pointer-events: none;
+            mask-image: linear-gradient(transparent, black 32%, transparent 96%),
+                        linear-gradient(90deg, black 10%, transparent 39% 61%, black 90%);
+            mask-composite: intersect;
+        }
+        @media (max-width: 767px) {
+            .sim-engraving { height: 156px; width: 136%; left: -18%; opacity: .23; }
         }
         .idx-sim-inner {
             position: relative;
@@ -2570,6 +2580,27 @@
          RISK SIMULATOR — modeled replay, right under The Numbers
          ================================================================ -->
     <section class="idx-sim-section" id="risk-simulator">
+        <svg class="sim-engraving" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".8">
+            <defs>
+                <path id="simRibbon" d="M-30 50 C110 280 200 -62 410 102 S710 110 770 90"/>
+                <g id="simThreads">
+                    <use href="#simRibbon"/>
+                    <use href="#simRibbon" transform="rotate(1 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(2 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(3 260 68)"/>
+                    <use href="#simRibbon" transform="rotate(4 260 68)"/>
+                </g>
+                <g id="simBorder">
+                    <use href="#simThreads" transform="rotate(-10 260 68)"/>
+                    <use href="#simThreads" transform="rotate(-5 260 68)"/>
+                    <use href="#simThreads"/>
+                    <use href="#simThreads" transform="rotate(5 260 68)"/>
+                    <use href="#simThreads" transform="rotate(10 260 68)"/>
+                </g>
+            </defs>
+            <use href="#simBorder"/>
+            <use href="#simBorder" transform="translate(1440 0) scale(-1 1)"/>
+        </svg>
         <div class="idx-sim-inner">
             <div class="idx-sim-head ix-reveal">
                 <span class="sim-garden" aria-hidden="true"></span>

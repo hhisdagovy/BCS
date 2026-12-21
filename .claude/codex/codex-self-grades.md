@@ -4206,3 +4206,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: membership-art-placement, dark-luxury-aesthetic.
 - What I did: Replaced the warrior with an engraved flame in a laurel bowl. Preserved the palette and crops, refreshed both image references and the mirror, checked both pages at 390 and 1440, and passed 21 source tests.
 - What cost the points: No deduction. One asset change left the other plans intact.
+
+### 2026-12-20 · Simulator and comparison refinement
+- Task: Merge the explicitly approved pricing PR, then refine the equity replay and membership comparison in a separate draft.
+- Self-grade: **8/10**. Solve 9, conventions 10, restraint 8, efficiency 7.
+- Applied prior lessons: dark-luxury-aesthetic, sim-chart-plot-insets, membership-art-placement.
+- What I did: Merged #912 after verifying its head and checks. Confirmed Pages deployment. Replaced the rejected skyline with a slate surface and engraved lines outside the plot. Reduced the comparison to seven differences and listed shared tools once. Checked both pages in Chromium and WebKit, 55 tests and 39 homepage assertions.
+- What cost the points: The initial skyline competed with the replay controls. A decorative border and restrained surface color fit the existing chart better.

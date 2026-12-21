@@ -1730,3 +1730,5 @@
 {"from":"membership-art-placement","to":"dark-luxury-aesthetic","rel":"example-of"}
 {"from":"membership-art-placement","to":"stacked-pricing-shortcuts","rel":"complements"}
 {"from":"membership-art-placement","to":"client-service-need-first","rel":"example-of"}
+{"from":"sim-replay-art","to":"sim-chart-plot-insets","rel":"complements"}
+{"from":"sim-replay-art","to":"dark-luxury-aesthetic","rel":"example-of"}
