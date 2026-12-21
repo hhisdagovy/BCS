@@ -1359,12 +1359,12 @@
             inset: 50px 0 auto;
             height: 700px;
             pointer-events: none;
-            background: #161614;
+            background: #111319;
             mask-image: linear-gradient(transparent, black 18%);
         }
         .sim-engraving {
             position: absolute; top: 55px; left: 0; width: 100%; height: 200px;
-            color: #d5c4a4; opacity: .2; pointer-events: none;
+            color: #bac0ca; opacity: .2; pointer-events: none;
             mask-image: linear-gradient(transparent, black 32%, transparent 96%),
                         linear-gradient(90deg, black 10%, transparent 39% 61%, black 90%);
             mask-composite: intersect;
@@ -1498,7 +1498,7 @@
             gap: clamp(32px, 5vw, 88px);
         }
         .chart-panel {
-            --ledger-paper: #c3b9a7;
+            --ledger-paper: #aeb1b5;
             --plot: clamp(310px,25vw,360px);
             --date-gap: 12px;
             position: relative; min-width: 0; font-variant-numeric: tabular-nums;
@@ -1515,9 +1515,9 @@
         .chart-svg-wrap svg, #simInspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
         #simInspect { opacity: 0; pointer-events: none; }
         .chart-svg-wrap:has(#simInspect:enabled) { cursor: crosshair; touch-action: pan-y pinch-zoom; }
-        .chart-svg-wrap:has(:focus-visible) { outline: 2px solid #39332b; outline-offset: 3px; }
+        .chart-svg-wrap:has(:focus-visible) { outline: 2px solid #25282d; outline-offset: 3px; }
         #simGrid line { stroke: #222631; stroke-width: 1; }
-        #simGrid text { font-size: 11px; fill: #39332b; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+        #simGrid text { font-size: 11px; fill: #25282d; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
         #simNotes text { font-size: 11px; fill: #9a8a68; font-weight: 500; letter-spacing: .04em; paint-order: stroke; stroke: var(--darker-bg); stroke-width: 4px; }
         #simNotes .end-tag { fill: var(--secondary-gold); }
         #simNotes .end-value { fill: #e8d2a6; stroke: none; font-weight: 600; font-size: 13px; }
@@ -1536,14 +1536,14 @@
         }
         #simTipI { color: #9aa3b2; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
         /* The equity chart, December 19th, 2026. Engraved, picked from
-           three Levels finishes: banknote hairlines cut into the gold
+           three Levels finishes: banknote hairlines cut into the gray
            silhouette, the five labelled levels strongest, ending
            number in Playfair. The draw-in runs on arrival, on every
            timeframe or ticker change, and from Replay, because a
            chart that only moves once reads as a chart that never
            moves. */
         .sim-chart-tools {
-            display: flex; height: 60px; color: #53432d; border-bottom: 1px solid #64512c50;
+            display: flex; height: 60px; color: #383b40; border-bottom: 1px solid #33394350;
             align-items: center; justify-content: space-between;
         }
         .sim-chart-tools::before {
@@ -1559,30 +1559,30 @@
         }
         #simStatus:not(:empty) { color: #68251c; position: absolute; top: 64px; }
         #simReplay { appearance: none; cursor: pointer; font: inherit; display: flex; align-items: center; gap: 6px;
-            min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #f8f1e2;
-            font-size: 13px; font-weight: 550; background: #342e26;
-            box-shadow: inset 0 0 0 1px rgb(227 192 122 / 22%), inset 1px 1px 1px rgb(255 248 230 / 25%);
+            min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 0; color: #f4f5f6;
+            font-size: 13px; font-weight: 550; background: #25282c;
+            box-shadow: inset 0 0 0 1px rgb(197 202 210 / 22%), inset 1px 1px 1px rgb(255 255 255 / 25%);
             transition: color 200ms ease, box-shadow 200ms ease, transform 160ms cubic-bezier(.23,1,.32,1); }
-        #simReplay:hover { color: #f6e3b8; box-shadow: inset 0 0 0 1px rgb(227 192 122 / 45%), inset 1px 1px 1px rgb(255 248 230 / 35%); }
+        #simReplay:hover { color: #ffffff; box-shadow: inset 0 0 0 1px rgb(197 202 210 / 45%), inset 1px 1px 1px rgb(255 255 255 / 35%); }
         #simReplay:active { transform: scale(.96); }
-        #simReplay:focus-visible { outline: 2px solid #39332b; outline-offset: 2px; }
+        #simReplay:focus-visible { outline: 2px solid #25282d; outline-offset: 2px; }
         #simReplay svg { transition: transform 500ms cubic-bezier(.22,1,.36,1); }
         #simReplay:hover svg { transform: rotate(-180deg); }
-        #simGlow { fill: none; stroke: rgb(227 192 122 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        #simGlow { fill: none; stroke: rgb(197 202 210 / .09); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
         #simFill { fill: url(#simFillEngraved); }
-        #simLevels line { stroke: #715b3752; stroke-width: 1; }
-        #simLevels line.engraved { stroke: #715b3740; }
-        #simLevels line.level { stroke: #715b3785; }
-        #simGrid .vline { stroke: #73533330; stroke-width: 1; }
+        #simLevels line { stroke: #42495052; stroke-width: 1; }
+        #simLevels line.engraved { stroke: #42495040; }
+        #simLevels line.level { stroke: #42495085; }
+        #simGrid .vline { stroke: #39414930; stroke-width: 1; }
         #simBeam { fill: url(#simBeamGrad); opacity: 0; transition: opacity 180ms ease-out; }
-        #simHalo { fill: rgb(240 208 138 / .16); stroke: rgb(240 208 138 / .35); stroke-width: 1; opacity: 0; }
-        #simRing { fill: none; stroke: #604524; stroke-width: 1.2; opacity: 0; pointer-events: none; }
-        #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #39332b; }
-        #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #352c22; }
-        .chart-svg-wrap .eq-line { stroke: #352c22; stroke-width: 1.2; }
-        .chart-svg-wrap .baseline { stroke: #473826; stroke-dasharray: 2 4; }
-        .chart-svg-wrap .cross { stroke: #523f22; stroke-dasharray: 2 4; }
-        .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #513818; stroke: var(--ledger-paper); stroke-width: 1.4; }
+        #simHalo { fill: rgb(70 75 81 / .16); stroke: rgb(70 75 81 / .35); stroke-width: 1; opacity: 0; }
+        #simRing { fill: none; stroke: #353a41; stroke-width: 1.2; opacity: 0; pointer-events: none; }
+        #simGrid text.axis-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: 0; fill: #25282d; }
+        #simNotes .end-value.serif { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; fill: #202327; }
+        .chart-svg-wrap .eq-line { stroke: #202327; stroke-width: 1.2; }
+        .chart-svg-wrap .baseline { stroke: #34383c; stroke-dasharray: 2 4; }
+        .chart-svg-wrap .cross { stroke: #31363b; stroke-dasharray: 2 4; }
+        .chart-svg-wrap .eq-dot, .chart-svg-wrap .hover-dot { fill: #24282e; stroke: var(--ledger-paper); stroke-width: 1.4; }
         .chart-tip { background: rgb(7 8 11 / .78); border-color: rgb(255 255 255 / .09); border-radius: 12px;
             transition: opacity 160ms ease;
             -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); }
@@ -2602,8 +2602,8 @@
                             <defs>
                                 <clipPath id="simClip"><rect id="simReveal" width="100%" height="100%"/></clipPath>
                                 <clipPath id="simFillClip"><path id="simFillClipPath"/></clipPath>
-                                <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c9a45c" stop-opacity=".17"/><stop offset="1" stop-color="#5d4a28" stop-opacity=".07"/></linearGradient>
-                                <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e3c07a" stop-opacity="0"/><stop offset=".5" stop-color="#e3c07a" stop-opacity=".22"/><stop offset="1" stop-color="#e3c07a" stop-opacity="0"/></linearGradient>
+                                <linearGradient id="simFillEngraved" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#545c65" stop-opacity=".17"/><stop offset="1" stop-color="#363a40" stop-opacity=".07"/></linearGradient>
+                                <linearGradient id="simBeamGrad" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
                             </defs>
                             <g id="simGrid"></g>
                             <rect id="simBeam" width="18" rx="9"></rect>

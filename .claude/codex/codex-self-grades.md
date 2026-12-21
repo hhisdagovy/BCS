@@ -4227,3 +4227,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-replay-art, sim-chart-plot-insets, dark-luxury-aesthetic.
 - What I did: Removed preview controls, retained the illustrated comparison, muted the paper and deepened chart ink. Checked Chromium and WebKit, all three plan links, 55 tests, 39 homepage checks and 17 smoke checks.
 - What cost the points: The first pass left dates close to the dark strip. Added 12px and checked both widths again.
+
+### 2026-12-20 · Neutral Ledger
+- Task: Remove the gold cast from the selected chart and merge the selected pair.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets.
+- What I did: Neutralized the plot, engraving and surround. Verified replay, keyboard and timeframe in Chromium and WebKit at two widths and passed 39 homepage checks.
+- What cost the points: The prior parchment pass kept warmth across a broad surface.
