@@ -2205,6 +2205,12 @@
             .home-deck > .idx-sim-section, .home-deck > .founder-section {
                 padding-top: 100px;
             }
+            /* Keep the founder edge opaque as the pricing cards scroll behind it. */
+            .home-deck > .home-layer.founder-section:not(.opening) {
+                background: var(--darker-bg);
+                border-top-color: #ffffff26;
+            }
+            .founder-section > .deck-lip { display: none; }
             .home-deck > .bcs-footer { position: relative; top: auto; }
             .home-deck .bcs-footer .ff-inner { padding-top: 100px; }
             .home-deck .signal-journey::before { display: none; }

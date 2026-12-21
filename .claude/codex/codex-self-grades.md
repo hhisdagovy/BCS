@@ -4276,3 +4276,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: benchmark-logo-scope, bcs-icons-wire-as-individual-files, sim-section-glass-surface.
 - What I did: Matched logos and category art, measured text alignment, reproduced the glass bug four pixels before pricing pins, and checked the same pixels in both engines after extending the backing. The pricing link still refracts. Passed 18 smoke checks.
 - What cost the points: Padded icons widened the initial flex slot. Added a zero minimum width and measured again.
+
+### 2026-12-21 · Remove founder reflection
+- Task: Eliminate reflections along the founder edge.
+- Self-grade: **8/10**. Solve 10, conventions 9, restraint 9, efficiency 6.
+- Applied prior lessons: sim-section-glass-surface, deck-lip-refraction-test.
+- What I did: Disabled the founder lens and made the surface opaque. Compared 48 captures across Chromium and WebKit. Sampled edge pixels stayed identical at each width across scroll positions. Passed 39 homepage checks and the wheel test.
+- What cost the points: I had preserved the pricing reflection in the prior pass and missed the intended removal.
