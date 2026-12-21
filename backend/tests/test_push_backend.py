@@ -352,11 +352,14 @@ def _queue(fake, signal=None, kind="entry", event_id="ev-1"):
     return event
 
 
-def _subscribed(fake, tickers, engines=None, detail="minimal", endpoint=APPLE):
+def _subscribed(fake, tickers, engines=None, detail="minimal", endpoint=APPLE,
+                updated_at=None):
     fake.on_rpc("bcs_push_tickers_for_user", lambda p: list(tickers["tickers"]))
-    fake._store.setdefault("bcs_push_subscriptions", []).append(
-        {"user_id": "user-1", "email": "m@example.com", "endpoint": endpoint,
-         "p256dh": W.b64u(b"\x04" + b"1" * 64), "auth": W.b64u(b"2" * 16)})
+    row = {"user_id": "user-1", "email": "m@example.com", "endpoint": endpoint,
+           "p256dh": W.b64u(b"\x04" + b"1" * 64), "auth": W.b64u(b"2" * 16)}
+    if updated_at:
+        row["updated_at"] = updated_at
+    fake._store.setdefault("bcs_push_subscriptions", []).append(row)
     if engines is not None:
         fake._store["bcs_push_preferences"] = [
             {"user_id": "user-1", "engines": engines, "detail_level": detail}]
@@ -375,6 +378,66 @@ def test_dispatch_sends_once_and_dedupes(fake_supabase):
     # A retry of the same event finds the delivery row and stays quiet.
     assert P.dispatch_event(fake_supabase, event, sender=sender)["sent"] == 0
     assert len(calls) == 1
+
+
+APP_ENDPOINT = "https://web.push.apple.com/Qapp456"
+
+
+def test_both_surfaces_one_banner_newest_wins(fake_supabase):
+    # Dashboard subscribed first, app second, same member. One event,
+    # one banner, and it lands on the newest subscription.
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state, updated_at="2026-12-20T22:00:00+00:00")
+    _subscribed(fake_supabase, state, endpoint=APP_ENDPOINT,
+                updated_at="2026-12-21T12:00:00+00:00")
+    event = _queue(fake_supabase)
+    calls = []
+    sender = lambda s, n, ttl=900: (calls.append(s["endpoint"]), (201, ""))[1]
+    counts = P.dispatch_event(fake_supabase, event, sender=sender)
+    assert counts["sent"] == 1 and counts["skipped"] == 1
+    assert calls == [APP_ENDPOINT]
+    # A retry pass stays quiet on both surfaces.
+    assert P.dispatch_event(fake_supabase, event, sender=sender)["sent"] == 0
+    assert calls == [APP_ENDPOINT]
+
+
+def test_dead_newest_falls_through_to_older_surface(fake_supabase):
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state, updated_at="2026-12-20T22:00:00+00:00")
+    _subscribed(fake_supabase, state, endpoint=APP_ENDPOINT,
+                updated_at="2026-12-21T12:00:00+00:00")
+    event = _queue(fake_supabase)
+    calls = []
+
+    def sender(sub, note, ttl=900):
+        calls.append(sub["endpoint"])
+        return (410, "gone") if sub["endpoint"] == APP_ENDPOINT else (201, "")
+
+    counts = P.dispatch_event(fake_supabase, event, sender=sender)
+    assert counts["sent"] == 1 and counts["pruned"] == 1
+    assert calls == [APP_ENDPOINT, APPLE]
+
+
+def test_transient_failure_holds_the_older_surface(fake_supabase):
+    # A 503 might still have delivered, so the older surface waits for
+    # the retry instead of risking the double banner suppression exists
+    # to prevent.
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state, updated_at="2026-12-20T22:00:00+00:00")
+    _subscribed(fake_supabase, state, endpoint=APP_ENDPOINT,
+                updated_at="2026-12-21T12:00:00+00:00")
+    event = _queue(fake_supabase)
+    calls = []
+    answers = [(503, "push service down"), (201, "")]
+
+    def sender(sub, note, ttl=900):
+        calls.append(sub["endpoint"])
+        return answers.pop(0)
+
+    assert P.dispatch_event(fake_supabase, event, sender=sender)["failed"] == 1
+    assert calls == [APP_ENDPOINT]
+    assert P.dispatch_event(fake_supabase, event, sender=sender)["sent"] == 1
+    assert calls == [APP_ENDPOINT, APP_ENDPOINT]
 
 
 def test_revoked_after_subscribe_gets_nothing(fake_supabase):
