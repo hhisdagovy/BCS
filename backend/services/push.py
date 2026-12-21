@@ -421,8 +421,27 @@ def _finish_event(supabase, event_id):
     ).eq("event_id", event_id).execute()
 
 
+def newest_first(user_subs):
+    """One member's subscriptions, newest first.
+
+    Push stays subscribable on both the dashboard and the app, but one
+    event buzzes one subscription per member: a phone with both
+    installed must not get two banners for one alert. The server can't
+    tell two installs are the same phone, so the newest subscription
+    wins and the rest are suppressed for that event. updated_at moves
+    on every re-subscribe, so the surface the member touched last is
+    the one that buzzes. Endpoint breaks ties so the choice is stable.
+    """
+    return sorted(
+        user_subs,
+        key=lambda r: (str(r.get("updated_at") or r.get("created_at") or ""),
+                       str(r.get("endpoint") or "")),
+        reverse=True)
+
+
 def dispatch_event(supabase, event, sender=None):
-    """Send one outbox event to every phone that's entitled right now.
+    """Send one outbox event to every member entitled right now, one
+    subscription per member, newest first.
 
     Returns counts. The event finishes when nobody is left to retry:
     everyone eligible either got it, was pruned, or used up their
@@ -483,11 +502,17 @@ def dispatch_event(supabase, event, sender=None):
             continue
         detail = clean_detail((prefs or {}).get("detail_level"))
         note = alert_note(signal, kind, detail)
-        for row in user_subs:
+        ranked = newest_first(user_subs)
+        for i, row in enumerate(ranked):
             h = endpoint_hash(row["endpoint"])
             prior = deliveries.get(h)
-            if prior and prior.get("status") in ("sent", "pruned"):
-                continue
+            if prior and prior.get("status") == "sent":
+                # Already delivered to this member. The rest stay
+                # suppressed, same as a fresh send below.
+                counts["skipped"] += len(ranked) - i - 1
+                break
+            if prior and prior.get("status") == "pruned":
+                continue  # dead install; the next surface may still buzz
             attempts = int((prior or {}).get("attempts") or 0)
             if attempts >= MAX_DELIVERY_ATTEMPTS:
                 continue
@@ -508,8 +533,16 @@ def dispatch_event(supabase, event, sender=None):
                            "updated_at": datetime.now(timezone.utc).isoformat()})
             supabase.table("bcs_push_deliveries").upsert(
                 ledger, on_conflict="event_id,endpoint_hash").execute()
+            if outcome == "pruned" or (
+                    outcome == "failed"
+                    and attempts + 1 >= MAX_DELIVERY_ATTEMPTS):
+                continue  # one delivered banner is the goal, try the next
+            # Sent, or failed and holding for retry: either way this
+            # member's other subscriptions are suppressed for the event.
+            counts["skipped"] += len(ranked) - i - 1
             if outcome == "failed" and attempts + 1 < MAX_DELIVERY_ATTEMPTS:
                 retry_left = True
+            break
 
     if not retry_left:
         _finish_event(supabase, event["event_id"])
