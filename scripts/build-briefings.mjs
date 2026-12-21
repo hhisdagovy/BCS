@@ -275,6 +275,22 @@ async function pruneStale(publishedSlugs) {
     return pruned;
 }
 
+/* A Names card with a ticker and no note is a silent content drop: the
+   page still looks built, crawlers and readers just never see that name.
+   December 21st, 2026 a text extractor reported bare AMZN and TSLA cards
+   that turned out to be full in a real browser, and nothing in the build
+   would have caught the real version of that bug. This guard is that
+   missing check, shared by generation and --check. */
+export function emptyBiasCards(html) {
+    const empty = [];
+    const cardRe = /bd-bias-ticker">([^<]+)<\/div>\s*(?:<div class="bd-bias-dir[^>]*>[^<]*<\/div>\s*)?(?:<div class="bd-bias-note">([\s\S]*?)<\/div>)?/g;
+    for (const m of String(html || '').matchAll(cardRe)) {
+        const note = String(m[2] || '').replace(/<[^>]+>/g, '').trim();
+        if (!note) empty.push(m[1].trim());
+    }
+    return empty;
+}
+
 function assertPageSeo(b, html) {
     const checks = [
         [`<title>${esc(b.title)} - The Briefing Desk - Blue Chip Signals</title>`, 'title'],
@@ -291,6 +307,8 @@ function assertPageSeo(b, html) {
         if (!html.includes(needle)) fail(`generated page ${b.slug} is missing ${what}`);
     }
     if (/Loading briefing/.test(html)) fail(`generated page ${b.slug} still contains the loading shell`);
+    const emptyCards = emptyBiasCards(html);
+    if (emptyCards.length) fail(`generated page ${b.slug} has Names cards with no note text: ${emptyCards.join(', ')}`);
 }
 
 /* Hero photo for a briefing, when the brief job has pushed one.
@@ -371,6 +389,8 @@ async function check() {
             if (!html.includes(n)) { console.error(`briefings/${slug}/index.html missing: ${n}`); failures++; }
         }
         if (/Loading briefing/.test(html)) { console.error(`briefings/${slug}/index.html contains the loading shell`); failures++; }
+        const emptyCards = emptyBiasCards(html);
+        if (emptyCards.length) { console.error(`briefings/${slug}/index.html has Names cards with no note text: ${emptyCards.join(', ')}`); failures++; }
         if (!sitemapSlugs.has(slug)) { console.error(`sitemap.xml is missing briefings/${slug}`); failures++; }
     }
     for (const slug of sitemapSlugs) {
