@@ -1736,3 +1736,6 @@
 {"from":"section-preview-in-place","to":"sim-replay-art","rel":"complements"}
 {"from":"sim-replay-art","to":"membership-art-placement","rel":"complements"}
 {"from":"sim-replay-art","to":"client-service-need-first","rel":"example-of"}
+{"from":"both-push-surfaces-one-banner-per-member","to":"telegram-signal-delivery","rel":"relates-to","updated":"2026-12-21"}
+{"from":"push-copy-needs-translating-in-history-views","to":"sg-real-premium-first-simulator-20261214","rel":"relates-to","updated":"2026-12-20"}
+{"from":"a-refresh-rule-cannot-hold-preview-freshness","to":"requested-preview-lifetime-outlives-turn","rel":"relates-to","updated":"2026-12-20"}

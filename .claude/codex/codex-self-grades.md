@@ -4234,3 +4234,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-replay-art, sim-chart-plot-insets.
 - What I did: Neutralized the plot, engraving and surround. Verified replay, keyboard and timeframe in Chromium and WebKit at two widths and passed 39 homepage checks.
 - What cost the points: The prior parchment pass kept warmth across a broad surface.
+### 2026-12-21 · Push duplicate suppression across dashboard and app
+- Task: Keep push subscribable on both surfaces but buzz one subscription per member per event, newest wins, before the dispatcher flip.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: telegram-signal-delivery, grading after the push still trips the gate.
+- What I did: The dispatcher ranks a member's subscriptions newest first by updated_at and sends one per event. A pruned or exhausted newest falls through to the next surface, a transient failure holds the rest for the retry so a maybe-delivered 503 cannot double-buzz, and suppressed rows count as skipped. Three new tests cover both surfaces, dead newest, and transient hold; push suite 56 passed, full backend 175 passed.
+- What cost the point: Newest-wins is a proxy, not device identity. A member with a phone and a desktop subscribed gets one banner, on whichever surface subscribed last, and the test button still sends to every surface by design. Real per-device grouping needs an origin and device label captured at subscribe time.
