@@ -4290,3 +4290,9 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: sim-chart-plot-insets, deck-lip-refraction-test.
 - What I did: Restored the founder lens over the backed pricing panel. Verified the empty rim before pinning and distorted pricing content after. Moved ending equity into the header and checked all five timeframes and both endpoints in Chromium and WebKit at 320, 398 and 1297px.
 - What cost the points: I previously removed the desired distortion. The acceptance check must cover real content moving through the lens as well as the empty state.
+### 2026-12-21 · Push duplicate suppression across dashboard and app
+- Task: Keep push subscribable on both surfaces but buzz one subscription per member per event, newest wins, before the dispatcher flip.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 9, efficiency 9.
+- Applied prior lessons: telegram-signal-delivery, grading after the push still trips the gate.
+- What I did: The dispatcher ranks a member's subscriptions newest first by updated_at and sends one per event. A pruned or exhausted newest falls through to the next surface, a transient failure holds the rest for the retry so a maybe-delivered 503 cannot double-buzz, and suppressed rows count as skipped. Three new tests cover both surfaces, dead newest, and transient hold; push suite 56 passed, full backend 175 passed.
+- What cost the point: Newest-wins is a proxy, not device identity. A member with a phone and a desktop subscribed gets one banner, on whichever surface subscribed last, and the test button still sends to every surface by design. Real per-device grouping needs an origin and device label captured at subscribe time.

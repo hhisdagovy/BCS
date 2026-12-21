@@ -297,7 +297,9 @@ test('guards: pricing and bundle stay at six, nav points at the channel hub', ()
         // Checkout lives in the sheet now, so the cards carry buttons and
         // the PayPal links sit in the sheet script, keyed by plan id.
         assert.match(page, /Signum covers SPY, AAPL, TSLA, META, MSFT and AMZN/, rel);
-        assert.match(page, /SPY, AAPL, MSFT, TSLA, META, and AMZN signal access/, rel + ' meta description names the same six');
+        // Rank's meta (December 21st, 2026) names the three plans and
+        // prices instead of the six, since Oculus covers every live engine.
+        assert.match(page, /Founding lifetime pricing for Blue Chip Signals, capped at 100 members: Vigil \$1,995, Signum \$4,995, and Oculus \$7,995 before annual rates apply\./, rel + ' meta description names the three plans');
         assert.doesNotMatch(page, /Signum covers[^<]*NVDA/, rel + ' never sells the shadow engine');
         const single = page.match(/<article[^>]*id="single"[^>]*>([\s\S]*?)<\/article>/)?.[1];
         assert.match(single, /Vigil/);
