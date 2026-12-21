@@ -379,6 +379,16 @@ a.bd-chip:focus-visible { outline: 2px solid var(--secondary-gold); outline-offs
 @media (max-width: 600px) {
     .bd-arc-row { grid-template-columns: 1fr; row-gap: 0.4rem; }
     .bd-arc-label { grid-row: auto; padding-top: 0; }
+    /* Four horizons still hold one row on a phone, but only just:
+       "THIS MONTH" at the desktop tracking is wider than its cell,
+       and a nowrap label would quietly spill over the hairline. The
+       label tracking and cell padding give first, the ticker and
+       arrow stay readable. */
+    .bd-arc-strip--wide .bd-arc-cell { padding: 0.9rem 0.2rem 1rem; }
+    .bd-arc-strip--wide .bd-arc-cell-label { font-size: 0.58rem; letter-spacing: 0.07em; }
+    .bd-arc-strip--wide .bd-arc-ticker { font-size: 1rem; }
+    .bd-arc-strip--wide .bd-arc-arrow,
+    .bd-arc-strip--wide .bd-arc-mark { margin-left: 0.3rem; }
 }
 
 /* ---------- ticker bias ----------

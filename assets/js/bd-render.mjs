@@ -195,7 +195,7 @@ function tickerChipHtml(t) {
                              grade: m[3] ? marks[m[3]] : 'pending', mark: m[3] || '○' });
             }
             if (!cells.length) return null;
-            let html = '<div class="bd-arc-strip" style="--bd-arc-cells:' + cells.length + '">\n';
+            let html = '<div class="bd-arc-strip' + (cells.length >= 4 ? ' bd-arc-strip--wide' : '') + '" style="--bd-arc-cells:' + cells.length + '">\n';
             for (const c of cells) {
                 html += '<div class="bd-arc-cell">'
                     + '<div class="bd-arc-cell-label">' + esc(c.label) + '</div>'
