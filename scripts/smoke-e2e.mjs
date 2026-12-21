@@ -133,6 +133,35 @@ try {
     if (await page.locator('a[href^="https://buy.stripe.com/"]').count()) {
         throw new Error('a Payment Link anchor survived on pricing');
     }
+    // Build comparison. Switch use without resetting the period or either slider choice.
+    const calculator = page.locator('#build-it-yourself');
+    const choose = name => calculator.getByRole('button', { name, exact: true }).click();
+    async function checkEstimate(first, later, recurring = false) {
+        const values = await calculator.evaluate(section => {
+            const dollars = el => Number(el.textContent.replace(/[$,]/g, ''));
+            const value = selector => dollars(section.querySelector(selector));
+            return [
+                value('#rc-total'), value('#rc-later'), value('#rc-stops [aria-pressed=true] span'),
+                [...section.querySelectorAll('.rc-row b')].reduce((sum, el) => sum + dollars(el), 0)
+            ];
+        });
+        const [shown, other] = recurring ? [later, first] : [first, later];
+        if (values.join() !== [shown, other, shown, shown].join()) {
+            throw new Error(`Expected build costs ${shown} and ${other}, got ${values}`);
+        }
+    }
+    await checkEstimate(61291, 8987);
+    await choose('Each year after');
+    await checkEstimate(61291, 8987, true);
+    await choose('Commercial');
+    await checkEstimate(206135, 140755, true);
+    await calculator.locator('#rc-range').press('End');
+    await choose('First year');
+    await checkEstimate(242135, 176755);
+    await choose('Personal');
+    await checkEstimate(61291, 8987);
+    pass('pricing: personal and commercial build costs reconcile across periods');
+
     const PAYPAL = {
         single: 'https://www.paypal.com/ncp/payment/M8EFBDUFM3L8N',
         bundle: 'https://www.paypal.com/ncp/payment/WQBC88N644RCU',
