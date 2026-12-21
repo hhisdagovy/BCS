@@ -4296,3 +4296,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: telegram-signal-delivery, grading after the push still trips the gate.
 - What I did: The dispatcher ranks a member's subscriptions newest first by updated_at and sends one per event. A pruned or exhausted newest falls through to the next surface, a transient failure holds the rest for the retry so a maybe-delivered 503 cannot double-buzz, and suppressed rows count as skipped. Three new tests cover both surfaces, dead newest, and transient hold; push suite 56 passed, full backend 175 passed.
 - What cost the point: Newest-wins is a proxy, not device identity. A member with a phone and a desktop subscribed gets one banner, on whichever surface subscribed last, and the test button still sends to every surface by design. Real per-device grouping needs an origin and device label captured at subscribe time.
+
+### 2026-12-21 · Pricing merge preparation
+- Task: Integrate the approved pricing and simulator draft with current main.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 10, efficiency 8.
+- Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
+- What I did: Checked the 15-file diff against current main, retained the updated pricing copy and verified 54 tests and mirror generation.
+- What cost the points: The sync range included upstream production changes that triggered the local memory gate.

@@ -1751,3 +1751,4 @@
 {"from":"push-copy-needs-translating-in-history-views","to":"sg-real-premium-first-simulator-20261214","rel":"relates-to","updated":"2026-12-20"}
 {"from":"a-refresh-rule-cannot-hold-preview-freshness","to":"requested-preview-lifetime-outlives-turn","rel":"relates-to","updated":"2026-12-20"}
 {"from":"faq-copy-lives-in-three-places-and-the-table-wins","to":"derive-published-stats-from-live-rows","rel":"relates-to","updated":"2026-12-21"}
+{"from":"pricing-sync-verify-base","to":"homepage-checkout-parity","rel":"complements"}
