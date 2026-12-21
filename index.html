@@ -2336,6 +2336,18 @@
             }
         }
     </style>
+    <script>
+        (() => {
+            const variant = new URLSearchParams(location.search).get('variant');
+            if (!['a', 'b', 'c'].includes(variant)) return;
+            const styles = document.createElement('link');
+            styles.rel = 'stylesheet';
+            styles.href = '/assets/css/section-preview.css';
+            document.head.append(styles);
+            const module = import('/assets/js/section-preview.js');
+            document.addEventListener('DOMContentLoaded', async () => (await module).preview(variant), { once: true });
+        })();
+    </script>
 </head>
 <body>
     <!-- Navigation -->

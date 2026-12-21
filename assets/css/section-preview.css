@@ -1,0 +1,210 @@
+/* Layout review. Only loaded in the preview. */
+[data-layout] {
+    --ivory: #eee6d6;
+    --brass: #dcc39b;
+    --ink: #2c2822;
+    --hairline: 1px solid #ffffff20;
+    --book: "Times New Roman", Times, serif;
+}
+.layout-choice, .compare-pairs {
+    display: flex; padding: 4px; width: fit-content;
+    background: #0d1017; border: var(--hairline); border-radius: 30px;
+}
+.layout-choice { position: absolute; top: 0; right: 0; z-index: 6; }
+.layout-choice button, .compare-pairs button {
+    font: inherit; font-size: .85rem; font-weight: 500; color: #ccd0d6;
+    background: transparent; border: none; border-radius: 25px;
+    min-width: 42px; min-height: 34px; cursor: pointer;
+}
+.layout-choice button[aria-pressed=true], .compare-pairs button[aria-pressed=true] {
+    color: #111317; background: var(--secondary-gold);
+}
+.layout-choice button:focus-visible, .compare-pairs button:focus-visible {
+    outline: 2px solid var(--brass); outline-offset: 2px;
+}
+#risk-simulator[data-layout] .idx-sim-inner { max-width: 1190px; }
+#risk-simulator[data-layout] .idx-sim-head {
+    margin: 0 0 24px; max-width: none; width: auto; text-align: left;
+}
+#risk-simulator[data-layout] .idx-sim-title {
+    display: block; font: 400 clamp(2.6rem,4.7vw,4rem)/1 var(--book);
+    text-transform: none; letter-spacing: -.053em; padding: 0;
+    color: #f8f5ef; background: none; border: 0; margin: 0; text-align: inherit;
+}
+#risk-simulator[data-layout] .sim-garden,
+#risk-simulator[data-layout] .sim-engraving { display: none; }
+[data-layout] .idx-sim-title em { color: var(--brass); }
+#compare[data-layout] { position: relative; }
+#compare[data-layout] .pr-compare-plan { font-family: var(--book); }
+#compare[data-layout] thead th:first-child { font-weight: 500; }
+#compare[data-layout] .pr-shared { font-size: .875rem; }
+.compare-pairs { display: none; }
+
+/* Exchange. Put the controls ahead of the chart. */
+#risk-simulator[data-layout=a] .idx-sim-results { background: linear-gradient(transparent 90px,#0f141d 160px,transparent); }
+#risk-simulator[data-layout=a]::before {
+    top: 55px; height: 320px;
+    background: linear-gradient(90deg,#0d111b 12%,#0d111ba6 54%,transparent 85%),
+        url('/assets/images/brief-heroes/bcs-morning-2026-12-10.jpg') center 41% / cover;
+    mask-image: linear-gradient(transparent,black 22%,transparent);
+    opacity: .74;
+}
+#risk-simulator[data-layout=a] .idx-sim-head { margin-bottom: 36px; }
+[data-layout=a] .chart-panel { display: flex; flex-direction: column; }
+[data-layout=a] .sim-slider-wrap {
+    order: -1; padding: 20px 24px; border: var(--hairline); border-radius: 18px;
+    background: #151922ee; margin-bottom: 16px;
+}
+[data-layout=a] .chart-svg-wrap { height: clamp(298px,25vw,350px); margin-bottom: 0; }
+#compare[data-layout=a] h2 { text-align: left; }
+#compare[data-layout=a] table {
+    background: none; border: none; border-spacing: 10px 0; width: calc(100% + 20px); margin-inline: -10px;
+}
+#compare[data-layout=a] th:first-child { width: 30%; padding-left: 0; }
+#compare[data-layout=a] thead th:first-child { background: transparent; vertical-align: bottom; padding-bottom: 20px; }
+#compare[data-layout=a] tr > :not(:first-child) { background: #121519; }
+#compare[data-layout=a] tr > :nth-child(3) { background: #1e1c19; }
+#compare[data-layout=a] thead th { border-radius: 16px 16px 0 0; }
+#compare[data-layout=a] tbody tr:last-child td { border-radius: 0 0 16px 16px; }
+#compare[data-layout=a] thead a {
+    position: relative; isolation: isolate; overflow: hidden; border-radius: inherit;
+    padding: 30px 0 22px 18px; align-items: start; gap: 10px;
+}
+#compare[data-layout=a] thead img {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+    object-position: 66% center; mask-image: linear-gradient(90deg,transparent 14%,black 73%);
+}
+#compare[data-layout=a] thead small { font-size: 1.1rem; }
+
+/* Ledger. Printed chart and a bank statement comparison. */
+#risk-simulator[data-layout=b]::before { background: #161614; }
+#risk-simulator[data-layout=b] .idx-sim-head,
+#compare[data-layout=b] h2 { text-align: center; }
+#risk-simulator[data-layout=b] .sim-engraving { display: block; opacity: .2; }
+[data-layout=b] .chart-panel {
+    background: linear-gradient(to bottom,var(--ivory) 0 calc(var(--plot) + 60px),#181a1e 0);
+    --plot: clamp(310px,25vw,360px); border-radius: 16px; padding: 0 24px 18px;
+}
+[data-layout=b] .chart-svg-wrap { height: var(--plot); margin: 0; }
+[data-layout=b] .sim-chart-tools {
+    margin: 0; height: 60px; color: #655434; border-bottom: 1px solid #64512c50;
+    align-items: center; justify-content: space-between;
+}
+[data-layout=b] .sim-chart-tools::before, .ledger-heading::before {
+    content: "Blue Chip Signals"; padding-left: 38px; font: 500 .76rem/30px var(--book);
+    text-transform: uppercase; letter-spacing: .18em;
+    background: url('/assets/images/crest-logo.webp') left center / 29px auto no-repeat;
+    filter: brightness(.52);
+}
+[data-layout=b] #simReplay { background: #342e26; color: #f8f1e2; }
+[data-layout=b] #simChartWrap::before {
+    content: ""; position: absolute; inset: 12% 0 24%;
+    background: url('/assets/images/crest-logo.webp') center / contain no-repeat;
+    opacity: .12; filter: grayscale(1) brightness(.5);
+}
+[data-layout=b] #simChart :is(#simLine,.baseline) { stroke: #473826; }
+[data-layout=b] #simChart :is(#simGrid text,#simNotes text) { fill: #514535; }
+[data-layout=b] #simGrid .vline { stroke: #835f3320; }
+[data-layout=b] #simLevels line { stroke: #81633b52; }
+[data-layout=b] #simLevels line.level { stroke: #81633b85; }
+[data-layout=b] #simChart .cross { stroke: #654621; }
+[data-layout=b] #simChart :is(#simEndDot,#simHoverDot) { fill: #513818; stroke: #eee6d6; }
+[data-layout=b] #simRing { stroke: #604524; }
+[data-layout=b] .sim-slider-wrap { border: none; }
+[data-layout=b] #simStatus:not(:empty) { color: #893829; position: absolute; top: 64px; }
+#compare[data-layout=b] table, .plan-ledger { display: none; }
+#compare[data-layout=b] .plan-ledger {
+    display: block; margin-top: 26px; background: var(--ivory); color: var(--ink);
+    border-radius: 12px; padding: 0 28px 10px;
+}
+.ledger-heading {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: .86rem; border-bottom: 3px double #826c4e80; padding: 14px 0;
+}
+.plan-entry {
+    display: grid; grid-template-columns: 1fr 2fr 1.3fr; align-items: center;
+    gap: 24px; padding: 22px 0; font-size: .88rem; line-height: 1.55;
+}
+.plan-entry + .plan-entry { border-top: 1px dashed #79604377; }
+.plan-entry a { color: inherit; text-decoration: none; }
+.plan-entry a:hover { text-decoration: underline; }
+.plan-entry strong { display: block; font: 400 2.1rem/1.1 var(--book); letter-spacing: -.04em; }
+.plan-entry a span { color: #674b26; font-weight: 550; }
+.plan-entry dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: .82rem; }
+.plan-entry dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 550; }
+@media (max-width: 800px) {
+    #compare[data-layout=b] .plan-ledger { padding: 0 14px; }
+    .ledger-heading::before { font-size: .68rem; letter-spacing: .1em; padding-left: 30px; background-size: 24px; }
+    .ledger-heading { font-size: .75rem; }
+    .plan-entry { grid-template-columns: 1fr 1.45fr; padding: 14px 0; gap: 10px; font-size: .78rem; }
+    .plan-entry strong { font-size: 1.65rem; }
+    .plan-entry dl { grid-column: 1/-1; grid-template-columns: auto auto; font-size: .76rem; gap: 1px; }
+}
+
+/* Observatory. A separate control rail and two selectable plans. */
+#risk-simulator[data-layout=c]::before {
+    background: linear-gradient(#172536,#0b1420,transparent);
+}
+#risk-simulator[data-layout=c] .idx-sim-head { padding: 12px 0; }
+#risk-simulator[data-layout=c] .idx-sim-inner::before {
+    content: ""; pointer-events: none; position: absolute; right: 14%; top: -48px;
+    width: 430px; height: 200px; opacity: .48; mask-composite: intersect; mix-blend-mode: screen;
+    background: url('/assets/images/memberships/oculus.webp') center / cover;
+    mask-image: linear-gradient(transparent,black 26%,transparent 88%), linear-gradient(to right,transparent,black 62%,black 93%,transparent);
+}
+[data-layout=c] .chart-panel {
+    display: grid; grid-template-columns: minmax(0,1fr) 298px;
+    column-gap: 30px; align-items: center;
+}
+[data-layout=c] .sim-slider-wrap {
+    grid-column: 2; grid-row: 1 / span 4; grid-template-columns: 1fr;
+    padding: 24px 18px; background: #192432; border: var(--hairline);
+    border-radius: 18px; gap: 22px;
+}
+[data-layout=c] .sim-controls { grid-template-columns: 1fr; gap: 20px; }
+[data-layout=c] .sim-seg-label { text-align: left; }
+[data-layout=c] .sim-select { border-radius: 9px; height: 42px; }
+[data-layout=c] .chart-svg-wrap { height: 342px; margin: 0; }
+[data-layout=c] .chart-panel > :not(.sim-slider-wrap) { grid-column: 1; }
+#compare[data-layout=c] { max-width: 880px; margin-inline: auto; }
+#compare[data-layout=c] h2 { text-align: left; }
+#compare[data-layout=c] .compare-pairs { display: flex; margin: 24px auto 0; }
+.compare-pairs button { padding-inline: 18px; min-height: 38px; }
+#compare[data-layout=c] table { margin-top: 18px; background: #101923; }
+#compare[data-layout=c] thead th { background: #172535; }
+#compare[data-layout=c] tbody td { background: transparent; }
+#compare[data-layout=c] thead a { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding: 18px 10%; text-align: left; }
+#compare[data-layout=c] thead img { grid-row: 1/3; width: 82px; height: 82px; }
+#compare[data-layout=c] thead small { align-self: start; }
+#compare[data-layout=c][data-exclude="2"] tr > :nth-child(2),
+#compare[data-layout=c][data-exclude="3"] tr > :nth-child(3),
+#compare[data-layout=c][data-exclude="4"] tr > :nth-child(4) { display: none; }
+
+@media (max-width: 930px) {
+    [data-layout=c] .chart-panel { display: block; }
+    [data-layout=c] .sim-controls { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    [data-layout=c] .sim-slider-wrap { padding: 16px 10px; gap: 12px; }
+    [data-layout=c] .chart-svg-wrap { height: 280px; }
+    #compare[data-layout=c] thead a { display: flex; padding: 12px 0; text-align: center; }
+    #compare[data-layout=c] thead small { align-self: center; }
+    #compare[data-layout=c] thead img { width: 54px; height: 54px; }
+}
+@media (max-width: 800px) {
+    .layout-choice { position: relative; margin: 0 auto 18px; }
+    #risk-simulator[data-layout] .idx-sim-head, #compare[data-layout] h2 { text-align: center; margin-bottom: 14px; }
+    #risk-simulator[data-layout] .idx-sim-title { font-size: clamp(2.2rem,9.4vw,3rem); }
+    #risk-simulator[data-layout=c] .idx-sim-inner::before { right: 0; width: 100%; height: 172px; }
+    #risk-simulator[data-layout=c] .idx-sim-head { padding: 0; }
+    [data-layout=a] .sim-slider-wrap { padding: 14px 8px; gap: 12px; }
+    [data-layout=a] .chart-svg-wrap { height: 264px; }
+    [data-layout=b] .chart-panel { padding-inline: 12px; --plot: 260px; }
+    [data-layout=b] .sim-chart-tools::before { font-size: .63rem; letter-spacing: .1em; padding-left: 30px; background-size: 24px; }
+    [data-layout] .sim-controls { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+    [data-layout] .sim-select { font-size: .72rem; padding: 0 16px 0 6px; }
+    #compare[data-layout=a] table { border-spacing: 3px 0; margin-inline: -3px; width: calc(100% + 6px); }
+    #compare[data-layout=a] thead a { align-items: center; padding: 8px 0 12px; gap: 4px; }
+    #compare[data-layout=a] thead img { position: static; width: 54px; height: 54px; mask-image: radial-gradient(ellipse closest-side, black 60%, transparent); object-position: right; }
+    #compare[data-layout=a] thead small { font-size: .8rem; }
+    #compare[data-layout=c] .compare-pairs { width: 100%; margin-top: 12px; }
+    .compare-pairs button { flex: 1; padding: 4px; font-size: clamp(.67rem,2.9vw,.81rem); }
+}

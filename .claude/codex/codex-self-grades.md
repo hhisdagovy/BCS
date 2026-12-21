@@ -4213,3 +4213,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: dark-luxury-aesthetic, sim-chart-plot-insets, membership-art-placement.
 - What I did: Merged #912 after verifying its head and checks. Confirmed Pages deployment. Replaced the rejected skyline with a slate surface and engraved lines outside the plot. Reduced the comparison to seven differences and listed shared tools once. Checked both pages in Chromium and WebKit, 55 tests and 39 homepage assertions.
 - What cost the points: The initial skyline competed with the replay controls. A decorative border and restrained surface color fit the existing chart better.
+
+### 2026-12-20 · Six live section previews
+- Task: Offer three different approaches for the equity simulator and the membership comparison.
+- Self-grade: **9/10**. Solve 10, conventions 10, restraint 9, efficiency 9.
+- Applied prior lessons: sim-replay-art, sim-chart-plot-insets, homepage-checkout-parity.
+- What I did: Added opt-in in-place switches for Exchange, Ledger and Observatory. Reused the chart and inputs, derived the ledger from the table and tested all three plan pairings. Checked Chromium and WebKit from 320 to 1224 pixels, 55 tests and 39 homepage checks.
+- What cost the points: The initial Ledger comparison was too structurally close to Exchange. I changed it to one statement row per plan before review.
