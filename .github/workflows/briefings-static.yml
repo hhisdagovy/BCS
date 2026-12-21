@@ -57,8 +57,17 @@ jobs:
         run: |
           node scripts/build-briefings.mjs
           node scripts/build-briefings.mjs --check
+          # Signal pages list the recent briefings that discuss each
+          # symbol, read from the committed briefing pages, so a new
+          # briefing drifts every symbol it carries a bias card for.
+          # Regenerate them here or the deploy gate (build-signal-pages
+          # --check) fails and the briefing page never goes live, which
+          # is what stranded the December 21st, 2026 post-market page.
+          node scripts/signal-pages/generate.mjs --allow-stale-status
+          node scripts/build-signal-pages.mjs --check
           # The archive page changed, so its trailing-slash mirror is stale
-          # until regenerated. The git add below covers briefings/index.html.
+          # until regenerated. The git add below covers briefings/index.html
+          # and the signal page mirrors under pages/signals/.
           node scripts/build-trailing-slash-mirrors.mjs
 
       - name: Commit and push if anything changed
@@ -66,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add briefings/ briefings.html sitemap.xml
+          git add briefings/ briefings.html sitemap.xml pages/signals/ pages/signals.html
           if git diff --cached --quiet; then
             echo "No briefing changes."
             exit 0

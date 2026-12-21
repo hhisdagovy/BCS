@@ -5,6 +5,12 @@
  *   node scripts/signal-pages/generate.mjs       # validate, then write pages/signals/<slug>.html
  *   node scripts/signal-pages/generate.mjs --check
  *     Regenerate in memory and fail on any drift from the committed HTML.
+ *   node scripts/signal-pages/generate.mjs --allow-stale-status
+ *     Briefing regen only: refresh the recent-briefing rows from the
+ *     committed status snapshot even when that snapshot is old. The
+ *     snapshot is already what the committed pages carry, so refusing
+ *     here would not freshen status, it would only block the briefing
+ *     deploy on drift this run exists to clear.
  *   node scripts/signal-pages/generate.mjs --record=counts --record-data=<file> --out-dir=<dir>
  *     Decision preview only. Record numbers never write to committed paths.
  *
@@ -746,7 +752,9 @@ function main() {
     for (const d of status.discrepancies || []) {
         console.log(`[signal-pages] ${d.ticker}: production says ${d.sourceMode}, pages say ${d.displayMode} (checked ${d.checkedAt}, reason in data/status-overrides.json)`);
     }
-    if (!check) assertFreshStatus(status); // --check proves drift offline; freshness gates writes
+    // --check proves drift offline; freshness gates writes, except the
+    // briefing regen refreshing recent-briefing rows (see header).
+    if (!check && !args.includes('--allow-stale-status')) assertFreshStatus(status);
     const recordFile = argValue(args, '--record-data');
     if (recordMode && !recordFile) throw new Error('--record=counts needs --record-data=<json> computed from the ledger');
     // Sizing defaults to the committed snapshot, so --check offline and

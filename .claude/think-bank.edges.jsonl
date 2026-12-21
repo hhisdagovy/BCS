@@ -1756,3 +1756,8 @@
 {"from":"a-text-extractor-missing-a-note-is-not-a-bare-card","to":"render-real-card-in-browser-with-stubbed-feed","rel":"relates-to","updated":"2026-12-21"}
 {"from":"check-source-freshness-before-rebuilding-a-swap","to":"think-bank-json-is-generated-from-jsonl","rel":"relates-to","updated":"2026-12-21"}
 {"from":"pricing-sync-verify-base","to":"homepage-checkout-parity","rel":"complements"}
+{"from":"a-new-briefing-drifts-the-signal-pages-that-list-it","to":"repair-past-payloads-in-the-renderer","rel":"relates-to","updated":"2026-12-21"}
+{"from":"named-grid-areas-dump-inserted-nodes-below","to":"sg-detail-slot-follows-selected-row-20261201","rel":"relates-to","updated":"2026-12-21"}
+{"from":"drag-needs-real-slots-plus-a-free-fallback","to":"mobile-rows-need-shared-explicit-tracks","rel":"relates-to","updated":"2026-12-21"}
+{"from":"verdicts-land-with-the-parent-not-the-build-chat","to":"one-bad-row-should-not-eat-the-whole-refresh","rel":"relates-to","updated":"2026-12-21"}
+{"from":"free-movement-is-the-default-insertion-opts-in","to":"drag-needs-real-slots-plus-a-free-fallback","rel":"relates-to","updated":"2026-12-21"}
