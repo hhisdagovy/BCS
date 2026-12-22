@@ -1765,3 +1765,5 @@
 {"from":"overlays-must-opt-back-into-pointer-events","to":"think-bank-iris-pointer-trap","rel":"relates-to","updated":"2026-12-21"}
 {"from":"previews-use-the-secure-app-name-never-plain-ip","to":"a-refresh-rule-cannot-hold-preview-freshness","rel":"relates-to","updated":"2026-12-21"}
 {"from":"finished-rows-name-the-job-not-just-who-ran-it","to":"carousel-basis-becomes-row-height-in-column-mode","rel":"relates-to","updated":"2026-12-21"}
+{"from":"a-drag-offset-is-alignment-intent-not-pixels","to":"activity-table-columns-need-one-alignment-rule","rel":"relates-to","updated":"2026-12-22"}
+{"from":"a-merge-branch-tip-can-move-after-the-handoff","to":"branch-isolation-posture","rel":"relates-to","updated":"2026-12-22"}
