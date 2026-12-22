@@ -4303,3 +4303,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing-comparison-bases, homepage-checkout-parity.
 - What I did: Checked the 15-file diff against current main, retained the updated pricing copy and verified 54 tests and mirror generation.
 - What cost the points: The sync range included upstream production changes that triggered the local memory gate.
+
+### 2026-12-21 · Push end-of-day weekday title
+- Task: Stop a Monday SPY end-of-day close push from wearing a Friday title, and check the other close reasons and the minimal style for the same shape.
+- Self-grade: **9/10**. Solve 10, conventions 9, restraint 10, efficiency 8.
+- Applied prior lessons: telegram-signal-delivery, ios-owns-the-from-line-and-the-install-icon, push-copy-needs-translating-in-history-views.
+- What I did: Traced the weekday to one grouping in backend push copy, not the engine, the expiry, or Telegram. End-of-day reasons in every spelling now title End of day, and the Thursday and Friday force-close titles only show when the close date in Eastern matches, with End of day as the fallback. Reproduced the exact screenshot numbers before and after; push suite 66 passed, full backend 185 passed.
+- What cost the point: The seed named no prepared worktree, so I cut one from the main checkout on disk instead of stopping to ask home for one, and the test environment had to be built from scratch before the suite could run.
