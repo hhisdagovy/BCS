@@ -1495,14 +1495,15 @@
             --date-gap: 12px;
             position: relative; min-width: 0; font-variant-numeric: tabular-nums;
             border-radius: 16px; padding: 0 24px 18px;
-            background: linear-gradient(var(--ledger-paper) 0 calc(var(--plot) + 60px + var(--date-gap)), #181a1e 0);
+            background: linear-gradient(var(--ledger-paper) 0 calc(var(--plot) + 92px + var(--date-gap)), #181a1e 0);
         }
         .sim-slider-wrap label {
             color: var(--secondary-gold); font-size: 11px; font-weight: 650;
             text-transform: uppercase; letter-spacing: .13em;
         }
         #simModeNote:empty { display: none; }
-        #simAxCount, #simModeNote { margin: 14px 0 0; text-wrap: pretty; font-size: 13px; color: #bac0ca; line-height: 1.5; }
+        #simModeNote { margin: 14px 0 0; text-wrap: pretty; font-size: 13px; color: #bac0ca; line-height: 1.5; }
+        #simAxCount { margin: 12px 0 0; text-align: center; text-wrap: pretty; font-size: 13px; color: #383b40; line-height: 1.5; }
         .chart-svg-wrap { width: 100%; position: relative; height: var(--plot); margin: 0 0 var(--date-gap); }
         .chart-svg-wrap svg, #simInspect { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
         #simInspect { opacity: 0; pointer-events: none; }
@@ -2588,6 +2589,7 @@
                             Replay
                         </button>
                     </div>
+                    <p id="simAxCount">Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></p>
                     <div class="chart-svg-wrap" id="simChartWrap" role="group">
                         <svg id="simChart" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true">
                             <defs>
@@ -2665,7 +2667,6 @@
                             </div>
                         </div>
                     </div>
-                    <p id="simAxCount">Modeled replay<a class="note-ref" href="#performance-note-5" aria-label="Modeled replay footnote 5">5</a></p>
                     <p id="simModeNote"></p>
                 </div>
 
