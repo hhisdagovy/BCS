@@ -1,6 +1,7 @@
 {
   "date": "2026-12-22",
   "thesis": "The expectation is that the S&P 500 closes Tuesday lower, though by less than 1%, on the basis that Nvidia's decline before the open is concentrated in chips, Dow futures are nearly unchanged, and Apple and Meta are higher.",
+  "thesis_grade": "confirmed",
   "predictions": [
     {
       "symbol": "SPY",
