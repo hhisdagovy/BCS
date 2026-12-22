@@ -245,10 +245,15 @@ def alert_url(signal_id, symbol=None):
     return url
 
 
-def _signal_date_et(signal):
-    raw = str(signal.get("timestamp") or signal.get("created_at") or "").strip()
+def _date_et(raw):
+    raw = str(raw or "").strip()
     if not raw:
         return None
+    if len(raw) == 10:
+        try:
+            return date.fromisoformat(raw)
+        except ValueError:
+            return None
     try:
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
     except ValueError:
@@ -256,6 +261,17 @@ def _signal_date_et(signal):
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(ZoneInfo("America/New_York")).date()
+
+
+def _signal_date_et(signal):
+    return _date_et(signal.get("timestamp") or signal.get("created_at"))
+
+
+def _closed_weekday_et(signal):
+    """Weekday the trade closed, Eastern, or None when the row does
+    not say. A weekday title is only honest when this matches it."""
+    closed = _date_et(signal.get("closed_at"))
+    return closed.strftime("%A") if closed else None
 
 
 def _expiration_text(signal):
@@ -305,7 +321,7 @@ def _close_copy(signal, symbol):
     stop sign and a tag short enough to fit a banner, with the fuller
     reason on line 2 where it has room."""
     reason = str(signal.get("exit_reason") or "").strip()
-    key = reason.lower()
+    key = reason.lower().replace("-", " ").replace("_", " ")
     price = _price(signal.get("exit_price"))
     after = " after TP2" if signal.get("tp2_at") else " after TP1" if signal.get("tp1_at") else ""
     def at(text, suffix=""):
@@ -316,11 +332,24 @@ def _close_copy(signal, symbol):
         # No "after TP1" here. The approved banner kept this line short,
         # and the TP banners already told that part of the story.
         return "🛑 %s • Trailing 🛑" % symbol, at("Trailing stop")
+    # A weekday tag names today or it names nothing. The Thursday and
+    # Friday force closes keep their approved titles when the close
+    # really landed on that weekday, Eastern. A mismatch, or a row
+    # with no closed_at to check, falls back to End of day instead
+    # of guessing. An end-of-day close is its own reason every day:
+    # SPY closes that way Monday through Friday, so grouping it with
+    # the Friday force close put "Friday" on a Monday banner.
+    weekday = _closed_weekday_et(signal)
     if "thursday" in key:
-        line = "Closed at %s%s" % (price, after) if price else "Closed Thursday%s" % after
-        return "🛑 %s • Thursday 🛑" % symbol, line
-    if "friday" in key or "end of day" in key or "eod" in key:
+        if weekday == "Thursday":
+            line = "Closed at %s%s" % (price, after) if price else "Closed Thursday%s" % after
+            return "🛑 %s • Thursday 🛑" % symbol, line
+        line = "Closed at %s%s" % (price, after) if price else "Closed%s" % after
+        return "🛑 %s • End of day 🛑" % symbol, line
+    if "friday" in key and weekday == "Friday":
         return "🛑 %s • Friday 🛑" % symbol, at("End of day")
+    if "friday" in key or "end of day" in key or "eod" in key:
+        return "🛑 %s • End of day 🛑" % symbol, at("End of day")
     if "continuation" in key or "next" in key:
         return "🛑 %s • Next day 🛑" % symbol, at("Continuation failed")
     if "stop" in key:

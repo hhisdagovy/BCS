@@ -169,10 +169,12 @@ def test_approved_meta_lifecycle(kind, title, body):
      {"premium": 13.70, "exit_premium": 11.40, "exit_price": 672.78},
      "🛑 META • Stop 🛑", "$13.70 → $11.40 · −$230\nClosed · Initial stop at 672.78"),
     ("Friday Force Close",
-     {"strike": 765.0, "premium": 12.55, "exit_premium": 5.10, "exit_price": 752.05},
+     {"strike": 765.0, "premium": 12.55, "exit_premium": 5.10, "exit_price": 752.05,
+      "closed_at": "2026-12-04T20:30:00+00:00"},
      "🛑 META • Friday 🛑", "$12.55 → $5.10 · −$745\nClosed · End of day at 752.05"),
     ("Thursday Force Close",
-     {"strike": 615.0, "premium": 7.00, "exit_premium": 6.25, "exit_price": 617.22},
+     {"strike": 615.0, "premium": 7.00, "exit_premium": 6.25, "exit_price": 617.22,
+      "closed_at": "2026-12-03T20:30:00+00:00"},
      "🛑 META • Thursday 🛑", "$7.00 → $6.25 · −$75\nClosed at 617.22 after TP1"),
     ("Next-Day Continuation Failed",
      {"strike": 647.5, "premium": 6.76, "exit_premium": 4.90, "exit_price": 646.92},
@@ -189,11 +191,64 @@ def test_missing_exit_premium_falls_back_without_inventing_dollars():
     # exit premium saved. The banner shows the contract and the entry,
     # and no dollar figure appears from nowhere.
     closed = dict(META, status="Closed", exit_reason="Friday Force Close",
-                  strike=765.0, premium=12.55, exit_premium=None, exit_price=752.05)
+                  strike=765.0, premium=12.55, exit_premium=None, exit_price=752.05,
+                  closed_at="2026-12-04T20:30:00+00:00")
     note = P.alert_note(closed, "close", "full")
     assert note["title"] == "🛑 META • Friday 🛑"
     assert note["body"] == "765 Call · $12.55 entry\nClosed · End of day at 752.05"
     assert "→" not in note["body"] and "+$" not in note["body"] and "−$" not in note["body"]
+
+
+# December 21st, 2026 was a Monday. That afternoon's SPY end-of-day
+# close reached the owner's phone titled "SPY • Friday", because the
+# copy grouped every end-of-day reason with the Friday force close.
+# SPY closes at the end of the day Monday through Friday, so the
+# reason gets its own title, and no weekday title survives a close
+# date that is not that weekday.
+SPY_MONDAY_CLOSE = {"id": "spy-mon", "stock": "SPY", "contract_type": "Call",
+                    "strike": 731.0, "premium": 2.15, "status": "Closed",
+                    "exit_premium": 2.20, "exit_price": 731.24,
+                    "closed_at": "2026-12-21T20:45:00+00:00"}
+
+
+@pytest.mark.parametrize("reason", [
+    "SPY End Of Day Close", "SPY end of day close", "END OF DAY",
+    "SPY End-of-Day Close", "EOD",
+])
+def test_end_of_day_close_never_wears_a_weekday_title(reason):
+    note = P.alert_note(dict(SPY_MONDAY_CLOSE, exit_reason=reason),
+                        "close", "full")
+    assert note["title"] == "🛑 SPY • End of day 🛑"
+    assert note["body"] == "$2.15 → $2.20 · +$5\nClosed · End of day at 731.24"
+    assert "Friday" not in note["title"] + note["body"]
+    minimal = P.alert_note(dict(SPY_MONDAY_CLOSE, exit_reason=reason),
+                           "close", "minimal")
+    assert minimal["title"] == "SPY alert closed"
+
+
+@pytest.mark.parametrize("reason,closed_at", [
+    ("Friday Force Close", "2026-12-21T20:45:00+00:00"),    # a Monday
+    ("Friday Force Close", None),                            # no date to check
+    ("Thursday Force Close", "2026-12-21T20:45:00+00:00"),  # a Monday
+    ("Thursday Force Close", None),
+])
+def test_weekday_title_needs_a_matching_close_date(reason, closed_at):
+    closed = dict(SPY_MONDAY_CLOSE, exit_reason=reason, closed_at=closed_at,
+                  tp1_at="2026-12-21T19:00:00+00:00")
+    note = P.alert_note(closed, "close", "full")
+    assert note["title"] == "🛑 SPY • End of day 🛑"
+    assert "Friday" not in note["title"] + note["body"]
+    assert "Thursday" not in note["title"] + note["body"]
+
+
+def test_weekday_title_reads_the_close_date_in_eastern():
+    # 01:30 UTC Saturday is still Friday evening in New York, so a
+    # Friday force close stamped then keeps its Friday title. The
+    # approved set above pins the ordinary same-day shapes.
+    closed = dict(META, status="Closed", exit_reason="Friday Force Close",
+                  strike=765.0, premium=12.55, exit_premium=5.10,
+                  exit_price=752.05, closed_at="2026-12-05T01:30:00+00:00")
+    assert P.alert_note(closed, "close", "full")["title"] == "🛑 META • Friday 🛑"
 
 
 def test_missing_target_premium_keeps_the_target_line():
