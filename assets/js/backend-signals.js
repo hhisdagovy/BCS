@@ -1848,6 +1848,34 @@
         });
     }
 
+    // Closed-trade dollars for the recent alerts list. The engine's
+    // realized_pnl wins whenever it exists, since it is the settled
+    // figure from two real legs. When it is null but both stored
+    // premiums are present, the list still shows the arithmetic
+    // (December 23rd, 2026: the CRM put read as a bare dash beside
+    // closed rows with dollars), marked estimated unless both legs
+    // prove real, so a modeled or unprovenanced leg never prints as
+    // settled money. With a leg missing there is no honest number,
+    // and the row names which premium is absent instead of a dash.
+    function compactClosedPnl(s, entryLeg, exitLeg) {
+        const realized = finiteAlertNumber(s.realized_pnl);
+        if (realized != null) return { dollars: realized, estimated: false, missing: null };
+        const entryUsable = entryLeg.value > 0;
+        const exitUsable = exitLeg.value != null && exitLeg.value >= 0;
+        if (entryUsable && exitUsable) {
+            return {
+                dollars: Math.round((exitLeg.value - entryLeg.value) * 10000) / 100,
+                estimated: !(entryLeg.kind === 'real' && exitLeg.kind === 'real'),
+                missing: null
+            };
+        }
+        return {
+            dollars: null,
+            estimated: false,
+            missing: !entryUsable && !exitUsable ? 'premiums' : !exitUsable ? 'exit' : 'entry'
+        };
+    }
+
     function compactAlertRow(s) {
         const status = getStatusMeta(s);
         const flags = window.BCSProgressDots?.progressFlags?.(s, status);
@@ -1855,6 +1883,8 @@
         const entryLeg = compactEntryPremium(s);
         const exitLeg = closed ? compactExitPremium(s) : { value: null, kind: null };
         const openPnlEntry = closed ? null : compactOpenPnlEntry(s);
+        const closedPnl = closed ? compactClosedPnl(s, entryLeg, exitLeg)
+            : { dollars: null, estimated: false, missing: null };
         return {
             key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
             symbol: stockUpper(s.stock),
@@ -1890,7 +1920,9 @@
                 // so it could not tell a fired stop from a plan.
                 return {level: level > 0 ? level : null, hit: !!flags?.stopDone, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
             })(),
-            pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
+            pnl: closedPnl.dollars,
+            pnlEstimated: closedPnl.estimated,
+            pnlMissing: closedPnl.missing,
             readOpenPnl: openPnlEntry > 0 ? () => readCompactOpenPnl(s, openPnlEntry) : null
         };
     }

@@ -661,10 +661,21 @@ function filterAlerts(motion=false){
             targets.append(target);
         });
         const badge=make('span');badge.className='dd-alert-pnl';
-        const value=make('strong'),pnlLabel=make('small',row.closed?'Realized P&L':'Open P&L est.');
-        if(row.closed)pnlLabel.className='dd-visually-hidden';
+        // A settled figure stays bare. A figure derived from a modeled
+        // or unprovenanced premium carries its estimate label in the
+        // list, the same honesty the detail gives each leg, and a
+        // closed row with no honest number names the missing premium
+        // instead of showing a bare dash.
+        const closedLabel=row.pnlEstimated?'P&L est.'
+            :row.pnl==null?(row.pnlMissing==='exit'?'No exit premium'
+                :row.pnlMissing==='entry'?'No entry premium':'No premiums')
+            :'Realized P&L';
+        const value=make('strong'),pnlLabel=make('small',row.closed?closedLabel:'Open P&L est.');
+        if(row.closed&&!row.pnlEstimated&&row.pnl!=null)pnlLabel.className='dd-visually-hidden';
+        if(row.pnlEstimated)badge.title='Estimated from the entry and exit premiums. Open the alert for each premium source.';
+        if(row.closed&&row.pnl==null)badge.classList.add('dd-alert-pnl-missing');
         badge.append(value,pnlLabel);
-        setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
+        setAlertPnl(value,row.pnl);
         const markNote=make('p',row.entryPremiumKind==='modeled'
             ?'Entry premium is modeled, so open P&L is unavailable.'
             :Number.isFinite(row.entryPremium)&&row.entryPremiumKind!=='real'
