@@ -43,6 +43,17 @@ ok('homepage labels the replay as priceable resolved signals',
     && indexHtml.includes('priceable resolved signals'));
 ok('receipt identifies the priced-signal denominator',
   indexHtml.includes('PRICED SIGNALS SIZED IN'));
+// The opening views must already agree, not only after matching controls:
+// the curve opens All time at $10,000, the track record headline's window
+// and account. A 1-month default once put the two $10,897 apart on load
+// while every matched-settings check passed.
+ok('homepage curve opens on the track record window and account',
+  indexApp.includes("let _timeframe = 'ALL';")
+    && indexHtml.includes('<option value="ALL" selected>All time</option>')
+    && indexHtml.includes('id="simRange"')
+    && /id="simRange"[^>]*value="10000"|value="10000" id="simRange"/.test(indexHtml)
+    && trackRecordApp.includes("' · All time · 10% base risk'")
+    && trackRecordApp.includes('let _modelAccount  = 10000;'));
 
 const rawRows = [
   {
