@@ -549,10 +549,13 @@
         /* ---------------- recompute ---------------- */
         function selectedAccount() { return _customAccount != null ? _customAccount : +range.value; }
 
-        let initialReplay = null;
-        function recomputeSim(animate = false, changed = true) {
+        // The amount and the chart land together. drawChart() paints the
+        // final state in the same pass that renderReceipt() writes the
+        // ending amount, on first load and on every control change. The
+        // draw-in animation is Replay-button only, never a wait the
+        // numbers have already finished without.
+        function recomputeSim() {
             if (!_simTrades) return;
-            initialReplay?.abort();
             const account = selectedAccount();
             const trades = replayWindow(_simTrades, _ticker, _timeframe);
             const span = dataSpan(trades);
@@ -606,31 +609,16 @@
             chartWrap.setAttribute('aria-label', 'Modeled equity · ' + EXIT_SCENARIO[_exitMode]);
             renderReceipt(account, replaySummary);
             drawChart();
-            if (changed && !animate && !sliderEl.classList.contains('is-dragging')) {
-                // A new timeframe, ticker, or exit model draws itself
-                // in again. Dragging the account slider stays instant.
-                replay();
-            }
-            if (animate && count && !motion.matches) {
-                // Start the moment the chart itself is on screen. Waiting for
-                // the deck to call the panel active meant the curve sat still
-                // until the section had fully pinned, and on a short phone
-                // viewport that window can be missed entirely.
-                initialReplay = new AbortController();
-                const seen = new IntersectionObserver(entries => {
-                    if (!entries.some(e => e.isIntersecting)) return;
-                    seen.disconnect();
-                    replay();
-                }, { threshold: 0.15 });
-                initialReplay.signal.addEventListener('abort', () => seen.disconnect());
-                seen.observe(chartWrap);
-            }
         }
 
-        let _simDebounce = null;
-        function recomputeSimDebounced() {
-            clearTimeout(_simDebounce);
-            _simDebounce = setTimeout(() => recomputeSim(), 140);
+        // Slider drags fire faster than frames paint. Coalesce to the
+        // next frame instead of holding the chart behind the amount:
+        // the frame callback runs before that frame paints, so the
+        // account amount and the curve still land in the same paint.
+        let _simFrame = 0;
+        function recomputeSimNextFrame() {
+            if (_simFrame) return;
+            _simFrame = requestAnimationFrame(() => { _simFrame = 0; recomputeSim(); });
         }
 
         function bindSeg(segId, apply) {
@@ -654,7 +642,7 @@
                 lastVal = v;
                 clearTimeout(leanTimer);
                 leanTimer = setTimeout(() => shandle.style.setProperty('--lean', 0), 140);
-                paintSlider(); recomputeSimDebounced();
+                paintSlider(); recomputeSimNextFrame();
             });
             // A click on the track should glide the handle there with the
             // ease already in the CSS. Dragging starts on real movement,
@@ -711,15 +699,18 @@
             try {
                 if (_simTrades && document.hidden) return;
                 const sb = await getSupabase();
-                const [rows, stats] = await Promise.all([loadClosedSignals(sb), fetchMarketingStats(sb)]);
-                const first = !_simTrades;
+                // The chart waits only on the history it draws. The
+                // marketing stats ride along in parallel and land after,
+                // instead of holding the first draw behind their RPC.
+                const statsPromise = fetchMarketingStats(sb);
+                const rows = await loadClosedSignals(sb);
                 const resolved = resolvedSignals(rows);
                 const trades = normalizeSignals(resolved);
-                renderStats(stats, resolved, trades);
                 _simTrades = filterUsableModeledTrades(trades);
                 simEl('simStatus').textContent = '';
                 updateTickers();
-                recomputeSim(first, false);
+                recomputeSim();
+                renderStats(await statsPromise, resolved, trades);
             } catch (error) {
                 console.error('[BCS] History unavailable', error);
                 simEl('simStatus').textContent = _simTrades ? 'Refresh failed. Showing the last complete replay.' : 'Replay unavailable. Retrying shortly.';
