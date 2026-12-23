@@ -97,6 +97,8 @@ test('open alerts use the verified opening premium on both REST and Supabase pat
   assert.equal(closed.exitPremium, null);
   assert.equal(closed.readOpenPnl, null);
   assert.equal(closed.pnl, -50);
+  assert.equal(closed.pnlEstimated, false);
+  assert.equal(closed.pnlMissing, null);
 });
 
 test('closed detail falls back per leg when the real pair is nulled', () => {
@@ -118,7 +120,12 @@ test('closed detail falls back per leg when the real pair is nulled', () => {
   assert.equal(crm.entryPremiumKind, 'real');
   assert.equal(crm.exitPremium, 2.595);
   assert.equal(crm.exitPremiumKind, 'modeled');
-  assert.equal(crm.pnl, null);
+  // The list derives the dollars from the two stored premiums and
+  // marks them estimated, since the exit leg is modeled. It used to
+  // print a bare dash here (December 23rd, 2026 screenshot).
+  assert.equal(crm.pnl, -29);
+  assert.equal(crm.pnlEstimated, true);
+  assert.equal(crm.pnlMissing, null);
 
   const base = {
     id: 12, stock: 'CRM', status: 'Closed', timestamp: '2026-12-23T14:30:00Z',
@@ -133,6 +140,8 @@ test('closed detail falls back per leg when the real pair is nulled', () => {
   assert.equal(reverse.entryPremiumKind, 'modeled');
   assert.equal(reverse.exitPremium, 3);
   assert.equal(reverse.exitPremiumKind, 'real');
+  assert.equal(reverse.pnl, 100);
+  assert.equal(reverse.pnlEstimated, true);
 
   // A present _real pair wins over the stored fallbacks.
   const pair = compactAlertRow({ ...base,
@@ -143,6 +152,10 @@ test('closed detail falls back per leg when the real pair is nulled', () => {
   assert.equal(pair.entryPremiumKind, 'real');
   assert.equal(pair.exitPremium, 3.5);
   assert.equal(pair.exitPremiumKind, 'real');
+  // Two proven real legs derive a settled figure with no estimate
+  // label, even when realized_pnl itself is absent.
+  assert.equal(pair.pnl, 100);
+  assert.equal(pair.pnlEstimated, false);
 
   // Unproven provenance shows the stored number with no kind word, and
   // a row with no premiums at all still reads "Not recorded".
@@ -151,10 +164,35 @@ test('closed detail falls back per leg when the real pair is nulled', () => {
   assert.equal(unproven.entryPremiumKind, null);
   assert.equal(unproven.exitPremium, 1.25);
   assert.equal(unproven.exitPremiumKind, null);
+  // Unprovenanced legs still price the row, but only as an estimate.
+  assert.equal(unproven.pnl, -75);
+  assert.equal(unproven.pnlEstimated, true);
   const bare = compactAlertRow({ ...base,
     contract: { ...base.contract, premium: null } });
   assert.equal(bare.entryPremium, null);
   assert.equal(bare.exitPremium, null);
+  assert.equal(bare.pnl, null);
+  assert.equal(bare.pnlMissing, 'premiums');
+
+  // A missing leg names itself instead of leaving a bare dash, and
+  // the engine's settled figure always wins over the arithmetic.
+  const noExit = compactAlertRow({ ...base,
+    entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live' });
+  assert.equal(noExit.pnl, null);
+  assert.equal(noExit.pnlMissing, 'exit');
+  const noEntry = compactAlertRow({ ...base,
+    contract: { ...base.contract, premium: null }, exit_premium: 1.25 });
+  assert.equal(noEntry.pnl, null);
+  assert.equal(noEntry.pnlMissing, 'entry');
+  const settled = compactAlertRow({ ...base, exit_premium: 3, realized_pnl: -50 });
+  assert.equal(settled.pnl, -50);
+  assert.equal(settled.pnlEstimated, false);
+  assert.equal(settled.pnlMissing, null);
+  // A worthless exit is a real zero, not a missing premium.
+  const worthless = compactAlertRow({ ...base, exit_premium: 0,
+    exit_premium_source: 'bs_model' });
+  assert.equal(worthless.pnl, -200);
+  assert.equal(worthless.pnlEstimated, true);
 
   // The workspace paints the kind word on each leg label.
   const workspace = readFileSync(
@@ -170,4 +208,11 @@ test('closed detail falls back per leg when the real pair is nulled', () => {
     'Exit premium · modeled');
   assert.equal(premiumLabel('Exit premium', null, 'modeled'), 'Exit premium');
   assert.equal(premiumLabel('Entry premium', 2, null), 'Entry premium');
+
+  // The list labels a derived figure as an estimate and names a
+  // missing premium; the bare dash empty state is gone.
+  assert.match(workspace, /row\.pnlEstimated\?'P&L est\.'/);
+  assert.match(workspace, /'No exit premium'/);
+  assert.match(workspace, /'No entry premium'/);
+  assert.doesNotMatch(workspace, /setAlertPnl\(value,row\.pnl,row\.closed\?'—'/);
 });
