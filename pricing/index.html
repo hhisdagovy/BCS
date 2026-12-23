@@ -123,9 +123,11 @@
         .pr-flip {
             position: absolute; top: 16px; left: 50%; z-index: 1;
             transform: translateX(-50%);
-            width: 112px; height: 34px; border-radius: 999px;
-            background: rgba(10,11,14,.58); border: 1px solid rgba(255,255,255,.14);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            width: 112px; height: 34px;
+            /* No pill chrome, his approved pick December 23rd: logos
+               and flip stay, glass background and border go. */
+            background: transparent; border: 0; box-shadow: none;
+            -webkit-backdrop-filter: none; backdrop-filter: none;
             perspective: 240px;
         }
         #single-features li.pr-flip { margin-top: 0; }
@@ -220,7 +222,7 @@
             .pr-shortcuts { display: flex; }
         }
         @media (max-width: 700px) {
-            .pr-intro::before { height: 350px; background-size: cover; background-position: center; opacity: .62; }
+            .pr-intro::before { height: 350px; background-size: cover; background-position: center, center, 25% center; opacity: .62; }
             .pr-mast h1 { font-size: clamp(3rem,12vw,4rem); }
             .pr-mast .pr-lead { max-width: 290px; text-wrap: pretty; }
             .pr-kicker { font-size: .62rem; gap: 12px; }
@@ -885,7 +887,7 @@
                         <img class="pr-photo" src="/assets/images/memberships/vigil.webp?v=flame" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
                             <h2><span class="pr-plan-name">Vigil</span></h2>
-                            <p class="pr-descriptor">One ticker</p>
+                            <p class="pr-descriptor">One Engine</p>
                             <p class="pr-price">$1,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="single-panel">
@@ -904,7 +906,7 @@
                         <img class="pr-photo" src="/assets/images/memberships/signum.webp" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
                             <h2><span class="pr-plan-name">Signum</span></h2>
-                            <p class="pr-descriptor">Six tickers</p>
+                            <p class="pr-descriptor">Six Engines</p>
                             <p class="pr-price">$4,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="bundle-panel">
@@ -922,7 +924,7 @@
                         <img class="pr-photo" src="/assets/images/memberships/oculus.webp" width="1024" height="512" alt="" loading="lazy">
                         <div class="pr-tile">
                             <h2><span class="pr-plan-name" id="full">Oculus</span></h2>
-                            <p class="pr-descriptor">11 live engines</p>
+                            <p class="pr-descriptor">Every live Engine</p>
                             <p class="pr-price">$7,995<span>lifetime</span></p>
                         </div>
                         <div class="pr-panel" id="oculus-panel">
