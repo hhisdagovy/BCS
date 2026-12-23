@@ -126,6 +126,7 @@
             -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
             perspective: 240px;
         }
+        #single-features li.pr-flip { margin-top: 0; }
         .pr-flip-item {
             position: absolute; inset: 0; display: flex; align-items: center;
             justify-content: center; gap: 7px; white-space: nowrap;
@@ -141,6 +142,18 @@
         @media (prefers-reduced-motion: reduce) {
             .pr-flip-item { transition: none; }
         }
+        @media (max-width: 700px) {
+            #single .pr-flip {
+                position: relative; top: auto; left: auto; transform: none;
+                width: 80px; margin: 0 auto;
+            }
+            #single .pr-flip-item { gap: 5px; font-size: .68rem; }
+            #single .pr-flip-item img.is-wide { width: 28px; }
+            #single-features { margin-top: 25px; min-height: 88px; }
+            #single-features .pr-confirm-wide { display: none; }
+            #single-features .pr-confirm-phone { display: inline; }
+        }
+        .pr-confirm-phone { display: none; }
         @media (prefers-reduced-motion: reduce) {
             .pr-ticker { overflow-x: auto; scrollbar-width: none;
                 -webkit-mask-image: none; mask-image: none; }
@@ -868,7 +881,6 @@
                 <div class="pr-grid" id="memberships">
                     <article class="pr-plan" id="single" data-plan="single">
                         <img class="pr-photo" src="/assets/images/memberships/vigil.webp?v=flame" width="1024" height="512" alt="" loading="lazy">
-                        <p class="pr-flip" role="img" aria-label="One ticker, choose from SPY, AAPL, TSLA, META, MSFT, AMZN, CRM, SPCX, GOOGL, TSM and AMD"><span class="pr-flip-item is-on" aria-hidden="true"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-flip-item" aria-hidden="true"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></p>
                         <div class="pr-tile">
                             <h2><span class="pr-plan-name">Vigil</span></h2>
                             <p class="pr-descriptor">One ticker</p>
@@ -877,7 +889,8 @@
                         <div class="pr-panel" id="single-panel">
                             <ul id="single-features">
                                 <li>One Signal Engine for your ticker</li>
-                                <li><a href="contact.html">Confirm availability</a> before you buy</li>
+                                <li class="pr-flip" data-included="" role="img" aria-label="One ticker, choose from SPY, AAPL, TSLA, META, MSFT, AMZN, CRM, SPCX, GOOGL, TSM and AMD"><span class="pr-flip-item is-on" aria-hidden="true"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-flip-item" aria-hidden="true"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></li>
+                                <li class="pr-confirm" data-included="Confirm availability before you buy"><a href="contact.html"><span class="pr-confirm-wide">Confirm availability</span><span class="pr-confirm-phone">Confirm ticker availability</span></a><span class="pr-confirm-wide"> before you buy</span><span class="pr-confirm-phone"> first.</span></li>
                                 <li>Telegram alerts with entry, targets and stop</li>
                                 <li>Your playbook, dashboard and Market Read</li>
                             </ul>
@@ -1231,8 +1244,8 @@
                               : { strong: text(el), rest: '' };
                 })(),
                 included: Array.prototype.map.call(card.querySelectorAll('ul li'), function (li) {
-                    return li.dataset.included || text(li);
-                })
+                    return 'included' in li.dataset ? li.dataset.included : text(li);
+                }).filter(Boolean)
             };
         }
         function fillSummary(card) {
