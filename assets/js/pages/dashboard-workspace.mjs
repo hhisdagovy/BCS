@@ -665,7 +665,11 @@ function filterAlerts(motion=false){
         if(row.closed)pnlLabel.className='dd-visually-hidden';
         badge.append(value,pnlLabel);
         setAlertPnl(value,row.pnl,row.closed?'—':'Unavailable');
-        const markNote=make('p','Recorded entry premium unavailable.');
+        const markNote=make('p',row.entryPremiumKind==='modeled'
+            ?'Entry premium is modeled, so open P&L is unavailable.'
+            :Number.isFinite(row.entryPremium)&&row.entryPremiumKind!=='real'
+                ?'Entry premium source is unproven, so open P&L is unavailable.'
+                :'Recorded entry premium unavailable.');
         function showEstimate(estimate){
             if(estimate&&Number.isFinite(estimate.dollars)&&Number.isFinite(estimate.markedAt)){
                 const asOf=scanTime.format(estimate.markedAt)+' ET';
@@ -703,6 +707,11 @@ function filterAlerts(motion=false){
         }
         const arrow=make('span','›');arrow.className='dd-alert-chevron';arrow.setAttribute('aria-hidden','true');
         const premium=value=>Number.isFinite(value)&&value>=0?currency.format(value):'Not recorded';
+        // Each leg carries its own provenance word when the row proves
+        // one, so a modeled exit never reads as a real quote beside a
+        // real entry. The number itself stays bare and large.
+        const premiumLabel=(label,value,kind)=>Number.isFinite(value)&&value>=0&&(kind==='real'||kind==='modeled')
+            ?label+' · '+kind:label;
         summary.append(tickerLogo(row.symbol),identity,badge,arrow);
         const detail=make('div');detail.className='dd-alert-detail';
         const descriptor=[row.label,row.name].filter(Boolean).join(' · ');
@@ -713,8 +722,11 @@ function filterAlerts(motion=false){
             wrapper.append(make('small',label),typeof value==='string'?make('strong',value):value);
             return wrapper;
         };
-        execution.append(fact('Entry time',alertTime(row.entryAt)),fact('Entry premium',premium(row.entryPremium)),
-            fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),fact('Exit premium',row.closed?premium(row.exitPremium):'Pending'));
+        execution.append(fact('Entry time',alertTime(row.entryAt)),
+            fact(premiumLabel('Entry premium',row.entryPremium,row.entryPremiumKind),premium(row.entryPremium)),
+            fact('Exit time',row.closed?alertTime(row.exitAt):'Pending'),
+            fact(row.closed?premiumLabel('Exit premium',row.exitPremium,row.exitPremiumKind):'Exit premium',
+                row.closed?premium(row.exitPremium):'Pending'));
         detail.append(execution);
         const plans=make('section');plans.className='dd-alert-detail-targets';
         plans.append(make('h4','Stop loss and targets'),
