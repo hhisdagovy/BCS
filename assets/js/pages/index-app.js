@@ -78,7 +78,10 @@
         const RMIN = 1000, RMAX = 100000, CUSTOM_CAP = 10000000;
         let _simTrades = null;
         let _exitMode  = 'actual';
-        let _timeframe = '1M';
+        // Opens on All time so the curve's first numbers are the track
+        // record headline's numbers: same ledger, same $10,000 account,
+        // same window. Shorter windows stay one tap away.
+        let _timeframe = 'ALL';
         let _ticker    = 'ALL';
         const simEl  = id => document.getElementById(id);
         const money  = n => '$' + Math.round(n).toLocaleString('en-US');
