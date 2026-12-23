@@ -1778,12 +1778,53 @@
         return parseSignalDate(s.recordedEntryAt === undefined ? s.timestamp : s.recordedEntryAt);
     }
 
-    function compactEntryPremium(s, closed) {
+    // One premium leg for the compact detail. The engine nulls the _real
+    // pair unless BOTH legs are real, so a closed trade can hold a real
+    // entry premium and a modeled exit (or the reverse) with both _real
+    // fields empty. The detail falls back to the leg's own stored premium
+    // and labels that leg from its own source fields: real only on a
+    // present _real value or a live-quote origin with a midpoint/last
+    // source, modeled on a bs_model source, unlabeled when the row does
+    // not prove either. The pair-level premium_modeled flag never labels
+    // a leg, since it cannot say which leg was modeled.
+    function compactPremiumLeg(realValue, fallbackValue, source, origin) {
+        const real = finiteAlertNumber(realValue);
+        const fallback = finiteAlertNumber(fallbackValue);
+        const value = real != null && real >= 0 ? real
+            : fallback != null && fallback >= 0 ? fallback : null;
+        if (value == null) return { value: null, kind: null };
+        if (['bs_model', 'modeled'].includes(source) ||
+            ['bs_model', 'modeled'].includes(origin)) {
+            return { value, kind: 'modeled' };
+        }
+        const provenReal = (real != null && real >= 0) ||
+            (['moomoo_live', 'moomoo_store'].includes(origin) &&
+             ['midpoint', 'lastPrice'].includes(source));
+        return { value, kind: provenReal ? 'real' : null };
+    }
+
+    function compactEntryPremium(s) {
+        return compactPremiumLeg(
+            s.entry_premium_real,
+            s.contract?.premium ?? s.premium,
+            s.entry_premium_source ?? s.entryPremiumSource,
+            s.entry_premium_origin ?? s.entryPremiumOrigin);
+    }
+
+    function compactExitPremium(s) {
+        return compactPremiumLeg(
+            s.exit_premium_real,
+            s.exit_premium ?? s.exitPremium,
+            s.exit_premium_source ?? s.exitPremiumSource,
+            s.exit_premium_origin ?? s.exitPremiumOrigin);
+    }
+
+    // The open P&L estimate basis stays stricter than the display value:
+    // only an observed opening quote may price it, never a modeled or
+    // unprovenanced premium the detail now shows with its label.
+    function compactOpenPnlEntry(s) {
         const recorded = finiteAlertNumber(s.entry_premium_real);
-        if (closed || recorded > 0) return recorded;
-        // The open signal stores its opening premium separately from the
-        // realized P&L fields, which arrive on close. Only use an observed
-        // opening quote, not a model or an entry of unknown provenance.
+        if (recorded > 0) return recorded;
         if (s.premium_modeled === true ||
             !['moomoo_live', 'moomoo_store'].includes(s.entry_premium_origin) ||
             !['midpoint', 'lastPrice'].includes(s.entry_premium_source)) return null;
@@ -1811,7 +1852,9 @@
         const status = getStatusMeta(s);
         const flags = window.BCSProgressDots?.progressFlags?.(s, status);
         const closed = signalIsClosed(s) || !!s.closedAt;
-        const entryPremium = compactEntryPremium(s, closed);
+        const entryLeg = compactEntryPremium(s);
+        const exitLeg = closed ? compactExitPremium(s) : { value: null, kind: null };
+        const openPnlEntry = closed ? null : compactOpenPnlEntry(s);
         return {
             key: String(s.id ?? [s.stock,s.timestamp,s.contract?.type].join('|')),
             symbol: stockUpper(s.stock),
@@ -1821,8 +1864,10 @@
             name: s.signalTitle || s.signal_title || s.signal || s.signal_type || '',
             entryAt: compactEntryDate(s)?.toISOString(),
             exitAt: closed ? parseSignalDate(s.closed_at || s.closedAt)?.toISOString() : null,
-            entryPremium,
-            exitPremium: closed ? finiteAlertNumber(s.exit_premium_real) : null,
+            entryPremium: entryLeg.value,
+            entryPremiumKind: entryLeg.kind,
+            exitPremium: exitLeg.value,
+            exitPremiumKind: exitLeg.kind,
             closed,
             label: status.label,
             // Planned levels, always. A reached target used to swap in
@@ -1846,7 +1891,7 @@
                 return {level: level > 0 ? level : null, hit: !!flags?.stopDone, live: live > 0 && planned > 0 && Math.abs(live - planned) > 0.01};
             })(),
             pnl: closed ? finiteAlertNumber(s.realized_pnl) : null,
-            readOpenPnl: !closed && entryPremium > 0 ? () => readCompactOpenPnl(s, entryPremium) : null
+            readOpenPnl: openPnlEntry > 0 ? () => readCompactOpenPnl(s, openPnlEntry) : null
         };
     }
 
@@ -2081,6 +2126,11 @@
             // real. A modeled trade carries null here, never a dollar figure.
             entry_premium_source: row.entry_premium_source || null,
             entry_premium_origin: row.entry_premium_origin || null,
+            // Per-leg stored premiums ride along too: the _real pair is
+            // null whenever either leg is modeled, and the compact detail
+            // falls back to each leg's own premium with its own label.
+            exit_premium:         row.exit_premium != null ? row.exit_premium : null,
+            exit_premium_source:  row.exit_premium_source || null,
             exit_premium_origin:  row.exit_premium_origin  || null,
             entry_premium_real:   row.entry_premium_real != null ? row.entry_premium_real : null,
             exit_premium_real:    row.exit_premium_real  != null ? row.exit_premium_real  : null,

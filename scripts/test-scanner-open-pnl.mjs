@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { scannerOpenPnl } from '../assets/js/bcs-options-pricing.mjs';
 
 const fetchedAt = Date.parse('2026-12-09T16:10:00Z');
@@ -34,13 +36,11 @@ test('a missing or zero bid does not create a fake midpoint', () => {
   assert.equal(run({quote:{...quote,bid:0,mid:1.625}}).mark, 3.5);
 });
 
-test('open alerts use the verified opening premium on both REST and Supabase paths', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { runInNewContext } = await import('node:vm');
+function loadCompact() {
   const js = readFileSync(new URL('../assets/js/backend-signals.js', import.meta.url), 'utf8');
   const compact = js.slice(js.indexOf('    function finiteAlertNumber'), js.indexOf('    /* ── Render (applies active filter'));
   const normalize = js.slice(js.indexOf('    function normalizeSupabaseRow'), js.indexOf('    /* ── Normalize flat'));
-  const { compactAlertRow, normalizeSupabaseRow } = runInNewContext(
+  return runInNewContext(
     compact + normalize + '\n({ compactAlertRow, normalizeSupabaseRow })',
     {
       Date: { now: () => fetchedAt },
@@ -54,6 +54,10 @@ test('open alerts use the verified opening premium on both REST and Supabase pat
       _liveQuoteCache: { 7: { fetchedAt } },
     }
   );
+}
+
+test('open alerts use the verified opening premium on both REST and Supabase paths', async () => {
+  const { compactAlertRow, normalizeSupabaseRow } = loadCompact();
 
   const rest = {
     id: 7, stock: 'MSFT', status: 'TP2', timestamp: new Date(enteredAt).toISOString(),
@@ -70,21 +74,100 @@ test('open alerts use the verified opening premium on both REST and Supabase pat
   }
   assert.equal(compactAlertRow({...rest, entry_premium_real: 2.50}).entryPremium, 2.5);
   assert.equal(compactAlertRow({...rest, entry_premium_source: 'lastPrice', entry_premium_origin: 'moomoo_store'}).entryPremium, 2);
-  for (const override of [
-    { entry_premium_origin: null },
-    { entry_premium_origin: 'yahoo' },
-    { entry_premium_source: 'bs_model' },
-    { entry_premium_source: null },
-    { premium_modeled: true },
-    { contract: { ...rest.contract, premium: '' } },
-    { contract: { ...rest.contract, premium: 0 } },
+  // The detail may display a stored premium with its per-leg label, but
+  // none of these may price the open P&L estimate: only a proven real
+  // entry does that.
+  for (const [override, entryPremium, entryPremiumKind] of [
+    [{ entry_premium_origin: null }, 2, null],
+    [{ entry_premium_origin: 'yahoo' }, 2, null],
+    [{ entry_premium_source: 'bs_model' }, 2, 'modeled'],
+    [{ entry_premium_source: null }, 2, null],
+    [{ premium_modeled: true }, 2, 'real'],
+    [{ contract: { ...rest.contract, premium: '' } }, null, null],
+    [{ contract: { ...rest.contract, premium: 0 } }, 0, 'real'],
   ]) {
     const row = compactAlertRow({...rest, ...override});
-    assert.equal(row.entryPremium, null);
+    assert.equal(row.entryPremium, entryPremium);
+    assert.equal(row.entryPremiumKind, entryPremiumKind);
     assert.equal(row.readOpenPnl, null);
   }
   const closed = compactAlertRow({...rest, status: 'Closed', realized_pnl: -50});
-  assert.equal(closed.entryPremium, null);
+  assert.equal(closed.entryPremium, 2);
+  assert.equal(closed.entryPremiumKind, 'real');
+  assert.equal(closed.exitPremium, null);
   assert.equal(closed.readOpenPnl, null);
   assert.equal(closed.pnl, -50);
+});
+
+test('closed detail falls back per leg when the real pair is nulled', () => {
+  const { compactAlertRow, normalizeSupabaseRow } = loadCompact();
+  // The December 23rd, 2026 CRM put: real entry premium 2.885, modeled
+  // exit premium 2.595 with no live quote at the close, so the engine
+  // nulled both _real fields and realized P&L. The detail used to read
+  // "Not recorded" twice over premiums the row plainly holds.
+  const crm = compactAlertRow(normalizeSupabaseRow({
+    id: 11, stock: 'CRM', status: 'Closed', contract_type: 'Put',
+    strike: 250, expiration: '2026-12-26', premium: 2.885,
+    timestamp: '2026-12-23T14:30:00Z', closed_at: '2026-12-23T15:00:00Z',
+    entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live',
+    exit_premium: 2.595, exit_premium_source: 'bs_model',
+    entry_premium_real: null, exit_premium_real: null,
+    realized_pnl: null, premium_modeled: true,
+  }));
+  assert.equal(crm.entryPremium, 2.885);
+  assert.equal(crm.entryPremiumKind, 'real');
+  assert.equal(crm.exitPremium, 2.595);
+  assert.equal(crm.exitPremiumKind, 'modeled');
+  assert.equal(crm.pnl, null);
+
+  const base = {
+    id: 12, stock: 'CRM', status: 'Closed', timestamp: '2026-12-23T14:30:00Z',
+    closed_at: '2026-12-23T15:00:00Z',
+    contract: { type: 'Put', strike: 250, expiration: '2026-12-26', premium: 2 },
+  };
+  // The reverse split labels each leg from its own fields too.
+  const reverse = compactAlertRow({ ...base,
+    entry_premium_source: 'bs_model', entry_premium_origin: null,
+    exit_premium: 3, exit_premium_source: 'lastPrice',
+    exit_premium_origin: 'moomoo_store', premium_modeled: true });
+  assert.equal(reverse.entryPremiumKind, 'modeled');
+  assert.equal(reverse.exitPremium, 3);
+  assert.equal(reverse.exitPremiumKind, 'real');
+
+  // A present _real pair wins over the stored fallbacks.
+  const pair = compactAlertRow({ ...base,
+    entry_premium_real: 2.5, exit_premium_real: 3.5, exit_premium: 3,
+    entry_premium_source: 'midpoint', entry_premium_origin: 'moomoo_live',
+    exit_premium_source: 'midpoint', exit_premium_origin: 'moomoo_live' });
+  assert.equal(pair.entryPremium, 2.5);
+  assert.equal(pair.entryPremiumKind, 'real');
+  assert.equal(pair.exitPremium, 3.5);
+  assert.equal(pair.exitPremiumKind, 'real');
+
+  // Unproven provenance shows the stored number with no kind word, and
+  // a row with no premiums at all still reads "Not recorded".
+  const unproven = compactAlertRow({ ...base, exit_premium: 1.25 });
+  assert.equal(unproven.entryPremium, 2);
+  assert.equal(unproven.entryPremiumKind, null);
+  assert.equal(unproven.exitPremium, 1.25);
+  assert.equal(unproven.exitPremiumKind, null);
+  const bare = compactAlertRow({ ...base,
+    contract: { ...base.contract, premium: null } });
+  assert.equal(bare.entryPremium, null);
+  assert.equal(bare.exitPremium, null);
+
+  // The workspace paints the kind word on each leg label.
+  const workspace = readFileSync(
+    new URL('../assets/js/pages/dashboard-workspace.mjs', import.meta.url), 'utf8');
+  assert.match(workspace, /premiumLabel\('Entry premium',row\.entryPremium,row\.entryPremiumKind\)/);
+  assert.match(workspace, /premiumLabel\('Exit premium',row\.exitPremium,row\.exitPremiumKind\)/);
+  const labelFn = workspace.slice(workspace.indexOf('const premiumLabel='),
+    workspace.indexOf('summary.append(tickerLogo'));
+  const premiumLabel = runInNewContext(labelFn + '\npremiumLabel');
+  assert.equal(premiumLabel('Entry premium', crm.entryPremium, crm.entryPremiumKind),
+    'Entry premium · real');
+  assert.equal(premiumLabel('Exit premium', crm.exitPremium, crm.exitPremiumKind),
+    'Exit premium · modeled');
+  assert.equal(premiumLabel('Exit premium', null, 'modeled'), 'Exit premium');
+  assert.equal(premiumLabel('Entry premium', 2, null), 'Entry premium');
 });
