@@ -123,9 +123,11 @@
         .pr-flip {
             position: absolute; top: 16px; left: 50%; z-index: 1;
             transform: translateX(-50%);
-            width: 112px; height: 34px; border-radius: 999px;
-            background: rgba(10,11,14,.58); border: 1px solid rgba(255,255,255,.14);
-            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            width: 112px; height: 34px;
+            /* No pill chrome, his approved pick December 23rd: logos
+               and flip stay, glass background and border go. */
+            background: transparent; border: 0; box-shadow: none;
+            -webkit-backdrop-filter: none; backdrop-filter: none;
             perspective: 240px;
         }
         #single-features li.pr-flip { margin-top: 0; }
