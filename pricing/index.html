@@ -78,6 +78,91 @@
             border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem;
         }
         .pr-plan li + li { margin-top: 8px; }
+        /* Oculus roster as a sports ticker (his pick, December 23rd, 2026):
+           the 11 live engines scroll right to left inside the feature line
+           he pointed at. Fixed height and clipped width, so the card never
+           widens and the lines under it never move. The track holds the
+           roster twice and slides exactly one roster width, which is what
+           makes the loop seamless. It pauses off screen (script at the
+           foot of the page) and on hover, and reduced motion gets a still,
+           swipeable roster instead of a moving one. */
+        .pr-ticker {
+            height: 28px; overflow: hidden; position: relative;
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+        }
+        .pr-ticker-label {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip-path: inset(50%); white-space: nowrap;
+        }
+        .pr-ticker-track {
+            display: flex; width: max-content; height: 100%; align-items: center;
+            animation: pr-ticker-scroll 44s linear infinite;
+        }
+        .pr-ticker:hover .pr-ticker-track,
+        .pr-ticker.is-paused .pr-ticker-track { animation-play-state: paused; }
+        .pr-ticker-set { display: flex; align-items: center; flex: none; }
+        .pr-ticker-item {
+            display: flex; align-items: center; gap: 7px; padding-right: 24px;
+            font-size: .72rem; font-weight: 600; letter-spacing: .09em;
+            color: #d8dae0; white-space: nowrap;
+        }
+        .pr-ticker-item img { width: 20px; height: 18px; object-fit: contain; flex: none; }
+        .pr-ticker-item img.is-wide { width: 32px; }
+        .pr-ticker-item img.is-light { filter: invert(1); }
+        @keyframes pr-ticker-scroll { to { transform: translateX(-50%); } }
+        /* Signum carries six, so its loop is shorter at the same speed. */
+        /* Signum runs left to right, Oculus right to left, his pick
+           December 23rd. Reverse plays the same seamless loop back. */
+        .pr-ticker--six .pr-ticker-track { animation-duration: 24s; animation-direction: reverse; }
+        /* Vigil is one ticker, so its eleven choices flip through one
+           fixed spot at the top center of the card (his follow-up,
+           December 23rd, 2026), about one a second. Absolute, so the
+           name, art, and the other cards never move for it. The first
+           engine shows with no script and under reduced motion. */
+        .pr-flip {
+            position: absolute; top: 16px; left: 50%; z-index: 1;
+            transform: translateX(-50%);
+            width: 112px; height: 34px; border-radius: 999px;
+            background: rgba(10,11,14,.58); border: 1px solid rgba(255,255,255,.14);
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            perspective: 240px;
+        }
+        #single-features li.pr-flip { margin-top: 0; }
+        .pr-flip-item {
+            position: absolute; inset: 0; display: flex; align-items: center;
+            justify-content: center; gap: 7px; white-space: nowrap;
+            font-size: .72rem; font-weight: 600; letter-spacing: .09em; color: #e6e7eb;
+            opacity: 0; transform: rotateX(72deg);
+            transition: opacity .3s ease, transform .34s cubic-bezier(.2,.7,.2,1);
+            pointer-events: none;
+        }
+        .pr-flip-item.is-on { opacity: 1; transform: rotateX(0deg); }
+        .pr-flip-item img { width: 20px; height: 18px; object-fit: contain; flex: none; }
+        .pr-flip-item img.is-wide { width: 32px; }
+        .pr-flip-item img.is-light { filter: invert(1); }
+        @media (prefers-reduced-motion: reduce) {
+            .pr-flip-item { transition: none; }
+        }
+        @media (max-width: 700px) {
+            #single .pr-flip {
+                position: relative; top: auto; left: auto; transform: none;
+                width: 80px; margin: 0 auto;
+            }
+            #single .pr-flip-item { gap: 5px; font-size: .68rem; }
+            #single .pr-flip-item img.is-wide { width: 28px; }
+            #single-features { margin-top: 25px; min-height: 88px; }
+            #single-features .pr-confirm-wide { display: none; }
+            #single-features .pr-confirm-phone { display: inline; }
+        }
+        .pr-confirm-phone { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .pr-ticker { overflow-x: auto; scrollbar-width: none;
+                -webkit-mask-image: none; mask-image: none; }
+            .pr-ticker::-webkit-scrollbar { display: none; }
+            .pr-ticker-track { animation: none; }
+            .pr-ticker-set[aria-hidden="true"] { display: none; }
+        }
         .pr-plan a, .pr-faq a, .pr-build a { color: var(--gold); text-underline-offset: 3px; }
         .pr-action {
             display: block; text-align: center; padding: 12px 14px; border-radius: 40px;
@@ -806,7 +891,8 @@
                         <div class="pr-panel" id="single-panel">
                             <ul id="single-features">
                                 <li>One Signal Engine for your ticker</li>
-                                <li><a href="/contact">Confirm availability</a> before you buy</li>
+                                <li class="pr-flip" data-included="" role="img" aria-label="One ticker, choose from SPY, AAPL, TSLA, META, MSFT, AMZN, CRM, SPCX, GOOGL, TSM and AMD"><span class="pr-flip-item is-on" aria-hidden="true"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-flip-item" aria-hidden="true"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-flip-item" aria-hidden="true"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-flip-item" aria-hidden="true"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></li>
+                                <li class="pr-confirm" data-included="Confirm availability before you buy"><a href="/contact"><span class="pr-confirm-wide">Confirm availability</span><span class="pr-confirm-phone">Confirm ticker availability</span></a><span class="pr-confirm-wide"> before you buy</span><span class="pr-confirm-phone"> first.</span></li>
                                 <li>Telegram alerts with entry, targets and stop</li>
                                 <li>Your playbook, dashboard and Market Read</li>
                             </ul>
@@ -824,7 +910,7 @@
                         <div class="pr-panel" id="bundle-panel">
                             <ul id="bundle-features">
                                 <li>Six Signal Engines</li>
-                                <li>SPY, AAPL, TSLA, META, MSFT and AMZN</li>
+                                <li class="pr-ticker pr-ticker--six" data-included="SPY, AAPL, TSLA, META, MSFT and AMZN"><span class="pr-ticker-label">Six tickers: SPY, AAPL, TSLA, META, MSFT and AMZN.</span><span class="pr-ticker-track" aria-hidden="true"><span class="pr-ticker-set"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span></span><span class="pr-ticker-set" aria-hidden="true"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span></span></span></li>
                                 <li>All 13 playbooks and Telegram alerts</li>
                                 <li>Trade Desk with planner, journal and portfolio</li>
                             </ul>
@@ -842,7 +928,7 @@
                         <div class="pr-panel" id="oculus-panel">
                             <ul id="oculus-features">
                                 <li>Every live Signal Engine, 11 today</li>
-                                <li>Signum + CRM, SPCX, GOOGL, TSM, AMD</li>
+                                <li class="pr-ticker" data-included="Signum + CRM, SPCX, GOOGL, TSM, AMD"><span class="pr-ticker-label">Signum plus CRM, SPCX, GOOGL, TSM and AMD. All 11 live engines: SPY, AAPL, TSLA, META, MSFT, AMZN, CRM, SPCX, GOOGL, TSM and AMD.</span><span class="pr-ticker-track" aria-hidden="true"><span class="pr-ticker-set"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-ticker-item"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-ticker-item"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-ticker-item"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></span><span class="pr-ticker-set" aria-hidden="true"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-ticker-item"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-ticker-item"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-ticker-item"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></span></span></li>
                                 <li>All Signum tools and Telegram alerts</li>
                                 <li>New live engines join automatically</li>
                             </ul>
@@ -1159,7 +1245,9 @@
                     return st ? { strong: text(st), rest: text(el).slice(text(st).length).trim() }
                               : { strong: text(el), rest: '' };
                 })(),
-                included: Array.prototype.map.call(card.querySelectorAll('ul li'), text)
+                included: Array.prototype.map.call(card.querySelectorAll('ul li'), function (li) {
+                    return 'included' in li.dataset ? li.dataset.included : text(li);
+                }).filter(Boolean)
             };
         }
         function fillSummary(card) {
@@ -1830,6 +1918,37 @@
         range.value = selectedStop();
         range.addEventListener('input', renderBuild);
         renderBuild();
+    })();
+    </script>
+    <script>
+    // The logo tickers rest while off screen, so they never burn frames
+    // under the fold. Reduced motion is handled in CSS for the tickers,
+    // and here for the Vigil flip, which simply never starts.
+    (function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var flip = document.querySelector('.pr-flip');
+        var flipItems = flip ? flip.querySelectorAll('.pr-flip-item') : [];
+        var flipAt = 0, flipSeen = true;
+        if ('IntersectionObserver' in window) {
+            var watcher = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.target === flip) flipSeen = entry.isIntersecting;
+                    else entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+                });
+            });
+            document.querySelectorAll('.pr-ticker').forEach(function (ticker) {
+                watcher.observe(ticker);
+            });
+            if (flip) watcher.observe(flip);
+        }
+        if (flip && flipItems.length > 1 && !reduced) {
+            setInterval(function () {
+                if (!flipSeen || document.hidden) return;
+                flipItems[flipAt].classList.remove('is-on');
+                flipAt = (flipAt + 1) % flipItems.length;
+                flipItems[flipAt].classList.add('is-on');
+            }, 1100);
+        }
     })();
     </script>
 </body>
