@@ -78,6 +78,46 @@
             border-top: var(--rule); grid-column: 1 / -1; font-size: .84rem;
         }
         .pr-plan li + li { margin-top: 8px; }
+        /* Oculus roster as a sports ticker (his pick, December 23rd, 2026):
+           the 11 live engines scroll right to left inside the feature line
+           he pointed at. Fixed height and clipped width, so the card never
+           widens and the lines under it never move. The track holds the
+           roster twice and slides exactly one roster width, which is what
+           makes the loop seamless. It pauses off screen (script at the
+           foot of the page) and on hover, and reduced motion gets a still,
+           swipeable roster instead of a moving one. */
+        .pr-ticker {
+            height: 28px; overflow: hidden; position: relative;
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+        }
+        .pr-ticker-label {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip-path: inset(50%); white-space: nowrap;
+        }
+        .pr-ticker-track {
+            display: flex; width: max-content; height: 100%; align-items: center;
+            animation: pr-ticker-scroll 44s linear infinite;
+        }
+        .pr-ticker:hover .pr-ticker-track,
+        .pr-ticker.is-paused .pr-ticker-track { animation-play-state: paused; }
+        .pr-ticker-set { display: flex; align-items: center; flex: none; }
+        .pr-ticker-item {
+            display: flex; align-items: center; gap: 7px; padding-right: 24px;
+            font-size: .72rem; font-weight: 600; letter-spacing: .09em;
+            color: #d8dae0; white-space: nowrap;
+        }
+        .pr-ticker-item img { width: 20px; height: 18px; object-fit: contain; flex: none; }
+        .pr-ticker-item img.is-wide { width: 32px; }
+        .pr-ticker-item img.is-light { filter: invert(1); }
+        @keyframes pr-ticker-scroll { to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .pr-ticker { overflow-x: auto; scrollbar-width: none;
+                -webkit-mask-image: none; mask-image: none; }
+            .pr-ticker::-webkit-scrollbar { display: none; }
+            .pr-ticker-track { animation: none; }
+            .pr-ticker-set[aria-hidden="true"] { display: none; }
+        }
         .pr-plan a, .pr-faq a, .pr-build a { color: var(--gold); text-underline-offset: 3px; }
         .pr-action {
             display: block; text-align: center; padding: 12px 14px; border-radius: 40px;
@@ -842,7 +882,7 @@
                         <div class="pr-panel" id="oculus-panel">
                             <ul id="oculus-features">
                                 <li>Every live Signal Engine, 11 today</li>
-                                <li>Signum + CRM, SPCX, GOOGL, TSM, AMD</li>
+                                <li class="pr-ticker" data-included="Signum + CRM, SPCX, GOOGL, TSM, AMD"><span class="pr-ticker-label">Signum plus CRM, SPCX, GOOGL, TSM and AMD. All 11 live engines: SPY, AAPL, TSLA, META, MSFT, AMZN, CRM, SPCX, GOOGL, TSM and AMD.</span><span class="pr-ticker-track" aria-hidden="true"><span class="pr-ticker-set"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-ticker-item"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-ticker-item"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-ticker-item"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></span><span class="pr-ticker-set" aria-hidden="true"><span class="pr-ticker-item"><img src="/assets/logos/SPY.png" width="20" height="18" alt="" decoding="async">SPY</span><span class="pr-ticker-item"><img class="is-light" src="/assets/logos/AAPL.svg" width="20" height="18" alt="" decoding="async">AAPL</span><span class="pr-ticker-item"><img src="/assets/logos/TSLA.svg" width="20" height="18" alt="" decoding="async">TSLA</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/META.svg" width="20" height="18" alt="" decoding="async">META</span><span class="pr-ticker-item"><img src="/assets/logos/MSFT.svg" width="20" height="18" alt="" decoding="async">MSFT</span><span class="pr-ticker-item"><img src="/assets/logos/AMZN.png" width="20" height="18" alt="" decoding="async">AMZN</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/CRM.svg" width="20" height="18" alt="" decoding="async">CRM</span><span class="pr-ticker-item"><img class="is-wide" src="/assets/logos/SPCX.png" width="20" height="18" alt="" decoding="async">SPCX</span><span class="pr-ticker-item"><img src="/assets/logos/GOOGL.svg" width="20" height="18" alt="" decoding="async">GOOGL</span><span class="pr-ticker-item"><img src="/assets/logos/TSM.svg" width="20" height="18" alt="" decoding="async">TSM</span><span class="pr-ticker-item"><img src="/assets/logos/AMD.svg" width="20" height="18" alt="" decoding="async">AMD</span></span></span></li>
                                 <li>All Signum tools and Telegram alerts</li>
                                 <li>New live engines join automatically</li>
                             </ul>
@@ -1159,7 +1199,9 @@
                     return st ? { strong: text(st), rest: text(el).slice(text(st).length).trim() }
                               : { strong: text(el), rest: '' };
                 })(),
-                included: Array.prototype.map.call(card.querySelectorAll('ul li'), text)
+                included: Array.prototype.map.call(card.querySelectorAll('ul li'), function (li) {
+                    return li.dataset.included || text(li);
+                })
             };
         }
         function fillSummary(card) {
@@ -1830,6 +1872,17 @@
         range.value = selectedStop();
         range.addEventListener('input', renderBuild);
         renderBuild();
+    })();
+    </script>
+    <script>
+    // The Oculus logo ticker rests while it is off screen, so it never
+    // burns frames under the fold. Reduced motion is handled in CSS.
+    (function () {
+        var ticker = document.querySelector('.pr-ticker');
+        if (!ticker || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver(function (entries) {
+            ticker.classList.toggle('is-paused', !entries[0].isIntersecting);
+        }).observe(ticker);
     })();
     </script>
 </body>

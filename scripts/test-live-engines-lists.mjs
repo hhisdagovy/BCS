@@ -321,8 +321,21 @@ test('guards: pricing and bundle stay at six, nav points at the channel hub', ()
         // lists must cover the live roster without selling a shadow name.
         const symbols = card => (card.match(/<ul[^>]*>([\s\S]*?)<\/ul>/)[1].match(/\b[A-Z]{2,5}\b/g) || []).sort();
         assert.deepEqual(symbols(bundle), [...SIGNUM_SIX].sort(), rel + ' Signum roster');
-        assert.deepEqual(symbols(oculus), LIVE_ELEVEN_ALL.filter(t => !SIGNUM_SIX.includes(t)).sort(),
-            rel + ' Oculus additions');
+        // December 23rd, 2026: the Oculus additions line became a logo
+        // ticker of all eleven live engines, scrolling right to left.
+        // The plain additions line survives in data-included, which is
+        // what the checkout summary reads, and the ticker itself must
+        // carry exactly the live eleven, no shadow name, each logo once
+        // per set (the set repeats for the seamless loop).
+        const included = oculus.match(/data-included="Signum \+ ([^"]+)"/)?.[1] || '';
+        assert.deepEqual((included.match(/\b[A-Z]{2,5}\b/g) || []).sort(),
+            LIVE_ELEVEN_ALL.filter(t => !SIGNUM_SIX.includes(t)).sort(),
+            rel + ' Oculus additions in the checkout line');
+        const tickerLogos = [...oculus.matchAll(/assets\/logos\/([A-Z]+)\./g)].map(m => m[1]);
+        assert.equal(tickerLogos.length, LIVE_ELEVEN_ALL.length * 2,
+            rel + ' ticker holds the roster twice for the loop');
+        assert.deepEqual([...new Set(tickerLogos)].sort(), [...LIVE_ELEVEN_ALL].sort(),
+            rel + ' ticker logos are the live eleven');
         assert.match(oculus, /Oculus/);
         assert.match(oculus, /Every live Signal Engine, 11 today/);
         assert.match(oculus, /\$7,995/);
