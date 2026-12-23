@@ -78,10 +78,14 @@ try {
     var daily = pm && pm.arc_box && pm.arc_box.daily;
     if (daily && typeof daily.grade === 'string' && daily.grade) {
         thesisGrade = daily.grade;
-        var verdictWord = daily.grade.split('.')[0].trim();
-        if (verdictWord === 'Confirmed' || verdictWord === 'Broken' || verdictWord === 'Split') {
-            thesisVerdict = verdictWord;
-        }
+        // The brief arc box stores lowercase verdict words (confirmed /
+        // broken / split); older payloads carried a capitalized grade
+        // sentence. Accept either case and emit the capitalized verdict
+        // the dashboard panel keys off.
+        var verdictWord = daily.grade.split('.')[0].trim().toLowerCase();
+        if (verdictWord === 'confirmed') thesisVerdict = 'Confirmed';
+        else if (verdictWord === 'broken') thesisVerdict = 'Broken';
+        else if (verdictWord === 'split') thesisVerdict = 'Split';
     }
 } catch (e) { /* no post-market grade yet; the panel shows the prediction alone */ }
 

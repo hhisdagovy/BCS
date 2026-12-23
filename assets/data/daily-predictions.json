@@ -2,6 +2,7 @@
   "date": "2026-12-23",
   "thesis": "The expectation is that the S&P 500 closes Wednesday modestly higher, on the basis that futures point higher outside technology, Meta and Amazon are higher before the open, and Nvidia is flat rather than falling further after Tuesday.",
   "thesis_grade": "confirmed",
+  "thesis_verdict": "Confirmed",
   "predictions": [
     {
       "symbol": "SPY",
