@@ -112,7 +112,9 @@
         .pr-ticker-item img.is-light { filter: invert(1); }
         @keyframes pr-ticker-scroll { to { transform: translateX(-50%); } }
         /* Signum carries six, so its loop is shorter at the same speed. */
-        .pr-ticker--six .pr-ticker-track { animation-duration: 24s; }
+        /* Signum runs left to right, Oculus right to left, his pick
+           December 23rd. Reverse plays the same seamless loop back. */
+        .pr-ticker--six .pr-ticker-track { animation-duration: 24s; animation-direction: reverse; }
         /* Vigil is one ticker, so its eleven choices flip through one
            fixed spot at the top center of the card (his follow-up,
            December 23rd, 2026), about one a second. Absolute, so the
