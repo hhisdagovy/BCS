@@ -1,5 +1,146 @@
 {
   "date": "2026-12-24",
   "thesis": "The expectation is that the S&P 500 closes the shortened session modestly higher, on the basis that futures point higher across all four indexes, Wednesday's advance reached every sector, and no scheduled print stands in the way.",
-  "predictions": []
+  "predictions": [
+    {
+      "symbol": "SPY",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "The index is up 0.61% and holding above its average price for today in a quiet holiday session with nothing scheduled to derail it. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AAPL",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 0.44%, trading at its session high and above its average price for today. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AMZN",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is green versus yesterday but has slipped below its average price for today, so the early strength is fading. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "META",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 1.25% but faded well off its early high and sits only just above its average price for today, so conviction stays limited. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSLA",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It opened strong and has slid below its average price for today, the weakest intraday fade in the group. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NVDA",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 1.45% and holding comfortably above its average price for today, keeping Wednesday's rebound intact. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "CRM",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It gapped up 1.22% but could not hold above its average price for today, which points to sellers using the strength. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "TSM",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 0.80%, near its session high and clearly above its average price for today. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "BABA",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.98% at its session high, though the move already looks stretched for a shortened session. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "GOOGL",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.87% versus yesterday but sitting right on its average price for today, so the intraday direction is not settled. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "SPCX",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.76% but only just above its average price for today after an early dip, a thin margin. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "MSFT",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is green versus yesterday but trading below its average price for today after fading from its open. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "NFLX",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.74% versus yesterday but has slipped just below its average price for today, a marginal fade. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "AMD",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.74% and well above its average price for today, though that stretch leaves less room in a short session. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "QQQ",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 0.74%, near its session high and above its average price for today, in line with the broad green tape. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "AVGO",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is barely green versus yesterday but holding above its average price for today after an early dip; the flat print limits conviction. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "PLTR",
+      "direction": "BEAR",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is up 0.36% versus yesterday but has faded below its average price for today. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "COIN",
+      "direction": "BULL",
+      "score": 4,
+      "horizon": "1D",
+      "reasoning": "It is the day's leader, up 3.07% and well above its average price for today, though a move that large can pause. Confidence is 4 out of 10."
+    },
+    {
+      "symbol": "JPM",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 0.73% and holding above its average price for today in a steady, orderly climb. Confidence is 5 out of 10."
+    },
+    {
+      "symbol": "ORCL",
+      "direction": "BULL",
+      "score": 5,
+      "horizon": "1D",
+      "reasoning": "It is up 2.13% and holding above its average price for today, one of the strongest names on the tape. Confidence is 5 out of 10."
+    }
+  ]
 }
