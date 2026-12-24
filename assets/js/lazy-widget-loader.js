@@ -40,7 +40,7 @@
 
     const widgets = [
         // Dark Pool section (top of dashboard): loads after first paint, never blocks it.
-        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=compact-market-summary', type: 'module' },
+        { root: '#dash-darkpool', src: 'assets/js/pages/dark-pool-section.js?v=20261224-unslop1', type: 'module' },
         { root: '#pulse-chart', src: 'assets/js/market-pulse.js', type: 'module' },
         {
             root: '#fg-gauge',
