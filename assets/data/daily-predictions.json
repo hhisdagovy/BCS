@@ -1,6 +1,7 @@
 {
   "date": "2026-12-24",
   "thesis": "The expectation is that the S&P 500 closes the shortened session modestly higher, on the basis that futures point higher across all four indexes, Wednesday's advance reached every sector, and no scheduled print stands in the way.",
+  "thesis_grade": "confirmed",
   "predictions": [
     {
       "symbol": "SPY",
