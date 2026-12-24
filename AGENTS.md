@@ -20,6 +20,10 @@ style, **the Rules That Must Never Be Broken**, the **Front Door request routing
 Do not duplicate that knowledge here. Read it there. This file only covers what is **different
 for you** because you run on a different harness.
 
+Two one-page docs sit beside it and bind the same way:
+- `docs/threat-model.md`: assets, trust lines, never-reachable things, and the checks that guard each. Read before touching auth, checkout, entitlement, signal data, or admin.
+- `docs/design-principles.md`: current taste, governing where it conflicts with older design text. Read before touching anything visual.
+
 ---
 
 ## 2. Why this file exists — you have no hooks
