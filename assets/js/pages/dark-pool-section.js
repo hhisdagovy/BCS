@@ -90,6 +90,10 @@ function renderBody() {
       if(expandedSymbol)playDashboardMotion(body.querySelector('.dd-flow-detail'));
       [...body.querySelectorAll('.dd-ticker-pick')].find(node=>node.dataset.symbol===symbol)?.focus({preventScroll:true});
     });ticker.append(pick);
+    // The whole row expands, not just the ticker button in the first cell.
+    row.addEventListener('click',event=>{
+      if(!event.target.closest('button')) pick.click();
+    });
     for (const value of [d.dark_pool_activity_pct,d.change_pct]) {
       const td=cell(row,pct(value));
       if (value===d.dark_pool_activity_pct && td.cellIndex===1) td.className='dd-activity-value';

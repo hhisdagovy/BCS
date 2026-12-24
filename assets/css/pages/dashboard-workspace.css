@@ -185,7 +185,7 @@
 .dd-unusual h2,.dd-context h2 { font-size:clamp(1.15rem,2.15vw,1.38rem); font-weight:740; letter-spacing:-.025em; }
 .dd-activity-buckets { margin-top:9px; }
 .dd-unusual-table td { border-color:#292d36; }
-.dd-activity-row { transition:background-color 170ms; }
+.dd-activity-row { transition:background-color 170ms; cursor:pointer; }
 .dd-activity-row:is(:hover,.dd-row-open) { background:#191b21; }
 .dd-activity-row.dd-symbol-current .dd-ticker-pick { color:var(--dd-flax); }
 .dd-ticker-pick { width:100%; min-height:32px; text-align:left; }
@@ -872,8 +872,10 @@
 .dd-alert-heading { min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 9px; }
 #dd-alert-progress { margin:0; white-space:nowrap; }
 #dd-alert-progress:empty { display:none; }
+/* Same tracks and height as the final .dd-alert-trigger row, so the
+   list does not grow when the alerts land. */
 .dd-alert-placeholder-row {
-    min-height:44px; display:grid; grid-template-columns:24px minmax(0,1fr) 4.4rem 10px; align-items:center; gap:9px;
+    min-height:48px; padding-inline:6px; display:grid; grid-template-columns:24px minmax(0,1fr) 96px 10px; align-items:center; gap:9px;
 }
 .dd-alert-placeholder-row span { display:grid; gap:5px; }
 .dd-alert-placeholder-row span:nth-child(3) { justify-items:end; }
