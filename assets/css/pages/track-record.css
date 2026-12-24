@@ -1522,7 +1522,9 @@
         .tr-modeled-cap {
             grid-column: 1; grid-row: 3; margin-top: 14px;
             font-size: .68rem; letter-spacing: .02em; color: #8b8f97;
-            white-space: nowrap; text-align: center;
+            /* The full-scope caption wraps on a phone instead of clipping. */
+            white-space: normal; text-wrap: balance; line-height: 1.55;
+            text-align: center;
         }
 
         /* Tablet band: still one instrument, filters beside return. */

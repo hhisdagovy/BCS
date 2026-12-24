@@ -16,6 +16,16 @@
             if (v == null || isNaN(v)) return '—';
             return '$' + Number(v).toFixed(2);
         }
+        /* SPCX is SpaceX everywhere else on the site; the filter value and
+           the row data keep SPCX, only what a person reads changes. */
+        function displayTicker(sym) { return sym === 'SPCX' ? 'SpaceX' : sym; }
+        /* Half-cent premiums keep their third decimal ($2.885 each) so the
+           contract count multiplies to the cost shown; rounding to $2.89
+           would overstate the recorded premium. */
+        function fmtEach(v) {
+            const cents = v * 100;
+            return '$' + v.toFixed(Math.abs(cents - Math.round(cents)) > 1e-6 ? 3 : 2);
+        }
         function pnlPct(entry, exit) {
             if (entry == null || exit == null || entry <= 0) return null;
             return ((exit - entry) / entry) * 100;
@@ -240,7 +250,7 @@
                 const n = resolved.length;
                 if (!n) {
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
-                        + '<span class="tr-bt-sym">' + sym + '</span>'
+                        + '<span class="tr-bt-sym">' + displayTicker(sym) + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
                         + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">PF</span></div></div>'
                         + '</div>';
@@ -251,7 +261,7 @@
                 const pf = tickerProfitFactor(withTerminalExit);
                 const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
-                    + '<span class="tr-bt-sym">' + sym + '</span>'
+                    + '<span class="tr-bt-sym">' + displayTicker(sym) + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
                     + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
                     + '</div>';
@@ -270,7 +280,7 @@
                 ...present.filter(ticker => !TR_BT_ORDER.includes(ticker)).sort()];
             const current = _filterTicker;
             select.replaceChildren(new Option('All', 'ALL'),
-                ...ordered.map(ticker => new Option(ticker, ticker)));
+                ...ordered.map(ticker => new Option(displayTicker(ticker), ticker)));
             _filterTicker = ordered.includes(current) ? current : 'ALL';
             select.value = _filterTicker;
         }
@@ -397,7 +407,7 @@
             const el = mdlEl('trModeledAmt');
             if (!el) return;
             const scopeEl = mdlEl('trModeledCap');
-            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : _filterTicker + ' Only') + ' · All time · 10% base risk';
+            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : displayTicker(_filterTicker) + ' Only') + ' · All time · 10% base risk' + ' · All directions, wins and losses';
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
@@ -429,7 +439,7 @@
             const cost = Number.isFinite(rep.deployed) ? rep.deployed : modelContractCost * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
-                + '<span class="tr-pr-sub">' + count + ' · $' + (modelContractCost / CONTRACT_MULTIPLIER).toFixed(2) + ' each</span></td>';
+                + '<span class="tr-pr-sub">' + count + ' · ' + fmtEach(modelContractCost / CONTRACT_MULTIPLIER) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -444,7 +454,7 @@
                ticker, entered keeps the quiet second line to itself. */
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
-                + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
+                + '<span class="tr-ticker">' + displayTicker(r.stock || '—') + '</span>'
                 + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
                 + (sub.length ? '<span class="tr-trade-meta">' + sub.join(' · ') + '</span>' : '')
                 + '</div>'
@@ -495,7 +505,7 @@
                 ? fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
                     + ' <span class="tr-pnl-model-note">premium</span>'
                 : (entry != null && exit != null)
-                    ? fmtMoney(entry) + ' → ' + fmtMoney(exit)
+                    ? '<span class="tr-pnl-model-note">stock</span> ' + fmtMoney(entry) + ' → ' + fmtMoney(exit)
                     : '';
             const flow = flowInner ? '<span class="tr-pnl-sub">' + flowInner + '</span>' : '';
             const flowInline = flowInner ? '<span class="tr-flow-inline">' + flowInner + '</span> ' : '';
