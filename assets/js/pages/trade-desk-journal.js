@@ -989,7 +989,7 @@
             const file = JOURNAL_TICKER_LOGOS.get(symbol);
             if (!file || !container) return;
             const glyph = document.createElement('img');
-            glyph.className = 'jn-stock-logo' + (symbol === 'AAPL' ? ' jn-stock-logo-invert' : '');
+            glyph.className = 'jn-stock-logo' + (symbol === 'AAPL' ? ' jn-stock-logo-invert' : symbol === 'SPY' ? ' jn-stock-logo-native' : '');
             glyph.alt = '';
             glyph.width = 24; glyph.height = 24;
             glyph.addEventListener('error', () => glyph.remove(), { once: true });
