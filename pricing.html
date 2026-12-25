@@ -177,6 +177,23 @@
             #single-features .pr-confirm-phone { display: inline; }
         }
         .pr-confirm-phone { display: none; }
+        /* Desktop: the availability line leaves the Vigil card so all
+           three cards line up row for row, and sits quiet under the
+           grid instead. The extra top padding holds the slot the
+           ticker row takes on the other two cards, and equal icon
+           row heights keep both rows starting on the same line.
+           Phone keeps the line inside the card, untouched. */
+        .pr-availability { display: none; }
+        @media (min-width: 901px) {
+            #single-features .pr-confirm { display: none; }
+            #single-features { padding-top: 52px; }
+            .pr-plan li.pr-icon-row { min-height: 41px; }
+            .pr-availability {
+                display: block; text-align: center; margin: 20px auto 0;
+                color: var(--muted); font-size: .84rem;
+            }
+            .pr-availability a { color: var(--gold); text-underline-offset: 3px; }
+        }
         @media (prefers-reduced-motion: reduce) {
             .pr-ticker { overflow-x: auto; scrollbar-width: none;
                 -webkit-mask-image: none; mask-image: none; }
@@ -958,6 +975,7 @@
                         </div>
                     </article>
                 </div>
+                <p class="pr-availability">Vigil: <a href="contact.html">Confirm availability</a> before you buy.</p>
                 <div class="pr-jump">
                     <a href="#build-it-yourself">Cost to build ↓</a>
                     <a href="#compare">Compare plans ↓</a>
