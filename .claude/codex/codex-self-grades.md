@@ -4324,3 +4324,5 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: pricing mirror files move together; rebase onto current main before PR so logo fixes from #946 survive.
 - What I did: Committed only the two pricing files, rebased onto main after #947, resolved pricing conflicts by keeping the newer ticker logo classes and the incoming icon rows, verified legal guards and equity parity.
 - What cost the point: Track-record page check still cannot load its esm.sh client from this VM; page proof rests on script suites plus production screenshots after deploy.
+
+CI note: stale per-contract premium assertion updated to the half-cent fmtEach formatter; credibility suite 39 passed.
