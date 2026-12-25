@@ -146,6 +146,11 @@ ok('homepage history has no CDN client dependency',
   !indexApp.includes("import('/src/lib/supabase-browser.js')") && !indexApp.includes('getSupabase')
     && indexApp.includes("snapshot('history'")
     && indexApp.includes('loadClosedSignalsRest('));
+ok('track record history has no CDN client dependency',
+  !trackRecordApp.includes("import('/src/lib/supabase-browser.js')") && !trackRecordApp.includes('getSupabase')
+    && trackRecordApp.includes("snapshot('history'")
+    && trackRecordApp.includes('loadClosedSignalsRest(')
+    && trackRecordApp.includes('fetchMarketingStatsRest('));
 function fakeRest(rows, count = rows.length) {
   return async (url, options) => {
     const query = new URL(url).searchParams;

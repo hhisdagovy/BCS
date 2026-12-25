@@ -1781,3 +1781,4 @@
 {"from":"proof-sections-survive-dead-cdn-and-dead-pin","to":"native-scroll-owns-the-page","rel":"relates-to","updated":"2026-12-25"}
 {"from":"askpass-gives-the-pat-as-username-proxy-drops-ssh","to":"gate-push-after-conflict-resolve","rel":"relates-to","updated":"2026-12-24"}
 {"from": "preview-set-ships-on-current-main-not-preview-base", "to": "gate-push-after-conflict-resolve", "rel": "relates-to", "updated": "2026-12-25"}
+{"from":"drop-the-cdn-client-on-every-proof-surface","to":"proof-sections-survive-dead-cdn-and-dead-pin","rel":"relates-to","updated":"2026-12-25"}
