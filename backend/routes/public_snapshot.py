@@ -39,8 +39,9 @@ def _build():
             payload = dict(_previous, asOf=payload['asOf'])
         else:
             _previous = payload
-        for key in ('stats', 'ledger'):
-            _store(key, payload['asOf'], payload[key])
+        for key in ('stats', 'ledger', 'history'):
+            if key in payload:
+                _store(key, payload['asOf'], payload[key])
         chart = payload.get('chart')
         if not chart:
             _cache.pop('chart', None)
@@ -85,7 +86,7 @@ def start_warmer():
 
 @app.get('/api/public/v1/<view>')
 def public_snapshot(view):
-    if view not in ('ledger', 'stats', 'chart'):
+    if view not in ('ledger', 'stats', 'chart', 'history'):
         return '', 404
     _schedule()
     now = time.time()

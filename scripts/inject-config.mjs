@@ -72,6 +72,12 @@ const FILE_REPLACEMENTS = [
     // without pulling the whole Supabase client onto a sales page.
     path: 'assets/js/checkout-config.js',
     tokens: ['VITE_SUPABASE_URL']
+  },
+  {
+    // Publishable coordinates for read-only PostgREST calls from the
+    // homepage, so its proof sections never wait on a CDN client.
+    path: 'assets/js/supabase-config.mjs',
+    tokens: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']
   }
 ];
 

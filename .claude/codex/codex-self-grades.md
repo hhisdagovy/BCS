@@ -4317,3 +4317,18 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: telegram-signal-delivery, stacking-a-flex-child-shifts-sibling-alignment.
 - What I did: Moved the row's single auto margin from the premium div to the contract div (margin-right: auto), so the contract owns the free space and both edges measure identical at 1920 and 402. Eyebrow words exact, title case in source, uppercase by CSS, icon unchanged.
 - What cost the point: Local page check console-errors on the placeholder Supabase config, a known local-only gap, so the visual pass rests on measurements and screenshots, not a clean OK line.
+### 2026-12-25 · Homepage proof hardening merge
+- Task: Ship the approved homepage resilience branch: simulator history own API first, plain PostgREST second, no esm.sh dependency; Process pin watchdog falls back to static readable layout when sticky is proven dead.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 10, efficiency 9.
+- Applied prior lessons: proof-sections-survive-dead-cdn-and-dead-pin, askpass-gives-the-pat-as-username-proxy-drops-ssh.
+- What I did: Verified fresh-eyes defects were already fixed in 8d157ee7 (versioned module imports, stats off the curve path, history completeness count, pinch-zoom guard). Homepage and track-record suites green, homepage page check OK at 402 and 1280 with real ledger data mocked at the API boundary. Backend history endpoint deploy still owed after merge; frontend works before it through REST.
+- What cost the point: Track-record page check cannot load its esm.sh client from this VM, so that page rests on its script suites plus clean-browser production proof, not a local page pass.
+
+### 2026-12-25 · Preview 8117 set merge
+- Task: Ship the approved preview set: pricing gold icon rows with opt-in in-app notifications wording, tightened phone track-record cards, truthful track-record labels (stock flow, half-cent premiums, full-scope caption, SpaceX name).
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 10, efficiency 9.
+- Applied prior lessons: pricing mirror files move together; rebase onto current main before PR so logo fixes from #946 survive.
+- What I did: Committed only the two pricing files, rebased onto main after #947, resolved pricing conflicts by keeping the newer ticker logo classes and the incoming icon rows, verified legal guards and equity parity.
+- What cost the point: Track-record page check still cannot load its esm.sh client from this VM; page proof rests on script suites plus production screenshots after deploy.
+
+CI note: stale per-contract premium assertion updated to the half-cent fmtEach formatter; credibility suite 39 passed.

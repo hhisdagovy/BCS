@@ -44,7 +44,7 @@ const RUNTIME_EXTENSIONS = new Set(['.css', '.html', '.js', '.json', '.mjs']);
 const FORBIDDEN_ROOTS = new Set([
   '.claude', '.env', '.env.example', '.git', '.github',
   'AGENTS.md', 'CLAUDE.md', 'Procfile', 'README.md',
-  'agent_system', 'backend', 'deno.lock', 'docs', 'lighthouserc.json',
+  'agent_system', 'app', 'backend', 'deno.lock', 'docs', 'lighthouserc.json',
   'nixpacks.toml', 'node_modules', 'package-lock.json', 'package.json',
   'railpack.toml', 'railway.toml', 'reports', 'scripts', 'supabase',
 ]);
@@ -84,6 +84,7 @@ const DEPLOY_PLACEHOLDERS = {
   'assets/js/signal-chart.js': ['POLYGON_API_KEY_2'],
   'src/lib/supabase-browser.js': ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'],
   'assets/js/checkout-config.js': ['VITE_SUPABASE_URL'],
+  'assets/js/supabase-config.mjs': ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'],
 };
 
 function isWithinRepo(path) {

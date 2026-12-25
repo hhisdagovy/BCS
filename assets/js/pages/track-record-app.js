@@ -1,8 +1,14 @@
         import { ledgerModel, replayKey } from '../public-ledger.mjs';
-        import { snapshot } from '../public-snapshot.mjs';
-        async function getSupabase() { return (await import('/src/lib/supabase-browser.js')).getSupabase(); }
+        // Our own API first, plain PostgREST second, and no third-party
+        // client library anywhere on the path: the esm.sh import behind
+        // supabase-browser.js left this ledger dead in shielded
+        // browsers, the same failure the homepage simulator had.
+        import { snapshot } from '../public-snapshot.mjs?v=20261225-history';
+        import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseRestReady } from '../supabase-config.mjs?v=20261225-rest';
         import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
-        import { loadClosedSignals, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs';
+        import { loadClosedSignalsRest, fetchMarketingStatsRest, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs?v=20261225-rest';
+
+        const restConfig = () => ({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -15,6 +21,16 @@
         function fmtMoney(v) {
             if (v == null || isNaN(v)) return '—';
             return '$' + Number(v).toFixed(2);
+        }
+        /* SPCX is SpaceX everywhere else on the site; the filter value and
+           the row data keep SPCX, only what a person reads changes. */
+        function displayTicker(sym) { return sym === 'SPCX' ? 'SpaceX' : sym; }
+        /* Half-cent premiums keep their third decimal ($2.885 each) so the
+           contract count multiplies to the cost shown; rounding to $2.89
+           would overstate the recorded premium. */
+        function fmtEach(v) {
+            const cents = v * 100;
+            return '$' + v.toFixed(Math.abs(cents - Math.round(cents)) > 1e-6 ? 3 : 2);
         }
         function pnlPct(entry, exit) {
             if (entry == null || exit == null || entry <= 0) return null;
@@ -146,14 +162,32 @@
         /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
-                const sb = await getSupabase();
-                const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
-                if (error) throw error;
-                return data || null;
+                if (!supabaseRestReady()) return null;
+                return await fetchMarketingStatsRest(restConfig()) || null;
             } catch (err) {
                 console.warn('[BCS Track Record] marketing stats fetch failed', err);
                 return null;
             }
+        }
+
+        /* One complete ledger per refresh, from the first source that
+           answers: the history snapshot on our own API, then direct
+           PostgREST. Either path returns the identical rows under the
+           same completeness contract, so the ledger, its filters and
+           the headline cannot drift apart by source. Stats ride along
+           when the snapshot carries them; otherwise the RPC runs
+           behind the rows, never in front of them. */
+        async function loadHistory() {
+            const snap = await snapshot('history', 6000);
+            if (snap) {
+                return snap.stats || !mdlEl('trHero')
+                    ? { rows: snap.rows, stats: snap.stats || null }
+                    : { rows: snap.rows, stats: null, statsPromise: fetchMarketingStats() };
+            }
+            if (!supabaseRestReady()) throw new Error('Public data configuration unavailable');
+            const statsPromise = mdlEl('trHero') ? fetchMarketingStats() : null;
+            const rows = await loadClosedSignalsRest(restConfig());
+            return { rows, stats: null, statsPromise };
         }
 
         function renderStats(stats, rows) {
@@ -240,7 +274,7 @@
                 const n = resolved.length;
                 if (!n) {
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
-                        + '<span class="tr-bt-sym">' + sym + '</span>'
+                        + '<span class="tr-bt-sym">' + displayTicker(sym) + '</span>'
                         + '<span class="tr-bt-count">No closed data</span></div>'
                         + '<div class="tr-bt-metric"><div class="tr-bt-mval">—</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">—</span><span class="tr-bt-pf-label">PF</span></div></div>'
                         + '</div>';
@@ -251,7 +285,7 @@
                 const pf = tickerProfitFactor(withTerminalExit);
                 const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
-                    + '<span class="tr-bt-sym">' + sym + '</span>'
+                    + '<span class="tr-bt-sym">' + displayTicker(sym) + '</span>'
                     + '<span class="tr-bt-count">' + n + ' closed</span></div>'
                     + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
                     + '</div>';
@@ -270,7 +304,7 @@
                 ...present.filter(ticker => !TR_BT_ORDER.includes(ticker)).sort()];
             const current = _filterTicker;
             select.replaceChildren(new Option('All', 'ALL'),
-                ...ordered.map(ticker => new Option(ticker, ticker)));
+                ...ordered.map(ticker => new Option(displayTicker(ticker), ticker)));
             _filterTicker = ordered.includes(current) ? current : 'ALL';
             select.value = _filterTicker;
         }
@@ -397,7 +431,7 @@
             const el = mdlEl('trModeledAmt');
             if (!el) return;
             const scopeEl = mdlEl('trModeledCap');
-            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : _filterTicker + ' Only') + ' · All time · 10% base risk';
+            if (scopeEl) scopeEl.textContent = (_filterTicker === 'ALL' ? 'All Tickers' : displayTicker(_filterTicker) + ' Only') + ' · All time · 10% base risk' + ' · All directions, wins and losses';
             if (!_replaySummary) {
                 if (el._trMoneyFrame) cancelAnimationFrame(el._trMoneyFrame);
                 el.textContent = '—';
@@ -429,7 +463,7 @@
             const cost = Number.isFinite(rep.deployed) ? rep.deployed : modelContractCost * rep.contracts;
             const count = rep.contracts + (rep.contracts === 1 ? ' contract' : ' contracts');
             return '<td class="col-right tr-pr" data-label="Total Cost">$' + Math.round(cost).toLocaleString()
-                + '<span class="tr-pr-sub">' + count + ' · $' + (modelContractCost / CONTRACT_MULTIPLIER).toFixed(2) + ' each</span></td>';
+                + '<span class="tr-pr-sub">' + count + ' · ' + fmtEach(modelContractCost / CONTRACT_MULTIPLIER) + ' each</span></td>';
         }
 
         /* Merged trade-identity cell: ticker + direction pill on top, strike and
@@ -444,7 +478,7 @@
                ticker, entered keeps the quiet second line to itself. */
             return '<td class="tr-trade">'
                 + '<div class="tr-trade-top">'
-                + '<span class="tr-ticker">' + (r.stock || '—') + '</span>'
+                + '<span class="tr-ticker">' + displayTicker(r.stock || '—') + '</span>'
                 + '<span class="tr-dir-pill ' + dir + '">' + dir.toUpperCase() + '</span>'
                 + (sub.length ? '<span class="tr-trade-meta">' + sub.join(' · ') + '</span>' : '')
                 + '</div>'
@@ -495,7 +529,7 @@
                 ? fmtMoney(rep.entryBasis) + ' → ' + fmtMoney(rep.exitBasis)
                     + ' <span class="tr-pnl-model-note">premium</span>'
                 : (entry != null && exit != null)
-                    ? fmtMoney(entry) + ' → ' + fmtMoney(exit)
+                    ? '<span class="tr-pnl-model-note">stock</span> ' + fmtMoney(entry) + ' → ' + fmtMoney(exit)
                     : '';
             const flow = flowInner ? '<span class="tr-pnl-sub">' + flowInner + '</span>' : '';
             const flowInline = flowInner ? '<span class="tr-flow-inline">' + flowInner + '</span> ' : '';
@@ -617,12 +651,11 @@
             fetching = true;
             try {
                 if (loaded && !preview && document.hidden) return;
-                const sb = await getSupabase();
-                const [rows, stats] = await Promise.all([
-                    loadClosedSignals(sb),
-                    mdlEl('trHero') ? fetchMarketingStats() : null
-                ]);
-                if (mdlEl('trHero')) renderStats(stats, rows);
+                const { rows, stats, statsPromise } = await loadHistory();
+                if (mdlEl('trHero')) {
+                    if (statsPromise) statsPromise.then(late => renderStats(late, rows));
+                    else renderStats(stats, rows);
+                }
                 mdlEl('trRefreshStatus').textContent = '';
                 if (loaded && !preview && JSON.stringify(rows) === JSON.stringify(_allRows)) return;
                 preview = false;

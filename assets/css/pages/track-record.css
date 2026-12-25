@@ -1522,7 +1522,9 @@
         .tr-modeled-cap {
             grid-column: 1; grid-row: 3; margin-top: 14px;
             font-size: .68rem; letter-spacing: .02em; color: #8b8f97;
-            white-space: nowrap; text-align: center;
+            /* The full-scope caption wraps on a phone instead of clipping. */
+            white-space: normal; text-wrap: balance; line-height: 1.55;
+            text-align: center;
         }
 
         /* Tablet band: still one instrument, filters beside return. */
@@ -1970,4 +1972,45 @@
            two lines either way. */
         @media (min-width: 1024px) {
             .tr-exit-chip { white-space: normal; text-wrap: balance; }
+        }
+
+        /* ================================================================
+           ENTERED LEADS THE STATEMENT (Dec 23, his edit sitting at
+           402px, job b-my0xz6hq-9lbr0a)
+           He dragged the first card into a tighter composition: the
+           entered line up out of the middle to sit centered over the
+           trade, identity and money pulled in from both edges, and
+           the money row closed up under the identity row. That is
+           the phone layout for every statement now, not just the
+           first: entered is the quiet centered header, SPY CALL and
+           the percent share a middle-aligned row, cost and return
+           sit tight beneath them on the same inset columns, and
+           exit/closed keep the full-width footer they already had.
+           The inset is padding on the four dragged cells, so the
+           columns keep their measure and only the text edges move
+           in, the way his drag moved them. Desktop is untouched.
+        ================================================================ */
+        @media (max-width: 640px) {
+            .tr-table tbody tr:has(td.tr-trade) {
+                row-gap: 4px;
+                padding: 12px 2px 14px;
+            }
+            .tr-table td.tr-entered-cell { grid-row: 1; margin-bottom: 4px; }
+            .tr-table td.tr-trade { grid-row: 2; align-self: center; }
+            .tr-table td.tr-pnl { grid-row: 2; align-self: center; }
+            .tr-table td.tr-pr:not(.tr-modeled) { grid-row: 3; align-self: center; }
+            .tr-table td.tr-modeled { grid-row: 3; align-self: center; }
+            .tr-table tbody td.tr-trade,
+            .tr-table tbody td.tr-pr:not(.tr-modeled) { padding-left: 23px !important; }
+            .tr-table tbody td.tr-pnl,
+            .tr-table tbody td.tr-modeled { padding-right: 23px !important; }
+        }
+        @media (max-width: 360px) {
+            /* The inset gives back room before the strike line and
+               the percent can meet in the middle. */
+            .tr-table tbody tr:has(td.tr-trade) { padding: 11px 0 13px; }
+            .tr-table tbody td.tr-trade,
+            .tr-table tbody td.tr-pr:not(.tr-modeled) { padding-left: 12px !important; }
+            .tr-table tbody td.tr-pnl,
+            .tr-table tbody td.tr-modeled { padding-right: 12px !important; }
         }

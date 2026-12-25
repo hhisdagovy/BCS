@@ -773,7 +773,8 @@
 .dd-unusual-table .dd-activity-value {color:var(--dd-flax)}
 .dd-logo { box-sizing:border-box; width:21px;height:21px; }
 .dd-logo img { width:16px;height:16px;object-fit:contain; }
-.dd-logo .dd-native-mark { width:16px;height:16px; }
+.dd-logo .dd-native-mark { width:16px;height:16px;background:#fff;border-radius:50%;padding:2px;box-sizing:border-box; }
+#db-chart-logo .dd-logo img.dd-native-mark { border-radius:50%; }
 .dd-alert-trigger > .dd-logo { align-self:center; }
 .dd-tape .dd-logo { color:var(--dd-flax); }
 #db-chart-external {display:inline-flex;margin-top:4px}

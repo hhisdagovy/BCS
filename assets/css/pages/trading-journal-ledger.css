@@ -93,6 +93,7 @@ body.jn-ledger::after { display: none; }
 /* Marks are the same artwork used on the BCS dashboard; unknown symbols retain text. */
 .jn-ledger .jn-stock-logo { width:22px; height:22px; object-fit:contain; display:none; flex:none; }
 .jn-ledger .jn-stock-logo-invert { filter:invert(1); }
+.jn-ledger .jn-stock-logo-native { background:#fff; border-radius:50%; padding:2px; box-sizing:border-box; }
 .jn-ledger :is(.jn-recent-key,.trade-ticker-icon).jn-has-stock-logo { font-size:0; color:transparent; background:#080b0f; }
 .jn-ledger .jn-has-stock-logo > .jn-stock-logo { display:inline-block; }
 .jn-ledger #kpiBestTicker .jn-stock-logo { width:19px; height:19px; margin-left:7px; vertical-align:-2px; }

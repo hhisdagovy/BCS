@@ -279,6 +279,12 @@
     height: 22px;
     object-fit: contain;
 }
+.sc2-card-head .stock-ticker-icon .sc2-logo--native {
+    background: #fff;
+    border-radius: 50%;
+    padding: 2px;
+    box-sizing: border-box;
+}
 
 .sc2-card-sym {
     font-size: 0.875rem;
