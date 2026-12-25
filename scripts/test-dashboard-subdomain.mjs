@@ -34,11 +34,12 @@ import { navFallbackHtml, footerFallbackHtml } from './nav-footer-fallback.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-test('hosts sort into public, dashboard, and everything else', () => {
+test('hosts sort into public, dashboard, app, and everything else', () => {
     for (const host of ['bcs.ad', 'www.bcs.ad', 'pricing.bcs.ad', 'BCS.AD']) {
         assert.equal(hostnameClass(host), 'public', host);
     }
     assert.equal(hostnameClass('dashboard.bcs.ad'), 'dashboard');
+    assert.equal(hostnameClass('app.bcs.ad'), 'app');
     for (const host of ['localhost', '127.0.0.1', '100.126.92.122', 'crm.bcs.ad', 'bcs.ad.evil.example', '']) {
         assert.equal(hostnameClass(host), 'other', host);
     }

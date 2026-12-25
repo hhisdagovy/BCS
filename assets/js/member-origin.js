@@ -20,13 +20,15 @@ export const MEMBER_HINT_COOKIE = 'bcs_member_hint';
 
 const PUBLIC_HOSTS = ['bcs.ad', 'www.bcs.ad', 'pricing.bcs.ad'];
 const DASHBOARD_HOST = 'dashboard.bcs.ad';
+const APP_HOST = 'app.bcs.ad';
 const HINT_MAX_AGE = 180 * 24 * 60 * 60;
 
-/* 'public' for the marketing origins, 'dashboard' for the member origin,
-   'other' for previews and anything else. */
+/* 'public' for the marketing origins, 'dashboard' and 'app' for the
+   two member origins, 'other' for previews and anything else. */
 export function hostnameClass(hostname) {
     const host = String(hostname || '').toLowerCase();
     if (host === DASHBOARD_HOST) return 'dashboard';
+    if (host === APP_HOST) return 'app';
     if (PUBLIC_HOSTS.indexOf(host) >= 0) return 'public';
     return 'other';
 }

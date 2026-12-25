@@ -44,7 +44,7 @@ const RUNTIME_EXTENSIONS = new Set(['.css', '.html', '.js', '.json', '.mjs']);
 const FORBIDDEN_ROOTS = new Set([
   '.claude', '.env', '.env.example', '.git', '.github',
   'AGENTS.md', 'CLAUDE.md', 'Procfile', 'README.md',
-  'agent_system', 'backend', 'deno.lock', 'docs', 'lighthouserc.json',
+  'agent_system', 'app', 'backend', 'deno.lock', 'docs', 'lighthouserc.json',
   'nixpacks.toml', 'node_modules', 'package-lock.json', 'package.json',
   'railpack.toml', 'railway.toml', 'reports', 'scripts', 'supabase',
 ]);
