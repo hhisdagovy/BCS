@@ -1780,3 +1780,4 @@
 {"from":"object-fit-none-zooms-a-logo-to-natural-size","to":"logo-mark-not-wordmark-at-small-size","rel":"relates-to","updated":"2026-12-25"}
 {"from":"proof-sections-survive-dead-cdn-and-dead-pin","to":"native-scroll-owns-the-page","rel":"relates-to","updated":"2026-12-25"}
 {"from":"askpass-gives-the-pat-as-username-proxy-drops-ssh","to":"gate-push-after-conflict-resolve","rel":"relates-to","updated":"2026-12-24"}
+{"from": "preview-set-ships-on-current-main-not-preview-base", "to": "gate-push-after-conflict-resolve", "rel": "relates-to", "updated": "2026-12-25"}
