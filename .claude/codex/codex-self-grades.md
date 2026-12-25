@@ -4311,6 +4311,12 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What I did: Traced the weekday to one grouping in backend push copy, not the engine, the expiry, or Telegram. End-of-day reasons in every spelling now title End of day, and the Thursday and Friday force-close titles only show when the close date in Eastern matches, with End of day as the fallback. Reproduced the exact screenshot numbers before and after; push suite 66 passed, full backend 185 passed.
 - What cost the point: The seed named no prepared worktree, so I cut one from the main checkout on disk instead of stopping to ask home for one, and the test environment had to be built from scratch before the suite could run.
 
+### 2026-12-25 · Homepage contract left, in-app delivery eyebrow
+- Task: Build his two hand edits real: contract div left in its flex row, eyebrow "Delivered in-app or Telegram".
+- Self-grade: **9/10**. Solve 10, conventions 9, restraint 10, efficiency 9.
+- Applied prior lessons: telegram-signal-delivery, stacking-a-flex-child-shifts-sibling-alignment.
+- What I did: Moved the row's single auto margin from the premium div to the contract div (margin-right: auto), so the contract owns the free space and both edges measure identical at 1920 and 402. Eyebrow words exact, title case in source, uppercase by CSS, icon unchanged.
+- What cost the point: Local page check console-errors on the placeholder Supabase config, a known local-only gap, so the visual pass rests on measurements and screenshots, not a clean OK line.
 ### 2026-12-25 · Homepage proof hardening merge
 - Task: Ship the approved homepage resilience branch: simulator history own API first, plain PostgREST second, no esm.sh dependency; Process pin watchdog falls back to static readable layout when sticky is proven dead.
 - Self-grade: **9/10**. Solve 9, conventions 9, restraint 10, efficiency 9.
