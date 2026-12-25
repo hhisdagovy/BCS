@@ -1777,3 +1777,4 @@
 {"from":"auto-draw-in-makes-the-chart-trail-its-amount","to":"aspect-ratio-charts-need-max-height","rel":"relates-to","updated":"2026-12-23"}
 {"from":"parity-at-matched-settings-is-not-parity-on-load","to":"public-replay-premium-projection","rel":"relates-to","updated":"2026-12-23"}
 {"from":"audit-the-linked-css-not-the-dead-stylesheet","to":"guarded-dead-code-evades-4grep-check","rel":"relates-to","updated":"2026-12-24"}
+{"from":"one-auto-margin-owns-a-flex-row","to":"price-row-uses-two-edge-layout","rel":"relates-to","updated":"2026-12-25"}
