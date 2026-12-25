@@ -7,7 +7,7 @@
 
     var CHANNELS = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'BABA', 'NFLX', 'AMD', 'QQQ', 'AVGO', 'PLTR', 'COIN', 'JPM', 'ORCL'];
     var ICON_HTML = {
-        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);"><img class="sc2-logo" src="/assets/logos/SPY.png" width="22" height="22" alt="" aria-hidden="true"></div>',
+        SPY: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(179,161,125,0.22),rgba(179,161,125,0.06));border-color:rgba(179,161,125,0.28);"><img class="sc2-logo sc2-logo--native" src="/assets/logos/SPY.png" width="22" height="22" alt="" aria-hidden="true"></div>',
         TSLA: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(255,102,102,0.2),rgba(255,102,102,0.05));border-color:rgba(255,102,102,0.28);"><img class="sc2-logo" src="/assets/logos/TSLA.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
         META: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(91,158,255,0.2),rgba(91,158,255,0.05));border-color:rgba(91,158,255,0.28);"><img class="sc2-logo" src="/assets/logos/META.svg" width="22" height="22" alt="" aria-hidden="true"></div>',
         AAPL: '<div class="stock-ticker-icon" style="background:linear-gradient(135deg,rgba(210,210,210,0.18),rgba(210,210,210,0.05));border-color:rgba(200,200,200,0.25);"><img class="sc2-logo" src="/assets/logos/AAPL.svg" width="22" height="22" alt="" aria-hidden="true" style="filter:invert(1)"></div>',
