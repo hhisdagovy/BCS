@@ -66,5 +66,10 @@ console.log(JSON.stringify({
     asOf, digest, stats: {stats, edge: {edge, modeledCount}, count: closed.length, latest: new Date(lastClose).toISOString()},
     ledger: {rows: latest, models, summary: summary && {
         startingEquity: summary.startingEquity, endingEquity: summary.endingEquity}},
+    // The homepage simulator's complete ledger, served from our own API
+    // so the curve never waits on a third-party client library or a
+    // direct browser-to-Supabase path. Same public columns as the
+    // ledger view, every closed row, stats riding along.
+    history: {rows: rows.map(row => pick(row, columns)), count: rows.length, stats},
     chart: record && {row: pick(candidate, fields), dates: tradingDates(record.start, record.close)}
 }));

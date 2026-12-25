@@ -4310,3 +4310,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - Applied prior lessons: telegram-signal-delivery, ios-owns-the-from-line-and-the-install-icon, push-copy-needs-translating-in-history-views.
 - What I did: Traced the weekday to one grouping in backend push copy, not the engine, the expiry, or Telegram. End-of-day reasons in every spelling now title End of day, and the Thursday and Friday force-close titles only show when the close date in Eastern matches, with End of day as the fallback. Reproduced the exact screenshot numbers before and after; push suite 66 passed, full backend 185 passed.
 - What cost the point: The seed named no prepared worktree, so I cut one from the main checkout on disk instead of stopping to ask home for one, and the test environment had to be built from scratch before the suite could run.
+
+### 2026-12-25 · Homepage proof hardening merge
+- Task: Ship the approved homepage resilience branch: simulator history own API first, plain PostgREST second, no esm.sh dependency; Process pin watchdog falls back to static readable layout when sticky is proven dead.
+- Self-grade: **9/10**. Solve 9, conventions 9, restraint 10, efficiency 9.
+- Applied prior lessons: proof-sections-survive-dead-cdn-and-dead-pin, askpass-gives-the-pat-as-username-proxy-drops-ssh.
+- What I did: Verified fresh-eyes defects were already fixed in 8d157ee7 (versioned module imports, stats off the curve path, history completeness count, pinch-zoom guard). Homepage and track-record suites green, homepage page check OK at 402 and 1280 with real ledger data mocked at the API boundary. Backend history endpoint deploy still owed after merge; frontend works before it through REST.
+- What cost the point: Track-record page check cannot load its esm.sh client from this VM, so that page rests on its script suites plus clean-browser production proof, not a local page pass.

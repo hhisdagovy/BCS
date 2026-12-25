@@ -37,7 +37,7 @@ def test_unchanged_and_failed_revalidation(monkeypatch):
     def worker(*args, env, **kwargs):
         calls.append(env.get('PREVIOUS_DIGEST'))
         if len(calls) == 1:
-            data = dict(asOf=1000, digest='abc', stats={'count': 7}, ledger={'rows': []})
+            data = dict(asOf=1000, digest='abc', stats={'count': 7}, ledger={'rows': []}, history={'rows': [{'id': 'a'}], 'count': 1})
         elif len(calls) == 2:
             data = dict(asOf=25000, unchanged=True)
         else:
@@ -51,3 +51,15 @@ def test_unchanged_and_failed_revalidation(monkeypatch):
         assert views._cache['stats'][0] == expected
         assert json.loads(views._cache['stats'][1])['count'] == 7
     assert calls == [None, 'abc', 'abc']
+    assert json.loads(views._cache['history'][1])['count'] == 1
+
+
+def test_history_view_serves_complete_ledger(client, monkeypatch):
+    monkeypatch.delenv('VITE_SUPABASE_PUBLISHABLE_KEY', raising=False)
+    monkeypatch.setattr(views, '_cache', {})
+    now = int(time.time() * 1000)
+    rows = [{'id': 'a', 'stock': 'SPY', 'status': 'Closed'}]
+    views._store('history', now, {'rows': rows, 'count': 1, 'stats': {'total_alerts': 1073}})
+    response = client.get('/api/public/v1/history')
+    assert response.status_code == 200
+    assert response.get_json() == {'asOf': now, 'rows': rows, 'count': 1, 'stats': {'total_alerts': 1073}}

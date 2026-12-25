@@ -3,7 +3,8 @@
 //   node scripts/test-equity-curve-parity.mjs
 
 import assert from 'node:assert/strict';
-import { loadClosedSignals, publicTrades, replayPortfolio, replayWindow, formatReplayGain } from '../assets/js/public-replay.mjs';
+import { loadClosedSignals, loadClosedSignalsRest, publicTrades, replayPortfolio, replayWindow, formatReplayGain } from '../assets/js/public-replay.mjs';
+import { snapshot } from '../assets/js/public-snapshot.mjs';
 import { readFileSync } from 'node:fs';
 import {
   aggregateModeledContractEdge,
@@ -136,6 +137,56 @@ const before = { ...older, entry_at: '2026-12-05T14:55:16Z' };
 assert.deepEqual(replayWindow([before, older, ...selected], 'SPY', '1W'), [older, ...selected]);
 assert.deepEqual(replayWindow(selected, 'META', 'ALL'), []);
 ok('premium precedence, complete pagination, window boundary and loss rounding', true);
+
+// The homepage curve must not wait on a third-party client library:
+// a dead esm.sh import once left it at "Replay unavailable" while the
+// numbers from our own API loaded. Own-API history first, plain
+// PostgREST second, identical completeness contract either way.
+ok('homepage history has no CDN client dependency',
+  !indexApp.includes("import('/src/lib/supabase-browser.js')") && !indexApp.includes('getSupabase')
+    && indexApp.includes("snapshot('history'")
+    && indexApp.includes('loadClosedSignalsRest('));
+function fakeRest(rows, count = rows.length) {
+  return async (url, options) => {
+    const query = new URL(url).searchParams;
+    assert.equal(options.headers.apikey, 'publishable-test');
+    assert.equal(query.get('status'), 'eq.Closed');
+    const offset = Number(query.get('offset'));
+    const page = rows.slice(offset, offset + 1);
+    return {
+      ok: true, status: 206,
+      headers: { get: (name) => name === 'content-range' ? `${offset}-${offset + page.length - 1}/${count}` : null },
+      json: async () => page,
+    };
+  };
+}
+const restLoaded = await loadClosedSignalsRest({ url: 'https://example.supabase.co', key: 'publishable-test', fetchImpl: fakeRest(full) });
+assert.deepEqual(restLoaded.map(row => row.id), [1, 2, 3]);
+await assert.rejects(
+  loadClosedSignalsRest({ url: 'https://example.supabase.co', key: 'publishable-test', fetchImpl: fakeRest([full[0], full[0]]) }),
+  /Invalid/);
+await assert.rejects(
+  loadClosedSignalsRest({ url: 'https://example.supabase.co', key: 'publishable-test', fetchImpl: fakeRest(full, 4) }),
+  /Incomplete/);
+ok('REST history pagination matches the client completeness contract', true);
+ok('changed homepage module dependencies are cache-busted',
+  indexApp.includes("public-replay.mjs?v=") && indexApp.includes("public-snapshot.mjs?v="));
+
+// The history snapshot is authoritative when it answers, so a
+// truncated-but-valid payload must fail validation and fall through
+// to REST instead of drawing a wrong curve from a subset.
+const historyRow = { id: 1, stock: 'SPY', contract_type: 'Call', status: 'Closed', exit_reason: 'TP1' };
+const historyStats = { total_alerts: 2, resolved: 1, profit_factor: 1.12, win_loss_ratio: 1.9 };
+async function snapshotWith(payload) {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => ({ status: 200, json: async () => payload });
+  try { return await snapshot('history', 6000); } finally { globalThis.fetch = original; }
+}
+assert.ok(await snapshotWith({ rows: [historyRow], count: 1, stats: historyStats, asOf: Date.now() }));
+assert.equal(await snapshotWith({ rows: [historyRow], count: 1073, stats: historyStats, asOf: Date.now() }), null);
+assert.equal(await snapshotWith({ rows: [historyRow], stats: historyStats, asOf: Date.now() }), null);
+assert.equal(await snapshotWith({ rows: [historyRow], count: 1, stats: { total_alerts: '1073' }, asOf: Date.now() }), null);
+ok('history snapshot requires its completeness count and numeric stats', true);
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);

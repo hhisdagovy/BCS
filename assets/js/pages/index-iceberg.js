@@ -768,6 +768,7 @@
     const easeInOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 
     let W = 0, H = 0, img = null, mobile = false, bubbles = [];
+    let pinDead = false; // sticky proven broken in this browser: static layout owns the section
 
     // Caustic filaments, painted once offscreen and drifted in two layers.
     // Bright thin cells on black, drawn back with 'screen' at very low
@@ -795,6 +796,7 @@
     const caustics = [causticTexture(1234567), causticTexture(7654321)];
 
     function layout() {
+        if (pinDead) return;
         const r = pin.getBoundingClientRect();
         W = r.width; H = r.height;
         if (!W || !H) return;
@@ -1526,10 +1528,63 @@
     }
     let visible = false, raf = 0, lastWater = 0, waterT = 0, lastFrameAt = 0, smooth = null, velocity = 0,
         prev = 0, drawn = -1, applied = -1, lastDrawAt = 0, lastSkyAt = 0;
+    // The pin is the whole section: if sticky does not hold in this
+    // browser, the stage scrolls away and the tall track becomes a
+    // blank black stretch with every card offscreen. That is exactly
+    // what a December 25th recording showed on production while the
+    // same code pinned cleanly in a stock Chromium, so the cause sits
+    // in the visitor's browser or an extension rewriting overflow on
+    // an ancestor, neither of which this page controls. What it does
+    // control is the failure shape. Well inside the track the pin's
+    // top must sit at zero; two checks a beat apart proving it has
+    // travelled up with the page means sticky is dead here, and the
+    // section falls back to its static layout, still picture with
+    // every label readable, landing near the card being read. A
+    // working pin never trips this: near the track's end, where the
+    // pin legitimately releases under Numbers, the check is off.
+    let pinBrokenSince = 0, lastPinCheck = 0;
+    function fallBackStatic() {
+        pinDead = true;
+        const progress = clamp((scrollY - geom.top) / Math.max(1, geom.h - H));
+        const card = Math.min(labels.length - 1, Math.floor(progress * labels.length));
+        section.classList.remove('ice-live');
+        section.classList.add('ice-static-fallback');
+        head.style.opacity = ''; head.style.transform = ''; head.style.visibility = '';
+        cue.style.opacity = ''; cue.style.visibility = '';
+        stage.style.clipPath = '';
+        art.style.cssText = '';
+        canvas.style.webkitMaskImage = ''; canvas.style.maskImage = '';
+        labels.forEach(lab => {
+            lab.style.opacity = ''; lab.style.transform = ''; lab.style.visibility = '';
+            lab.style.top = ''; lab.style.removeProperty('--ice-a');
+        });
+        const target = labels[card];
+        if (target) scrollTo(0, Math.max(0, target.getBoundingClientRect().top + scrollY - 120));
+    }
+    function pinWatch(now) {
+        if (pinDead || !geom || now - lastPinCheck < 200) return pinDead;
+        lastPinCheck = now;
+        const inside = scrollY > geom.top + 60 && scrollY < geom.top + geom.h - H - 60;
+        // Pinch zoom pans the visual viewport inside the layout one,
+        // which can push a correctly stuck pin's rect above zero.
+        // That is the reader zooming, not sticky dying: stand down.
+        const vv = window.visualViewport;
+        if (vv && (vv.scale > 1.01 || vv.offsetTop > 1)) { pinBrokenSince = 0; return false; }
+        const pinTop = pin.getBoundingClientRect().top;
+        if (!inside || pinTop > -40) { pinBrokenSince = 0; return false; }
+        // A whole screen above the viewport, well inside the track,
+        // needs no dwell time to call: the stage is gone.
+        if (pinTop < -H) { fallBackStatic(); return true; }
+        if (!pinBrokenSince) { pinBrokenSince = now; return false; }
+        if (now - pinBrokenSince < 300) return false;
+        fallBackStatic();
+        return true;
+    }
     function frame(now) {
         raf = 0;
-        if (!visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
+        if (pinDead || !visible || document.hidden || section.hasAttribute('data-covered')) { prev = 0; lastFrameAt = 0; return; }
         if (!geom) cacheGeom();
+        if (pinWatch(now)) return;
         updateLip();
         updateCue();
         if (mobile) {
