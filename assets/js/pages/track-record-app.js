@@ -1,8 +1,14 @@
         import { ledgerModel, replayKey } from '../public-ledger.mjs';
-        import { snapshot } from '../public-snapshot.mjs';
-        async function getSupabase() { return (await import('/src/lib/supabase-browser.js')).getSupabase(); }
+        // Our own API first, plain PostgREST second, and no third-party
+        // client library anywhere on the path: the esm.sh import behind
+        // supabase-browser.js left this ledger dead in shielded
+        // browsers, the same failure the homepage simulator had.
+        import { snapshot } from '../public-snapshot.mjs?v=20261225-history';
+        import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseRestReady } from '../supabase-config.mjs?v=20261225-rest';
         import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
-        import { loadClosedSignals, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs';
+        import { loadClosedSignalsRest, fetchMarketingStatsRest, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs?v=20261225-rest';
+
+        const restConfig = () => ({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
 
         const PAGE_SIZE = 50;
         let _allRows  = [];
@@ -156,14 +162,32 @@
         /* Marketing stats RPC — same source of truth used by the homepage. */
         async function fetchMarketingStats() {
             try {
-                const sb = await getSupabase();
-                const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
-                if (error) throw error;
-                return data || null;
+                if (!supabaseRestReady()) return null;
+                return await fetchMarketingStatsRest(restConfig()) || null;
             } catch (err) {
                 console.warn('[BCS Track Record] marketing stats fetch failed', err);
                 return null;
             }
+        }
+
+        /* One complete ledger per refresh, from the first source that
+           answers: the history snapshot on our own API, then direct
+           PostgREST. Either path returns the identical rows under the
+           same completeness contract, so the ledger, its filters and
+           the headline cannot drift apart by source. Stats ride along
+           when the snapshot carries them; otherwise the RPC runs
+           behind the rows, never in front of them. */
+        async function loadHistory() {
+            const snap = await snapshot('history', 6000);
+            if (snap) {
+                return snap.stats || !mdlEl('trHero')
+                    ? { rows: snap.rows, stats: snap.stats || null }
+                    : { rows: snap.rows, stats: null, statsPromise: fetchMarketingStats() };
+            }
+            if (!supabaseRestReady()) throw new Error('Public data configuration unavailable');
+            const statsPromise = mdlEl('trHero') ? fetchMarketingStats() : null;
+            const rows = await loadClosedSignalsRest(restConfig());
+            return { rows, stats: null, statsPromise };
         }
 
         function renderStats(stats, rows) {
@@ -627,12 +651,11 @@
             fetching = true;
             try {
                 if (loaded && !preview && document.hidden) return;
-                const sb = await getSupabase();
-                const [rows, stats] = await Promise.all([
-                    loadClosedSignals(sb),
-                    mdlEl('trHero') ? fetchMarketingStats() : null
-                ]);
-                if (mdlEl('trHero')) renderStats(stats, rows);
+                const { rows, stats, statsPromise } = await loadHistory();
+                if (mdlEl('trHero')) {
+                    if (statsPromise) statsPromise.then(late => renderStats(late, rows));
+                    else renderStats(stats, rows);
+                }
                 mdlEl('trRefreshStatus').textContent = '';
                 if (loaded && !preview && JSON.stringify(rows) === JSON.stringify(_allRows)) return;
                 preview = false;
