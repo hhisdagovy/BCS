@@ -36,6 +36,55 @@ export async function loadClosedSignals(sb) {
     return rows;
 }
 
+// The same complete ledger over plain PostgREST, for surfaces that
+// must not depend on a third-party client library loading first. The
+// completeness contract is identical to loadClosedSignals: one exact
+// count across every page, no duplicate ids, no partial history. The
+// backend snapshot worker already reads the ledger exactly this way.
+export async function loadClosedSignalsRest({ url, key, fetchImpl = fetch }) {
+    const rows = [];
+    const seen = new Set();
+    let total;
+    do {
+        const query = new URLSearchParams({
+            select: columns, status: 'eq.Closed',
+            order: 'closed_at.desc.nullslast,id.asc',
+            limit: '1000', offset: String(rows.length),
+        });
+        const response = await fetchImpl(url + '/rest/v1/bcs_signals?' + query, {
+            headers: { apikey: key, Prefer: 'count=exact' },
+            signal: AbortSignal.timeout(12000),
+        });
+        if (!response.ok) throw new Error('Closed history request failed: ' + response.status);
+        const count = Number(response.headers.get('content-range')?.split('/')[1]);
+        const data = await response.json();
+        total ??= count;
+        if (!Array.isArray(data) || !Number.isInteger(count) || count !== total
+            || (!data.length && rows.length < total)) {
+            throw new Error('Incomplete or changing closed history');
+        }
+        for (const row of data) {
+            if (row.id == null || seen.has(row.id) || rows.length >= total) {
+                throw new Error('Invalid closed signal page');
+            }
+            seen.add(row.id);
+            rows.push(row);
+        }
+    } while (rows.length < total);
+    return rows;
+}
+
+export async function fetchMarketingStatsRest({ url, key, fetchImpl = fetch }) {
+    const response = await fetchImpl(url + '/rest/v1/rpc/bcs_signals_marketing_stats', {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: '{}',
+        signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error('Marketing stats request failed: ' + response.status);
+    return response.json();
+}
+
 export function resolvedSignals(rows) {
     return rows.filter(row => String(row.exit_reason ?? '').trim());
 }

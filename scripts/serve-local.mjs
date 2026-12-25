@@ -132,7 +132,8 @@ const INJECTED_JS_PATHS = new Set([
   'assets/js/config.js',
   'assets/js/signal-chart.js',
   'src/lib/supabase-browser.js',
-  'assets/js/checkout-config.js'
+  'assets/js/checkout-config.js',
+  'assets/js/supabase-config.mjs'
 ]);
 
 async function loadEnvMap() {

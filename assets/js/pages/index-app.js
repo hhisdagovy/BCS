@@ -1,9 +1,15 @@
-// Closed signal data — fetch real Supabase rows
-        import { snapshot } from '../public-snapshot.mjs';
-        async function getSupabase() { return (await import('/src/lib/supabase-browser.js')).getSupabase(); }
+// Closed signal data. Our own API first, plain PostgREST second, and
+// no third-party client library anywhere on the path: the simulator
+// used to die with "Replay unavailable" in any browser where the
+// esm.sh import behind supabase-browser.js failed, while the numbers
+// served from api.bcs.ad loaded fine on the same page.
+        import { snapshot } from '../public-snapshot.mjs?v=20261225-history';
+        import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseRestReady } from '../supabase-config.mjs?v=20261225-rest';
         import { createHeroPlay, preparePlay } from './index-play.mjs?v=20261212-archive';
         import { aggregateModeledContractEdge, filterUsableModeledTrades, normalizeSignals } from '../bcs-replay.mjs';
-        import { loadClosedSignals, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs';
+        import { loadClosedSignalsRest, fetchMarketingStatsRest, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs?v=20261225-rest';
+
+        const restConfig = () => ({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
 
         function setStatText(id, text) {
             const el = document.getElementById(id);
@@ -26,15 +32,32 @@
             return get('month') + ' ' + day + suffix + ', ' + get('year');
         }
 
-        async function fetchMarketingStats(sb) {
+        async function fetchMarketingStats() {
             try {
-                const { data, error } = await sb.rpc('bcs_signals_marketing_stats');
-                if (error) throw error;
-                return data || null;
+                if (!supabaseRestReady()) return null;
+                return await fetchMarketingStatsRest(restConfig()) || null;
             } catch (err) {
                 console.warn('[BCS Home] marketing stats fetch failed', err);
                 return null;
             }
+        }
+
+        // One complete ledger per refresh, from the first source that
+        // answers: the history snapshot on our own API (the same host
+        // the numbers already load from), then direct PostgREST with
+        // the publishable key. Either path returns the identical rows
+        // and stats, so the curve and the headline cannot drift apart
+        // by source.
+        async function loadHistory() {
+            const snap = await snapshot('history', 6000);
+            if (snap) return { rows: snap.rows, stats: snap.stats || null };
+            if (!supabaseRestReady()) throw new Error('Public data configuration unavailable');
+            // Rows return the moment they land. The stats RPC rides
+            // behind the first draw, never in front of it: a hanging
+            // stats call must not hold a loaded curve hostage.
+            const statsPromise = fetchMarketingStats();
+            const rows = await loadClosedSignalsRest(restConfig());
+            return { rows, stats: null, statsPromise };
         }
 
         function renderStats(stats, resolvedRows, trades, prepared) {
@@ -701,19 +724,15 @@
         async function refreshHistory() {
             try {
                 if (_simTrades && document.hidden) return;
-                const sb = await getSupabase();
-                // The chart waits only on the history it draws. The
-                // marketing stats ride along in parallel and land after,
-                // instead of holding the first draw behind their RPC.
-                const statsPromise = fetchMarketingStats(sb);
-                const rows = await loadClosedSignals(sb);
+                const { rows, stats, statsPromise } = await loadHistory();
                 const resolved = resolvedSignals(rows);
                 const trades = normalizeSignals(resolved);
                 _simTrades = filterUsableModeledTrades(trades);
                 simEl('simStatus').textContent = '';
                 updateTickers();
                 recomputeSim();
-                renderStats(await statsPromise, resolved, trades);
+                if (statsPromise) statsPromise.then(late => renderStats(late, resolved, trades));
+                else renderStats(stats, resolved, trades);
             } catch (error) {
                 console.error('[BCS] History unavailable', error);
                 simEl('simStatus').textContent = _simTrades ? 'Refresh failed. Showing the last complete replay.' : 'Replay unavailable. Retrying shortly.';
@@ -866,18 +885,23 @@
 
             async function loadTp3Roster() {
                 try {
-                    const sb = await getSupabase();
-                    const { data, error } = await sb
-                        .from('bcs_signals')
-                        .select('id, stock, contract_type, price, premium, strike, expiration, timestamp, vwap, mfi, volume, tp1_at, tp1_price, tp2_at, tp2_price, closed_at, exit_price')
-                        .eq('status', 'Closed')
-                        .eq('exit_reason', 'TP3 Final Target')
-                        .not('tp1_at', 'is', null)
-                        .not('tp2_at', 'is', null)
-                        .not('closed_at', 'is', null)
-                        .order('closed_at', { ascending: false })
-                        .limit(5);
-                    if (error) throw error;
+                    if (!supabaseRestReady()) return;
+                    const query = new URLSearchParams({
+                        select: 'id,stock,contract_type,price,premium,strike,expiration,timestamp,vwap,mfi,volume,tp1_at,tp1_price,tp2_at,tp2_price,closed_at,exit_price',
+                        status: 'eq.Closed',
+                        exit_reason: 'eq.TP3 Final Target',
+                        tp1_at: 'not.is.null',
+                        tp2_at: 'not.is.null',
+                        closed_at: 'not.is.null',
+                        order: 'closed_at.desc',
+                        limit: '5',
+                    });
+                    const response = await fetch(SUPABASE_URL + '/rest/v1/bcs_signals?' + query, {
+                        headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
+                        signal: AbortSignal.timeout(12000),
+                    });
+                    if (!response.ok) throw new Error('TP3 roster request failed: ' + response.status);
+                    const data = await response.json();
                     if (!data || !data.length) return;
                     const completeRows = data.filter(row => {
                         try { preparePlay(row, []); return true; } catch { return false; }

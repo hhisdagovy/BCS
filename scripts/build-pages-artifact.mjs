@@ -84,6 +84,7 @@ const DEPLOY_PLACEHOLDERS = {
   'assets/js/signal-chart.js': ['POLYGON_API_KEY_2'],
   'src/lib/supabase-browser.js': ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'],
   'assets/js/checkout-config.js': ['VITE_SUPABASE_URL'],
+  'assets/js/supabase-config.mjs': ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'],
 };
 
 function isWithinRepo(path) {
