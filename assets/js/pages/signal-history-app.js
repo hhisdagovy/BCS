@@ -255,8 +255,8 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             const real = premiumNumber(realValue);
             const value = real ?? premiumNumber(fallbackValue);
             if (value == null) return { value: null, kind: null };
-            if (/^(modeled|bs_model)$/i.test(source || '') ||
-                /^(modeled|bs_model)$/i.test(origin || '')) {
+            if (/^(modeled|bs_model|yahoo|stale_blocked|intrinsic_floor|unavailable)$/i.test(source || '') ||
+                /^(modeled|bs_model|yahoo|stale_blocked|intrinsic_floor|unavailable)$/i.test(origin || '')) {
                 return { value, kind: 'modeled' };
             }
             const provenReal = real != null ||
@@ -1110,7 +1110,9 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const contractPct = (archiveEntryPremium > 0 && archiveExitPremium != null)
                     ? (archiveExitPremium - archiveEntryPremium) / archiveEntryPremium * 100 : null;
                 const contractPctStr = contractPct == null ? '—'
-                    : (contractPct >= 0 ? '+' : '−') + Math.abs(contractPct).toFixed(1) + '%';
+                    : (contractPct >= 0 ? '+' : '−') + Math.abs(contractPct).toFixed(1) + '%'
+                      + (!(entryKind === 'real' && exitKind === 'real')
+                          ? '<span class="hist-pnl-note">est.</span>' : '');
                 const contractPctStyle = contractPct == null ? '' : ' style="color:' + (contractPct >= 0 ? '#22c55e' : '#ef4444') + ';font-weight:600;"';
 
                 const signalData = JSON.stringify({

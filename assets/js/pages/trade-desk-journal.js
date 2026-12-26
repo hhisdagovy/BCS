@@ -2301,7 +2301,7 @@
                 await loadScript('/assets/js/signal-replay.js');
                 await loadScript('/assets/js/signal-play-chart.js?v=live-stop');
                 await loadScript('/assets/js/signal-detail.js?v=live-stop');
-                const app = await import('./signal-history-app.js?v=20261225-estlabel');
+                const app = await import('./signal-history-app.js?v=20261226-numbers');
                 await app.initSignalHistory();
                 return app;
             }
