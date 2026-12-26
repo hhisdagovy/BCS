@@ -214,10 +214,9 @@ function mountOpening(hero) {
     const stepsBox = $('.opening-steps');
     const levels = [...hero.querySelectorAll('.opening-levels div')];
     const messages = [...hero.querySelectorAll('.opening-chat li')];
-    const typing = $('.typing');
     const svg = $('.opening-chart svg');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const chatStops = [0, 2000, 3700, 5450, 7400];
+    const chatStops = messages.map((_, i) => i * 2750);
     const roster = new Map();
     let record, columns, markers, caption, pin;
     let chat = false, visible = false, paused = reduced.matches;
@@ -225,11 +224,11 @@ function mountOpening(hero) {
     let liquidX = 0, liquidAt = 0, stretch = 0, liquidJump = true;
     const rotating = () => !!record && !chat && !reduced.matches && (roster.size > 1 || roster.get(record.category.key) !== record);
     function duration() {
-        if (chat) return chatStops.at(-1) + 450;
+        if (chat) return chatStops.at(-1) + 4200;
         return record ? record.stops.at(-1) + (rotating() ? 3600 : 0) : 0;
     }
     const inView = () => visible && !hero.closest('[data-covered]') && !document.hidden;
-    const playing = () => inView() && !paused && elapsed < duration() && (chat || !!record);
+    const playing = () => inView() && !paused && (chat ? !reduced.matches : elapsed < duration() && !!record);
 
     function draw(tag, attributes, parent = svg) {
         const el = document.createElementNS(svg.namespaceURI, tag);
@@ -473,24 +472,19 @@ function mountOpening(hero) {
     function renderChat() {
         const index = chatStops.findLastIndex(t => t <= elapsed);
         if (lastStep !== index) {
-            messages.forEach((message, i) => { message.hidden = i > index; });
+            messages.forEach((message, i) => {
+                message.hidden = !reduced.matches && i > index;
+                if (i < index || reduced.matches) message.style.opacity = message.style.transform = '';
+            });
             lastStep = index;
         }
+        if (reduced.matches) return;
         const age = elapsed - chatStops[index];
-        const amount = index === 0 || reduced.matches ? 1 : 1 - (1 - Math.min(1, age / 300)) ** 3;
+        const amount = 1 - (1 - Math.min(1, age / 280)) ** 3;
         const message = messages[index];
-        message.style.transform = 'translateY(' + (1 - amount) * 10 + 'px)';
+        message.style.transformOrigin = 'bottom left';
+        message.style.transform = 'translateY(' + (1 - amount) * 18 + 'px) scale(' + (.96 + .04 * amount) + ')';
         message.style.opacity = amount;
-        const next = messages[index + 1];
-        typing.hidden = !next || age < 690;
-        if (!typing.hidden) {
-            const status = next.firstChild.textContent + ' is typing';
-            if (typing.firstChild.textContent !== status) typing.firstChild.textContent = status;
-            typing.style.textAlign = index === 0 ? 'right' : 'left';
-            typing.querySelectorAll('i').forEach((dot, i) => {
-                dot.style.opacity = .6 + .4 * Math.sin(age / 115 - i * 1.2);
-            });
-        }
     }
 
     const logos = new Set(['AAPL', 'AMD', 'CRM', 'GOOGL', 'META', 'MSFT', 'TSLA', 'TSM']);
@@ -548,8 +542,10 @@ function mountOpening(hero) {
     function tick(now) {
         if (previous) elapsed = Math.min(duration(), elapsed + now - previous);
         previous = now;
-        if (chat) renderChat();
-        else if (elapsed >= duration() && rotating()) return advance();
+        if (chat) {
+            if (elapsed >= duration()) { elapsed = 0; lastStep = -1; }
+            renderChat();
+        } else if (elapsed >= duration() && rotating()) return advance();
         else renderChart();
         if (playing()) frame = requestAnimationFrame(tick);
         else sync();
