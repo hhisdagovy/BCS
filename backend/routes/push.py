@@ -74,6 +74,9 @@ def _state_payload(user_id, pushable):
         } for t in pushable],
         "subscription_count": len(subs),
         "has_subscription": bool(subs),
+        # Lets the card tell a first yes (no row, all entitled on) from
+        # an explicit all-off row it must never silently reverse.
+        "preferences_set": prefs is not None,
         "sending": push_svc.dispatcher_enabled(),
     }
 
@@ -112,7 +115,8 @@ def push_preferences_save():
     detail = push_svc.clean_detail(
         data.get("detail_level"),
         fallback=push_svc.clean_detail((current or {}).get("detail_level")))
-    push_svc.save_preferences(state.supabase, user_id, engines, detail)
+    push_svc.save_preferences(state.supabase, user_id, engines, detail,
+                              pushable=pushable)
     return jsonify(_state_payload(user_id, pushable))
 
 
@@ -134,7 +138,9 @@ def push_subscribe():
         .eq("endpoint", sub["endpoint"]).limit(1).execute()
     existing = getattr(existing, "data", None) or []
     mine = push_svc.subscriptions_for(state.supabase, user_id)
-    if not existing and len(mine) >= push_svc.MAX_SUBSCRIPTIONS_PER_USER:
+    healing = any(r.get("endpoint") == str(data.get("healed_from_endpoint") or "")
+                  for r in mine)
+    if not existing and not healing and len(mine) >= push_svc.MAX_SUBSCRIPTIONS_PER_USER:
         return _json_error(
             "This account already has %d devices on push. Turn one off first."
             % push_svc.MAX_SUBSCRIPTIONS_PER_USER, 409)
@@ -145,14 +151,26 @@ def push_subscribe():
         app.logger.info("[BCS] Push endpoint rebound to a different account")
 
     now = datetime.now(timezone.utc).isoformat()
+    # A healed rotated endpoint is bookkeeping, not a fresh touch: it
+    # keeps the old row's updated_at so it cannot steal the one-banner
+    # slot from the surface the member actually used last, and the old
+    # row goes away instead of lingering as a dead twin.
+    healed_from = str(data.get("healed_from_endpoint") or "")
+    healed_row = None
+    if healed_from and healed_from != sub["endpoint"]:
+        healed_row = next((r for r in mine
+                           if r.get("endpoint") == healed_from), None)
     state.supabase.table("bcs_push_subscriptions").upsert({
         "user_id": user_id,
         "email": email,
         "endpoint": sub["endpoint"],
         "p256dh": sub["keys"]["p256dh"],
         "auth": sub["keys"]["auth"],
-        "updated_at": now,
+        "updated_at": (healed_row or {}).get("updated_at") or now,
     }, on_conflict="endpoint").execute()
+    if healed_row:
+        state.supabase.table("bcs_push_subscriptions").delete() \
+            .eq("endpoint", healed_from).eq("user_id", user_id).execute()
 
     # Choices ride along when the dashboard sends them. When it doesn't,
     # existing preferences stay put, and a first subscribe with no
@@ -165,7 +183,8 @@ def push_subscribe():
         detail = push_svc.clean_detail(
             data.get("detail_level"),
             fallback=push_svc.clean_detail((current or {}).get("detail_level")))
-        push_svc.save_preferences(state.supabase, user_id, engines, detail)
+        push_svc.save_preferences(state.supabase, user_id, engines, detail,
+                                  pushable=pushable)
     return jsonify(_state_payload(user_id, pushable))
 
 
@@ -204,9 +223,14 @@ def push_test():
     state.supabase.table("bcs_push_test_sends").insert(
         {"user_id": user_id, "sent_at": datetime.now(timezone.utc).isoformat()}).execute()
 
+    # Test the subscription a real alert would buzz: newest first, one
+    # banner per member. Sending to every surface proved phones that
+    # will never buzz. A pruned newest falls through, same as dispatch.
     counts = {"sent": 0, "pruned": 0, "failed": 0}
-    for row in subs:
+    for row in push_svc.newest_first(subs):
         outcome, _status = push_svc.send_to_subscription(
             state.supabase, row, push_svc.TEST_NOTE, ttl=300)
         counts[outcome] += 1
+        if outcome != "pruned":
+            break
     return jsonify({"ok": counts["sent"] > 0, **counts}), 200 if counts["sent"] else 502

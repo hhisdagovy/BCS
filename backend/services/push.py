@@ -116,10 +116,19 @@ def get_preferences(supabase, user_id):
     return rows[0] if rows else None
 
 
-def save_preferences(supabase, user_id, engines, detail_level):
+def save_preferences(supabase, user_id, engines, detail_level, pushable=None):
+    engines = list(engines)
+    if pushable is not None:
+        # A save only speaks for engines the plan covers today. Toggles
+        # for live engines outside today's plan survive a downgrade, so
+        # an upgrade restores the member's choices instead of silence.
+        current = get_preferences(supabase, user_id) or {}
+        keep = {str(t).strip().upper() for t in (current.get("engines") or [])}
+        keep -= set(pushable)
+        engines = [t for t in LIVE_TICKERS if t in set(engines) or t in keep]
     row = {
         "user_id": str(user_id),
-        "engines": list(engines),
+        "engines": engines,
         "detail_level": detail_level,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -492,6 +501,11 @@ def dispatch_event(supabase, event, sender=None):
         return counts
 
     kind = event.get("event_kind") or "entry"
+    # A retried entry must never land after the close banner. Once the
+    # row is closed, the close carries the whole story.
+    if kind == "entry" and str(signal.get("status") or "").strip().lower() == "closed":
+        _finish_event(supabase, event["event_id"])
+        return counts
     # A target banner says "Still open", so it must never land after
     # the trade stopped being open. One update can set tp2_at and close
     # the row together; the close banner carries the whole story, and

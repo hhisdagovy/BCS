@@ -12,7 +12,7 @@ Entitlement runs fresh on every send through `bcs_push_tickers_for_user()`, a se
 
 - Default lock screen is the full alert. He designed the set on his real iPhone on December 20th, 2026 and approved it ("Nah keep the first emoji, okay I think we're good to ship"): 🚨 entry, 💸 TP1 and TP2, 💰 TP3, 🛑 every other close, emoji on both sides of a short title. Minimal ("New SPY alert") stays one tap away.
 - No preferences row means every entitled engine is on. An empty list means the member turned it all off.
-- Push stays subscribable on both the dashboard and the app, but one event buzzes one subscription per member, newest first. The server can't tell two installs are the same phone, so a member with both installed gets one banner instead of two, on the surface they touched last. A dead or exhausted newest falls through to the next; a transient failure holds the rest for the retry. The test button still sends to every subscribed surface, since the member tapped it to prove that phone.
+- Push stays subscribable on both the dashboard and the app, but one event buzzes one subscription per member, newest first. The server can't tell two installs are the same phone, so a member with both installed gets one banner instead of two, on the surface they touched last. A dead or exhausted newest falls through to the next; a transient failure holds the rest for the retry. The test button buzzes that same newest surface, so it proves the phone a real alert would reach. A healed rotated endpoint keeps its old rank instead of stealing the slot.
 - Entries, TP1, TP2, and closes. The TP triggers watch only their own timestamp column and reuse the same 15 minute freshness window, so a backfill stays quiet.
 - Full mode shows the premium move and its per-contract dollars ("$15.55 → $22.75 · +$720") whenever the row carries both premiums. That's the premium difference times 100, the same figure the dashboard shows. When a leg is missing, and old force-close records prove that happens, the banner falls back to the contract and the entry premium and invents nothing. Minimal shows none of it.
 - `GET /api/push/config` and the preferences payload carry an extra `sending` boolean, so the dashboard can say alerts aren't sending yet instead of letting someone opt into silence.
@@ -21,6 +21,10 @@ Entitlement runs fresh on every send through `bcs_push_tickers_for_user()`, a se
 ## Trial dependency
 
 Main has no trials yet. The trial branch writes them as plan `full`, status `active`, with access closing on `trial_ends_at`, so the entitlement function reads that column through `to_jsonb` and works whichever migration lands first. Conversion has to clear `trial_ends_at`, which the trial branch's own RLS check already requires. Trial members are eligible for all eleven, softened by per-engine opt-in. That pick was named to him with the other defaults on December 20th and his answer was "what are we waiting on", so it ships in, and it stays flip-able in the entitlement function if he changes his mind.
+
+## Dispatcher in production, verified December 26th, 2026
+
+The dispatcher is not in Procfile or railway.toml because it does not run on Railway. It runs on the VPS as the systemd unit `bcs-push-dispatcher.service` (`/opt/bcs/backend/push_dispatcher.py --loop`, active since December 21st, claiming every five seconds), and `GET https://api.bcs.ad/api/push/config` answers `configured: true, sending: true`. The unit description still says flag off until phone proof; that text is stale, the process and the flag are live. Audit migration `20261226010000_push_alerts_audit_fixes.sql` (legacy shadow pick grants nothing, claims bounded by freshness not attempt count, claim order by creation) still needs its manual run.
 
 ## Deploy, in order
 
