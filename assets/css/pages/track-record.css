@@ -1784,19 +1784,25 @@
             }
             .tr-modeled-flag {
                 grid-column: 1; grid-row: 1;
+                /* His Dec 25 desktop edit: chip widened to about 56% of
+                   the row, dropped 3px and shifted 12px left of center. */
+                width: 56%; justify-self: start; box-sizing: border-box; text-align: center;
+                margin: 3px 0 0 calc(22% - 12px);
                 font-size: .62rem; letter-spacing: .15em; text-indent: .15em;
                 padding: 5px 12px 4px;
             }
             .tr-modeled-amt {
-                grid-column: 1; grid-row: 2; margin: 8px 0 0; text-align: center;
+                grid-column: 1; grid-row: 2; margin: 6px 0 0 -6px; text-align: center;
+                /* About 85% of the row, box shifted left, figure centered in it. */
+                width: 85%; justify-self: start; box-sizing: border-box;
                 font-size: 2rem; font-weight: 450; letter-spacing: -.045em; line-height: 1;
                 white-space: nowrap;
             }
             .tr-modeled-amt::after { display: none; }
-            .tr-modeled-cap {
-                grid-column: 1; grid-row: 3; margin-top: 7px; text-align: center;
-                font-size: .70rem; letter-spacing: 0; white-space: nowrap;
-            }
+            /* Desktop only, his Dec 25 edit: scope caption deleted here.
+               Phone keeps it; the writer stays null-guarded and the
+               MODELED disclosure carries the method scope. */
+            .tr-modeled-cap { display: none; }
         }
         @media (min-width: 1024px) and (max-width: 1100px) {
             /* The tightest desktop band gives up the count's caption

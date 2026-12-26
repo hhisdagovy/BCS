@@ -19,6 +19,7 @@ const disclosure = html.match(/<div\b[^>]*id="trModeledDisclosure"[^>]*>([\s\S]*
 assert.ok(disclosure, 'Modeled return disclosure must exist');
 assert.match(disclosure, /popover="auto"/, 'Disclosure must support native light dismissal');
 assert.match(disclosure, /modeled outcome, not a measured fill/, 'Modeled outcome caveat must remain');
+assert.match(disclosure, /All tickers, all time, all directions, wins and losses included, modeled at 10% base risk/, 'Method scope and base risk must remain in the disclosure');
 assert.match(disclosure, /Published results may not match any individual member's fills, timing, fees, taxes, slippage, or execution/, 'Execution caveats must remain');
 assert.match(disclosure, /Currently-open positions are member-only and never appear on this page/, 'Open-position disclosure must remain');
 assert.match(disclosure, /<a href="disclaimer">Risk Disclaimer<\/a>/, 'Risk disclaimer must remain linked');
