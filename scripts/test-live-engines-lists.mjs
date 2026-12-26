@@ -201,8 +201,11 @@ test('dashboard-app.js: Finnhub quote list covers every live engine, AMD include
     for (const sym of LIVE_ELEVEN) assert.ok(bar.includes(sym), 'Finnhub list has live engine ' + sym);
 });
 
-test('track-record: per-ticker cards carry all twelve', () => {
-    assert.deepEqual(stringList(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER'), [...ALL_TEN, 'TSM', 'AMD']);
+test('track-record: per-ticker cards carry the eleven live, no shadow NVDA', () => {
+    // December 26th, 2026 numbers honesty: NVDA is shadow, so it leaves
+    // the card order; a ticker with terminal rows still appears dynamically.
+    assert.deepEqual(stringList(read('assets/js/pages/track-record-app.js'), 'const TR_BT_ORDER =', 'track-record TR_BT_ORDER'),
+        ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD']);
 });
 
 test('signal-history: filter and styles carry all live', () => {
