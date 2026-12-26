@@ -1,5 +1,5 @@
 // History archive P&L provenance (December 25th, 2026).
-// Four December rows showed a tilde on both premiums and a dash for
+// Four December rows showed an estimate mark on both premiums and a dash for
 // P&L. The entry premium was real recorded (midpoint, live quote);
 // only the exit fell back to the model. The engine nulls the _real
 // pair unless both legs are real, and the archive labelled legs from
@@ -8,7 +8,10 @@
 // the premium arithmetic labelled est. when a leg is modeled (same
 // rule as the dashboard alerts list, December 23rd), and a missing
 // premium is named instead of a bare dash. Totals still count only
-// realized_pnl rows.
+// realized_pnl rows. December 25th, later that night: the tilde
+// itself came off at his word. Modeled legs show the exact figure
+// with a small est. word, recorded legs stay bare, and no tilde
+// survives anywhere in the History premium cells or the CSV.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,19 +36,19 @@ const dec = (premium, exitPremium) => ({
     premiumModeled: true, premiumSource: 'modeled',
 });
 
-test('real entry beside modeled exit: tilde only on the exit', () => {
+test('real entry beside modeled exit: est. only on the exit', () => {
     for (const [entry, exit] of [[1.87, 2.9983], [2.63, 4.5324], [2.15, 0.2119], [2.885, 2.595]]) {
         const r = helpers.archivePremiums(dec(entry, exit));
         assert.equal(r.archiveEntryPremium, entry);
         assert.equal(r.archiveExitPremium, exit);
-        assert.equal(r.estimatedEntry, false, 'real entry must not carry a tilde');
-        assert.equal(r.estimatedExit, true, 'modeled exit keeps its tilde');
+        assert.equal(r.estimatedEntry, false, 'real entry must not read estimated');
+        assert.equal(r.estimatedExit, true, 'modeled exit keeps its est. label');
         assert.equal(r.entryKind, 'real');
         assert.equal(r.exitKind, 'modeled');
     }
 });
 
-test('both legs real: no tildes', () => {
+test('both legs real: neither reads estimated', () => {
     const r = helpers.archivePremiums({
         status: 'Closed', premium: 2, exitPremium: 3,
         entryPremiumReal: 2, exitPremiumReal: 3,
@@ -57,7 +60,7 @@ test('both legs real: no tildes', () => {
     assert.equal(r.estimatedExit, false);
 });
 
-test('pre-capture row with no provenance: no tilde invented', () => {
+test('pre-capture row with no provenance: no estimate invented', () => {
     const r = helpers.archivePremiums({
         status: 'Closed', premium: 2, exitPremium: null,
         entryPremiumReal: null, exitPremiumReal: null,
@@ -74,4 +77,13 @@ test('P&L cell: est. label, missing premium named, totals untouched', () => {
     assert.ok(appJs.includes("'No exit premium'"), 'missing exit premium not named');
     assert.ok(appJs.includes('r.realized_pnl != null'), 'totals must still count only recorded rows');
     assert.ok(css.includes('.hist-pnl-note'), 'pnl note style missing');
+});
+
+test('display: exact figure plus est. word, no tilde anywhere', () => {
+    assert.ok(!appJs.includes("'~'"), 'tilde still in History premium display or CSV');
+    assert.ok(appJs.includes('<span class="hist-prem-note">est.</span>'), 'est. word missing beside modeled premium');
+    assert.ok(appJs.includes('Estimated premium, recorded quote unavailable at exit'), 'exit tooltip not plain');
+    assert.ok(appJs.includes('Estimated premium, recorded quote unavailable at entry'), 'entry tooltip not plain');
+    assert.ok(appJs.includes("value + (estimated ? ' est.' : '')"), 'CSV premium not plain-word labelled');
+    assert.ok(css.includes('.hist-prem-note'), 'premium note style missing');
 });

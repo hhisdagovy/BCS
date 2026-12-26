@@ -1938,6 +1938,15 @@
             letter-spacing: 0.02em;
         }
 
+        /* Small est. word beside a modeled premium figure. Recorded
+           premiums carry no word at all. */
+        .hist-prem-note {
+            font-size: 0.62rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.42);
+            letter-spacing: 0.02em;
+        }
+
         /* CLS guard: footer is injected at runtime by footer-component.js. Reserve
            its rendered height so the swap does not shift the page bottom. Nav is
            position:fixed, so its placeholder needs no reserved space. */
