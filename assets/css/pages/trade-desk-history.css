@@ -1928,6 +1928,16 @@
             white-space: nowrap;
         }
 
+        /* Small provenance word under a P&L figure: est. when a leg was
+           modeled, or which premium is missing when there is no figure. */
+        .hist-pnl-note {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.42);
+            letter-spacing: 0.02em;
+        }
+
         /* CLS guard: footer is injected at runtime by footer-component.js. Reserve
            its rendered height so the swap does not shift the page bottom. Nav is
            position:fixed, so its placeholder needs no reserved space. */

@@ -243,16 +243,42 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
             return Number.isFinite(number) && number >= 0 ? number : null;
         }
 
+        // One premium leg, labelled from its own source fields. The
+        // engine nulls the _real pair unless BOTH legs are real, so a
+        // trade can hold a real entry and a modeled exit with both
+        // _real fields empty; the pair-level premium_modeled flag
+        // cannot say which leg was modeled and must never label a leg
+        // (December 25th, 2026: four December rows showed a tilde on a
+        // real recorded entry premium). Same rule as the dashboard
+        // alerts list (compactPremiumLeg in backend-signals.js).
+        function archivePremiumLeg(realValue, fallbackValue, source, origin) {
+            const real = premiumNumber(realValue);
+            const value = real ?? premiumNumber(fallbackValue);
+            if (value == null) return { value: null, kind: null };
+            if (/^(modeled|bs_model)$/i.test(source || '') ||
+                /^(modeled|bs_model)$/i.test(origin || '')) {
+                return { value, kind: 'modeled' };
+            }
+            const provenReal = real != null ||
+                (/^(moomoo_live|moomoo_store)$/i.test(origin || '') &&
+                 /^(midpoint|lastPrice)$/i.test(source || ''));
+            return { value, kind: provenReal ? 'real' : null };
+        }
+
         function archivePremiums(signal) {
-            const realEntry = premiumNumber(signal.entryPremiumReal);
-            const realExit = premiumNumber(signal.exitPremiumReal);
-            const modeled = signal.premiumModeled === true || signal.premiumSource === 'modeled';
-            const estimated = (...sources) => sources.some(source => /^(modeled|bs_model)$/i.test(source || ''));
+            const entry = archivePremiumLeg(signal.entryPremiumReal, signal.premium,
+                signal.entryPremiumSource, signal.entryPremiumOrigin);
+            const exit = signal.status === 'Closed'
+                ? archivePremiumLeg(signal.exitPremiumReal, signal.exitPremium,
+                    signal.exitPremiumSource, signal.exitPremiumOrigin)
+                : { value: null, kind: null };
             return {
-                archiveEntryPremium: realEntry ?? premiumNumber(signal.premium),
-                archiveExitPremium: signal.status === 'Closed' ? realExit ?? premiumNumber(signal.exitPremium) : null,
-                estimatedEntry: realEntry == null && (modeled || estimated(signal.entryPremiumOrigin, signal.entryPremiumSource)),
-                estimatedExit: realExit == null && (modeled || estimated(signal.exitPremiumOrigin, signal.exitPremiumSource)),
+                archiveEntryPremium: entry.value,
+                archiveExitPremium: exit.value,
+                estimatedEntry: entry.kind === 'modeled',
+                estimatedExit: exit.kind === 'modeled',
+                entryKind: entry.kind,
+                exitKind: exit.kind,
             };
         }
 
@@ -1038,7 +1064,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 })();
 
                 const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
-                const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit} = archivePremiums(s);
+                const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit, entryKind, exitKind} = archivePremiums(s);
                 const entryPremStr = archiveEntryPremium == null ? '—'
                     : (estimatedEntry ? '~' : '') + '$' + archiveEntryPremium.toFixed(2);
                 const exitPremStr = archiveExitPremium == null ? '—'
@@ -1050,13 +1076,33 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                 const exitTone = premiumDelta > 0 ? ' hist-prem-up' : premiumDelta < 0 ? ' hist-prem-down' : '';
                 const entryPremTitle = estimatedEntry && archiveEntryPremium != null ? ' title="Estimated entry premium"' : '';
                 const exitPremTitle = estimatedExit && archiveExitPremium != null ? ' title="Estimated exit premium"' : '';
-                /* Realized P&L: dollars per contract, only when the engine
-                 * recorded both premium legs as real. Anything else is "—":
-                 * a modeled trade never carries a dollar figure. */
-                const pnlVal = (s.realizedPnl != null && !isNaN(Number(s.realizedPnl))) ? Number(s.realizedPnl) : null;
+                /* P&L per contract. The engine's realized_pnl wins when
+                 * it exists: settled dollars from two real legs, shown
+                 * bare. When it is null but both stored premiums are
+                 * present, show the same arithmetic the Contract %
+                 * column already shows, labelled est. unless both legs
+                 * prove real, so a modeled leg never prints as settled
+                 * money (same rule as the dashboard alerts list,
+                 * December 23rd, 2026). With a premium missing there is
+                 * no honest number, and the cell names what is absent
+                 * instead of a bare dash. Totals still count only
+                 * realized_pnl rows. */
+                const realizedVal = (s.realizedPnl != null && !isNaN(Number(s.realizedPnl))) ? Number(s.realizedPnl) : null;
+                const pnlEstimated = realizedVal == null && s.status === 'Closed' &&
+                    archiveEntryPremium > 0 && archiveExitPremium != null;
+                const pnlVal = realizedVal ?? (pnlEstimated
+                    ? Math.round((archiveExitPremium - archiveEntryPremium) * 10000) / 100 : null);
                 const pnlStr = pnlVal == null ? '—'
                     : (pnlVal >= 0 ? '+' : '−') + '$' + Math.abs(pnlVal).toFixed(2);
                 const pnlStyle = pnlVal == null ? '' : ' style="color:' + (pnlVal >= 0 ? '#22c55e' : '#ef4444') + ';font-weight:600;"';
+                const pnlNote = pnlEstimated && !(entryKind === 'real' && exitKind === 'real')
+                    ? '<span class="hist-pnl-note">est.</span>'
+                    : pnlVal == null && s.status === 'Closed'
+                        ? '<span class="hist-pnl-note">' +
+                          (archiveExitPremium == null ? 'No exit premium' : 'No entry premium') + '</span>'
+                        : '';
+                const pnlTitle = pnlEstimated && pnlNote
+                    ? ' title="Estimated from the entry and exit premiums. A tilde marks a modeled premium."' : '';
                 const contractPct = (archiveEntryPremium > 0 && archiveExitPremium != null)
                     ? (archiveExitPremium - archiveEntryPremium) / archiveEntryPremium * 100 : null;
                 const contractPctStr = contractPct == null ? '—'
@@ -1093,7 +1139,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     <td class="hist-num-cell">${priceStr}</td>
                     <td class="hist-num-cell hist-entry-prem"${entryPremTitle}>${entryPremStr}</td>
                     <td class="hist-num-cell hist-exit-prem${exitTone}"${exitPremTitle}>${exitPremStr}</td>
-                    <td class="hist-num-cell"${pnlStyle}>${pnlStr}</td>
+                    <td class="hist-num-cell"${pnlStyle}${pnlTitle}>${pnlStr}${pnlNote}</td>
                     <td class="hist-num-cell"${contractPctStyle}>${contractPctStr}</td>
                     <td class="hist-trend-cell"><span class="hist-trend" data-stock="${s.stock || ''}" data-entry-date="${entryDate}" data-close-date="${closeDate}"></span></td>
                     <td class="hist-action-cell">
