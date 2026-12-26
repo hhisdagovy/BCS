@@ -608,6 +608,78 @@ def test_tp_migration_keeps_the_freshness_guard():
     assert "update public.bcs_push_preferences" not in sql
     assert "create policy" not in sql.lower()
 
+# ---------- audit fixes, December 26th ----------
+
+def test_downgrade_save_preserves_toggles_for_upgrade(client, member, fake_supabase):
+    fake_supabase._store["bcs_push_preferences"] = [
+        {"user_id": "user-1", "engines": ["SPY", "AMD"], "detail_level": "full"}]
+    # Signum save speaks only for Signum engines; AMD toggle survives.
+    client.put("/api/push/preferences", headers=AUTH,
+               json={"engines": ["SPY"], "detail_level": "full"})
+    assert "AMD" in fake_supabase._store["bcs_push_preferences"][0]["engines"]
+    member["tickers"] = list(P.LIVE_TICKERS)
+    body = client.get("/api/push/preferences", headers=AUTH).get_json()
+    assert {e["symbol"] for e in body["engines"] if e["enabled"]} == {"SPY", "AMD"}
+
+
+def test_preferences_set_distinguishes_all_off_from_first_yes(client, member):
+    body = client.get("/api/push/preferences", headers=AUTH).get_json()
+    assert body["preferences_set"] is False
+    client.put("/api/push/preferences", headers=AUTH,
+               json={"engines": [], "detail_level": "full"})
+    body = client.get("/api/push/preferences", headers=AUTH).get_json()
+    assert body["preferences_set"] is True
+    assert not any(e["enabled"] for e in body["engines"])
+
+
+def test_test_push_only_buzzes_the_newest_surface(client, member, fake_supabase,
+                                                  monkeypatch):
+    sent_to = []
+    monkeypatch.setattr(W, "send_one",
+                        lambda sub, note, ttl=900, **k:
+                        (sent_to.append(sub["endpoint"]), (201, ""))[1])
+    for ep, when in (("https://web.push.apple.com/Qold", "2026-12-20T00:00:00+00:00"),
+                     ("https://web.push.apple.com/Qnew", "2026-12-21T00:00:00+00:00")):
+        client.post("/api/push/subscribe", headers=AUTH, json={"subscription": _sub(ep)})
+        fake_supabase._store["bcs_push_subscriptions"][-1]["updated_at"] = when
+    r = client.post("/api/push/test", headers=AUTH, json={})
+    assert r.get_json()["sent"] == 1
+    assert sent_to == ["https://web.push.apple.com/Qnew"]
+
+
+def test_healed_endpoint_keeps_its_banner_rank(client, member, fake_supabase):
+    client.post("/api/push/subscribe", headers=AUTH,
+                json={"subscription": _sub("https://web.push.apple.com/Qdash")})
+    fake_supabase._store["bcs_push_subscriptions"][0]["updated_at"] = \
+        "2026-12-20T00:00:00+00:00"
+    client.post("/api/push/subscribe", headers=AUTH, json={
+        "subscription": _sub("https://web.push.apple.com/Qdash2"),
+        "healed_from_endpoint": "https://web.push.apple.com/Qdash"})
+    rows = fake_supabase._store["bcs_push_subscriptions"]
+    assert [r["endpoint"] for r in rows] == ["https://web.push.apple.com/Qdash2"]
+    assert rows[0]["updated_at"] == "2026-12-20T00:00:00+00:00"
+
+
+def test_retried_entry_after_close_stays_quiet(fake_supabase):
+    state = {"tickers": SIGNUM}
+    _subscribed(fake_supabase, state)
+    event = _queue(fake_supabase, dict(SIGNAL, status="Closed"))
+    calls = []
+    sender = lambda s, n, ttl=900: (calls.append(n), (201, ""))[1]
+    assert P.dispatch_event(fake_supabase, event, sender=sender)["sent"] == 0
+    assert not calls and fake_supabase._store["bcs_push_outbox"][0]["finished_at"]
+
+
+def test_audit_migration_closes_shadow_pick_and_claim_cap():
+    sql = (ROOT / "supabase/migrations/20261226010000_push_alerts_audit_fixes.sql").read_text()
+    # Vigil pick resolves against live only, twice (list and scalar).
+    assert sql.count("= any (r.live)") == 2
+    assert "attempts < 5" not in sql
+    assert "order by created_at, event_id" in sql
+    assert "for update skip locked" in sql
+    assert "interval '15 minutes'" in sql
+
+
 # ---------- drift ----------
 
 def _ts_roster(name):

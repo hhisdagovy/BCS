@@ -154,10 +154,12 @@ async function healRotatedEndpoint() {
     try { stored = localStorage.getItem(ENDPOINT_KEY); } catch (_) { /* private mode */ }
     if (!stored || stored === state.subscription.endpoint) return;
     try {
+        /* No engines ride along: healing must not rewrite choices with
+           today's narrowed plan, and healed_from keeps this surface's
+           place in the one-banner order instead of stealing it. */
         await api('/api/push/subscribe', { method: 'POST', body: {
             subscription: state.subscription.toJSON(),
-            engines: selectedEngines(),
-            detail_level: state.prefs.detail_level
+            healed_from_endpoint: stored
         } });
         try { localStorage.setItem(ENDPOINT_KEY, state.subscription.endpoint); } catch (_) { /* ignore */ }
     } catch (_) { /* The next visit tries again. */ }
@@ -165,12 +167,15 @@ async function healRotatedEndpoint() {
 
 async function turnOn() {
     if (!state.prefs.engines.length) throw new Error('no-engines');
-    if (!selectedEngines().length) {
+    if (!selectedEngines().length && !state.prefs.preferences_set) {
         /* First yes with nothing picked means all of theirs, said out
-           loud in the card. Turning engines off is one tap each. */
+           loud in the card. Turning engines off is one tap each. An
+           explicit all-off row is a choice, never reversed here. */
         state.prefs.engines.forEach(engine => { engine.enabled = true; });
         say('All your engines are on. Turn off any you don’t want.');
         renderEngines();
+    } else if (!selectedEngines().length) {
+        say('Every engine is off. Turn on the ones you want alerts for.');
     }
     const granted = await Notification.requestPermission();
     if (granted !== 'granted') throw Object.assign(new Error(granted), { code: granted });
@@ -204,6 +209,22 @@ async function turnOff() {
     state.subscription = null;
     try { localStorage.removeItem(ENDPOINT_KEY); } catch (_) { /* ignore */ }
 }
+
+/* Sign-out forgets this device while the token still works, then drops
+   the local subscription either way, so a shared phone cannot keep
+   buzzing the next person with full-detail alerts. Dashboard logout
+   awaits this before ending the session. */
+window.BCSUnsubscribePushOnSignOut = async () => {
+    try {
+        const subscription = state.subscription || await refreshSubscription();
+        if (!subscription) return;
+        await api('/api/push/unsubscribe', { method: 'POST',
+            body: { endpoint: subscription.endpoint } }).catch(() => {});
+        await subscription.unsubscribe().catch(() => {});
+        state.subscription = null;
+        try { localStorage.removeItem(ENDPOINT_KEY); } catch (_) { /* ignore */ }
+    } catch (_) { /* Sign-out itself must never hang on push. */ }
+};
 
 /* ---------- the card ---------- */
 
@@ -636,10 +657,11 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', async event => {
         if (event.data?.type !== 'bcs:push-subscription-changed' || !state.prefs) return;
         try {
+            let stored = null;
+            try { stored = localStorage.getItem(ENDPOINT_KEY); } catch (_) { /* private mode */ }
             await api('/api/push/subscribe', { method: 'POST', body: {
                 subscription: event.data.subscription,
-                engines: selectedEngines(),
-                detail_level: state.prefs.detail_level
+                healed_from_endpoint: stored
             } });
             try { localStorage.setItem(ENDPOINT_KEY, event.data.subscription.endpoint); } catch (_) { /* ignore */ }
             await refreshSubscription();

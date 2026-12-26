@@ -154,7 +154,8 @@ select pg_temp.as_user('66666666-6666-6666-6666-666666666666','pending@example.t
 select pg_temp.expect('pending live', pg_temp.live(), '{}');
 
 select pg_temp.as_user('77777777-7777-7777-7777-777777777777','legacy@example.test');
-select pg_temp.expect('legacy NVDA live', pg_temp.live(), array['NVDA']);
+-- A legacy shadow pick grants no live rows (20261226010000).
+select pg_temp.expect('legacy NVDA live', pg_temp.live(), '{}');
 
 select pg_temp.as_user('88888888-8888-8888-8888-888888888888','grown@example.test');
 select pg_temp.expect('grown single live', pg_temp.live(), array['AMD']);
