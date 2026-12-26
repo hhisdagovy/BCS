@@ -23,9 +23,14 @@
  * actual minute line around the trade cuts through the letters above as
  * light. That line comes from the same public bars endpoint the homepage
  * replay uses, the recorded premiums mark the moments on it, and the
- * notes at the foot of the page say which is which. When bars don't answer, the fallback
- * is the straight line through the premiums the ledger recorded, never
- * an invented shape. One model feeds line and plaque either way, so they
+ * notes at the foot of the page say which is which. The real line does
+ * not wait on the premiums: a trade whose entry premium went unrecorded
+ * (SPY, December 24th, 2026) still has a real stock line, and its
+ * markers carry the underlying the ledger saw instead of a premium it
+ * didn't. When bars don't answer, the fallback is the straight line
+ * through the premiums the ledger recorded, never an invented shape,
+ * and when neither exists the stage says so in plain words rather than
+ * leaving the letters silently blank. One model feeds line and plaque either way, so they
  * can't disagree about the money.
  * The public ledger carries no stop price, and a stop is an underlying
  * level anyway, so no stop line gets drawn on a premium axis. The stop
@@ -326,6 +331,9 @@ export function tradeModel(row, symbol) {
         openedMs: opened,
         closedMs: closed,
         points: ends && points.length >= 2 ? points : [],
+        // The real line's markers are the events themselves, premium or
+        // not. Gating them on recorded premiums is what blanked SPY.
+        marks: events,
         hasChart: Boolean(ends && points.length >= 2),
         mode: 'live',
         kicker: 'Latest closed trade',
@@ -335,7 +343,7 @@ export function tradeModel(row, symbol) {
         plan: planModel({ stop: row.play_stop, tp1: row.play_tp1, tp2: row.play_tp2, tp3: row.play_tp3 }),
         sourceLine: 'Recorded premiums only, from the public ledger.',
         lineSourceLine: `The line is ${symbol} minute by minute around the trade. The figures are the recorded option premiums, from the public ledger.`,
-        noChartNote: 'The ledger didn\'t record a real entry and exit premium for this one, so there is no line to draw and no honest percentage to show. The moments on the plaque are the whole record.',
+        noChartNote: 'The ledger didn\'t record a real entry and exit premium for this one, and the minute bars didn\'t answer, so there is no honest line to draw and no honest percentage to show. The moments on the plaque are the whole record.',
     };
 }
 
@@ -431,6 +439,7 @@ export function shadowTradeModel(trade, snapshotAt) {
         openedMs: opened,
         closedMs: closed,
         points: events,
+        marks: events,
         hasChart: true,
         mode: 'shadow',
         kicker: 'Latest shadow trade',
@@ -639,7 +648,7 @@ export function realLineGeometry(window, model, { width = 1000, height = 380, to
         units.push(units[i - 1] + 1 + (gap > 0 ? Math.min(10, 2 + gap / 60) : 0));
     }
     const total = units.at(-1) || 1;
-    const marks = model.points.filter((p) => p.underlyingValue != null);
+    const marks = (model.marks ?? model.points).filter((p) => p.underlyingValue != null);
     // The scale belongs to the line alone. Recorded prices used to widen
     // it too, which stretched the frame for dots that no longer sit at
     // those heights.
@@ -782,8 +791,9 @@ export function tradeNotes(model, lineKind = 'none') {
     } else {
         add('The trade', 'The trade at the top of this page is one trade, the latest to close, win or lose.');
     }
-    if (!model.hasChart && model.noChartNote) add('No line', model.noChartNote);
-    else if (lineKind === 'real') add('The line', model.lineSourceLine);
+    if (lineKind === 'real') add('The line', model.hasChart ? model.lineSourceLine
+        : `The line is ${model.symbol} minute by minute around the trade. The ledger didn't record a real entry and exit premium for this one, so a marker with no recorded premium carries the ${model.symbol} price the ledger saw and there is no honest percentage to show.`);
+    else if (!model.hasChart && model.noChartNote) add('No line', model.noChartNote);
     else if (lineKind === 'points') add('The line', model.mode === 'shadow'
         ? `The line joins the premiums quoted at entry and exit. ${model.sourceLine}`
         : 'The line joins the recorded entry and exit premiums, from the public ledger.');
@@ -869,10 +879,11 @@ function realLightLine(model, window) {
         if (close && g.points.length === 2) below = i === 1 ? pt.y < 300 : pt.y < 96;
         const valueY = below ? pt.y + 48 : pt.y - 38;
         const nameY = below ? pt.y + 80 : pt.y - 72;
+        const label = pt.premium ? premiumLabel(pt) : pt.underlying;
         return `<g class="sg-light-point" style="--i:${0.6 + i * 0.5}">`
             + `<circle class="sg-light-dot-halo" cx="${n(pt.x)}" cy="${n(pt.y)}" r="${LIGHT_SCENE.dotHalo}"/>`
             + `<circle class="sg-light-dot" cx="${n(pt.x)}" cy="${n(pt.y)}" r="${LIGHT_SCENE.dot}"/>`
-            + `<text class="sg-light-value" x="${n(pt.x)}" y="${n(valueY)}" text-anchor="${anchor}">${premiumLabel(pt)}</text>`
+            + `<text class="sg-light-value" x="${n(pt.x)}" y="${n(valueY)}" text-anchor="${anchor}">${label}</text>`
             + `<text class="sg-light-name" x="${n(pt.x)}" y="${n(nameY)}" text-anchor="${anchor}">${pt.short.toUpperCase()}</text></g>`;
     }).join('');
     const holder = el('div', 'sg-engraving-line is-real');
@@ -882,8 +893,10 @@ function realLightLine(model, window) {
             `<path class="${name} is-${tone}" style="--i:0.35" pathLength="100" d="${trade}"/>`).join('')
         + points + '</svg>';
     holder.querySelector('svg').setAttribute('aria-label',
-        `${model.symbol} minute by minute around the trade, with the trade itself lit. Recorded premiums: `
-        + model.points.map((pt) => `${pt.short} ${premiumLabel(pt)}, ${pt.when}`).join('; ') + '.');
+        `${model.symbol} minute by minute around the trade, with the trade itself lit. `
+        + g.points.map((pt) => pt.premium
+            ? `${pt.short} premium ${premiumLabel(pt)}, ${pt.when}`
+            : `${pt.short} ${model.symbol} ${pt.underlying}, ${pt.when}`).join('; ') + '.');
     return holder;
 }
 
@@ -1018,14 +1031,21 @@ function watchStage(stage) {
  * live one's. It reports which line drew, because the notes have to
  * describe that one and not the other. */
 async function drawLine(stage, plaque, model, symbol) {
-    if (!model.hasChart) { stage.classList.add('is-quiet'); return 'none'; }
     const window = await fetchBars(symbol, model.openedMs, model.closedMs).catch(() => null);
     if (window) {
         stage.querySelector('[data-light-scene]')?.append(realLightLine(model, window));
         return 'real';
     }
-    stage.querySelector('[data-light-scene]')?.append(lightLine(model));
-    return 'points';
+    if (model.hasChart) {
+        stage.querySelector('[data-light-scene]')?.append(lightLine(model));
+        return 'points';
+    }
+    // Neither source can draw honestly. Say so on the stage itself, not
+    // only in the footnotes, so the letters never read as a loading bug.
+    stage.classList.add('is-quiet');
+    stage.querySelector('[data-light-scene]')?.append(el('p', 'sg-engraving-noline',
+        'No honest line to draw for this one: no recorded entry and exit premium, and the minute bars didn\'t answer.'));
+    return 'none';
 }
 
 async function fill(stage) {
@@ -1057,9 +1077,9 @@ async function fill(stage) {
     if (result.row) {
         const model = tradeModel(result.row, symbol);
         renderPlaque(plaque, model);
-        // A trade with no honest line leaves the letters alone and the
-        // notes say why. Quiet lifts the rims a step, so the engraving
-        // still reads as finished without light through it.
+        // The real line draws even without recorded premiums; only a
+        // trade with neither bars nor premiums goes quiet, and then the
+        // stage itself says why.
         renderTradeNotes(stage, model, await drawLine(stage, plaque, model, symbol));
     } else {
         stage.classList.add('is-quiet');
