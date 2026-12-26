@@ -475,12 +475,14 @@ async function enterApp(returnTo){
     showAccountProblem(user,()=>{ showChecking(); enterApp(returnTo); });
     return;
   }
-  const entitled=[...new Set((tickers||[]).map(s=>String(s).trim().toUpperCase()).filter(s=>ENGINE_NAMES[s]))];
+  const granted=[...new Set((tickers||[]).map(s=>String(s).trim().toUpperCase()).filter(s=>ENGINE_NAMES[s]))];
   /* Staff get the whole channel set from the SQL function, NVDA
      included, which no member plan can produce. That is the tell, and
      it keeps a staff account without an entitlement row out of the
-     setup screen. */
-  const isStaff=LIVE_ENGINES.every(s=>entitled.includes(s))&&entitled.includes('NVDA');
+     setup screen. Everyone else intersects with the live eleven here
+     too, so a legacy Vigil NVDA pick can never open shadow rows. */
+  const isStaff=LIVE_ENGINES.every(s=>granted.includes(s))&&granted.includes('NVDA');
+  const entitled=isStaff?granted:granted.filter(s=>LIVE_ENGINES.includes(s));
   const status=String(entitlement?.entitlement_status||'').toLowerCase();
   const plan=String(entitlement?.plan||entitlement?.plan_key||'').toLowerCase();
 

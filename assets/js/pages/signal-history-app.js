@@ -1065,17 +1065,21 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
 
                 const priceStr   = s.price   != null ? '$' + parseFloat(s.price).toFixed(2)   : '—';
                 const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit, entryKind, exitKind} = archivePremiums(s);
+                /* Modeled legs keep the exact figure and carry a small
+                 * est. word; recorded legs stay bare (December 25th,
+                 * 2026: the tilde read as a maybe dash, the plain word
+                 * says the same thing honestly). */
                 const entryPremStr = archiveEntryPremium == null ? '—'
-                    : (estimatedEntry ? '~' : '') + '$' + archiveEntryPremium.toFixed(2);
+                    : '$' + archiveEntryPremium.toFixed(2) + (estimatedEntry ? ' <span class="hist-prem-note">est.</span>' : '');
                 const exitPremStr = archiveExitPremium == null ? '—'
-                    : (estimatedExit ? '~' : '') + '$' + archiveExitPremium.toFixed(2);
+                    : '$' + archiveExitPremium.toFixed(2) + (estimatedExit ? ' <span class="hist-prem-note">est.</span>' : '');
                 // Compare at the precision the archive displays. A dash or
                 // a flat exit has no direction and keeps the neutral color.
                 const premiumDelta = archiveEntryPremium == null || archiveExitPremium == null ? 0
                     : Math.round(archiveExitPremium * 100) - Math.round(archiveEntryPremium * 100);
                 const exitTone = premiumDelta > 0 ? ' hist-prem-up' : premiumDelta < 0 ? ' hist-prem-down' : '';
-                const entryPremTitle = estimatedEntry && archiveEntryPremium != null ? ' title="Estimated entry premium"' : '';
-                const exitPremTitle = estimatedExit && archiveExitPremium != null ? ' title="Estimated exit premium"' : '';
+                const entryPremTitle = estimatedEntry && archiveEntryPremium != null ? ' title="Estimated premium, recorded quote unavailable at entry"' : '';
+                const exitPremTitle = estimatedExit && archiveExitPremium != null ? ' title="Estimated premium, recorded quote unavailable at exit"' : '';
                 /* P&L per contract. The engine's realized_pnl wins when
                  * it exists: settled dollars from two real legs, shown
                  * bare. When it is null but both stored premiums are
@@ -1102,7 +1106,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                           (archiveExitPremium == null ? 'No exit premium' : 'No entry premium') + '</span>'
                         : '';
                 const pnlTitle = pnlEstimated && pnlNote
-                    ? ' title="Estimated from the entry and exit premiums. A tilde marks a modeled premium."' : '';
+                    ? ' title="Estimated from the entry and exit premiums, one of which is modeled."' : '';
                 const contractPct = (archiveEntryPremium > 0 && archiveExitPremium != null)
                     ? (archiveExitPremium - archiveEntryPremium) / archiveEntryPremium * 100 : null;
                 const contractPctStr = contractPct == null ? '—'
@@ -1630,7 +1634,7 @@ import { normalizeSignalId } from './trade-desk-signal-source.mjs';
                     let sig = {};
                     try { sig = JSON.parse(tr.dataset.fullSignal || '{}'); } catch(_) {}
                     const {archiveEntryPremium, archiveExitPremium, estimatedEntry, estimatedExit} = archivePremiums(sig);
-                    const csvPremium = (value, estimated) => value == null ? '' : (estimated ? '~' : '') + value;
+                    const csvPremium = (value, estimated) => value == null ? '' : value + (estimated ? ' est.' : '');
                     const d = sig.timestamp ? new Date(sig.timestamp) : null;
                     const date = d && !isNaN(d) ? d.toLocaleDateString('en-US') : '';
                     const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';

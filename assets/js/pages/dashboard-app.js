@@ -766,6 +766,9 @@
         }
 
         window.logout = async function () {
+            /* Forget this device's push subscription while the token
+               still works; a shared phone must not keep buzzing. */
+            await window.BCSUnsubscribePushOnSignOut?.().catch(() => {});
             await performSupabaseLogout('index.html');
         };
 
