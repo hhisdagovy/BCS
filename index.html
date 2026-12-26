@@ -224,7 +224,7 @@
         .opening-example button:disabled { cursor: default; }
         .opening-contract { gap: 15px; margin: 24px 0 16px; }
         .opening-logo img { width: 44px; height: auto; display: block; }
-        .opening-contract strong, .opening-chat strong { font-size: 1.5rem; font-weight: 560; letter-spacing: -.03em; }
+        .opening-contract strong { font-size: 1.5rem; font-weight: 560; letter-spacing: -.03em; }
         .opening-contract > div:first-of-type { margin-right: auto; }
         .opening-contract > div:last-child { text-align: right; }
         .opening-contract > div:last-child strong { font-weight: 480; font-variant-numeric: tabular-nums; }
@@ -308,14 +308,63 @@
             }
         }
         .opening-steps [aria-pressed="true"], .opening-steps [aria-pressed="true"] small { color: #f2d5a4; }
-        .opening-chat { padding: 24px 0; align-self: start; }
-        .opening-chat ul { display: grid; list-style: none; gap: 12px; margin-top: 18px; font-size: .95rem; }
-        .opening-chat li { width: fit-content; padding: 9px 16px; background: #212334; border-radius: 4px 16px 16px; }
-        .opening-chat b { display: block; font-size: .78rem; color: #e7b3c0; margin-bottom: 2px; }
-        .opening-chat li:nth-child(2) { justify-self: end; background: #172935; border-radius: 16px 4px 16px 16px; }
-        .opening-chat li:nth-child(2) b { color: #a7cadb; }
-        .opening-chat .typing { color: var(--muted); font-size: .82rem; padding-top: 12px; min-height: 32px; }
-        .opening-chat .typing i { display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: currentColor; }
+        /* Without BCS: a fictional channel, native so the text stays crisp.
+           Absolute inside its grid pane, so the BCS side alone sets the
+           height and switching never moves the page. */
+        .opening-chat { position: relative; min-height: 0; }
+        .bad-channel {
+            position: absolute; inset: 24px 0 0; display: flex; flex-direction: column;
+            overflow: hidden; background: #0e1621; color: #fff; text-align: left;
+            border: 1px solid #ffffff1f; border-radius: 18px;
+        }
+        .bad-head {
+            flex: none; padding: 13px 18px; background: #17212b;
+            border-bottom: 1px solid #000; font-size: 1rem; font-weight: 650;
+            letter-spacing: -.01em;
+        }
+        .bad-feed {
+            flex: 1; min-height: 0; display: flex; flex-direction: column;
+            justify-content: flex-end; overflow: hidden; list-style: none;
+            margin: 0; padding: 14px 72px 16px 16px;
+        }
+        .bad-feed li { flex: none; }
+        .bad-date {
+            align-self: center; margin: 8px 0; padding: 4px 12px;
+            border-radius: 999px; background: #1c2a38; color: #dbe7f3; font-size: .72rem;
+        }
+        .bad-msg {
+            width: fit-content; max-width: 100%; margin: 5px 0; padding: 9px 13px;
+            background: #182533; border-radius: 12px; box-shadow: 0 1px 2px #0008;
+            font-size: .88rem; line-height: 1.35;
+        }
+        .bad-who { color: #e17076; font-weight: 700; font-size: .76rem; margin-bottom: 3px; }
+        .bad-msg p { margin: 0; }
+        .bad-meta {
+            display: flex; justify-content: space-between; gap: 18px;
+            color: #7f91a4; font-size: .72rem; margin-top: 6px;
+        }
+        .bad-meme {
+            height: 148px; min-width: min(320px, 62vw); border-radius: 10px;
+            background: linear-gradient(160deg, #3a2c1c, #111); display: grid;
+            place-items: center; text-align: center; font-size: 1.55rem;
+            font-weight: 900; line-height: 1.15;
+        }
+        .bad-pnl {
+            height: 168px; min-width: min(320px, 62vw); border-radius: 12px;
+            background: linear-gradient(160deg, #59c2ff, #3157d5); padding: 18px;
+            font-size: 1rem; position: relative; overflow: hidden;
+        }
+        .bad-pnl b { font-size: 2.2rem; }
+        .bad-pnl .bad-arrow {
+            position: absolute; right: 16px; bottom: 2px; font-size: 5rem;
+            color: #dff6ff; line-height: 1;
+        }
+        .bad-fwd { color: #64b5ef; font-size: .72rem; margin-bottom: 6px; }
+        .bad-heat {
+            height: 104px; min-width: min(320px, 62vw); border-radius: 10px;
+            margin-bottom: 9px;
+            background: repeating-linear-gradient(90deg, #b91c1c 0 46px, #7f1d1d 46px 92px);
+        }
 
         @media (max-width: 960px) {
             .opening { padding: 112px 5vw 48px; }
@@ -344,7 +393,7 @@
             .opening-switch button { font-size: .82rem; min-height: 44px; }
             .opening-example small { font-size: .735rem; }
             .opening-contract { margin: 23px 0 18px; gap: 10px; }
-            .opening-contract strong, .opening-chat strong { font-size: 1.1rem; }
+            .opening-contract strong { font-size: 1.1rem; }
             .opening-logo img { width: 33px; }
             .opening-tools { padding-bottom: 4px; }
             .opening-key { font-size: .71rem; }
@@ -358,10 +407,16 @@
             .opening-steps button { font-size: .78rem; padding: 24px 0 5px; }
             .opening-steps strong { font-size: .92rem; margin-top: 5px; }
             .opening-steps small { margin-top: 5px; }
-            .opening-chat { padding: 14px 0; }
-            .opening-chat ul { gap: 7px; margin-top: 10px; font-size: .79rem; }
-            .opening-chat li { padding: 6px 10px; }
-            .opening-chat b { font-size: .7rem; }
+            .bad-channel { inset: 23px 0 0; border-radius: 14px; }
+            .bad-head { padding: 10px 14px; font-size: .92rem; }
+            .bad-feed { padding: 10px 34px 12px 10px; }
+            .bad-msg { margin: 4px 0; padding: 7px 10px; font-size: .79rem; }
+            .bad-who { font-size: .7rem; }
+            .bad-meme { height: 118px; font-size: 1.25rem; }
+            .bad-pnl { height: 138px; padding: 14px; font-size: .9rem; }
+            .bad-pnl b { font-size: 1.8rem; }
+            .bad-pnl .bad-arrow { font-size: 4rem; }
+            .bad-heat { height: 84px; }
         }
         @media (max-width: 360px) {
             .opening-switch { gap: 2px; }
@@ -2392,16 +2447,46 @@
                             <button type="button">TP3<strong>&nbsp;</strong><small>&nbsp;</small></button>
                         </div>
                     </div>
-                    <div id="tapePaneChaos" class="opening-chat" hidden>
-                        <strong># trade-chat</strong>
-                        <ul>
-                            <li><b>Trade Desk</b> SPY CALL. Entry details coming.</li>
-                            <li><b>Alex</b> Which strike and expiry?</li>
-                            <li><b>Sam</b> Is there a stop for SPY?</li>
-                            <li><b>Trade Desk</b> NVDA CALL. New setup just dropped.</li>
-                            <li><b>Riley</b> Wait, did anyone get the SPY contract?</li>
-                        </ul>
-                        <div class="typing" aria-hidden="true"><span></span><i></i><i></i><i></i></div>
+                    <div id="tapePaneChaos" class="opening-chat" hidden aria-label="Fictional example of a vague alerts channel">
+                        <div class="bad-channel">
+                            <div class="bad-head">Velocity Options Lounge</div>
+                            <ul class="bad-feed">
+                                <li class="bad-date">Monday</li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>New scanner settings loaded for the week. Expect cleaner setups and bigger moves. Alerts on, do not sleep on these.</p><div class="bad-meta"><span>🔥 41  👍 28</span><span>7:14 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><div class="bad-meme">MARKET OPEN<br>LOCK IN</div><div class="bad-meta"><span>🔥 12  😂 4</span><span>9:28 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Watching $RIVN calls here. Starter only.</p><div class="bad-meta"><span>👍 8</span><span>9:41 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Grabbed the 14s. Cheap enough.</p><div class="bad-meta"><span>👍 11</span><span>9:42 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Green already. Trimming a little.</p><div class="bad-meta"><span>🔥 6</span><span>9:49 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Back to flat. Spread ate it.</p><div class="bad-meta"><span>👍 2</span><span>10:06 AM</span></div></li>
+                                <li class="bad-date">Tuesday</li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>$PLTR puts, quick scalp. Size light.</p><div class="bad-meta"><span>👍 7</span><span>10:12 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>In around .62. Target is higher.</p><div class="bad-meta"><span>👍 4</span><span>10:13 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>It moved without us. Chasing a small piece.</p><div class="bad-meta"><span>😱 3</span><span>10:19 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Out. Chop is brutal. Protect capital.</p><div class="bad-meta"><span>👍 9</span><span>10:31 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>If you held that, nice. I was not risking it.</p><div class="bad-meta"><span>🔥 5</span><span>11:02 AM</span></div></li>
+                                <li class="bad-date">Wednesday</li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Lotto idea: $F weekly calls. Coffee money only.</p><div class="bad-meta"><span>👍 13  🔥 4</span><span>9:37 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Added once. Average looks better now.</p><div class="bad-meta"><span>👍 3</span><span>9:52 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Theta is doing its thing. Need movement soon.</p><div class="bad-meta"><span>😂 2</span><span>11:15 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Cutting it. Small loss, lesson learned.</p><div class="bad-meta"><span>👍 6</span><span>11:40 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><div class="bad-meme">NO VOLATILITY<br>NO FUN</div><div class="bad-meta"><span>😂 8  😱 2</span><span>12:04 PM</span></div></li>
+                                <li class="bad-date">Thursday</li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>$SOFI calls again. Same idea, better timing.</p><div class="bad-meta"><span>👍 5</span><span>10:03 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Up double digits. Taking most off.</p><div class="bad-meta"><span>🔥 9</span><span>10:11 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Runners only now. Stop wherever you are comfortable.</p><div class="bad-meta"><span>👍 4</span><span>10:18 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Closed the rest. It stopped moving completely.</p><div class="bad-meta"><span>👍 3</span><span>10:44 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><div class="bad-pnl">HOOD $82<br><small>weekly call</small><br><br>Open P&amp;L<br><b>+18.6%</b><div class="bad-arrow">↗</div></div><div class="bad-meta"><span>🔥 14  👍 7</span><span>1:16 PM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>All out of that one. Base hit.</p><div class="bad-meta"><span>🔥 6</span><span>1:17 PM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>This tape is a casino today. Small size or sit out.</p><div class="bad-meta"><span>👍 17</span><span>1:31 PM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><div class="bad-fwd">Forwarded post</div><div class="bad-heat"></div><p><b>MARKET SELLING OFF HARD</b><br><br>Indexes red across the board. Volatility spiking. Mega caps dragging everything lower.<br><br>Stay nimble.</p><div class="bad-meta"><span>😱 21  🔥 5</span><span>4:05 PM</span></div></li>
+                                <li class="bad-date">Friday</li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>One more idea before the weekend. $APLD calls, tiny.</p><div class="bad-meta"><span>👍 4</span><span>9:58 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Averaging in. Same size again.</p><div class="bad-meta"><span>👍 2</span><span>10:07 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Update after lunch.</p><div class="bad-meta"><span>👍 1</span><span>11:30 AM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Still holding. Patience.</p><div class="bad-meta"><span>👍 3</span><span>2:12 PM</span></div></li>
+                                <li class="bad-msg"><div class="bad-who">Velocity Options Lounge</div><p>Week done. Green overall if you managed risk. See everyone Monday.</p><div class="bad-meta"><span>🔥 19  👍 12</span><span>4:02 PM</span></div></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
