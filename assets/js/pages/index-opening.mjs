@@ -220,7 +220,7 @@ function mountOpening(hero) {
     const roster = new Map();
     let record, columns, markers, caption, pin;
     let chat = false, visible = false, paused = reduced.matches;
-    let elapsed = 0, previous = 0, frame = 0, lastMinute = -1, lastStep = -1;
+    let elapsed = 0, previous = 0, frame = 0, lastMinute = -1, lastStep = -1, lastTickAt = 0;
     let liquidX = 0, liquidAt = 0, stretch = 0, liquidJump = true;
     const rotating = () => !!record && !chat && !reduced.matches && (roster.size > 1 || roster.get(record.category.key) !== record);
     function duration() {
@@ -228,7 +228,18 @@ function mountOpening(hero) {
         return record ? record.stops.at(-1) + (rotating() ? 3600 : 0) : 0;
     }
     const inView = () => visible && !hero.closest('[data-covered]') && !document.hidden;
-    const playing = () => inView() && !paused && (chat ? !reduced.matches : elapsed < duration() && !!record);
+    // The chat clock reads the pane's own rect, never the observer or deck
+    // state. On his phone the feed froze after four messages while fully
+    // on screen: sticky deck layers make both signals lie in Safari, and
+    // a stopped clock had no path back. A pane on screen plays, period.
+    const chatPane = $('.opening-chat');
+    const chatInView = () => {
+        const r = chatPane.getBoundingClientRect();
+        return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    const playing = () => chat
+        ? !reduced.matches && !document.hidden && chatInView()
+        : inView() && !paused && elapsed < duration() && !!record;
 
     function draw(tag, attributes, parent = svg) {
         const el = document.createElementNS(svg.namespaceURI, tag);
@@ -480,8 +491,14 @@ function mountOpening(hero) {
         }
         if (reduced.matches) return;
         const age = elapsed - chatStops[index];
-        const amount = 1 - (1 - Math.min(1, age / 280)) ** 3;
         const message = messages[index];
+        // Rest clean between pops. Rewriting the same transform every frame
+        // for 2.75 seconds is pure repaint under the deck glass.
+        if (age >= 300) {
+            if (message.style.transform) message.style.opacity = message.style.transform = '';
+            return;
+        }
+        const amount = 1 - (1 - age / 300) ** 3;
         message.style.transformOrigin = 'bottom left';
         message.style.transform = 'translateY(' + (1 - amount) * 18 + 'px) scale(' + (.96 + .04 * amount) + ')';
         message.style.opacity = amount;
@@ -540,6 +557,7 @@ function mountOpening(hero) {
     }
 
     function tick(now) {
+        lastTickAt = performance.now();
         if (previous) elapsed = Math.min(duration(), elapsed + now - previous);
         previous = now;
         if (chat) {
@@ -732,6 +750,10 @@ function mountOpening(hero) {
     document.addEventListener('visibilitychange', () => { sync(); refresh(); });
     hero.closest('.opening').addEventListener('deckvisibility', sync);
     setInterval(refresh, refreshMs);
+    // Watchdog: any path that stops the chat clock while the pane is on
+    // screen (observer miss, deck event, a thrown frame) heals within a
+    // second instead of freezing the feed for good.
+    setInterval(() => { if (chat && playing() && performance.now() - lastTickAt > 1000) sync(); }, 750);
     async function start() {
         const data = await snapshot('chart');
         try {
