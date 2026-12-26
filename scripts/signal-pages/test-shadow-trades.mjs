@@ -264,7 +264,7 @@ test('the plaque holds the trade and the notes hold the explanations', () => {
     assert.ok(!/not fills|nobody traded|shadow/i.test(JSON.stringify(liveNotes)));
     assert.deepEqual(tradeNotes({ ...live, plan: null }, 'points').map((n) => n.label),
         ['The trade', 'The line']);
-    assert.match(tradeNotes({ ...live, hasChart: false }, 'none')[1].text, /no line to draw/);
+    assert.match(tradeNotes({ ...live, hasChart: false }, 'none')[1].text, /no honest line to draw/);
     // The renderer itself can't put a footnote back on the plaque. The
     // plan levels and one short shadow line stay, because one's a trade
     // fact and the other keeps shadow honest before any number appears.
