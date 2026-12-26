@@ -58,13 +58,14 @@
         .pr-kicker { display: flex; align-items: center; gap: 16px; }
         .pr-kicker::after { content: ""; width: 40px; border-top: 1px solid #b3a17d80; }
         .pr-mast h1 { text-align: left; font-size: clamp(4rem,6vw,5.4rem); line-height: .94; margin-top: clamp(20px, calc(4vw - 16px), 35px); }
-        .pr-mast .pr-lead { color: #dfdfe1; margin-top: clamp(20px, calc(4vw - 16px), 32px); font-size: .98rem; }
-        /* His December 25th hand edit, desktop only: headline sits
-           20px lower, words left. The lead gap gives the 20px back
-           so the cards keep their line. Phone untouched. */
+        /* His December 25th hand edits, desktop only: headline sits
+           33px lower than the original mast, words left, and the
+           lead line under it is deleted at both widths. Phone
+           headline untouched. */
         @media (min-width: 901px) {
-            .pr-mast h1 { text-align: left; margin-top: calc(clamp(20px, calc(4vw - 16px), 35px) + 20px); }
-            .pr-mast .pr-lead { margin-top: calc(clamp(20px, calc(4vw - 16px), 32px) - 20px); }
+            .pr-mast h1 { text-align: left; margin-top: calc(clamp(20px, calc(4vw - 16px), 35px) + 33px); }
+            /* Cards keep the line his drop left them on. */
+            .pr-mast { margin-bottom: calc(clamp(48px, 9vw, 94px) - 13px); }
         }
         .pr-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; scroll-margin-top: 100px; }
         .pr-plan {
@@ -266,7 +267,6 @@
         }
         @media (max-width: 900px) {
             .pr-intro { padding-inline: 16px; }
-            .pr-mast .pr-lead { font-size: .89rem; }
             .pr-jump { gap: 12px 20px; }
             .pr-grid { grid-template-columns: minmax(0,1fr); max-width: 520px; }
             .pr-shortcuts { display: flex; }
@@ -274,7 +274,6 @@
         @media (max-width: 700px) {
             .pr-intro::before { height: 350px; background-size: cover; background-position: center, center, 25% center; opacity: .62; }
             .pr-mast h1 { font-size: clamp(3rem,12vw,4rem); }
-            .pr-mast .pr-lead { max-width: 290px; text-wrap: pretty; }
             .pr-kicker { font-size: .62rem; gap: 12px; }
             .pr-kicker::after { width: 24px; }
             .pr-plan-cta { min-height: 44px; padding: 8px 14px; font-size: .84rem; }
@@ -933,7 +932,6 @@
                 <div class="pr-mast">
                     <p class="pr-kicker">Founding membership</p>
                     <h1 class="pr-headline">Choose your<br><em>coverage.</em></h1>
-                    <p class="pr-lead">One payment for lifetime access. Limited to the first 100 members.</p>
                     <div class="pr-shortcuts">
                         <a href="#single">Vigil <strong>$1,995</strong></a>
                         <a href="#bundle">Signum <strong>$4,995</strong></a>
