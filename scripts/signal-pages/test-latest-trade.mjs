@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     selectLatestClosed, outcomeLabel, realMoney, cleanTitle, cardModel, loadLatest,
-    tradeModel, chartGeometry, durationText,
+    tradeModel, chartGeometry, durationText, tradeNotes,
 } from '../../assets/js/signal-latest-trade.mjs';
 
 const row = (over = {}) => ({
@@ -232,6 +232,41 @@ test('modeled or missing premiums never become points, and no ends means no char
     }
 });
 
+test('no recorded premiums still gets the real line, never a silent blank', () => {
+    // SPY, December 24th, 2026: entry premium unrecorded, exit modeled.
+    // The old gate blanked the whole engraving even though the minute
+    // bars were sitting there. CRM and AMZN were blank the same way.
+    const spy = tradeModel(row({
+        stock: 'SPY', strike: 737, exit_reason: 'Trailing Stop Hit',
+        entry_premium_real: null, exit_premium: 3, exit_premium_source: 'bs_model',
+        price: 736.9, exit_price: 739.4,
+    }), 'SPY');
+    assert.equal(spy.hasChart, false); // no premium points, no percentage
+    assert.equal(spy.percent, null);
+    assert.deepEqual(spy.points, []);
+    // But the real line's markers exist, carrying the underlying the
+    // ledger saw, never a modeled premium dressed as recorded.
+    assert.deepEqual(spy.marks.map((m) => [m.short, m.premium, m.underlying]),
+        [['Entry', null, '$736.90'], ['Exit', null, '$739.40']]);
+    const w = barWindow(session('2026-12-16', 30, 390),
+        Date.parse('2026-12-16T15:20:32Z'), Date.parse('2026-12-16T15:30:33Z'));
+    const g = realLineGeometry(w, spy);
+    assert.equal(g.points.length, 2);
+    assert.ok(g.points.every((pt) => pt.premium == null && pt.underlying));
+    // Notes describe the line that drew; the no-line note only when
+    // neither source could draw.
+    const real = tradeNotes(spy, 'real');
+    assert.match(real.find((n) => n.label === 'The line').text, /minute by minute/);
+    assert.match(real.find((n) => n.label === 'The line').text, /no honest percentage/);
+    assert.ok(!real.some((n) => n.label === 'No line'));
+    assert.ok(tradeNotes(spy, 'none').some((n) => n.label === 'No line'));
+    // One recorded leg (AMZN's shape) keeps its premium marker; the
+    // modeled leg carries the underlying instead.
+    const oneLeg = tradeModel(row({ exit_premium_source: 'bs_model' }), 'META');
+    assert.equal(oneLeg.hasChart, false);
+    assert.deepEqual(oneLeg.marks.map((m) => m.premium), ['$13.70', null]);
+});
+
 test('the scale stays honest: a small loss cannot borrow a big one\'s drama', () => {
     const drop = (exit) => {
         const g = chartGeometry(tradeModel(row({ exit_premium: exit }), 'META').points);
@@ -343,6 +378,8 @@ test('no bars means no invented line, and a wrong session never counts', async (
     const { readFileSync } = await import('node:fs');
     const js = readFileSync(new URL('../../assets/js/signal-latest-trade.mjs', import.meta.url), 'utf8');
     assert.ok(js.includes("stage.querySelector('[data-light-scene]')?.append(lightLine(model))"), 'recorded-points fallback stays');
+    assert.ok(!js.includes('if (!model.hasChart) { stage.classList.add'), 'bars are tried before the premium gate');
+    assert.ok(js.includes('sg-engraving-noline'), 'neither source means a said-so stage, not a silent blank');
     assert.ok(!/yahoo|barchart|moomoo/i.test(js.split('source.textContent')[1]?.slice(0, 300) || ''), 'small print names no vendor');
 });
 

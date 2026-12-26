@@ -272,6 +272,15 @@ main {
     paint-order: stroke; stroke: rgba(7,8,11,.72); stroke-width: 5px;
 }
 
+/* The honest no-line state, said on the stage where the line would be,
+   so a missing line never reads as a page that failed to load. */
+.sg-engraving-noline {
+    position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
+    width: min(92%, 560px); margin: 0; text-align: center;
+    color: rgba(226,207,181,.82); font-size: 14px; line-height: 1.55;
+    text-wrap: balance;
+}
+
 /* ---------- the plaque ----------
  *
  * The plaque used to be competent type on flat black, which made it a
