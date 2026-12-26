@@ -4332,3 +4332,10 @@ Entry format (mirror the main log so the two are indistinguishable in quality):
 - What cost the point: Track-record page check still cannot load its esm.sh client from this VM; page proof rests on script suites plus production screenshots after deploy.
 
 CI note: stale per-contract premium assertion updated to the half-cent fmtEach formatter; credibility suite 39 passed.
+
+### 2026-12-26 · CRM redesign plan
+- Task: Sequence a full CRM visual refresh against current BCS styling while preserving the backend.
+- Self-grade: **9/10**. Solve 10, BCS fit 10, restraint 10, efficiency 8.
+- Applied prior lessons: client-service-need-first, crm-internal, crm-shell-before-bootstrap, crm-panel-explicit-deps and the 402 px design standard.
+- What I did: Checked served frontend assets against current main and wrote a review-first plan. Verified coverage of 10 views, 4 roles, 8 panels, the duplicated total and all relative links. No product changes. Signed-in review stays in the baseline phase.
+- What cost the points: The initial combined context read included unrelated worktrees and truncated. Limit it to the active ref, matching triggers and recent grades.
