@@ -1,7 +1,7 @@
 // Run in a worker process with only the public Supabase configuration.
 import { createHash } from 'node:crypto';
 import { columns, resolvedSignals, publicTrades } from '../assets/js/public-replay.mjs';
-import { ledgerModel, replayKey } from '../assets/js/public-ledger.mjs';
+import { ledgerModel, ledgerKey } from '../assets/js/public-ledger.mjs';
 import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../assets/js/bcs-replay.mjs';
 import { openingRecord, fields } from '../assets/js/pages/index-opening.mjs';
 import { tradingDates } from '../assets/js/pages/index-play.mjs?v=20261212-archive';
@@ -59,7 +59,7 @@ const lastClose = closed.reduce((ms, r) => Math.max(ms,
     Date.parse(r.closed_at || r.tp2_at || r.tp1_at || r.timestamp) || 0), 0);
 const models = [];
 for (const r of latest) {
-    const id = replayKey(r.timestamp, r.stock, r.contract_type || 'Call', Number(r.premium) * CONTRACT_MULTIPLIER);
+    const id = ledgerKey(r);
     if (map.has(id)) models.push([id,map.get(id)]);
 }
 console.log(JSON.stringify({

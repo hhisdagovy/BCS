@@ -1,4 +1,4 @@
-        import { ledgerModel, replayKey } from '../public-ledger.mjs';
+        import { ledgerModel, ledgerKey } from '../public-ledger.mjs';
         // Our own API first, plain PostgREST second, and no third-party
         // client library anywhere on the path: the esm.sh import behind
         // supabase-browser.js left this ledger dead in shielded
@@ -6,7 +6,7 @@
         import { snapshot } from '../public-snapshot.mjs?v=20261225-history';
         import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseRestReady } from '../supabase-config.mjs?v=20261225-rest';
         import { aggregateModeledContractEdge, CONTRACT_MULTIPLIER } from '../bcs-replay.mjs';
-        import { loadClosedSignalsRest, fetchMarketingStatsRest, publicTrades, resolvedSignals, formatReplayGain } from '../public-replay.mjs?v=20261225-rest';
+        import { loadClosedSignalsRest, fetchMarketingStatsRest, publicTrades, terminalSignals, formatReplayGain } from '../public-replay.mjs?v=20261226-numbers';
 
         const restConfig = () => ({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
 
@@ -218,11 +218,15 @@
                     animateStatText(id, value, formatter);
                 };
 
-                render('trPF',      'profit_factor',   v => v.toFixed(2));
+                // PF from the same terminal rows as win rate/cards, stock-move
+                // basis (footnote 2). The RPC denominator was any exit_reason.
+                const pf = tickerProfitFactor(terminalSignals(rows || []));
+                if (pf == null) setStatText('trPF', '—');
+                else animateStatText('trPF', pf, v => v.toFixed(2));
             }
 
-            const resolvedRows = resolvedSignals(rows || []);
-            const edgeSummary = aggregateModeledContractEdge(publicTrades(rows || []));
+            const resolvedRows = terminalSignals(rows || []);
+            const edgeSummary = aggregateModeledContractEdge(publicTrades(resolvedRows));
             if (edgeSummary.edge == null) {
                 setStatText('trEdge', '—');
                 setStatText('trEdgeScope', 'Contract return · no priced closes');
@@ -259,7 +263,7 @@
            Computed from the already-loaded closed-signal rows (no extra query).
            Only resolved trades (those with a recorded exit_reason) are counted,
            matching how the headline outcome metrics are measured. */
-        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'NVDA', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
+        const TR_BT_ORDER = ['SPY', 'TSLA', 'META', 'AAPL', 'AMZN', 'CRM', 'SPCX', 'MSFT', 'GOOGL', 'TSM', 'AMD'];
         function tickerProfitFactor(rows) {
             const moves = rows.map(stockPnl).filter(v => Number.isFinite(v));
             const grossWins = moves.filter(v => v > 0).reduce((sum, v) => sum + v, 0);
@@ -269,8 +273,11 @@
         function renderPerTicker() {
             const host = document.getElementById('trByTicker');
             if (!host) return;
-            const cards = TR_BT_ORDER.map(sym => {
-                const resolved = _allRows.filter(r => r.stock === sym && isResolved(r));
+            const present = [...new Set(terminalSignals(_allRows)
+                .map(r => String(r.stock || '').toUpperCase()).filter(Boolean))];
+            const order = [...TR_BT_ORDER, ...present.filter(t => !TR_BT_ORDER.includes(t)).sort()];
+            const cards = order.map(sym => {
+                const resolved = terminalSignals(_allRows).filter(r => r.stock === sym);
                 const n = resolved.length;
                 if (!n) {
                     return '<div class="tr-bt-card"><div class="tr-bt-top">'
@@ -286,7 +293,7 @@
                 const pfText = pf == null ? '—' : pf.toFixed(2) + 'x';
                 return '<div class="tr-bt-card"><div class="tr-bt-top">'
                     + '<span class="tr-bt-sym">' + displayTicker(sym) + '</span>'
-                    + '<span class="tr-bt-count">' + n + ' closed</span></div>'
+                    + '<span class="tr-bt-count">' + n + ' resolved</span></div>'
                     + '<div class="tr-bt-metric"><div class="tr-bt-mval gold">' + winPct + '%</div><div class="tr-bt-mlabel">Win Rate</div><div class="tr-bt-pf"><span class="tr-bt-pf-value">' + pfText + '</span><span class="tr-bt-pf-label">PF</span></div></div>'
                     + '</div>';
             }).join('');
@@ -454,7 +461,7 @@
                 return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-na">—</span></td>';
             }
             const oneContract = premium * CONTRACT_MULTIPLIER;
-            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', oneContract));
+            const rep = _replayMap.get(ledgerKey(r));
             if (!rep || !rep.accepted) {
                 return '<td class="col-right tr-pr" data-label="Total Cost"><span class="tr-pr-skip">Skipped</span>'
                     + '<span class="tr-pr-sub">' + ((rep && rep.blockReason) || 'not sized in') + '</span></td>';
@@ -519,7 +526,7 @@
         function projectedContractReturnCell(r, entry, exit) {
             const premium = r.premium == null ? null : Number(r.premium);
             const rep = premium > 0
-                ? _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * CONTRACT_MULTIPLIER))
+                ? _replayMap.get(ledgerKey(r))
                 : null;
             /* Rows whose exit_price actually holds the option exit premium (not
                the underlying spot) show the premium flow instead, so the
@@ -561,7 +568,7 @@
             if (premium == null || !(premium > 0)) {
                 return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }
-            const rep = _replayMap.get(replayKey(r.timestamp, r.stock, r.contract_type || 'Call', premium * CONTRACT_MULTIPLIER));
+            const rep = _replayMap.get(ledgerKey(r));
             if (!rep) {
                 return '<td class="col-right tr-pr tr-modeled" data-label="Total Return"><span class="tr-pr-na">\u2014</span></td>';
             }

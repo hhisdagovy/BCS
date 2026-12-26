@@ -3,6 +3,16 @@ import { contractCostFromTrade, contractReturnFromTrade, isUsableModeledContract
     filterUsableModeledTrades, filterReplayTradesByTicker, CONTRACT_MULTIPLIER } from './bcs-replay.mjs';
 import { publicTrades, replayPortfolio } from './public-replay.mjs';
 
+// Row identity is the signal id. The old timestamp+ticker+type+rounded-cost
+// key collided for same-minute same-ticker trades and overwrote returns.
+export function ledgerKey(row) {
+    if (row && row.id != null) return 'id:' + row.id;
+    return ['fallback', row?.entry_at || row?.timestamp || '',
+        String(row?.ticker || row?.stock || '').toUpperCase(),
+        String(row?.contract_type || '').toLowerCase(),
+        row?.strike ?? '', row?.expiration ?? '',
+        row?.closed_at ?? ''].join('|');
+}
 export function replayKey(entryAt, ticker, contractType, contractCost) {
     return [entryAt, String(ticker || '').toUpperCase(),
             String(contractType || '').toLowerCase(),
@@ -20,11 +30,7 @@ export function ledgerModel(rows, ticker, account) {
     for (const trade of trades) {
         const result = contractReturnFromTrade(trade);
         const usable = isUsableModeledContractResult(result);
-        const rawKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type,
-            Number(trade.premium) * CONTRACT_MULTIPLIER);
-        const modelCost = usable ? contractCostFromTrade(trade)
-            : Number(trade.premium) * CONTRACT_MULTIPLIER;
-        const modelKey = replayKey(trade.entry_at, trade.ticker, trade.contract_type, modelCost);
+        const rawKey = ledgerKey(trade);
         // Both cost keys point to one display record. Filling it once
         // updates both lookups without rescanning the entire ledger.
         const model = {
@@ -38,14 +44,12 @@ export function ledgerModel(rows, ticker, account) {
             exitBasisSource: result.exitBasisSource || null,
         };
         map.set(rawKey, model);
-        map.set(modelKey, model);
     }
     if (!modeledTrades.length) { return { map, summary }; }
     const result = replayPortfolio(modeledTrades, account);
     summary = result.summary;
     for (const row of result.rows) {
-        const model = map.get(
-            replayKey(row.entry_at, row.ticker, row.contract_type, row.contractCost));
+        const model = map.get(ledgerKey(row));
         if (!model) continue;
         Object.assign(model, {
             pnl: row.pnl,

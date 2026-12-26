@@ -592,6 +592,7 @@ export function normalizeSignals(rows) {
     const closedAt = resolveClosedAt(r, entryAt);
     if (!closedAt) continue;
     trades.push({
+      id: r.id ?? null,
       entry_at: entryAt,
       closed_at: closedAt,
       ticker: r.stock,
@@ -688,6 +689,7 @@ export function runReplay(trades, assumptions = DEFAULT_ASSUMPTIONS) {
     const contracts = contractCost > 0 ? Math.min(contractCap, Math.max(0, Math.floor(budget / contractCost))) : 0;
 
     const row = {
+      id: trade.id ?? null,
       entry_at: trade.entry_at,
       closed_at: trade.closed_at,
       ticker: trade.ticker,

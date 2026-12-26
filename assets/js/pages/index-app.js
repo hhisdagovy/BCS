@@ -7,7 +7,7 @@
         import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseRestReady } from '../supabase-config.mjs?v=20261225-rest';
         import { createHeroPlay, preparePlay } from './index-play.mjs?v=20261212-archive';
         import { aggregateModeledContractEdge, filterUsableModeledTrades, normalizeSignals } from '../bcs-replay.mjs';
-        import { loadClosedSignalsRest, fetchMarketingStatsRest, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs?v=20261225-rest';
+        import { loadClosedSignalsRest, fetchMarketingStatsRest, resolvedSignals, formatReplayGain, replayPortfolio, replayWindow } from '../public-replay.mjs?v=20261226-numbers';
 
         const restConfig = () => ({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
 

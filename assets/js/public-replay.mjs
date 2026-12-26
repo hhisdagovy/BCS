@@ -7,7 +7,8 @@ export const columns = [
     'exit_price', 'exit_reason', 'closed_at', 'timestamp',
     'tp1_premium', 'tp2_premium', 'tp3_premium', 'exit_premium',
     'entry_premium_real', 'entry_premium_source', 'entry_premium_origin',
-    'tp1_premium_source', 'tp2_premium_source', 'tp3_premium_source', 'exit_premium_source'
+    'tp1_premium_source', 'tp2_premium_source', 'tp3_premium_source', 'exit_premium_source',
+    'exit_premium_origin', 'realized_pnl', 'premium_modeled', 'external_id'
 ].join(',');
 
 export async function loadClosedSignals(sb) {
@@ -85,8 +86,42 @@ export async function fetchMarketingStatsRest({ url, key, fetchImpl = fetch }) {
     return response.json();
 }
 
+// Terminal exits only: the one denominator for win rate, profit factor,
+// edge scope and per-ticker cards. Keep in sync with the marketing-stats
+// RPC migration and track-record-app.js.
+export const TERMINAL_EXIT_REASONS = new Set([
+    'tp3 final target', 'tp2 hit', 'tp1 hit', 'initial stop hit',
+    'next-day continuation failed', 'thursday force close',
+    'spy end of day close', 'trailing stop hit',
+]);
+
+// First live day for engines that flipped from shadow (mirror of
+// backend/engine_weather.py LIVE_SINCE). Earlier entries are paper.
+const LIVE_SINCE = { CRM: '2026-11-26', SPCX: '2026-11-26', MSFT: '2026-11-26',
+    GOOGL: '2026-11-26', TSM: '2026-11-30', AMD: '2026-12-02' };
+
+// Shadow/variant rows must never enter the public ledger. bcs_signals has
+// no lane column today, so exclude on every explicit marker a row may
+// carry, plus pre-flip paper entries. Absent markers = recorded live row.
+export function isPublicLiveRow(row) {
+    const marker = [row.mode, row.lane, row.route, row.live_shadow,
+        row.variant, row.variant_label].map(v => String(v ?? '').toLowerCase());
+    if (marker.some(v => v.includes('shadow') || v.includes('variant')
+        || v.includes('blocked') || v.includes('paper'))) return false;
+    if (row.promotion_scoring_excluded || row.reconstructed) return false;
+    const since = LIVE_SINCE[String(row.stock || '').toUpperCase()];
+    if (since && String(row.timestamp || '').slice(0, 10) < since) return false;
+    return true;
+}
+
 export function resolvedSignals(rows) {
-    return rows.filter(row => String(row.exit_reason ?? '').trim());
+    return rows.filter(row => isPublicLiveRow(row)
+        && String(row.exit_reason ?? '').trim());
+}
+
+export function terminalSignals(rows) {
+    return resolvedSignals(rows).filter(row =>
+        TERMINAL_EXIT_REASONS.has(String(row.exit_reason).trim().toLowerCase()));
 }
 
 export function publicTrades(rows) {
